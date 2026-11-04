@@ -35,6 +35,10 @@
 - `tools/run_noisy_provider_benchmark.py`を、従来と同じ測定を独立した5 round（`--rounds`、奇数かつ3以上）で繰り返し、roundごとのp95の中央値で予算判定する方式へ変更。予算値・Windows multiplierは変更しません。reportは`noisy-provider-benchmark/v3`でround別p95・最悪round・結合p95を残します。
 - 疑似時計と軽量Engineの回帰テストで、処理量2倍・全roundの尾部退行・過半数roundの遅延は不合格、1 roundだけの停止とPR #732相当の僅差超過は合格になることを確認。安全不変条件の違反は従来どおり終了コード2（fail-closed）です。[判定方法と根拠](E2E受入試験手順.md)、[設計](design/issue-811-perf-budget-robustness.md)。
 - 付随: `tests/test_runtime_boundary_benchmark.py`のspawn IPC往復テストだけ応答期限を60秒にし、高負荷のfull suiteでinterpreter起動待ちによる偽の`TimeoutError`を避けます（製品の既定5秒と期限切れテストは変更なし）。
+## 2026-11-04 自己成長ループの設計書を追加（Issue #800）
+
+- Open Issue全件の点検に基づき、`doc/architecture/` へ設計書6件を追加。全体の成長ループと方針適合の評価・追加手法D1〜D21（[自己成長ループ](architecture/self_improvement_loop.md)）、自己進化Reasoner（#769）、汎用評価v2（#760）、結果解釈（#643）、適応計算と信頼性（#406・#409）、能力ベンチマーク（#714・#735）です。
+- 設計のみで、コード・設定・CI・実行時の動作は変更しません。D番号の提案は設計者の承認前は正本ではなく、採否は#800で記録します。
 
 ## 2026-11-04 Experience Retention Core（Issue #164）
 
