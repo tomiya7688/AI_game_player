@@ -25,6 +25,7 @@ Parent: #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner�
 2. 評価の`artifact_id`・champion/challenger hashがartifactと一致しない → `evaluation_mismatch`
 3. 評価の`evaluated_at`が、そのtargetの最後の変更（初期化・昇格・rollback）の時刻`last_change_at`以前 → `stale_evaluation`（rollback後に、変更前に測った評価で再昇格させない。再評価は変更後に測り直す）。判定時刻より後の`evaluated_at`は`evaluation_in_future`
 4. 件数が`min_target_cases`/`min_regression_cases`未満 → `insufficient_*_cases`（失敗・Timeoutを母数に含めて渡す前提）
+   - 故障(例外・時間超過・型違反)の数はarmごとに`target_failures_*`/`regression_failures_*`として別に受け取る。件数は実測の母数のまま渡し、故障の増加は件数ではなく故障数で表す。Challengerの故障がChampionより増えた群は、accuracyが同じでも`target_failures`/`regression_failures`で却下する（4〜7の数値条件と同様、満たさないものをすべて列挙する）。
 5. 対象指標の改善が`min_target_gain`未満 → `no_target_improvement`
 6. 回帰指標の低下が`max_regression_drop`（既定0）を超える → `regression`（対象指標が大きく改善しても昇格しない）
 7. `resource_cost`が`max_parameter_bytes`/`max_delta_bytes`を超える → `resource_exceeded`

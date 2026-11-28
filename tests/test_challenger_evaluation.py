@@ -214,7 +214,47 @@ class EvaluationRunnerTest(unittest.TestCase):
                 self.artifact, evaluation, PromotionCriteria(), at=LATER
             )
             self.assertFalse(decision.promoted)
-            self.assertIn("insufficient_regression_cases", decision.reasons)
+            self.assertEqual(decision.reasons, ("regression_failures",))
+        # 実測の母数と故障数をそのままGateへ渡し、件数を偽らない。
+        self.assertEqual(evaluation.regression_cases, 12)
+        self.assertEqual(
+            (
+                evaluation.regression_failures_champion,
+                evaluation.regression_failures_challenger,
+            ),
+            (0, 12),
+        )
+        self.assertEqual(
+            evaluation.regression_cases, regression["challenger"].scored
+        )
+
+    def test_target_failures_are_passed_to_the_gate_with_the_true_population(self):
+        cases = group("t", 12, "target", 0.5, "failure") + group(
+            "r", 12, "regression", 0.9, "success"
+        )
+
+        def predictor(parameters, case):
+            if (
+                parameters.sha256 == self.artifact.challenger.sha256
+                and case.ref.step_id.startswith("step.t")
+            ):
+                raise TimeoutError("late")
+            return True
+
+        evaluation, _ = self.run_eval(cases, predictor=predictor)
+        self.assertEqual(evaluation.target_cases, 12)
+        self.assertEqual(
+            (evaluation.target_failures_champion, evaluation.target_failures_challenger),
+            (0, 12),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            registry = ChampionRegistry(Path(directory) / "registry.json")
+            registry.initialize(DECISION, at=TIME)
+            decision = registry.decide(
+                self.artifact, evaluation, PromotionCriteria(), at=LATER
+            )
+            self.assertIn("target_failures", decision.reasons)
+            self.assertFalse(decision.promoted)
 
     def test_latency_is_measured_per_arm(self):
         _, event = self.run_eval(self.improving_cases(), clock=FakeClock(0.001))

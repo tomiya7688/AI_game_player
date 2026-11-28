@@ -79,7 +79,8 @@ class PromotionCriteria:
 # {
 #   責務: [CandidateEvaluation: #173系の比較評価がChampionとChallengerを同じケースで測った結果を保持する。passedフラグは持たない]
 #   フィールド: [evaluation_ref: 評価実行の識別子, evaluated_at: 評価を測り終えたUTC Z時刻(targetの最後の変更より後のものだけが有効), artifact_id: 評価対象のChallenger artifact, champion_sha256/challenger_sha256: 比較したparameterの内容hash,
-#     target_cases/regression_cases: 失敗・Timeoutを含めた母数, target_*: 対象指標(0..1、大きいほど良い), regression_*: 回帰指標(0..1、大きいほど良い)]
+#     target_cases/regression_cases: 失敗・Timeoutを含めた実測の母数(故障増加で書き換えない), target_*: 対象指標(0..1、大きいほど良い), regression_*: 回帰指標(0..1、大きいほど良い),
+#     target_failures_champion/challenger, regression_failures_champion/challenger: 各armの故障数(例外・時間超過・型違反。0以上でその群の母数以下)]
 # }
 @dataclass(frozen=True, slots=True)
 class CandidateEvaluation:
@@ -94,9 +95,13 @@ class CandidateEvaluation:
     target_candidate: float
     regression_baseline: float
     regression_candidate: float
+    target_failures_champion: int
+    target_failures_challenger: int
+    regression_failures_champion: int
+    regression_failures_challenger: int
 
     # {
-    #   責務: [__post_init__: 識別子・hash・件数・指標の型と範囲を検査する]
+    #   責務: [__post_init__: 識別子・hash・件数・故障数・指標の型と範囲を検査する]
     #   処理: [指標は有限な0..1、件数は正の上限内、hashは64桁hexを要求する] 引数: [self: 評価] 戻り値: [なし]
     #   エラー: [PromotionError: invalid_input]
     # }
@@ -113,6 +118,12 @@ class CandidateEvaluation:
             value = getattr(self, name)
             if type(value) is not int or not 0 <= value <= MAX_CASES:
                 raise PromotionError("invalid_input", f"{name} is out of range")
+        for group in ("target", "regression"):
+            for arm in ("champion", "challenger"):
+                name = f"{group}_failures_{arm}"
+                value = getattr(self, name)
+                if type(value) is not int or not 0 <= value <= getattr(self, f"{group}_cases"):
+                    raise PromotionError("invalid_input", f"{name} must be between 0 and {group}_cases")
         for name in ("target_baseline", "target_candidate", "regression_baseline", "regression_candidate"):
             if not _ratio(getattr(self, name)):
                 raise PromotionError("invalid_input", f"{name} must be a finite ratio in [0, 1]")
