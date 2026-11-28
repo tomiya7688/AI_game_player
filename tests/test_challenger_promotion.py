@@ -42,6 +42,10 @@ def evaluation_for(artifact, **overrides):
         "target_candidate": 0.60,
         "regression_baseline": 0.90,
         "regression_candidate": 0.90,
+        "target_failures_champion": 0,
+        "target_failures_challenger": 0,
+        "regression_failures_champion": 0,
+        "regression_failures_challenger": 0,
     }
     values.update(overrides)
     return CandidateEvaluation(**values)
@@ -91,6 +95,35 @@ class PromotionGateTest(unittest.TestCase):
             decision.reasons,
             ("insufficient_regression_cases", "insufficient_target_cases"),
         )
+
+    def test_more_regression_failures_is_rejected_even_with_equal_accuracy(self):
+        # 回帰群の故障がChampionより増えた候補は、母数もaccuracyも変わらなくても専用理由で却下する。
+        decision = self.decide(regression_failures_challenger=12, regression_failures_champion=0)
+        self.assertEqual(decision.reasons, ("regression_failures",))
+        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, DECISION.sha256)
+
+    def test_more_target_failures_is_rejected_with_its_own_reason(self):
+        decision = self.decide(target_failures_challenger=3)
+        self.assertEqual(decision.reasons, ("target_failures",))
+
+    def test_equal_or_fewer_failures_are_not_a_rejection_reason(self):
+        decision = self.decide(
+            regression_failures_champion=4, regression_failures_challenger=4,
+            target_failures_champion=2, target_failures_challenger=0,
+        )
+        self.assertTrue(decision.promoted)
+
+    def test_failure_counts_are_typed_and_bounded_by_their_population(self):
+        for overrides in (
+            {"regression_failures_challenger": 21},  # 母数(20)を超える
+            {"target_failures_champion": -1},
+            {"target_failures_challenger": True},
+            {"regression_failures_champion": 1.0},
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(PromotionError) as context:
+                    evaluation_for(self.artifact, **overrides)
+                self.assertEqual(context.exception.code, "invalid_input")
 
     def test_resource_limit_is_rejected(self):
         criteria = PromotionCriteria(max_parameter_bytes=10)

@@ -243,6 +243,11 @@ def _reject_reasons(
         reasons.append("insufficient_target_cases")
     if evaluation.regression_cases < criteria.min_regression_cases:
         reasons.append("insufficient_regression_cases")
+    # 故障(例外・時間超過・型違反)がChampionより増えた群は、accuracyが同じでも劣化として却下する。
+    if evaluation.target_failures_challenger > evaluation.target_failures_champion:
+        reasons.append("target_failures")
+    if evaluation.regression_failures_challenger > evaluation.regression_failures_champion:
+        reasons.append("regression_failures")
     if _gap(evaluation.target_candidate, evaluation.target_baseline) < criteria.min_target_gain:
         reasons.append("no_target_improvement")
     if _gap(evaluation.regression_baseline, evaluation.regression_candidate) > criteria.max_regression_drop:
