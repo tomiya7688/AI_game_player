@@ -1,0 +1,109 @@
+# Issue #905 OSSゲーム候補の調査（実際に遊ばせる候補）
+
+Parent: #905（関連: #126 利用方針、#96 検証に使えるゲームと利用許諾、#250 実ゲーム検証、#173 評価の接続先）。最終確認日: 2026-11-29。
+
+## 要約
+
+自作の簡易ゲームだけで評価関数・認識・判断を磨くと、自作ゲームの癖に合わせ込んでしまいます。実在のOSSゲームも遊ばせて、その偏りを減らします。この文書は、遊ばせる候補を実装前に比べるための調査表です。**調査だけを行い、ゲーム本体や外部コードはリポジトリへ取り込みません。**
+
+- **推奨（第1段階）は2本です。**
+  1. **ViZDoom**（Doom系のAI研究基盤）。公式のPython APIとGymnasiumラッパーがあり、画像と正解の状態（物体ラベル・深度など）を同時に取れ、同期ステップで時間を止められます。評価関数の生成・改善を、正解つきで試す場に向いています。
+  2. **Shattered Pixel Dungeon**。ターン制で遅延の制約が無く、公式の外部制御APIが確認できない（画面と入力が基本）ため、このプロジェクトの本来の道筋（画面→状態→判断→操作）をそのまま試せます。
+- 第2段階は **FreeOrion**（ターン制、Python AIを内蔵）と **SuperTuxKart**（`pystk2-gymnasium`で状態取得とステップ制御）です。
+- **ほとんどの項目は一次確認が済んでいません。** 下の表の「未確認」は、公式のREADMEやライセンス文書で確認できなかったことを表します。実装前に、使う候補だけを一次確認し直す必要があります（後続Issueを参照）。
+- ライセンスは、どの候補もリポジトリへ同梱せず、利用者側で取得する形を前提にします。
+
+## 調査の方法と信頼度
+
+- 公式サイト、GitHub/GitLabのREADME・LICENSE、公式の文書を調べた結果です。ゲームを実際に起動・接続した検証はしていません。
+- 出典は文書末尾にまとめました。表の事実は、その出典のREADME等に書かれていた内容で、解釈や推測は「推測」と書きます。
+- 一部のサイト（widelands.org、xonotic.org、vizdoom.farama.org、freedoom.github.io）は、この調査環境から接続できず確認できませんでした（下の出典のxonotic.orgは、検索結果上の記述だけで、本文は未確認です）。
+- **最新版の版番号と日付は、年が確認できないものが多く、本文には載せません（出典URLに含まれるものを除く）。** 実装時に確認します。
+
+## 候補の比較
+
+### 入力手段と接続のしやすさ
+
+| 候補 | 入力手段 | 状態を直接読めるか | 既存のAI研究環境 |
+|---|---|---|---|
+| ViZDoom（Doom系） | 公式のPython/C++ API、Gymnasiumラッパー、オフスクリーン描画（機能として記載） | 読める（物体ラベル、深度、アクター一覧、マップ形状ほか） | ViZDoom自体が研究基盤。保守は有志（READMEに「空き時間で維持」） |
+| Shattered Pixel Dungeon | 画面と入力が基本。公式APIは未確認 | 未確認（GPL-3.0のJavaソースなので、改造すれば読める可能性（推測・未検証）） | 未確認 |
+| FreeOrion | AIがPythonで内蔵され、差し替え可能。外部制御APIは未確認 | AI APIで内部状態を扱える可能性（推測・未検証） | 未確認 |
+| SuperTuxKart | PySTK2とGymnasium環境（`pystk2-gymnasium`）。画像情報は無く状態中心 | 読める（コース上の位置など） | PySTK2は有志の研究用ラッパー。アルファ版（PyPIの記載）で保守は不透明 |
+| Widelands | Luaスクリプト（`--script`）とAI試験用の速度調整（`--auto_speed`）。外部制御は未確認 | Lua経由の詳細は未確認 | 未確認 |
+| Minetest / Luanti | サーバ側のLua mod（公式）。RL環境はCraftium（Gymnasium/PettingZoo） | 読める（サーバ側Lua） | Craftiumは「開発初期」と明記。保守は未確認 |
+| Teeworlds | 公式APIは無い。第三者のbotライブラリ・実験的な環境のみ | プロトコルから取れる可能性（推測）。公式文書は未確認 | 成熟した環境は確認できず |
+| Xonotic | 内蔵bot、QuakeCによる改造。外部制御は未確認 | 未確認 | 未確認 |
+| Doom系エンジン + Freedoom | エンジン単体の公式APIは未確認（ViZDoom経由が現実的） | ViZDoom経由 | ViZDoom |
+| ioquake3 / Quakespasm | エージェント用APIの記載なし。ioquake3はヘッドレスのサーバとbotあり | 未確認 | 未確認 |
+| NetHack（NLE） | Gymnasium API。端末文字の状態 | 読める | NLEそのもの。元リポジトリはアーカイブ済みで現行は別リポジトリとの調査報告（未検証） |
+
+### ライセンスと配布
+
+| 候補 | コード | 素材・データ | 同梱・配布の注意 |
+|---|---|---|---|
+| ViZDoom | MIT（ZDoom部分は複数ライセンス） | 既定はFreedoom。Doomの原データは配布不可（ViZDoomのREADME記載） | `pip install vizdoom`（READMEの記載。実際の導入は未検証）。Doom原データは利用者側で用意 |
+| Shattered Pixel Dungeon | GPL-3.0 | 別ライセンスかは未確認 | GPLの条件。同梱せず利用者が取得 |
+| FreeOrion | GPL v2 | CC-BY-SA-3.0（スクリプトはGPL v2とCC-BY-SA-3.0の両方。調査報告・未検証） | 同梱せず利用者が取得 |
+| SuperTuxKart | GPL | `data/licenses`に別記（未確認） | PySTK2もGPL |
+| Widelands | GPL v2+ | 一部はCreative Commons（フォルダごと） | 貢献ではAI生成物を受け付けない方針との調査報告（未検証。貢献する場合のみ関係） |
+| Minetest / Luanti | LGPL-2.1（本家のリポジトリ） | 素材は別ライセンスの記載が本家トップでは未確認 | **要精査**: CraftiumのREADMEは「Luantiのコードは MIT、コンテンツはCC-BY-SA 3.0」と書いており、本家の表記と食い違う |
+| Teeworlds | `license.txt`参照とのみ記載。名称は未確認 | 未確認 | 要確認 |
+| Xonotic | GPL-3.0（リポジトリ） | dataのライセンスはトップで未記載。二次情報は不一致 | **要精査**（dataのライセンス） |
+| Freedoom（Doom系の無料データ） | BSD 3条項に相当 | 同左（著作権表示の保持が条件） | エンジンと別配布。WADを置いて使う |
+| Chocolate Doom | GPL-2.0 | — | GZDoomは未確認 |
+| ioquake3 | GPL v2 | ゲームデータはGPLではなく、Quake 3の別途購入が必要とREADMEに記載。無料の代替は未確認 | 実用上、データの入手が難所 |
+| Quakespasm | GPL v2（コンソール背景のみCC BY 3.0） | Quakeのデータが別途必要 | 同上 |
+| NLE | **未確認**（NetHack本体も未確認） | — | 要確認 |
+
+### 動作環境・評価・遅延・オンライン
+
+| 候補 | 動作環境（確認できた範囲） | 評価の作りやすさ | 遅延の要件 | オンライン・チート |
+|---|---|---|---|---|
+| ViZDoom | Linux・macOS・Windows。wheelはPython 3.11以上。GPU要否は未確認。ヘッドレスの具体手順は未確認 | シナリオで報酬を定義できる。シードの設定方法は未確認 | **同期ステップで時間を止められる**（READMEは単一スレッドで最大約7000ステップ/秒）。非同期は時間倍率に対応 | ローカル実行が前提。自動プレイの規約は未確認 |
+| Shattered Pixel Dungeon | Android/iOS/デスクトップ。CI実行可否は未確認 | 勝敗・スコアの機械可読性は未確認（統計画面とセーブデータはあるが形式は未確認） | **ターン制で待てる**。ポーズ・加速の公式機能は未確認 | 単独・オフライン |
+| FreeOrion | Windows・macOS・Linux。OpenGL 2.1と1280x800以上。サーバ専用・ヘッドレスの詳細は未確認 | セーブとログ依存（形式は未確認） | ターン制で待てる | 単独（対AI）可能。マルチプレイもある |
+| SuperTuxKart | OpenGL 3.3以上が必要。ヘッドレスは本家では未記載 | 順位・ラップ・完走が明確（PySTK2で取得） | リアルタイム。PySTK2はステップ制御的。加速の可否は未確認 | 単独・ローカルサーバ可 |
+| Widelands | Linux・Windows・macOS。ヘッドレスは確認できず | 統計の機械可読性は未確認。`--replay`でリプレイ再生 | リアルタイム戦略。`--auto_speed`あり | 単独（対AI）可能。`--enable_development_testing_tools`でチートモード |
+| Minetest / Luanti | Linux・Windows・macOS・Android。Dockerサーバ手順あり | 目標はmod次第（Craftiumは報酬をLuaで定義） | リアルタイム。Craftiumは遅いエージェント向けに同期（ステップ制御）を持つ | ローカル可。公開サーバの規則は未確認 |
+| Teeworlds | CMakeでヘッドレスサーバをビルド可 | スコアボード・ログあり（詳細未確認）。TDM/CTFは勝敗が明確 | 高頻度入力のリアルタイム2D。加速・ステップは未確認 | ローカルサーバ可。公開サーバのbot規則は未確認 |
+| Xonotic | OS一覧は未確認 | スコアは明確。機械可読な出力は未確認 | 高速FPS。低遅延・高頻度入力が必須 | ローカルbot戦可。古いバージョンは公開サーバ不可との公式記述（調査報告・未検証） |
+| NLE | macOS・Ubuntu・Docker。Python 3.10以上、cmake 3.28以上 | 複数タスクと報酬あり。シード設定は未確認 | ステップ制 | ローカル実行 |
+
+## 推奨と理由（調査者の判断）
+
+調査結果から、このプロジェクトの目的（画面から状態を読み、判断し、評価関数を自分で作って改善する）に照らして選びました。これは事実ではなく判断です。
+
+1. **ViZDoom（最初に試す）**: 状態の正解（物体ラベル・深度）と画像を同時に取れるので、認識の正しさと評価関数の効果を、正解つきで測れます。同期ステップで時間を止められるため、現在の同期Timeout制限（#173のEvaluation Runnerは、1症例の採点に時間の上限があり、超えたものを故障に数える）とも相性が良く、`pip`で入り、Freedoomで素材の配布問題も避けられます。主な懸念は、ヘッドレス手順とシードの設定方法が未確認なことと、保守が有志であることです。
+2. **Shattered Pixel Dungeon（画面のみの道筋の確認）**: 公式のAPIが確認できないので、画面→状態→判断→操作のうち、画面から状態を作る部分を本番と同じ条件で試せます。ターン制のため遅延の制約も緩いです。主な懸念は、勝敗・進行度が機械的に取りにくく、評価の作りが難しいことです。
+3. **第2段階**: FreeOrion（ターン制で、長期の目標管理を試せる）と、SuperTuxKart（状態取得が確実。ただし画像が無く、認識の評価には向かない）。
+4. **今は見送る・参考にとどめる**: Widelands（外部制御・ヘッドレスが確認できない）、NLE（Gymnasiumで接続しやすい端末ゲームだが、ライセンスが未確認で、画面の認識の評価にはならないため、確認後の参考）、Doom系エンジン単体（ViZDoom経由で使うので単独では扱わない）、Teeworlds・Xonotic・ioquake3（成熟したAPIが無く、低遅延を要し、ライセンス・データの確認も要る）、Minetest/Luanti（Craftiumが開発初期で、ライセンスの食い違いも要精査）。
+
+## 未確認項目と後続
+
+- 一次確認が必要な事項は、後続Issueで扱います（下の表）。実装に進む前に、使う候補だけを確認します。
+- 関連: #126（Game Usage / Online / Anti-cheat）。対戦型を使う場合は、利用方針との整合を先に確認します。
+
+| 後続Issue | 内容 |
+|---|---|
+| #908 | ViZDoomの接続可否の検証（ヘッドレス、シード、Python 3.11+のwheel、同期ステップの実測） |
+| #909 | 未確認ライセンスの一次確認（Xonotic data、Craftiumと本家の表記の食い違い、NLE、GZDoom、Shattered Pixel Dungeonの素材、Teeworlds、ioquake3/Quakeのデータの入手） |
+| #910 | Shattered Pixel Dungeonの画面のみ接続の調査（勝敗・進行度を画面から取る方法、起動・終了の自動化） |
+
+## 出典
+
+- ViZDoom: https://github.com/Farama-Foundation/ViZDoom
+- Freedoom: https://github.com/freedoom/freedoom 、https://raw.githubusercontent.com/freedoom/freedoom/master/COPYING.adoc
+- Chocolate Doom: https://github.com/chocolate-doom/chocolate-doom
+- ioquake3: https://github.com/ioquake/ioq3
+- Quakespasm: https://github.com/sezero/quakespasm
+- Shattered Pixel Dungeon: https://github.com/00-Evan/shattered-pixel-dungeon
+- FreeOrion: https://github.com/freeorion/freeorion 、https://github.com/freeorion/freeorion/blob/master/BUILD.md
+- Widelands: https://github.com/widelands/widelands
+- Luanti: https://github.com/luanti-org/luanti
+- Craftium: https://github.com/mikelma/craftium 、https://craftium.readthedocs.io/
+- Teeworlds: https://github.com/teeworlds/teeworlds
+- Xonotic: https://gitlab.com/xonotic/xonotic 、https://www.xonotic.org/posts/2023/xonotic-0-8-6-release（接続できず、検索結果上の記述のみ）
+- SuperTuxKart: https://github.com/supertuxkart/stk-code
+- PySTK2: https://github.com/bpiwowar/pystk2 、https://github.com/bpiwowar/pystk2-gymnasium
+- NLE: https://github.com/heiner/nle
