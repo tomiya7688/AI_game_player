@@ -160834,7 +160834,7 @@
       "module": "tests.test_guard_cloud",
       "path": "tests/test_guard_cloud.py",
       "source_location": {
-        "end_line": 109,
+        "end_line": 135,
         "start_line": 1
       },
       "symbols": [
@@ -161050,7 +161050,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 91,
+            "end_line": 117,
             "start_line": 71
           }
         },
@@ -161082,6 +161082,52 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_sleep_after_keywords_wrappers_and_chains_is_still_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SleepCheckTest.test_sleep_after_keywords_wrappers_and_chains_is_still_counted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 79
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_comment_and_multiline_quoted_text_are_not_sleeps",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SleepCheckTest.test_comment_and_multiline_quoted_text_are_not_sleeps",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 103,
+            "start_line": 100
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_short_or_background_sleep_is_allowed",
           "parameters": [
             {
@@ -161096,8 +161142,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 79
+            "end_line": 109,
+            "start_line": 105
           }
         },
         {
@@ -161119,8 +161165,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 88,
-            "start_line": 85
+            "end_line": 114,
+            "start_line": 111
           }
         },
         {
@@ -161142,8 +161188,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 91,
-            "start_line": 90
+            "end_line": 117,
+            "start_line": 116
           }
         },
         {
@@ -161164,8 +161210,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 105,
-            "start_line": 94
+            "end_line": 131,
+            "start_line": 120
           }
         },
         {
@@ -161187,8 +161233,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 100,
-            "start_line": 95
+            "end_line": 126,
+            "start_line": 121
           }
         },
         {
@@ -161210,8 +161256,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 105,
-            "start_line": 102
+            "end_line": 131,
+            "start_line": 128
           }
         }
       ]

@@ -76,6 +76,32 @@ class SleepCheckTest(unittest.TestCase):
         powershell = {"tool_name": "PowerShell", "tool_input": {"command": "Start-Sleep -Seconds 10"}}
         self.assertEqual(run_guard(powershell).returncode, 2)
 
+    def test_sleep_after_keywords_wrappers_and_chains_is_still_counted(self):
+        for command in (
+            "if true; then sleep 10; fi",
+            "timeout 20 sleep 10",
+            "nohup sleep 10",
+            "! sleep 10",
+            'bash -c "sleep 10"',
+            "sleep 5; sleep 5",  # 連続する短いsleepは合算する
+            "echo a#;sleep 10",  # 語の途中の#はコメントではない
+            "echo $#; sleep 10",
+            "sleep \\\n10",  # 行継続
+            "echo hi # note\nsleep 10",  # コメントは行末まで
+            "sleep 1e1",  # 指数表記
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(run_guard(bash(command)).returncode, 2)
+        for command in ("Start-Sleep -Sec 10", "Start-Sleep -Seconds:10", "Start-Sleep 10"):
+            with self.subTest(command=command):
+                payload = {"tool_name": "PowerShell", "tool_input": {"command": command}}
+                self.assertEqual(run_guard(payload).returncode, 2)
+
+    def test_comment_and_multiline_quoted_text_are_not_sleeps(self):
+        for command in ("echo hi # sleep 10\nls", 'echo "a\nsleep 10"'):
+            with self.subTest(command=command):
+                self.assertEqual(run_guard(bash(command)).returncode, 0)
+
     def test_short_or_background_sleep_is_allowed(self):
         self.assertEqual(run_guard(bash("sleep 5")).returncode, 0)
         self.assertEqual(run_guard(bash("sleep 10", run_in_background=True)).returncode, 0)
