@@ -501,3 +501,4 @@ Key acceptance:
 - Issue #908: ViZDoom 1.3.3の接続可否を実機で検証し、結果を`doc/design/issue-908-vizdoom-feasibility.md`にまとめた（ヘッドレス動作・同一シードで決定的・Python 3.10のwheel無し・約740〜2,000ステップ/秒・ラベル/深度が認識の正解として使える）。コードの変更は無し。
 - Issue #909: OSSゲーム候補のライセンスを公式LICENSE・READMEで一次確認し、`doc/design/issue-905-oss-game-candidates.md`の表と「ライセンスの一次確認の結果」を更新した（NLEはNetHack General Public License、GZDoomはGPL v3、Teeworldsはzlib風とCC-BY-SA 3.0、Craftiumの「コードはMIT」の記載は見つからず）。未確認はXonotic dataの素材、SPDの素材、Quakespasm、Craftium独自部分、リポジトリのメタデータ。
 - Issue #910: Shattered Pixel Dungeon v4.0.3をビルドしXvfbで起動して実機検証し、結果を`doc/design/issue-910-spd-screen-only-feasibility.md`にまとめた（ヘッドレスで動作・XTEST入力・セーブはgzip JSONで状態の正解の候補・カスタムシードはVICTORYバッジかINDEV版が要る・地形と敵の配置は同シードで一致）。後続は#914・#915。コードの変更は無し。
+- Issue #914: Shattered Pixel Dungeonへの画面のみ接続の設計書`doc/design/issue-914-spd-connection-design.md`を追加した（別processのホスト・画面は評価対象でセーブは読み取り専用の正解・INDEV版でシード固定・利用者側ビルド）。実装・調査は#917（死亡・勝利の記録）・#918（ホスト）・#919（画面と入力）・#920（セーブ読取）・#921（画面認識）。コードの変更は無し。
