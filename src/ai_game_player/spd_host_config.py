@@ -1,0 +1,66 @@
+"""Shattered Pixel Dungeonホストの設定。利用者が用意したビルドのパスと、隔離する保存先を指定する。"""
+
+from dataclasses import dataclass
+from pathlib import Path
+import re
+
+from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
+
+DISPLAY_PATTERN = re.compile(r"^:[0-9]{1,3}$")
+SEED_CODE_PATTERN = re.compile(r"^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$")
+MIN_SIZE, MAX_SIZE = 320, 4096
+MAX_TIMEOUT_SECONDS = 600.0
+DEFAULT_READY_MARKER = "[Controllers] added manager"
+
+
+# {
+#   責務: [SpdHostConfig: ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない]
+#   フィールド: [spd_root: 利用者がcloneしたSPDのチェックアウト（gradlewがある場所）,
+#     work_dir: 保存先・ログを置く隔離ディレクトリ。ホストの目印があるか空のものだけ使う,
+#     display: Xvfbのdisplay（例 ":90"）, width/height: 画面の大きさ（画面座標の前提）,
+#     seed_code: 固定するシードコード（例 "ABC-DEF-GHI"）。Noneならランダム,
+#     startup_timeout_s: 描画の準備を待つ上限秒, stop_grace_s: 停止要求から強制停止までの猶予秒,
+#     use_window_manager: キー入力のためにウィンドウマネージャ（openbox）を動かすか,
+#     ready_marker: ゲームの描画が初期化されたことを示すログの文字列]
+# }
+@dataclass(frozen=True)
+class SpdHostConfig:
+    spd_root: Path
+    work_dir: Path
+    display: str = ":90"
+    width: int = 1280
+    height: int = 720
+    seed_code: str | None = None
+    startup_timeout_s: float = 120.0
+    stop_grace_s: float = 10.0
+    use_window_manager: bool = True
+    ready_marker: str = DEFAULT_READY_MARKER
+
+    # {
+    #   責務: [__post_init__: 値の範囲と書式を検査し、不正なら起動前に型つきの失敗にする]
+    #   引数: [なし（フィールドを検査する）] 戻り値: [なし]
+    #   エラー: [SpdHostFailure(INVALID_CONFIG): 書式・範囲の違反]
+    # }
+    def __post_init__(self) -> None:
+        problems = []
+        if not isinstance(self.spd_root, Path) or not isinstance(self.work_dir, Path):
+            problems.append("spd_root and work_dir must be Path")
+        if not isinstance(self.display, str) or not DISPLAY_PATTERN.match(self.display):
+            problems.append("display must look like ':90'")
+        for name in ("width", "height"):
+            value = getattr(self, name)
+            if type(value) is not int or not MIN_SIZE <= value <= MAX_SIZE:
+                problems.append(f"{name} must be an int in [{MIN_SIZE}, {MAX_SIZE}]")
+        if self.seed_code is not None and (
+            not isinstance(self.seed_code, str)
+            or not SEED_CODE_PATTERN.match(self.seed_code)
+        ):
+            problems.append("seed_code must look like 'ABC-DEF-GHI'")
+        for name in ("startup_timeout_s", "stop_grace_s"):
+            value = getattr(self, name)
+            if type(value) not in (int, float) or not 0 < value <= MAX_TIMEOUT_SECONDS:
+                problems.append(f"{name} must be in (0, {MAX_TIMEOUT_SECONDS}]")
+        if not isinstance(self.ready_marker, str) or not self.ready_marker.strip():
+            problems.append("ready_marker must be a non-empty string")
+        if problems:
+            raise SpdHostFailure(SpdHostFailureKind.INVALID_CONFIG, "; ".join(problems))

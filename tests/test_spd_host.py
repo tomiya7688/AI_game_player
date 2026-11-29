@@ -1,0 +1,331 @@
+import os
+import sys
+import tempfile
+import time
+import unittest
+import re
+from pathlib import Path
+
+from ai_game_player.spd_host import SpdHost
+from ai_game_player.spd_host_commands import (
+    game_command,
+    host_environment,
+    settings_path,
+    settings_xml_text,
+    xvfb_command,
+)
+from ai_game_player.spd_host_config import SpdHostConfig
+from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
+from ai_game_player.spd_host_process import start_process_group, stop_process_group
+from ai_game_player.spd_host_workspace import MARKER_NAME, prepare_workspace
+
+POSIX_ONLY = unittest.skipIf(os.name == "nt", "Xvfb host runs on Linux only")
+
+
+def make_config(root: Path, **changes) -> SpdHostConfig:
+    values = {
+        "spd_root": root / "spd",
+        "work_dir": root / "work",
+        "seed_code": "ABC-DEF-GHI",
+    }
+    values.update(changes)
+    return SpdHostConfig(**values)
+
+
+def process_is_running(pid: int) -> bool:
+    """消滅、または親に回収されないゾンビ（Z）なら、実行中ではない。"""
+    stat = Path(f"/proc/{pid}/stat")
+    if stat.exists():
+        return stat.read_text(encoding="utf-8").split()[2] != "Z"
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+class FakeProcess:
+    def __init__(self, name, exit_code=None):
+        self.name = name
+        self.pid = 1000
+        self.exit_code = exit_code
+
+    def poll(self):
+        return self.exit_code
+
+
+class FakeWorld:
+    """起動・停止・ディスプレイ・時計の偽物。起動と停止の順序を記録する。"""
+
+    def __init__(
+        self, marker="READY", display_ok=True, exits=None, fail_start=None, stuck=()
+    ):
+        self.marker = marker
+        self.display_ok = display_ok
+        self.exits = exits or {}
+        self.fail_start = fail_start
+        self.stuck = set(stuck)
+        self.started = []
+        self.stopped = []
+        self.envs = []
+        self.cwds = {}
+        self.now = 0.0
+
+    def starter(self, command, env, log_path, cwd=None):
+        name = log_path.stem
+        if name == self.fail_start:
+            raise OSError("no such file")
+        self.started.append(name)
+        self.envs.append(env)
+        self.cwds[name] = cwd
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        if name == "game" and self.marker is not None:
+            log_path.write_text(f"boot\n{self.marker}\n", encoding="utf-8")
+        return FakeProcess(name, self.exits.get(name))
+
+    def stopper(self, process, grace_s):
+        self.stopped.append(process.name)
+        return process.name not in self.stuck
+
+    def display_ready(self, display):
+        return self.display_ok
+
+    def clock(self):
+        return self.now
+
+    def sleeper(self, seconds):
+        self.now += seconds
+
+
+class ConfigTest(unittest.TestCase):
+    def test_defaults_are_valid_and_bad_values_are_rejected(self):
+        root = Path("/tmp/x")
+        make_config(root)
+        bad = [
+            {"display": "90"},
+            {"width": 100},
+            {"height": "720"},
+            {"seed_code": "abc-def-ghi"},
+            {"seed_code": "ABCDEFGHI"},
+            {"startup_timeout_s": 0},
+            {"stop_grace_s": 9999},
+            {"ready_marker": " "},
+            {"spd_root": "relative"},
+        ]
+        for changes in bad:
+            with self.subTest(changes=changes):
+                with self.assertRaises(SpdHostFailure) as caught:
+                    make_config(root, **changes)
+                self.assertIs(caught.exception.kind, SpdHostFailureKind.INVALID_CONFIG)
+
+    def test_failure_detail_is_bounded(self):
+        failure = SpdHostFailure(SpdHostFailureKind.START_FAILED, "x" * 5000)
+        self.assertEqual(len(failure.detail), 300)
+
+
+class CommandTest(unittest.TestCase):
+    def test_commands_and_environment(self):
+        config = make_config(Path("/tmp/x"))
+        self.assertEqual(xvfb_command(config)[:2], ("Xvfb", ":90"))
+        self.assertIn("1280x720x24", xvfb_command(config))
+        self.assertEqual(game_command(config)[-1], ":desktop:debug")
+        base = {"PATH": "/bin", "DISPLAY": ":0"}
+        env = host_environment(base, config)
+        self.assertEqual(env["DISPLAY"], ":90")
+        self.assertTrue(env["XDG_DATA_HOME"].endswith("work/data"))
+        self.assertEqual(env["PATH"], "/bin")
+        self.assertEqual(base["DISPLAY"], ":0")
+
+    def test_settings_pin_the_seed_and_leave_the_tutorial(self):
+        def entries(text):
+            return dict(re.findall(r'<entry key="([a-z_]+)">([^<]*)</entry>', text))
+
+        with_seed = entries(settings_xml_text(make_config(Path("/tmp/x"))))
+        self.assertEqual(with_seed, {"custom_seed": "ABC-DEF-GHI", "intro": "false"})
+        without_seed = entries(
+            settings_xml_text(make_config(Path("/tmp/x"), seed_code=None))
+        )
+        self.assertEqual(without_seed, {"intro": "false"})
+
+
+class WorkspaceTest(unittest.TestCase):
+    def test_prepare_marks_the_directory_and_resets_the_save_data(self):
+        with tempfile.TemporaryDirectory() as raw:
+            config = make_config(Path(raw))
+            prepare_workspace(config)
+            self.assertTrue((config.work_dir / MARKER_NAME).exists())
+            stale = settings_path(config).parent / "game1" / "game.dat"
+            stale.parent.mkdir(parents=True)
+            stale.write_bytes(b"old")
+            keep = config.work_dir / "logs" / "game.log"
+            keep.parent.mkdir()
+            keep.write_text("keep", encoding="utf-8")
+            prepare_workspace(config)
+            self.assertFalse(stale.exists())
+            self.assertTrue(settings_path(config).exists())
+            self.assertEqual(keep.read_text(encoding="utf-8"), "keep")
+
+    def test_a_foreign_directory_is_never_touched(self):
+        with tempfile.TemporaryDirectory() as raw:
+            config = make_config(Path(raw))
+            config.work_dir.mkdir()
+            (config.work_dir / "mine.txt").write_text("precious", encoding="utf-8")
+            with self.assertRaises(SpdHostFailure) as caught:
+                prepare_workspace(config)
+            self.assertIs(caught.exception.kind, SpdHostFailureKind.INVALID_CONFIG)
+            self.assertEqual(
+                (config.work_dir / "mine.txt").read_text(encoding="utf-8"), "precious"
+            )
+            self.assertFalse((config.work_dir / MARKER_NAME).exists())
+
+    def test_a_file_is_not_a_work_directory(self):
+        with tempfile.TemporaryDirectory() as raw:
+            config = make_config(Path(raw))
+            config.work_dir.write_text("file", encoding="utf-8")
+            with self.assertRaises(SpdHostFailure):
+                prepare_workspace(config)
+
+
+@POSIX_ONLY
+class HostTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def host(self, world, **config_changes):
+        config = make_config(self.root, **config_changes)
+        return SpdHost(
+            config,
+            base_env={"PATH": "/bin"},
+            starter=world.starter,
+            stopper=world.stopper,
+            display_ready=world.display_ready,
+            clock=world.clock,
+            sleeper=world.sleeper,
+        )
+
+    def failure(self, host):
+        with self.assertRaises(SpdHostFailure) as caught:
+            host.start()
+        return caught.exception.kind
+
+    def test_start_launches_in_order_and_returns_the_session(self):
+        world = FakeWorld()
+        host = self.host(world, ready_marker="READY")
+        session = host.start()
+        self.assertEqual(world.started, ["xvfb", "window_manager", "game"])
+        self.assertEqual(session.display, ":90")
+        self.assertTrue(str(session.data_home).endswith("work/data"))
+        self.assertEqual(session.game_pid, 1000)
+        self.assertTrue(all(e["DISPLAY"] == ":90" for e in world.envs))
+        # gradlewはSPDのチェックアウトの中で動かす。他は作業ディレクトリを指定しない
+        self.assertEqual(world.cwds["game"], self.root / "spd")
+        self.assertIsNone(world.cwds["xvfb"])
+        host.ensure_running()
+        host.stop()
+        self.assertEqual(world.stopped, ["game", "window_manager", "xvfb"])
+
+    def test_window_manager_is_optional(self):
+        world = FakeWorld()
+        self.host(world, use_window_manager=False, ready_marker="READY").start()
+        self.assertEqual(world.started, ["xvfb", "game"])
+
+    def test_display_that_never_opens_fails_and_leaves_nothing_running(self):
+        world = FakeWorld(display_ok=False)
+        kind = self.failure(self.host(world, startup_timeout_s=1.0))
+        self.assertIs(kind, SpdHostFailureKind.DISPLAY_NOT_READY)
+        self.assertEqual(world.started, ["xvfb"])
+        self.assertEqual(world.stopped, ["xvfb"])
+
+    def test_xvfb_that_exits_is_reported_as_display_not_ready(self):
+        world = FakeWorld(display_ok=False, exits={"xvfb": 1})
+        self.assertIs(
+            self.failure(self.host(world)), SpdHostFailureKind.DISPLAY_NOT_READY
+        )
+
+    def test_game_that_exits_before_ready_is_a_start_failure(self):
+        world = FakeWorld(marker=None, exits={"game": 3})
+        self.assertIs(self.failure(self.host(world)), SpdHostFailureKind.START_FAILED)
+        self.assertEqual(world.stopped, ["game", "window_manager", "xvfb"])
+
+    def test_game_without_the_ready_marker_times_out(self):
+        world = FakeWorld(marker="something else")
+        kind = self.failure(
+            self.host(world, ready_marker="READY", startup_timeout_s=1.0)
+        )
+        self.assertIs(kind, SpdHostFailureKind.GAME_NOT_READY)
+        self.assertEqual(world.stopped, ["game", "window_manager", "xvfb"])
+
+    def test_missing_executable_is_a_start_failure_and_cleans_up(self):
+        world = FakeWorld(fail_start="game")
+        self.assertIs(self.failure(self.host(world)), SpdHostFailureKind.START_FAILED)
+        self.assertEqual(world.stopped, ["window_manager", "xvfb"])
+
+    def test_ensure_running_reports_unexpected_exit(self):
+        world = FakeWorld(marker="READY")
+        host = self.host(world, ready_marker="READY")
+        with self.assertRaises(SpdHostFailure) as before:
+            host.ensure_running()
+        self.assertIs(before.exception.kind, SpdHostFailureKind.START_FAILED)
+        host.start()
+        host._processes[-1][1].exit_code = 9
+        with self.assertRaises(SpdHostFailure) as after:
+            host.ensure_running()
+        self.assertIs(after.exception.kind, SpdHostFailureKind.UNEXPECTED_EXIT)
+        self.assertIn("game", after.exception.detail)
+
+    def test_stop_tries_every_process_even_if_one_will_not_exit(self):
+        world = FakeWorld(marker="READY", stuck=("window_manager",))
+        host = self.host(world, ready_marker="READY")
+        host.start()
+        with self.assertRaises(SpdHostFailure) as caught:
+            host.stop()
+        self.assertIs(caught.exception.kind, SpdHostFailureKind.STOP_FAILED)
+        self.assertIn("window_manager", caught.exception.detail)
+        self.assertEqual(world.stopped, ["game", "window_manager", "xvfb"])
+        host.stop()
+
+    def test_second_start_is_rejected_and_context_manager_stops_on_error(self):
+        world = FakeWorld(marker="READY")
+        host = self.host(world, ready_marker="READY")
+        host.start()
+        self.assertIs(self.failure(host), SpdHostFailureKind.START_FAILED)
+        host.stop()
+        with self.assertRaises(RuntimeError):
+            with self.host(FakeWorld(marker="READY"), ready_marker="READY"):
+                raise RuntimeError("boom")
+
+
+@POSIX_ONLY
+class ProcessGroupTest(unittest.TestCase):
+    def test_stopping_the_group_also_kills_grandchildren(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            pid_file = root / "grandchild.pid"
+            script = (
+                "import subprocess, sys, time\n"
+                "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+                f"open({str(pid_file)!r}, 'w').write(str(child.pid))\n"
+                "print('leader up', flush=True)\n"
+                "time.sleep(60)\n"
+            )
+            process = start_process_group(
+                (sys.executable, "-c", script),
+                dict(os.environ),
+                root / "logs" / "p.log",
+            )
+            deadline = time.monotonic() + 15
+            while not pid_file.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            grandchild = int(pid_file.read_text(encoding="utf-8"))
+            self.assertTrue(stop_process_group(process, 2.0))
+            time.sleep(0.2)
+            self.assertFalse(process_is_running(grandchild))
+            self.assertIn(
+                "leader up", (root / "logs" / "p.log").read_text(encoding="utf-8")
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

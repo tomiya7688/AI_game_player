@@ -27,6 +27,7 @@
 | [retention_*](#group-pfx-retention) | 5 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 10 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
+| [spd_*](#group-pfx-spd) | 7 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
 | [(その他の直下)](#group-misc-top) | 88 | 接頭辞で束ねられない直下のモジュール |
 
@@ -71,6 +72,7 @@ flowchart LR
     group_pfx_retention["retention_* (5)"]
     group_pkg_runtime["runtime (10)"]
     group_pfx_runtime["runtime_* (8)"]
+    group_pfx_spd["spd_* (7)"]
     group_pkg_ui["ui (5)"]
     group_misc_top["(その他の直下) (88)"]
     group_misc_top -->|7| group_pfx_belief
@@ -365,6 +367,19 @@ flowchart LR
 | [`runtime_mode_controller`](../src/ai_game_player/runtime_mode_controller.py) | `RuntimeModeTransitionError`, `RuntimeModePersistenceError`, `RuntimeModeController` | Mode/PhaseやStep世代が要求操作を許さないことを表す | 5: `event_journal`, `run_control`, `runtime_mode_config`, `runtime_mode_recorder`, `runtime_mode_state` | 2: `light_adaptation`, `light_session` |
 | [`runtime_mode_recorder`](../src/ai_game_player/runtime_mode_recorder.py) | `RuntimeModeRecorder` | Mode/Phase metadataの有界記録待ちとJournal/checkpoint IOを所有する | 3: `atomic_json`, `event_journal`, `runtime_mode_state` | 1: `runtime_mode_controller` |
 | [`runtime_mode_state`](../src/ai_game_player/runtime_mode_state.py) | `RuntimeModeSnapshot`, `RuntimeStepToken` | 利用者選択、実効Mode、Phaseと現在の操作世代を固定してSubsystemへ渡す | 1: `runtime_mode_config` | 3: `light_session`, `runtime_mode_controller`, `runtime_mode_recorder` |
+
+<a id="group-pfx-spd"></a>
+## spd_*
+
+| モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
+|---|---|---|---|---|
+| [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 6: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_process` 他1 | - |
+| [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | 仮想ディスプレイXvfbの起動コマンドを返す | 1: `spd_host_config` | 2: `spd_host`, `spd_host_workspace` |
+| [`spd_host_config`](../src/ai_game_player/spd_host_config.py) | `SpdHostConfig` | ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない | 1: `spd_host_failure` | 3: `spd_host`, `spd_host_commands`, `spd_host_workspace` |
+| [`spd_host_display`](../src/ai_game_player/spd_host_display.py) | - | Xサーバーのunixソケットへ接続でき、ディスプレイが使える状態かを返す | - | 1: `spd_host` |
+| [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 3: `spd_host`, `spd_host_config`, `spd_host_workspace` |
+| [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 1: `spd_host` |
+| [`spd_host_workspace`](../src/ai_game_player/spd_host_workspace.py) | - | ホストが起動した各プロセスのログファイルの場所を返す | 3: `spd_host_commands`, `spd_host_config`, `spd_host_failure` | 1: `spd_host` |
 
 <a id="group-pkg-ui"></a>
 ## ui
