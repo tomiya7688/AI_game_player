@@ -103,7 +103,8 @@
 | [`doc/design/issue-908-vizdoom-feasibility.md`](../doc/design/issue-908-vizdoom-feasibility.md) | Issue 908 ViZDoomの接続可否の検証結果 | ViZDoom 1.3.3 を、ディスプレイ無しのLinuxコンテナで実機検証しました。 | #908 | 2026-11-29 |
 | [`doc/design/issue-910-spd-screen-only-feasibility.md`](../doc/design/issue-910-spd-screen-only-feasibility.md) | Issue 910 Shattered Pixel Dungeon へ画面のみで接続する方法の調査 | Shattered Pixel Dungeon（以下SPD）v4.0.3 を、ディスプレイ無しのLinux上でビルドして起動し、画面の取得と入力の自動化を実機で確かめました。 | #910 | 2026-11-29 |
 | [`doc/design/issue-914-spd-connection-design.md`](../doc/design/issue-914-spd-connection-design.md) | Issue 914 Shattered Pixel Dungeon への画面のみ接続の設計 | SPD v4.0.3 に、画面から状態を取り、入力で操作する形で接続する設計です。 | #914 | 2026-11-29 |
-| [`doc/design/issue-917-spd-save-timing.md`](../doc/design/issue-917-spd-save-timing.md) | Issue 917 SPDのセーブの書き出しタイミングと死亡・勝利の記録 | SPD v4.0.3（:desktop:debug、Xvfb）のセーブの書き出しタイミングを、ファイルの更新を0.2秒間隔で監視して実機で確かめました。 | #917 | 2026-11-29 |
+| [`doc/design/issue-917-spd-save-timing.md`](../doc/design/issue-917-spd-save-timing.md) | Issue 917 SPDのセーブの書き出しタイミング（死亡・勝利の記録は923） | SPD v4.0.3（:desktop:debug、Xvfb）のセーブの書き出しタイミングを、ファイルの更新を0.2秒間隔で監視して実機で確かめました。 | #917 | 2026-11-29 |
+| [`doc/design/issue-923-spd-death-record.md`](../doc/design/issue-923-spd-death-record.md) | Issue 923 SPDの死亡の記録の実機確認 | SPD v4.0.3（:desktop:debug、Xvfb）で、ヒーローを餓死させ、死亡時の記録を実機で確かめました。 | #923 | 2026-11-29 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |

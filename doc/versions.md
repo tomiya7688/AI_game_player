@@ -503,3 +503,4 @@ Key acceptance:
 - Issue #910: Shattered Pixel Dungeon v4.0.3をビルドしXvfbで起動して実機検証し、結果を`doc/design/issue-910-spd-screen-only-feasibility.md`にまとめた（ヘッドレスで動作・XTEST入力・セーブはgzip JSONで状態の正解の候補・カスタムシードはVICTORYバッジかINDEV版が要る・地形と敵の配置は同シードで一致）。後続は#914・#915。コードの変更は無し。
 - Issue #914: Shattered Pixel Dungeonへの画面のみ接続の設計書`doc/design/issue-914-spd-connection-design.md`を追加した（別processのホスト・画面は評価対象でセーブは読み取り専用の正解・INDEV版でシード固定・利用者側ビルド）。実装・調査は#917（死亡・勝利の記録）・#918（ホスト）・#919（画面と入力）・#920（セーブ読取）・#921（画面認識）。コードの変更は無し。
 - Issue #917: SPDのセーブの書き出しタイミングを実機で確認し、`doc/design/issue-917-spd-save-timing.md`にまとめた（ゲーム開始時とウィンドウを閉じたときに書かれ、移動・メニュー・SIGTERMでは書かれない）。死亡・勝利の記録は未確認で#923へ。#914の設計書を反映。コードの変更は無し。
+- Issue #923: SPDを餓死させ、死亡の記録を実機で確認し、`doc/design/issue-923-spd-death-record.md`にまとめた（`rankings.dat`が作られ、`game.dat`は1バイトに切り詰められ、`depth1.dat`が削除される。カスタムシードの対局は集計に入らない）。#917のキー入力の判断を訂正（チュートリアル中は空腹が進まない）。勝利は未確認。コードの変更は無し。
