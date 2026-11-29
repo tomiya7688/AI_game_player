@@ -2581,6 +2581,33 @@ classDiagram
         +register()
         +get_model()
     }
+    class SpdHostSession {
+    }
+    class SpdHost {
+        +__init__()
+        +start()
+        +ensure_running()
+        +stop()
+        +__enter__()
+        +__exit__()
+        +_launch()
+        +_wait_for_display()
+        +_wait_for_game_ready()
+        +_read_log()
+        +_stop_all()
+        +_stop_all_quietly()
+    }
+    class SpdHostConfig {
+        +__post_init__()
+    }
+    str <|-- SpdHostFailureKind
+    Enum <|-- SpdHostFailureKind
+    class SpdHostFailureKind {
+    }
+    Exception <|-- SpdHostFailure
+    class SpdHostFailure {
+        +__init__()
+    }
     ValueError <|-- StageEnvelopeError
     class StageEnvelopeError {
         +__init__()

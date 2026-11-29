@@ -22,7 +22,7 @@ SPD v4.0.3 に、画面から状態を取り、入力で操作する形で接続
 実装・調査は5つのIssueに分けます。
 
 - [#917](https://github.com/tomiya7688/AI_game_player/issues/917)（調査。完了）: セーブの書き出しタイミング（階の生成時とウィンドウを閉じたときに書かれ、移動では書かれない）。死亡・勝利の記録は未確認で、[#923](https://github.com/tomiya7688/AI_game_player/issues/923)へ
-- [#918](https://github.com/tomiya7688/AI_game_player/issues/918)（実装）: プロセスホスト
+- [#918](https://github.com/tomiya7688/AI_game_player/issues/918)（実装。完了）: プロセスホスト（`spd_host.py`。実機で、起動12.6秒・停止0.4秒・プロセスの残りなしを確認）
 - [#919](https://github.com/tomiya7688/AI_game_player/issues/919)（実装）: 画面取得と入力のAdapter
 - [#920](https://github.com/tomiya7688/AI_game_player/issues/920)（実装）: セーブJSONの読み取りと照合
 - [#921](https://github.com/tomiya7688/AI_game_player/issues/921)（調査）: 画面からの認識の方法・精度と、認識結果を照合へ渡す形
