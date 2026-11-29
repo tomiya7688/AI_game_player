@@ -101,6 +101,7 @@
 | [`doc/design/issue-895-reading-indexes.md`](../doc/design/issue-895-reading-indexes.md) | Issue 895 読む時のトークンを減らす目次・責務表・依存図の自動生成 | 設計書やソースを読む時に、探すためだけに読む量を減らす。 | #19 | 2026-11-09 |
 | [`doc/design/issue-905-oss-game-candidates.md`](../doc/design/issue-905-oss-game-candidates.md) | Issue 905 OSSゲーム候補の調査（実際に遊ばせる候補） | 自作の簡易ゲームだけで評価関数・認識・判断を磨くと、自作ゲームの癖に合わせ込んでしまいます。 | #905 | 2026-11-29 |
 | [`doc/design/issue-908-vizdoom-feasibility.md`](../doc/design/issue-908-vizdoom-feasibility.md) | Issue 908 ViZDoomの接続可否の検証結果 | ViZDoom 1.3.3 を、ディスプレイ無しのLinuxコンテナで実機検証しました。 | #908 | 2026-11-29 |
+| [`doc/design/issue-910-spd-screen-only-feasibility.md`](../doc/design/issue-910-spd-screen-only-feasibility.md) | Issue 910 Shattered Pixel Dungeon へ画面のみで接続する方法の調査 | Shattered Pixel Dungeon（以下SPD）v4.0.3 を、ディスプレイ無しのLinux上でビルドして起動し、画面の取得と入力の自動化を実機で確かめました。 | #910 | 2026-11-29 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |
