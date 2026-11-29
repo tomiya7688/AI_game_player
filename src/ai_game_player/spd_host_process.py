@@ -64,7 +64,9 @@ def stop_process_group(process: subprocess.Popen[bytes], grace_s: float) -> bool
         except subprocess.TimeoutExpired:
             pass
     kill_signal = getattr(signal, "SIGKILL", signal.SIGTERM)
-    # リーダーが終了していても、孫プロセスが残りうるので、グループへ強制停止を送る
+    # リーダーが終了していても孫プロセスが残りうるので、グループへ強制停止を送る。
+    # リーダーを回収した後はpgidが他のプロセスに再利用される可能性がごく小さく残るが、
+    # 孫プロセス（Gradleが起動するJava）を残さないことを優先する。
     _signal_group(process, kill_signal)
     try:
         process.wait(timeout=KILL_WAIT_SECONDS)

@@ -5,8 +5,6 @@ from pathlib import Path
 
 from ai_game_player.spd_host_config import SpdHostConfig
 
-SETTINGS_RELATIVE_DIR = Path(".shatteredpixel") / "shattered-pixel-dungeon"
-
 
 # {
 #   責務: [xvfb_command: 仮想ディスプレイXvfbの起動コマンドを返す]
@@ -50,32 +48,6 @@ def game_command(config: SpdHostConfig) -> tuple[str, ...]:
 # }
 def data_home(config: SpdHostConfig) -> Path:
     return config.work_dir / "data"
-
-
-# {
-#   責務: [settings_path: ゲームが読む設定ファイルの場所を返す。保存先はXDG_DATA_HOMEで隔離される]
-#   引数: [config: 設定] 戻り値: [settings.xmlのパス]
-# }
-def settings_path(config: SpdHostConfig) -> Path:
-    return data_home(config) / SETTINGS_RELATIVE_DIR / "settings.xml"
-
-
-# {
-#   責務: [settings_xml_text: ホストが決める設定だけを持つsettings.xmlの本文を返す。
-#     introを偽にするのは、チュートリアル中は空腹が進まず、勝敗の検証ができないため。
-#     version等の他のキーは書かず、ゲームが初回起動の流れで補う]
-#   引数: [config: seed_codeを持つ設定。書式は設定の検査で保証済み] 戻り値: [XMLの文字列]
-# }
-def settings_xml_text(config: SpdHostConfig) -> str:
-    entries = []
-    if config.seed_code is not None:
-        entries.append(f'<entry key="custom_seed">{config.seed_code}</entry>')
-    entries.append('<entry key="intro">false</entry>')
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">\n'
-        "<properties>\n" + "\n".join(entries) + "\n</properties>\n"
-    )
 
 
 # {

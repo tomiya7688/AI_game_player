@@ -292,12 +292,15 @@
     {"site": "ai_game_player.ui.shell:ShellStateStore", "data_class": "app_config", "paths": ["data/shell_state.json"]},
     {"site": "ai_game_player.ui_embedding:EmbeddingCache", "data_class": "ui_metadata", "paths": []},
     {"site": "ai_game_player.ui_embedding:EmbeddingMemory", "data_class": "ui_metadata", "paths": []},
-    {"site": "ai_game_player.ui_recognition:UiRecognitionMemory", "data_class": "ui_metadata", "paths": []}
+    {"site": "ai_game_player.ui_recognition:UiRecognitionMemory", "data_class": "ui_metadata", "paths": []},
+    {"site": "ai_game_player.spd_host_process:start_process_group", "data_class": null, "paths": [], "note": "SPDホストが起動した外部プロセス（Xvfb・ウィンドウマネージャ・ゲーム）の標準出力・標準エラーを、work_dir/logsのログへ追記する。このアプリのuser dataは書かない（第三者ゲームの起動ログ）。"},
+    {"site": "ai_game_player.spd_host_workspace:prepare_workspace", "data_class": null, "paths": [], "note": "SPDホストの作業領域に、ホストの目印とゲームのsettings.xml（custom_seedとintroだけ）を書く。work_dirは隔離した別ディレクトリで、このアプリのuser dataは書かない。"}
   ],
   "transmitters": [
     {"site": "ai_game_player.provider:OllamaProvider.list_models", "data_classes": [], "note": "model一覧取得（GET）。利用者dataを送らない。"},
     {"site": "ai_game_player.provider:OllamaProvider.assess_outcome", "data_classes": ["ocr_text", "ui_metadata"], "note": "ScreenObservation.to_dict()（OCR全文・features）を設定endpointへ送る。"},
-    {"site": "ai_game_player.provider:OllamaProvider._request_decision", "data_classes": ["decision_context", "ocr_text", "ui_metadata", "history", "model_output", "knowledge"], "note": "knowledge（候補の参考知識抜粋・明示opt-inのknowledge_projection）はremote:neverのclassだが現行payloadに入るため事実どおり宣言する。既知の差分としてtests/test_data_inventory.pyのKNOWN_REMOTE_GAPに限定し、#226で解消する。choose_context()はDecision Context（OCR抜粋・画面要約・候補の評価=model_output・直前結果・履歴）、旧choose()はScreenObservationと候補を設定endpointへ送る。field→classの対応はtests/test_provider_wire_data_classes.py。"}
+    {"site": "ai_game_player.provider:OllamaProvider._request_decision", "data_classes": ["decision_context", "ocr_text", "ui_metadata", "history", "model_output", "knowledge"], "note": "knowledge（候補の参考知識抜粋・明示opt-inのknowledge_projection）はremote:neverのclassだが現行payloadに入るため事実どおり宣言する。既知の差分としてtests/test_data_inventory.pyのKNOWN_REMOTE_GAPに限定し、#226で解消する。choose_context()はDecision Context（OCR抜粋・画面要約・候補の評価=model_output・直前結果・履歴）、旧choose()はScreenObservationと候補を設定endpointへ送る。field→classの対応はtests/test_provider_wire_data_classes.py。"},
+    {"site": "ai_game_player.spd_host_display:display_accepts_connections", "data_classes": [], "note": "ローカルのX11 unixソケットへ接続して閉じるだけ。dataを送らず、外部へも送信しない。"}
   ],
   "non_data_paths": {
     "assets": "同梱の読取専用asset",
@@ -309,7 +312,13 @@
     "data/games/sandbox": "game directoryの既定root。中のfileは各writerで分類する",
     "state.lock": "lock file。dataを書かない",
     ".checkpoint.json": "Experience readerが読むだけのcheckpoint名",
-    "runtime.log": "event kind名。file pathではない"
+    "runtime.log": "event kind名。file pathではない",
+    "data": "SPDホストの隔離した保存先（XDG_DATA_HOME）の名前。第三者ゲームのsave/設定で、このアプリのuser dataではない",
+    ".shatteredpixel": "第三者ゲーム（Shattered Pixel Dungeon）が保存先に作るディレクトリ名。このアプリのuser dataではない",
+    "shattered-pixel-dungeon": "第三者ゲームの保存先ディレクトリ名。このアプリのuser dataではない",
+    "settings.xml": "ホストが第三者ゲームのために書く設定ファイル名（custom_seedとintroだけ）。このアプリのuser dataではない",
+    "logs": "SPDホストの子プロセスのログ置き場の名前。このアプリのuser dataではない",
+    "gradlew": "利用者が用意した第三者ゲームのビルド起動スクリプト名。読み取り・実行するだけで、書かない"
   },
   "forbidden_field_names": [
     "access_token",

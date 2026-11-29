@@ -10,14 +10,17 @@ from ai_game_player.spd_host import SpdHost
 from ai_game_player.spd_host_commands import (
     game_command,
     host_environment,
-    settings_path,
-    settings_xml_text,
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
 from ai_game_player.spd_host_process import start_process_group, stop_process_group
-from ai_game_player.spd_host_workspace import MARKER_NAME, prepare_workspace
+from ai_game_player.spd_host_workspace import (
+    MARKER_NAME,
+    prepare_workspace,
+    settings_path,
+    settings_xml_text,
+)
 
 POSIX_ONLY = unittest.skipIf(os.name == "nt", "Xvfb host runs on Linux only")
 
@@ -185,6 +188,25 @@ class WorkspaceTest(unittest.TestCase):
             with self.assertRaises(SpdHostFailure):
                 prepare_workspace(config)
 
+    def test_symbolic_links_are_never_followed(self):
+        for link_name in ("data", MARKER_NAME, "logs"):
+            with self.subTest(link=link_name):
+                with tempfile.TemporaryDirectory() as raw:
+                    config = make_config(Path(raw))
+                    outside = Path(raw) / "outside"
+                    outside.mkdir()
+                    config.work_dir.mkdir()
+                    (config.work_dir / MARKER_NAME).write_text("x", encoding="utf-8")
+                    link = config.work_dir / link_name
+                    link.unlink(missing_ok=True)
+                    link.symlink_to(outside)
+                    with self.assertRaises(SpdHostFailure) as caught:
+                        prepare_workspace(config)
+                    self.assertIs(
+                        caught.exception.kind, SpdHostFailureKind.INVALID_CONFIG
+                    )
+                    self.assertEqual(list(outside.iterdir()), [])
+
 
 @POSIX_ONLY
 class HostTest(unittest.TestCase):
@@ -284,7 +306,13 @@ class HostTest(unittest.TestCase):
         self.assertIs(caught.exception.kind, SpdHostFailureKind.STOP_FAILED)
         self.assertIn("window_manager", caught.exception.detail)
         self.assertEqual(world.stopped, ["game", "window_manager", "xvfb"])
+        # 止まらなかったプロセスは追跡を続け、再度のstopで止め直せる。再起動はできない
+        self.assertIs(self.failure(host), SpdHostFailureKind.START_FAILED)
+        world.stuck = set()
         host.stop()
+        self.assertEqual(world.stopped[3:], ["window_manager"])
+        host.stop()
+        self.assertEqual(world.stopped[3:], ["window_manager"])
 
     def test_second_start_is_rejected_and_context_manager_stops_on_error(self):
         world = FakeWorld(marker="READY")
@@ -295,6 +323,29 @@ class HostTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             with self.host(FakeWorld(marker="READY"), ready_marker="READY"):
                 raise RuntimeError("boom")
+
+    def test_a_stale_log_marker_from_a_previous_run_is_not_a_ready_signal(self):
+        world = FakeWorld(marker=None, exits={"game": 3})
+        host = self.host(world, ready_marker="READY")
+        log = self.root / "work" / "logs" / "game.log"
+        log.parent.mkdir(parents=True)
+        (self.root / "work" / MARKER_NAME).write_text("x", encoding="utf-8")
+        log.write_text("old run\nREADY\n", encoding="utf-8")
+        self.assertIs(self.failure(host), SpdHostFailureKind.START_FAILED)
+
+    def test_missing_xvfb_is_a_start_failure(self):
+        world = FakeWorld(fail_start="xvfb")
+        self.assertIs(self.failure(self.host(world)), SpdHostFailureKind.START_FAILED)
+        self.assertEqual(world.stopped, [])
+
+    def test_ensure_running_notices_any_process_not_only_the_game(self):
+        world = FakeWorld(marker="READY")
+        host = self.host(world, ready_marker="READY")
+        host.start()
+        host._processes[1][1].exit_code = 2
+        with self.assertRaises(SpdHostFailure) as caught:
+            host.ensure_running()
+        self.assertIn("window_manager", caught.exception.detail)
 
 
 @POSIX_ONLY

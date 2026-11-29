@@ -142,8 +142,8 @@ class SpdHost:
             )
 
     # {
-    #   責務: [__enter__/__exit__: with文でstartとstopを対にする]
-    #   引数: [例外情報] 戻り値: [enter: SpdHostSession, exit: None（例外は握りつぶさない）]
+    #   責務: [__enter__/__exit__: with文でstartとstopを対にする。exitは本文の例外を握りつぶさず、停止の失敗も通知しない（本文の例外を隠さないため）]
+    #   引数: [例外情報] 戻り値: [enter: SpdHostSession, exit: None]
     # }
     def __enter__(self) -> SpdHostSession:
         return self.start()
@@ -152,7 +152,8 @@ class SpdHost:
         self._stop_all_quietly()
 
     # {
-    #   責務: [_launch: 1つのプロセスをログつきで起動し、起動順の一覧へ記録する]
+    #   責務: [_launch: 1つのプロセスを新しいログつきで起動し、起動順の一覧へ記録する。
+    #     前回のログに準備完了の目印が残っていても誤判定しないよう、起動前に同名のログを消す]
     #   引数: [name: 名前, command: コマンド, env: 環境変数, cwd: 作業ディレクトリ。Noneなら引き継ぐ] 戻り値: [Popen相当]
     #   エラー: [SpdHostFailure(START_FAILED): 実行ファイルが無い・起動できない]
     # }
@@ -163,8 +164,10 @@ class SpdHost:
         env: dict[str, str],
         cwd: Path | None = None,
     ) -> Any:
+        path = log_path(self._config, name)
+        path.unlink(missing_ok=True)
         try:
-            process = self._starter(command, env, log_path(self._config, name), cwd)
+            process = self._starter(command, env, path, cwd)
         except OSError as error:
             raise SpdHostFailure(
                 SpdHostFailureKind.START_FAILED,
@@ -220,7 +223,8 @@ class SpdHost:
             self._sleeper(POLL_SECONDS)
 
     # {
-    #   責務: [_read_log: ログの先頭からMAX_LOG_BYTESまでを文字列で読む。無ければ空文字列]
+    #   責務: [_read_log: ログの先頭からMAX_LOG_BYTESまでを文字列で読む。無ければ空文字列。
+    #     目印が上限より後ろに出る場合は見つからず、時間切れ（GAME_NOT_READY）になる]
     #   引数: [path: ログファイル] 戻り値: [文字列。不正なバイトは置換する]
     # }
     @staticmethod
@@ -232,15 +236,18 @@ class SpdHost:
             return ""
 
     # {
-    #   責務: [_stop_all: 起動と逆の順に全プロセスを止め、止まらなかったものの名前を返す。一覧は空にする]
+    #   責務: [_stop_all: 起動と逆の順に全プロセスを止め、止まらなかったものの名前を返す。
+    #     止まらなかったプロセスは一覧に残し、再度のstopで止め直せるようにする（追跡を失わない）]
     #   引数: [なし] 戻り値: [止まらなかったプロセスの名前のlist]
     # }
     def _stop_all(self) -> list[str]:
         survivors = []
+        remaining = []
         for name, process in reversed(self._processes):
             if not self._stopper(process, self._config.stop_grace_s):
                 survivors.append(name)
-        self._processes = []
+                remaining.append((name, process))
+        self._processes = list(reversed(remaining))
         return survivors
 
     # {
