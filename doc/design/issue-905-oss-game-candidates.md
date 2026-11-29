@@ -73,18 +73,19 @@ Last-Checked: 2026-11-29
 | 候補 | コード | 素材・データ | 同梱・配布の注意 |
 |---|---|---|---|
 | ViZDoom | MIT（ZDoom部分は複数ライセンス） | 既定はFreedoom。Doomの原データは配布不可（ViZDoomのREADME記載） | `pip install vizdoom`（READMEの記載。実際の導入は未検証）。Doom原データは利用者側で用意 |
-| Shattered Pixel Dungeon | GPL-3.0 | 別ライセンスかは未確認 | GPLの条件。同梱せず利用者が取得 |
+| Shattered Pixel Dungeon | GPL-3.0（`LICENSE.txt`がGPL v3の全文。確認済み） | 画像・音声の別ライセンスは、READMEとLICENSE.txtに記載が見つからず**未確認** | GPLの条件。同梱せず利用者が取得 |
 | FreeOrion | GPL v2 | CC-BY-SA-3.0（スクリプトはGPL v2とCC-BY-SA-3.0の両方。調査報告・未検証） | 同梱せず利用者が取得 |
 | SuperTuxKart | GPL | `data/licenses`に別記（未確認） | PySTK2もGPL |
 | Widelands | GPL v2+ | 一部はCreative Commons（フォルダごと） | 貢献ではAI生成物を受け付けない方針との調査報告（未検証。貢献する場合のみ関係） |
-| Minetest / Luanti | LGPL-2.1（本家のリポジトリ） | 素材は別ライセンスの記載が本家トップでは未確認 | **要精査**: CraftiumのREADMEは「Luantiのコードは MIT、コンテンツはCC-BY-SA 3.0」と書いており、本家の表記と食い違う |
-| Teeworlds | `license.txt`参照とのみ記載。名称は未確認 | 未確認 | 要確認 |
-| Xonotic | GPL-3.0（リポジトリ） | dataのライセンスはトップで未記載。二次情報は不一致 | **要精査**（dataのライセンス） |
+| Minetest / Luanti | LGPL-2.1以上（`LICENSE.txt`のコード節。確認済み） | テクスチャ・音声はCC BY-SA 3.0（一部はApache 2、CC BY-SA 4.0）。`LICENSE.txt`冒頭に明記（確認済み） | CraftiumのREADMEと`LICENSE.txt`（`mikelma/craftium`のmain）は、確認した時点でLuanti本家と同じ内容で、「コードはMIT」の記載は**見つからなかった**（Issue #905の時点の食い違いは再現せず）。Craftium独自部分（PythonのラッパーなどLuanti以外）のライセンスは**未確認** |
+| Teeworlds | zlib風の独自ライセンス（`license.txt`、Magnus Auvinen。無保証・改変と再配布は自由・出所の偽りと改変表示の義務・表示の保持）。確認済み | `data`・`datasrc`はCC-BY-SA 3.0（フォントは別ライセンス）。確認済み | `src/engine/external`の同梱ライブラリは各自のライセンス。同梱せず利用者が取得 |
+| Xonotic | `COPYING`によると、公式リリースとTeam Xonotic所有ブランチのソースは**GPL v3以上**、エンジンDarkPlacesは**GPL v2以上**（`qcsrc/`の一部は別ライセンス）。確認済み | dataの画像・音声・マップについて、`COPYING`は「ソースファイル」と書くのみで、素材の扱いを明記していない。`xonotic-data.pk3dir`のトップには`COPYING`・`LICENSE`・`README.md`が見つからない（取得は404）ため、**未確認** | 同梱せず利用者が取得。素材ごとのライセンスは、使う前に個別に確認する |
 | Freedoom（Doom系の無料データ） | BSD 3条項に相当 | 同左（著作権表示の保持が条件） | エンジンと別配布。WADを置いて使う |
-| Chocolate Doom | GPL-2.0 | — | GZDoomは未確認 |
-| ioquake3 | GPL v2 | ゲームデータはGPLではなく、Quake 3の別途購入が必要とREADMEに記載。無料の代替は未確認 | 実用上、データの入手が難所 |
-| Quakespasm | GPL v2（コンソール背景のみCC BY 3.0） | Quakeのデータが別途必要 | 同上 |
-| NLE | **未確認**（NetHack本体も未確認） | — | 要確認 |
+| Chocolate Doom | GPL-2.0（#905時点の記述。今回は未確認） | — | — |
+| GZDoom | GPL v3（`LICENSE`がGPL v3の全文。確認済み。同梱の外部コードが別ライセンスかは未確認） | — | GPLの条件。同梱せず利用者が取得 |
+| ioquake3 | GPL v2（`COPYING.txt`がGPL v2の全文。確認済み） | READMEに「ソースはGPLv2、ゲームデータはGPLではない。Quake 3 Arenaは購入が必要」と明記（確認済み）。READMEには、独自のゲームを作る場合の案内（「Creating standalone games」）がある。無料で配布できる代替データの有無は**未確認** | 実用上、データの入手が難所 |
+| Quakespasm | GPL v2（コンソール背景のみCC BY 3.0。#905時点の記述） | Quakeのデータが別途必要（#905時点の記述。今回は**未確認**）。公式READMEは、想定したURL（`sezero/quakespasm`の`Quakespasm/Quakespasm.txt`など）が404で、今回**未確認** | 同上 |
+| NLE | **NetHack General Public License**（`heiner/nle`の`LICENSE`は、NetHack 3.7の`dat/license`と全文が一致。確認済み）。GPLとは別のライセンス | — | 同梱せず利用者が取得。現行の管理リポジトリ・アーカイブ状態は、今回リポジトリのメタデータを取得できず**未確認** |
 
 ### 動作環境・評価・遅延・オンライン
 
@@ -110,7 +111,36 @@ Last-Checked: 2026-11-29
 1. **ViZDoom（最初に試す）**: 状態の正解（物体ラベル・深度）と画像を同時に取れるので、認識の正しさと評価関数の効果を、正解つきで測れます。同期ステップで時間を止められるため、現在の同期Timeout制限（#173のEvaluation Runnerは、1症例の採点に時間の上限があり、超えたものを故障に数える）とも相性が良く、`pip`で入り、Freedoomで素材の配布問題も避けられます。主な懸念は、ヘッドレス手順とシードの設定方法が未確認なことと、保守が有志であることです。同期ステップで止まるのは**ゲーム内時間**であり、採点処理の経過時間ではありません。#173の時間上限は、採点の呼び出しが戻ったあとに超過を判定する仕組みで、強制停止ではないため、止まらない呼び出しは待ち続けます。強制停止には、別のworkerまたはprocessが必要です。
 2. **Shattered Pixel Dungeon（画面のみの道筋の確認）**: 公式のAPIが確認できないので、画面→状態→判断→操作のうち、画面から状態を作る部分を本番と同じ条件で試せます。ターン制のため遅延の制約も緩いです。主な懸念は、勝敗・進行度が機械的に取りにくく、評価の作りが難しいことです。
 3. **第2段階**: FreeOrion（ターン制で、長期の目標管理を試せる）と、SuperTuxKart（状態取得が確実。ただし画像が無く、認識の評価には向かない）。
-4. **今は見送る・参考にとどめる**: Widelands（外部制御・ヘッドレスが確認できない）、NLE（Gymnasiumで接続しやすい端末ゲームだが、ライセンスが未確認で、画面の認識の評価にはならないため、確認後の参考）、Doom系エンジン単体（ViZDoom経由で使うので単独では扱わない）、Teeworlds・Xonotic・ioquake3（成熟したAPIが無く、低遅延を要し、ライセンス・データの確認も要る）、Minetest/Luanti（Craftiumが開発初期で、ライセンスの食い違いも要精査）。
+4. **今は見送る・参考にとどめる**: Widelands（外部制御・ヘッドレスが確認できない）、NLE（Gymnasiumで接続しやすい端末ゲームだが、ライセンスはNetHack General Public Licenseと確認したが（#909）、画面の認識の評価にはならないため、参考）、Doom系エンジン単体（ViZDoom経由で使うので単独では扱わない）、Teeworlds・Xonotic・ioquake3（成熟したAPIが無く、低遅延を要し、Xonotic dataの素材やQuakeのデータの確認も要る）、Minetest/Luanti（Craftiumが開発初期で、Craftium独自部分のライセンスも未確認）。
+
+## ライセンスの一次確認の結果（#909）
+
+各リポジトリの公式`LICENSE`・`COPYING`・READMEの本文を、2026-11-29に取得して確認しました（リポジトリのメタデータ=アーカイブ状態などは取得できず、未確認です）。取得元は次のraw URL（既定ブランチの先頭。コミットSHAは記録していません）です。
+
+- Xonotic: `https://gitlab.com/xonotic/xonotic/-/raw/master/COPYING`
+- Luanti: `https://raw.githubusercontent.com/luanti-org/luanti/master/LICENSE.txt`、`README.md`
+- Craftium: `https://raw.githubusercontent.com/mikelma/craftium/main/LICENSE.txt`、`README.md`
+- NLE: `https://raw.githubusercontent.com/heiner/nle/main/LICENSE`（NetHack: `https://raw.githubusercontent.com/NetHack/NetHack/NetHack-3.7/dat/license`と比較して全文一致）
+- GZDoom: `https://raw.githubusercontent.com/ZDoom/gzdoom/master/LICENSE`
+- Shattered Pixel Dungeon: `https://raw.githubusercontent.com/00-Evan/shattered-pixel-dungeon/master/LICENSE.txt`、`README.md`
+- Teeworlds: `https://raw.githubusercontent.com/teeworlds/teeworlds/master/license.txt`
+- ioquake3: `https://raw.githubusercontent.com/ioquake/ioq3/main/README.md`、`COPYING.txt`本資料は法的な助言ではなく、結論を出していません。
+
+同梱・再配布と、利用者側で取得する形にしたときの注意:
+
+- **同梱しない方針は全候補で共通**: リポジトリへは取り込まず、利用者が公式の配布元から取得する。
+- **GPL系（Shattered Pixel Dungeon、GZDoom、Xonotic、ioquake3、Quakespasm）**: 改変・再配布をする場合に条件が働く。利用者が取得して使う形が、再配布にあたるかどうかは、下の論点1に残す。
+- **NLE（NetHack General Public License）**: GPLとは別の独自ライセンスで、条件はNetHack本体に準じる。組み込む形（Pythonのimport）にする場合は、条件を確認する。
+- **Teeworlds（zlib風 + データはCC-BY-SA 3.0）**: コードの条件は緩い。データはCC-BY-SA 3.0。改変して配る場合の条件は、論点3に残す。
+- **Luanti / Craftium（LGPL-2.1以上、素材はCC BY-SA 3.0）**: Craftium独自部分のライセンスが未確認。
+- **ioquake3・Quakespasm**: エンジンだけではゲームにならず、Quakeのデータの入手が別途要る。
+
+法的な判断が必要な論点（結論は出さない）:
+
+1. GPLのプログラムを外部processとして動かし、画面やAPI経由で操作するだけの場合に、こちらのコードへGPLが及ぶか。
+2. ViZDoomなどのライブラリとして`import`する形にした場合の、ライセンスの組み合わせ（ViZDoomはMIT、ZDoom由来部分は複数ライセンス）。
+3. CC-BY-SA 3.0の素材を、学習・評価のために画面として取り込み、結果を公開するときの表示と同条件配布の範囲。
+4. Doom・Quakeの原データを、利用者が合法に入手した前提で使う場合の、リポジトリ側の注意書きの範囲。
 
 ## 未確認項目と後続
 
