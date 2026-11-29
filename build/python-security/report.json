@@ -1,0 +1,3050 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "scanned_files": 347,
+  "blocking_findings": 0,
+  "findings": [
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/action_executor.py",
+      "line": 388,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/atomic_json.py",
+      "line": 70,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "src/ai_game_player/bounded_planner.py",
+      "line": 9,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "src/ai_game_player/bounded_planner.py",
+      "line": 269,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B603:src/ai_game_player/bounded_planner.py",
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/capture_region.py",
+      "line": 227,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/capture_region.py",
+      "line": 242,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/experience.py",
+      "line": 338,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 7,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 381,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B603:src/ai_game_player/fail_safe_runtime.py",
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 975,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 1023,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 1080,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 1115,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 1186,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 1257,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/fail_safe_runtime.py",
+      "line": 1318,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B110:src/ai_game_player/fail_safe_runtime.py",
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/game_2048_adapter.py",
+      "line": 96,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "src/ai_game_player/game_2048_transition.py",
+      "line": 128,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "src/ai_game_player/game_2048_transition.py",
+      "line": 151,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/game_session.py",
+      "line": 489,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/game_session.py",
+      "line": 496,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/heartbeat_diagnostic.py",
+      "line": 132,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/heartbeat_diagnostic.py",
+      "line": 153,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/heartbeat_diagnostic.py",
+      "line": 172,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/learning_dataset.py",
+      "line": 283,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "src/ai_game_player/noisy_provider.py",
+      "line": 32,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "src/ai_game_player/noisy_provider.py",
+      "line": 33,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/orphan_reconciler.py",
+      "line": 971,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/orphan_reconciler.py",
+      "line": 1143,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/orphan_reconciler.py",
+      "line": 1185,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/pipeline.py",
+      "line": 804,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/pipeline.py",
+      "line": 813,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/planner_provider.py",
+      "line": 215,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/planner_provider.py",
+      "line": 255,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/planner_provider.py",
+      "line": 294,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/planner_provider.py",
+      "line": 459,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/planning_worker_diagnostic.py",
+      "line": 116,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/planning_worker_diagnostic.py",
+      "line": 302,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/planning_worker_diagnostic.py",
+      "line": 328,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B310",
+      "path": "src/ai_game_player/provider.py",
+      "line": 156,
+      "severity": "MEDIUM",
+      "blocking": true,
+      "suppressed_by": "bandit:B310:src/ai_game_player/provider.py",
+      "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected. (severity=MEDIUM, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B310",
+      "path": "src/ai_game_player/provider.py",
+      "line": 199,
+      "severity": "MEDIUM",
+      "blocking": true,
+      "suppressed_by": "bandit:B310:src/ai_game_player/provider.py",
+      "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected. (severity=MEDIUM, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B310",
+      "path": "src/ai_game_player/provider.py",
+      "line": 333,
+      "severity": "MEDIUM",
+      "blocking": true,
+      "suppressed_by": "bandit:B310:src/ai_game_player/provider.py",
+      "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected. (severity=MEDIUM, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "src/ai_game_player/runtime/resource_probes.py",
+      "line": 9,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "src/ai_game_player/runtime/resource_probes.py",
+      "line": 554,
+      "severity": "LOW",
+      "blocking": true,
+      "suppressed_by": "bandit:B603:src/ai_game_player/runtime/resource_probes.py",
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH, security-sensitive module)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/runtime/resource_stability.py",
+      "line": 582,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "src/ai_game_player/safety_guard.py",
+      "line": 478,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B108",
+      "path": "src/ai_game_player/spd_host_display.py",
+      "line": 5,
+      "severity": "MEDIUM",
+      "blocking": true,
+      "suppressed_by": "bandit:B108:src/ai_game_player/spd_host_display.py",
+      "message": "Probable insecure usage of temp file/directory. (severity=MEDIUM, confidence=MEDIUM)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "src/ai_game_player/spd_host_process.py",
+      "line": 7,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "src/ai_game_player/spd_host_process.py",
+      "line": 28,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/windows_input.py",
+      "line": 253,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/windows_input.py",
+      "line": 497,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "src/ai_game_player/windows_input.py",
+      "line": 508,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 15,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 202,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 367,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 367,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 371,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 371,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/benchmark_belief_estimator.py",
+      "line": 421,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/benchmark_expectimax.py",
+      "line": 15,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_expectimax.py",
+      "line": 347,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_expectimax.py",
+      "line": 347,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_expectimax.py",
+      "line": 355,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_expectimax.py",
+      "line": 355,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/benchmark_expectimax.py",
+      "line": 386,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/benchmark_knowledge_builder.py",
+      "line": 21,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 118,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 119,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 135,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 135,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 139,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 139,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 143,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_disposable_ipc.py",
+      "line": 143,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/benchmark_planning_policy.py",
+      "line": 12,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/benchmark_planning_policy.py",
+      "line": 33,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_policy.py",
+      "line": 150,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_policy.py",
+      "line": 150,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_policy.py",
+      "line": 154,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_policy.py",
+      "line": 154,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/benchmark_planning_trace.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_trace.py",
+      "line": 108,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_trace.py",
+      "line": 108,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/benchmark_planning_trace.py",
+      "line": 111,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/benchmark_planning_trace.py",
+      "line": 111,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/browser_probe_support.py",
+      "line": 4,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/browser_probe_support.py",
+      "line": 36,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/browser_probe_support.py",
+      "line": 36,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/browser_probe_support.py",
+      "line": 57,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/browser_probe_support.py",
+      "line": 57,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/check_2048_transition.py",
+      "line": 11,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/check_2048_transition.py",
+      "line": 30,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/check_2048_transition.py",
+      "line": 67,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/check_2048_transition.py",
+      "line": 84,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/check_2048_transition.py",
+      "line": 102,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/check_gpu_vram_budget.py",
+      "line": 7,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/check_gpu_vram_budget.py",
+      "line": 38,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/check_gpu_vram_budget.py",
+      "line": 76,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 13,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 562,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 562,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 565,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 565,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 628,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 628,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 631,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_browser_planning.py",
+      "line": 631,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/compare_2048_planning.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/compare_2048_planning.py",
+      "line": 39,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_planning.py",
+      "line": 288,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_planning.py",
+      "line": 288,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_planning.py",
+      "line": 292,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_planning.py",
+      "line": 292,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_planning.py",
+      "line": 326,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_planning.py",
+      "line": 326,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_planning.py",
+      "line": 329,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_planning.py",
+      "line": 329,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/compare_2048_windows_long.py",
+      "line": 12,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_windows_long.py",
+      "line": 211,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_windows_long.py",
+      "line": 227,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_windows_long.py",
+      "line": 227,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/compare_2048_windows_planning.py",
+      "line": 11,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "tools/compare_2048_windows_planning.py",
+      "line": 542,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "tools/compare_2048_windows_planning.py",
+      "line": 563,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/compare_2048_windows_planning.py",
+      "line": 776,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/compare_2048_windows_planning.py",
+      "line": 776,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/fetch_ci_games.py",
+      "line": 7,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/fetch_ci_games.py",
+      "line": 17,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/finish_pr_merge.py",
+      "line": 6,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/finish_pr_merge.py",
+      "line": 235,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/finish_pr_merge.py",
+      "line": 235,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/issue_context.py",
+      "line": 6,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/issue_context.py",
+      "line": 35,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/issue_context.py",
+      "line": 35,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/issue_context.py",
+      "line": 100,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/issue_context.py",
+      "line": 100,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/native_clang_tidy.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/native_clang_tidy.py",
+      "line": 69,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/native_clang_tidy.py",
+      "line": 104,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/planning_comparison_source.py",
+      "line": 5,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/planning_comparison_source.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/planning_comparison_source.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/planning_failure_header.py",
+      "line": 88,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/pr_digest.py",
+      "line": 26,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/pr_digest.py",
+      "line": 50,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/pr_digest.py",
+      "line": 50,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/pr_digest.py",
+      "line": 166,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/pr_digest.py",
+      "line": 166,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/probe_browser_game.py",
+      "line": 14,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/probe_browser_game.py",
+      "line": 97,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_browser_game.py",
+      "line": 97,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/probe_browser_game.py",
+      "line": 103,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_browser_game.py",
+      "line": 103,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/probe_reference_http_queue.py",
+      "line": 12,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B310",
+      "path": "tools/probe_reference_http_queue.py",
+      "line": 93,
+      "severity": "MEDIUM",
+      "blocking": true,
+      "suppressed_by": "bandit:B310:tools/probe_reference_http_queue.py",
+      "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected. (severity=MEDIUM, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/probe_reference_http_queue.py",
+      "line": 138,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_reference_http_queue.py",
+      "line": 138,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/probe_windows_planning_score_engine.py",
+      "line": 13,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_windows_planning_score_engine.py",
+      "line": 109,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_windows_planning_score_engine.py",
+      "line": 157,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_windows_planning_score_engine.py",
+      "line": 167,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/probe_windows_planning_score_ocr.py",
+      "line": 11,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_windows_planning_score_ocr.py",
+      "line": 71,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_windows_planning_score_ocr.py",
+      "line": 123,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/probe_windows_planning_score_ocr.py",
+      "line": 133,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/probe_windows_planning_score_ocr.py",
+      "line": 164,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/python_security_check.py",
+      "line": 19,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/python_security_check.py",
+      "line": 527,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "tools/reference_episode_failure_diagnostics.py",
+      "line": 45,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "tools/reference_episode_failure_diagnostics.py",
+      "line": 231,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/reference_game_2048_launcher.py",
+      "line": 11,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/reference_game_2048_launcher.py",
+      "line": 527,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/reference_game_2048_launcher.py",
+      "line": 669,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/reference_game_2048_launcher.py",
+      "line": 669,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B310",
+      "path": "tools/reference_game_2048_source.py",
+      "line": 168,
+      "severity": "MEDIUM",
+      "blocking": true,
+      "suppressed_by": "bandit:B310:tools/reference_game_2048_source.py",
+      "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected. (severity=MEDIUM, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/reference_game_2048_source.py",
+      "line": 304,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/resource_stability_scenarios.py",
+      "line": 115,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/run_2048_campaign.py",
+      "line": 15,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/run_2048_campaign.py",
+      "line": 627,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/run_2048_campaign.py",
+      "line": 879,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/run_2048_campaign.py",
+      "line": 895,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B110",
+      "path": "tools/run_2048_campaign.py",
+      "line": 1264,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Try, Except, Pass detected. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/run_2048_campaign.py",
+      "line": 1294,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_2048_campaign.py",
+      "line": 1294,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/run_fail_safe_ci.py",
+      "line": 5,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_fail_safe_ci.py",
+      "line": 14,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_fail_safe_ci.py",
+      "line": 26,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/run_resource_stability.py",
+      "line": 15,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B607",
+      "path": "tools/run_resource_stability.py",
+      "line": 71,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Starting a process with a partial executable path (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_resource_stability.py",
+      "line": 71,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_resource_stability.py",
+      "line": 323,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/run_windows_e2e.py",
+      "line": 4,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_windows_e2e.py",
+      "line": 271,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/run_windows_safety_ci.py",
+      "line": 7,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/run_windows_safety_ci.py",
+      "line": 134,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/startup_failure_evidence.py",
+      "line": 10,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/startup_failure_evidence.py",
+      "line": 56,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/breakout.py",
+      "line": 14,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/chess.py",
+      "line": 14,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/fps.py",
+      "line": 29,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/gomoku.py",
+      "line": 13,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/othello.py",
+      "line": 16,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/roguelike.py",
+      "line": 13,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/sandbox.py",
+      "line": 16,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/shogi.py",
+      "line": 50,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/shooter.py",
+      "line": 14,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/test_games/games/tetris.py",
+      "line": 23,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B403",
+      "path": "tools/test_games/tests/gui_probe.py",
+      "line": 8,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with pickle module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 13,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 14,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 15,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 26,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 27,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 31,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 32,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 37,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 38,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 41,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 52,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 53,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 62,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 63,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 66,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 73,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 78,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 88,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 89,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 98,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 103,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_arcade.py",
+      "line": 111,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 23,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 24,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 25,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 26,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 27,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 29,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 37,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 38,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 47,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 54,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 55,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 62,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 65,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 67,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 68,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 76,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 81,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 82,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 89,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 90,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 92,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 93,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 99,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 100,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 101,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 103,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 109,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 114,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 117,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 125,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 127,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 128,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 134,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 137,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 146,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 156,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 158,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 159,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 168,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_boards.py",
+      "line": 169,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_launcher.py",
+      "line": 45,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B403",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 5,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with pickle module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 34,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 38,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 40,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 42,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 44,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 45,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 46,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 48,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 56,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 58,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 60,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 61,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 71,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_session.py",
+      "line": 81,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 26,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 27,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 28,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 34,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 35,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 42,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 43,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 45,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 54,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 55,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 57,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 58,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 66,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 71,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 76,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 79,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 80,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 83,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 92,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 93,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 102,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 103,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 106,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 107,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 109,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 110,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 117,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 120,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 127,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 128,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 137,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 138,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_worlds.py",
+      "line": 139,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/test_games/tests/test_x11_inputs.py",
+      "line": 6,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/test_games/tests/test_x11_inputs.py",
+      "line": 64,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_x11_inputs.py",
+      "line": 128,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_x11_inputs.py",
+      "line": 129,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_x11_inputs.py",
+      "line": 134,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/test_x11_inputs.py",
+      "line": 139,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/x11_driver.py",
+      "line": 49,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/x11_driver.py",
+      "line": 55,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/x11_driver.py",
+      "line": 61,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/x11_driver.py",
+      "line": 78,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/x11_driver.py",
+      "line": 83,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B101",
+      "path": "tools/test_games/tests/x11_driver.py",
+      "line": 88,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/trust_inventory.py",
+      "line": 47,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/trust_inventory.py",
+      "line": 662,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B404",
+      "path": "tools/windows_bundle_check.py",
+      "line": 47,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B603",
+      "path": "tools/windows_bundle_check.py",
+      "line": 619,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/windows_long_comparison_stats.py",
+      "line": 245,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    },
+    {
+      "code": "bandit:B311",
+      "path": "tools/windows_long_comparison_stats.py",
+      "line": 285,
+      "severity": "LOW",
+      "blocking": false,
+      "suppressed_by": null,
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes. (severity=LOW, confidence=HIGH)"
+    }
+  ]
+}
