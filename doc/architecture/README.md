@@ -54,3 +54,4 @@
 - [セーブの書き出しタイミング（#917）](../design/issue-917-spd-save-timing.md)、[死亡の記録（#923）](../design/issue-923-spd-death-record.md)
 - [画面取得と入力のAdapter（#919）](../design/issue-919-spd-screen-input.md)
 - [セーブの読み取りと照合（#920）](../design/issue-920-spd-save-reader.md)
+- [画面からの値の認識の調査（#921）](../design/issue-921-spd-screen-recognition.md)
