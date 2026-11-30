@@ -11,9 +11,11 @@ from ai_game_player.spd_save_reader import (
     MAX_DECOMPRESSED_BYTES,
     read_game_state,
     read_latest_record,
+    read_level_state,
 )
 
 GAME = {
+    "version": 932,
     "seed": 8687205886,
     "depth": 1,
     "score": 0,
@@ -105,10 +107,14 @@ class ReaderTest(SaveTestCase):
         self.assertFails(SpdSaveFailureKind.INVALID_FORMAT, read_game_state, top)
 
     def test_unsupported_version(self):
-        path = self.write_json("game.dat", GAME, lambda d: d.update(version="v3.1.0"))
-        self.assertFails(SpdSaveFailureKind.UNSUPPORTED_VERSION, read_game_state, path)
-        ok = self.write_json("ok.dat", GAME, lambda d: d.update(version="v4.0.3"))
-        self.assertEqual(read_game_state(ok).depth, 1)
+        for index, version in enumerate((931, 933, 0)):
+            path = self.write_json(f"v{index}.dat", GAME, lambda d, v=version: d.update(version=v))
+            self.assertFails(SpdSaveFailureKind.UNSUPPORTED_VERSION, read_game_state, path)
+        for index, version in enumerate(("v4.0.3", None, 932.0, True)):
+            path = self.write_json(f"t{index}.dat", GAME, lambda d, v=version: d.update(version=v))
+            self.assertFails(SpdSaveFailureKind.INVALID_FORMAT, read_game_state, path)
+        missing = self.write_json("missing.dat", GAME, lambda d: d.pop("version"))
+        self.assertFails(SpdSaveFailureKind.INVALID_FORMAT, read_game_state, missing)
 
     def test_too_large(self):
         path = self.root / "big.dat"
@@ -151,11 +157,49 @@ class RecordTest(SaveTestCase):
             {"latest": 0, "records": [dict(RECORD, version="v3.0")]},
             {"latest": 0, "records": [dict(RECORD, custom_seed=5)]},
             {"latest": 0, "records": [dict(RECORD, cause=5)]},
+            {"latest": 0, "records": [dict(RECORD, cause=None)]},
+            {"latest": 0, "records": [dict(RECORD, custom_seed=None)]},
         ]
         for index, value in enumerate(cases):
             path = self.write_json(f"r{index}.dat", value)
             with self.assertRaises(SpdSaveFailure):
                 read_latest_record(path)
+
+
+LEVEL = {
+    "level": {
+        "version": 932, "width": 3, "height": 2, "map": [1, 1, 4, 1, 2, 1],
+        "mobs": [{"__className": "x.mobs.Rat", "pos": 4}],
+        "heaps": [{"pos": 2}, {"pos": 5}],
+    }
+}
+
+
+class LevelTest(SaveTestCase):
+    def test_reads_level(self):
+        level = read_level_state(self.write_json("depth1.dat", LEVEL))
+        self.assertEqual((level.width, level.height, len(level.terrain)), (3, 2, 6))
+        self.assertEqual((level.mobs[0].class_name, level.mobs[0].position), ("x.mobs.Rat", 4))
+        self.assertEqual(level.heap_positions, (2, 5))
+
+    def test_level_failures(self):
+        def edit(function):
+            return lambda d: function(d["level"])
+
+        cases = [
+            (SpdSaveFailureKind.INVALID_FORMAT, lambda d: d.pop("level")),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(map=[1, 2]))),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(map=[1, 1, 4, 1, 2, "1"]))),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(width=0, map=[]))),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(mobs=[{"pos": 1}]))),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(mobs=[{"__className": "x", "pos": "1"}]))),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(heaps=[{}]))),
+            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(heaps="x"))),
+            (SpdSaveFailureKind.UNSUPPORTED_VERSION, edit(lambda lv: lv.update(version=1))),
+        ]
+        for index, (kind, mutate) in enumerate(cases):
+            self.assertFails(kind, read_level_state, self.write_json(f"d{index}.dat", LEVEL, mutate))
+        self.assertFails(SpdSaveFailureKind.NOT_FOUND, read_level_state, self.root / "none.dat")
 
 
 class CompareTest(SaveTestCase):

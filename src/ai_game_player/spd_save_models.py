@@ -39,3 +39,26 @@ class SpdRunRecord:
     custom_seed: str | None
     hero_class: str
     version: str
+
+
+# {
+#   責務: [SpdMob: depth*.datの敵1体。種類（クラス名）と位置だけを持つ]
+#   フィールド: [class_name: 敵のクラス名, position: 階の中の位置]
+# }
+@dataclass(frozen=True)
+class SpdMob:
+    class_name: str
+    position: int
+
+
+# {
+#   責務: [SpdLevelState: depth*.datから読んだ、1つの階の地形・敵・アイテムの位置（階の生成の再現性の確認に使う）]
+#   フィールド: [width/height: 階の大きさ, terrain: 地形の番号をwidth×height個、行ごとに並べた列, mobs: 敵の一覧, heap_positions: アイテムの山の位置]
+# }
+@dataclass(frozen=True)
+class SpdLevelState:
+    width: int
+    height: int
+    terrain: tuple[int, ...]
+    mobs: tuple[SpdMob, ...]
+    heap_positions: tuple[int, ...]

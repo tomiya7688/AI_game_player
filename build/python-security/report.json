@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "passed": true,
-  "scanned_files": 355,
+  "scanned_files": 347,
   "blocking_findings": 0,
   "findings": [
     {
@@ -440,24 +440,6 @@
       "code": "bandit:B603",
       "path": "src/ai_game_player/spd_host_process.py",
       "line": 28,
-      "severity": "LOW",
-      "blocking": false,
-      "suppressed_by": null,
-      "message": "subprocess call - check for execution of untrusted input. (severity=LOW, confidence=HIGH)"
-    },
-    {
-      "code": "bandit:B404",
-      "path": "src/ai_game_player/spd_x11_driver.py",
-      "line": 4,
-      "severity": "LOW",
-      "blocking": false,
-      "suppressed_by": null,
-      "message": "Consider possible security implications associated with the subprocess module. (severity=LOW, confidence=HIGH)"
-    },
-    {
-      "code": "bandit:B603",
-      "path": "src/ai_game_player/spd_x11_driver.py",
-      "line": 19,
       "severity": "LOW",
       "blocking": false,
       "suppressed_by": null,
