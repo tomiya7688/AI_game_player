@@ -12,7 +12,7 @@ SPDのセーブ（gzip圧縮のJSON）を、読み取り専用で型つきの値
 
 ## 成果物
 
-- `spd_save_reader.py`: `read_game_state`（`game.dat`）、`read_latest_record`（`rankings.dat`の最後の記録）、`load_json`（解凍後64MBまで）。
+- `spd_save_reader.py`: `read_game_state`（`game.dat`）、`read_latest_record`（`rankings.dat`の最後の記録）、`load_json`（圧縮16MB・解凍後64MBまで）。
 - `spd_save_models.py`: `SpdGameState`、`SpdRunRecord`。
 - `spd_save_check.py`: `compare_state`、`SpdFieldVerdict`（一致・不一致・比較不能）。
 - `spd_save_failure.py`: 失敗の種類。
@@ -25,9 +25,9 @@ SPDのセーブ（gzip圧縮のJSON）を、読み取り専用で型つきの値
 ## 入出力
 
 - `read_game_state(path)`: `seed`・`depth`・`score`・`amuletObtained`と、`hero`の`class`・`HP`・`HT`・`lvl`・`exp`・`STR`・`pos`・`inventory`（個数）を読む。**欠けた項目・型が違う項目（真偽値や小数を含む）は補わず**`invalid_format`。
-- `read_latest_record(path)`: `records`の最後の1件の`win`・`depth`・`level`・`score`・`cause`・`custom_seed`・`class`・`version`。記録が空なら`invalid_format`（対局はまだ終わっていない）。`total`・`won`は使わない（カスタムシードの対局は数えられないため。#923）。
+- `read_latest_record(path)`: `latest`の添字が指す1件（`records`はスコア順に並ぶため、末尾ではない。`Rankings.java`で確認）の`win`・`depth`・`level`・`score`・`cause`・`custom_seed`（記録に無ければ`None`。文字列以外は`invalid_format`）・`class`・`version`。記録が空、`latest`が無い・範囲外なら`invalid_format`。日課（daily）の記録は`records`に入らない。`total`・`won`は使わない（カスタムシードの対局は数えられないため。#923）。
 - 失敗の種類: `not_found`、`invalidated`（1バイト以下。死亡後の`game.dat`は1バイトになる。#923）、`unreadable`（gzipやJSONとして読めない・途中まで書かれた）、`invalid_format`、`unsupported_version`（`version`が`v4.`で始まらない）、`too_large`。
-- `compare_state(state, recognized, fresh=...)`: 項目名→`match`・`mismatch`・`uncheckable`。認識していない項目は`uncheckable`。`fresh`が偽（セーブが書き出し直後でない）のとき、変わりうる項目（HP・HT・レベル・経験値・力・位置・持ち物の数・スコア・アミュレット）は`uncheckable`で、階層・シード・職業だけを比べる。値の型も一致を要する（真偽値と整数を取り違えない）。不一致は認識の誤りであり、ゲームの失敗ではない。
+- `compare_state(state, recognized, fresh=...)`: 項目名→`match`・`mismatch`・`uncheckable`。認識していない項目は`uncheckable`。`fresh`が偽（セーブが書き出し直後でない）のとき、変わりうる項目（階層・HP・HT・レベル・経験値・力・位置・持ち物の数・スコア・アミュレット）は`uncheckable`で、シード・職業だけを比べる（階層は、階の移動の直後にセーブが書かれるかを実機で確かめていないため、変わりうる項目に含める）。値の型も一致を要する（真偽値と整数を取り違えない）。不一致は認識の誤りであり、ゲームの失敗ではない。
 
 ## 手順（実機で確かめる）
 

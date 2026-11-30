@@ -3,6 +3,7 @@
 import gzip
 import io
 import json
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from ai_game_player.spd_save_failure import SpdSaveFailure, SpdSaveFailureKind
 from ai_game_player.spd_save_models import SpdGameState, SpdRunRecord
 
 MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024
+MAX_COMPRESSED_BYTES = 16 * 1024 * 1024
 SUPPORTED_VERSION_PREFIX = "v4."
 
 
@@ -20,6 +22,8 @@ SUPPORTED_VERSION_PREFIX = "v4."
 # }
 def load_json(path: Path) -> dict[str, Any]:
     try:
+        if path.stat().st_size > MAX_COMPRESSED_BYTES:
+            raise SpdSaveFailure(SpdSaveFailureKind.TOO_LARGE, f"{path.name} is too large")
         raw = path.read_bytes()
     except FileNotFoundError as error:
         raise SpdSaveFailure(SpdSaveFailureKind.NOT_FOUND, f"{path.name} not found") from error
@@ -30,13 +34,13 @@ def load_json(path: Path) -> dict[str, Any]:
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
             text = stream.read(MAX_DECOMPRESSED_BYTES + 1)
-    except (OSError, EOFError) as error:
+    except (OSError, EOFError, zlib.error) as error:
         raise SpdSaveFailure(SpdSaveFailureKind.UNREADABLE, f"{path.name} is not valid gzip: {error}") from error
     if len(text) > MAX_DECOMPRESSED_BYTES:
         raise SpdSaveFailure(SpdSaveFailureKind.TOO_LARGE, f"{path.name} is too large")
     try:
         value = json.loads(text.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as error:
+    except (UnicodeDecodeError, ValueError, RecursionError) as error:
         raise SpdSaveFailure(SpdSaveFailureKind.UNREADABLE, f"{path.name} is not valid JSON") from error
     if not isinstance(value, dict):
         raise SpdSaveFailure(SpdSaveFailureKind.INVALID_FORMAT, f"{path.name} is not an object")
@@ -63,6 +67,16 @@ def _text(source: dict[str, Any], key: str, where: str) -> str:
     if not isinstance(value, str):
         raise SpdSaveFailure(SpdSaveFailureKind.INVALID_FORMAT, f"{where}.{key} is not a string")
     return value
+
+
+# {
+#   責務: [_optional_text: 無ければNone、あれば文字列。文字列以外は、無いものとして扱わず形式の誤りにする]
+#   引数: [source: 辞書, key: キー, where: 説明用の場所] 戻り値: [strまたはNone] エラー: [SpdSaveFailure(INVALID_FORMAT)]
+# }
+def _optional_text(source: dict[str, Any], key: str, where: str) -> str | None:
+    if key not in source or source[key] is None:
+        return None
+    return _text(source, key, where)
 
 
 # {
@@ -109,28 +123,31 @@ def read_game_state(path: Path) -> SpdGameState:
 
 
 # {
-#   責務: [read_latest_record: rankings.datの記録のうち、最後の1件（直近の対局）を読む。記録が無ければ、対局は終わっていない]
+#   責務: [read_latest_record: rankings.datのうち、直近の対局の記録を読む。recordsはスコア順に並ぶため（Rankings.javaでsortされる）、
+#     末尾ではなく、直近の記録の添字を示すlatestで選ぶ。日課（daily）の記録はrecordsに入らない]
 #   引数: [path: rankings.datのパス] 戻り値: [SpdRunRecord]
-#   エラー: [SpdSaveFailure: NOT_FOUND（まだ終わっていない可能性）・UNREADABLE・INVALID_FORMAT（記録が空を含む）・UNSUPPORTED_VERSION]
+#   エラー: [SpdSaveFailure: NOT_FOUND（まだ終わっていない可能性）・UNREADABLE・INVALID_FORMAT（記録が空、latestが無い・範囲外、必須項目の欠け）・UNSUPPORTED_VERSION]
 # }
 def read_latest_record(path: Path) -> SpdRunRecord:
     data = load_json(path)
     records = data.get("records")
-    if not isinstance(records, list) or not records or not isinstance(records[-1], dict):
+    if not isinstance(records, list) or not records:
         raise SpdSaveFailure(SpdSaveFailureKind.INVALID_FORMAT, "records has no usable entry")
-    record = records[-1]
+    latest = _integer(data, "latest", "rankings")
+    if not 0 <= latest < len(records) or not isinstance(records[latest], dict):
+        raise SpdSaveFailure(SpdSaveFailureKind.INVALID_FORMAT, "latest does not point to a record")
+    record = records[latest]
     _check_version(record)
     win = record.get("win")
     if type(win) is not bool:
         raise SpdSaveFailure(SpdSaveFailureKind.INVALID_FORMAT, "record.win is not a boolean")
-    custom_seed = record.get("custom_seed", "")
     return SpdRunRecord(
         win=win,
         depth=_integer(record, "depth", "record"),
         level=_integer(record, "level", "record"),
         score=_integer(record, "score", "record"),
-        cause=_text(record, "cause", "record") if "cause" in record else "",
-        custom_seed=custom_seed if isinstance(custom_seed, str) else "",
+        cause=_optional_text(record, "cause", "record"),
+        custom_seed=_optional_text(record, "custom_seed", "record"),
         hero_class=_text(record, "class", "record"),
         version=_text(record, "version", "record"),
     )

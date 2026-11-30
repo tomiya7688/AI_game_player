@@ -7,6 +7,7 @@ from pathlib import Path
 from ai_game_player.spd_save_check import SpdFieldVerdict, compare_state
 from ai_game_player.spd_save_failure import SpdSaveFailure, SpdSaveFailureKind
 from ai_game_player.spd_save_reader import (
+    MAX_COMPRESSED_BYTES,
     MAX_DECOMPRESSED_BYTES,
     read_game_state,
     read_latest_record,
@@ -71,6 +72,14 @@ class ReaderTest(SaveTestCase):
         half = self.root / "half.dat"
         half.write_bytes(gzip.compress(json.dumps(GAME).encode())[:-10])
         self.assertFails(SpdSaveFailureKind.UNREADABLE, read_game_state, half)
+        corrupt = self.root / "corrupt.dat"
+        packed = bytearray(gzip.compress(json.dumps(GAME).encode()))
+        packed[12:20] = bytes(8)
+        corrupt.write_bytes(bytes(packed))
+        self.assertFails(SpdSaveFailureKind.UNREADABLE, read_game_state, corrupt)
+        nested = self.root / "nested.dat"
+        nested.write_bytes(gzip.compress(b"[" * 100000))
+        self.assertFails(SpdSaveFailureKind.UNREADABLE, read_game_state, nested)
         notjson = self.root / "notjson.dat"
         notjson.write_bytes(gzip.compress(b"{not json"))
         self.assertFails(SpdSaveFailureKind.UNREADABLE, read_game_state, notjson)
@@ -105,24 +114,46 @@ class ReaderTest(SaveTestCase):
         path = self.root / "big.dat"
         path.write_bytes(gzip.compress(b" " * (MAX_DECOMPRESSED_BYTES + 10)))
         self.assertFails(SpdSaveFailureKind.TOO_LARGE, read_game_state, path)
+        raw = self.root / "raw.dat"
+        raw.write_bytes(b"0" * (MAX_COMPRESSED_BYTES + 1))
+        self.assertFails(SpdSaveFailureKind.TOO_LARGE, read_game_state, raw)
 
 
 class RecordTest(SaveTestCase):
-    def test_reads_latest_record(self):
-        older = dict(RECORD, win=True, score=1)
-        path = self.write_json("rankings.dat", {"total": 0, "won": 0, "records": [older, RECORD]})
+    def test_latest_index_selects_record_not_last(self):
+        best = dict(RECORD, win=True, score=999, depth=26)
+        path = self.write_json("rankings.dat", {"latest": 1, "records": [best, RECORD, dict(RECORD, score=5)]})
         record = read_latest_record(path)
         self.assertFalse(record.win)
         self.assertEqual((record.depth, record.score, record.custom_seed), (1, 133, "ABC-DEF-GHI"))
         self.assertTrue(record.cause.endswith("Hunger"))
 
     def test_win_is_read_as_win(self):
-        path = self.write_json("rankings.dat", {"records": [dict(RECORD, win=True, depth=26)]})
+        path = self.write_json("rankings.dat", {"latest": 0, "records": [dict(RECORD, win=True, depth=26)]})
         self.assertTrue(read_latest_record(path).win)
 
-    def test_empty_or_bad_records(self):
-        for records in ([], "x", [1], [dict(RECORD, win="no")], [dict(RECORD, version="v3.0")]):
-            path = self.write_json("rankings.dat", {"records": records})
+    def test_optional_fields_are_none_not_filled(self):
+        bare = {k: v for k, v in RECORD.items() if k not in ("cause", "custom_seed")}
+        record = read_latest_record(self.write_json("rankings.dat", {"latest": 0, "records": [bare]}))
+        self.assertIsNone(record.cause)
+        self.assertIsNone(record.custom_seed)
+
+    def test_bad_records(self):
+        cases = [
+            {"latest": 0, "records": []},
+            {"latest": 0, "records": "x"},
+            {"latest": 0, "records": [1]},
+            {"records": [RECORD]},
+            {"latest": 1, "records": [RECORD]},
+            {"latest": -1, "records": [RECORD]},
+            {"latest": True, "records": [RECORD]},
+            {"latest": 0, "records": [dict(RECORD, win="no")]},
+            {"latest": 0, "records": [dict(RECORD, version="v3.0")]},
+            {"latest": 0, "records": [dict(RECORD, custom_seed=5)]},
+            {"latest": 0, "records": [dict(RECORD, cause=5)]},
+        ]
+        for index, value in enumerate(cases):
+            path = self.write_json(f"r{index}.dat", value)
             with self.assertRaises(SpdSaveFailure):
                 read_latest_record(path)
 
@@ -139,9 +170,13 @@ class CompareTest(SaveTestCase):
         self.assertIs(verdicts["strength"], SpdFieldVerdict.UNCHECKABLE)
 
     def test_stale_save_does_not_judge_volatile_fields(self):
-        verdicts = compare_state(self.state(), {"depth": 2, "hp": 5}, fresh=False)
+        verdicts = compare_state(
+            self.state(), {"depth": 2, "hp": 5, "seed": 1, "hero_class": "WARRIOR"}, fresh=False
+        )
         self.assertIs(verdicts["hp"], SpdFieldVerdict.UNCHECKABLE)
-        self.assertIs(verdicts["depth"], SpdFieldVerdict.MISMATCH)
+        self.assertIs(verdicts["depth"], SpdFieldVerdict.UNCHECKABLE)
+        self.assertIs(verdicts["seed"], SpdFieldVerdict.MISMATCH)
+        self.assertIs(verdicts["hero_class"], SpdFieldVerdict.MATCH)
 
     def test_type_must_match(self):
         verdicts = compare_state(self.state(), {"depth": True, "hp": "20"}, fresh=True)

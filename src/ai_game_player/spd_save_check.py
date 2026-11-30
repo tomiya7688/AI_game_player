@@ -6,11 +6,11 @@ from enum import Enum
 
 from ai_game_player.spd_save_models import SpdGameState
 
-# 階の生成時に書かれ、ゲーム中は変わらない項目。セーブが古くても比較できる。
-STABLE_FIELDS = frozenset({"seed", "depth", "hero_class"})
+# 対局の間は変わらない項目。セーブが古くても比較できる。階層は、階の移動の直後にセーブが書かれるかを実機で確かめていないため、含めない。
+STABLE_FIELDS = frozenset({"seed", "hero_class"})
 # 行動のたびに変わるのに、セーブは階の生成時とウィンドウを閉じたときにしか書かれない項目（#917）。
 VOLATILE_FIELDS = frozenset(
-    {"score", "amulet_obtained", "hp", "ht", "level", "experience", "strength", "position", "inventory_size"}
+    {"depth", "score", "amulet_obtained", "hp", "ht", "level", "experience", "strength", "position", "inventory_size"}
 )
 
 

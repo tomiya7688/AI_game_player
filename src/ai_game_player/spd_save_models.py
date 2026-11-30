@@ -26,8 +26,8 @@ class SpdGameState:
 
 # {
 #   責務: [SpdRunRecord: rankings.datの1件の記録。対局の終了（死亡・勝利）の正解]
-#   フィールド: [win: 勝利か, depth: 到達階, level: ヒーローのレベル, score: スコア, cause: 終了の原因（クラス名の文字列）,
-#     custom_seed: カスタムシード（無ければ空文字列）, hero_class: 職業, version: ゲームの版]
+#   フィールド: [win: 勝利か, depth: 到達階, level: ヒーローのレベル, score: スコア, cause: 終了の原因（クラス名の文字列。記録に無ければNone）,
+#     custom_seed: カスタムシード（カスタムシードの対局でなければNone）, hero_class: 職業, version: ゲームの版]
 # }
 @dataclass(frozen=True)
 class SpdRunRecord:
@@ -35,7 +35,7 @@ class SpdRunRecord:
     depth: int
     level: int
     score: int
-    cause: str
-    custom_seed: str
+    cause: str | None
+    custom_seed: str | None
     hero_class: str
     version: str
