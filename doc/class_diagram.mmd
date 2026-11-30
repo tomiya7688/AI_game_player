@@ -2581,6 +2581,23 @@ classDiagram
         +register()
         +get_model()
     }
+    class SpdFrame {
+    }
+    class SpdAction {
+    }
+    class SpdScreenInputAdapter {
+        +__init__()
+        +observe()
+        +act()
+    }
+    str <|-- SpdAdapterFailureKind
+    Enum <|-- SpdAdapterFailureKind
+    class SpdAdapterFailureKind {
+    }
+    Exception <|-- SpdAdapterFailure
+    class SpdAdapterFailure {
+        +__init__()
+    }
     class SpdHostSession {
     }
     class SpdHost {
@@ -2607,6 +2624,18 @@ classDiagram
     Exception <|-- SpdHostFailure
     class SpdHostFailure {
         +__init__()
+    }
+    class SpdUiLayout {
+        +__post_init__()
+        +from_dict()
+    }
+    class X11Driver {
+        +__init__()
+        +_env()
+        +capture_png()
+        +click()
+        +press_key()
+        +_input()
     }
     ValueError <|-- StageEnvelopeError
     class StageEnvelopeError {

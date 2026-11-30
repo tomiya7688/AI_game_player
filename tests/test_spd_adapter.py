@@ -1,0 +1,168 @@
+import os
+import stat
+import struct
+import sys
+import tempfile
+import unittest
+
+from ai_game_player.spd_adapter import SpdAction, SpdScreenInputAdapter
+from ai_game_player.spd_adapter_failure import SpdAdapterFailure, SpdAdapterFailureKind
+from ai_game_player.spd_ui_layout import SpdUiLayout
+from ai_game_player.spd_x11_driver import X11Driver, run_command
+
+
+def fake_png(width, height):
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", width, height) + b"\0" * 9
+
+
+LAYOUT = SpdUiLayout.from_dict(
+    {"width": 1280, "height": 720, "clicks": {"start": [640, 400], "later": [10, 10]},
+     "keys": {"wait": "s"}, "confirmed": ["start", "wait"]}
+)
+
+
+class Recorder:
+    def __init__(self, png=None, error=None):
+        self.calls = []
+        self.png = png or fake_png(1280, 720)
+        self.error = error
+
+    def __call__(self, command, env, timeout):
+        self.calls.append((tuple(command), dict(env)))
+        if self.error:
+            raise self.error
+        return self.png if command[0] == "import" else b""
+
+
+def make(recorder, ticks=(0.0, 0.1)):
+    times = iter(ticks)
+    sleeps = []
+    adapter = SpdScreenInputAdapter(X11Driver(":90", recorder), LAYOUT, clock=lambda: next(times), sleeper=sleeps.append)
+    return adapter, sleeps
+
+
+class SpdAdapterTest(unittest.TestCase):
+    def test_observe_returns_png_and_elapsed(self):
+        rec = Recorder()
+        adapter, _ = make(rec)
+        frame = adapter.observe()
+        self.assertEqual((frame.width, frame.height), (1280, 720))
+        self.assertAlmostEqual(frame.elapsed_s, 0.1)
+        self.assertEqual(rec.calls[0][1]["DISPLAY"], ":90")
+
+    def test_observe_rejects_wrong_size(self):
+        adapter, _ = make(Recorder(png=fake_png(800, 600)))
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.observe()
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+
+    def test_observe_rejects_non_png(self):
+        adapter, _ = make(Recorder(png=b"not a png at all, long enough bytes"))
+        with self.assertRaises(SpdAdapterFailure):
+            adapter.observe()
+
+    def test_click_and_key_commands(self):
+        rec = Recorder()
+        adapter, _ = make(rec)
+        adapter.act(SpdAction("click", "start"))
+        adapter.act(SpdAction("key", "wait"))
+        self.assertEqual(rec.calls[0][0], ("xdotool", "mousemove", "640", "400", "click", "1"))
+        self.assertEqual(rec.calls[1][0], ("xdotool", "key", "--", "s"))
+
+    def test_unconfirmed_sends_nothing(self):
+        rec = Recorder()
+        adapter, _ = make(rec)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.act(SpdAction("click", "later"))
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.UNCONFIRMED_OPERATION)
+        self.assertEqual(rec.calls, [])
+
+    def test_unknown_names_and_kinds(self):
+        adapter, _ = make(Recorder())
+        for action in (SpdAction("click", "nope"), SpdAction("drag", "start"), SpdAction("wait", seconds=99)):
+            with self.assertRaises(SpdAdapterFailure) as ctx:
+                adapter.act(action)
+            self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.INVALID_ACTION)
+
+    def test_wait_sleeps(self):
+        adapter, sleeps = make(Recorder())
+        adapter.act(SpdAction("wait", seconds=0.5))
+        self.assertEqual(sleeps, [0.5])
+
+    def test_input_failure_is_typed_and_missing_tool_kept(self):
+        failing = SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "boom")
+        adapter, _ = make(Recorder(error=failing))
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.act(SpdAction("click", "start"))
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.INPUT_FAILED)
+        missing = SpdAdapterFailure(SpdAdapterFailureKind.TOOL_MISSING, "xdotool")
+        adapter, _ = make(Recorder(error=missing))
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.act(SpdAction("click", "start"))
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.TOOL_MISSING)
+
+    def test_layout_validation(self):
+        bad = [
+            {"width": 100, "height": 100, "clicks": {"a": [100, 5]}},
+            {"width": 100, "height": 100, "keys": {"a": "-x"}},
+            {"width": 100, "height": 100, "clicks": {"a": [1, 1]}, "keys": {"a": "s"}},
+            {"width": 100, "height": 100, "confirmed": ["ghost"]},
+            {"height": 100},
+            {"width": 100, "height": 100, "clicks": {"a": "64,40"}},
+            {"width": 100, "height": 100, "clicks": {"a": [1.5, 2]}},
+            {"width": 100, "height": 100, "keys": {"a": "ctrl s"}},
+            [1, 2],
+            {"width": 100, "height": 100, "clicks": {"a": [1, 1]}, "confirmed": {"a": False}},
+            {"width": 100, "height": 100, "confirmed": [1]},
+        ]
+        for value in bad:
+            with self.assertRaises(SpdAdapterFailure) as ctx:
+                SpdUiLayout.from_dict(value)
+            self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.INVALID_LAYOUT)
+
+    def test_layout_is_isolated_from_caller_dict(self):
+        clicks = {"start": (1, 1)}
+        layout = SpdUiLayout(100, 100, clicks, {}, frozenset({"start"}))
+        clicks["start"] = (5000, 1)
+        self.assertEqual(layout.clicks["start"], (1, 1))
+        with self.assertRaises(TypeError):
+            layout.clicks["x"] = (1, 1)
+
+    def test_oversized_png_rejected(self):
+        adapter, _ = make(Recorder(png=fake_png(1280, 720) + b"0" * 17_000_000))
+        with self.assertRaises(SpdAdapterFailure):
+            adapter.observe()
+
+    def test_wait_rejects_nan_and_negative(self):
+        adapter, _ = make(Recorder())
+        for seconds in (float("nan"), -1.0, float("inf")):
+            with self.assertRaises(SpdAdapterFailure):
+                adapter.act(SpdAction("wait", seconds=seconds))
+
+
+class RunCommandTest(unittest.TestCase):
+    def test_success_and_failures(self):
+        self.assertEqual(run_command((sys.executable, "-c", "print('x', end='')"), {}, 10), b"x")
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            run_command(("definitely-not-a-command-919",), {}, 10)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.TOOL_MISSING)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            run_command((sys.executable, "-c", "import sys; sys.exit(3)"), {}, 10)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            run_command((sys.executable, "-c", "import time; time.sleep(5)"), {}, 0.2)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+
+    def test_permission_error_is_typed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "tool")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("#!/bin/sh\n")
+            os.chmod(path, stat.S_IRUSR)
+            with self.assertRaises(SpdAdapterFailure) as ctx:
+                run_command((path,), {}, 10)
+            self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+
+
+if __name__ == "__main__":
+    unittest.main()
