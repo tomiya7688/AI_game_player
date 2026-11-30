@@ -53,3 +53,4 @@
 - [画面のみでの実機検証（#910）](../design/issue-910-spd-screen-only-feasibility.md)、[接続の設計（#914）](../design/issue-914-spd-connection-design.md)
 - [セーブの書き出しタイミング（#917）](../design/issue-917-spd-save-timing.md)、[死亡の記録（#923）](../design/issue-923-spd-death-record.md)
 - [画面取得と入力のAdapter（#919）](../design/issue-919-spd-screen-input.md)
+- [セーブの読み取りと照合（#920）](../design/issue-920-spd-save-reader.md)

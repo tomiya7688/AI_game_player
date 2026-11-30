@@ -2625,6 +2625,22 @@ classDiagram
     class SpdHostFailure {
         +__init__()
     }
+    str <|-- SpdFieldVerdict
+    Enum <|-- SpdFieldVerdict
+    class SpdFieldVerdict {
+    }
+    str <|-- SpdSaveFailureKind
+    Enum <|-- SpdSaveFailureKind
+    class SpdSaveFailureKind {
+    }
+    Exception <|-- SpdSaveFailure
+    class SpdSaveFailure {
+        +__init__()
+    }
+    class SpdGameState {
+    }
+    class SpdRunRecord {
+    }
     class SpdUiLayout {
         +__post_init__()
         +from_dict()
