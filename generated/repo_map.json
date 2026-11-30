@@ -100317,6 +100317,397 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.spd_adapter_failure",
+        "ai_game_player.spd_ui_layout",
+        "ai_game_player.spd_x11_driver"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "struct",
+          "names": [
+            {
+              "alias": null,
+              "name": "struct"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter_failure"
+          ],
+          "module": "ai_game_player.spd_adapter_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdAdapterFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdAdapterFailureKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_ui_layout"
+          ],
+          "module": "ai_game_player.spd_ui_layout",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdUiLayout"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_x11_driver"
+          ],
+          "module": "ai_game_player.spd_x11_driver",
+          "names": [
+            {
+              "alias": null,
+              "name": "X11Driver"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_adapter",
+      "path": "src/ai_game_player/spd_adapter.py",
+      "source_location": {
+        "end_line": 102,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SpdFrame",
+          "parameters": [],
+          "qualified_name": "SpdFrame",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 25,
+            "start_line": 20
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SpdAction",
+          "parameters": [],
+          "qualified_name": "SpdAction",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 36,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdScreenInputAdapter",
+          "parameters": [],
+          "qualified_name": "SpdScreenInputAdapter",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 102,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "X11Driver",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "driver"
+            },
+            {
+              "annotation": "SpdUiLayout",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "layout"
+            },
+            {
+              "annotation": "Callable[[], float]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "clock"
+            },
+            {
+              "annotation": "Callable[[float], None]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "sleeper"
+            }
+          ],
+          "qualified_name": "SpdScreenInputAdapter.__init__",
+          "return_annotation": "None",
+          "signature": "(self, driver: X11Driver, layout: SpdUiLayout, *, clock: Callable[[], float] = …, sleeper: Callable[[float], None] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 58,
+            "start_line": 47
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "observe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdScreenInputAdapter.observe",
+          "return_annotation": "SpdFrame",
+          "signature": "(self) -> SpdFrame",
+          "source_location": {
+            "column": 4,
+            "end_line": 76,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "act",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SpdAction",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action"
+            }
+          ],
+          "qualified_name": "SpdScreenInputAdapter.act",
+          "return_annotation": "None",
+          "signature": "(self, action: SpdAction) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 102,
+            "start_line": 83
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_adapter_failure",
+      "path": "src/ai_game_player/spd_adapter_failure.py",
+      "source_location": {
+        "end_line": 32,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdAdapterFailureKind",
+          "parameters": [],
+          "qualified_name": "SpdAdapterFailureKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 17,
+            "start_line": 11
+          }
+        },
+        {
+          "bases": [
+            "Exception"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdAdapterFailure",
+          "parameters": [],
+          "qualified_name": "SpdAdapterFailure",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 32,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SpdAdapterFailureKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "detail"
+            }
+          ],
+          "qualified_name": "SpdAdapterFailure.__init__",
+          "return_annotation": "None",
+          "signature": "(self, kind: SpdAdapterFailureKind, detail: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 32,
+            "start_line": 29
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.spd_host_commands",
         "ai_game_player.spd_host_config",
         "ai_game_player.spd_host_display",
@@ -101776,6 +102167,456 @@
             "column": 0,
             "end_line": 80,
             "start_line": 79
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_adapter_failure"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter_failure"
+          ],
+          "module": "ai_game_player.spd_adapter_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdAdapterFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdAdapterFailureKind"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_ui_layout",
+      "path": "src/ai_game_player/spd_ui_layout.py",
+      "source_location": {
+        "end_line": 65,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SpdUiLayout",
+          "parameters": [],
+          "qualified_name": "SpdUiLayout",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 65,
+            "start_line": 17
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdUiLayout.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 45,
+            "start_line": 28
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "SpdUiLayout.from_dict",
+          "return_annotation": "REDACTED",
+          "signature": "(cls, value: Mapping[str, Any]) -> REDACTED",
+          "source_location": {
+            "column": 4,
+            "end_line": 65,
+            "start_line": 53
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_adapter_failure"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "subprocess",
+          "names": [
+            {
+              "alias": null,
+              "name": "subprocess"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter_failure"
+          ],
+          "module": "ai_game_player.spd_adapter_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdAdapterFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdAdapterFailureKind"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_x11_driver",
+      "path": "src/ai_game_player/spd_x11_driver.py",
+      "source_location": {
+        "end_line": 76,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run_command",
+          "parameters": [
+            {
+              "annotation": "Sequence[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            },
+            {
+              "annotation": "Mapping[str, str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "env"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timeout_s"
+            }
+          ],
+          "qualified_name": "run_command",
+          "return_annotation": "bytes",
+          "signature": "(command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes",
+          "source_location": {
+            "column": 0,
+            "end_line": 31,
+            "start_line": 17
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "X11Driver",
+          "parameters": [],
+          "qualified_name": "X11Driver",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "display"
+            },
+            {
+              "annotation": "Runner",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "runner"
+            }
+          ],
+          "qualified_name": "X11Driver.__init__",
+          "return_annotation": "None",
+          "signature": "(self, display: str, runner: Runner = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 44,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_env",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "X11Driver._env",
+          "return_annotation": "dict[str, str]",
+          "signature": "(self) -> dict[str, str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 47,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "capture_png",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "X11Driver.capture_png",
+          "return_annotation": "bytes",
+          "signature": "(self) -> bytes",
+          "source_location": {
+            "column": 4,
+            "end_line": 56,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "click",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "X11Driver.click",
+          "return_annotation": "None",
+          "signature": "(self, x: int, y: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 62,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "press_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "X11Driver.press_key",
+          "return_annotation": "None",
+          "signature": "(self, key: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 68,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Sequence[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            }
+          ],
+          "qualified_name": "X11Driver._input",
+          "return_annotation": "None",
+          "signature": "(self, command: Sequence[str]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 76,
+            "start_line": 70
           }
         }
       ]
@@ -239270,6 +240111,506 @@
             "column": 4,
             "end_line": 288,
             "start_line": 282
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_adapter",
+        "ai_game_player.spd_adapter_failure",
+        "ai_game_player.spd_ui_layout",
+        "ai_game_player.spd_x11_driver"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "struct",
+          "names": [
+            {
+              "alias": null,
+              "name": "struct"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter"
+          ],
+          "module": "ai_game_player.spd_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdAction"
+            },
+            {
+              "alias": null,
+              "name": "SpdScreenInputAdapter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter_failure"
+          ],
+          "module": "ai_game_player.spd_adapter_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdAdapterFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdAdapterFailureKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_ui_layout"
+          ],
+          "module": "ai_game_player.spd_ui_layout",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdUiLayout"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_x11_driver"
+          ],
+          "module": "ai_game_player.spd_x11_driver",
+          "names": [
+            {
+              "alias": null,
+              "name": "X11Driver"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_spd_adapter",
+      "path": "tests/test_spd_adapter.py",
+      "source_location": {
+        "end_line": 115,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fake_png",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "fake_png",
+          "return_annotation": null,
+          "signature": "(width, height)",
+          "source_location": {
+            "column": 0,
+            "end_line": 11,
+            "start_line": 10
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Recorder",
+          "parameters": [],
+          "qualified_name": "Recorder",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 30,
+            "start_line": 20
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "png"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "Recorder.__init__",
+          "return_annotation": null,
+          "signature": "(self, png = …, error = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 24,
+            "start_line": 21
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "env"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timeout"
+            }
+          ],
+          "qualified_name": "Recorder.__call__",
+          "return_annotation": null,
+          "signature": "(self, command, env, timeout)",
+          "source_location": {
+            "column": 4,
+            "end_line": 30,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "recorder"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "ticks"
+            }
+          ],
+          "qualified_name": "make",
+          "return_annotation": null,
+          "signature": "(recorder, ticks = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 37,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdAdapterTest",
+          "parameters": [],
+          "qualified_name": "SpdAdapterTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 111,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_observe_returns_png_and_elapsed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_observe_returns_png_and_elapsed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 47,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_observe_rejects_wrong_size",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_observe_rejects_wrong_size",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 53,
+            "start_line": 49
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_observe_rejects_non_png",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_observe_rejects_non_png",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 58,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_click_and_key_commands",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_click_and_key_commands",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 66,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unconfirmed_sends_nothing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_unconfirmed_sends_nothing",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 74,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_names_and_kinds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_unknown_names_and_kinds",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 81,
+            "start_line": 76
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wait_sleeps",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_wait_sleeps",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 86,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_input_failure_is_typed_and_missing_tool_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_input_failure_is_typed_and_missing_tool_kept",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_layout_validation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdAdapterTest.test_layout_validation",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 111,
+            "start_line": 100
           }
         }
       ]
