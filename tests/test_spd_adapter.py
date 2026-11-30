@@ -1,5 +1,8 @@
+import os
+import stat
 import struct
 import sys
+import tempfile
 import unittest
 
 from ai_game_player.spd_adapter import SpdAction, SpdScreenInputAdapter
@@ -109,11 +112,21 @@ class SpdAdapterTest(unittest.TestCase):
             {"width": 100, "height": 100, "clicks": {"a": [1.5, 2]}},
             {"width": 100, "height": 100, "keys": {"a": "ctrl s"}},
             [1, 2],
+            {"width": 100, "height": 100, "clicks": {"a": [1, 1]}, "confirmed": {"a": False}},
+            {"width": 100, "height": 100, "confirmed": [1]},
         ]
         for value in bad:
             with self.assertRaises(SpdAdapterFailure) as ctx:
                 SpdUiLayout.from_dict(value)
             self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.INVALID_LAYOUT)
+
+    def test_layout_is_isolated_from_caller_dict(self):
+        clicks = {"start": (1, 1)}
+        layout = SpdUiLayout(100, 100, clicks, {}, frozenset({"start"}))
+        clicks["start"] = (5000, 1)
+        self.assertEqual(layout.clicks["start"], (1, 1))
+        with self.assertRaises(TypeError):
+            layout.clicks["x"] = (1, 1)
 
     def test_oversized_png_rejected(self):
         adapter, _ = make(Recorder(png=fake_png(1280, 720) + b"0" * 17_000_000))
@@ -139,6 +152,16 @@ class RunCommandTest(unittest.TestCase):
         with self.assertRaises(SpdAdapterFailure) as ctx:
             run_command((sys.executable, "-c", "import time; time.sleep(5)"), {}, 0.2)
         self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+
+    def test_permission_error_is_typed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "tool")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("#!/bin/sh\n")
+            os.chmod(path, stat.S_IRUSR)
+            with self.assertRaises(SpdAdapterFailure) as ctx:
+                run_command((path,), {}, 10)
+            self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
 
 
 if __name__ == "__main__":

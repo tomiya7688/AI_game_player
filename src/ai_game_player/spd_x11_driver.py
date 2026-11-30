@@ -12,7 +12,7 @@ COMMAND_TIMEOUT_SECONDS = 10.0
 # {
 #   責務: [run_command: コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する]
 #   引数: [command: コマンド, env: 環境変数, timeout_s: 上限秒] 戻り値: [標準出力のbytes]
-#   エラー: [SpdAdapterFailure(TOOL_MISSING): 実行ファイルが無い, (CAPTURE_FAILED): 非ゼロ終了・時間切れ]
+#   エラー: [SpdAdapterFailure(TOOL_MISSING): 実行ファイルが無い, (CAPTURE_FAILED): 非ゼロ終了・時間切れ・実行権限なし等のOSError]
 # }
 def run_command(command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes:
     try:
@@ -21,6 +21,8 @@ def run_command(command: Sequence[str], env: Mapping[str, str], timeout_s: float
         )
     except FileNotFoundError as error:
         raise SpdAdapterFailure(SpdAdapterFailureKind.TOOL_MISSING, f"{command[0]} not found") from error
+    except OSError as error:
+        raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, f"cannot run {command[0]}: {error}") from error
     except subprocess.TimeoutExpired as error:
         raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, f"{command[0]} timed out") from error
     if done.returncode != 0:

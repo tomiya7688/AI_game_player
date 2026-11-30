@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 import re
+from types import MappingProxyType
 from typing import Any
 
 from ai_game_player.spd_adapter_failure import SpdAdapterFailure, SpdAdapterFailureKind
@@ -29,6 +30,9 @@ class SpdUiLayout:
     #   戻り値: [なし] エラー: [SpdAdapterFailure(INVALID_LAYOUT)]
     # }
     def __post_init__(self) -> None:
+        # 呼び出し側の辞書の後からの変更で、検証済みの内容が変わらないよう、コピーして読み取り専用にする。
+        object.__setattr__(self, "clicks", MappingProxyType(dict(self.clicks)))
+        object.__setattr__(self, "keys", MappingProxyType(dict(self.keys)))
         if self.width <= 0 or self.height <= 0:
             raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, "size must be positive")
         for name, (x, y) in self.clicks.items():
@@ -59,12 +63,15 @@ class SpdUiLayout:
         try:
             clicks = {str(k): _point(v) for k, v in dict(value.get("clicks", {})).items()}
             keys = {str(k): str(v) for k, v in dict(value.get("keys", {})).items()}
+            confirmed = value.get("confirmed", [])
+            if not isinstance(confirmed, (list, tuple)) or not all(isinstance(n, str) for n in confirmed):
+                raise ValueError("confirmed must be a list of names")
             return cls(
                 _integer(value["width"]),
                 _integer(value["height"]),
                 clicks,
                 keys,
-                frozenset(str(n) for n in value.get("confirmed", [])),
+                frozenset(confirmed),
             )
         except (KeyError, TypeError, ValueError) as error:
             raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, f"bad layout: {error}") from error
