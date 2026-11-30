@@ -27,7 +27,7 @@
 | [retention_*](#group-pfx-retention) | 5 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 10 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
-| [spd_*](#group-pfx-spd) | 11 | 直下の`spd_`で始まるモジュール |
+| [spd_*](#group-pfx-spd) | 15 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
 | [(その他の直下)](#group-misc-top) | 88 | 接頭辞で束ねられない直下のモジュール |
 
@@ -72,7 +72,7 @@ flowchart LR
     group_pfx_retention["retention_* (5)"]
     group_pkg_runtime["runtime (10)"]
     group_pfx_runtime["runtime_* (8)"]
-    group_pfx_spd["spd_* (11)"]
+    group_pfx_spd["spd_* (15)"]
     group_pkg_ui["ui (5)"]
     group_misc_top["(その他の直下) (88)"]
     group_misc_top -->|7| group_pfx_belief
@@ -382,6 +382,10 @@ flowchart LR
 | [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 3: `spd_host`, `spd_host_config`, `spd_host_workspace` |
 | [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 1: `spd_host` |
 | [`spd_host_workspace`](../src/ai_game_player/spd_host_workspace.py) | - | ゲームが読む設定ファイルの場所を返す。保存先はXDG_DATA_HOMEで隔離される | 3: `spd_host_commands`, `spd_host_config`, `spd_host_failure` | 1: `spd_host` |
+| [`spd_save_check`](../src/ai_game_player/spd_save_check.py) | `SpdFieldVerdict` | 1項目の照合の結果 | 1: `spd_save_models` | - |
+| [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 1: `spd_save_reader` |
+| [`spd_save_models`](../src/ai_game_player/spd_save_models.py) | `SpdGameState`, `SpdRunRecord`, `SpdMob` | game.datから読んだ、ゲームの状態の正解（書き出しの直後だけ現在と一致する） | - | 2: `spd_save_check`, `spd_save_reader` |
+| [`spd_save_reader`](../src/ai_game_player/spd_save_reader.py) | - | gzip圧縮のJSONを、解凍後の大きさを制限して読む。無効化された（1バイト以下の）ファイルは区別して通知する | 2: `spd_save_failure`, `spd_save_models` | - |
 | [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 1: `spd_adapter` |
 | [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 1: `spd_adapter_failure` | 1: `spd_adapter` |
 
