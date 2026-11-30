@@ -1,10 +1,11 @@
 import struct
+import sys
 import unittest
 
 from ai_game_player.spd_adapter import SpdAction, SpdScreenInputAdapter
 from ai_game_player.spd_adapter_failure import SpdAdapterFailure, SpdAdapterFailureKind
 from ai_game_player.spd_ui_layout import SpdUiLayout
-from ai_game_player.spd_x11_driver import X11Driver
+from ai_game_player.spd_x11_driver import X11Driver, run_command
 
 
 def fake_png(width, height):
@@ -104,11 +105,40 @@ class SpdAdapterTest(unittest.TestCase):
             {"width": 100, "height": 100, "clicks": {"a": [1, 1]}, "keys": {"a": "s"}},
             {"width": 100, "height": 100, "confirmed": ["ghost"]},
             {"height": 100},
+            {"width": 100, "height": 100, "clicks": {"a": "64,40"}},
+            {"width": 100, "height": 100, "clicks": {"a": [1.5, 2]}},
+            {"width": 100, "height": 100, "keys": {"a": "ctrl s"}},
+            [1, 2],
         ]
         for value in bad:
             with self.assertRaises(SpdAdapterFailure) as ctx:
                 SpdUiLayout.from_dict(value)
             self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.INVALID_LAYOUT)
+
+    def test_oversized_png_rejected(self):
+        adapter, _ = make(Recorder(png=fake_png(1280, 720) + b"0" * 17_000_000))
+        with self.assertRaises(SpdAdapterFailure):
+            adapter.observe()
+
+    def test_wait_rejects_nan_and_negative(self):
+        adapter, _ = make(Recorder())
+        for seconds in (float("nan"), -1.0, float("inf")):
+            with self.assertRaises(SpdAdapterFailure):
+                adapter.act(SpdAction("wait", seconds=seconds))
+
+
+class RunCommandTest(unittest.TestCase):
+    def test_success_and_failures(self):
+        self.assertEqual(run_command((sys.executable, "-c", "print('x', end='')"), {}, 10), b"x")
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            run_command(("definitely-not-a-command-919",), {}, 10)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.TOOL_MISSING)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            run_command((sys.executable, "-c", "import sys; sys.exit(3)"), {}, 10)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            run_command((sys.executable, "-c", "import time; time.sleep(5)"), {}, 0.2)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
 
 
 if __name__ == "__main__":

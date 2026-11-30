@@ -2,9 +2,12 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from ai_game_player.spd_adapter_failure import SpdAdapterFailure, SpdAdapterFailureKind
+
+KEY_NAME_PATTERN = re.compile(r"[A-Za-z0-9_+]+")
 
 
 # {
@@ -34,7 +37,7 @@ class SpdUiLayout:
                     SpdAdapterFailureKind.INVALID_LAYOUT, f"click {name} is outside the screen"
                 )
         for name, key in self.keys.items():
-            if not key.strip() or key.startswith("-"):
+            if KEY_NAME_PATTERN.fullmatch(key) is None:
                 raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, f"key {name} is invalid")
         if set(self.clicks) & set(self.keys):
             raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, "an operation name is both click and key")
@@ -51,15 +54,37 @@ class SpdUiLayout:
     # }
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> "SpdUiLayout":
+        if not isinstance(value, Mapping):
+            raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, "layout must be an object")
         try:
-            clicks = {str(k): (int(v[0]), int(v[1])) for k, v in dict(value.get("clicks", {})).items()}
+            clicks = {str(k): _point(v) for k, v in dict(value.get("clicks", {})).items()}
             keys = {str(k): str(v) for k, v in dict(value.get("keys", {})).items()}
             return cls(
-                int(value["width"]),
-                int(value["height"]),
+                _integer(value["width"]),
+                _integer(value["height"]),
                 clicks,
                 keys,
                 frozenset(str(n) for n in value.get("confirmed", [])),
             )
-        except (KeyError, TypeError, ValueError, IndexError) as error:
+        except (KeyError, TypeError, ValueError) as error:
             raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, f"bad layout: {error}") from error
+
+
+# {
+#   責務: [_integer: 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する]
+#   引数: [value: 設定の値] 戻り値: [int] エラー: [ValueError]
+# }
+def _integer(value: Any) -> int:
+    if type(value) is not int:
+        raise ValueError(f"expected an integer, got {value!r}")
+    return value
+
+
+# {
+#   責務: [_point: 長さ2の整数の並びだけを座標として受ける]
+#   引数: [value: 設定の値] 戻り値: [(x, y)] エラー: [ValueError]
+# }
+def _point(value: Any) -> tuple[int, int]:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ValueError(f"expected [x, y], got {value!r}")
+    return _integer(value[0]), _integer(value[1])

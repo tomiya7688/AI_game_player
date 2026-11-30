@@ -10,6 +10,7 @@ from ai_game_player.spd_ui_layout import SpdUiLayout
 from ai_game_player.spd_x11_driver import X11Driver
 
 MAX_WAIT_SECONDS = 30.0
+MAX_PNG_BYTES = 16_777_216
 
 
 # {
@@ -65,6 +66,8 @@ class SpdScreenInputAdapter:
         start = self._clock()
         png = self._driver.capture_png()
         end = self._clock()
+        if len(png) > MAX_PNG_BYTES:
+            raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "PNG is too large")
         if len(png) < 24:
             raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "PNG is truncated")
         width, height = struct.unpack(">II", png[16:24])
