@@ -102333,7 +102333,7 @@
       "module": "ai_game_player.spd_hud_glyphs",
       "path": "src/ai_game_player/spd_hud_glyphs.py",
       "source_location": {
-        "end_line": 79,
+        "end_line": 81,
         "start_line": 1
       },
       "symbols": [
@@ -102419,7 +102419,7 @@
           "signature": "(pixels: Pixels, field_name: str) -> list[SpdGlyph]",
           "source_location": {
             "column": 0,
-            "end_line": 67,
+            "end_line": 69,
             "start_line": 50
           }
         },
@@ -102442,8 +102442,8 @@
           "signature": "(pixels: Pixels) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 79,
-            "start_line": 75
+            "end_line": 81,
+            "start_line": 77
           }
         }
       ]
@@ -244245,7 +244245,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 193,
+          "line": 203,
           "local_dependencies": [],
           "module": "PIL",
           "names": [
@@ -244259,7 +244259,7 @@
       "module": "tests.test_spd_hud",
       "path": "tests/test_spd_hud.py",
       "source_location": {
-        "end_line": 216,
+        "end_line": 226,
         "start_line": 1
       },
       "symbols": [
@@ -244420,7 +244420,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 212,
+            "end_line": 222,
             "start_line": 58
           }
         },
@@ -244843,6 +244843,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_ragged_rows_in_a_region_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdHudTest.test_ragged_rows_in_a_region_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_missing_pillow_is_a_typed_failure",
           "parameters": [
             {
@@ -244857,8 +244880,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 180
+            "end_line": 194,
+            "start_line": 190
           }
         },
         {
@@ -244880,8 +244903,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 186
+            "end_line": 199,
+            "start_line": 196
           }
         },
         {
@@ -244903,8 +244926,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 212,
-            "start_line": 191
+            "end_line": 222,
+            "start_line": 201
           }
         }
       ]

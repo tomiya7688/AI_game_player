@@ -177,6 +177,16 @@ class SpdHudTest(unittest.TestCase):
                     call()
                 self.assertEqual(raised.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
 
+    def test_ragged_rows_in_a_region_are_rejected(self):
+        recognizer = self.learned()
+        for field in REGIONS:
+            ragged = screen()
+            ragged[REGIONS[field][1] + 3] = []  # 行数・先頭行は正しいが、読む行が空
+            for call in (lambda: recognizer.recognize(ragged, 0.0), lambda: recognizer.learn(ragged, state())):
+                with self.assertRaises(SpdHudFailure) as raised:
+                    call()
+                self.assertEqual(raised.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
+
     def test_missing_pillow_is_a_typed_failure(self):
         with mock.patch.dict(sys.modules, {"PIL": None}):
             with self.assertRaises(SpdHudFailure) as raised:
