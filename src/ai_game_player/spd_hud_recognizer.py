@@ -1,0 +1,101 @@
+"""SPDのHUDの数字（HP・経験値・階層）を、グリフのテンプレート照合で読む。Pillow・numpyもtesseractも不要（PNGの復号だけPillow）。"""
+
+import re
+
+from ai_game_player.spd_adapter import SpdFrame
+from ai_game_player.spd_hud_glyphs import REGIONS, Pixels, check_pixels_size, extract_glyphs
+from ai_game_player.spd_hud_image import decode_png
+from ai_game_player.spd_hud_models import SpdRecognition
+from ai_game_player.spd_hud_templates import SpdGlyphTemplates
+from ai_game_player.spd_save_models import SpdGameState
+
+# 確信度の既定の閾値。実機の交差検証（#929）では、読めた字は1.0（画素が同じ）、異なる字どうしの最大の類似度は約0.67だった。
+DEFAULT_MIN_CONFIDENCE = 0.99
+# レベル1の経験値の最大。レベル2以降は画面で測っていないため、経験値の学習はレベル1だけにする。
+LEVEL1_MAX_EXPERIENCE = 10
+_PAIR = re.compile(r"(\d+)/(\d+)")
+_NUMBER = re.compile(r"\d+")
+
+
+# {
+#   責務: [SpdHudRecognizer: セーブと同時に撮った画面から字のテンプレートを作り（learn）、画面からHP・経験値・階層を読む（recognize）。
+#     読めない項目（未学習の字・確信度の不足・形式の不一致・盾の「+N」）は値に入れない。誤った値を返すより、返さないことを選ぶ]
+#   フィールド: [_templates: 字のテンプレート, _min_confidence: 字の確信度の閾値]
+# }
+class SpdHudRecognizer:
+    # {
+    #   責務: [__init__: 空のテンプレートと確信度の閾値を持つ認識部を作る]
+    #   処理: [閾値が0より大きく1以下かを確認し、空のテンプレート表を用意する]
+    #   引数: [min_confidence: 字の確信度の閾値] 戻り値: [なし]  エラー: [ValueError: 閾値が範囲外]
+    # }
+    def __init__(self, min_confidence: float = DEFAULT_MIN_CONFIDENCE) -> None:
+        if not 0 < min_confidence <= 1:
+            raise ValueError("min_confidence must be in (0, 1]")
+        self._templates = SpdGlyphTemplates()
+        self._min_confidence = min_confidence
+
+    # {
+    #   責務: [learn: セーブの値を正解にして、画面の字を学習する。セーブが書き出し直後（画面と一致する）の時だけ呼ぶこと]
+    #   処理: [HPは「現在/最大」、階層は数字、経験値はレベル1の時だけ「現在/10」を正解の文字列とし、字の数が合う項目だけ学習する]
+    #   引数: [pixels: 画面の画素, state: 画面と一致するセーブの状態] 戻り値: [list[str]: 学習した項目名]  エラー: [SpdHudFailure: 画素が1280×720でない]
+    # }
+    def learn(self, pixels: Pixels, state: SpdGameState) -> list[str]:
+        check_pixels_size(pixels)
+        labels = {"hp": f"{state.hp}/{state.ht}", "depth": str(state.depth)}
+        if state.level == 1:
+            labels["exp"] = f"{state.experience}/{LEVEL1_MAX_EXPERIENCE}"
+        return [name for name, label in labels.items() if self._templates.learn(extract_glyphs(pixels, name), label)]
+
+    # {
+    #   責務: [recognize: 画面から読める項目だけを値にして返す。値は depth・hp・ht・experience（レベルは未測定のため読まない）]
+    #   引数: [pixels: 画面の画素, captured_at: 取得時刻] 戻り値: [SpdRecognition]  エラー: [SpdHudFailure: 画素が1280×720でない]
+    # }
+    def recognize(self, pixels: Pixels, captured_at: float) -> SpdRecognition:
+        check_pixels_size(pixels)
+        values: dict[str, int] = {}
+        confidences: dict[str, float] = {}
+        for name in REGIONS:
+            text, confidence = self._read(pixels, name)
+            if text is None:
+                continue
+            if name == "depth" and _NUMBER.fullmatch(text):
+                values["depth"], confidences["depth"] = int(text), confidence
+            elif name != "depth" and (pair := _PAIR.fullmatch(text)):
+                first, second = int(pair.group(1)), int(pair.group(2))
+                keys = ("hp", "ht") if name == "hp" else ("experience",)
+                for key, value in zip(keys, (first, second)):
+                    values[key], confidences[key] = value, confidence
+        return SpdRecognition(values, confidences, captured_at)
+
+    # {
+    #   責務: [recognize_frame: SpdFrame（#919の画面）のPNGを復号して認識する。大きさ違い・壊れたPNG・Pillow無しは型つきの失敗]
+    #   処理: [PNGを復号し、recognizeへ渡す（取得時刻はフレームの値）]
+    #   引数: [frame: 取得した画面] 戻り値: [SpdRecognition]  エラー: [SpdHudFailure]
+    # }
+    def recognize_frame(self, frame: SpdFrame) -> SpdRecognition:
+        return self.recognize(decode_png(frame.png), frame.captured_at)
+
+    # {
+    #   責務: [learn_frame: SpdFrameのPNGを復号して学習する] 処理: [PNGを復号し、learnへ渡す] 引数: [frame, state] 戻り値: [list[str]]  エラー: [SpdHudFailure]
+    # }
+    def learn_frame(self, frame: SpdFrame, state: SpdGameState) -> list[str]:
+        return self.learn(decode_png(frame.png), state)
+
+    # {
+    #   責務: [_read: 項目の全文字が閾値以上で照合できた時だけ文字列と最小の確信度を返す。1字でも未学習・低確信なら(None, 0.0)]
+    #   処理: [字を切り出し、1字ずつ照合して、1字でも閾値未満・未学習なら中止する]
+    #   引数: [pixels, name] 戻り値: [tuple[str|None, float]]
+    # }
+    def _read(self, pixels: Pixels, name: str) -> tuple[str | None, float]:
+        glyphs = extract_glyphs(pixels, name)
+        if not glyphs:
+            return None, 0.0
+        chars: list[str] = []
+        lowest = 1.0
+        for glyph in glyphs:
+            char, confidence = self._templates.match(glyph)
+            if char is None or confidence < self._min_confidence:
+                return None, 0.0
+            chars.append(char)
+            lowest = min(lowest, confidence)
+        return "".join(chars), lowest

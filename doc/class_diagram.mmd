@@ -2625,6 +2625,37 @@ classDiagram
     class SpdHostFailure {
         +__init__()
     }
+    str <|-- SpdHudFailureKind
+    Enum <|-- SpdHudFailureKind
+    class SpdHudFailureKind {
+    }
+    Exception <|-- SpdHudFailure
+    class SpdHudFailure {
+        +__init__()
+    }
+    class SpdGlyph {
+    }
+    class _LazyRows {
+        +__init__()
+        +__getitem__()
+        +__len__()
+    }
+    class SpdRecognition {
+    }
+    class SpdHudRecognizer {
+        +__init__()
+        +learn()
+        +recognize()
+        +recognize_frame()
+        +learn_frame()
+        +_read()
+    }
+    class SpdGlyphTemplates {
+        +__init__()
+        +learn()
+        +match()
+        +characters()
+    }
     str <|-- SpdFieldVerdict
     Enum <|-- SpdFieldVerdict
     class SpdFieldVerdict {
