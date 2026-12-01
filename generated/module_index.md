@@ -382,8 +382,8 @@ flowchart LR
 | [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 3: `spd_host`, `spd_host_config`, `spd_host_workspace` |
 | [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 1: `spd_host` |
 | [`spd_host_workspace`](../src/ai_game_player/spd_host_workspace.py) | - | ゲームが読む設定ファイルの場所を返す。保存先はXDG_DATA_HOMEで隔離される | 3: `spd_host_commands`, `spd_host_config`, `spd_host_failure` | 1: `spd_host` |
-| [`spd_hud_failure`](../src/ai_game_player/spd_hud_failure.py) | `SpdHudFailureKind`, `SpdHudFailure` | 画面を認識できない理由の種類 | - | 1: `spd_hud_image` |
-| [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | - | 3: `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_templates` |
+| [`spd_hud_failure`](../src/ai_game_player/spd_hud_failure.py) | `SpdHudFailureKind`, `SpdHudFailure` | 画面を認識できない理由の種類 | - | 2: `spd_hud_glyphs`, `spd_hud_image` |
+| [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | 1: `spd_hud_failure` | 3: `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_templates` |
 | [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
 | [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 1: `spd_hud_recognizer` |
 | [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度の閾値を持つ認識部を作る | 6: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他1 | - |

@@ -3,7 +3,7 @@
 import re
 
 from ai_game_player.spd_adapter import SpdFrame
-from ai_game_player.spd_hud_glyphs import REGIONS, Pixels, extract_glyphs
+from ai_game_player.spd_hud_glyphs import REGIONS, Pixels, check_pixels_size, extract_glyphs
 from ai_game_player.spd_hud_image import decode_png
 from ai_game_player.spd_hud_models import SpdRecognition
 from ai_game_player.spd_hud_templates import SpdGlyphTemplates
@@ -37,9 +37,10 @@ class SpdHudRecognizer:
     # {
     #   責務: [learn: セーブの値を正解にして、画面の字を学習する。セーブが書き出し直後（画面と一致する）の時だけ呼ぶこと]
     #   処理: [HPは「現在/最大」、階層は数字、経験値はレベル1の時だけ「現在/10」を正解の文字列とし、字の数が合う項目だけ学習する]
-    #   引数: [pixels: 画面の画素, state: 画面と一致するセーブの状態] 戻り値: [list[str]: 学習した項目名]
+    #   引数: [pixels: 画面の画素, state: 画面と一致するセーブの状態] 戻り値: [list[str]: 学習した項目名]  エラー: [SpdHudFailure: 画素が1280×720でない]
     # }
     def learn(self, pixels: Pixels, state: SpdGameState) -> list[str]:
+        check_pixels_size(pixels)
         labels = {"hp": f"{state.hp}/{state.ht}", "depth": str(state.depth)}
         if state.level == 1:
             labels["exp"] = f"{state.experience}/{LEVEL1_MAX_EXPERIENCE}"
@@ -47,9 +48,10 @@ class SpdHudRecognizer:
 
     # {
     #   責務: [recognize: 画面から読める項目だけを値にして返す。値は depth・hp・ht・experience（レベルは未測定のため読まない）]
-    #   引数: [pixels: 画面の画素, captured_at: 取得時刻] 戻り値: [SpdRecognition]
+    #   引数: [pixels: 画面の画素, captured_at: 取得時刻] 戻り値: [SpdRecognition]  エラー: [SpdHudFailure: 画素が1280×720でない]
     # }
     def recognize(self, pixels: Pixels, captured_at: float) -> SpdRecognition:
+        check_pixels_size(pixels)
         values: dict[str, int] = {}
         confidences: dict[str, float] = {}
         for name in REGIONS:

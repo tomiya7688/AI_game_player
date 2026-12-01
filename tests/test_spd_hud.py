@@ -169,6 +169,14 @@ class SpdHudTest(unittest.TestCase):
         recognizer.learn(screen(depth="1"), state(depth=1))
         self.assertEqual(recognizer.recognize(screen(depth="11"), 0.0).values["depth"], 11)
 
+    def test_pixels_of_wrong_size_are_rejected(self):
+        recognizer = self.learned()
+        for bad in ([], [[(0, 0, 0)] * 10 for _ in range(10)], [[(0, 0, 0)] * SCREEN_WIDTH] * (SCREEN_HEIGHT - 1)):
+            for call in (lambda: recognizer.recognize(bad, 0.0), lambda: recognizer.learn(bad, state())):
+                with self.assertRaises(SpdHudFailure) as raised:
+                    call()
+                self.assertEqual(raised.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
+
     def test_missing_pillow_is_a_typed_failure(self):
         with mock.patch.dict(sys.modules, {"PIL": None}):
             with self.assertRaises(SpdHudFailure) as raised:

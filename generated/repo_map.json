@@ -102278,7 +102278,10 @@
       ]
     },
     {
-      "dependencies": [],
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_hud_failure"
+      ],
       "imports": [
         {
           "kind": "from",
@@ -102305,12 +102308,32 @@
               "name": "dataclass"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_failure"
+          ],
+          "module": "ai_game_player.spd_hud_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdHudFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdHudFailureKind"
+            }
+          ]
         }
       ],
       "module": "ai_game_player.spd_hud_glyphs",
       "path": "src/ai_game_player/spd_hud_glyphs.py",
       "source_location": {
-        "end_line": 65,
+        "end_line": 79,
         "start_line": 1
       },
       "symbols": [
@@ -102332,8 +102355,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 28,
-            "start_line": 25
+            "end_line": 30,
+            "start_line": 27
           }
         },
         {
@@ -102367,8 +102390,8 @@
           "signature": "(field_name: str, red: int, green: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 39,
-            "start_line": 36
+            "end_line": 41,
+            "start_line": 38
           }
         },
         {
@@ -102396,8 +102419,31 @@
           "signature": "(pixels: Pixels, field_name: str) -> list[SpdGlyph]",
           "source_location": {
             "column": 0,
-            "end_line": 65,
-            "start_line": 48
+            "end_line": 67,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_pixels_size",
+          "parameters": [
+            {
+              "annotation": "Pixels",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            }
+          ],
+          "qualified_name": "check_pixels_size",
+          "return_annotation": "None",
+          "signature": "(pixels: Pixels) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 79,
+            "start_line": 75
           }
         }
       ]
@@ -102741,6 +102787,10 @@
             },
             {
               "alias": null,
+              "name": "check_pixels_size"
+            },
+            {
+              "alias": null,
               "name": "extract_glyphs"
             }
           ]
@@ -102813,7 +102863,7 @@
       "module": "ai_game_player.spd_hud_recognizer",
       "path": "src/ai_game_player/spd_hud_recognizer.py",
       "source_location": {
-        "end_line": 99,
+        "end_line": 101,
         "start_line": 1
       },
       "symbols": [
@@ -102833,7 +102883,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 99,
+            "end_line": 101,
             "start_line": 25
           }
         },
@@ -102897,7 +102947,7 @@
           "signature": "(self, pixels: Pixels, state: SpdGameState) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 46,
+            "end_line": 47,
             "start_line": 42
           }
         },
@@ -102932,8 +102982,8 @@
           "signature": "(self, pixels: Pixels, captured_at: float) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 66,
-            "start_line": 52
+            "end_line": 68,
+            "start_line": 53
           }
         },
         {
@@ -102961,8 +103011,8 @@
           "signature": "(self, frame: SpdFrame) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 74,
-            "start_line": 73
+            "end_line": 76,
+            "start_line": 75
           }
         },
         {
@@ -102996,8 +103046,8 @@
           "signature": "(self, frame: SpdFrame, state: SpdGameState) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 80,
-            "start_line": 79
+            "end_line": 82,
+            "start_line": 81
           }
         },
         {
@@ -103031,8 +103081,8 @@
           "signature": "(self, pixels: Pixels, name: str) -> tuple[str | None, float]",
           "source_location": {
             "column": 4,
-            "end_line": 99,
-            "start_line": 87
+            "end_line": 101,
+            "start_line": 89
           }
         }
       ]
@@ -244195,7 +244245,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 185,
+          "line": 193,
           "local_dependencies": [],
           "module": "PIL",
           "names": [
@@ -244209,7 +244259,7 @@
       "module": "tests.test_spd_hud",
       "path": "tests/test_spd_hud.py",
       "source_location": {
-        "end_line": 208,
+        "end_line": 216,
         "start_line": 1
       },
       "symbols": [
@@ -244370,7 +244420,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 204,
+            "end_line": 212,
             "start_line": 58
           }
         },
@@ -244770,6 +244820,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_pixels_of_wrong_size_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdHudTest.test_pixels_of_wrong_size_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 178,
+            "start_line": 172
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_missing_pillow_is_a_typed_failure",
           "parameters": [
             {
@@ -244784,8 +244857,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 176,
-            "start_line": 172
+            "end_line": 184,
+            "start_line": 180
           }
         },
         {
@@ -244807,8 +244880,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 178
+            "end_line": 189,
+            "start_line": 186
           }
         },
         {
@@ -244830,8 +244903,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 204,
-            "start_line": 183
+            "end_line": 212,
+            "start_line": 191
           }
         }
       ]

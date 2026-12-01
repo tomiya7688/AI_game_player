@@ -3,6 +3,8 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from ai_game_player.spd_hud_failure import SpdHudFailure, SpdHudFailureKind
+
 Pixels = Sequence[Sequence[tuple[int, int, int]]]
 
 SCREEN_WIDTH = 1280
@@ -63,3 +65,15 @@ def extract_glyphs(pixels: Pixels, field_name: str) -> list[SpdGlyph]:
             glyphs.append(SpdGlyph(bits, rows[0], start))
             start = None
     return glyphs
+
+
+# {
+#   責務: [check_pixels_size: 画素の行列が1280×720かを確認する。違えば型つきの失敗（PNG経由の検査と同じ失敗の種類を、画素を直接渡す経路にも適用する）]
+#   処理: [行数と先頭行の列数を、想定の大きさと比べる（空の行列は行数0として拒否）]
+#   引数: [pixels: 画面全体の画素] 戻り値: [なし]  エラー: [SpdHudFailure: size_mismatch]
+# }
+def check_pixels_size(pixels: Pixels) -> None:
+    height = len(pixels)
+    width = len(pixels[0]) if height else 0
+    if (width, height) != (SCREEN_WIDTH, SCREEN_HEIGHT):
+        raise SpdHudFailure(SpdHudFailureKind.SIZE_MISMATCH, f"({width}, {height})（想定 {SCREEN_WIDTH}×{SCREEN_HEIGHT}）")
