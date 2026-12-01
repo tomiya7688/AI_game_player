@@ -43,16 +43,16 @@ def is_foreground(field_name: str, red: int, green: int) -> bool:
 
 # {
 #   責務: [extract_glyphs: 項目の領域から、前景のある列の連なりを1文字として左から順に切り出す。字の間は暗い線で分かれる]
-#   処理: [1: 領域の前景の行列を作る（読む行の幅が足りなければsize_mismatch）, 2: 前景のある列の連なりを探す, 3: 連なりごとに上下を詰めた形と上端・左端を切り出す]
+#   処理: [1: 領域の前景の行列を作る（読む行の幅が1280でなければsize_mismatch）, 2: 前景のある列の連なりを探す, 3: 連なりごとに上下を詰めた形と上端・左端を切り出す]
 #   引数: [pixels: 画面全体の画素（行→列→(R,G,B)）, field_name: hp・exp・depth] 戻り値: [list[SpdGlyph]]
-#   エラー: [KeyError: 未知の項目名, SpdHudFailure: 読む行の幅が足りない]
+#   エラー: [KeyError: 未知の項目名, SpdHudFailure: 読む行の幅が1280でない]
 # }
 def extract_glyphs(pixels: Pixels, field_name: str) -> list[SpdGlyph]:
     x0, y0, x1, y1 = REGIONS[field_name]
     mask = []
     for y in range(y0, y1):
         row = pixels[y]
-        if len(row) < x1:  # 読む領域の行が短い（不揃いな入力）。全行は検査せず、読む行だけ確認する
+        if len(row) != SCREEN_WIDTH:  # 読む行の幅が想定と違う（不揃いな入力）。全行は検査せず、読む行だけ確認する
             raise SpdHudFailure(SpdHudFailureKind.SIZE_MISMATCH, f"行{y}の幅{len(row)}（想定 {SCREEN_WIDTH}）")
         mask.append([1 if is_foreground(field_name, *row[x][:2]) else 0 for x in range(x0, x1)])
     column_has = [any(row[c] for row in mask) for c in range(x1 - x0)]

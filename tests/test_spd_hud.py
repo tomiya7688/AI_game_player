@@ -181,11 +181,16 @@ class SpdHudTest(unittest.TestCase):
         recognizer = self.learned()
         for field in REGIONS:
             ragged = screen()
-            ragged[REGIONS[field][1] + 3] = []  # 行数・先頭行は正しいが、読む行が空
-            for call in (lambda: recognizer.recognize(ragged, 0.0), lambda: recognizer.learn(ragged, state())):
-                with self.assertRaises(SpdHudFailure) as raised:
-                    call()
-                self.assertEqual(raised.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
+            row = REGIONS[field][1] + 3
+            for bad_row in ([], [(0, 0, 0)] * REGIONS[field][2], [(0, 0, 0)] * (SCREEN_WIDTH + 1)):  # 空・領域の右端までしかない・長すぎる
+                ragged[row] = bad_row
+                self.assert_size_rejected(recognizer, ragged)
+
+    def assert_size_rejected(self, recognizer, pixels):
+        for call in (lambda: recognizer.recognize(pixels, 0.0), lambda: recognizer.learn(pixels, state())):
+            with self.assertRaises(SpdHudFailure) as raised:
+                call()
+            self.assertEqual(raised.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
 
     def test_missing_pillow_is_a_typed_failure(self):
         with mock.patch.dict(sys.modules, {"PIL": None}):
