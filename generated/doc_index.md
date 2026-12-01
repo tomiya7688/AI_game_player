@@ -108,6 +108,7 @@
 | [`doc/design/issue-920-spd-save-reader.md`](../doc/design/issue-920-spd-save-reader.md) | Issue 920 SPDのセーブの読み取りと、認識した値との照合 | SPDのセーブ（gzip圧縮のJSON）を、読み取り専用で型つきの値にし、画面から認識した値と照合する部品です。 | #920 | 2026-11-30 |
 | [`doc/design/issue-921-spd-screen-recognition.md`](../doc/design/issue-921-spd-screen-recognition.md) | Issue 921 SPDの画面からの値の認識（調査） | Xvfb上のSPD（v4.0.3-INDEV、1280×720）の、ゲーム中の画面から、評価の対象にする値（階層・HP・レベル・経験値・メッセージ）を取れるかを、実機で調べました。 | #921 | 2026-11-30 |
 | [`doc/design/issue-923-spd-death-record.md`](../doc/design/issue-923-spd-death-record.md) | Issue 923 SPDの死亡の記録の実機確認 | SPD v4.0.3（:desktop:debug、Xvfb）で、ヒーローを餓死させ、死亡時の記録を実機で確かめました。 | #923 | 2026-11-29 |
+| [`doc/design/issue-929-spd-hud-glyph-recognition.md`](../doc/design/issue-929-spd-hud-glyph-recognition.md) | Issue 929 SPDのHUD数字のグリフ照合（調査） | この文書だけです。 | #929 | 2026-12-01 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |

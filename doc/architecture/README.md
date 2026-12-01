@@ -55,3 +55,4 @@
 - [画面取得と入力のAdapter（#919）](../design/issue-919-spd-screen-input.md)
 - [セーブの読み取りと照合（#920）](../design/issue-920-spd-save-reader.md)
 - [画面からの値の認識の調査（#921）](../design/issue-921-spd-screen-recognition.md)
+- [HUD数字のグリフ照合の調査（#929）](../design/issue-929-spd-hud-glyph-recognition.md)
