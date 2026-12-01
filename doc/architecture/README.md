@@ -56,3 +56,4 @@
 - [セーブの読み取りと照合（#920）](../design/issue-920-spd-save-reader.md)
 - [画面からの値の認識の調査（#921）](../design/issue-921-spd-screen-recognition.md)
 - [HUD数字のグリフ照合の調査（#929）](../design/issue-929-spd-hud-glyph-recognition.md)
+- [HUD数字の認識部（#932）](../design/issue-932-spd-hud-recognizer.md)
