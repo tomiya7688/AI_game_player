@@ -110,6 +110,7 @@
 | [`doc/design/issue-923-spd-death-record.md`](../doc/design/issue-923-spd-death-record.md) | Issue 923 SPDの死亡の記録の実機確認 | SPD v4.0.3（:desktop:debug、Xvfb）で、ヒーローを餓死させ、死亡時の記録を実機で確かめました。 | #923 | 2026-11-29 |
 | [`doc/design/issue-929-spd-hud-glyph-recognition.md`](../doc/design/issue-929-spd-hud-glyph-recognition.md) | Issue 929 SPDのHUD数字のグリフ照合（調査） | この文書だけです。 | #929 | 2026-12-01 |
 | [`doc/design/issue-932-spd-hud-recognizer.md`](../doc/design/issue-932-spd-hud-recognizer.md) | Issue 932 SPDのHUD数字の認識部（グリフ照合） | SPDの画面（1280×720）のHP・最大HP・経験値・階層を、グリフのテンプレート照合で読む認識部を実装しました。 | #932 | 2026-12-01 |
+| [`doc/design/issue-933-spd-hud-measure.md`](../doc/design/issue-933-spd-hud-measure.md) | Issue 933 SPDのHUD認識の実機測定（第2回） | 収集と評価のスクリプトは、一時の作業場所 /tmp/spd/g929/（リポジトリ外）にあり、永続しません。 | #933 | 2026-12-03 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |

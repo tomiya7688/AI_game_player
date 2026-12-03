@@ -36,7 +36,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | HUD | 画面の左上などに出るHP・経験値・階の数字の表示です。 | [HUD数字の認識の方針](../design/issue-929-spd-hud-glyph-recognition.md) | `src/ai_game_player/spd_hud_recognizer.py` ほか`spd_hud_*.py` |
 | 数字の型（テンプレート） | 数字1文字の形の見本です。実行中に「画面とセーブの組」から覚えます。見本の画像はリポジトリに入れません。tesseractなど別の道具をユーザーに入れさせません。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_templates.py`、`spd_hud_glyphs.py` |
 | 確信度 | 型と一致した画素（画面を作る点一つ一つ）の割合です。0.99未満は「読めない」として捨てます。最も近い型が複数あって決められない（同点）場合も捨てます。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_recognizer.py`（0.99の判定）、`spd_hud_templates.py`（同点の判定） |
-| 計測（#933） | 数字4〜9、2桁の階、レベルアップなど、まだ確かめていない値で読めるかを実機で調べる作業です。 | まだ書いていません（[Issue #933](https://github.com/tomiya7688/AI_game_player/issues/933)で作成予定） | 収集用の一時スクリプトは`/tmp/spd/g929/`（リポジトリ外） |
+| 計測（#933） | 実機33組（階1・レベル1）で、HUDの数字が読めるかを調べた作業です。誤読は0件で、学習していない字は「読めない」として捨てました。数字4・7・8・9、2桁の階、レベル2以降は未測定で、[#937](https://github.com/tomiya7688/AI_game_player/issues/937)で続けます。 | [実機測定（#933）](../design/issue-933-spd-hud-measure.md) | 収集用の一時スクリプトは`/tmp/spd/g929/`（リポジトリ外・永続しない） |
 
 ## 一般の用語
 
