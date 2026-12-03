@@ -2647,6 +2647,7 @@ classDiagram
         +learn()
         +recognize()
         +recognize_frame()
+        +learn_fresh()
         +learn_frame()
         +_read()
     }
@@ -2667,6 +2668,13 @@ classDiagram
     Exception <|-- SpdSaveFailure
     class SpdSaveFailure {
         +__init__()
+    }
+    class SpdSaveFreshness {
+        +__init__()
+        +mark_saved()
+        +note_input()
+        +is_fresh()
+        +require_fresh()
     }
     class SpdGameState {
     }

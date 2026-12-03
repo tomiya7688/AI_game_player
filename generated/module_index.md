@@ -27,7 +27,7 @@
 | [retention_*](#group-pfx-retention) | 5 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 10 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
-| [spd_*](#group-pfx-spd) | 21 | 直下の`spd_`で始まるモジュール |
+| [spd_*](#group-pfx-spd) | 22 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
 | [(その他の直下)](#group-misc-top) | 88 | 接頭辞で束ねられない直下のモジュール |
 
@@ -72,7 +72,7 @@ flowchart LR
     group_pfx_retention["retention_* (5)"]
     group_pkg_runtime["runtime (10)"]
     group_pfx_runtime["runtime_* (8)"]
-    group_pfx_spd["spd_* (21)"]
+    group_pfx_spd["spd_* (22)"]
     group_pkg_ui["ui (5)"]
     group_misc_top["(その他の直下) (88)"]
     group_misc_top -->|7| group_pfx_belief
@@ -386,10 +386,11 @@ flowchart LR
 | [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | 1: `spd_hud_failure` | 3: `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_templates` |
 | [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
 | [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 1: `spd_hud_recognizer` |
-| [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度の閾値を持つ認識部を作る | 6: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他1 | - |
+| [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
 | [`spd_hud_templates`](../src/ai_game_player/spd_hud_templates.py) | `SpdGlyphTemplates` | 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする | 1: `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
 | [`spd_save_check`](../src/ai_game_player/spd_save_check.py) | `SpdFieldVerdict` | 1項目の照合の結果 | 1: `spd_save_models` | - |
-| [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 1: `spd_save_reader` |
+| [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 2: `spd_save_freshness`, `spd_save_reader` |
+| [`spd_save_freshness`](../src/ai_game_player/spd_save_freshness.py) | `SpdSaveFreshness` | セーブファイルの更新時刻（ナノ秒）を返す。freshの判定の入力に使う | 1: `spd_save_failure` | 1: `spd_hud_recognizer` |
 | [`spd_save_models`](../src/ai_game_player/spd_save_models.py) | `SpdGameState`, `SpdRunRecord`, `SpdMob` | game.datから読んだ、ゲームの状態の正解（書き出しの直後だけ現在と一致する） | - | 3: `spd_hud_recognizer`, `spd_save_check`, `spd_save_reader` |
 | [`spd_save_reader`](../src/ai_game_player/spd_save_reader.py) | - | gzip圧縮のJSONを、解凍後の大きさを制限して読む。無効化された（1バイト以下の）ファイルは区別して通知する | 2: `spd_save_failure`, `spd_save_models` | - |
 | [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 1: `spd_adapter` |

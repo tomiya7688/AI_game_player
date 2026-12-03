@@ -58,3 +58,4 @@
 - [HUD数字のグリフ照合の調査（#929）](../design/issue-929-spd-hud-glyph-recognition.md)
 - [HUD数字の認識部（#932）](../design/issue-932-spd-hud-recognizer.md)
 - [HUD認識の実機測定・第2回（#933）](../design/issue-933-spd-hud-measure.md)
+- [SPDのセーブのfresh判定規則（#940）](../design/issue-940-spd-save-fresh.md)

@@ -102735,6 +102735,7 @@
         "ai_game_player.spd_hud_image",
         "ai_game_player.spd_hud_models",
         "ai_game_player.spd_hud_templates",
+        "ai_game_player.spd_save_freshness",
         "ai_game_player.spd_save_models"
       ],
       "imports": [
@@ -102849,6 +102850,22 @@
           "line": 10,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.spd_save_freshness"
+          ],
+          "module": "ai_game_player.spd_save_freshness",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdSaveFreshness"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.spd_save_models"
           ],
           "module": "ai_game_player.spd_save_models",
@@ -102863,7 +102880,7 @@
       "module": "ai_game_player.spd_hud_recognizer",
       "path": "src/ai_game_player/spd_hud_recognizer.py",
       "source_location": {
-        "end_line": 101,
+        "end_line": 114,
         "start_line": 1
       },
       "symbols": [
@@ -102883,8 +102900,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 101,
-            "start_line": 25
+            "end_line": 114,
+            "start_line": 26
           }
         },
         {
@@ -102912,8 +102929,8 @@
           "signature": "(self, min_confidence: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 35,
-            "start_line": 31
+            "end_line": 36,
+            "start_line": 32
           }
         },
         {
@@ -102947,8 +102964,8 @@
           "signature": "(self, pixels: Pixels, state: SpdGameState) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 47,
-            "start_line": 42
+            "end_line": 48,
+            "start_line": 43
           }
         },
         {
@@ -102982,8 +102999,8 @@
           "signature": "(self, pixels: Pixels, captured_at: float) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 53
+            "end_line": 69,
+            "start_line": 54
           }
         },
         {
@@ -103011,8 +103028,55 @@
           "signature": "(self, frame: SpdFrame) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 76,
-            "start_line": 75
+            "end_line": 77,
+            "start_line": 76
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "learn_fresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Pixels",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            },
+            {
+              "annotation": "SpdGameState",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            },
+            {
+              "annotation": "SpdSaveFreshness",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "freshness"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "save_mtime_ns"
+            }
+          ],
+          "qualified_name": "SpdHudRecognizer.learn_fresh",
+          "return_annotation": "list[str]",
+          "signature": "(self, pixels: Pixels, state: SpdGameState, freshness: SpdSaveFreshness, save_mtime_ns: int) -> list[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 89,
+            "start_line": 85
           }
         },
         {
@@ -103046,8 +103110,8 @@
           "signature": "(self, frame: SpdFrame, state: SpdGameState) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 81
+            "end_line": 95,
+            "start_line": 94
           }
         },
         {
@@ -103081,8 +103145,8 @@
           "signature": "(self, pixels: Pixels, name: str) -> tuple[str | None, float]",
           "source_location": {
             "column": 4,
-            "end_line": 101,
-            "start_line": 89
+            "end_line": 114,
+            "start_line": 102
           }
         }
       ]
@@ -103398,7 +103462,7 @@
       "module": "ai_game_player.spd_save_failure",
       "path": "src/ai_game_player/spd_save_failure.py",
       "source_location": {
-        "end_line": 32,
+        "end_line": 34,
         "start_line": 1
       },
       "symbols": [
@@ -103421,8 +103485,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 17,
-            "start_line": 11
+            "end_line": 19,
+            "start_line": 12
           }
         },
         {
@@ -103443,8 +103507,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 32,
-            "start_line": 24
+            "end_line": 34,
+            "start_line": 26
           }
         },
         {
@@ -103478,8 +103542,252 @@
           "signature": "(self, kind: SpdSaveFailureKind, detail: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 32,
-            "start_line": 29
+            "end_line": 34,
+            "start_line": 31
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_save_failure"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_save_failure"
+          ],
+          "module": "ai_game_player.spd_save_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdSaveFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdSaveFailureKind"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_save_freshness",
+      "path": "src/ai_game_player/spd_save_freshness.py",
+      "source_location": {
+        "end_line": 89,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "file_mtime_ns",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "file_mtime_ns",
+          "return_annotation": "int",
+          "signature": "(path: Path) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 20,
+            "start_line": 14
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdSaveFreshness",
+          "parameters": [],
+          "qualified_name": "SpdSaveFreshness",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 89,
+            "start_line": 31
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshness.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 38,
+            "start_line": 36
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "mark_saved",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "mtime_ns"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "previous_mtime_ns"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshness.mark_saved",
+          "return_annotation": "None",
+          "signature": "(self, mtime_ns: int, *, previous_mtime_ns: int | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 53,
+            "start_line": 47
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "note_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshness.note_input",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 61,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "is_fresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "current_mtime_ns"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshness.is_fresh",
+          "return_annotation": "bool",
+          "signature": "(self, current_mtime_ns: int) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 73,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "require_fresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "current_mtime_ns"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshness.require_fresh",
+          "return_annotation": "None",
+          "signature": "(self, current_mtime_ns: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 89,
+            "start_line": 80
           }
         }
       ]
@@ -244035,6 +244343,8 @@
         "ai_game_player.spd_hud_recognizer",
         "ai_game_player.spd_hud_templates",
         "ai_game_player.spd_save_check",
+        "ai_game_player.spd_save_failure",
+        "ai_game_player.spd_save_freshness",
         "ai_game_player.spd_save_models"
       ],
       "imports": [
@@ -244232,6 +244542,42 @@
           "line": 13,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.spd_save_failure"
+          ],
+          "module": "ai_game_player.spd_save_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdSaveFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdSaveFailureKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_save_freshness"
+          ],
+          "module": "ai_game_player.spd_save_freshness",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdSaveFreshness"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.spd_save_models"
           ],
           "module": "ai_game_player.spd_save_models",
@@ -244245,7 +244591,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 208,
+          "line": 230,
           "local_dependencies": [],
           "module": "PIL",
           "names": [
@@ -244259,7 +244605,7 @@
       "module": "tests.test_spd_hud",
       "path": "tests/test_spd_hud.py",
       "source_location": {
-        "end_line": 231,
+        "end_line": 253,
         "start_line": 1
       },
       "symbols": [
@@ -244275,8 +244621,8 @@
           "signature": "()",
           "source_location": {
             "column": 0,
-            "end_line": 29,
-            "start_line": 28
+            "end_line": 31,
+            "start_line": 30
           }
         },
         {
@@ -244316,8 +244662,8 @@
           "signature": "(pixels, field, text, top_offset = …)",
           "source_location": {
             "column": 0,
-            "end_line": 44,
-            "start_line": 32
+            "end_line": 46,
+            "start_line": 34
           }
         },
         {
@@ -244351,8 +244697,8 @@
           "signature": "(hp = …, exp = …, depth = …)",
           "source_location": {
             "column": 0,
-            "end_line": 51,
-            "start_line": 47
+            "end_line": 53,
+            "start_line": 49
           }
         },
         {
@@ -244398,8 +244744,8 @@
           "signature": "(depth = …, hp = …, ht = …, level = …, experience = …)",
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 54
+            "end_line": 57,
+            "start_line": 56
           }
         },
         {
@@ -244420,8 +244766,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 227,
-            "start_line": 58
+            "end_line": 249,
+            "start_line": 60
           }
         },
         {
@@ -244443,8 +244789,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 63,
-            "start_line": 59
+            "end_line": 65,
+            "start_line": 61
           }
         },
         {
@@ -244466,8 +244812,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 65
+            "end_line": 70,
+            "start_line": 67
           }
         },
         {
@@ -244489,8 +244835,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 75,
-            "start_line": 70
+            "end_line": 77,
+            "start_line": 72
           }
         },
         {
@@ -244512,8 +244858,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 77
+            "end_line": 83,
+            "start_line": 79
           }
         },
         {
@@ -244535,8 +244881,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 89,
-            "start_line": 83
+            "end_line": 91,
+            "start_line": 85
           }
         },
         {
@@ -244558,8 +244904,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 94,
-            "start_line": 91
+            "end_line": 96,
+            "start_line": 93
           }
         },
         {
@@ -244581,8 +244927,54 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 99,
-            "start_line": 96
+            "end_line": 101,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_learn_fresh_learns_only_when_the_save_is_fresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdHudTest.test_learn_fresh_learns_only_when_the_save_is_fresh",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 113,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_learn_fresh_rejects_a_changed_save_file_even_without_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdHudTest.test_learn_fresh_rejects_a_changed_save_file_even_without_input",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 121,
+            "start_line": 115
           }
         },
         {
@@ -244604,8 +244996,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 103,
-            "start_line": 101
+            "end_line": 125,
+            "start_line": 123
           }
         },
         {
@@ -244627,8 +245019,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 105
+            "end_line": 135,
+            "start_line": 127
           }
         },
         {
@@ -244650,8 +245042,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 119,
-            "start_line": 115
+            "end_line": 141,
+            "start_line": 137
           }
         },
         {
@@ -244673,8 +245065,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 123,
-            "start_line": 121
+            "end_line": 145,
+            "start_line": 143
           }
         },
         {
@@ -244696,8 +245088,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 131,
-            "start_line": 125
+            "end_line": 153,
+            "start_line": 147
           }
         },
         {
@@ -244719,8 +245111,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 139,
-            "start_line": 133
+            "end_line": 161,
+            "start_line": 155
           }
         },
         {
@@ -244742,8 +245134,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 147,
-            "start_line": 141
+            "end_line": 169,
+            "start_line": 163
           }
         },
         {
@@ -244765,8 +245157,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 149
+            "end_line": 176,
+            "start_line": 171
           }
         },
         {
@@ -244788,8 +245180,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 165,
-            "start_line": 156
+            "end_line": 187,
+            "start_line": 178
           }
         },
         {
@@ -244811,8 +245203,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 170,
-            "start_line": 167
+            "end_line": 192,
+            "start_line": 189
           }
         },
         {
@@ -244834,8 +245226,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 178,
-            "start_line": 172
+            "end_line": 200,
+            "start_line": 194
           }
         },
         {
@@ -244857,8 +245249,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 180
+            "end_line": 209,
+            "start_line": 202
           }
         },
         {
@@ -244892,8 +245284,8 @@
           "signature": "(self, recognizer, pixels)",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 189
+            "end_line": 215,
+            "start_line": 211
           }
         },
         {
@@ -244915,8 +245307,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 199,
-            "start_line": 195
+            "end_line": 221,
+            "start_line": 217
           }
         },
         {
@@ -244938,8 +245330,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 204,
-            "start_line": 201
+            "end_line": 226,
+            "start_line": 223
           }
         },
         {
@@ -244961,8 +245353,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 227,
-            "start_line": 206
+            "end_line": 249,
+            "start_line": 228
           }
         }
       ]
@@ -245770,6 +246162,367 @@
             "column": 4,
             "end_line": 228,
             "start_line": 225
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_save_failure",
+        "ai_game_player.spd_save_freshness"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_save_failure"
+          ],
+          "module": "ai_game_player.spd_save_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdSaveFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdSaveFailureKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_save_freshness"
+          ],
+          "module": "ai_game_player.spd_save_freshness",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdSaveFreshness"
+            },
+            {
+              "alias": null,
+              "name": "file_mtime_ns"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_spd_save_freshness",
+      "path": "tests/test_spd_save_freshness.py",
+      "source_location": {
+        "end_line": 85,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdSaveFreshnessTests",
+          "parameters": [],
+          "qualified_name": "SpdSaveFreshnessTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 81,
+            "start_line": 10
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_without_baseline_is_never_fresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_without_baseline_is_never_fresh",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 17,
+            "start_line": 11
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fresh_right_after_the_save_is_written",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_fresh_right_after_the_save_is_written",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 23,
+            "start_line": 19
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_any_input_makes_the_save_stale",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_any_input_makes_the_save_stale",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 32,
+            "start_line": 25
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_a_changed_file_is_not_fresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_a_changed_file_is_not_fresh",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 41,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_marking_again_after_a_new_write_restores_freshness",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_marking_again_after_a_new_write_restores_freshness",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 49,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_input_before_any_baseline_does_not_become_fresh_later",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_input_before_any_baseline_does_not_become_fresh_later",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 55,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_mark_saved_requires_a_newer_mtime_than_the_previous_one",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_mark_saved_requires_a_newer_mtime_than_the_previous_one",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 64,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_positive_mtime_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_non_positive_mtime_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 68,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_file_mtime_ns_reads_the_modification_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_file_mtime_ns_reads_the_modification_time",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_file_mtime_ns_reports_a_missing_file_as_not_found",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdSaveFreshnessTests.test_file_mtime_ns_reports_a_missing_file_as_not_found",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 81,
+            "start_line": 77
           }
         }
       ]
