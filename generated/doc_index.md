@@ -118,7 +118,7 @@
 | [`doc/guide/records_learning.md`](../doc/guide/records_learning.md) | ゲームを動かした記録は、どう残し、何に使う？ | このアプリは、画面を見て判断したことや入力の結果を、後で確かめられるように記録する仕組みを持っています。 | - | - |
 | [`doc/guide/safety.md`](../doc/guide/safety.md) | モデルが「押す」と答えたら、すぐゲームに入力される？ | このページは、操作の許可・拒否・確認運転・停止・記録を説明します。 | - | - |
 | [`doc/guide/target_and_current.md`](../doc/guide/target_and_current.md) | 目指す完成形と、いま動く仕組み | 以下の二つの図は、同じ完成度を表しません。 | - | - |
-| [`doc/guide/terms.md`](../doc/guide/terms.md) | 用語集：難しい言葉を日常の言葉に直す | 言葉の意味はページを開いたときにも説明します。 | - | - |
+| [`doc/guide/terms.md`](../doc/guide/terms.md) | 用語集：難しい言葉を日常の言葉に直す | SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲーム）の候補です。 | - | - |
 | [`doc/guide/writing_rules.md`](../doc/guide/writing_rules.md) | 詳しい資料の書き方と確認事項 | この様式は、長い説明を読みやすく分けるためのものです。 | - | - |
 | [`doc/licensing_rationale.md`](../doc/licensing_rationale.md) | ライセンス方針と、その意図 | この文書は法的なライセンス本文ではなく、AI Game Player Projectがなぜ現在のライセンス構成を選んでいるかを説明するためのものです。 | - | - |
 | [`doc/main保護方針.md`](../doc/main保護方針.md) | mainブランチ保護方針（Repository Ruleset） | この文書は、AI Game Playerのmainブランチへ、CIを通過していない変更が通常のマージ経路で入らないようにする設定と運用を説明します。 | - | - |
