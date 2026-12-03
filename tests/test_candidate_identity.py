@@ -255,6 +255,90 @@ class CandidateIdentityTest(unittest.TestCase):
         report = CandidateMerger().merge_detailed(items, [])
         assert report.comparisons <= MAX_PAIR_COMPARISONS
 
+    # {
+    #   "責務": {
+    #     "test_merge_context_from_features_maps_capture_metadata": "観測のcapture情報が指定した入力元の座標系・Frame・世代へ写ることを確認する"
+    #   },
+    #   "処理": [
+    #     "capture_regionとcapture_metadataを持つfeaturesを渡す",
+    #     "ocrとimageにだけ同じ値が入り、automationには入らないことを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_merge_context_from_features_maps_capture_metadata(self) -> None:
+        from ai_game_player.candidate_identity import merge_context_from_features
+
+        features = {
+            "capture_region": {"coordinate_space": "window"},
+            "capture_metadata": {"frame_id": "src:0:7", "source_generation": 3},
+        }
+        ctx = merge_context_from_features(features)
+        assert ctx.coordinate_spaces == {"ocr": "window", "image": "window"}
+        assert ctx.frame_refs == {"ocr": "src:0:7", "image": "src:0:7"}
+        assert ctx.generations == {"ocr": 3, "image": 3}
+        only_image = merge_context_from_features(features, ("image",))
+        assert only_image.frame_refs == {"image": "src:0:7"}
+
+    # {
+    #   "責務": {
+    #     "test_merge_context_from_features_ignores_unreadable_values": "読めない値や型の違う値は文脈へ入らず、食い違い判定の対象にならないことを確認する"
+    #   },
+    #   "処理": [
+    #     "欠損・空文字・bool・文字列の世代を含むfeaturesを渡す",
+    #     "空のMergeContextが返ることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_merge_context_from_features_ignores_unreadable_values(self) -> None:
+        from ai_game_player.candidate_identity import (
+            MergeContext,
+            merge_context_from_features,
+        )
+
+        assert merge_context_from_features({}) == MergeContext()
+        bad = {
+            "capture_region": {"coordinate_space": ""},
+            "capture_metadata": {"frame_id": 5, "source_generation": True},
+        }
+        assert merge_context_from_features(bad) == MergeContext()
+        assert (
+            merge_context_from_features(
+                {"capture_region": "x", "capture_metadata": ["y"]}
+            )
+            == MergeContext()
+        )
+
+    # {
+    #   "責務": {
+    #     "test_merge_passes_context_to_identity_check": "merge と merge_with_sources が文脈を統合判定へ渡すことを確認する"
+    #   },
+    #   "処理": [
+    #     "同じ位置の2候補に別世代の文脈を付けて統合へ渡す",
+    #     "文脈なしでは統合され、文脈ありでは食い違う候補が保留されることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_merge_passes_context_to_identity_check(self) -> None:
+        from ai_game_player.candidate_identity import MergeContext
+        from ai_game_player.candidate_merger import CandidateMerger
+        from ai_game_player.models import ActionCandidate
+
+        auto = ActionCandidate("a", "click", "", 10, 10, 0.9, False, (0, 0, 10, 10))
+        ocr = ActionCandidate("b", "click", "", 10, 10, 0.5, False, (0, 0, 10, 10))
+        ctx = MergeContext(generations={"automation": 1, "ocr": 2})
+        merger = CandidateMerger()
+        assert merger.merge_with_sources([auto], [ocr]) == [
+            (auto, ("automation", "ocr"))
+        ]
+        # 世代が食い違うOCR候補は統合されず保留され、自動操作候補だけが残る
+        assert merger.merge_with_sources([auto], [ocr], None, ctx) == [
+            (auto, ("automation",))
+        ]
+        assert merger.merge([auto], [ocr], None, ctx) == [auto]
+
 
 if __name__ == "__main__":
     unittest.main()

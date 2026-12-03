@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from math import isfinite
@@ -47,6 +48,54 @@ class MergeContext:
     coordinate_spaces: dict[str, str] = field(default_factory=dict)
     frame_refs: dict[str, str] = field(default_factory=dict)
     generations: dict[str, int] = field(default_factory=dict)
+
+
+# {
+#   "責務": {
+#     "merge_context_from_features": "同一Frameの観測featuresから、入力元ごとの座標系・Frame・世代をMergeContextへ写す"
+#   },
+#   "処理": [
+#     "capture_regionの座標系名を読む",
+#     "capture_metadataのframe_idとsource_generationを読む",
+#     "型が正しい値だけを、指定された入力元すべてへ同じ値として割り当てる",
+#     "どれも読めなければ空のMergeContextを返す"
+#   ],
+#   "引数": {
+#     "features": "ScreenObservationのfeatures",
+#     "groups": "同じFrameから得た入力元名。呼び出し側が別Frame由来の入力元（外部指定のOCR結果など）を除いて渡す"
+#   },
+#   "戻り値": {
+#     "MergeContext": "読めた値だけを持つ文脈。値が不明な項目は食い違い判定の対象にならない"
+#   },
+#   "補足": [
+#     "automation入力元は出所の情報が観測にないため、既定では含めない",
+#     "boolは世代として受け付けない"
+#   ]
+# }
+def merge_context_from_features(
+    features: Mapping[str, object],
+    groups: tuple[str, ...] = ("ocr", "image"),
+) -> MergeContext:
+    region = features.get("capture_region")
+    metadata = features.get("capture_metadata")
+    space = region.get("coordinate_space") if isinstance(region, Mapping) else None
+    frame = metadata.get("frame_id") if isinstance(metadata, Mapping) else None
+    generation = (
+        metadata.get("source_generation") if isinstance(metadata, Mapping) else None
+    )
+    return MergeContext(
+        coordinate_spaces=(
+            {name: space for name in groups} if isinstance(space, str) and space else {}
+        ),
+        frame_refs=(
+            {name: frame for name in groups} if isinstance(frame, str) and frame else {}
+        ),
+        generations=(
+            {name: generation for name in groups}
+            if isinstance(generation, int) and not isinstance(generation, bool)
+            else {}
+        ),
+    )
 
 
 # {
