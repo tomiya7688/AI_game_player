@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 36件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 37件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -416,7 +416,7 @@ flowchart LR
 | [`action_safety`](../src/ai_game_player/action_safety.py) | `SafetyStatus`, `SafetyEvidence`, `SafetyEvaluationContext` | 操作が危険かを調べるため、ゲーム目標・操作後の予測・候補選択の検査結果を評価器へ渡す | 2: `journal_adapters`, `models` | 1: `pipeline` |
 | [`admission_pending_store`](../src/ai_game_player/admission_pending_store.py) | `AdmissionRecordError`, `PendingAdmission`, `PendingAdmissionStore` | pending recordが契約外で、回収を安全に判断できないことを通知する | 3: `atomic_json`, `bounded_file`, `retention_root_lock` | 2: `artifact_admission`, `orphan_reconciler` |
 | [`app`](../src/ai_game_player/app.py) | `TkAfterScheduler`, `Application` | Application scheduling constants: Tkイベントポーリングと連続実行間隔を明示する | 22: `action_executor`, `application_workflow`, `capture_region`, `config`, `decision_withheld` 他17 | 1: `__main__` |
-| [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | 同じSession Runtimeへ最新の画面観測と操作候補を渡す | 11: `candidate_merger`, `capture_region`, `config`, `game_session`, `models` 他6 | 1: `app` |
+| [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | 同じSession Runtimeへ最新の画面観測と操作候補を渡す | 12: `candidate_identity`, `candidate_merger`, `capture_region`, `config`, `game_session` 他7 | 1: `app` |
 | [`applications`](../src/ai_game_player/applications/__init__.py) | - | (責務コメントなし) | - | 4: `applications.quality.data.quality_commander`, `applications.quality.data.quality_messenger`, `applications.quality.process.quality_commander`, `applications.quality.process.quality_messenger` |
 | [`artifact_admission`](../src/ai_game_player/artifact_admission.py) | `ArtifactAdmissionError`, `ArtifactAdmissionRequest`, `AdmissionTraceEvent` | put以降の失敗を、補償結果付きで呼出側へ通知する（silent successにしない） | 6: `admission_pending_store`, `artifact_store`, `experience`, `retention_collector`, `retention_index` 他1 | 3: `orphan_reconciler`, `runtime.retention_adapter`, `runtime.session_composition` |
 | [`artifact_store`](../src/ai_game_player/artifact_store.py) | `ArtifactIntegrityError`, `ArtifactMetadata`, `IntegrityIssue` | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する | 2: `bounded_file`, `experience` | 10: `artifact_admission`, `challenger_evaluation`, `challenger_update`, `experience_reader`, `knowledge_promotion` 他5 |
@@ -427,8 +427,8 @@ flowchart LR
 | [`bounded_planner`](../src/ai_game_player/bounded_planner.py) | `BoundedExpectimaxPlanner` | 純粋な探索callbackを親の停止/観測/メモリ境界から分離する | 11: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_contract`, `planning_file_reader` 他6 | 1: `planner_factory` |
 | [`bright_region_detector`](../src/ai_game_player/bright_region_detector.py) | `BrightRegionDetector` | 輝度が高い連結領域を検出し、UI要素かどうかは未確認の要素として返す | 2: `models`, `screen_capture` | 3: `frame_analyzer`, `frame_preprocessor`, `runtime.native` |
 | [`bundle_self_check`](../src/ai_game_player/bundle_self_check.py) | `BundleCheckResult` | 自己検査1項目の合否と、失敗時に原因を特定できる説明を保持する | 3: `runtime`, `runtime.native`, `safety_guard` | 1: `__main__` |
-| [`candidate_identity`](../src/ai_game_player/candidate_identity.py) | `Grounding`, `CandidateIdentity`, `MergeContext` | 統合前の1候補が「どの画面のどの要素か」を比較するための証拠を保持する | 1: `models` | 1: `candidate_merger` |
-| [`candidate_merger`](../src/ai_game_player/candidate_merger.py) | `CandidateMerger` | 自動操作・認識文字・画像由来の候補を重複排除して判断一覧へ統合する | 2: `candidate_identity`, `models` | 3: `application_workflow`, `applications.quality.process.performance_processing`, `pipeline` |
+| [`candidate_identity`](../src/ai_game_player/candidate_identity.py) | `Grounding`, `CandidateIdentity`, `MergeContext` | 統合前の1候補が「どの画面のどの要素か」を比較するための証拠を保持する | 1: `models` | 3: `application_workflow`, `candidate_merger`, `pipeline` |
+| [`candidate_merger`](../src/ai_game_player/candidate_merger.py) | `CandidateMerger` | (責務コメントなし) | 2: `candidate_identity`, `models` | 3: `application_workflow`, `applications.quality.process.performance_processing`, `pipeline` |
 | [`capture_geometry`](../src/ai_game_player/capture_geometry.py) | `CaptureGeometry` | packed BGRA frameの1pixelを構成するbyte数を定義する | 1: `capture_region` | 4: `capture_region`, `frame_analyzer`, `observation_service`, `screen_capture` |
 | [`capture_region`](../src/ai_game_player/capture_region.py) | `CaptureRegionMode`, `PixelRect`, `NormalizedRect` | 利用者が明示した矩形の解決成功を記録するconfidence値を定義する | 1: `capture_geometry` | 8: `app`, `application_workflow`, `capture_geometry`, `config`, `frame_analyzer` 他3 |
 | [`captured_source`](../src/ai_game_player/captured_source.py) | `CapturedObservationSource` | 一つの実capture sourceから認識結果と新Frame参照を生成する | 3: `frame_analyzer`, `frame_stream`, `models` | - |
@@ -468,7 +468,7 @@ flowchart LR
 | [`orphan_reconciler`](../src/ai_game_player/orphan_reconciler.py) | `LiveReferenceSnapshot`, `LiveReferenceSource`, `OrphanReconcilerConfig` | 1つの保持者が1時点で返す、生きているArtifact参照の集合 | 12: `admission_pending_store`, `artifact_admission`, `artifact_store`, `artifact_trash`, `atomic_json` 他7 | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
 | [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 3: `frame_analyzer`, `frame_preprocessor`, `screen_similarity` |
-| [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 画面観測から検証済み判断、安全評価、世代guard付き実行までを接続する | 23: `action_executor`, `action_safety`, `candidate_merger`, `decision_verifier`, `decision_withheld` 他18 | 3: `e2e_runner`, `light_session`, `runtime.session_composition` |
+| [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 画面観測から検証済み判断、安全評価、世代guard付き実行までを接続する | 24: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他19 | 3: `e2e_runner`, `light_session`, `runtime.session_composition` |
 | [`player_character`](../src/ai_game_player/player_character.py) | `PlayerState`, `PlayerAssetPack` | Player Seatが表示するPlayer Characterの状態を、描画方法から独立した値として定義する | - | 3: `app`, `ui.player_seat`, `ui.shell` |
 | [`plugin_capability_manifest`](../src/ai_game_player/plugin_capability_manifest.py) | `PluginManifestError`, `PayloadSchemaGrant`, `InjectTarget` | Manifestの復号・検証・登録が失敗した理由を機械判定できるcodeと一緒に伝える | 3: `hook_registration`, `stage_envelope`, `stage_envelope_codec` | 1: `plugin_capability_policy` |
 | [`plugin_capability_policy`](../src/ai_game_player/plugin_capability_policy.py) | `PluginCapabilityDenied`, `PluginCapabilityDecision`, `_Grant` | Hookの登録・入力・出力が宣言された権限の外にあることを、機械判定できるcodeで伝える | 3: `hook_registration`, `plugin_capability_manifest`, `stage_envelope` | - |

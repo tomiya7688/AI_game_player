@@ -3,6 +3,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from ai_game_player.candidate_identity import merge_context_from_features
 from ai_game_player.candidate_merger import CandidateMerger
 from ai_game_player.capture_region import CaptureRegion
 from ai_game_player.config import AppConfig, ConfigStore
@@ -294,11 +295,25 @@ class ApplicationWorkflowService:
         )
 
     # {
-    #   責務: [_merge_observation_candidates: 自動操作・認識文字・画像から得た候補を一つの一覧へまとめる]
-    #   処理: [各候補の形式を検証し、認識文字を共通要素へ変換して重複統合器へ渡す]
-    #   引数: [observation: 画面解析が検出した認識文字・画像候補を持つ画面, candidates_json: 任意の自動操作候補JSON配列]
-    #   戻り値: [list[tuple[ActionCandidate, tuple[str, ...]]]: 代表操作候補と自動操作・認識文字・画像の入力元]
-    #   エラー: [ValueErrorまたはJSONDecodeError: 候補JSONまたは画面内候補の形式が不正な場合]
+    #   "責務": {
+    #     "_merge_observation_candidates": "自動操作・認識文字・画像から得た候補を一つの一覧へまとめる"
+    #   },
+    #   "処理": [
+    #     "自動操作候補JSONと画面内候補の形式を検証する",
+    #     "認識文字を共通要素へ変換する",
+    #     "観測の座標系・Frame・世代から統合文脈を作る",
+    #     "文脈つきで重複統合器へ渡す"
+    #   ],
+    #   "引数": {
+    #     "observation": "画面解析が検出した認識文字・画像候補と取得文脈を持つ画面",
+    #     "candidates_json": "任意の自動操作候補JSON配列"
+    #   },
+    #   "戻り値": {
+    #     "list[tuple[ActionCandidate, tuple[str, ...]]]": "代表操作候補と自動操作・認識文字・画像の入力元"
+    #   },
+    #   "エラー": {
+    #     "ValueErrorまたはJSONDecodeError": "候補JSONまたは画面内候補の形式が不正な場合"
+    #   }
     # }
     def _merge_observation_candidates(
         self,
@@ -325,4 +340,5 @@ class ApplicationWorkflowService:
             automation_candidates,
             ocr_elements,
             image_candidates,
+            merge_context_from_features(observation.features),
         )

@@ -11,7 +11,7 @@
 ## 仕様
 
 - 新規`src/ai_game_player/candidate_identity.py`: `CandidateIdentity`・`MergeContext`・`CandidateMergeReport`・`ground_pair`。
-- `CandidateMerger.merge_detailed(automation, ocr, image, context=None)`を追加する。既存の`merge`と`merge_with_sources`は、衝突と拒否を除いた候補だけを返す互換アダプタである。
+- `CandidateMerger.merge_detailed(automation, ocr, image, context=None)`を追加する。既存の`merge`と`merge_with_sources`は、衝突と拒否を除いた候補だけを返す互換アダプタです。どちらも省略可能な`context`を受け取り、`merge_detailed`へ渡します。
 - `ground_pair`は`SAME`・`DIFFERENT`・`AMBIGUOUS`を返し、IDは判定に使わない。
   - 座標系・Frame・世代が両方既知で食い違う場合は`AMBIGUOUS`。入力元の世代が違う候補は統合せず拒否する。
   - 種別が違えば`DIFFERENT`。
@@ -55,7 +55,15 @@ flowchart TD
 
 ## 制約と未決事項
 
-- 呼び出し元（`application_workflow`・`pipeline`）は`context`をまだ渡さない。そのため世代・座標系の食い違い検出は、呼び出し元が渡すまで有効にならない。
+- 呼び出し元（`application_workflow`・`pipeline`）は、観測から作った`context`を渡します。ただしautomation候補には出所の文脈がないため、食い違い検出は実質的に未発動です（下記の#853）。
 - 衝突・拒否理由をTrace・候補UIへ表示する接続と、p50/p95の実測は後続で扱う。
-- #853（一部実装）: 新しい候補は統合済みグループの全メンバーの証拠と照合し、全員がSAMEの時だけ統合する（1人でも食い違えば曖昧として保留し、比較回数はメンバー数だけ増えるが、全メンバー数は候補上限以下なので総比較はn(n-1)/2回以下で、上限を超えない）。矩形の重なり判定はIoU閾値より先に行う。画像由来を含まず、両方に矩形があって重ならない候補は、中心が近くても統合しない。
-- #853（未実装）: 呼出元からMergeContextを渡す接続、Trace・候補UIへの理由表示、ラベル空で矩形のない近接候補の扱いは後続で扱う。
+- #853（一部実装）: 新しい候補は、統合済みグループの全メンバーの証拠と照合します。全員がSAMEのときだけ統合し、1人でも食い違えば曖昧として保留します。
+  - 比較回数はメンバー数だけ増えますが、総比較はn(n-1)/2回以下で、上限を超えません。
+  - 矩形の重なり判定は、IoU閾値より先に行います。画像由来を含まず、両方に矩形があって重ならない候補は、中心が近くても統合しません。
+- #853（接続を実装）: `merge_context_from_features`が、観測のcapture情報から入力元ごとのMergeContextを作ります。
+  - 読む項目は`capture_region.coordinate_space`、`capture_metadata.frame_id`、`source_generation`です。
+  - `application_workflow`と`pipeline`が、この文脈を`merge`と`merge_with_sources`へ渡します。
+  - OCRと画像は同一Frameの解析結果なので文脈を付けます。`ocr_texts`を外部指定した場合は別Frameの可能性があるため、OCRには付けません。
+  - automationは観測に出所の情報がないため、文脈を付けません。未指定の入力元は食い違い判定の対象外です。
+  - 現状はOCRと画像が同じ値になるので、食い違いが検出されるのは、automation候補が出所の文脈を持つようになってからです。
+- #853（未実装）: Trace・候補UIへの理由表示、automation候補の出所文脈、ラベル空で矩形のない近接候補の扱いは、後続で扱います。
