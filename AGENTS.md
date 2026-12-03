@@ -32,6 +32,7 @@ Root goal (read [doc/根本目標.md](doc/根本目標.md) first): 賢者ミス�
 Unknown term or name (e.g. 賢者ミスク, SpdHost, HUD)? Search [doc/guide/terms.md](doc/guide/terms.md) (roles, terms, design doc and source file for each) and [generated/doc_index.md](generated/doc_index.md) before answering "I don't know".
 
 **Documentation duty on every task (owner instruction, 2026-12):** whenever a task adds or changes a term, role, component, design doc or source file, update in the same PR: (1) [doc/guide/terms.md](doc/guide/terms.md) (term -> plain meaning -> design doc -> source file), (2) the design doc's link to its source/tests, (3) the index `generated/doc_index.md` (via `tools/generate_docs.py`). Write so that anyone who has never seen this project can follow it (plain Japanese, no unexplained jargon, links to related docs). If an existing document is hard to understand, rewrite it in the same PR instead of working around it; do not wait to be told again.
+Procedure: skill `write-clear-docs` (`.claude/skills/write-clear-docs/SKILL.md`).
 
 Near-term goal: establish a safe closed loop for one GUI game without hand-editing candidate JSON.
 
