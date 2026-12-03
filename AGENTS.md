@@ -29,6 +29,8 @@ Full rules: `doc/ワークフロー/ワークフロー.md` ("複数AI・人が�
 
 Root goal (read [doc/根本目標.md](doc/根本目標.md) first): 賢者ミスク is an independent player that plays games itself and decides its own in-game Goals and evaluation. The GUI user is a friend beside it: chat is a proposal, never a command. Host controls (OS input, Stop, privacy, cost) are separate and need no Player consent. Authority: [doc/architecture/autonomous_player_goal_authority.md](doc/architecture/autonomous_player_goal_authority.md). Any older text that makes user goals override the Player is void.
 
+Unknown term or name (e.g. 賢者ミスク, SpdHost, HUD)? Search [doc/guide/terms.md](doc/guide/terms.md) (roles, terms, design doc and source file for each) and [generated/doc_index.md](generated/doc_index.md) before answering "I don't know".
+
 Near-term goal: establish a safe closed loop for one GUI game without hand-editing candidate JSON.
 
 Issue #661 fixes the permanent target to Qt 6 Widgets (C++ native, no embedded WebView) + a separate Rust resident Core + optional Python/AI workers. Current Tkinter/Python+C++ C ABI v1 and Windows E2E remain compatibility implementations. New permanent UI work follows #664–#667 and `doc/architecture/qt_rust_migration.md`; target/planned declarations do not prove runtime or Qt distribution readiness. UI-independent Python reference algorithms remain valid migration inputs.

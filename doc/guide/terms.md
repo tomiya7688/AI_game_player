@@ -2,6 +2,31 @@
 
 [全体案内へ戻る](README.md) ｜ [詳しい資料の書き方](writing_rules.md)
 
+## 登場人物と役割（最初にここを読んでください）
+
+| 呼び名 | だれ・何か | 詳しい説明（正本） | ソースコード |
+|---|---|---|---|
+| 賢者ミスク | **この製品の主役のPlayer**です。ゲームを自分で遊び、ゲームの中の目標（Goal）と「良い結果」を自分で考えます。開発を手伝うClaudeとは**別のもの**です。 | [根本目標](../根本目標.md)、[Playerの権限](../architecture/autonomous_player_goal_authority.md) | 画像と台詞: `src/ai_game_player/player_character.py`、`src/ai_game_player/assets/players/wise_misk/pack.json` |
+| 友達（GUIの利用者） | GUIでミスクのそばにいる人です。チャットは「提案」であり、命令ではありません。 | [根本目標](../根本目標.md) | `src/ai_game_player/ui/` |
+| ホスト制御 | OSへの入力、停止、プライバシー、費用の管理です。ミスクの同意は不要で、Playerとは分けています。 | [Playerの権限](../architecture/autonomous_player_goal_authority.md) | `src/ai_game_player/action_safety.py`、`src/ai_game_player/fail_safe_runtime.py` |
+| 開発用のClaude（AI） | リポジトリを作る・直す作業者です。製品の登場人物ではありません。作業の規則は[AGENTS.md](../../AGENTS.md)が正本です。 | [AGENTS.md](../../AGENTS.md)、[ワークフロー](../ワークフロー/ワークフロー.md) | （製品のコードではありません） |
+
+## Shattered Pixel Dungeon（SPD）まわりの言葉
+
+SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲーム）の候補です。ここでは「画面だけを見て状態を読む」準備を進めています。
+
+| 言葉 | ここでの意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| SpdHost | SPDを仮想画面（Xvfb、1280×720）の中で起動し、閉じるまでの面倒を見る部品です。 | [接続設計](../design/issue-914-spd-connection-design.md) | `src/ai_game_player/spd_host.py` |
+| 画面入力アダプタ | 画面を取り、キー・クリックを送る部品です。SPDの内部を覗かず、人間と同じ画面だけを使います。 | [画面入力](../design/issue-919-spd-screen-input.md) | `src/ai_game_player/spd_adapter.py`、`spd_x11_driver.py` |
+| セーブ読み取り | ゲームが保存するファイル（game.dat、depth*.datなど）から、HP・階・床や敵の位置を読む処理です。**正解データとして使うだけ**で、ミスクが見る情報ではありません。 | [セーブ読み取り](../design/issue-920-spd-save-reader.md)、[保存のタイミング](../design/issue-917-spd-save-timing.md) | `src/ai_game_player/spd_save_reader.py`、`spd_save_check.py` |
+| HUD | 画面の左上などに出るHP・経験値・階の数字の表示です。 | [HUD数字の認識の方針](../design/issue-929-spd-hud-glyph-recognition.md) | `src/ai_game_player/spd_hud_recognizer.py` ほか`spd_hud_*.py` |
+| 数字の型（テンプレート） | 数字1文字の形の見本です。実行中に「画面とセーブの組」から覚えます。見本の画像はリポジトリに入れません。tesseractなど別の道具をユーザーに入れさせません。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_templates.py`、`spd_hud_glyphs.py` |
+| 確信度 | 型と一致した画素の割合です。0.99未満や同点は「読めない」として捨てます。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_recognizer.py` |
+| 計測（#933） | 数字4〜9、2桁の階、レベルアップなど、まだ確かめていない値で読めるかを実機で調べる作業です。 | 作成中: `doc/design/issue-933-*.md` | 収集用の一時スクリプトは`/tmp/spd/g929/`（リポジトリ外） |
+
+## 一般の用語
+
 | 言葉 | ここでの意味 |
 |---|---|
 | WGC／GDI | Windowsで画面を取得する方式。WGCは新しい画面取得の仕組み、GDIは従来の描画機能を使う仕組み。このアプリは利用条件に応じて方式を選びます。 |
