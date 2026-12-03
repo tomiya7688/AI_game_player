@@ -135,22 +135,22 @@ Last-Checked: 2026-11-08
 - 不足しているタスク（P3 アフォーダンス、M2 先行知識、M4 探索、X2 運動チャンク化、X5 言語化）は、判断機の名簿の「不足」に追加する。
 
 ## 子Issue案
-| 案 | 内容 | 関連 |
-|---|---|---|
-| a | アフォーダンス知覚（P3）: 「何ができるか」を導く部品 | #864 段階3 |
-| b | 驚き検出（P4）: 期待結果と観測結果の比較 | #864 `outcome_surprise` |
-| c | 先行知識の辞典（M2）とKnowledge化 | #866 K、#419 |
-| d | ルール・力学の学習（M3）: 仮説の提案と実験行動の選択 | `transition_model`、`belief_*` |
-| e | 内発的動機（M4）: 停滞時の探索の別枠 | #864 |
-| f | スキルの保存と再利用（M7）、操作列の蒸留（X2） | #866 D6 |
-| g | 言語化（X5）と辞典の作成 | #866 K |
-| h | 評価関数の生成（E1）: 安い信号の固定と候補の提案 | #766 |
-| i | 評価関数の改善と自己欺瞞の防止（E2・E3）: 外部基準、保留データ、独立指標 | #766、#782 |
-| j | 呼出し頻度の自前計測 | #864 実装Issue 5 |
-| k | 根拠が弱いタスク（M5、X1の反応時間、X6の睡眠と忘却、X7）と、世界モデルのLLM合成（M3、WorldCoder）の追加調査 | — |
-| l | 追加タスク（N1〜N8）の設計。特にN2（ゲーム内文字の読解、信頼できない入力）、N3（操作の取りこぼし監視） | #864、`execution_receipt` |
-| m | VLMへ渡すフレームのprivacy区分 | #225/#123、#866 F |
-| n | 評価関数の既存の四層（#771/#772/#773/#780/#844）への対応づけと、Typed DSLの仕様 | #844、#766 |
+| 案 | 内容 | 関連 | 起票済みのIssue |
+|---|---|---|---|
+| a | アフォーダンス知覚（P3）: 「何ができるか」を導く部品 | #864 段階3 | [#887](https://github.com/tomiya7688/AI_game_player/issues/887) |
+| b | 驚き検出（P4）: 期待結果と観測結果の比較 | #864 `outcome_surprise` | [#880](https://github.com/tomiya7688/AI_game_player/issues/880) |
+| c | 先行知識の辞典（M2）とKnowledge化 | #866 K、#419 | [#886](https://github.com/tomiya7688/AI_game_player/issues/886) |
+| d | ルール・力学の学習（M3）: 仮説の提案と実験行動の選択 | `transition_model`、`belief_*` | [#888](https://github.com/tomiya7688/AI_game_player/issues/888) |
+| e | 内発的動機（M4）: 停滞時の探索の別枠 | #864 | [#889](https://github.com/tomiya7688/AI_game_player/issues/889) |
+| f | スキルの保存と再利用（M7）、操作列の蒸留（X2） | #866 D6 | [#890](https://github.com/tomiya7688/AI_game_player/issues/890) |
+| g | 言語化（X5）と辞典の作成 | #866 K | [#886](https://github.com/tomiya7688/AI_game_player/issues/886) |
+| h | 評価関数の生成（E1）: 安い信号の固定と候補の提案 | #766 | [#891](https://github.com/tomiya7688/AI_game_player/issues/891) |
+| i | 評価関数の改善と自己欺瞞の防止（E2・E3）: 外部基準、保留データ、独立指標 | #766、#782 | [#892](https://github.com/tomiya7688/AI_game_player/issues/892) |
+| j | 呼出し頻度の自前計測 | #864 実装Issue 5 | [#881](https://github.com/tomiya7688/AI_game_player/issues/881) |
+| k | 根拠が弱いタスク（M5、X1の反応時間、X6の睡眠と忘却、X7）と、世界モデルのLLM合成（M3、WorldCoder）の追加調査 | — | [#893](https://github.com/tomiya7688/AI_game_player/issues/893) |
+| l | 追加タスク（N1〜N8）の設計。特にN2（ゲーム内文字の読解、信頼できない入力）、N3（操作の取りこぼし監視） | #864、`execution_receipt` | [#894](https://github.com/tomiya7688/AI_game_player/issues/894) |
+| m | VLMへ渡すフレームのprivacy区分 | #225/#123、#866 F | [#875](https://github.com/tomiya7688/AI_game_player/issues/875) |
+| n | 評価関数の既存の四層（#771/#772/#773/#780/#844）への対応づけと、Typed DSLの仕様 | #844、#766 | [#876](https://github.com/tomiya7688/AI_game_player/issues/876) |
 
 ## 主な根拠（検証済み）
 - 認知: Tsividis et al. 2021（arXiv:2107.12544）、Dubey et al. 2018（arXiv:1802.10217）、Lake et al. 2017（arXiv:1604.00289）、Daw et al. 2011（Neuron 69）、Botvinick, Niv & Barto 2009（Cognition 113）、Wolfe 2021（Psychon Bull Rev 28）、Rensink et al. 1997（Psychological Science 8）、Cisek & Kalaska 2010（Annu Rev Neurosci 33）、Oudeyer & Kaplan 2007（Front Neurorobotics 1）、Schultz et al. 1997（Science 275）、Gershman & Daw 2017（Annu Rev Psychol 68）、Diedrichsen & Kornysheva 2015（Trends Cogn Sci 19）、Fleming & Dolan 2012（Phil Trans R Soc B 367）。
