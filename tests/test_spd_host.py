@@ -505,6 +505,13 @@ class HostParallelTest(unittest.TestCase):
         lock.release()
         self.assertTrue(FileLock(self.root / "work.lock").acquire())
 
+    def test_workspace_failure_releases_the_locks(self):
+        world = FakeWorld()
+        host = self.host(world, display=":94", ready_marker="READY")
+        (self.root / "work").write_text("a file, not a directory")
+        self.assertIs(self.failure(host), SpdHostFailureKind.INVALID_CONFIG)
+        self.assertTrue(FileLock(self.root / "work.lock").acquire())
+
     def test_exited_xvfb_is_not_mistaken_for_a_ready_foreign_display(self):
         world = FakeWorld(exits={"xvfb": 1})
         host = self.host(world, ready_marker="READY")

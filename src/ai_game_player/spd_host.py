@@ -115,7 +115,8 @@ class SpdHost:
                 "game", game_command(self._config), env, self._config.spd_root
             )
             self._wait_for_game_ready(game)
-        except SpdHostFailure:
+        except Exception:
+            # 型つきの失敗以外（作業領域を作れないOSError等）でも、起動済みのプロセスとロックを残さない
             self._stop_all_quietly()
             self._release_locks_if_idle()
             raise

@@ -101095,7 +101095,7 @@
       "module": "ai_game_player.spd_host",
       "path": "src/ai_game_player/spd_host.py",
       "source_location": {
-        "end_line": 315,
+        "end_line": 316,
         "start_line": 1
       },
       "symbols": [
@@ -101137,7 +101137,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 315,
+            "end_line": 316,
             "start_line": 56
           }
         },
@@ -101237,7 +101237,7 @@
           "signature": "(self) -> SpdHostSession",
           "source_location": {
             "column": 4,
-            "end_line": 127,
+            "end_line": 128,
             "start_line": 94
           }
         },
@@ -101260,8 +101260,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 143,
-            "start_line": 134
+            "end_line": 144,
+            "start_line": 135
           }
         },
         {
@@ -101283,8 +101283,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 157,
-            "start_line": 151
+            "end_line": 158,
+            "start_line": 152
           }
         },
         {
@@ -101306,8 +101306,8 @@
           "signature": "(self) -> SpdHostSession",
           "source_location": {
             "column": 4,
-            "end_line": 164,
-            "start_line": 163
+            "end_line": 165,
+            "start_line": 164
           }
         },
         {
@@ -101347,8 +101347,8 @@
           "signature": "(self, exc_type: object, exc: object, traceback: object) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 170,
-            "start_line": 166
+            "end_line": 171,
+            "start_line": 167
           }
         },
         {
@@ -101370,8 +101370,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 179
+            "end_line": 194,
+            "start_line": 180
           }
         },
         {
@@ -101393,8 +101393,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 207,
-            "start_line": 200
+            "end_line": 208,
+            "start_line": 201
           }
         },
         {
@@ -101440,8 +101440,8 @@
           "signature": "(self, name: str, command: tuple[str, ...], env: dict[str, str], cwd: Path | None = …) -> Any",
           "source_location": {
             "column": 4,
-            "end_line": 232,
-            "start_line": 215
+            "end_line": 233,
+            "start_line": 216
           }
         },
         {
@@ -101463,8 +101463,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 256,
-            "start_line": 239
+            "end_line": 257,
+            "start_line": 240
           }
         },
         {
@@ -101492,8 +101492,8 @@
           "signature": "(self, game: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 280,
-            "start_line": 263
+            "end_line": 281,
+            "start_line": 264
           }
         },
         {
@@ -101517,8 +101517,8 @@
           "signature": "(path: Path) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 288
+            "end_line": 294,
+            "start_line": 289
           }
         },
         {
@@ -101540,8 +101540,8 @@
           "signature": "(self) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 308,
-            "start_line": 300
+            "end_line": 309,
+            "start_line": 301
           }
         },
         {
@@ -101563,8 +101563,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 315,
-            "start_line": 314
+            "end_line": 316,
+            "start_line": 315
           }
         }
       ]
@@ -244518,7 +244518,7 @@
       "module": "tests.test_spd_host",
       "path": "tests/test_spd_host.py",
       "source_location": {
-        "end_line": 520,
+        "end_line": 527,
         "start_line": 1
       },
       "symbols": [
@@ -245889,7 +245889,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 520,
+            "end_line": 527,
             "start_line": 457
           }
         },
@@ -246031,6 +246031,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_workspace_failure_releases_the_locks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "HostParallelTest.test_workspace_failure_releases_the_locks",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 513,
+            "start_line": 508
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_exited_xvfb_is_not_mistaken_for_a_ready_foreign_display",
           "parameters": [
             {
@@ -246045,8 +246068,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 511,
-            "start_line": 508
+            "end_line": 518,
+            "start_line": 515
           }
         },
         {
@@ -246068,8 +246091,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 520,
-            "start_line": 513
+            "end_line": 527,
+            "start_line": 520
           }
         }
       ]
