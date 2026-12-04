@@ -17,6 +17,8 @@ class SpdHostFailureKind(str, Enum):
     GAME_NOT_READY = "game_not_ready"
     UNEXPECTED_EXIT = "unexpected_exit"
     STOP_FAILED = "stop_failed"
+    DISPLAY_IN_USE = "display_in_use"
+    WORK_DIR_BUSY = "work_dir_busy"
 
 
 # {

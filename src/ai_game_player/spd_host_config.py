@@ -6,6 +6,7 @@ import re
 
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
 
+AUTO_DISPLAY = "auto"
 DISPLAY_PATTERN = re.compile(r"^:[0-9]{1,3}$")
 SEED_CODE_PATTERN = re.compile(r"^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$")
 MIN_SIZE, MAX_SIZE = 320, 4096
@@ -17,7 +18,7 @@ DEFAULT_READY_MARKER = "[Controllers] added manager"
 #   責務: [SpdHostConfig: ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない]
 #   フィールド: [spd_root: 利用者がcloneしたSPDのチェックアウト（gradlewがある場所）,
 #     work_dir: 保存先・ログを置く隔離ディレクトリ。ホストの目印があるか空のものだけ使う,
-#     display: Xvfbのdisplay（例 ":90"）, width/height: 画面の大きさ（画面座標の前提）,
+#     display: Xvfbのdisplay（例 ":90"）。"auto"なら起動時に空きを探して割り当てる, width/height: 画面の大きさ（画面座標の前提）,
 #     seed_code: 固定するシードコード（例 "ABC-DEF-GHI"）。Noneならランダム,
 #     startup_timeout_s: 描画の準備を待つ上限秒, stop_grace_s: 停止要求から強制停止までの猶予秒,
 #     use_window_manager: キー入力のためにウィンドウマネージャ（openbox）を動かすか,
@@ -45,8 +46,10 @@ class SpdHostConfig:
         problems = []
         if not isinstance(self.spd_root, Path) or not isinstance(self.work_dir, Path):
             problems.append("spd_root and work_dir must be Path")
-        if not isinstance(self.display, str) or not DISPLAY_PATTERN.match(self.display):
-            problems.append("display must look like ':90'")
+        if not isinstance(self.display, str) or not (
+            self.display == AUTO_DISPLAY or DISPLAY_PATTERN.match(self.display)
+        ):
+            problems.append("display must look like ':90' or be 'auto'")
         for name in ("width", "height"):
             value = getattr(self, name)
             if type(value) is not int or not MIN_SIZE <= value <= MAX_SIZE:

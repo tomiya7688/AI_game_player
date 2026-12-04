@@ -113,6 +113,7 @@
 | [`doc/design/issue-933-spd-hud-measure.md`](../doc/design/issue-933-spd-hud-measure.md) | Issue 933 SPDのHUD認識の実機測定（第2回） | 収集と評価のスクリプトは、一時の作業場所 /tmp/spd/g929/（リポジトリ外）にあり、永続しません。 | #933 | 2026-12-03 |
 | [`doc/design/issue-940-spd-save-fresh.md`](../doc/design/issue-940-spd-save-fresh.md) | Issue 940 SPDのセーブのfresh判定規則 | SPDのセーブ（game.dat）が「いまの画面と同じ状態を表しているか」を、fresh（新しい）と呼びます。 | #940 | 2026-12-03 |
 | [`doc/design/issue-941-spd-recovery.md`](../doc/design/issue-941-spd-recovery.md) | Issue 941 SPDの画面取得の再試行と失敗分類、Windows方針 | 画面取得（ImageMagickのimport）は、一時的に失敗することがあります。 | #941 | 2026-12-04 |
+| [`doc/design/issue-942-spd-host-parallel.md`](../doc/design/issue-942-spd-host-parallel.md) | Issue 942 SpdHostの並列実行安全性と停止失敗の記録 | SpdHost（SPDをXvfb上で起動・停止する部品。 | #942 | 2026-12-04 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |

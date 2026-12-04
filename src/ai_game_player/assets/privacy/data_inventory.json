@@ -303,6 +303,7 @@
     {"site": "ai_game_player.spd_host_display:display_accepts_connections", "data_classes": [], "note": "ローカルのX11 unixソケットへ接続して閉じるだけ。dataを送らず、外部へも送信しない。"}
   ],
   "non_data_paths": {
+    "/tmp": "SPDホストのdisplay確保の目印（空のロックファイル）を置く一時領域。user dataは置かない",
     "assets": "同梱の読取専用asset",
     "players": "同梱の読取専用asset",
     "wise_misk": "同梱の読取専用asset",
