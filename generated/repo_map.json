@@ -100406,8 +100406,8 @@
       "dependencies": [
         "ai_game_player",
         "ai_game_player.spd_adapter_failure",
-        "ai_game_player.spd_ui_layout",
-        "ai_game_player.spd_x11_driver"
+        "ai_game_player.spd_screen_driver",
+        "ai_game_player.spd_ui_layout"
       ],
       "imports": [
         {
@@ -100504,13 +100504,13 @@
           "line": 10,
           "local_dependencies": [
             "ai_game_player",
-            "ai_game_player.spd_x11_driver"
+            "ai_game_player.spd_screen_driver"
           ],
-          "module": "ai_game_player.spd_x11_driver",
+          "module": "ai_game_player.spd_screen_driver",
           "names": [
             {
               "alias": null,
-              "name": "X11Driver"
+              "name": "SpdScreenDriver"
             }
           ]
         }
@@ -100518,7 +100518,7 @@
       "module": "ai_game_player.spd_adapter",
       "path": "src/ai_game_player/spd_adapter.py",
       "source_location": {
-        "end_line": 105,
+        "end_line": 131,
         "start_line": 1
       },
       "symbols": [
@@ -100540,8 +100540,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 26,
-            "start_line": 21
+            "end_line": 29,
+            "start_line": 24
           }
         },
         {
@@ -100562,8 +100562,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 37,
-            "start_line": 34
+            "end_line": 40,
+            "start_line": 37
           }
         },
         {
@@ -100582,8 +100582,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 105,
-            "start_line": 44
+            "end_line": 131,
+            "start_line": 47
           }
         },
         {
@@ -100600,7 +100600,7 @@
               "name": "self"
             },
             {
-              "annotation": "X11Driver",
+              "annotation": "SpdScreenDriver",
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "driver"
@@ -100622,15 +100622,21 @@
               "has_default": true,
               "kind": "keyword_only",
               "name": "sleeper"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "capture_attempts"
             }
           ],
           "qualified_name": "SpdScreenInputAdapter.__init__",
           "return_annotation": "None",
-          "signature": "(self, driver: X11Driver, layout: SpdUiLayout, *, clock: Callable[[], float] = …, sleeper: Callable[[float], None] = …) -> None",
+          "signature": "(self, driver: SpdScreenDriver, layout: SpdUiLayout, *, clock: Callable[[], float] = …, sleeper: Callable[[float], None] = …, capture_attempts: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 59,
-            "start_line": 48
+            "end_line": 67,
+            "start_line": 52
           }
         },
         {
@@ -100652,8 +100658,31 @@
           "signature": "(self) -> SpdFrame",
           "source_location": {
             "column": 4,
-            "end_line": 79,
-            "start_line": 65
+            "end_line": 82,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_observe_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdScreenInputAdapter._observe_once",
+          "return_annotation": "SpdFrame",
+          "signature": "(self) -> SpdFrame",
+          "source_location": {
+            "column": 4,
+            "end_line": 105,
+            "start_line": 89
           }
         },
         {
@@ -100681,8 +100710,8 @@
           "signature": "(self, action: SpdAction) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 105,
-            "start_line": 86
+            "end_line": 131,
+            "start_line": 112
           }
         }
       ]
@@ -100707,7 +100736,7 @@
       "module": "ai_game_player.spd_adapter_failure",
       "path": "src/ai_game_player/spd_adapter_failure.py",
       "source_location": {
-        "end_line": 32,
+        "end_line": 34,
         "start_line": 1
       },
       "symbols": [
@@ -100752,7 +100781,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 32,
+            "end_line": 34,
             "start_line": 24
           }
         },
@@ -100780,15 +100809,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "detail"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "retryable"
             }
           ],
           "qualified_name": "SpdAdapterFailure.__init__",
           "return_annotation": "None",
-          "signature": "(self, kind: SpdAdapterFailureKind, detail: str) -> None",
+          "signature": "(self, kind: SpdAdapterFailureKind, detail: str, retryable: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 32,
-            "start_line": 29
+            "end_line": 34,
+            "start_line": 30
           }
         }
       ]
@@ -104381,6 +104416,141 @@
       ]
     },
     {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Protocol"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_screen_driver",
+      "path": "src/ai_game_player/spd_screen_driver.py",
+      "source_location": {
+        "end_line": 30,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "Protocol"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": true
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdScreenDriver",
+          "parameters": [],
+          "qualified_name": "SpdScreenDriver",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 30,
+            "start_line": 13
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "capture_png",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdScreenDriver.capture_png",
+          "return_annotation": "bytes",
+          "signature": "(self) -> bytes",
+          "source_location": {
+            "column": 4,
+            "end_line": 18,
+            "start_line": 18
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "click",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "SpdScreenDriver.click",
+          "return_annotation": "None",
+          "signature": "(self, x: int, y: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 24,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "press_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "SpdScreenDriver.press_key",
+          "return_annotation": "None",
+          "signature": "(self, key: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 30,
+            "start_line": 30
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [
         "ai_game_player",
         "ai_game_player.spd_adapter_failure"
@@ -104667,7 +104837,7 @@
       "module": "ai_game_player.spd_x11_driver",
       "path": "src/ai_game_player/spd_x11_driver.py",
       "source_location": {
-        "end_line": 78,
+        "end_line": 83,
         "start_line": 1
       },
       "symbols": [
@@ -104702,8 +104872,8 @@
           "signature": "(command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes",
           "source_location": {
             "column": 0,
-            "end_line": 33,
-            "start_line": 17
+            "end_line": 37,
+            "start_line": 18
           }
         },
         {
@@ -104722,8 +104892,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 78,
-            "start_line": 40
+            "end_line": 83,
+            "start_line": 44
           }
         },
         {
@@ -104757,8 +104927,8 @@
           "signature": "(self, display: str, runner: Runner = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 46,
-            "start_line": 44
+            "end_line": 50,
+            "start_line": 48
           }
         },
         {
@@ -104780,8 +104950,8 @@
           "signature": "(self) -> dict[str, str]",
           "source_location": {
             "column": 4,
-            "end_line": 49,
-            "start_line": 48
+            "end_line": 53,
+            "start_line": 52
           }
         },
         {
@@ -104803,8 +104973,8 @@
           "signature": "(self) -> bytes",
           "source_location": {
             "column": 4,
-            "end_line": 58,
-            "start_line": 54
+            "end_line": 63,
+            "start_line": 59
           }
         },
         {
@@ -104838,8 +105008,8 @@
           "signature": "(self, x: int, y: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 63
+            "end_line": 69,
+            "start_line": 68
           }
         },
         {
@@ -104867,8 +105037,8 @@
           "signature": "(self, key: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 70,
-            "start_line": 69
+            "end_line": 75,
+            "start_line": 74
           }
         },
         {
@@ -104896,8 +105066,8 @@
           "signature": "(self, command: Sequence[str]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 78,
-            "start_line": 72
+            "end_line": 83,
+            "start_line": 77
           }
         }
       ]
@@ -242716,7 +242886,7 @@
       "module": "tests.test_spd_adapter",
       "path": "tests/test_spd_adapter.py",
       "source_location": {
-        "end_line": 168,
+        "end_line": 269,
         "start_line": 1
       },
       "symbols": [
@@ -242745,7 +242915,7 @@
           "signature": "(width, height)",
           "source_location": {
             "column": 0,
-            "end_line": 15,
+            "end_line": 16,
             "start_line": 14
           }
         },
@@ -242765,8 +242935,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 34,
-            "start_line": 24
+            "end_line": 35,
+            "start_line": 25
           }
         },
         {
@@ -242800,8 +242970,8 @@
           "signature": "(self, png = …, error = …)",
           "source_location": {
             "column": 4,
-            "end_line": 28,
-            "start_line": 25
+            "end_line": 29,
+            "start_line": 26
           }
         },
         {
@@ -242841,8 +243011,8 @@
           "signature": "(self, command, env, timeout)",
           "source_location": {
             "column": 4,
-            "end_line": 34,
-            "start_line": 30
+            "end_line": 35,
+            "start_line": 31
           }
         },
         {
@@ -242870,8 +243040,8 @@
           "signature": "(recorder, ticks = …)",
           "source_location": {
             "column": 0,
-            "end_line": 41,
-            "start_line": 37
+            "end_line": 42,
+            "start_line": 38
           }
         },
         {
@@ -242892,8 +243062,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 140,
-            "start_line": 44
+            "end_line": 141,
+            "start_line": 45
           }
         },
         {
@@ -242915,8 +243085,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 51,
-            "start_line": 45
+            "end_line": 52,
+            "start_line": 46
           }
         },
         {
@@ -242938,8 +243108,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 57,
-            "start_line": 53
+            "end_line": 58,
+            "start_line": 54
           }
         },
         {
@@ -242961,8 +243131,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 62,
-            "start_line": 59
+            "end_line": 63,
+            "start_line": 60
           }
         },
         {
@@ -242984,8 +243154,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 70,
-            "start_line": 64
+            "end_line": 71,
+            "start_line": 65
           }
         },
         {
@@ -243007,8 +243177,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 78,
-            "start_line": 72
+            "end_line": 79,
+            "start_line": 73
           }
         },
         {
@@ -243030,8 +243200,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 85,
-            "start_line": 80
+            "end_line": 86,
+            "start_line": 81
           }
         },
         {
@@ -243053,8 +243223,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 90,
-            "start_line": 87
+            "end_line": 91,
+            "start_line": 88
           }
         },
         {
@@ -243076,8 +243246,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 102,
-            "start_line": 92
+            "end_line": 103,
+            "start_line": 93
           }
         },
         {
@@ -243099,8 +243269,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 121,
-            "start_line": 104
+            "end_line": 122,
+            "start_line": 105
           }
         },
         {
@@ -243122,8 +243292,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 129,
-            "start_line": 123
+            "end_line": 130,
+            "start_line": 124
           }
         },
         {
@@ -243145,8 +243315,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 134,
-            "start_line": 131
+            "end_line": 135,
+            "start_line": 132
           }
         },
         {
@@ -243168,8 +243338,459 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 140,
-            "start_line": 136
+            "end_line": 141,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlakyDriver",
+          "parameters": [],
+          "qualified_name": "FlakyDriver",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 162,
+            "start_line": 144
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "fail_times"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "FlakyDriver.__init__",
+          "return_annotation": null,
+          "signature": "(self, fail_times, error = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 150,
+            "start_line": 147
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "capture_png",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlakyDriver.capture_png",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 156,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "click",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "FlakyDriver.click",
+          "return_annotation": null,
+          "signature": "(self, x, y)",
+          "source_location": {
+            "column": 4,
+            "end_line": 159,
+            "start_line": 158
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "press_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "FlakyDriver.press_key",
+          "return_annotation": null,
+          "signature": "(self, key)",
+          "source_location": {
+            "column": 4,
+            "end_line": 162,
+            "start_line": 161
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ObserveRetryTest",
+          "parameters": [],
+          "qualified_name": "ObserveRetryTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 238,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_adapter",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "driver"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "attempts"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest._adapter",
+          "return_annotation": null,
+          "signature": "(self, driver, attempts = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_transient_failure_is_retried_then_succeeds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_transient_failure_is_retried_then_succeeds",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 175,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_transient_failure_gives_up_after_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_transient_failure_gives_up_after_limit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 183,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_permanent_failure_is_not_retried",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_permanent_failure_is_not_retried",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 194,
+            "start_line": 185
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wrong_size_is_not_retried",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_wrong_size_is_not_retried",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 202,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_attempts_must_be_positive",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_attempts_must_be_positive",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 206,
+            "start_line": 204
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_truncated_png_is_retried_and_waits_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_truncated_png_is_retried_and_waits_counted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_truncated_body_with_valid_header_is_retried",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_truncated_body_with_valid_header_is_retried",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 228,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [
+            "FlakyDriver"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Driver",
+          "parameters": [],
+          "qualified_name": "ObserveRetryTest.test_truncated_body_with_valid_header_is_retried.Driver",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 224,
+            "start_line": 221
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "capture_png",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_truncated_body_with_valid_header_is_retried.Driver.capture_png",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 224,
+            "start_line": 222
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_permanent_kind_cannot_be_marked_retryable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_permanent_kind_cannot_be_marked_retryable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 233,
+            "start_line": 230
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_png_output_is_retryable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_non_png_output_is_retryable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 238,
+            "start_line": 235
           }
         },
         {
@@ -243190,8 +243811,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 164,
-            "start_line": 143
+            "end_line": 265,
+            "start_line": 241
           }
         },
         {
@@ -243213,8 +243834,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 144
+            "end_line": 254,
+            "start_line": 242
           }
         },
         {
@@ -243236,8 +243857,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 164,
-            "start_line": 156
+            "end_line": 265,
+            "start_line": 256
           }
         }
       ]

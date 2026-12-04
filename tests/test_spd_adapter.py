@@ -12,7 +12,8 @@ from ai_game_player.spd_x11_driver import X11Driver, run_command
 
 
 def fake_png(width, height):
-    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", width, height) + b"\0" * 9
+    header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", width, height) + b"\0" * 9
+    return header + b"\0\0\0\0IEND\xaeB`\x82"
 
 
 LAYOUT = SpdUiLayout.from_dict(
@@ -34,7 +35,7 @@ class Recorder:
         return self.png if command[0] == "import" else b""
 
 
-def make(recorder, ticks=(0.0, 0.1)):
+def make(recorder, ticks=(0.0, 0.1, 0.2, 0.3, 0.4, 0.5)):
     times = iter(ticks)
     sleeps = []
     adapter = SpdScreenInputAdapter(X11Driver(":90", recorder), LAYOUT, clock=lambda: next(times), sleeper=sleeps.append)
@@ -140,6 +141,103 @@ class SpdAdapterTest(unittest.TestCase):
                 adapter.act(SpdAction("wait", seconds=seconds))
 
 
+class FlakyDriver:
+    """最初のfail_times回だけ一時失敗し、その後は正常な画面を返す試験用の担当。"""
+
+    def __init__(self, fail_times, error=None):
+        self.calls = 0
+        self.fail_times = fail_times
+        self.error = error or SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "flaky", retryable=True)
+
+    def capture_png(self):
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            raise self.error
+        return fake_png(1280, 720)
+
+    def click(self, x, y):
+        pass
+
+    def press_key(self, key):
+        pass
+
+
+class ObserveRetryTest(unittest.TestCase):
+    def _adapter(self, driver, attempts=3):
+        sleeps = []
+        adapter = SpdScreenInputAdapter(driver, LAYOUT, clock=lambda: 0.0, sleeper=sleeps.append, capture_attempts=attempts)
+        return adapter, sleeps
+
+    def test_transient_failure_is_retried_then_succeeds(self):
+        driver = FlakyDriver(2)
+        adapter, sleeps = self._adapter(driver)
+        self.assertEqual(adapter.observe().width, 1280)
+        self.assertEqual((driver.calls, len(sleeps)), (3, 2))
+
+    def test_transient_failure_gives_up_after_limit(self):
+        driver = FlakyDriver(10)
+        adapter, _ = self._adapter(driver)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.observe()
+        self.assertEqual(driver.calls, 3)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+
+    def test_permanent_failure_is_not_retried(self):
+        for error in (
+            SpdAdapterFailure(SpdAdapterFailureKind.TOOL_MISSING, "import"),
+            SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "no permission"),
+        ):
+            driver = FlakyDriver(10, error)
+            adapter, sleeps = self._adapter(driver)
+            with self.assertRaises(SpdAdapterFailure):
+                adapter.observe()
+            self.assertEqual((driver.calls, sleeps), (1, []))
+
+    def test_wrong_size_is_not_retried(self):
+        driver = FlakyDriver(0)
+        driver.capture_png = lambda: fake_png(800, 600)
+        adapter, sleeps = self._adapter(driver)
+        with self.assertRaises(SpdAdapterFailure):
+            adapter.observe()
+        self.assertEqual(sleeps, [])
+
+    def test_attempts_must_be_positive(self):
+        with self.assertRaises(ValueError):
+            self._adapter(FlakyDriver(0), attempts=0)
+
+    def test_truncated_png_is_retried_and_waits_counted(self):
+        driver = FlakyDriver(0)
+        driver.capture_png = lambda: b"\x89PNG"
+        adapter, sleeps = self._adapter(driver)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.observe()
+        self.assertTrue(ctx.exception.retryable)
+        self.assertEqual(len(sleeps), 2)
+
+    def test_truncated_body_with_valid_header_is_retried(self):
+        calls = []
+        pngs = [fake_png(1280, 720)[:-12], fake_png(1280, 720)]
+
+        class Driver(FlakyDriver):
+            def capture_png(self):
+                calls.append(1)
+                return pngs[min(len(calls) - 1, 1)]
+
+        adapter, sleeps = self._adapter(Driver(0))
+        self.assertEqual(adapter.observe().width, 1280)
+        self.assertEqual((len(calls), len(sleeps)), (2, 1))
+
+    def test_permanent_kind_cannot_be_marked_retryable(self):
+        failure = SpdAdapterFailure(SpdAdapterFailureKind.TOOL_MISSING, "import", retryable=True)
+        self.assertFalse(failure.retryable)
+        self.assertTrue(SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "x", retryable=True).retryable)
+
+    def test_non_png_output_is_retryable(self):
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            X11Driver(":90", Recorder(png=b"not a png at all, long enough bytes")).capture_png()
+        self.assertTrue(ctx.exception.retryable)
+
+
 class RunCommandTest(unittest.TestCase):
     def test_success_and_failures(self):
         self.assertEqual(run_command((sys.executable, "-c", "print('x', end='')"), {}, 10), b"x")
@@ -149,9 +247,11 @@ class RunCommandTest(unittest.TestCase):
         with self.assertRaises(SpdAdapterFailure) as ctx:
             run_command((sys.executable, "-c", "import sys; sys.exit(3)"), {}, 10)
         self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+        self.assertTrue(ctx.exception.retryable)
         with self.assertRaises(SpdAdapterFailure) as ctx:
             run_command((sys.executable, "-c", "import time; time.sleep(5)"), {}, 0.2)
         self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+        self.assertTrue(ctx.exception.retryable)
 
     def test_permission_error_is_typed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -162,6 +262,7 @@ class RunCommandTest(unittest.TestCase):
             with self.assertRaises(SpdAdapterFailure) as ctx:
                 run_command((path,), {}, 10)
             self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+            self.assertFalse(ctx.exception.retryable)
 
 
 if __name__ == "__main__":

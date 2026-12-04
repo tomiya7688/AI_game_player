@@ -27,7 +27,7 @@
 | [retention_*](#group-pfx-retention) | 5 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 10 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
-| [spd_*](#group-pfx-spd) | 22 | 直下の`spd_`で始まるモジュール |
+| [spd_*](#group-pfx-spd) | 23 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
 | [(その他の直下)](#group-misc-top) | 88 | 接頭辞で束ねられない直下のモジュール |
 
@@ -72,7 +72,7 @@ flowchart LR
     group_pfx_retention["retention_* (5)"]
     group_pkg_runtime["runtime (10)"]
     group_pfx_runtime["runtime_* (8)"]
-    group_pfx_spd["spd_* (22)"]
+    group_pfx_spd["spd_* (23)"]
     group_pkg_ui["ui (5)"]
     group_misc_top["(その他の直下) (88)"]
     group_misc_top -->|7| group_pfx_belief
@@ -373,7 +373,7 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdScreenInputAdapter` | 取得した1枚の画面。PNG本体は保存せず呼び出し側が評価に使う | 3: `spd_adapter_failure`, `spd_ui_layout`, `spd_x11_driver` | 1: `spd_hud_recognizer` |
+| [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdScreenInputAdapter` | 取得した1枚の画面。PNG本体は保存せず呼び出し側が評価に使う | 3: `spd_adapter_failure`, `spd_screen_driver`, `spd_ui_layout` | 1: `spd_hud_recognizer` |
 | [`spd_adapter_failure`](../src/ai_game_player/spd_adapter_failure.py) | `SpdAdapterFailureKind`, `SpdAdapterFailure` | Adapterの失敗の種類。呼び出し側が再試行・中断・未確認の扱いを分けるために使う | - | 3: `spd_adapter`, `spd_ui_layout`, `spd_x11_driver` |
 | [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 6: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_process` 他1 | - |
 | [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | 仮想ディスプレイXvfbの起動コマンドを返す | 1: `spd_host_config` | 2: `spd_host`, `spd_host_workspace` |
@@ -393,8 +393,9 @@ flowchart LR
 | [`spd_save_freshness`](../src/ai_game_player/spd_save_freshness.py) | `SpdSaveFreshness` | セーブファイルの更新時刻（ナノ秒）を返す。freshの判定の入力に使う | 1: `spd_save_failure` | 1: `spd_hud_recognizer` |
 | [`spd_save_models`](../src/ai_game_player/spd_save_models.py) | `SpdGameState`, `SpdRunRecord`, `SpdMob` | game.datから読んだ、ゲームの状態の正解（書き出しの直後だけ現在と一致する） | - | 3: `spd_hud_recognizer`, `spd_save_check`, `spd_save_reader` |
 | [`spd_save_reader`](../src/ai_game_player/spd_save_reader.py) | - | gzip圧縮のJSONを、解凍後の大きさを制限して読む。無効化された（1バイト以下の）ファイルは区別して通知する | 2: `spd_save_failure`, `spd_save_models` | - |
+| [`spd_screen_driver`](../src/ai_game_player/spd_screen_driver.py) | `SpdScreenDriver` | 画面取得と入力の約束。SpdScreenInputAdapterはこの約束だけに依存し、OS固有の実装（現在はLinuxのX11Driverのみ）を差し替えられる | - | 1: `spd_adapter` |
 | [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 1: `spd_adapter` |
-| [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 1: `spd_adapter_failure` | 1: `spd_adapter` |
+| [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 1: `spd_adapter_failure` | - |
 
 <a id="group-pkg-ui"></a>
 ## ui

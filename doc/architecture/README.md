@@ -59,3 +59,4 @@
 - [HUD数字の認識部（#932）](../design/issue-932-spd-hud-recognizer.md)
 - [HUD認識の実機測定・第2回（#933）](../design/issue-933-spd-hud-measure.md)
 - [SPDのセーブのfresh判定規則（#940）](../design/issue-940-spd-save-fresh.md)
+- [SPDの画面取得の再試行と失敗分類、Windows方針（#941）](../design/issue-941-spd-recovery.md)

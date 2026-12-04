@@ -48,6 +48,7 @@
 - dry-run、明示許可付きWindows入力、連続実行、停止（ボタン/Esc/F12/手動マウス移動）
 - success/failure/ongoingのルール評価とOllama状態評価
 - 判断・実行・状態評価の履歴とJSONLログ保存
+- Shattered Pixel Dungeon（SPD）への画面のみ接続（Linux専用）。仮想画面（Xvfb）・画面取得（ImageMagick）・入力（xdotool）がX11前提のため、**Windowsでは使えません**（対象外）。WSL2での動作は未確認です。画面取得の一時的な失敗は最大3回まで再試行します。[方針と理由](doc/design/issue-941-spd-recovery.md)
 
 ## 起動
 
