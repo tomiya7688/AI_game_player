@@ -36,7 +36,7 @@ Last-Checked: 2026-12-04
 
 ## テスト
 
-`tests/test_spd_adapter.py`の`ObserveRetryTest`: 一時失敗の後の成功、上限での失敗、恒久失敗は再試行しない、大きさ違いは再試行しない、試行回数が0以下はValueError、途切れたPNGと非PNGは再試行可能。`RunCommandTest`は時間切れ・非ゼロ終了が再試行可能、実行権限なしが不可であることも確認。`RunCommandTest`は既存の失敗分類を確認します。
+`tests/test_spd_adapter.py`の`ObserveRetryTest`: 一時失敗の後の成功、上限での失敗、恒久失敗は再試行しない、大きさ違いは再試行しない、試行回数が0以下はValueError、途切れたPNG（24バイト未満・終端なし）と非PNGは再試行可能、恒久的な種類（道具なし等）は再試行可と指定されても不可に正規化。`RunCommandTest`は時間切れ・非ゼロ終了が再試行可能、実行権限なしが不可であることも確認。`RunCommandTest`は既存の失敗分類を確認します。
 
 ## 完了条件
 

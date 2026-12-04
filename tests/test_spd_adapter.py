@@ -12,7 +12,8 @@ from ai_game_player.spd_x11_driver import X11Driver, run_command
 
 
 def fake_png(width, height):
-    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", width, height) + b"\0" * 9
+    header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", width, height) + b"\0" * 9
+    return header + b"\0\0\0\0IEND\xaeB`\x82"
 
 
 LAYOUT = SpdUiLayout.from_dict(
@@ -212,6 +213,24 @@ class ObserveRetryTest(unittest.TestCase):
             adapter.observe()
         self.assertTrue(ctx.exception.retryable)
         self.assertEqual(len(sleeps), 2)
+
+    def test_truncated_body_with_valid_header_is_retried(self):
+        calls = []
+        pngs = [fake_png(1280, 720)[:-12], fake_png(1280, 720)]
+
+        class Driver(FlakyDriver):
+            def capture_png(self):
+                calls.append(1)
+                return pngs[min(len(calls) - 1, 1)]
+
+        adapter, sleeps = self._adapter(Driver(0))
+        self.assertEqual(adapter.observe().width, 1280)
+        self.assertEqual((len(calls), len(sleeps)), (2, 1))
+
+    def test_permanent_kind_cannot_be_marked_retryable(self):
+        failure = SpdAdapterFailure(SpdAdapterFailureKind.TOOL_MISSING, "import", retryable=True)
+        self.assertFalse(failure.retryable)
+        self.assertTrue(SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "x", retryable=True).retryable)
 
     def test_non_png_output_is_retryable(self):
         with self.assertRaises(SpdAdapterFailure) as ctx:

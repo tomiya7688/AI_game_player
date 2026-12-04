@@ -24,10 +24,11 @@ class SpdAdapterFailureKind(str, Enum):
 class SpdAdapterFailure(Exception):
     # {
     #   責務: [__init__: 種類と説明を保持する]
+    #   処理: [説明を300文字に切り、retryableは画面取得の失敗（CAPTURE_FAILED）の時だけ真にする。道具が無い等の恒久的な種類は、再試行可と指定されても偽にする]
     #   引数: [kind: 失敗の種類, detail: 説明, retryable: 再試行してよいか（既定False）] 戻り値: [なし]
     # }
     def __init__(self, kind: SpdAdapterFailureKind, detail: str, retryable: bool = False) -> None:
         super().__init__(f"{kind.value}: {detail[:300]}")
         self.kind = kind
         self.detail = detail[:300]
-        self.retryable = retryable
+        self.retryable = retryable and kind is SpdAdapterFailureKind.CAPTURE_FAILED
