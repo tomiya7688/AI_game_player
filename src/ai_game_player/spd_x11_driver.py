@@ -12,7 +12,7 @@ COMMAND_TIMEOUT_SECONDS = 10.0
 # {
 #   責務: [run_command: コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する]
 #   引数: [command: コマンド, env: 環境変数, timeout_s: 上限秒] 戻り値: [標準出力のbytes]
-#   エラー: [SpdAdapterFailure(TOOL_MISSING): 実行ファイルが無い, (CAPTURE_FAILED): 非ゼロ終了・時間切れ・実行権限なし等のOSError]
+#   エラー: [SpdAdapterFailure(TOOL_MISSING): 実行ファイルが無い, (CAPTURE_FAILED): 非ゼロ終了・時間切れ（この2つは再試行可能 retryable=True）、実行権限なし等のOSError（再試行不可）]
 # }
 def run_command(command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes:
     try:

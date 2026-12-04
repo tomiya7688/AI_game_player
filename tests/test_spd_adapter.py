@@ -201,8 +201,22 @@ class ObserveRetryTest(unittest.TestCase):
         self.assertEqual(sleeps, [])
 
     def test_attempts_must_be_positive(self):
-        with self.assertRaises(SpdAdapterFailure):
+        with self.assertRaises(ValueError):
             self._adapter(FlakyDriver(0), attempts=0)
+
+    def test_truncated_png_is_retried_and_waits_counted(self):
+        driver = FlakyDriver(0)
+        driver.capture_png = lambda: b"\x89PNG"
+        adapter, sleeps = self._adapter(driver)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.observe()
+        self.assertTrue(ctx.exception.retryable)
+        self.assertEqual(len(sleeps), 2)
+
+    def test_non_png_output_is_retryable(self):
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            X11Driver(":90", Recorder(png=b"not a png at all, long enough bytes")).capture_png()
+        self.assertTrue(ctx.exception.retryable)
 
 
 class RunCommandTest(unittest.TestCase):
@@ -214,9 +228,11 @@ class RunCommandTest(unittest.TestCase):
         with self.assertRaises(SpdAdapterFailure) as ctx:
             run_command((sys.executable, "-c", "import sys; sys.exit(3)"), {}, 10)
         self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+        self.assertTrue(ctx.exception.retryable)
         with self.assertRaises(SpdAdapterFailure) as ctx:
             run_command((sys.executable, "-c", "import time; time.sleep(5)"), {}, 0.2)
         self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+        self.assertTrue(ctx.exception.retryable)
 
     def test_permission_error_is_typed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -227,6 +243,7 @@ class RunCommandTest(unittest.TestCase):
             with self.assertRaises(SpdAdapterFailure) as ctx:
                 run_command((path,), {}, 10)
             self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+            self.assertFalse(ctx.exception.retryable)
 
 
 if __name__ == "__main__":

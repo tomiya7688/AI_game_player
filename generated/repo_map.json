@@ -100518,7 +100518,7 @@
       "module": "ai_game_player.spd_adapter",
       "path": "src/ai_game_player/spd_adapter.py",
       "source_location": {
-        "end_line": 121,
+        "end_line": 125,
         "start_line": 1
       },
       "symbols": [
@@ -100582,7 +100582,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 121,
+            "end_line": 125,
             "start_line": 46
           }
         },
@@ -100681,8 +100681,8 @@
           "signature": "(self) -> SpdFrame",
           "source_location": {
             "column": 4,
-            "end_line": 95,
-            "start_line": 81
+            "end_line": 99,
+            "start_line": 85
           }
         },
         {
@@ -100710,8 +100710,8 @@
           "signature": "(self, action: SpdAction) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 121,
-            "start_line": 102
+            "end_line": 125,
+            "start_line": 106
           }
         }
       ]
@@ -104435,7 +104435,7 @@
       "module": "ai_game_player.spd_screen_driver",
       "path": "src/ai_game_player/spd_screen_driver.py",
       "source_location": {
-        "end_line": 17,
+        "end_line": 26,
         "start_line": 1
       },
       "symbols": [
@@ -104457,7 +104457,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 17,
+            "end_line": 26,
             "start_line": 12
           }
         },
@@ -104480,8 +104480,8 @@
           "signature": "(self) -> bytes",
           "source_location": {
             "column": 4,
-            "end_line": 13,
-            "start_line": 13
+            "end_line": 16,
+            "start_line": 16
           }
         },
         {
@@ -104515,8 +104515,8 @@
           "signature": "(self, x: int, y: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 15,
-            "start_line": 15
+            "end_line": 21,
+            "start_line": 21
           }
         },
         {
@@ -104544,8 +104544,8 @@
           "signature": "(self, key: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 17,
-            "start_line": 17
+            "end_line": 26,
+            "start_line": 26
           }
         }
       ]
@@ -242886,7 +242886,7 @@
       "module": "tests.test_spd_adapter",
       "path": "tests/test_spd_adapter.py",
       "source_location": {
-        "end_line": 233,
+        "end_line": 250,
         "start_line": 1
       },
       "symbols": [
@@ -243502,7 +243502,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 205,
+            "end_line": 219,
             "start_line": 164
           }
         },
@@ -243657,6 +243657,52 @@
           }
         },
         {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_truncated_png_is_retried_and_waits_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_truncated_png_is_retried_and_waits_counted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 214,
+            "start_line": 207
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_png_output_is_retryable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ObserveRetryTest.test_non_png_output_is_retryable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 219,
+            "start_line": 216
+          }
+        },
+        {
           "bases": [
             "unittest.TestCase"
           ],
@@ -243674,8 +243720,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 229,
-            "start_line": 208
+            "end_line": 246,
+            "start_line": 222
           }
         },
         {
@@ -243697,8 +243743,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 219,
-            "start_line": 209
+            "end_line": 235,
+            "start_line": 223
           }
         },
         {
@@ -243720,8 +243766,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 229,
-            "start_line": 221
+            "end_line": 246,
+            "start_line": 237
           }
         }
       ]

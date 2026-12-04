@@ -41,11 +41,11 @@ class SpdAction:
 
 # {
 #   責務: [SpdScreenInputAdapter: 座標表に従って画面を取り、操作を送る。未確認の操作と、画面の大きさが前提と違う観測は拒否する]
-#   フィールド: [_driver: X11の取得・入力, _layout: 座標表, _clock/_sleeper: 時計（試験で差し替える）]
+#   フィールド: [_driver: 画面取得・入力の担当（SpdScreenDriver。現在の実装はX11Driver）, _capture_attempts: 画面取得の最大試行回数, _layout: 座標表, _clock/_sleeper: 時計（試験で差し替える）]
 # }
 class SpdScreenInputAdapter:
     # {
-    #   責務: [__init__: 取得・入力の担当と座標表を受け取る] 引数: [driver, layout, clock, sleeper, capture_attempts: 画面取得の最大試行回数（既定3）] 戻り値: [なし]
+    #   責務: [__init__: 取得・入力の担当と座標表を受け取る] 引数: [driver, layout, clock, sleeper, capture_attempts: 画面取得の最大試行回数（既定3）] 戻り値: [なし] エラー: [ValueError: capture_attemptsが1未満]
     # }
     def __init__(
         self,
@@ -57,7 +57,7 @@ class SpdScreenInputAdapter:
         capture_attempts: int = CAPTURE_ATTEMPTS,
     ) -> None:
         if capture_attempts < 1:
-            raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, "capture_attempts must be at least 1")
+            raise ValueError("capture_attempts must be at least 1")
         self._capture_attempts = capture_attempts
         self._driver = driver
         self._layout = layout
@@ -78,6 +78,10 @@ class SpdScreenInputAdapter:
                 self._sleeper(CAPTURE_RETRY_SECONDS)
         raise AssertionError("unreachable")
 
+    # {
+    #   責務: [_observe_once: 画面を1回だけ取り、大きさなどを検査して返す。途切れたPNGは再試行できる失敗にする]
+    #   戻り値: [SpdFrame] エラー: [SpdAdapterFailure(CAPTURE_FAILED)]
+    # }
     def _observe_once(self) -> SpdFrame:
         start = self._clock()
         png = self._driver.capture_png()

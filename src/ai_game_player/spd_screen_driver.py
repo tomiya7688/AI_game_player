@@ -10,8 +10,17 @@ from typing import Protocol
 #   補足: [Windows用の実装は未提供（方針は doc/design/issue-941-spd-recovery.md）]
 # }
 class SpdScreenDriver(Protocol):
+    # {
+    #   責務: [capture_png: 画面全体をPNGのbytesで返す] 戻り値: [PNGのbytes] エラー: [SpdAdapterFailure]
+    # }
     def capture_png(self) -> bytes: ...
 
+    # {
+    #   責務: [click: 座標を左クリックする] 引数: [x, y: 画面座標] 戻り値: [なし] エラー: [SpdAdapterFailure(INPUT_FAILED)]
+    # }
     def click(self, x: int, y: int) -> None: ...
 
+    # {
+    #   責務: [press_key: キーを1回押す] 引数: [key: キー名] 戻り値: [なし] エラー: [SpdAdapterFailure(INPUT_FAILED)]
+    # }
     def press_key(self, key: str) -> None: ...
