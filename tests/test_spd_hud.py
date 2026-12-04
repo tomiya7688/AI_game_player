@@ -10,6 +10,8 @@ from ai_game_player.spd_hud_image import decode_png
 from ai_game_player.spd_hud_recognizer import SpdHudRecognizer
 from ai_game_player.spd_hud_templates import SpdGlyphTemplates
 from ai_game_player.spd_save_check import SpdFieldVerdict, compare_state
+from ai_game_player.spd_save_failure import SpdSaveFailure, SpdSaveFailureKind
+from ai_game_player.spd_save_freshness import SpdSaveFreshness
 from ai_game_player.spd_save_models import SpdGameState
 
 # 試験用の架空の字形（実機の素材ではない）。文字ごとに形が違えばよい。幅6・高さ9の0/1の行列。
@@ -97,6 +99,26 @@ class SpdHudTest(unittest.TestCase):
         recognizer = SpdHudRecognizer()
         learned = recognizer.learn(screen("12+2/20"), state(1, 12, 20, 1, 0))
         self.assertEqual(learned, ["depth", "exp"])
+
+    def test_learn_fresh_learns_only_when_the_save_is_fresh(self):
+        recognizer = SpdHudRecognizer()
+        freshness = SpdSaveFreshness()
+        freshness.mark_saved(100)
+        self.assertEqual(recognizer.learn_fresh(screen(), state(), freshness, 100), ["hp", "depth", "exp"])
+        freshness.note_input()  # 操作を送ったので、セーブは古い
+        stale = SpdHudRecognizer()
+        with self.assertRaises(SpdSaveFailure) as raised:
+            stale.learn_fresh(screen(), state(), freshness, 100)
+        self.assertIs(raised.exception.kind, SpdSaveFailureKind.STALE)
+        self.assertEqual(stale.recognize(screen(), 0.0).values, {})  # 何も学習されていない
+
+    def test_learn_fresh_rejects_a_changed_save_file_even_without_input(self):
+        recognizer = SpdHudRecognizer()
+        freshness = SpdSaveFreshness()
+        freshness.mark_saved(100)
+        with self.assertRaises(SpdSaveFailure) as raised:
+            recognizer.learn_fresh(screen(), state(), freshness, 101)
+        self.assertIn("changed", raised.exception.detail)
 
     def test_learn_skips_experience_above_level_one(self):
         recognizer = SpdHudRecognizer()

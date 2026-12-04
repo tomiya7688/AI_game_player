@@ -512,3 +512,4 @@ Key acceptance:
 - Issue #929: SPDのHUD数字（HP・経験値・階層）のグリフ照合の調査を`doc/design/issue-929-spd-hud-glyph-recognition.md`に追加した（コードの変更は無し）。実機14組の画面とセーブで、tesseractなしのテンプレート照合の交差検証は40項目すべて完全一致・誤読0（3・4・6〜9と階層2以降は未測定）。
 - Issue #932: SPDのHUD数字（HP・最大HP・経験値・階層）のグリフ照合の認識部を追加した（`spd_hud_*.py`、`tests/test_spd_hud.py`、設計書`doc/design/issue-932-spd-hud-recognizer.md`）。tesseract不要・Pillowは任意（`spd`）。実機14組の交差検証は56項目中、正解52・棄却4・誤読0。数字4・6〜9・階層2以降・レベルは未測定（#933）。
 - Issue #933: SPDのHUD認識を実機33組（階1・レベル1）でleave-one-out測定し、誤読0件・未学習字は棄却を確認した（設計書`doc/design/issue-933-spd-hud-measure.md`）。数字4・7・8・9、階2以降、レベル2以降は未測定で、#937で続ける。コードの変更なし。
+- Issue #940: SPDのセーブのfresh（いまの画面と同じ状態か）の判定規則を実装した（`spd_save_freshness.py`、`SpdSaveFailureKind.STALE`、`SpdHudRecognizer.learn_fresh`、`tests/test_spd_save_freshness.py`、設計書`doc/design/issue-940-spd-save-fresh.md`）。基準の後に操作が無く、更新時刻が基準と同じ間だけfreshとする。階段の直後の書き出しは未確認（#937）。
