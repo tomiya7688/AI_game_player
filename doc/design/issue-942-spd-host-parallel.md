@@ -17,10 +17,10 @@ Last-Checked: 2026-12-04
 
 ## 成果物
 
-- `src/ai_game_player/spd_host_lock.py`（`FileLock`、flockの薄い包み）
-- `src/ai_game_player/spd_host_display.py`（`display_in_use`・`claim_display`の追加）
-- `src/ai_game_player/spd_host.py`（ロックの確保と解放、`__exit__`のログ、終了の確認順）、`spd_host_config.py`（`"auto"`）、`spd_host_failure.py`（`DISPLAY_IN_USE`・`WORK_DIR_BUSY`）
-- `tests/test_spd_host.py`（`FileLockTest`・`ClaimDisplayTest`・`HostParallelTest`を追加）、本書、用語集・versions・索引の更新
+- [`src/ai_game_player/spd_host_lock.py`](../../src/ai_game_player/spd_host_lock.py)（`FileLock`、flockの薄い包み）
+- [`src/ai_game_player/spd_host_display.py`](../../src/ai_game_player/spd_host_display.py)（`display_in_use`・`claim_display`・`display_number`の追加）
+- [`src/ai_game_player/spd_host.py`](../../src/ai_game_player/spd_host.py)（ロックの確保と解放、`__exit__`のログ、終了の確認順）、[`spd_host_config.py`](../../src/ai_game_player/spd_host_config.py)（`"auto"`）、[`spd_host_commands.py`](../../src/ai_game_player/spd_host_commands.py)（`"auto"`のままのコマンド・環境を拒否）、[`spd_host_failure.py`](../../src/ai_game_player/spd_host_failure.py)（`DISPLAY_IN_USE`・`WORK_DIR_BUSY`）
+- [`tests/test_spd_host.py`](../../tests/test_spd_host.py)（`FileLockTest`・`ClaimDisplayTest`・`HostParallelTest`を追加）、本書、用語集・versions・索引の更新
 
 ## 入出力
 
@@ -50,7 +50,7 @@ Last-Checked: 2026-12-04
 
 ## テスト
 
-`tests/test_spd_host.py`: ロックの排他と解放、autoの割当（他のXサーバー・他のホストの確保を飛ばす）、固定displayの使用中拒否、全て使用中の拒否、同じ`work_dir`の拒否と解放後の再起動、起動失敗時のロック解放、Xvfb終了の優先、停止失敗のログとロック保持。
+`tests/test_spd_host.py`: ロックの排他と解放（FIFO・シンボリックリンクの拒否を含む）、`:090`と`:90`の同一視、work_dirの別名（シンボリックリンク）の同一視、起動中の中断（Ctrl+C）の後始末、停止関数の例外、`"auto"`のままのコマンド・環境の拒否、autoの割当（他のXサーバー・他のホストの確保を飛ばす）、固定displayの使用中拒否、全て使用中の拒否、同じ`work_dir`の拒否と解放後の再起動、起動失敗時のロック解放、Xvfb終了の優先、停止失敗のログとロック保持。
 
 ## 完了条件
 
@@ -60,5 +60,6 @@ Last-Checked: 2026-12-04
 
 - 初回ビルドとそれ以降でタイムアウトを分ける件: ゲームのビルド有無を確実に見分ける方法が未調査のため、Issue #960 に起票しました。
 - `ensure_running()`を呼び出し側が呼ぶ必要がある点: 呼び出し側の設計（#918の方針）なので変更しません。
+- 次の4つの限界は、Issue #962 で扱います: (1) 外部Xサーバーとの競合窓、(2) 持ち主プロセスが`stop()`なしに終了した時の孤児ゲーム、(3) プロセスグループの子孫が残る間のロック保持、(4) `/tmp`の掃除によるロックファイルの消失。
 - 確保の判定とXvfbの起動の間に、SpdHost以外のXサーバーが同じdisplayを取る窓は残ります（flockはSpdHost同士にだけ効く）。その場合はXvfbが終了し、`DISPLAY_NOT_READY`になります。
 - Xサーバーが落ちて`/tmp/.X<番号>-lock`だけ残ると、そのdisplayは使用中と見なされます（安全側）。`auto`なら別の番号へ逃げ、固定値なら`DISPLAY_IN_USE`の文言に掃除の手がかりを出します。

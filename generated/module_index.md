@@ -376,10 +376,10 @@ flowchart LR
 | [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdScreenInputAdapter` | 取得した1枚の画面。PNG本体は保存せず呼び出し側が評価に使う | 3: `spd_adapter_failure`, `spd_screen_driver`, `spd_ui_layout` | 1: `spd_hud_recognizer` |
 | [`spd_adapter_failure`](../src/ai_game_player/spd_adapter_failure.py) | `SpdAdapterFailureKind`, `SpdAdapterFailure` | Adapterの失敗の種類。呼び出し側が再試行・中断・未確認の扱いを分けるために使う | - | 3: `spd_adapter`, `spd_ui_layout`, `spd_x11_driver` |
 | [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 7: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_lock` 他2 | - |
-| [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | 仮想ディスプレイXvfbの起動コマンドを返す | 1: `spd_host_config` | 2: `spd_host`, `spd_host_workspace` |
+| [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | displayが"auto"のままなら、使えないコマンド・環境を作らないよう拒否する | 2: `spd_host_config`, `spd_host_failure` | 2: `spd_host`, `spd_host_workspace` |
 | [`spd_host_config`](../src/ai_game_player/spd_host_config.py) | `SpdHostConfig` | ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない | 1: `spd_host_failure` | 3: `spd_host`, `spd_host_commands`, `spd_host_workspace` |
 | [`spd_host_display`](../src/ai_game_player/spd_host_display.py) | - | Xサーバーのunixソケットへ接続でき、ディスプレイが使える状態かを返す | 2: `spd_host_failure`, `spd_host_lock` | 1: `spd_host` |
-| [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 4: `spd_host`, `spd_host_config`, `spd_host_display`, `spd_host_workspace` |
+| [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 5: `spd_host`, `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_workspace` |
 | [`spd_host_lock`](../src/ai_game_player/spd_host_lock.py) | `FileLock` | ロックファイルの場所を受け取る。この時点では何も確保しない | - | 2: `spd_host`, `spd_host_display` |
 | [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 1: `spd_host` |
 | [`spd_host_workspace`](../src/ai_game_player/spd_host_workspace.py) | - | ゲームが読む設定ファイルの場所を返す。保存先はXDG_DATA_HOMEで隔離される | 3: `spd_host_commands`, `spd_host_config`, `spd_host_failure` | 1: `spd_host` |

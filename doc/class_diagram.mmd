@@ -2604,6 +2604,7 @@ classDiagram
     class SpdHost {
         +__init__()
         +start()
+        +_start()
         +ensure_running()
         +stop()
         +__enter__()
@@ -2630,6 +2631,7 @@ classDiagram
     }
     class FileLock {
         +__init__()
+        +_open()
         +acquire()
         +release()
     }

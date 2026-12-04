@@ -31,13 +31,22 @@ def display_accepts_connections(display: str) -> bool:
 
 
 # {
+#   責務: [display_number: displayの番号を、先頭の0を除いた1つの表記にそろえる（":090"と":90"は同じdisplay）]
+#   処理: [":"を除いた数字を整数にして、文字列に戻す]
+#   引数: [display: ":90" のようなdisplay名] 戻り値: [番号の文字列（例 "90"）]
+# }
+def display_number(display: str) -> str:
+    return str(int(display.lstrip(":")))
+
+
+# {
 #   責務: [display_in_use: 他のXサーバー（このホスト以外を含む）が、そのdisplayを使っているように見えるかを返す]
 #   処理: [/tmp/.X<番号>-lock（Xサーバーが作る目印）か、/tmp/.X11-unix/X<番号>（unixソケット）のどちらかがあれば使用中とする]
 #   引数: [display: ":90" のようなdisplay名, lock_dir: 目印の置き場, socket_dir: ソケットの置き場（試験で差し替える）] 戻り値: [使用中に見えればTrue]
 #   補足: [Xサーバーが落ちて目印だけ残った場合も使用中と扱う（安全側。別のdisplayへ逃がせばよい）]
 # }
 def display_in_use(display: str, lock_dir: str = X11_LOCK_DIR, socket_dir: str = X11_SOCKET_DIR) -> bool:
-    number = display.lstrip(":")
+    number = display_number(display)
     return Path(f"{lock_dir}/.X{number}-lock").exists() or Path(f"{socket_dir}/X{number}").exists()
 
 
@@ -57,10 +66,11 @@ def claim_display(
         candidates = [f":{number}" for number in range(AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY + 1)]
     else:
         candidates = [requested]
-    for display in candidates:
+    for candidate in candidates:
+        display = f":{display_number(candidate)}"
         if is_in_use(display):
             continue
-        lock = FileLock(claim_dir / f".spd_host_display_{display.lstrip(':')}.lock")
+        lock = FileLock(claim_dir / f".spd_host_display_{display_number(display)}.lock")
         try:
             claimed = lock.acquire()
         except OSError as error:
