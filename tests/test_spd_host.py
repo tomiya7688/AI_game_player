@@ -4,6 +4,7 @@ import tempfile
 import time
 import unittest
 import re
+import logging
 from pathlib import Path
 
 from ai_game_player.spd_host import SpdHost
@@ -13,6 +14,8 @@ from ai_game_player.spd_host_commands import (
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
+from ai_game_player.spd_host_display import claim_display, display_in_use
+from ai_game_player.spd_host_lock import FileLock
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
 from ai_game_player.spd_host_process import start_process_group, stop_process_group
 from ai_game_player.spd_host_workspace import (
@@ -45,6 +48,10 @@ def process_is_running(pid: int) -> bool:
     except ProcessLookupError:
         return False
     return True
+
+
+def never_in_use(display):
+    return False
 
 
 class FakeProcess:
@@ -225,7 +232,11 @@ class HostTest(unittest.TestCase):
             display_ready=world.display_ready,
             clock=world.clock,
             sleeper=world.sleeper,
+            in_use=self.in_use,
+            claim_dir=self.root / "claims",
         )
+
+    in_use = staticmethod(never_in_use)
 
     def failure(self, host):
         with self.assertRaises(SpdHostFailure) as caught:
@@ -380,3 +391,130 @@ class ProcessGroupTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FileLockTest(unittest.TestCase):
+    def test_second_lock_on_same_file_is_refused_until_released(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sub" / "a.lock"
+            first, second = FileLock(path), FileLock(path)
+            self.assertTrue(first.acquire())
+            self.assertTrue(first.acquire())
+            self.assertFalse(second.acquire())
+            first.release()
+            self.assertTrue(second.acquire())
+            second.release()
+            second.release()
+
+
+class ClaimDisplayTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.claims = Path(self.tmp.name)
+
+    def test_auto_skips_displays_in_use_by_other_x_servers(self):
+        display, lock = claim_display("auto", lambda d: d in (":90", ":91"), self.claims)
+        self.assertEqual(display, ":92")
+        lock.release()
+
+    def test_auto_skips_displays_claimed_by_another_host(self):
+        first, lock1 = claim_display("auto", lambda d: False, self.claims)
+        second, lock2 = claim_display("auto", lambda d: False, self.claims)
+        self.assertEqual((first, second), (":90", ":91"))
+        lock1.release()
+        again, lock3 = claim_display("auto", lambda d: False, self.claims)
+        self.assertEqual(again, ":90")
+        for lock in (lock2, lock3):
+            lock.release()
+
+    def test_fixed_display_in_use_is_refused(self):
+        with self.assertRaises(SpdHostFailure) as caught:
+            claim_display(":90", lambda d: True, self.claims)
+        self.assertIs(caught.exception.kind, SpdHostFailureKind.DISPLAY_IN_USE)
+
+    def test_auto_fails_when_every_display_is_taken(self):
+        with self.assertRaises(SpdHostFailure) as caught:
+            claim_display("auto", lambda d: True, self.claims)
+        self.assertIs(caught.exception.kind, SpdHostFailureKind.DISPLAY_IN_USE)
+
+    def test_display_in_use_sees_lock_file_and_socket(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(display_in_use(":95", tmp, tmp))
+            (Path(tmp) / ".X95-lock").write_text("1")
+            self.assertTrue(display_in_use(":95", tmp, tmp))
+            (Path(tmp) / ".X95-lock").unlink()
+            (Path(tmp) / "X95").write_text("")
+            self.assertTrue(display_in_use(":95", tmp, tmp))
+
+    def test_config_accepts_auto_and_rejects_other_words(self):
+        SpdHostConfig(spd_root=Path("a"), work_dir=Path("b"), display="auto")
+        with self.assertRaises(SpdHostFailure):
+            SpdHostConfig(spd_root=Path("a"), work_dir=Path("b"), display="automatic")
+
+
+@POSIX_ONLY
+class HostParallelTest(unittest.TestCase):
+    """HostTestの道具を借りて、2つのSpdHostが同時に動く場合の衝突を確かめる。"""
+
+    setUp = HostTest.setUp
+    host = HostTest.host
+    failure = HostTest.failure
+    in_use = staticmethod(never_in_use)
+
+    def second_host(self, world, work="work2", **changes):
+        config = make_config(self.root, work_dir=self.root / work, **changes)
+        return SpdHost(
+            config, base_env={"PATH": "/bin"}, starter=world.starter, stopper=world.stopper,
+            display_ready=world.display_ready, clock=world.clock, sleeper=world.sleeper,
+            in_use=self.in_use, claim_dir=self.root / "claims",
+        )
+
+    def test_two_hosts_with_auto_display_get_different_displays(self):
+        world = FakeWorld()
+        first = self.host(world, display="auto", ready_marker="READY")
+        second = self.second_host(world, display="auto", ready_marker="READY")
+        self.assertEqual(first.start().display, ":90")
+        self.assertEqual(second.start().display, ":91")
+        first.stop()
+        second.stop()
+
+    def test_two_hosts_on_the_same_work_dir_are_refused(self):
+        world = FakeWorld()
+        first = self.host(world, display="auto", ready_marker="READY")
+        second = self.second_host(world, work="work", display="auto", ready_marker="READY")
+        first.start()
+        self.assertIs(self.failure(second), SpdHostFailureKind.WORK_DIR_BUSY)
+        self.assertEqual(world.started, ["xvfb", "window_manager", "game"])
+        first.stop()
+        second.start()
+        second.stop()
+
+    def test_fixed_display_taken_by_another_x_server_is_refused_before_launch(self):
+        world = FakeWorld()
+        self.in_use = lambda display: True
+        host = self.host(world, ready_marker="READY")
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_IN_USE)
+        self.assertEqual(world.started, [])
+
+    def test_failed_start_releases_the_locks(self):
+        world = FakeWorld(display_ok=False)
+        host = self.host(world, startup_timeout_s=1.0, display=":93")
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+        display, lock = claim_display(":93", lambda d: False, self.root / "claims")
+        lock.release()
+        self.assertTrue(FileLock(self.root / "work.lock").acquire())
+
+    def test_exited_xvfb_is_not_mistaken_for_a_ready_foreign_display(self):
+        world = FakeWorld(exits={"xvfb": 1})
+        host = self.host(world, ready_marker="READY")
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+
+    def test_unstoppable_process_keeps_the_locks_and_exit_logs_a_warning(self):
+        world = FakeWorld(stuck=("game",))
+        host = self.host(world, display="auto", ready_marker="READY")
+        host.start()
+        with self.assertLogs("ai_game_player.spd_host", level=logging.WARNING) as logs:
+            host.__exit__(None, None, None)
+        self.assertIn("game", logs.output[0])
+        self.assertFalse(FileLock(self.root / "work.lock").acquire())

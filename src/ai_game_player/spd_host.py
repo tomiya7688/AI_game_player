@@ -5,7 +5,8 @@
 """
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import logging
 import os
 from pathlib import Path
 import time
@@ -19,11 +20,13 @@ from ai_game_player.spd_host_commands import (
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
-from ai_game_player.spd_host_display import display_accepts_connections
+from ai_game_player.spd_host_display import CLAIM_DIR, claim_display, display_accepts_connections, display_in_use
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
+from ai_game_player.spd_host_lock import FileLock
 from ai_game_player.spd_host_process import start_process_group, stop_process_group
 from ai_game_player.spd_host_workspace import log_path, prepare_workspace
 
+LOGGER = logging.getLogger(__name__)
 POLL_SECONDS = 0.2
 MAX_LOG_BYTES = 1_048_576
 
@@ -46,6 +49,8 @@ class SpdHostSession:
 #     失敗は型つきで返し、起動に失敗したときは起動済みのプロセスを残さない]
 #   フィールド: [_config: 検査済みの設定, _base_env: 子プロセスの環境変数の元, _starter/_stopper: プロセスの起動・停止（試験で差し替える）,
 #     _display_ready: ディスプレイの接続確認, _clock/_sleeper: 待機の時計（試験で差し替える）,
+#     _display_in_use/_claim_dir: displayの使用中判定と確保の目印の置き場（試験で差し替える）,
+#     _work_lock/_display_lock: work_dirとdisplayの排他ロック。起動中だけ持つ,
 #     _processes: 起動順の(名前, Popen)。空なら未起動]
 # }
 class SpdHost:
@@ -63,6 +68,8 @@ class SpdHost:
         display_ready: Callable[[str], bool] = display_accepts_connections,
         clock: Callable[[], float] = time.monotonic,
         sleeper: Callable[[float], None] = time.sleep,
+        in_use: Callable[[str], bool] = display_in_use,
+        claim_dir: Path = CLAIM_DIR,
     ) -> None:
         self._config = config
         self._base_env = dict(os.environ if base_env is None else base_env)
@@ -71,13 +78,18 @@ class SpdHost:
         self._display_ready = display_ready
         self._clock = clock
         self._sleeper = sleeper
+        self._display_in_use = in_use
+        self._claim_dir = claim_dir
+        self._work_lock: FileLock | None = None
+        self._display_lock: FileLock | None = None
         self._processes: list[tuple[str, Any]] = []
 
     # {
-    #   責務: [start: 作業領域を用意し、Xvfb→ウィンドウマネージャ→ゲームの順に起動して、ゲームの描画の準備を待つ]
+    #   責務: [start: work_dirとdisplayを他のホストと取り合わないよう確保し、作業領域を用意し、Xvfb→ウィンドウマネージャ→ゲームの順に起動して、ゲームの描画の準備を待つ]
+    #   処理: [displayが"auto"なら空きを探して設定へ反映する。失敗した時は、起動済みのプロセスを止め、止まりきったらロックも手放す]
     #   引数: [なし] 戻り値: [SpdHostSession]
-    #   副作用: [外部プロセスを起動し、作業領域を書き換える。失敗時は起動済みのプロセスを止める]
-    #   エラー: [SpdHostFailure: UNSUPPORTED_PLATFORM・INVALID_CONFIG・START_FAILED・DISPLAY_NOT_READY・GAME_NOT_READY]
+    #   副作用: [外部プロセスを起動し、作業領域を書き換え、ロックファイルを作る]
+    #   エラー: [SpdHostFailure: UNSUPPORTED_PLATFORM・INVALID_CONFIG・START_FAILED・DISPLAY_NOT_READY・GAME_NOT_READY・DISPLAY_IN_USE・WORK_DIR_BUSY]
     # }
     def start(self) -> SpdHostSession:
         if os.name == "nt":
@@ -89,9 +101,10 @@ class SpdHost:
             raise SpdHostFailure(
                 SpdHostFailureKind.START_FAILED, "host is already started"
             )
-        prepare_workspace(self._config)
-        env = host_environment(self._base_env, self._config)
         try:
+            self._acquire_locks()
+            prepare_workspace(self._config)
+            env = host_environment(self._base_env, self._config)
             self._launch("xvfb", xvfb_command(self._config), env)
             self._wait_for_display()
             if self._config.use_window_manager:
@@ -104,6 +117,7 @@ class SpdHost:
             self._wait_for_game_ready(game)
         except SpdHostFailure:
             self._stop_all_quietly()
+            self._release_locks_if_idle()
             raise
         return SpdHostSession(
             display=self._config.display,
@@ -136,20 +150,61 @@ class SpdHost:
     # }
     def stop(self) -> None:
         survivors = self._stop_all()
+        self._release_locks_if_idle()
         if survivors:
             raise SpdHostFailure(
                 SpdHostFailureKind.STOP_FAILED, "did not exit: " + ", ".join(survivors)
             )
 
     # {
-    #   責務: [__enter__/__exit__: with文でstartとstopを対にする。exitは本文の例外を握りつぶさず、停止の失敗も通知しない（本文の例外を隠さないため）]
+    #   責務: [__enter__/__exit__: with文でstartとstopを対にする。exitは本文の例外を握りつぶさず、停止の失敗は例外にせず、警告のログへ残す（本文の例外を隠さないため。残プロセスに気づけるようにする）]
     #   引数: [例外情報] 戻り値: [enter: SpdHostSession, exit: None]
     # }
     def __enter__(self) -> SpdHostSession:
         return self.start()
 
     def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:
-        self._stop_all_quietly()
+        survivors = self._stop_all()
+        self._release_locks_if_idle()
+        if survivors:
+            LOGGER.warning("SpdHost: processes did not exit and may remain: %s", ", ".join(survivors))
+
+    # {
+    #   責務: [_acquire_locks: work_dirの排他ロックとdisplayの確保を行い、"auto"のdisplayを確定値にする]
+    #   処理: [ロックはwork_dirの外（隣の<work_dir名>.lock）に置く。work_dir内に置くと「目印が無く空でないwork_dirは拒否」の判定を壊すため]
+    #   引数: [なし] 戻り値: [なし]
+    #   副作用: [ロックファイルを作る。self._configのdisplayを確定値で置き換える]
+    #   エラー: [SpdHostFailure(WORK_DIR_BUSY): 同じwork_dirを他のSpdHostが使用中・ロックを作れない, SpdHostFailure(DISPLAY_IN_USE): 使えるdisplayが無い]
+    # }
+    def _acquire_locks(self) -> None:
+        if self._work_lock is None:
+            work_dir = self._config.work_dir
+            lock = FileLock(work_dir.parent / f"{work_dir.name}.lock")
+            try:
+                acquired = lock.acquire()
+            except OSError as error:
+                raise SpdHostFailure(SpdHostFailureKind.WORK_DIR_BUSY, f"cannot create work_dir lock: {error}") from error
+            if not acquired:
+                raise SpdHostFailure(SpdHostFailureKind.WORK_DIR_BUSY, "work_dir is used by another SpdHost")
+            self._work_lock = lock
+        if self._display_lock is None:
+            display, lock = claim_display(self._config.display, self._display_in_use, self._claim_dir)
+            self._display_lock = lock
+            self._config = replace(self._config, display=display)
+
+    # {
+    #   責務: [_release_locks_if_idle: 管理中のプロセスが無い時だけ、work_dirとdisplayのロックを手放す。
+    #     止まらないプロセスが残る間は、別のホストが同じdisplayやwork_dirを使って壊さないようロックを持ち続ける]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def _release_locks_if_idle(self) -> None:
+        if self._processes:
+            return
+        for lock in (self._display_lock, self._work_lock):
+            if lock is not None:
+                lock.release()
+        self._display_lock = None
+        self._work_lock = None
 
     # {
     #   責務: [_launch: 1つのプロセスを新しいログつきで起動し、起動順の一覧へ記録する。
@@ -177,20 +232,22 @@ class SpdHost:
         return process
 
     # {
-    #   責務: [_wait_for_display: Xvfbが接続を受け付けるまで、上限秒だけ待つ]
+    #   責務: [_wait_for_display: Xvfbが接続を受け付けるまで、上限秒だけ待つ。接続の確認より先にXvfbの終了を見る（他のXサーバーが同じdisplayに居ても、自分のXvfbが落ちたなら成功としない）]
     #   引数: [なし] 戻り値: [なし]
     #   エラー: [SpdHostFailure(DISPLAY_NOT_READY): Xvfbが終了した、または時間内に接続できない]
     # }
     def _wait_for_display(self) -> None:
         xvfb = self._processes[-1][1]
         deadline = self._clock() + self._config.startup_timeout_s
-        while not self._display_ready(self._config.display):
+        while True:
             code = xvfb.poll()
             if code is not None:
                 raise SpdHostFailure(
                     SpdHostFailureKind.DISPLAY_NOT_READY,
                     f"Xvfb exited with code {code}",
                 )
+            if self._display_ready(self._config.display):
+                return
             if self._clock() >= deadline:
                 raise SpdHostFailure(
                     SpdHostFailureKind.DISPLAY_NOT_READY,
@@ -251,7 +308,7 @@ class SpdHost:
         return survivors
 
     # {
-    #   責務: [_stop_all_quietly: 失敗の後始末や__exit__で、止まらないプロセスがあっても例外を出さずに全部止める]
+    #   責務: [_stop_all_quietly: 起動失敗の後始末で、止まらないプロセスがあっても例外を出さずに全部止める]
     #   引数: [なし] 戻り値: [なし]
     # }
     def _stop_all_quietly(self) -> None:
