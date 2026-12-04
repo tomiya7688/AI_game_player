@@ -14,6 +14,23 @@ Last-Checked: 2026-12-04
 2. **再試行**: `SpdScreenInputAdapter.observe`は、一時的な失敗だけを、間隔0.2秒で最大3回まで試します。恒久的な失敗は即座に返します。入力（クリック・キー）は再試行しません。送った操作が重複するとゲームの状態が変わるためです。
 3. **差し替え口と方針**: `SpdScreenDriver`（Protocol、`src/ai_game_player/spd_screen_driver.py`）を足し、アダプタはこの約束だけに依存します。Linuxの`X11Driver`がその実装です。**Windowsは対象外**とし、理由と代替を下に書きます。
 
+## 成果物
+
+- `src/ai_game_player/spd_screen_driver.py`（`SpdScreenDriver`、差し替え口）
+- `src/ai_game_player/spd_adapter_failure.py`（`retryable`の追加）、`spd_x11_driver.py`（分類）、`spd_adapter.py`（再試行）
+- `tests/test_spd_adapter.py`、本書、README・用語集・versions・索引の更新
+
+## 入出力
+
+- 入力: `SpdScreenInputAdapter(driver, layout, capture_attempts=3)`。`capture_attempts`は整数で、既定3、1以上（1未満は`ValueError`）。上限は設けません（呼び出し側の責任）。
+- 出力: `observe()`は`SpdFrame`を返します。失敗は`SpdAdapterFailure`で、`retryable`は種類がCAPTURE_FAILEDの時だけ真になります。
+
+## 手順（observeの流れ）
+
+1. 画面を1回取る（`_observe_once`）。
+2. 大きすぎる（恒久）→ 失敗。24バイト未満・終端（IEND）なし・PNGでない（一時）→ 再試行可の失敗。画面の大きさが座標表と違う（恒久）→ 失敗。
+3. 一時的な失敗なら0.2秒待って1へ。試行回数が`capture_attempts`に達したら、最後の失敗をそのまま送出する。恒久的な失敗は待たずに即送出する。
+
 ## 現状調査
 
 - `spd_x11_driver.py`は、ImageMagickの`import -window root`と`xdotool`を、PATHを固定して実行します。
