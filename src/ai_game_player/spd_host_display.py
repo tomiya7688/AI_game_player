@@ -46,7 +46,7 @@ def display_in_use(display: str, lock_dir: str = X11_LOCK_DIR, socket_dir: str =
 #   処理: [requestedが"auto"なら:90〜:99を順に探し、固定のdisplayならそれだけを調べる。他のXサーバーが使用中、または他のSpdHostが確保済みなら採用しない]
 #   引数: [requested: ":90" のような固定値、または"auto", is_in_use: 使用中の判定（試験で差し替える）, claim_dir: 確保の目印を置く場所] 戻り値: [(確定したdisplay, 確保したFileLock)]
 #   副作用: [claim_dir/.spd_host_display_<番号>.lock を作ってflockする。呼び出し側がrelease()する]
-#   エラー: [SpdHostFailure(DISPLAY_IN_USE): 固定のdisplayが使用中、またはautoで空きが無い]
+#   エラー: [SpdHostFailure(DISPLAY_IN_USE): 固定のdisplayが使用中、autoで空きが無い、確保の目印を作れない（権限など）]
 # }
 def claim_display(
     requested: str,
@@ -63,11 +63,14 @@ def claim_display(
         lock = FileLock(claim_dir / f".spd_host_display_{display.lstrip(':')}.lock")
         try:
             claimed = lock.acquire()
-        except OSError:
-            claimed = False
+        except OSError as error:
+            raise SpdHostFailure(
+                SpdHostFailureKind.DISPLAY_IN_USE, f"cannot create display claim file: {error}"
+            ) from error
         if claimed:
             return display, lock
     raise SpdHostFailure(
         SpdHostFailureKind.DISPLAY_IN_USE,
-        f"no free display for {requested!r} (in use by another X server or SpdHost)",
+        f"no free display for {requested!r} (in use by another X server or SpdHost; "
+        "if no X server runs, remove the stale /tmp/.X<number>-lock and /tmp/.X11-unix/X<number>)",
     )

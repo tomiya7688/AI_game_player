@@ -50,6 +50,7 @@ class SpdHostSession:
 #   フィールド: [_config: 検査済みの設定, _base_env: 子プロセスの環境変数の元, _starter/_stopper: プロセスの起動・停止（試験で差し替える）,
 #     _display_ready: ディスプレイの接続確認, _clock/_sleeper: 待機の時計（試験で差し替える）,
 #     _display_in_use/_claim_dir: displayの使用中判定と確保の目印の置き場（試験で差し替える）,
+#     _requested_display: 設定で指定されたdisplay（"auto"のまま保ち、再起動のたびに空きを探し直す）,
 #     _work_lock/_display_lock: work_dirとdisplayの排他ロック。起動中だけ持つ,
 #     _processes: 起動順の(名前, Popen)。空なら未起動]
 # }
@@ -82,6 +83,7 @@ class SpdHost:
         self._claim_dir = claim_dir
         self._work_lock: FileLock | None = None
         self._display_lock: FileLock | None = None
+        self._requested_display = config.display
         self._processes: list[tuple[str, Any]] = []
 
     # {
@@ -171,6 +173,7 @@ class SpdHost:
             LOGGER.warning("SpdHost: processes did not exit and may remain: %s", ", ".join(survivors))
 
     # {
+    #   補足: ["auto"で確定したdisplayは、停止後の再起動では使い回さず、_requested_displayから探し直す]
     #   責務: [_acquire_locks: work_dirの排他ロックとdisplayの確保を行い、"auto"のdisplayを確定値にする]
     #   処理: [ロックはwork_dirの外（隣の<work_dir名>.lock）に置く。work_dir内に置くと「目印が無く空でないwork_dirは拒否」の判定を壊すため]
     #   引数: [なし] 戻り値: [なし]
@@ -189,7 +192,7 @@ class SpdHost:
                 raise SpdHostFailure(SpdHostFailureKind.WORK_DIR_BUSY, "work_dir is used by another SpdHost")
             self._work_lock = lock
         if self._display_lock is None:
-            display, lock = claim_display(self._config.display, self._display_in_use, self._claim_dir)
+            display, lock = claim_display(self._requested_display, self._display_in_use, self._claim_dir)
             self._display_lock = lock
             self._config = replace(self._config, display=display)
 

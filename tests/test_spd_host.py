@@ -389,10 +389,9 @@ class ProcessGroupTest(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
+@POSIX_ONLY
 class FileLockTest(unittest.TestCase):
     def test_second_lock_on_same_file_is_refused_until_released(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -407,6 +406,7 @@ class FileLockTest(unittest.TestCase):
             second.release()
 
 
+@POSIX_ONLY
 class ClaimDisplayTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -512,6 +512,17 @@ class HostParallelTest(unittest.TestCase):
         self.assertIs(self.failure(host), SpdHostFailureKind.INVALID_CONFIG)
         self.assertTrue(FileLock(self.root / "work.lock").acquire())
 
+    def test_restart_after_auto_looks_for_a_free_display_again(self):
+        world = FakeWorld()
+        host = self.host(world, display="auto", ready_marker="READY")
+        self.assertEqual(host.start().display, ":90")
+        host.stop()
+        blocker = self.second_host(world, display=":90", ready_marker="READY")
+        blocker.start()
+        self.assertEqual(host.start().display, ":91")
+        host.stop()
+        blocker.stop()
+
     def test_exited_xvfb_is_not_mistaken_for_a_ready_foreign_display(self):
         world = FakeWorld(exits={"xvfb": 1})
         host = self.host(world, ready_marker="READY")
@@ -525,3 +536,7 @@ class HostParallelTest(unittest.TestCase):
             host.__exit__(None, None, None)
         self.assertIn("game", logs.output[0])
         self.assertFalse(FileLock(self.root / "work.lock").acquire())
+
+
+if __name__ == "__main__":
+    unittest.main()
