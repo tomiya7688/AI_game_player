@@ -1,0 +1,48 @@
+Spec-Status: IMPLEMENTED
+Depends-On: #919（画面取得と入力。完了）、#914（接続の設計。完了）
+Decision-Gaps: Windows用のドライバは作りません。WSL2上でSPDとXvfbが動くかは未確認です（確認する場合は別Issueにします）。
+Parent: #941
+Last-Checked: 2026-12-04
+
+# Issue #941 SPDの画面取得の再試行と失敗分類、Windows方針
+
+## 要約
+
+画面取得（ImageMagickの`import`）は、一時的に失敗することがあります。これまでは、1回の失敗がそのまま呼び出し側に出ていました。このIssueで次の3点を決め、実装しました。
+
+1. **失敗の分類**: `SpdAdapterFailure`に`retryable`（もう一度試す価値があるか）を足しました。コマンドの時間切れ・非ゼロ終了・PNGでない出力・途切れたPNGは一時的な失敗（`retryable=True`）です。道具が無い・実行権限が無い・画面の大きさが座標表と違う・PNGが大きすぎる、は恒久的な失敗（`False`）です。
+2. **再試行**: `SpdScreenInputAdapter.observe`は、一時的な失敗だけを、間隔0.2秒で最大3回まで試します。恒久的な失敗は即座に返します。入力（クリック・キー）は再試行しません。送った操作が重複するとゲームの状態が変わるためです。
+3. **差し替え口と方針**: `SpdScreenDriver`（Protocol、`src/ai_game_player/spd_screen_driver.py`）を足し、アダプタはこの約束だけに依存します。Linuxの`X11Driver`がその実装です。**Windowsは対象外**とし、理由と代替を下に書きます。
+
+## 現状調査
+
+- `spd_x11_driver.py`は、ImageMagickの`import -window root`と`xdotool`を、PATHを固定して実行します。
+- `spd_host.py`はWindowsで`unsupported_platform`を返し、`spd_host_display.py`は`/tmp/.X11-unix`に固定です。仮想画面（Xvfb）がLinux前提のためです。
+- 以前の`observe`は、失敗をそのまま`capture_failed`で返していました。
+
+## Windowsの方針（対象外）
+
+- 対象外とする理由: SPDを入れる仮想画面（Xvfb）、画面取得（`import`）、入力（`xdotool`）が全てX11前提で、Windows用の代わりを作る費用が、現在の目的（賢者ミスクが画面だけで遊ぶ検証）に見合わないためです。
+- 代替: WSL2（WindowsでLinuxを動かす仕組み）の中で動かす方法が考えられますが、**未確認**です。
+- 将来Windows用のドライバを作る場合は、`SpdScreenDriver`を満たす実装を足し、`SpdHost`の起動側も別に対応します。アダプタ側の変更は要りません。
+
+## 代替案と不採用理由
+
+| 案 | 不採用の理由 |
+|---|---|
+| 入力も再試行する | クリックやキーが二重に送られ、ゲームの状態が変わるため。 |
+| 全ての取得失敗を再試行する | 道具が無い・大きさ違いは、待っても直らず、原因の発見が遅れるため。 |
+| Windowsのドライバを今作る | 実機が無く検証できないため。 |
+
+## テスト
+
+`tests/test_spd_adapter.py`の`ObserveRetryTest`: 一時失敗の後の成功、上限での失敗、恒久失敗は再試行しない、大きさ違いは再試行しない、試行回数が0以下は拒否。`RunCommandTest`は既存の失敗分類を確認します。
+
+## 完了条件
+
+方針を本書に決める（済）、再試行と分類を実装する（済）、試験が通る（済）。
+
+## 範囲外・残件
+
+- 起動側（`SpdHost`）の失敗の記録・並列の扱い: #942。
+- Windows用ドライバ、WSL2での動作確認: 必要になった時に起票します（現在は未起票）。

@@ -24,17 +24,20 @@ def run_command(command: Sequence[str], env: Mapping[str, str], timeout_s: float
     except OSError as error:
         raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, f"cannot run {command[0]}: {error}") from error
     except subprocess.TimeoutExpired as error:
-        raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, f"{command[0]} timed out") from error
+        raise SpdAdapterFailure(
+            SpdAdapterFailureKind.CAPTURE_FAILED, f"{command[0]} timed out", retryable=True
+        ) from error
     if done.returncode != 0:
         raise SpdAdapterFailure(
             SpdAdapterFailureKind.CAPTURE_FAILED,
             f"{command[0]} exited {done.returncode}: {done.stderr[:100].decode('utf-8', 'replace')}",
+            retryable=True,
         )
     return done.stdout
 
 
 # {
-#   責務: [X11Driver: 指定displayの画面をPNGで取り、クリックとキーをXTESTで送る。ゲーム内部には触れない]
+#   責務: [X11Driver: 指定displayの画面をPNGで取り、クリックとキーをXTESTで送る。ゲーム内部には触れない。SpdScreenDriver（差し替え口）のLinux実装]
 #   フィールド: [_display: 対象display, _runner: コマンド実行（試験で差し替える）]
 # }
 class X11Driver:
@@ -54,7 +57,7 @@ class X11Driver:
     def capture_png(self) -> bytes:
         data = self._runner(("import", "-window", "root", "png:-"), self._env(), COMMAND_TIMEOUT_SECONDS)
         if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "output is not a PNG")
+            raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "output is not a PNG", retryable=True)
         return data
 
     # {

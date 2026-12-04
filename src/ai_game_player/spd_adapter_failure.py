@@ -19,14 +19,15 @@ class SpdAdapterFailureKind(str, Enum):
 
 # {
 #   責務: [SpdAdapterFailure: 種類と短い説明を持つ例外]
-#   フィールド: [kind: 失敗の種類, detail: 説明（300文字まで）]
+#   フィールド: [kind: 失敗の種類, detail: 説明（300文字まで）, retryable: 同じ操作をもう一度試す価値があるか（一時的な失敗だけTrue。道具が無い・画面の大きさ違いなどの恒久的な失敗はFalse）]
 # }
 class SpdAdapterFailure(Exception):
     # {
     #   責務: [__init__: 種類と説明を保持する]
-    #   引数: [kind: 失敗の種類, detail: 説明] 戻り値: [なし]
+    #   引数: [kind: 失敗の種類, detail: 説明, retryable: 再試行してよいか（既定False）] 戻り値: [なし]
     # }
-    def __init__(self, kind: SpdAdapterFailureKind, detail: str) -> None:
+    def __init__(self, kind: SpdAdapterFailureKind, detail: str, retryable: bool = False) -> None:
         super().__init__(f"{kind.value}: {detail[:300]}")
         self.kind = kind
         self.detail = detail[:300]
+        self.retryable = retryable

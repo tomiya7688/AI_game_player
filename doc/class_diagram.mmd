@@ -2588,6 +2588,7 @@ classDiagram
     class SpdScreenInputAdapter {
         +__init__()
         +observe()
+        +_observe_once()
         +act()
     }
     str <|-- SpdAdapterFailureKind
@@ -2683,6 +2684,12 @@ classDiagram
     class SpdMob {
     }
     class SpdLevelState {
+    }
+    Protocol <|-- SpdScreenDriver
+    class SpdScreenDriver {
+        +capture_png()
+        +click()
+        +press_key()
     }
     class SpdUiLayout {
         +__post_init__()

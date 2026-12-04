@@ -34,7 +34,7 @@ class Recorder:
         return self.png if command[0] == "import" else b""
 
 
-def make(recorder, ticks=(0.0, 0.1)):
+def make(recorder, ticks=(0.0, 0.1, 0.2, 0.3, 0.4, 0.5)):
     times = iter(ticks)
     sleeps = []
     adapter = SpdScreenInputAdapter(X11Driver(":90", recorder), LAYOUT, clock=lambda: next(times), sleeper=sleeps.append)
@@ -138,6 +138,71 @@ class SpdAdapterTest(unittest.TestCase):
         for seconds in (float("nan"), -1.0, float("inf")):
             with self.assertRaises(SpdAdapterFailure):
                 adapter.act(SpdAction("wait", seconds=seconds))
+
+
+class FlakyDriver:
+    """最初のfail_times回だけ一時失敗し、その後は正常な画面を返す試験用の担当。"""
+
+    def __init__(self, fail_times, error=None):
+        self.calls = 0
+        self.fail_times = fail_times
+        self.error = error or SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "flaky", retryable=True)
+
+    def capture_png(self):
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            raise self.error
+        return fake_png(1280, 720)
+
+    def click(self, x, y):
+        pass
+
+    def press_key(self, key):
+        pass
+
+
+class ObserveRetryTest(unittest.TestCase):
+    def _adapter(self, driver, attempts=3):
+        sleeps = []
+        adapter = SpdScreenInputAdapter(driver, LAYOUT, clock=lambda: 0.0, sleeper=sleeps.append, capture_attempts=attempts)
+        return adapter, sleeps
+
+    def test_transient_failure_is_retried_then_succeeds(self):
+        driver = FlakyDriver(2)
+        adapter, sleeps = self._adapter(driver)
+        self.assertEqual(adapter.observe().width, 1280)
+        self.assertEqual((driver.calls, len(sleeps)), (3, 2))
+
+    def test_transient_failure_gives_up_after_limit(self):
+        driver = FlakyDriver(10)
+        adapter, _ = self._adapter(driver)
+        with self.assertRaises(SpdAdapterFailure) as ctx:
+            adapter.observe()
+        self.assertEqual(driver.calls, 3)
+        self.assertIs(ctx.exception.kind, SpdAdapterFailureKind.CAPTURE_FAILED)
+
+    def test_permanent_failure_is_not_retried(self):
+        for error in (
+            SpdAdapterFailure(SpdAdapterFailureKind.TOOL_MISSING, "import"),
+            SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "no permission"),
+        ):
+            driver = FlakyDriver(10, error)
+            adapter, sleeps = self._adapter(driver)
+            with self.assertRaises(SpdAdapterFailure):
+                adapter.observe()
+            self.assertEqual((driver.calls, sleeps), (1, []))
+
+    def test_wrong_size_is_not_retried(self):
+        driver = FlakyDriver(0)
+        driver.capture_png = lambda: fake_png(800, 600)
+        adapter, sleeps = self._adapter(driver)
+        with self.assertRaises(SpdAdapterFailure):
+            adapter.observe()
+        self.assertEqual(sleeps, [])
+
+    def test_attempts_must_be_positive(self):
+        with self.assertRaises(SpdAdapterFailure):
+            self._adapter(FlakyDriver(0), attempts=0)
 
 
 class RunCommandTest(unittest.TestCase):

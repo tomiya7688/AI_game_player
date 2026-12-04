@@ -7,10 +7,12 @@ import time
 
 from ai_game_player.spd_adapter_failure import SpdAdapterFailure, SpdAdapterFailureKind
 from ai_game_player.spd_ui_layout import SpdUiLayout
-from ai_game_player.spd_x11_driver import X11Driver
+from ai_game_player.spd_screen_driver import SpdScreenDriver
 
 MAX_WAIT_SECONDS = 30.0
 MAX_PNG_BYTES = 16_777_216
+CAPTURE_ATTEMPTS = 3
+CAPTURE_RETRY_SECONDS = 0.2
 
 
 # {
@@ -43,33 +45,47 @@ class SpdAction:
 # }
 class SpdScreenInputAdapter:
     # {
-    #   責務: [__init__: 取得・入力の担当と座標表を受け取る] 引数: [driver, layout, clock, sleeper] 戻り値: [なし]
+    #   責務: [__init__: 取得・入力の担当と座標表を受け取る] 引数: [driver, layout, clock, sleeper, capture_attempts: 画面取得の最大試行回数（既定3）] 戻り値: [なし]
     # }
     def __init__(
         self,
-        driver: X11Driver,
+        driver: SpdScreenDriver,
         layout: SpdUiLayout,
         *,
         clock: Callable[[], float] = time.monotonic,
         sleeper: Callable[[float], None] = time.sleep,
+        capture_attempts: int = CAPTURE_ATTEMPTS,
     ) -> None:
+        if capture_attempts < 1:
+            raise SpdAdapterFailure(SpdAdapterFailureKind.INVALID_LAYOUT, "capture_attempts must be at least 1")
+        self._capture_attempts = capture_attempts
         self._driver = driver
         self._layout = layout
         self._clock = clock
         self._sleeper = sleeper
 
     # {
-    #   責務: [observe: 画面を1枚取り、大きさが座標表の前提と一致することを確かめて、取得時間つきで返す]
-    #   戻り値: [SpdFrame] エラー: [SpdAdapterFailure(CAPTURE_FAILED): 取得失敗・大きさの不一致]
+    #   責務: [observe: 画面を1枚取り、大きさが座標表の前提と一致することを確かめて、取得時間つきで返す。一時的な取得失敗（retryable）だけ、最大capture_attempts回まで間隔を空けて再試行する]
+    #   戻り値: [SpdFrame] エラー: [SpdAdapterFailure(CAPTURE_FAILED): 再試行しても失敗、または恒久的な失敗（大きさの不一致・過大なPNG・TOOL_MISSING）は即時]
     # }
     def observe(self) -> SpdFrame:
+        for attempt in range(1, self._capture_attempts + 1):
+            try:
+                return self._observe_once()
+            except SpdAdapterFailure as failure:
+                if not failure.retryable or attempt == self._capture_attempts:
+                    raise
+                self._sleeper(CAPTURE_RETRY_SECONDS)
+        raise AssertionError("unreachable")
+
+    def _observe_once(self) -> SpdFrame:
         start = self._clock()
         png = self._driver.capture_png()
         end = self._clock()
         if len(png) > MAX_PNG_BYTES:
             raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "PNG is too large")
         if len(png) < 24:
-            raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "PNG is truncated")
+            raise SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "PNG is truncated", retryable=True)
         width, height = struct.unpack(">II", png[16:24])
         if (width, height) != (self._layout.width, self._layout.height):
             raise SpdAdapterFailure(
