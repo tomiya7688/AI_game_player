@@ -1,8 +1,10 @@
 import json
+import tempfile
 from dataclasses import replace
 from pathlib import Path
 import unittest
 
+from ai_game_player.candidate_identity import MAX_CANDIDATES
 from ai_game_player.capture_region import CaptureRegion, CaptureRegionMode, PixelRect
 from ai_game_player.application_workflow import (
     ApplicationSettings,
@@ -11,6 +13,7 @@ from ai_game_player.application_workflow import (
 )
 from ai_game_player.evaluator import ActionEvaluator
 from ai_game_player.models import ActionCandidate, ScreenObservation
+from ai_game_player.pipeline import DecisionPipeline
 
 
 class FakeConfigStore:
@@ -276,6 +279,116 @@ class ApplicationWorkflowServiceTests(unittest.TestCase):
         self.assertIs(observation, original)
         self.assertEqual(candidates, [])
         self.assertEqual(self.composition.evaluations, [])
+
+    # {
+    #   "責務": {"_pipeline_candidates": "画面準備で登録した内容から、実物の判断処理が使う候補を読み出す"},
+    #   "処理": ["一時フォルダに実物のDecisionPipelineを作る", "指定があれば追加のOCR結果を渡して候補を読む", "資源を閉じる"],
+    #   "引数": {"ocr_texts": "判断処理へ追加で渡すOCR結果。Noneなら渡さない"},
+    #   "戻り値": {"candidates": "判断処理が判断に使う候補一覧"}
+    # }
+    def _pipeline_candidates(self, ocr_texts=None):
+        with tempfile.TemporaryDirectory() as directory:
+            pipeline = DecisionPipeline(self.memory_source, Path(directory))
+            try:
+                _observation, candidates = pipeline._read_candidates(ocr_texts)
+            finally:
+                pipeline.close()
+        return candidates
+
+    # {
+    #   "責務": {"test_pipeline_does_not_revive_candidates_withheld_for_an_id_collision": "IDの衝突で外した候補が判断側で戻らないことを検証する"},
+    #   "処理": ["自動操作と画像が同じIDで別の対象になる観測を準備する", "画面準備と判断側の候補がどちらも空であることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_pipeline_does_not_revive_candidates_withheld_for_an_id_collision(self):
+        observation = ScreenObservation(
+            "title",
+            640,
+            640,
+            features={"image_candidates": [self._box("start", "Quit", 490)]},
+        )
+
+        prepared = self.service.update_observation(
+            observation, json.dumps([self._box("start", "Start", 0)])
+        )
+
+        self.assertEqual(prepared.candidates, [])
+        self.assertEqual(self._pipeline_candidates(), [])
+
+    # {
+    #   "責務": {"test_pipeline_does_not_revive_candidates_withheld_for_capacity": "候補数の上限超過で保留した候補が判断側で戻らないことを検証する"},
+    #   "処理": ["上限いっぱいの自動操作候補と画像候補1件を準備する", "画面準備と判断側の候補がどちらも空であることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_pipeline_does_not_revive_candidates_withheld_for_capacity(self):
+        observation = ScreenObservation(
+            "title",
+            640000,
+            640,
+            features={"image_candidates": [self._box("image", "image", 0)]},
+        )
+        automation = [
+            self._box(f"auto-{index}", f"auto-{index}", 1000 + index * 30)
+            for index in range(MAX_CANDIDATES)
+        ]
+
+        prepared = self.service.update_observation(observation, json.dumps(automation))
+
+        self.assertEqual(prepared.candidates, [])
+        self.assertEqual(self._pipeline_candidates(), [])
+
+    # {
+    #   "責務": {"test_pipeline_uses_the_candidates_prepared_for_the_screen": "判断側の候補が画面準備の許可候補と一致することを検証する"},
+    #   "処理": ["衝突しない自動操作と画像候補を準備する", "判断側の候補が同じ内容で、別の一覧であることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_pipeline_uses_the_candidates_prepared_for_the_screen(self):
+        observation = ScreenObservation(
+            "title",
+            640,
+            640,
+            features={"image_candidates": [self._box("quit", "Quit", 490)]},
+        )
+
+        prepared = self.service.update_observation(
+            observation, json.dumps([self._box("start", "Start", 0)])
+        )
+        candidates = self._pipeline_candidates()
+
+        self.assertEqual([item.action_id for item in candidates], ["start", "quit"])
+        self.assertEqual(candidates, prepared.candidates)
+        self.assertIsNot(candidates, self.memory_source.candidates)
+
+    # {
+    #   "責務": {"test_pipeline_rejects_extra_ocr_for_already_merged_candidates": "統合済みの候補へ追加のOCR結果を混ぜないことを検証する"},
+    #   "処理": ["画面準備後に追加のOCR結果を渡す", "候補を作らずに失敗することを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_pipeline_rejects_extra_ocr_for_already_merged_candidates(self):
+        self.service.update_observation(ScreenObservation("title", 640, 640), "[]")
+
+        with self.assertRaisesRegex(ValueError, "統合済み"):
+            self._pipeline_candidates([])
+
+    # {
+    #   "責務": {"_box": "指定した位置のクリック候補データを作る"},
+    #   "処理": ["横位置から中心座標と矩形を決める"],
+    #   "引数": {"action_id": "候補ID", "label": "表示名", "left": "矩形の左端"},
+    #   "戻り値": {"candidate": "候補JSONの1件"}
+    # }
+    def _box(self, action_id, label, left):
+        return {
+            "action_id": action_id,
+            "kind": "click",
+            "label": label,
+            "x": left + 10,
+            "y": 10,
+            "bbox": [left, 0, 20, 20],
+        }
 
     def test_unknown_command_is_rejected_before_settings_are_saved(self):
         with self.assertRaisesRegex(ValueError, "Unsupported session command"):
