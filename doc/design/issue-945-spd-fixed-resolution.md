@@ -18,6 +18,8 @@ Last-Checked: 2026-12-05
 - [`tests/test_spd_host.py`](../../tests/test_spd_host.py)（`ConfigTest`に1920×1080などの拒否を追加）
 - 本書、[versions](../versions.md)・[用語集](../guide/terms.md)・[索引](../architecture/README.md)の更新
 
+大きさの値は、HUD認識の`spd_hud_glyphs.py`の`SCREEN_WIDTH`・`SCREEN_HEIGHT`をそのまま使います。HUD側の値を将来変えても、ホストの設定が自動で追従し、二重管理で食い違うことがありません。
+
 ## 入出力
 
 - 入力: `SpdHostConfig(width=..., height=...)`。省略時は1280×720です。

@@ -5,12 +5,14 @@ from pathlib import Path
 import re
 
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
+from ai_game_player.spd_hud_glyphs import SCREEN_HEIGHT, SCREEN_WIDTH
 
 AUTO_DISPLAY = "auto"
 DISPLAY_PATTERN = re.compile(r"^:[0-9]{1,3}$")
 SEED_CODE_PATTERN = re.compile(r"^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$")
-# HUD認識（spd_hud_*）の座標は1280×720の絶対座標で、他の画面の大きさは読めないため、当面この1つに固定する（Issue #945）
-SUPPORTED_WIDTH, SUPPORTED_HEIGHT = 1280, 720
+# HUD認識（spd_hud_*）の座標は絶対座標で、他の画面の大きさは読めないため、HUD側の大きさ1つに固定する（Issue #945）。
+# 値を二重に持たないよう、HUD認識の定数をそのまま使う
+SUPPORTED_WIDTH, SUPPORTED_HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT
 MAX_TIMEOUT_SECONDS = 600.0
 DEFAULT_READY_MARKER = "[Controllers] added manager"
 
@@ -39,7 +41,8 @@ class SpdHostConfig:
     ready_marker: str = DEFAULT_READY_MARKER
 
     # {
-    #   責務: [__post_init__: 値の範囲と書式を検査し（画面の大きさは1280×720のみ許す）、不正なら起動前に型つきの失敗にする]
+    #   責務: [__post_init__: 値の範囲と書式を検査し（画面の大きさはHUD認識の対応する1280×720のみ許す）、不正なら起動前に型つきの失敗にする]
+    #   処理: [全フィールドを検査し、違反を集めて1つの失敗にまとめる。画面の大きさは、HUD認識が対応する値（既定の1280×720）だけを許す]
     #   引数: [なし（フィールドを検査する）] 戻り値: [なし]
     #   エラー: [SpdHostFailure(INVALID_CONFIG): 書式・範囲の違反]
     # }

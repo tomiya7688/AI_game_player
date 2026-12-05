@@ -101835,7 +101835,8 @@
     {
       "dependencies": [
         "ai_game_player",
-        "ai_game_player.spd_host_failure"
+        "ai_game_player.spd_host_failure",
+        "ai_game_player.spd_hud_glyphs"
       ],
       "imports": [
         {
@@ -101896,12 +101897,32 @@
               "name": "SpdHostFailureKind"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_glyphs"
+          ],
+          "module": "ai_game_player.spd_hud_glyphs",
+          "names": [
+            {
+              "alias": null,
+              "name": "SCREEN_HEIGHT"
+            },
+            {
+              "alias": null,
+              "name": "SCREEN_WIDTH"
+            }
+          ]
         }
       ],
       "module": "ai_game_player.spd_host_config",
       "path": "src/ai_game_player/spd_host_config.py",
       "source_location": {
-        "end_line": 73,
+        "end_line": 76,
         "start_line": 1
       },
       "symbols": [
@@ -101923,8 +101944,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 73,
-            "start_line": 29
+            "end_line": 76,
+            "start_line": 31
           }
         },
         {
@@ -101946,8 +101967,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 73,
-            "start_line": 46
+            "end_line": 76,
+            "start_line": 49
           }
         }
       ]
