@@ -114,6 +114,8 @@ class ConfigTest(unittest.TestCase):
         bad = [
             {"display": "90"},
             {"width": 100},
+            {"width": 1920, "height": 1080},
+            {"height": 1080},
             {"height": "720"},
             {"seed_code": "abc-def-ghi"},
             {"seed_code": "ABCDEFGHI"},
@@ -127,6 +129,14 @@ class ConfigTest(unittest.TestCase):
                 with self.assertRaises(SpdHostFailure) as caught:
                     make_config(root, **changes)
                 self.assertIs(caught.exception.kind, SpdHostFailureKind.INVALID_CONFIG)
+
+    def test_unsupported_resolution_failure_explains_the_reason(self):
+        with self.assertRaises(SpdHostFailure) as caught:
+            make_config(Path("/tmp/x"), width=1920, height=1080)
+        detail = caught.exception.detail
+        self.assertIn("width must be 1280", detail)
+        self.assertIn("height must be 720", detail)
+        self.assertIn("HUD recognition", detail)
 
     def test_failure_detail_is_bounded(self):
         failure = SpdHostFailure(SpdHostFailureKind.START_FAILED, "x" * 5000)
