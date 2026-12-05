@@ -21,7 +21,7 @@ Last-Checked: 2026-12-05
 ## 入出力
 
 - 入力: `SpdHostConfig(width=..., height=...)`。省略時は1280×720です。
-- 出力: 1280×720なら従来どおり。それ以外は`INVALID_CONFIG`で、メッセージに「HUD認識は1280x720だけ対応」と出ます。何も起動しません。
+- 出力: 1280×720なら従来どおり。それ以外は`INVALID_CONFIG`で、メッセージ（英語）に「width must be 1280 (HUD recognition supports only 1280x720; see Issue #945)」のように、値と理由が出ます。何も起動しません。
 
 ## 現状調査
 
