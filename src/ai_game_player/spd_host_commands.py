@@ -59,12 +59,16 @@ def game_command(config: SpdHostConfig) -> tuple[str, ...]:
     )
 
 
+# ビルド済みの目安にするディレクトリ（SPDのチェックアウトからの相対）。保存先ではなく読み取りだけなので、データ棚卸しの対象にしない
+BUILD_MARKER_PARTS = ("desktop", "build", "classes")
+
+
 # {
 #   責務: [spd_is_built: SPDがビルド済みに見えるかを返す。desktop/build/classes があればビルド済みとみなす（目安。実機での確認は未了で、Issue #960に残す）]
 #   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool]
 # }
 def spd_is_built(config: SpdHostConfig) -> bool:
-    return (config.spd_root / "desktop" / "build" / "classes").is_dir()
+    return Path(config.spd_root, *BUILD_MARKER_PARTS).is_dir()
 
 
 # {
