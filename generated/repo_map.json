@@ -117161,6 +117161,280 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.spd_hud_glyphs",
+        "ai_game_player.spd_save_models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_glyphs"
+          ],
+          "module": "ai_game_player.spd_hud_glyphs",
+          "names": [
+            {
+              "alias": null,
+              "name": "REGIONS"
+            },
+            {
+              "alias": null,
+              "name": "SCREEN_HEIGHT"
+            },
+            {
+              "alias": null,
+              "name": "SCREEN_WIDTH"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_save_models"
+          ],
+          "module": "ai_game_player.spd_save_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdGameState"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 104,
+          "local_dependencies": [],
+          "module": "PIL",
+          "names": [
+            {
+              "alias": null,
+              "name": "Image"
+            }
+          ]
+        }
+      ],
+      "module": "tests.spd_synthetic_hud",
+      "path": "tests/spd_synthetic_hud.py",
+      "source_location": {
+        "end_line": 110,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_digit_rows",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "digit"
+            }
+          ],
+          "qualified_name": "_digit_rows",
+          "return_annotation": "list[str]",
+          "signature": "(digit: str) -> list[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 36
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "blank_screen",
+          "parameters": [],
+          "qualified_name": "blank_screen",
+          "return_annotation": "list[list[tuple[int, int, int]]]",
+          "signature": "() -> list[list[tuple[int, int, int]]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "draw",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "field"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "top_offset"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            }
+          ],
+          "qualified_name": "draw",
+          "return_annotation": null,
+          "signature": "(pixels, field: str, text: str, top_offset: int = …, left: int | None = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 79,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "screen",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "hp"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "exp"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "depth"
+            }
+          ],
+          "qualified_name": "screen",
+          "return_annotation": null,
+          "signature": "(hp: str = …, exp: str = …, depth: str = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 89,
+            "start_line": 85
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "state",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "depth"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "hp"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "ht"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "level"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "experience"
+            }
+          ],
+          "qualified_name": "state",
+          "return_annotation": "SpdGameState",
+          "signature": "(depth: int = …, hp: int = …, ht: int = …, level: int = …, experience: int = …) -> SpdGameState",
+          "source_location": {
+            "column": 0,
+            "end_line": 96,
+            "start_line": 95
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "png_bytes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            }
+          ],
+          "qualified_name": "png_bytes",
+          "return_annotation": "bytes",
+          "signature": "(pixels) -> bytes",
+          "source_location": {
+            "column": 0,
+            "end_line": 110,
+            "start_line": 103
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.campaign_runner",
         "ai_game_player.models",
         "ai_game_player.pipeline",
@@ -247514,6 +247788,541 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.spd_adapter",
+        "ai_game_player.spd_hud_glyphs",
+        "ai_game_player.spd_hud_recognizer",
+        "tests.spd_synthetic_hud",
+        "tools",
+        "tools.spd_hud_smoke"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "redirect_stdout"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter"
+          ],
+          "module": "ai_game_player.spd_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_glyphs"
+          ],
+          "module": "ai_game_player.spd_hud_glyphs",
+          "names": [
+            {
+              "alias": null,
+              "name": "REGIONS"
+            },
+            {
+              "alias": null,
+              "name": "SCREEN_HEIGHT"
+            },
+            {
+              "alias": null,
+              "name": "SCREEN_WIDTH"
+            },
+            {
+              "alias": null,
+              "name": "extract_glyphs"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_recognizer"
+          ],
+          "module": "ai_game_player.spd_hud_recognizer",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdHudRecognizer"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "tools",
+            "tools.spd_hud_smoke"
+          ],
+          "module": "tools",
+          "names": [
+            {
+              "alias": null,
+              "name": "spd_hud_smoke"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "tests.spd_synthetic_hud"
+          ],
+          "module": "tests.spd_synthetic_hud",
+          "names": [
+            {
+              "alias": null,
+              "name": "SHAPES"
+            },
+            {
+              "alias": null,
+              "name": "draw"
+            },
+            {
+              "alias": null,
+              "name": "blank_screen"
+            },
+            {
+              "alias": null,
+              "name": "png_bytes"
+            },
+            {
+              "alias": null,
+              "name": "screen"
+            },
+            {
+              "alias": null,
+              "name": "state"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_spd_hud_synthetic",
+      "path": "tests/test_spd_hud_synthetic.py",
+      "source_location": {
+        "end_line": 128,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SyntheticShapesTest",
+          "parameters": [],
+          "qualified_name": "SyntheticShapesTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 20,
+            "start_line": 17
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_all_ten_digits_have_distinct_shapes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticShapesTest.test_all_ten_digits_have_distinct_shapes",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 20,
+            "start_line": 18
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SyntheticRecognitionTest",
+          "parameters": [],
+          "qualified_name": "SyntheticRecognitionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 83,
+            "start_line": 23
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "learned_all_digits",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.learned_all_digits",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 29,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_every_digit_is_read_back",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.test_every_digit_is_read_back",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 38,
+            "start_line": 31
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_digit_count_change_nine_to_ten",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.test_digit_count_change_nine_to_ten",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 48,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_glyph_count_changes_with_digit_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.test_glyph_count_changes_with_digit_count",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 53,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_text_at_the_region_edges_is_cut_without_loss",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.test_text_at_the_region_edges_is_cut_without_loss",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 64,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_drawing_outside_the_region_is_ignored",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.test_drawing_outside_the_region_is_ignored",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 73,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_png_path_reads_the_same_values",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticRecognitionTest.test_png_path_reads_the_same_values",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 83,
+            "start_line": 75
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SmokeToolTest",
+          "parameters": [],
+          "qualified_name": "SmokeToolTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 124,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "write_pairs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            }
+          ],
+          "qualified_name": "SmokeToolTest.write_pairs",
+          "return_annotation": null,
+          "signature": "(self, directory)",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_leave_one_out_reports_json_without_wrong_reads",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SmokeToolTest.test_leave_one_out_reports_json_without_wrong_reads",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 109,
+            "start_line": 95
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wrong_truth_is_reported_as_a_wrong_read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SmokeToolTest.test_wrong_truth_is_reported_as_a_wrong_read",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 111
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.spd_save_check",
         "ai_game_player.spd_save_failure",
         "ai_game_player.spd_save_reader"
@@ -303394,6 +304203,206 @@
             "column": 0,
             "end_line": 82,
             "start_line": 8
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_hud_image",
+        "ai_game_player.spd_hud_recognizer",
+        "ai_game_player.spd_save_models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_image"
+          ],
+          "module": "ai_game_player.spd_hud_image",
+          "names": [
+            {
+              "alias": null,
+              "name": "decode_png"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_recognizer"
+          ],
+          "module": "ai_game_player.spd_hud_recognizer",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdHudRecognizer"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_save_models"
+          ],
+          "module": "ai_game_player.spd_save_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdGameState"
+            }
+          ]
+        }
+      ],
+      "module": "tools.spd_hud_smoke",
+      "path": "tools/spd_hud_smoke.py",
+      "source_location": {
+        "end_line": 82,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "load_pairs",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            }
+          ],
+          "qualified_name": "load_pairs",
+          "return_annotation": "list[tuple[str, object, SpdGameState]]",
+          "signature": "(directory: Path) -> list[tuple[str, object, SpdGameState]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "evaluate",
+          "parameters": [
+            {
+              "annotation": "list[tuple[str, object, SpdGameState]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pairs"
+            }
+          ],
+          "qualified_name": "evaluate",
+          "return_annotation": "dict[str, object]",
+          "signature": "(pairs: list[tuple[str, object, SpdGameState]]) -> dict[str, object]",
+          "source_location": {
+            "column": 0,
+            "end_line": 61,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "list[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: list[str] | None = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 78,
+            "start_line": 68
           }
         }
       ]
