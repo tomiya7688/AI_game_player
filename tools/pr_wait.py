@@ -26,20 +26,36 @@ from pathlib import Path
 DEFAULT_REPO = "tomiya7688/AI_game_player"
 FAILED = {"failure", "timed_out", "action_required", "startup_failure"}
 STATE_DIR = Path(tempfile.gettempdir()) / "pr_wait"
-QUIET_SECONDS = 120  # CI完了後、レビューコメント数がこの間変わらなければ「出揃った」とみなす
+QUIET_SECONDS = (
+    120  # CI完了後、レビューコメント数がこの間変わらなければ「出揃った」とみなす
+)
 
 
+# {
+#   責務: [api: gh apiでGETし、JSONを返す]
+#   引数: [path: REST APIのパス] 戻り値: [JSON]  エラー: [RuntimeError: ghが失敗]
+# }
 def api(path: str):
-    out = subprocess.run(["gh", "api", path], capture_output=True, text=True, timeout=60)
+    out = subprocess.run(
+        ["gh", "api", path], capture_output=True, text=True, timeout=60
+    )
     if out.returncode != 0:
         raise RuntimeError(out.stderr.strip()[:200])
     return json.loads(out.stdout)
 
 
+# {
+#   責務: [pending_marker: 待機中の印のファイルの場所を返す。push抑止フックが同じ名前で探す]
+#   引数: [branch: ブランチ名] 戻り値: [Path]
+# }
 def pending_marker(branch: str) -> Path:
     return STATE_DIR / (re.sub(r"[^A-Za-z0-9._-]", "_", branch) + ".pending")
 
 
+# {
+#   責務: [snapshot: head1つのCIの件数・失敗名・未解決スレッド数・レビューコメント数を取る]
+#   引数: [repo, number: PR番号, head: コミットSHA] 戻り値: [dict]  エラー: [RuntimeError: ghが失敗]
+# }
 def snapshot(repo: str, number: int, head: str) -> dict:
     runs = api(f"repos/{repo}/commits/{head}/check-runs?per_page=100")["check_runs"]
     threads = api(f"repos/{repo}/pulls/{number}/ccr/review_threads")
@@ -52,15 +68,22 @@ def snapshot(repo: str, number: int, head: str) -> dict:
     }
 
 
+# {
+#   責務: [run: 1つのheadを待ち、CIとレビューが出揃ったら判定と要約を1回出す。待機中は印を置く]
+#   処理: [1: 同じheadの待機があればDUPLICATEで終了, 2: 一定間隔で、headが動けばSTALE・CIが全件完了しレビューが出揃えば判定, 3: 一時的なgh失敗は次の周期で再試行]
+#   引数: [args: コマンド行] 戻り値: [int: 終了コード]
+# }
 def run(args: argparse.Namespace) -> int:
     pr = api(f"repos/{args.repo}/pulls/{args.number}")
     head, branch = pr["head"]["sha"], pr["head"]["ref"]
-    STATE_DIR.mkdir(exist_ok=True)
+    STATE_DIR.mkdir(mode=0o700, exist_ok=True)
     lock = open(STATE_DIR / f"{args.number}-{head[:12]}.lock", "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        print(f"DUPLICATE: PR {args.number} head {head[:7]} の待機は既に走っています。何もしません。")
+        print(
+            f"DUPLICATE: PR {args.number} head {head[:7]} の待機は既に走っています。何もしません。"
+        )
         return 3
     marker = pending_marker(branch)
     marker.write_text(f"{head}\n{time.time()}\n", encoding="utf-8")
@@ -69,34 +92,56 @@ def run(args: argparse.Namespace) -> int:
         last_comments, last_change = -1, time.monotonic()
         while time.monotonic() - start < args.max:
             time.sleep(args.poll)
-            if api(f"repos/{args.repo}/pulls/{args.number}")["head"]["sha"] != head:
-                print(f"STALE: PR {args.number} の head が {head[:7]} から動きました。新しい head で待機し直してください。")
-                return 4
-            snap = snapshot(args.repo, args.number, head)
+            try:
+                if api(f"repos/{args.repo}/pulls/{args.number}")["head"]["sha"] != head:
+                    print(
+                        f"STALE: PR {args.number} の head が {head[:7]} から動きました。新しい head で待機し直してください。"
+                    )
+                    return 4
+                snap = snapshot(args.repo, args.number, head)
+            except RuntimeError:  # 一時的なネットワーク失敗などは次の周期で再試行する（期限は--maxで切る）
+                continue
             if snap["comments"] != last_comments:
                 last_comments, last_change = snap["comments"], time.monotonic()
             ci_done = snap["incomplete"] == 0 and snap["total"] > 0
             reviews_settled = (
-                time.monotonic() - last_change >= QUIET_SECONDS or time.monotonic() - start >= args.review_grace
+                time.monotonic() - last_change >= QUIET_SECONDS
+                or time.monotonic() - start >= args.review_grace
             )
             if ci_done and reviews_settled:
                 verdict = "FIX" if snap["failed"] or snap["unresolved"] else "DONE"
-                print(f"{verdict}: head {head[:7]} CI {snap['total']}件 失敗 {snap['failed'] or 0} 未解決スレッド {snap['unresolved']}")
+                print(
+                    f"{verdict}: head {head[:7]} CI {snap['total']}件 失敗 {snap['failed']} 未解決スレッド {snap['unresolved']}"
+                )
                 digest = subprocess.run(
-                    [sys.executable, "tools/pr_digest.py", str(args.number), "--repo", args.repo, "--bots"],
+                    [
+                        sys.executable,
+                        str(Path(__file__).with_name("pr_digest.py")),
+                        str(args.number),
+                        "--repo",
+                        args.repo,
+                        "--bots",
+                    ],
                     capture_output=True,
                     text=True,
                     timeout=120,
                 )
-                print(digest.stdout[-3000:])
+                print(
+                    digest.stdout[-3000:]
+                    if digest.returncode == 0
+                    else f"(要約の取得に失敗: {digest.stderr[-300:]})"
+                )
                 return 0 if verdict == "DONE" else 1
         print(f"TIMEOUT: head {head[:7]} は {args.max} 秒で出揃いませんでした。")
         return 2
     finally:
         marker.unlink(missing_ok=True)
-        fcntl.flock(lock, fcntl.LOCK_UN)
+        lock.close()  # 閉じるとflockも解ける
 
 
+# {
+#   責務: [main: 引数を読んで待機を実行する] 引数: [argv] 戻り値: [int: 終了コード]
+# }
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("number", type=int)

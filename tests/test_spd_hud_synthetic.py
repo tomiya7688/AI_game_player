@@ -6,7 +6,12 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 from ai_game_player.spd_adapter import SpdFrame
-from ai_game_player.spd_hud_glyphs import REGIONS, SCREEN_HEIGHT, SCREEN_WIDTH, extract_glyphs
+from ai_game_player.spd_hud_glyphs import (
+    REGIONS,
+    SCREEN_HEIGHT,
+    SCREEN_WIDTH,
+    extract_glyphs,
+)
 from ai_game_player.spd_hud_recognizer import SpdHudRecognizer
 from tools import spd_hud_smoke
 from tests.spd_synthetic_hud import SHAPES, draw, blank_screen, png_bytes, screen, state
@@ -35,7 +40,10 @@ class SyntheticRecognitionTest(unittest.TestCase):
             self.assertEqual((values["hp"], values["ht"]), (hp, ht))
         # 全数字が学習済みなので、どの2桁も読める
         for number in range(10, 100):
-            self.assertEqual(recognizer.recognize(screen(depth=str(number)), 0.0).values["depth"], number)
+            self.assertEqual(
+                recognizer.recognize(screen(depth=str(number)), 0.0).values["depth"],
+                number,
+            )
 
     def test_digit_count_change_nine_to_ten(self):
         # 桁が増えても（9→10）、字ごとの切り出しなので読める。学習は1桁の画面でもよい
@@ -43,9 +51,13 @@ class SyntheticRecognitionTest(unittest.TestCase):
         recognizer.learn(screen("9/9", "0/10", "9"), state(9, 9, 9, 1, 0))
         recognizer.learn(screen("10/10", "1/10", "1"), state(1, 10, 10, 1, 1))
         recognizer.learn(screen("0/10", "0/10", "0"), state(0, 0, 10, 1, 0))
-        self.assertEqual(recognizer.recognize(screen("9/10", depth="9"), 0.0).values["hp"], 9)
+        self.assertEqual(
+            recognizer.recognize(screen("9/10", depth="9"), 0.0).values["hp"], 9
+        )
         ten = recognizer.recognize(screen("10/10", depth="10"), 0.0)
-        self.assertEqual((ten.values["hp"], ten.values["ht"], ten.values["depth"]), (10, 10, 10))
+        self.assertEqual(
+            (ten.values["hp"], ten.values["ht"], ten.values["depth"]), (10, 10, 10)
+        )
 
     def test_glyph_count_changes_with_digit_count(self):
         self.assertEqual(len(extract_glyphs(screen("9/9"), "hp")), 3)
@@ -61,7 +73,10 @@ class SyntheticRecognitionTest(unittest.TestCase):
             draw(pixels, "hp", "0", left=left)
             glyphs = extract_glyphs(pixels, "hp")
             self.assertEqual(len(glyphs), 1)
-            self.assertEqual((glyphs[0].left, len(glyphs[0].bits), len(glyphs[0].bits[0])), (left, 9, 6))
+            self.assertEqual(
+                (glyphs[0].left, len(glyphs[0].bits), len(glyphs[0].bits[0])),
+                (left, 9, 6),
+            )
 
     def test_drawing_outside_the_region_is_ignored(self):
         # 領域の外（隣の項目の位置）にある同じ色の字は、読み取りに混ざらない
@@ -84,13 +99,21 @@ class SyntheticRecognitionTest(unittest.TestCase):
 
 
 class SmokeToolTest(unittest.TestCase):
-    CASES = (("12/34", "5/10", "6", 12, 34, 6, 5), ("78/90", "0/10", "1", 78, 90, 1, 0), ("12/34", "5/10", "6", 12, 34, 6, 5))
+    CASES = (
+        ("12/34", "5/10", "6", 12, 34, 6, 5),
+        ("78/90", "0/10", "1", 78, 90, 1, 0),
+        ("12/34", "5/10", "6", 12, 34, 6, 5),
+    )
 
     def write_pairs(self, directory):
         for number, (hp, exp, depth, h, t, d, e) in enumerate(self.CASES):
-            (directory / f"{number:03d}.png").write_bytes(png_bytes(screen(hp, exp, depth)))
+            (directory / f"{number:03d}.png").write_bytes(
+                png_bytes(screen(hp, exp, depth))
+            )
             truth = {"depth": d, "hp": h, "ht": t, "level": 1, "experience": e}
-            (directory / f"{number:03d}.json").write_text(json.dumps(truth), encoding="utf-8")
+            (directory / f"{number:03d}.json").write_text(
+                json.dumps(truth), encoding="utf-8"
+            )
 
     def test_leave_one_out_reports_json_without_wrong_reads(self):
         try:
@@ -104,9 +127,24 @@ class SmokeToolTest(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 code = spd_hud_smoke.main([raw, "--output", str(output)])
             result = json.loads(output.read_text(encoding="utf-8"))
-        self.assertEqual((code, result["ok"], result["pairs"], result["wrong"]), (0, True, 3, []))
+        self.assertEqual(
+            (code, result["ok"], result["pairs"], result["wrong"]), (0, True, 3, [])
+        )
         # 000と002は同じ画面なので、片方を除いても読める。001は他に無い字（7・8・9・0）を含むので棄却される
-        self.assertEqual(result["fields"]["hp"], {"correct": 2, "wrong": 0, "rejected": 1, "skipped": 0})
+        self.assertEqual(
+            result["fields"]["hp"],
+            {"correct": 2, "wrong": 0, "rejected": 1, "skipped": 0},
+        )
+
+    def test_evaluate_fails_on_empty_and_all_rejected_without_pillow(self):
+        self.assertFalse(spd_hud_smoke.evaluate([])["ok"])  # 組0件
+        only = [("a", screen("12/34", "5/10", "6"), state(6, 12, 34, 1, 5))]
+        result = spd_hud_smoke.evaluate(
+            only
+        )  # 1組だけでは学習に使える組が無く、全て棄却
+        self.assertEqual((result["wrong"], result["ok"]), ([], False))
+        same = only + [("b", screen("12/34", "5/10", "6"), state(6, 12, 34, 1, 5))]
+        self.assertTrue(spd_hud_smoke.evaluate(same)["ok"])
 
     def test_wrong_truth_is_reported_as_a_wrong_read(self):
         try:

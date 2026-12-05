@@ -44,8 +44,28 @@ def _digit_rows(digit: str) -> list[str]:
 
 
 SHAPES = {digit: _digit_rows(digit) for digit in _DIGIT_SEGMENTS}
-SHAPES["/"] = ["000001", "000011", "000110", "000100", "001100", "001000", "011000", "010000", "100000"]
-SHAPES["+"] = ["000000", "001000", "001000", "111110", "001000", "001000", "000000", "000000", "000000"]
+SHAPES["/"] = [
+    "000001",
+    "000011",
+    "000110",
+    "000100",
+    "001100",
+    "001000",
+    "011000",
+    "010000",
+    "100000",
+]
+SHAPES["+"] = [
+    "000000",
+    "001000",
+    "001000",
+    "111110",
+    "001000",
+    "001000",
+    "000000",
+    "000000",
+    "000000",
+]
 BACKGROUND = {"hp": (150, 40, 50), "exp": (242, 213, 136), "depth": (0, 0, 0)}
 TEXT = {"hp": (215, 175, 180), "exp": (168, 169, 115), "depth": (205, 210, 200)}
 # 字の送り幅（字の幅6＋隙間2）
@@ -68,7 +88,9 @@ def draw(pixels, field: str, text: str, top_offset: int = 2, left: int | None = 
     x0, y0, x1, y1 = REGIONS[field]
     for y in range(y0, y1):
         for x in range(x0, x1):
-            pixels[y][x] = BACKGROUND[field] if field != "exp" or x < x0 + 20 else (15, 16, 13)
+            pixels[y][x] = (
+                BACKGROUND[field] if field != "exp" or x < x0 + 20 else (15, 16, 13)
+            )
     x = x0 + (left if left is not None else (40 if field != "depth" else 3))
     for char in text:
         for dy, row in enumerate(SHAPES[char]):
@@ -92,8 +114,12 @@ def screen(hp: str = "20/20", exp: str = "0/10", depth: str = "1"):
 # {
 #   責務: [state: 学習の正解にするセーブの状態を作る（レベル1・戦士）] 戻り値: [SpdGameState]
 # }
-def state(depth: int = 1, hp: int = 20, ht: int = 20, level: int = 1, experience: int = 0) -> SpdGameState:
-    return SpdGameState(1, depth, 0, False, "WARRIOR", hp, ht, level, experience, 10, 0, 0)
+def state(
+    depth: int = 1, hp: int = 20, ht: int = 20, level: int = 1, experience: int = 0
+) -> SpdGameState:
+    return SpdGameState(
+        1, depth, 0, False, "WARRIOR", hp, ht, level, experience, 10, 0, 0
+    )
 
 
 # {

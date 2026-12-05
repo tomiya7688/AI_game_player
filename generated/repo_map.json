@@ -117221,7 +117221,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 104,
+          "line": 130,
           "local_dependencies": [],
           "module": "PIL",
           "names": [
@@ -117235,7 +117235,7 @@
       "module": "tests.spd_synthetic_hud",
       "path": "tests/spd_synthetic_hud.py",
       "source_location": {
-        "end_line": 110,
+        "end_line": 136,
         "start_line": 1
       },
       "symbols": [
@@ -117274,8 +117274,8 @@
           "signature": "() -> list[list[tuple[int, int, int]]]",
           "source_location": {
             "column": 0,
-            "end_line": 59,
-            "start_line": 58
+            "end_line": 79,
+            "start_line": 78
           }
         },
         {
@@ -117321,8 +117321,8 @@
           "signature": "(pixels, field: str, text: str, top_offset: int = …, left: int | None = …)",
           "source_location": {
             "column": 0,
-            "end_line": 79,
-            "start_line": 67
+            "end_line": 101,
+            "start_line": 87
           }
         },
         {
@@ -117356,8 +117356,8 @@
           "signature": "(hp: str = …, exp: str = …, depth: str = …)",
           "source_location": {
             "column": 0,
-            "end_line": 89,
-            "start_line": 85
+            "end_line": 111,
+            "start_line": 107
           }
         },
         {
@@ -117403,8 +117403,8 @@
           "signature": "(depth: int = …, hp: int = …, ht: int = …, level: int = …, experience: int = …) -> SpdGameState",
           "source_location": {
             "column": 0,
-            "end_line": 96,
-            "start_line": 95
+            "end_line": 122,
+            "start_line": 117
           }
         },
         {
@@ -117426,8 +117426,8 @@
           "signature": "(pixels) -> bytes",
           "source_location": {
             "column": 0,
-            "end_line": 110,
-            "start_line": 103
+            "end_line": 136,
+            "start_line": 129
           }
         }
       ]
@@ -207188,9 +207188,48 @@
           ]
         },
         {
-          "kind": "from",
+          "kind": "import",
           "level": 0,
           "line": 9,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "fcntl",
+          "names": [
+            {
+              "alias": null,
+              "name": "fcntl"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
           "local_dependencies": [
             "tools",
             "tools.pr_wait"
@@ -207207,7 +207246,7 @@
       "module": "tests.test_pr_wait_guard",
       "path": "tests/test_pr_wait_guard.py",
       "source_location": {
-        "end_line": 38,
+        "end_line": 97,
         "start_line": 1
       },
       "symbols": [
@@ -207229,8 +207268,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 34,
-            "start_line": 14
+            "end_line": 51,
+            "start_line": 20
           }
         },
         {
@@ -207264,8 +207303,8 @@
           "signature": "(self, command, cwd)",
           "source_location": {
             "column": 4,
-            "end_line": 18,
-            "start_line": 15
+            "end_line": 31,
+            "start_line": 21
           }
         },
         {
@@ -207287,8 +207326,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 31,
-            "start_line": 20
+            "end_line": 48,
+            "start_line": 33
           }
         },
         {
@@ -207310,8 +207349,111 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 34,
-            "start_line": 33
+            "end_line": 51,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "WaiterTest",
+          "parameters": [],
+          "qualified_name": "WaiterTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 93,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run_waiter",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "head_after"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snap"
+            }
+          ],
+          "qualified_name": "WaiterTest.run_waiter",
+          "return_annotation": null,
+          "signature": "(self, head_after, snap)",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_done_fix_and_stale_clean_up_the_marker",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WaiterTest.test_done_fix_and_stale_clean_up_the_marker",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_second_waiter_for_the_same_head_is_refused",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WaiterTest.test_second_waiter_for_the_same_head_is_refused",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 82
           }
         }
       ]
@@ -248147,7 +248289,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_recognizer"
@@ -248163,7 +248305,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 16,
           "local_dependencies": [
             "tools",
             "tools.spd_hud_smoke"
@@ -248179,7 +248321,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 17,
           "local_dependencies": [
             "tests.spd_synthetic_hud"
           ],
@@ -248215,7 +248357,7 @@
       "module": "tests.test_spd_hud_synthetic",
       "path": "tests/test_spd_hud_synthetic.py",
       "source_location": {
-        "end_line": 128,
+        "end_line": 166,
         "start_line": 1
       },
       "symbols": [
@@ -248237,8 +248379,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 20,
-            "start_line": 17
+            "end_line": 25,
+            "start_line": 22
           }
         },
         {
@@ -248260,8 +248402,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 20,
-            "start_line": 18
+            "end_line": 25,
+            "start_line": 23
           }
         },
         {
@@ -248282,8 +248424,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 83,
-            "start_line": 23
+            "end_line": 98,
+            "start_line": 28
           }
         },
         {
@@ -248305,8 +248447,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 29,
-            "start_line": 24
+            "end_line": 34,
+            "start_line": 29
           }
         },
         {
@@ -248328,8 +248470,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 38,
-            "start_line": 31
+            "end_line": 46,
+            "start_line": 36
           }
         },
         {
@@ -248351,8 +248493,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 48,
-            "start_line": 40
+            "end_line": 60,
+            "start_line": 48
           }
         },
         {
@@ -248374,8 +248516,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 53,
-            "start_line": 50
+            "end_line": 65,
+            "start_line": 62
           }
         },
         {
@@ -248397,8 +248539,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 55
+            "end_line": 79,
+            "start_line": 67
           }
         },
         {
@@ -248420,8 +248562,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 73,
-            "start_line": 66
+            "end_line": 88,
+            "start_line": 81
           }
         },
         {
@@ -248443,8 +248585,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 75
+            "end_line": 98,
+            "start_line": 90
           }
         },
         {
@@ -248465,8 +248607,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 124,
-            "start_line": 86
+            "end_line": 162,
+            "start_line": 101
           }
         },
         {
@@ -248494,8 +248636,8 @@
           "signature": "(self, directory)",
           "source_location": {
             "column": 4,
-            "end_line": 93,
-            "start_line": 89
+            "end_line": 116,
+            "start_line": 108
           }
         },
         {
@@ -248517,8 +248659,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 109,
-            "start_line": 95
+            "end_line": 137,
+            "start_line": 118
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_evaluate_fails_on_empty_and_all_rejected_without_pillow",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SmokeToolTest.test_evaluate_fails_on_empty_and_all_rejected_without_pillow",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 147,
+            "start_line": 139
           }
         },
         {
@@ -248540,8 +248705,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 124,
-            "start_line": 111
+            "end_line": 162,
+            "start_line": 149
           }
         }
       ]
@@ -287125,7 +287290,7 @@
       "module": "tools.pr_wait",
       "path": "tools/pr_wait.py",
       "source_location": {
-        "end_line": 111,
+        "end_line": 156,
         "start_line": 1
       },
       "symbols": [
@@ -287148,8 +287313,8 @@
           "signature": "(path: str)",
           "source_location": {
             "column": 0,
-            "end_line": 36,
-            "start_line": 32
+            "end_line": 44,
+            "start_line": 38
           }
         },
         {
@@ -287171,8 +287336,8 @@
           "signature": "(branch: str) -> Path",
           "source_location": {
             "column": 0,
-            "end_line": 40,
-            "start_line": 39
+            "end_line": 52,
+            "start_line": 51
           }
         },
         {
@@ -287206,8 +287371,8 @@
           "signature": "(repo: str, number: int, head: str) -> dict",
           "source_location": {
             "column": 0,
-            "end_line": 52,
-            "start_line": 43
+            "end_line": 68,
+            "start_line": 59
           }
         },
         {
@@ -287229,8 +287394,8 @@
           "signature": "(args: argparse.Namespace) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 97,
-            "start_line": 55
+            "end_line": 139,
+            "start_line": 76
           }
         },
         {
@@ -287252,8 +287417,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 107,
-            "start_line": 100
+            "end_line": 152,
+            "start_line": 145
           }
         }
       ]
@@ -304828,7 +304993,7 @@
       "module": "tools.spd_hud_smoke",
       "path": "tools/spd_hud_smoke.py",
       "source_location": {
-        "end_line": 82,
+        "end_line": 115,
         "start_line": 1
       },
       "symbols": [
@@ -304851,7 +305016,7 @@
           "signature": "(directory: Path) -> list[tuple[str, object, SpdGameState]]",
           "source_location": {
             "column": 0,
-            "end_line": 34,
+            "end_line": 45,
             "start_line": 26
           }
         },
@@ -304874,8 +305039,8 @@
           "signature": "(pairs: list[tuple[str, object, SpdGameState]]) -> dict[str, object]",
           "source_location": {
             "column": 0,
-            "end_line": 61,
-            "start_line": 41
+            "end_line": 94,
+            "start_line": 52
           }
         },
         {
@@ -304897,8 +305062,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 78,
-            "start_line": 68
+            "end_line": 111,
+            "start_line": 101
           }
         }
       ]

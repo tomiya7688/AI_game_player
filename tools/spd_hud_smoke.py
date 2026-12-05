@@ -21,14 +21,25 @@ FIELDS = ("hp", "ht", "depth", "experience")
 # {
 #   責務: [load_pairs: ディレクトリの NNN.png と NNN.json の組を、名前順に読む]
 #   引数: [directory: 組のあるディレクトリ] 戻り値: [list[tuple[str, 画素, SpdGameState]]]
-#   エラー: [FileNotFoundError: pngに対応するjsonが無い, ValueError: jsonに必要な項目が無い, SpdHudFailure: PNGが読めない・1280×720でない]
+#   エラー: [FileNotFoundError: pngに対応するjsonが無い, KeyError: jsonに必要な項目が無い, SpdHudFailure: PNGが読めない・1280×720でない]
 # }
 def load_pairs(directory: Path) -> list[tuple[str, object, SpdGameState]]:
     pairs = []
     for png in sorted(directory.glob("*.png")):
         truth = json.loads(png.with_suffix(".json").read_text(encoding="utf-8"))
         state = SpdGameState(
-            0, truth["depth"], 0, False, "", truth["hp"], truth["ht"], truth["level"], truth["experience"], 0, 0, 0
+            0,
+            truth["depth"],
+            0,
+            False,
+            "",
+            truth["hp"],
+            truth["ht"],
+            truth["level"],
+            truth["experience"],
+            0,
+            0,
+            0,
         )
         pairs.append((png.name, decode_png(png.read_bytes()), state))
     return pairs
@@ -39,7 +50,10 @@ def load_pairs(directory: Path) -> list[tuple[str, object, SpdGameState]]:
 #   引数: [pairs: load_pairsの結果] 戻り値: [dict: 項目ごとの 正読・誤読・棄却の件数と、誤読の一覧]
 # }
 def evaluate(pairs: list[tuple[str, object, SpdGameState]]) -> dict[str, object]:
-    counts = {field: {"correct": 0, "wrong": 0, "rejected": 0, "skipped": 0} for field in FIELDS}
+    counts = {
+        field: {"correct": 0, "wrong": 0, "rejected": 0, "skipped": 0}
+        for field in FIELDS
+    }
     wrong: list[dict[str, object]] = []
     for index, (name, pixels, state) in enumerate(pairs):
         recognizer = SpdHudRecognizer()
@@ -47,7 +61,12 @@ def evaluate(pairs: list[tuple[str, object, SpdGameState]]) -> dict[str, object]
             if other != index:
                 recognizer.learn(other_pixels, other_state)  # type: ignore[arg-type]
         values = recognizer.recognize(pixels, 0.0).values  # type: ignore[arg-type]
-        expected = {"hp": state.hp, "ht": state.ht, "depth": state.depth, "experience": state.experience}
+        expected = {
+            "hp": state.hp,
+            "ht": state.ht,
+            "depth": state.depth,
+            "experience": state.experience,
+        }
         for field in FIELDS:
             if field == "experience" and state.level != 1:
                 counts[field]["skipped"] += 1  # 経験値の最大はレベル1しか測っていない
@@ -57,8 +76,22 @@ def evaluate(pairs: list[tuple[str, object, SpdGameState]]) -> dict[str, object]
                 counts[field]["correct"] += 1
             else:
                 counts[field]["wrong"] += 1
-                wrong.append({"file": name, "field": field, "expected": expected[field], "read": values[field]})
-    return {"pairs": len(pairs), "fields": counts, "wrong": wrong, "ok": not wrong}
+                wrong.append(
+                    {
+                        "file": name,
+                        "field": field,
+                        "expected": expected[field],
+                        "read": values[field],
+                    }
+                )
+    # 合格は、組が1組以上あり、誤読が0件で、読めた値が1件以上あること（組0件や全棄却を素通りさせない）
+    read_any = any(c["correct"] for c in counts.values())
+    return {
+        "pairs": len(pairs),
+        "fields": counts,
+        "wrong": wrong,
+        "ok": bool(pairs) and not wrong and read_any,
+    }
 
 
 # {
