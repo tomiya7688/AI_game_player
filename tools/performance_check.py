@@ -5,13 +5,21 @@ import json
 import sys
 from pathlib import Path
 
-from ai_game_player.applications.quality.process.quality_commander import run_performance_quality
+from ai_game_player.applications.quality.process.quality_commander import (
+    run_performance_quality,
+)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check AI game player CPU hot-path performance budgets")
-    parser.add_argument("--budgets", type=Path, default=Path("config/performance_budgets.json"))
-    parser.add_argument("--output", type=Path, default=Path("build/performance/report.json"))
+    parser = argparse.ArgumentParser(
+        description="Check AI game player CPU hot-path performance budgets"
+    )
+    parser.add_argument(
+        "--budgets", type=Path, default=Path("config/performance_budgets.json")
+    )
+    parser.add_argument(
+        "--output", type=Path, default=Path("build/performance/report.json")
+    )
     parser.add_argument("--budget-multiplier", type=float, default=1.0)
     args = parser.parse_args()
     if args.budget_multiplier <= 0:
@@ -34,7 +42,9 @@ def main() -> int:
     if report["passed"]:
         print("PERFORMANCE OK")
         return 0
-    print("PERFORMANCE REGRESSION: " + ", ".join(report["failed_cases"]), file=sys.stderr)
+    print(
+        "PERFORMANCE REGRESSION: " + ", ".join(report["failed_cases"]), file=sys.stderr
+    )
     return 1
 
 

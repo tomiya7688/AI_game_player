@@ -43,7 +43,9 @@ class RuntimeLogTest(unittest.TestCase):
             adapter = RecordingAdapter()
             logger._event_adapter = adapter
 
-            with patch.object(Path, "open", side_effect=OSError("legacy log is read-only")):
+            with patch.object(
+                Path, "open", side_effect=OSError("legacy log is read-only")
+            ):
                 with self.assertRaisesRegex(OSError, "legacy log is read-only"):
                     logger.write("session.stopped", "user requested stop")
 
@@ -70,8 +72,13 @@ class RuntimeLogTest(unittest.TestCase):
             adapter = FailingAdapter()
             logger._event_adapter = adapter
 
-            with patch.object(Path, "open", side_effect=OSError("legacy log is read-only")):
-                with self.assertRaisesRegex(RuntimeError, "JSONL: legacy log is read-only; Session Journal: journal is full"):
+            with patch.object(
+                Path, "open", side_effect=OSError("legacy log is read-only")
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError,
+                    "JSONL: legacy log is read-only; Session Journal: journal is full",
+                ):
                     logger.write("session.failed", "shutdown failure")
 
             self.assertTrue(adapter.attempted)

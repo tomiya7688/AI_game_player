@@ -87,7 +87,10 @@ class CampaignRunnerTests(unittest.TestCase):
 
         def create_episode(_episode_number):
             episode = FakeEpisode(
-                [CampaignState("board-1", False, 10, 4), CampaignState("board-2", False, 20, 8)]
+                [
+                    CampaignState("board-1", False, 10, 4),
+                    CampaignState("board-2", False, 20, 8),
+                ]
             )
             episodes.append(episode)
             return episode
@@ -99,8 +102,15 @@ class CampaignRunnerTests(unittest.TestCase):
                 clock=clock,
                 sleeper=clock.advance,
             )
-            report = runner.run(create_episode, root / "trace.jsonl", root / "report.json")
-            records = [json.loads(line) for line in (root / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+            report = runner.run(
+                create_episode, root / "trace.jsonl", root / "report.json"
+            )
+            records = [
+                json.loads(line)
+                for line in (root / "trace.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
+            ]
 
         self.assertTrue(report["success"])
         self.assertEqual(report["stop_reason"], "duration_reached")
@@ -119,7 +129,10 @@ class CampaignRunnerTests(unittest.TestCase):
 
     def test_milestone_probe_stops_after_the_matching_observation(self):
         episode = FakeEpisode(
-            [CampaignState("board-before", False, 10, 4), CampaignState("board-target", False, 20, 8)]
+            [
+                CampaignState("board-before", False, 10, 4),
+                CampaignState("board-target", False, 20, 8),
+            ]
         )
         clock = FakeClock()
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as temporary:
@@ -134,7 +147,12 @@ class CampaignRunnerTests(unittest.TestCase):
                 root / "report.json",
                 milestone_probe=lambda state: state.max_tile == 8,
             )
-            trace = [json.loads(line) for line in (root / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+            trace = [
+                json.loads(line)
+                for line in (root / "trace.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
+            ]
 
         self.assertTrue(report["success"])
         self.assertTrue(report["milestone_enabled"])
@@ -142,7 +160,9 @@ class CampaignRunnerTests(unittest.TestCase):
         self.assertEqual(report["stop_reason"], "milestone_reached")
         self.assertEqual(report["actions_executed"], 1)
         self.assertLess(report["elapsed_seconds"], report["duration_target_seconds"])
-        self.assertEqual([record["event"] for record in trace].count("milestone_reached"), 1)
+        self.assertEqual(
+            [record["event"] for record in trace].count("milestone_reached"), 1
+        )
         self.assertTrue(episode.closed)
 
     def test_milestone_probe_rejects_non_boolean_results(self):
@@ -150,7 +170,10 @@ class CampaignRunnerTests(unittest.TestCase):
             root = Path(temporary)
             report = CampaignRunner(CampaignConfig("test", 1)).run(
                 lambda _number: FakeEpisode(
-                    [CampaignState("board-before", False, 0, 2), CampaignState("board-after", False, 0, 4)]
+                    [
+                        CampaignState("board-before", False, 0, 2),
+                        CampaignState("board-after", False, 0, 4),
+                    ]
                 ),
                 root / "trace.jsonl",
                 root / "report.json",
@@ -170,7 +193,10 @@ class CampaignRunnerTests(unittest.TestCase):
             root = Path(temporary)
             report = CampaignRunner(CampaignConfig("test", 1)).run(
                 lambda _number: FakeEpisode(
-                    [CampaignState("board-before", False, 0, 2), CampaignState("board-after", False, 0, 4)]
+                    [
+                        CampaignState("board-before", False, 0, 2),
+                        CampaignState("board-after", False, 0, 4),
+                    ]
                 ),
                 root / "trace.jsonl",
                 root / "report.json",
@@ -179,7 +205,9 @@ class CampaignRunnerTests(unittest.TestCase):
 
         self.assertFalse(report["success"])
         self.assertEqual(report["failure_category"], "milestone_failure")
-        self.assertIn("level milestone could not be evaluated", report["failure_detail"])
+        self.assertIn(
+            "level milestone could not be evaluated", report["failure_detail"]
+        )
 
     def test_terminal_screen_closes_and_restarts_the_episode(self):
         episodes = []
@@ -201,18 +229,27 @@ class CampaignRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as temporary:
             root = Path(temporary)
             report = CampaignRunner(
-                CampaignConfig("test", 0.2, terminal_restart_limit=1, step_delay_seconds=0.1),
+                CampaignConfig(
+                    "test", 0.2, terminal_restart_limit=1, step_delay_seconds=0.1
+                ),
                 clock=clock,
                 sleeper=clock.advance,
             ).run(create_episode, root / "trace.jsonl", root / "report.json")
-            trace = [json.loads(line) for line in (root / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+            trace = [
+                json.loads(line)
+                for line in (root / "trace.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
+            ]
 
         self.assertTrue(report["success"])
         self.assertEqual(report["terminal_restart_count"], 1)
         self.assertEqual(report["episode_count"], 2)
         self.assertTrue(episodes[0].closed)
         self.assertTrue(episodes[1].closed)
-        self.assertEqual([record["event"] for record in trace].count("episode_terminal"), 1)
+        self.assertEqual(
+            [record["event"] for record in trace].count("episode_terminal"), 1
+        )
 
     def test_stall_recovery_is_bounded_and_failure_is_reported(self):
         episodes = []
@@ -245,7 +282,9 @@ class CampaignRunnerTests(unittest.TestCase):
 
     def test_failure_classifier_preserves_hard_failure_category(self):
         def fail_to_start(_episode_number):
-            raise CampaignFailure("recognition_failure", "the game board could not be recognized")
+            raise CampaignFailure(
+                "recognition_failure", "the game board could not be recognized"
+            )
 
         report, _trace, _root = self.run_campaign(
             CampaignConfig("test", 1),
@@ -278,7 +317,9 @@ class CampaignRunnerTests(unittest.TestCase):
     def test_dry_run_does_not_satisfy_live_input_acceptance(self):
         class DryRunEpisode(FakeEpisode):
             def act(self):
-                return CampaignActionResult("move-up", False, "dry_run", "input was not sent")
+                return CampaignActionResult(
+                    "move-up", False, "dry_run", "input was not sent"
+                )
 
         clock = FakeClock()
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as temporary:
@@ -304,7 +345,9 @@ class CampaignRunnerTests(unittest.TestCase):
             report_path.write_text("keep this report", encoding="utf-8")
             with self.assertRaises(CampaignFailure) as raised:
                 CampaignRunner(CampaignConfig("test", 1)).run(
-                    lambda _number: self.fail("existing report must be checked before episode start"),
+                    lambda _number: self.fail(
+                        "existing report must be checked before episode start"
+                    ),
                     root / "trace.jsonl",
                     report_path,
                 )

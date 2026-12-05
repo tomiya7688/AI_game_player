@@ -37,10 +37,20 @@ class GenerateDocsTest(unittest.TestCase):
                 "repository_map": {"config": "config/repo_map.json"},
             }
             documents = generated_documents(root, config)
-            self.assertEqual(stale_documents(documents), [document.path for document in documents])
-            repository_map_document = next(document for document in documents if document.path.name == "repo_map.json")
+            self.assertEqual(
+                stale_documents(documents), [document.path for document in documents]
+            )
+            repository_map_document = next(
+                document
+                for document in documents
+                if document.path.name == "repo_map.json"
+            )
             self.assertIsNotNone(repository_map_document.publisher)
-            with patch.object(Path, "write_text", side_effect=AssertionError("repository map must publish atomically")):
+            with patch.object(
+                Path,
+                "write_text",
+                side_effect=AssertionError("repository map must publish atomically"),
+            ):
                 write_documents([repository_map_document])
             self.assertEqual(stale_documents([repository_map_document]), [])
             write_documents(documents)

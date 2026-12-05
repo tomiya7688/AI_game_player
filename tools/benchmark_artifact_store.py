@@ -13,18 +13,30 @@ from ai_game_player.artifact_store import FileSystemArtifactStore
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Measure local content-addressed artifact store throughput")
-    parser.add_argument("--bytes", type=int, default=1_048_576, help="payload size per unique artifact")
+    parser = argparse.ArgumentParser(
+        description="Measure local content-addressed artifact store throughput"
+    )
+    parser.add_argument(
+        "--bytes", type=int, default=1_048_576, help="payload size per unique artifact"
+    )
     parser.add_argument("--iterations", type=int, default=8)
     args = parser.parse_args()
     if args.bytes < 8 or args.iterations <= 0:
         parser.error("--bytes must be at least 8 and --iterations must be positive")
 
-    with tempfile.TemporaryDirectory(prefix="ai-game-player-artifact-bench-") as directory:
+    with tempfile.TemporaryDirectory(
+        prefix="ai-game-player-artifact-bench-"
+    ) as directory:
         store = FileSystemArtifactStore(Path(directory))
-        payloads = [index.to_bytes(8, "big") + bytes([index % 251]) * (args.bytes - 8) for index in range(args.iterations)]
+        payloads = [
+            index.to_bytes(8, "big") + bytes([index % 251]) * (args.bytes - 8)
+            for index in range(args.iterations)
+        ]
         start = time.perf_counter()
-        references = [store.put(payload, media_type="application/octet-stream") for payload in payloads]
+        references = [
+            store.put(payload, media_type="application/octet-stream")
+            for payload in payloads
+        ]
         write_seconds = time.perf_counter() - start
         start = time.perf_counter()
         for reference, expected in zip(references, payloads, strict=True):

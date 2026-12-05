@@ -65,7 +65,13 @@ class IssueContextPriorityTest(unittest.TestCase):
         self.assertIsNone(MODULE.select_issue([issue(514, "P0")], claimed={514}))
 
     def test_claimed_numbers_come_from_issue_branches(self):
-        pages = [[{"name": "main"}, {"name": "claude/issue-514-trust-pin"}, {"name": "codex/issue-7"}]]
+        pages = [
+            [
+                {"name": "main"},
+                {"name": "claude/issue-514-trust-pin"},
+                {"name": "codex/issue-7"},
+            ]
+        ]
         original = MODULE.gh_json
         MODULE.gh_json = lambda args: pages.pop(0)
         try:
@@ -90,8 +96,14 @@ class IssueContextPriorityTest(unittest.TestCase):
         MODULE.has_claim_comment = lambda number: True
         try:
             with self.assertRaises(ValueError):
-                MODULE.select_unclaimed_issue([issue(n, "P1") for n in range(100, 105)], set(), limit=3)
-            self.assertIsNone(MODULE.select_unclaimed_issue([issue(n, "P1") for n in range(100, 103)], set(), limit=3))
+                MODULE.select_unclaimed_issue(
+                    [issue(n, "P1") for n in range(100, 105)], set(), limit=3
+                )
+            self.assertIsNone(
+                MODULE.select_unclaimed_issue(
+                    [issue(n, "P1") for n in range(100, 103)], set(), limit=3
+                )
+            )
         finally:
             MODULE.has_claim_comment = original
 
@@ -123,6 +135,7 @@ class IssueContextPriorityTest(unittest.TestCase):
         )
         for failure in failures:
             with self.subTest(failure=type(failure).__name__):
+
                 def graphql(*_args, **_kwargs):
                     raise failure
 
@@ -136,7 +149,12 @@ class IssueContextPriorityTest(unittest.TestCase):
 
     def test_rest_listing_excludes_prs_and_handles_page_boundaries(self):
         def node(number, pull=False):
-            item = {"number": number, "title": "t", "html_url": "u", "labels": [{"name": "P1"}]}
+            item = {
+                "number": number,
+                "title": "t",
+                "html_url": "u",
+                "labels": [{"name": "P1"}],
+            }
             return {**item, "pull_request": {}} if pull else item
 
         pages = [[node(n) for n in range(100)], [node(100), node(101, pull=True)]]
@@ -151,7 +169,8 @@ class IssueContextPriorityTest(unittest.TestCase):
     def test_rest_listing_fails_closed_when_pagination_never_ends(self):
         original = MODULE.gh_json
         MODULE.gh_json = lambda args: [
-            {"number": 1, "title": "t", "html_url": "u", "labels": []} for _ in range(100)
+            {"number": 1, "title": "t", "html_url": "u", "labels": []}
+            for _ in range(100)
         ]
         try:
             with self.assertRaises(ValueError):

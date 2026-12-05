@@ -28,7 +28,9 @@ class WindowsAbiTest(unittest.TestCase):
         for source_module in (screen_capture, window_selector, windows_input):
             syntax_tree = ast.parse(inspect.getsource(source_module))
             for node in ast.walk(syntax_tree):
-                if not isinstance(node, ast.Attribute) or not isinstance(node.value, ast.Name):
+                if not isinstance(node, ast.Attribute) or not isinstance(
+                    node.value, ast.Name
+                ):
                     continue
                 if node.value.id == "user32":
                     user32_calls.add(node.attr)
@@ -36,9 +38,13 @@ class WindowsAbiTest(unittest.TestCase):
                     gdi32_calls.add(node.attr)
 
         self.assertEqual(user32_calls - set(_USER32_PROTOTYPES), set())
-        self.assertEqual(gdi32_calls - set(_GDI32_PROTOTYPES) - {"CreateDIBSection"}, set())
+        self.assertEqual(
+            gdi32_calls - set(_GDI32_PROTOTYPES) - {"CreateDIBSection"}, set()
+        )
 
-    @unittest.skipUnless(os.name == "nt", "native Win32 DLLs are available only on Windows")
+    @unittest.skipUnless(
+        os.name == "nt", "native Win32 DLLs are available only on Windows"
+    )
     def test_native_libraries_accept_prototypes_without_sending_input(self):
         user32 = ctypes.windll.user32
         gdi32 = ctypes.windll.gdi32
@@ -57,13 +63,17 @@ class WindowsAbiTest(unittest.TestCase):
 
         configure_user32_prototypes(user32)
 
-        self.assertEqual(user32.EnumWindows.argtypes, [WINDOW_ENUM_CALLBACK, wintypes.LPARAM])
+        self.assertEqual(
+            user32.EnumWindows.argtypes, [WINDOW_ENUM_CALLBACK, wintypes.LPARAM]
+        )
         self.assertIs(user32.EnumWindows.restype, wintypes.BOOL)
         self.assertIs(WINDOW_ENUM_CALLBACK._restype_, wintypes.BOOL)
         if os.name == "nt":
             self.assertEqual(ctypes.sizeof(WINDOW_ENUM_CALLBACK._restype_), 4)
 
-    @unittest.skipUnless(ctypes.sizeof(ctypes.c_void_p) == 8, "64-bit HWND requires a 64-bit process")
+    @unittest.skipUnless(
+        ctypes.sizeof(ctypes.c_void_p) == 8, "64-bit HWND requires a 64-bit process"
+    )
     def test_user32_hwnd_argument_preserves_values_above_32_bits(self):
         received_handles = []
         is_window = ctypes.CFUNCTYPE(wintypes.BOOL, wintypes.HWND)(

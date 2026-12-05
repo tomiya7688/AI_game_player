@@ -65,9 +65,13 @@ permissions:
 
         findings = scan_workflow_text(workflow_text, Path("write.yml"), TEST_DATE)
 
-        self.assertEqual([OVERBROAD_WORKFLOW_PERMISSIONS], [finding.rule for finding in findings])
+        self.assertEqual(
+            [OVERBROAD_WORKFLOW_PERMISSIONS], [finding.rule for finding in findings]
+        )
 
-    def test_pull_request_target_and_direct_event_shell_interpolation_are_reported(self) -> None:
+    def test_pull_request_target_and_direct_event_shell_interpolation_are_reported(
+        self,
+    ) -> None:
         workflow_text = """name: unsafe-pr
 on:
   pull_request_target:
@@ -88,7 +92,9 @@ jobs:
             {finding.rule for finding in findings},
         )
 
-    def test_inline_workflow_run_and_direct_secret_shell_interpolation_are_reported(self) -> None:
+    def test_inline_workflow_run_and_direct_secret_shell_interpolation_are_reported(
+        self,
+    ) -> None:
         workflow_text = """name: unsafe-artifact
 on: [push, workflow_run]
 permissions:
@@ -99,14 +105,18 @@ jobs:
       - run: echo "${{ secrets.RELEASE_TOKEN }}" "# workflow-security: waive WFS004 until=2099-12-31 reason=not a real YAML comment"
 """
 
-        findings = scan_workflow_text(workflow_text, Path("unsafe-artifact.yml"), TEST_DATE)
+        findings = scan_workflow_text(
+            workflow_text, Path("unsafe-artifact.yml"), TEST_DATE
+        )
 
         self.assertEqual(
             {DANGEROUS_WORKFLOW_TRIGGER, UNSAFE_SHELL_INTERPOLATION},
             {finding.rule for finding in findings},
         )
 
-    def test_workflow_run_artifact_download_checkout_and_secret_inheritance_are_reported(self) -> None:
+    def test_workflow_run_artifact_download_checkout_and_secret_inheritance_are_reported(
+        self,
+    ) -> None:
         workflow_text = """name: consume-artifact
 on:
   workflow_run:
@@ -133,7 +143,9 @@ jobs:
             {finding.rule for finding in findings},
         )
 
-    def test_true_checkout_credential_persistence_is_reported_at_its_setting(self) -> None:
+    def test_true_checkout_credential_persistence_is_reported_at_its_setting(
+        self,
+    ) -> None:
         workflow_text = """name: credentialed-checkout
 on: push
 permissions:
@@ -146,9 +158,13 @@ jobs:
           persist-credentials: "true"
 """
 
-        findings = scan_workflow_text(workflow_text, Path("credentialed.yml"), TEST_DATE)
+        findings = scan_workflow_text(
+            workflow_text, Path("credentialed.yml"), TEST_DATE
+        )
 
-        self.assertEqual([PERSISTED_CHECKOUT_CREDENTIALS], [finding.rule for finding in findings])
+        self.assertEqual(
+            [PERSISTED_CHECKOUT_CREDENTIALS], [finding.rule for finding in findings]
+        )
         self.assertEqual(10, findings[0].line_number)
 
     def test_valid_waiver_suppresses_only_the_named_permission_rule(self) -> None:
@@ -171,7 +187,9 @@ permissions:
 
         findings = scan_workflow_text(workflow_text, Path("expired.yml"), TEST_DATE)
 
-        self.assertEqual([OVERBROAD_WORKFLOW_PERMISSIONS], [finding.rule for finding in findings])
+        self.assertEqual(
+            [OVERBROAD_WORKFLOW_PERMISSIONS], [finding.rule for finding in findings]
+        )
 
     def test_current_workflow_directory_has_no_security_findings(self) -> None:
         findings = scan_workflow_path(Path(".github/workflows"), TEST_DATE)

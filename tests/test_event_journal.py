@@ -98,7 +98,9 @@ class EventEnvelopeTest(unittest.TestCase):
         )
         self.assertEqual(Decimal("1e-10000"), recovered_event.payload["underflow"])
 
-    def test_rejects_unsupported_versions_invalid_timestamps_sequences_and_payloads(self):
+    def test_rejects_unsupported_versions_invalid_timestamps_sequences_and_payloads(
+        self,
+    ):
         base_fields = {
             "schema_version": EVENT_ENVELOPE_SCHEMA_VERSION,
             "event_id": "event-1",
@@ -126,7 +128,10 @@ class EventEnvelopeTest(unittest.TestCase):
             {"payload": {1: "non-string key"}},
         )
         for invalid_field in invalid_fields:
-            with self.subTest(invalid_field=invalid_field), self.assertRaises(ValueError):
+            with (
+                self.subTest(invalid_field=invalid_field),
+                self.assertRaises(ValueError),
+            ):
                 EventEnvelope(**(base_fields | invalid_field))
 
     def test_copies_nested_payload_values_at_envelope_creation(self):
@@ -205,7 +210,9 @@ class EventEnvelopeTest(unittest.TestCase):
         value = event.to_dict()
 
         with self.assertRaisesRegex(ValueError, "missing fields"):
-            EventEnvelope.from_dict({key: field for key, field in value.items() if key != "status"})
+            EventEnvelope.from_dict(
+                {key: field for key, field in value.items() if key != "status"}
+            )
         with self.assertRaisesRegex(ValueError, "unknown fields"):
             EventEnvelope.from_dict(value | {"unexpected": True})
 
@@ -215,18 +222,26 @@ class EventJournalTest(unittest.TestCase):
         disk_full_error = sqlite3.OperationalError("SQLite operation failed")
         disk_full_error.sqlite_errorcode = getattr(sqlite3, "SQLITE_FULL", 13)
         malformed_database_error = sqlite3.OperationalError("database is malformed")
-        malformed_database_error.sqlite_errorcode = getattr(sqlite3, "SQLITE_CORRUPT", 11)
+        malformed_database_error.sqlite_errorcode = getattr(
+            sqlite3, "SQLITE_CORRUPT", 11
+        )
 
         self.assertTrue(_is_sqlite_access_error(disk_full_error))
-        self.assertTrue(_is_sqlite_access_error(
-            sqlite3.OperationalError("database or disk is full")
-        ))
-        self.assertTrue(_is_sqlite_access_error(
-            sqlite3.OperationalError("database schema is locked: main")
-        ))
-        self.assertTrue(_is_sqlite_access_error(
-            sqlite3.OperationalError("database table is locked")
-        ))
+        self.assertTrue(
+            _is_sqlite_access_error(
+                sqlite3.OperationalError("database or disk is full")
+            )
+        )
+        self.assertTrue(
+            _is_sqlite_access_error(
+                sqlite3.OperationalError("database schema is locked: main")
+            )
+        )
+        self.assertTrue(
+            _is_sqlite_access_error(
+                sqlite3.OperationalError("database table is locked")
+            )
+        )
         self.assertFalse(_is_sqlite_access_error(malformed_database_error))
 
     def test_invalid_path_cleanup_preserves_journal_error_for_embedded_nul(self):
@@ -240,15 +255,21 @@ class EventJournalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "existing.sqlite3"
             with closing(sqlite3.connect(path)) as connection:
-                connection.execute("CREATE TABLE unrelated_records (record_id INTEGER PRIMARY KEY)")
+                connection.execute(
+                    "CREATE TABLE unrelated_records (record_id INTEGER PRIMARY KEY)"
+                )
                 connection.commit()
-                original_journal_mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
+                original_journal_mode = connection.execute(
+                    "PRAGMA journal_mode"
+                ).fetchone()[0]
 
             with self.assertRaises(EventJournalCorruptionError):
                 EventJournal(path)
 
             with closing(sqlite3.connect(path)) as connection:
-                current_journal_mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
+                current_journal_mode = connection.execute(
+                    "PRAGMA journal_mode"
+                ).fetchone()[0]
             self.assertEqual(original_journal_mode, current_journal_mode)
 
     def test_rejects_a_preexisting_empty_database_file(self):
@@ -256,10 +277,14 @@ class EventJournalTest(unittest.TestCase):
             path = Path(directory) / "truncated.sqlite3"
             path.write_bytes(b"")
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "unrecognized SQLite database"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "unrecognized SQLite database"
+            ):
                 EventJournal(path)
 
-    def test_invalid_requested_session_id_uses_journal_error_without_creating_database(self):
+    def test_invalid_requested_session_id_uses_journal_error_without_creating_database(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "invalid-session-id.sqlite3"
             preexisting_sidecars = {
@@ -300,7 +325,9 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "monotonic_ns decreases"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "monotonic_ns decreases"
+            ):
                 EventJournal(path)
 
     def test_recovery_rejects_events_missing_below_committed_sequence_high_water(self):
@@ -337,7 +364,9 @@ class EventJournalTest(unittest.TestCase):
             second_record = second_event.to_dict()
             second_record["monotonic_ns"] = large_monotonic_ns
             encoded_first_record = json.dumps(first_record, separators=(",", ":"))
-            encoded_second_record = json.dumps(second_record, separators=(",", ":")).replace(
+            encoded_second_record = json.dumps(
+                second_record, separators=(",", ":")
+            ).replace(
                 f'"monotonic_ns":{large_monotonic_ns}',
                 f'"monotonic_ns":{large_monotonic_ns}.0',
                 1,
@@ -372,7 +401,7 @@ class EventJournalTest(unittest.TestCase):
                 ).fetchone()[0]
                 oversized_envelope_json = re.sub(
                     r'("monotonic_ns":)[^,}]+',
-                    r'\g<1>1e1000000000',
+                    r"\g<1>1e1000000000",
                     envelope_json,
                     count=1,
                 )
@@ -382,7 +411,9 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "invalid complete event record"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "invalid complete event record"
+            ):
                 EventJournal(path)
 
     def test_recovery_wraps_decimal_parser_exponent_errors_as_corruption(self):
@@ -397,7 +428,7 @@ class EventJournalTest(unittest.TestCase):
                 ).fetchone()[0]
                 invalid_exponent_json = re.sub(
                     r'("monotonic_ns":)[^,}]+',
-                    r'\g<1>1e999999999999999999999999999999999999',
+                    r"\g<1>1e999999999999999999999999999999999999",
                     envelope_json,
                     count=1,
                 )
@@ -407,7 +438,9 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "invalid complete event record"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "invalid complete event record"
+            ):
                 EventJournal(path)
 
     def test_initializes_database_through_preexisting_dangling_symlink(self):
@@ -417,14 +450,18 @@ class EventJournalTest(unittest.TestCase):
             try:
                 database_path.symlink_to(database_target.name)
             except (OSError, NotImplementedError) as error:
-                self.skipTest(f"the current platform cannot create a file symlink: {error}")
+                self.skipTest(
+                    f"the current platform cannot create a file symlink: {error}"
+                )
 
             with EventJournal(database_path, session_id="session-1") as journal:
                 event = journal.append("session.started")
 
             self.assertTrue(database_path.is_symlink())
             self.assertTrue(database_target.is_file())
-            self.assertEqual("session-1", load_stored_events(database_path)[0].session_id)
+            self.assertEqual(
+                "session-1", load_stored_events(database_path)[0].session_id
+            )
             self.assertEqual(1, event.sequence)
 
     def test_failed_first_open_removes_partial_database_for_retry(self):
@@ -449,7 +486,9 @@ class EventJournalTest(unittest.TestCase):
                 "_create_database_schema",
                 side_effect=KeyboardInterrupt("initialization interrupted"),
             ):
-                with self.assertRaisesRegex(KeyboardInterrupt, "initialization interrupted"):
+                with self.assertRaisesRegex(
+                    KeyboardInterrupt, "initialization interrupted"
+                ):
                     EventJournal(interrupted_path, session_id="session-1")
             self.assertFalse(interrupted_path.exists())
 
@@ -471,7 +510,9 @@ class EventJournalTest(unittest.TestCase):
                 autospec=True,
                 side_effect=lambda candidate: Path(candidate) == path,
             ),
-            patch.object(EventJournal, "_remove_incomplete_new_database") as remove_database,
+            patch.object(
+                EventJournal, "_remove_incomplete_new_database"
+            ) as remove_database,
         ):
             with self.assertRaises(EventJournalError):
                 EventJournal(path, session_id="session-1")
@@ -508,8 +549,12 @@ class EventJournalTest(unittest.TestCase):
 
     def test_path_probe_permission_error_uses_journal_error_contract(self):
         path = Path("inaccessible-directory") / "journal.sqlite3"
-        with patch.object(Path, "exists", autospec=True, side_effect=PermissionError("denied")):
-            with self.assertRaisesRegex(EventJournalError, "cannot open event journal database"):
+        with patch.object(
+            Path, "exists", autospec=True, side_effect=PermissionError("denied")
+        ):
+            with self.assertRaisesRegex(
+                EventJournalError, "cannot open event journal database"
+            ):
                 EventJournal(path, session_id="session-1")
 
     def test_rejects_unexpected_schema_objects_and_altered_table_definitions(self):
@@ -532,7 +577,9 @@ class EventJournalTest(unittest.TestCase):
             with closing(sqlite3.connect(altered_path)) as connection:
                 connection.execute("ALTER TABLE events ADD COLUMN unexpected TEXT")
                 connection.commit()
-            with self.assertRaisesRegex(EventJournalCorruptionError, "table definitions"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "table definitions"
+            ):
                 EventJournal(altered_path)
 
     def test_rejects_non_integer_existing_metadata_schema_version(self):
@@ -546,7 +593,9 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "metadata is invalid"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "metadata is invalid"
+            ):
                 EventJournal(path)
 
     def test_rejects_additional_metadata_rows(self):
@@ -563,10 +612,14 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "metadata is invalid"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "metadata is invalid"
+            ):
                 EventJournal(path)
 
-    def test_appends_compact_records_with_generated_utc_monotonic_and_correlation_fields(self):
+    def test_appends_compact_records_with_generated_utc_monotonic_and_correlation_fields(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "nested" / "session.sqlite3"
             with EventJournal(path, session_id="session-1") as journal:
@@ -607,7 +660,9 @@ class EventJournalTest(unittest.TestCase):
                     journal.append(" ")
                 with self.assertRaises(EventJournalError):
                     journal.append("event.validated", payload={"value": float("nan")})
-                with self.assertRaisesRegex(EventJournalError, "event data does not satisfy"):
+                with self.assertRaisesRegex(
+                    EventJournalError, "event data does not satisfy"
+                ):
                     journal.append(
                         "event.validated",
                         payload={"value": MisleadingInteger(7)},
@@ -617,7 +672,11 @@ class EventJournalTest(unittest.TestCase):
                     deeply_nested_payload = {"nested": deeply_nested_payload}
                 with self.assertRaises(EventJournalError):
                     journal.append("event.validated", payload=deeply_nested_payload)
-                with patch.object(EventEnvelope, "to_dict", side_effect=RecursionError("serialization depth")):
+                with patch.object(
+                    EventEnvelope,
+                    "to_dict",
+                    side_effect=RecursionError("serialization depth"),
+                ):
                     with self.assertRaises(EventJournalError):
                         journal.append("event.validated")
 
@@ -625,7 +684,9 @@ class EventJournalTest(unittest.TestCase):
 
             self.assertEqual(1, valid_event.sequence)
 
-    def test_reopens_existing_session_and_continues_sequence_without_rewriting_prior_records(self):
+    def test_reopens_existing_session_and_continues_sequence_without_rewriting_prior_records(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "session.sqlite3"
             with EventJournal(path, session_id="session-1") as first_journal:
@@ -639,7 +700,9 @@ class EventJournalTest(unittest.TestCase):
             stored_events = load_stored_events(path)
             self.assertEqual(1, first_event.sequence)
             self.assertEqual(2, second_event.sequence)
-            self.assertNotEqual(first_event.monotonic_epoch_id, second_event.monotonic_epoch_id)
+            self.assertNotEqual(
+                first_event.monotonic_epoch_id, second_event.monotonic_epoch_id
+            )
             self.assertEqual(original_record, stored_events[0])
             self.assertEqual([1, 2], [event.sequence for event in stored_events])
 
@@ -664,8 +727,11 @@ class EventJournalTest(unittest.TestCase):
                 connection.execute("BEGIN IMMEDIATE")
                 connection.execute(
                     "INSERT INTO events(sequence, event_id, envelope_json) VALUES (?, ?, ?)",
-                    (uncommitted_event.sequence, uncommitted_event.event_id,
-                     json.dumps(uncommitted_event.to_dict(), separators=(",", ":"))),
+                    (
+                        uncommitted_event.sequence,
+                        uncommitted_event.event_id,
+                        json.dumps(uncommitted_event.to_dict(), separators=(",", ":")),
+                    ),
                 )
             finally:
                 connection.close()
@@ -675,9 +741,10 @@ class EventJournalTest(unittest.TestCase):
                 next_event = recovered_journal.append("session.resumed")
 
             self.assertEqual(2, next_event.sequence)
-            self.assertEqual(["session.started", "session.resumed"], [
-                event.event_type for event in load_stored_events(path)
-            ])
+            self.assertEqual(
+                ["session.started", "session.resumed"],
+                [event.event_type for event in load_stored_events(path)],
+            )
 
     def test_fails_closed_for_corrupt_records_sequence_gaps_and_wrong_session(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -687,7 +754,9 @@ class EventJournalTest(unittest.TestCase):
                 journal.append("session.continued")
 
             with closing(sqlite3.connect(path)) as connection:
-                connection.execute("UPDATE events SET envelope_json='{}' WHERE sequence=1")
+                connection.execute(
+                    "UPDATE events SET envelope_json='{}' WHERE sequence=1"
+                )
                 connection.commit()
             with self.assertRaises(EventJournalCorruptionError):
                 EventJournal(path)
@@ -720,7 +789,9 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "invalid complete event record"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "invalid complete event record"
+            ):
                 EventJournal(path)
 
     def test_rejects_blob_envelope_storage_during_record_recovery(self):
@@ -736,7 +807,9 @@ class EventJournalTest(unittest.TestCase):
                 )
                 connection.commit()
 
-            with self.assertRaisesRegex(EventJournalCorruptionError, "not stored as SQLite TEXT"):
+            with self.assertRaisesRegex(
+                EventJournalCorruptionError, "not stored as SQLite TEXT"
+            ):
                 EventJournal(path)
 
     def test_serializes_concurrent_appends_from_one_writer_in_sequence_order(self):
@@ -745,19 +818,24 @@ class EventJournalTest(unittest.TestCase):
             path = Path(directory) / "concurrent.sqlite3"
             with EventJournal(path, session_id="session-1") as journal:
                 with ThreadPoolExecutor(max_workers=8) as workers:
-                    events = list(workers.map(
-                        lambda event_index: journal.append(
-                            "action.completed", payload={"index": event_index}
-                        ),
-                        range(event_count),
-                    ))
+                    events = list(
+                        workers.map(
+                            lambda event_index: journal.append(
+                                "action.completed", payload={"index": event_index}
+                            ),
+                            range(event_count),
+                        )
+                    )
 
-            self.assertEqual(list(range(1, event_count + 1)), sorted(
-                event.sequence for event in events
-            ))
+            self.assertEqual(
+                list(range(1, event_count + 1)),
+                sorted(event.sequence for event in events),
+            )
             self.assertEqual(event_count, len(load_stored_events(path)))
 
-    def test_30_minute_equivalent_event_volume_remains_append_only_and_recoverable(self):
+    def test_30_minute_equivalent_event_volume_remains_append_only_and_recoverable(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "long-session.sqlite3"
             with EventJournal(path, session_id="session-long") as journal:
@@ -766,11 +844,15 @@ class EventJournalTest(unittest.TestCase):
 
             self.assertEqual(THIRTY_MINUTE_EVENT_COUNT, len(load_stored_events(path)))
             with EventJournal(path) as recovered_journal:
-                self.assertEqual(THIRTY_MINUTE_EVENT_COUNT, recovered_journal.last_sequence)
+                self.assertEqual(
+                    THIRTY_MINUTE_EVENT_COUNT, recovered_journal.last_sequence
+                )
 
     def test_flush_persists_and_closed_writer_rejects_new_events(self):
         with tempfile.TemporaryDirectory() as directory:
-            journal = EventJournal(Path(directory) / "session.sqlite3", session_id="session-1")
+            journal = EventJournal(
+                Path(directory) / "session.sqlite3", session_id="session-1"
+            )
             journal.append("session.started")
             journal.flush()
             journal.close()
@@ -824,6 +906,7 @@ class EventJournalTest(unittest.TestCase):
             finally:
                 reader.close()
 
+
 class EventEnvelopeSchemaTest(unittest.TestCase):
     def test_schema_matches_supported_version_and_required_session_fields(self):
         schema_path = Path(__file__).parents[1] / "config" / "session_event.schema.json"
@@ -835,12 +918,21 @@ class EventEnvelopeSchemaTest(unittest.TestCase):
         )
         self.assertEqual("object", schema["type"])
         self.assertFalse(schema["additionalProperties"])
-        self.assertEqual(EVENT_ENVELOPE_SCHEMA_VERSION, schema["properties"]["schema_version"]["const"])
-        self.assertEqual(9_223_372_036_854_775_807, schema["properties"]["sequence"]["maximum"])
-        self.assertEqual(9_223_372_036_854_775_807, schema["properties"]["monotonic_ns"]["maximum"])
+        self.assertEqual(
+            EVENT_ENVELOPE_SCHEMA_VERSION,
+            schema["properties"]["schema_version"]["const"],
+        )
+        self.assertEqual(
+            9_223_372_036_854_775_807, schema["properties"]["sequence"]["maximum"]
+        )
+        self.assertEqual(
+            9_223_372_036_854_775_807, schema["properties"]["monotonic_ns"]["maximum"]
+        )
         timestamp_pattern = schema["properties"]["timestamp_utc"]["pattern"]
         self.assertEqual("date-time", schema["properties"]["timestamp_utc"]["format"])
-        self.assertIsNotNone(re.fullmatch(timestamp_pattern, "2026-10-05T10:20:30.123456Z"))
+        self.assertIsNotNone(
+            re.fullmatch(timestamp_pattern, "2026-10-05T10:20:30.123456Z")
+        )
         self.assertIsNotNone(re.fullmatch(timestamp_pattern, "2024-02-29T23:59:59Z"))
         self.assertIsNone(re.fullmatch(timestamp_pattern, "not-a-dateZ"))
         self.assertIsNone(re.fullmatch(timestamp_pattern, "2026-10-05T25:20:30Z"))
@@ -848,7 +940,9 @@ class EventEnvelopeSchemaTest(unittest.TestCase):
         self.assertIsNone(re.fullmatch(timestamp_pattern, "0000-02-29T10:20:30Z"))
         self.assertIsNone(re.fullmatch(timestamp_pattern, "2026-10-05T10:20:30Z\n"))
         self.assertIsNone(re.fullmatch(timestamp_pattern, "2026-10-05T10:20:30Z\r\n"))
-        artifact_properties = schema["properties"]["artifact_refs"]["items"]["properties"]
+        artifact_properties = schema["properties"]["artifact_refs"]["items"][
+            "properties"
+        ]
         valid_artifact_fields = {
             "artifact_id": "frame.initial",
             "sha256": "0" * 64,
@@ -875,15 +969,26 @@ class EventEnvelopeSchemaTest(unittest.TestCase):
                 0x3000,
             )
         )
-        self.assertTrue(all(character.isspace() for character in python_whitespace_characters))
+        self.assertTrue(
+            all(character.isspace() for character in python_whitespace_characters)
+        )
         for field_name in (
-            "event_id", "session_id", "event_type", "status", "frame_id",
-            "turn_id", "snapshot_id", "correlation_id", "monotonic_epoch_id",
+            "event_id",
+            "session_id",
+            "event_type",
+            "status",
+            "frame_id",
+            "turn_id",
+            "snapshot_id",
+            "correlation_id",
+            "monotonic_epoch_id",
         ):
             with self.subTest(field_name=field_name):
                 pattern = schema["properties"][field_name]["pattern"]
                 for whitespace_character in python_whitespace_characters:
-                    with self.subTest(field_name=field_name, whitespace=ord(whitespace_character)):
+                    with self.subTest(
+                        field_name=field_name, whitespace=ord(whitespace_character)
+                    ):
                         self.assertIsNone(re.search(pattern, whitespace_character))
                 self.assertIsNotNone(re.search(pattern, " x "))
                 self.assertIsNotNone(re.search(pattern, "\ufeff"))
@@ -891,7 +996,9 @@ class EventEnvelopeSchemaTest(unittest.TestCase):
         self.assertIsNotNone(re.fullmatch(media_type_pattern, "image/png"))
         for whitespace_character in python_whitespace_characters:
             with self.subTest(media_type_whitespace=ord(whitespace_character)):
-                self.assertIsNone(re.fullmatch(media_type_pattern, f"image/{whitespace_character}png"))
+                self.assertIsNone(
+                    re.fullmatch(media_type_pattern, f"image/{whitespace_character}png")
+                )
         self.assertIn("sequence", schema["required"])
         self.assertIn("monotonic_ns", schema["required"])
         self.assertIn("monotonic_epoch_id", schema["required"])
@@ -933,11 +1040,18 @@ class EventJournalReferenceReadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.open_journal(directory) as journal:
                 journal.append("plain.one")
-                for bad in ({"sequence": -1, "limit": 1}, {"sequence": 0, "limit": 0}, {"sequence": 0, "limit": 100_001}, {"sequence": True, "limit": 1}):
+                for bad in (
+                    {"sequence": -1, "limit": 1},
+                    {"sequence": 0, "limit": 0},
+                    {"sequence": 0, "limit": 100_001},
+                    {"sequence": True, "limit": 1},
+                ):
                     with self.assertRaises(ValueError):
                         journal.artifact_refs_after(bad["sequence"], limit=bad["limit"])
                 with closing(sqlite3.connect(journal.path)) as connection:
-                    connection.execute("UPDATE events SET envelope_json='{broken' WHERE sequence=1")
+                    connection.execute(
+                        "UPDATE events SET envelope_json='{broken' WHERE sequence=1"
+                    )
                     connection.commit()
                 with self.assertRaises(EventJournalCorruptionError):
                     journal.artifact_refs_after(0, limit=10)

@@ -32,7 +32,9 @@ def render_fixture(fixture: dict) -> ScreenFrame:
     style = fixture["css_colors"]
     board_rgb = parse_rgb(style["board_background"])
     empty_rgb = parse_rgb(style["empty_cell"])
-    tile_colors = {int(value): parse_rgb(color) for value, color in style["tiles"].items()}
+    tile_colors = {
+        int(value): parse_rgb(color) for value, color in style["tiles"].items()
+    }
     left, top, board_width, board_height = fixture["board_rect"]
     for y in range(top, top + board_height):
         for x in range(left, left + board_width):
@@ -42,14 +44,27 @@ def render_fixture(fixture: dict) -> ScreenFrame:
     for row in range(4):
         for column in range(4):
             cell_left = left + round(
-                board_width * (grid_layout["inset_fraction"] + column * grid_layout["pitch_fraction"])
+                board_width
+                * (
+                    grid_layout["inset_fraction"]
+                    + column * grid_layout["pitch_fraction"]
+                )
             )
             cell_top = top + round(
-                board_height * (grid_layout["inset_fraction"] + row * grid_layout["pitch_fraction"])
+                board_height
+                * (grid_layout["inset_fraction"] + row * grid_layout["pitch_fraction"])
             )
-            cell_right = cell_left + round(board_width * grid_layout["cell_size_fraction"])
-            cell_bottom = cell_top + round(board_height * grid_layout["cell_size_fraction"])
-            cell_rgb = empty_rgb if board[row][column] == 0 else tile_colors[board[row][column]]
+            cell_right = cell_left + round(
+                board_width * grid_layout["cell_size_fraction"]
+            )
+            cell_bottom = cell_top + round(
+                board_height * grid_layout["cell_size_fraction"]
+            )
+            cell_rgb = (
+                empty_rgb
+                if board[row][column] == 0
+                else tile_colors[board[row][column]]
+            )
             for y in range(cell_top, cell_bottom):
                 for x in range(cell_left, cell_right):
                     write_rgb(pixels, width, x, y, cell_rgb)
@@ -86,7 +101,9 @@ def render_game_over_fixture(fixture: dict) -> ScreenFrame:
     return ScreenFrame(width, height, bytes(pixels))
 
 
-def write_rgb(pixels: bytearray, width: int, x: int, y: int, rgb: tuple[int, int, int]) -> None:
+def write_rgb(
+    pixels: bytearray, width: int, x: int, y: int, rgb: tuple[int, int, int]
+) -> None:
     offset = (y * width + x) * 4
     pixels[offset : offset + 4] = bytes((rgb[2], rgb[1], rgb[0], 255))
 
@@ -115,9 +132,17 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
         self.assertGreater(state["score_confidence"], 0.9)
         self.assertFalse(state["game_over"])
         self.assertEqual(len(state["state_signature"]), 64)
-        self.assertEqual([candidate.label for candidate in candidates], ["UP", "DOWN", "LEFT", "RIGHT"])
+        self.assertEqual(
+            [candidate.label for candidate in candidates],
+            ["UP", "DOWN", "LEFT", "RIGHT"],
+        )
         self.assertTrue(all(candidate.kind == "key" for candidate in candidates))
-        self.assertTrue(all(candidate.confidence >= self.adapter.minimum_candidate_confidence for candidate in candidates))
+        self.assertTrue(
+            all(
+                candidate.confidence >= self.adapter.minimum_candidate_confidence
+                for candidate in candidates
+            )
+        )
 
     def test_confident_empty_nonterminal_board_is_not_a_playable_state(self):
         fixture = {**self.fixture, "board": [[0] * 4 for _ in range(4)]}
@@ -134,7 +159,9 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
         self.assertFalse(state["state_available"])
         self.assertEqual(state["unavailable_reason"], "empty_nonterminal")
         self.assertEqual(
-            _state_signature(tuple(tuple(row) for row in fixture["board"]), None, False),
+            _state_signature(
+                tuple(tuple(row) for row in fixture["board"]), None, False
+            ),
             "a41f3dea22a7c8a9dd4c2d8d1f162b7fe3fd8371071da7b434f1e71e3f8905a6",
         )
         sensor = Reference2048PlanningObservation(clock_id="fixture")
@@ -146,11 +173,15 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
     def test_one_visible_tile_is_not_rejected_by_an_initial_two_tile_assumption(self):
         fixture = {**self.fixture, "board": [[0] * 4 for _ in range(4)]}
         fixture["board"][2][1] = 2
-        adapted, candidates = self.adapter.adapt(render_fixture(fixture), self.observation())
+        adapted, candidates = self.adapter.adapt(
+            render_fixture(fixture), self.observation()
+        )
         self.assertTrue(adapted.features["game_2048"]["state_available"])
         self.assertEqual(len(candidates), 4)
         self.assertIsNotNone(
-            Reference2048PlanningObservation(clock_id="fixture").semantic_state(adapted, 0)
+            Reference2048PlanningObservation(clock_id="fixture").semantic_state(
+                adapted, 0
+            )
         )
 
     def test_explicit_terminal_empty_board_remains_terminal_without_candidates(self):
@@ -173,7 +204,11 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
                 offset = (y * frame.width + x) * 4
                 shifted_rgb = tuple(
                     min(255, channel + 2)
-                    for channel in (pixels[offset + 2], pixels[offset + 1], pixels[offset])
+                    for channel in (
+                        pixels[offset + 2],
+                        pixels[offset + 1],
+                        pixels[offset],
+                    )
                 )
                 write_rgb(pixels, frame.width, x, y, shifted_rgb)
         resampled_frame = ScreenFrame(frame.width, frame.height, bytes(pixels))
@@ -181,7 +216,10 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
         adapted, candidates = self.adapter.adapt(resampled_frame, self.observation())
 
         self.assertEqual(adapted.features["game_2048"]["board"], self.fixture["board"])
-        self.assertEqual([candidate.label for candidate in candidates], ["UP", "DOWN", "LEFT", "RIGHT"])
+        self.assertEqual(
+            [candidate.label for candidate in candidates],
+            ["UP", "DOWN", "LEFT", "RIGHT"],
+        )
 
     def test_board_region_search_tolerates_stronger_capture_color_resampling(self):
         frame = render_fixture(self.fixture)
@@ -192,7 +230,11 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
                 offset = (y * frame.width + x) * 4
                 shifted_rgb = tuple(
                     min(255, channel + 10)
-                    for channel in (pixels[offset + 2], pixels[offset + 1], pixels[offset])
+                    for channel in (
+                        pixels[offset + 2],
+                        pixels[offset + 1],
+                        pixels[offset],
+                    )
                 )
                 write_rgb(pixels, frame.width, x, y, shifted_rgb)
         resampled_frame = ScreenFrame(frame.width, frame.height, bytes(pixels))
@@ -223,12 +265,16 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
         adapted, _ = self.adapter.adapt(frame, self.observation())
 
         self.assertEqual(adapted.features["game_2048"]["score"], 1234)
-        self.assertNotEqual(adapted.features["game_2048"]["score"], self.fixture["best_score"])
+        self.assertNotEqual(
+            adapted.features["game_2048"]["score"], self.fixture["best_score"]
+        )
 
     def test_state_signature_is_repeatable_and_changes_when_current_score_changes(self):
         frame = render_fixture(self.fixture)
         original_observation = self.observation()
-        changed_candidates = [dict(candidate) for candidate in self.fixture["ocr_candidates"]]
+        changed_candidates = [
+            dict(candidate) for candidate in self.fixture["ocr_candidates"]
+        ]
         changed_candidates[1]["text"] = "1235"
 
         original, _ = self.adapter.adapt(frame, original_observation)
@@ -239,8 +285,12 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
         )
 
         original_signature = original.features["game_2048"]["state_signature"]
-        self.assertEqual(original_signature, repeated.features["game_2048"]["state_signature"])
-        self.assertNotEqual(original_signature, changed_score.features["game_2048"]["state_signature"])
+        self.assertEqual(
+            original_signature, repeated.features["game_2048"]["state_signature"]
+        )
+        self.assertNotEqual(
+            original_signature, changed_score.features["game_2048"]["state_signature"]
+        )
 
     def test_low_board_confidence_does_not_produce_arrow_candidates(self):
         frame = render_fixture(self.fixture)
@@ -319,7 +369,6 @@ class ReferenceGame2048AdapterTests(unittest.TestCase):
                 ScreenFrame(0, 0, b""),
                 ScreenObservation("2048", 0, 0),
             )
-
 
 
 if __name__ == "__main__":

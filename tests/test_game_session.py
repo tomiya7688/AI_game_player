@@ -47,7 +47,14 @@ class FakeScheduler:
 
 
 class GameSessionControllerTests(unittest.TestCase):
-    def make_controller(self, step_handler=None, loop_observer=None, scheduler=None, on_error=None, on_state_change=None):
+    def make_controller(
+        self,
+        step_handler=None,
+        loop_observer=None,
+        scheduler=None,
+        on_error=None,
+        on_state_change=None,
+    ):
         runtimes = []
 
         def create_runtime():
@@ -57,6 +64,7 @@ class GameSessionControllerTests(unittest.TestCase):
 
         calls = []
         if step_handler is None:
+
             def step_handler(runtime, command):
                 calls.append((runtime.name, command))
                 return SessionStep()
@@ -94,12 +102,16 @@ class GameSessionControllerTests(unittest.TestCase):
                 return (observation, previous)
 
         runtime = OutcomeRuntime(1)
-        controller = GameSessionController(lambda: runtime, lambda _runtime, _command: SessionStep())
+        controller = GameSessionController(
+            lambda: runtime, lambda _runtime, _command: SessionStep()
+        )
         controller.start()
         observation = ScreenObservation("current", 1, 1)
         previous = ScreenObservation("previous", 1, 1)
 
-        self.assertEqual(controller.assess_outcome(observation, previous), (observation, previous))
+        self.assertEqual(
+            controller.assess_outcome(observation, previous), (observation, previous)
+        )
         controller.stop()
 
     def test_restart_creates_a_fresh_runtime_after_stop(self):
@@ -149,7 +161,9 @@ class GameSessionControllerTests(unittest.TestCase):
         terminal_scheduler = FakeScheduler()
         terminal, terminal_runtimes, terminal_calls = self.make_controller(
             scheduler=terminal_scheduler,
-            loop_observer=lambda: LoopObservation(ScreenObservation("victory", 1, 1), "success"),
+            loop_observer=lambda: LoopObservation(
+                ScreenObservation("victory", 1, 1), "success"
+            ),
         )
         terminal.start_loop(interval_ms=1)
         terminal_scheduler.run_next()
@@ -161,7 +175,9 @@ class GameSessionControllerTests(unittest.TestCase):
         scheduler = FakeScheduler()
         controller, runtimes, calls = self.make_controller(
             scheduler=scheduler,
-            loop_observer=lambda: LoopObservation(None, terminal_reason="capture failure"),
+            loop_observer=lambda: LoopObservation(
+                None, terminal_reason="capture failure"
+            ),
         )
         controller.start_loop(interval_ms=1)
         scheduler.run_next()
@@ -197,7 +213,9 @@ class GameSessionControllerTests(unittest.TestCase):
         controller, runtimes, calls = self.make_controller(
             scheduler=scheduler,
             loop_observer=lambda: LoopObservation(ScreenObservation("menu", 1, 1)),
-            on_state_change=lambda _snapshot: (_ for _ in ()).throw(RuntimeError("status UI failed")),
+            on_state_change=lambda _snapshot: (_ for _ in ()).throw(
+                RuntimeError("status UI failed")
+            ),
             on_error=errors.append,
         )
 
@@ -253,10 +271,13 @@ class GameSessionControllerTests(unittest.TestCase):
 
     def test_step_error_transitions_to_failed_and_releases_runtime(self):
         errors = []
+
         def fail(_runtime, _command):
             raise ValueError("bad input")
 
-        controller, runtimes, _calls = self.make_controller(step_handler=fail, on_error=errors.append)
+        controller, runtimes, _calls = self.make_controller(
+            step_handler=fail, on_error=errors.append
+        )
         with self.assertRaisesRegex(ValueError, "bad input"):
             controller.step()
 
@@ -265,10 +286,15 @@ class GameSessionControllerTests(unittest.TestCase):
         self.assertEqual(str(errors[0]), "bad input")
         self.assertEqual(runtimes[0].close_count, 1)
 
-    def test_deferred_step_waits_for_worker_completion_before_counting_or_scheduling(self):
+    def test_deferred_step_waits_for_worker_completion_before_counting_or_scheduling(
+        self,
+    ):
         scheduler = FakeScheduler()
         controller, runtimes, calls = self.make_controller(
-            step_handler=lambda runtime, command: (calls.append((runtime.name, command)), SessionStep(deferred=True))[1],
+            step_handler=lambda runtime, command: (
+                calls.append((runtime.name, command)),
+                SessionStep(deferred=True),
+            )[1],
             scheduler=scheduler,
             loop_observer=lambda: LoopObservation(ScreenObservation("menu", 1, 1)),
         )
@@ -292,14 +318,20 @@ class GameSessionControllerTests(unittest.TestCase):
         scheduler = FakeScheduler()
         controller, runtimes, calls = self.make_controller(
             scheduler=scheduler,
-            loop_observer=lambda: LoopObservation(ScreenObservation("menu", 1, 1), deferred=True),
+            loop_observer=lambda: LoopObservation(
+                ScreenObservation("menu", 1, 1), deferred=True
+            ),
         )
         controller.start_loop(interval_ms=5)
         scheduler.run_next()
 
         self.assertEqual(calls, [])
         self.assertEqual(scheduler.delays, [5])
-        self.assertTrue(controller.complete_loop_observation(LoopObservation(ScreenObservation("menu", 1, 1))))
+        self.assertTrue(
+            controller.complete_loop_observation(
+                LoopObservation(ScreenObservation("menu", 1, 1))
+            )
+        )
 
         self.assertEqual(calls, [(1, "execute")])
         self.assertEqual(scheduler.delays, [5, 5])
@@ -312,17 +344,25 @@ class GameSessionControllerTests(unittest.TestCase):
         scheduler = FakeScheduler()
         controller, runtimes, calls = self.make_controller(
             scheduler=scheduler,
-            loop_observer=lambda: LoopObservation(ScreenObservation("menu", 1, 1), deferred=True),
+            loop_observer=lambda: LoopObservation(
+                ScreenObservation("menu", 1, 1), deferred=True
+            ),
         )
         controller.start_loop(interval_ms=1)
         scheduler.run_next()
         controller.stop("user stop")
 
-        self.assertFalse(controller.complete_loop_observation(LoopObservation(ScreenObservation("menu", 1, 1))))
+        self.assertFalse(
+            controller.complete_loop_observation(
+                LoopObservation(ScreenObservation("menu", 1, 1))
+            )
+        )
         self.assertEqual(calls, [])
         self.assertEqual(runtimes[0].close_count, 1)
 
-    def test_observer_that_stops_session_before_returning_deferred_does_not_leave_pending_work(self):
+    def test_observer_that_stops_session_before_returning_deferred_does_not_leave_pending_work(
+        self,
+    ):
         scheduler = FakeScheduler()
         controller_reference = {}
 
@@ -339,7 +379,11 @@ class GameSessionControllerTests(unittest.TestCase):
         scheduler.run_next()
 
         self.assertFalse(controller.has_pending_step)
-        self.assertFalse(controller.complete_loop_observation(LoopObservation(ScreenObservation("menu", 1, 1))))
+        self.assertFalse(
+            controller.complete_loop_observation(
+                LoopObservation(ScreenObservation("menu", 1, 1))
+            )
+        )
         self.assertEqual(runtimes[0].close_count, 1)
         self.assertEqual(controller.snapshot.stop_reason, "capture worker failed")
 
@@ -364,7 +408,9 @@ class GameSessionControllerTests(unittest.TestCase):
             controller.start_loop(interval_ms=0)
 
         closed_runtime = FakeRuntime(1, RuntimeError("close failed"))
-        closing = GameSessionController(lambda: closed_runtime, lambda _r, _c: SessionStep())
+        closing = GameSessionController(
+            lambda: closed_runtime, lambda _r, _c: SessionStep()
+        )
         closing.start()
         closing.stop()
         self.assertEqual(closing.status, SessionStatus.FAILED)

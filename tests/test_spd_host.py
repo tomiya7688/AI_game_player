@@ -399,8 +399,6 @@ class ProcessGroupTest(unittest.TestCase):
             )
 
 
-
-
 @POSIX_ONLY
 class FileLockTest(unittest.TestCase):
     def test_second_lock_on_same_file_is_refused_until_released(self):
@@ -414,7 +412,6 @@ class FileLockTest(unittest.TestCase):
             self.assertTrue(second.acquire())
             second.release()
             second.release()
-
 
     def test_fifo_and_symlink_lock_paths_are_refused_without_blocking(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -438,7 +435,9 @@ class ClaimDisplayTest(unittest.TestCase):
         self.claims = Path(self.tmp.name)
 
     def test_auto_skips_displays_in_use_by_other_x_servers(self):
-        display, lock = claim_display("auto", lambda d: d in (":90", ":91"), self.claims)
+        display, lock = claim_display(
+            "auto", lambda d: d in (":90", ":91"), self.claims
+        )
         self.assertEqual(display, ":92")
         lock.release()
 
@@ -499,9 +498,15 @@ class HostParallelTest(unittest.TestCase):
     def second_host(self, world, work="work2", **changes):
         config = make_config(self.root, work_dir=self.root / work, **changes)
         return SpdHost(
-            config, base_env={"PATH": "/bin"}, starter=world.starter, stopper=world.stopper,
-            display_ready=world.display_ready, clock=world.clock, sleeper=world.sleeper,
-            in_use=self.in_use, claim_dir=self.root / "claims",
+            config,
+            base_env={"PATH": "/bin"},
+            starter=world.starter,
+            stopper=world.stopper,
+            display_ready=world.display_ready,
+            clock=world.clock,
+            sleeper=world.sleeper,
+            in_use=self.in_use,
+            claim_dir=self.root / "claims",
         )
 
     def test_two_hosts_with_auto_display_get_different_displays(self):
@@ -516,7 +521,9 @@ class HostParallelTest(unittest.TestCase):
     def test_two_hosts_on_the_same_work_dir_are_refused(self):
         world = FakeWorld()
         first = self.host(world, display="auto", ready_marker="READY")
-        second = self.second_host(world, work="work", display="auto", ready_marker="READY")
+        second = self.second_host(
+            world, work="work", display="auto", ready_marker="READY"
+        )
         first.start()
         self.assertIs(self.failure(second), SpdHostFailureKind.WORK_DIR_BUSY)
         self.assertEqual(world.started, ["xvfb", "window_manager", "game"])
@@ -562,7 +569,9 @@ class HostParallelTest(unittest.TestCase):
         first = self.host(world, display="auto", ready_marker="READY")
         alias = self.root / "alias"
         alias.symlink_to(self.root / "work", target_is_directory=True)
-        second = self.second_host(world, work="alias", display="auto", ready_marker="READY")
+        second = self.second_host(
+            world, work="alias", display="auto", ready_marker="READY"
+        )
         first.start()
         self.assertIs(self.failure(second), SpdHostFailureKind.WORK_DIR_BUSY)
         first.stop()
@@ -584,7 +593,9 @@ class HostParallelTest(unittest.TestCase):
         world = FakeWorld()
         host = self.host(world, display="auto", ready_marker="READY")
         host.start()
-        host._stopper = lambda process, grace: (_ for _ in ()).throw(RuntimeError("boom"))
+        host._stopper = lambda process, grace: (_ for _ in ()).throw(
+            RuntimeError("boom")
+        )
         with self.assertLogs("ai_game_player.spd_host", level=logging.WARNING):
             host.__exit__(None, None, None)
         self.assertFalse(FileLock(self.root / "work.lock").acquire())

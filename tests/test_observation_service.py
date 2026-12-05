@@ -57,13 +57,17 @@ class LiveObservationServiceTests(unittest.TestCase):
         expected_observation = ScreenObservation("live", 2, 1, ["PLAY"])
         calls = []
         analyzer = SimpleNamespace(
-            analyze=lambda frame, screen_id: calls.append(("analyze", frame, screen_id))
-            or expected_observation
+            analyze=lambda frame, screen_id: (
+                calls.append(("analyze", frame, screen_id)) or expected_observation
+            )
         )
         service = LiveObservationService(
-            capture_frame=lambda window_handle: calls.append(("capture", window_handle))
-            or expected_frame,
-            analyzer_factory=lambda recognizer: calls.append(("factory", recognizer)) or analyzer,
+            capture_frame=lambda window_handle: (
+                calls.append(("capture", window_handle)) or expected_frame
+            ),
+            analyzer_factory=lambda recognizer: (
+                calls.append(("factory", recognizer)) or analyzer
+            ),
             ocr_factory=lambda: "fake OCR",
             capture_interval_seconds=10.0,
             frame_wait_timeout_seconds=1.0,
@@ -110,10 +114,13 @@ class LiveObservationServiceTests(unittest.TestCase):
     def test_window_change_replaces_source_and_advances_the_frame_generation(self):
         captured_handles = []
         service = LiveObservationService(
-            capture_frame=lambda handle: captured_handles.append(handle)
-            or ScreenFrame(1, 1, bytes(4)),
+            capture_frame=lambda handle: (
+                captured_handles.append(handle) or ScreenFrame(1, 1, bytes(4))
+            ),
             analyzer_factory=lambda _recognizer: SimpleNamespace(
-                analyze=lambda frame, screen_id: ScreenObservation(screen_id, frame.width, frame.height)
+                analyze=lambda frame, screen_id: ScreenObservation(
+                    screen_id, frame.width, frame.height
+                )
             ),
             ocr_factory=lambda: None,
             capture_interval_seconds=0.001,
@@ -143,7 +150,9 @@ class LiveObservationServiceTests(unittest.TestCase):
         service = LiveObservationService(
             capture_frame=capture_frame,
             analyzer_factory=lambda _recognizer: SimpleNamespace(
-                analyze=lambda frame, screen_id: ScreenObservation(screen_id, frame.width, frame.height)
+                analyze=lambda frame, screen_id: ScreenObservation(
+                    screen_id, frame.width, frame.height
+                )
             ),
             ocr_factory=lambda: None,
             capture_interval_seconds=0.001,
@@ -170,7 +179,9 @@ class LiveObservationServiceTests(unittest.TestCase):
                 captured_at=monotonic() - 10,
             ),
             analyzer_factory=lambda _recognizer: SimpleNamespace(
-                analyze=lambda frame, screen_id: ScreenObservation(screen_id, frame.width, frame.height)
+                analyze=lambda frame, screen_id: ScreenObservation(
+                    screen_id, frame.width, frame.height
+                )
             ),
             ocr_factory=lambda: None,
             capture_interval_seconds=0.001,
@@ -184,9 +195,13 @@ class LiveObservationServiceTests(unittest.TestCase):
 
     def test_capture_failure_is_returned_to_the_caller(self):
         service = LiveObservationService(
-            capture_frame=lambda _handle: (_ for _ in ()).throw(RuntimeError("window capture failed")),
+            capture_frame=lambda _handle: (_ for _ in ()).throw(
+                RuntimeError("window capture failed")
+            ),
             analyzer_factory=lambda _recognizer: SimpleNamespace(
-                analyze=lambda frame, screen_id: ScreenObservation(screen_id, frame.width, frame.height)
+                analyze=lambda frame, screen_id: ScreenObservation(
+                    screen_id, frame.width, frame.height
+                )
             ),
             ocr_factory=lambda: None,
             capture_interval_seconds=10.0,
@@ -194,7 +209,9 @@ class LiveObservationServiceTests(unittest.TestCase):
         )
         self.addCleanup(service.close)
 
-        with self.assertRaisesRegex(FrameProducerError, "RuntimeError: window capture failed"):
+        with self.assertRaisesRegex(
+            FrameProducerError, "RuntimeError: window capture failed"
+        ):
             service.capture_observation(77)
 
     def test_additional_consumer_receives_the_same_frame_as_observation(self):
@@ -211,14 +228,18 @@ class LiveObservationServiceTests(unittest.TestCase):
         service = LiveObservationService(
             capture_frame=capture_frame,
             analyzer_factory=lambda _recognizer: SimpleNamespace(
-                analyze=lambda frame, screen_id: ScreenObservation(screen_id, frame.width, frame.height)
+                analyze=lambda frame, screen_id: ScreenObservation(
+                    screen_id, frame.width, frame.height
+                )
             ),
             ocr_factory=lambda: None,
             capture_interval_seconds=10.0,
             frame_wait_timeout_seconds=1.0,
         )
         self.addCleanup(service.close)
-        recorder_subscription = service.subscribe_frames(77, FrameDeliveryMode.ORDERED, max_pending=2)
+        recorder_subscription = service.subscribe_frames(
+            77, FrameDeliveryMode.ORDERED, max_pending=2
+        )
         self.assertTrue(capture_started.wait(1.0))
         release_capture.set()
 
@@ -228,14 +249,19 @@ class LiveObservationServiceTests(unittest.TestCase):
         self.assertIsNotNone(recorded_packet)
         self.assertIs(recorded_packet.frame, expected_frame)
         capture_metadata = observation.features["capture_metadata"]
-        self.assertEqual(capture_metadata["frame_id"].split(":")[-2:], ["0", str(recorded_packet.frame_id)])
+        self.assertEqual(
+            capture_metadata["frame_id"].split(":")[-2:],
+            ["0", str(recorded_packet.frame_id)],
+        )
         recorder_subscription.close()
 
     def test_close_stops_the_stream_and_rejects_later_capture(self):
         service = LiveObservationService(
             capture_frame=lambda _handle: ScreenFrame(1, 1, bytes(4)),
             analyzer_factory=lambda _recognizer: SimpleNamespace(
-                analyze=lambda frame, screen_id: ScreenObservation(screen_id, frame.width, frame.height)
+                analyze=lambda frame, screen_id: ScreenObservation(
+                    screen_id, frame.width, frame.height
+                )
             ),
             ocr_factory=lambda: None,
             capture_interval_seconds=10.0,

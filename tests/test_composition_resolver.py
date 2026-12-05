@@ -1,6 +1,10 @@
 import unittest
 
-from ai_game_player.runtime import CapabilityManifest, CapabilityManifestRegistry, CompositionResolver
+from ai_game_player.runtime import (
+    CapabilityManifest,
+    CapabilityManifestRegistry,
+    CompositionResolver,
+)
 
 
 def manifest(manifest_id: str, **kwargs) -> CapabilityManifest:
@@ -61,7 +65,10 @@ class CompositionResolverTest(unittest.TestCase):
         self.assertEqual(0, basic.initialized)
 
     def test_initialization_failure_uses_fallback_and_reports_reason(self) -> None:
-        registry = self.registry(manifest("ocr.basic"), manifest("ocr.fast", fallback_manifest_id="ocr.basic"))
+        registry = self.registry(
+            manifest("ocr.basic"),
+            manifest("ocr.fast", fallback_manifest_id="ocr.basic"),
+        )
         broken = FakeProvider(fail_initialize=True)
         fallback = FakeProvider()
         resolver = CompositionResolver(
@@ -90,7 +97,10 @@ class CompositionResolverTest(unittest.TestCase):
         fallback = FakeProvider()
         resolver = CompositionResolver(
             registry,
-            {"ocr.basic": lambda: fallback, "ocr.fast": lambda: self.fail("must not initialize")},
+            {
+                "ocr.basic": lambda: fallback,
+                "ocr.fast": lambda: self.fail("must not initialize"),
+            },
             available_dependencies=set(),
             preferred={"ocr.text": "ocr.fast"},
         )
@@ -128,14 +138,18 @@ class CompositionResolverTest(unittest.TestCase):
             )
         )
         provider = FakeProvider()
-        result = CompositionResolver(registry, {"ocr.optional": lambda: provider}).resolve("ocr.text")
+        result = CompositionResolver(
+            registry, {"ocr.optional": lambda: provider}
+        ).resolve("ocr.text")
 
         self.assertTrue(result.degraded)
         self.assertIn("availability is unknown", result.reasons[0].reason)
 
     def test_unavailable_capability_has_actionable_reason(self) -> None:
         resolver = CompositionResolver(CapabilityManifestRegistry(), {})
-        with self.assertRaisesRegex(LookupError, "capability unavailable: vision.scene"):
+        with self.assertRaisesRegex(
+            LookupError, "capability unavailable: vision.scene"
+        ):
             resolver.resolve("vision.scene")
 
     def test_context_manager_closes_provider_on_exit(self) -> None:

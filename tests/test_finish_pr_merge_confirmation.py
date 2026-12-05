@@ -22,8 +22,15 @@ class MergeConfirmationTests(unittest.TestCase):
             if arguments[:2] == ["pr", "merge"]:
                 if isinstance(merge_code, Exception):
                     raise merge_code
-                return CompletedProcess([], merge_code, "", "main is already used by worktree")
-            return CompletedProcess([], api_code, payload if isinstance(payload, str) else json.dumps(payload), "API unavailable")
+                return CompletedProcess(
+                    [], merge_code, "", "main is already used by worktree"
+                )
+            return CompletedProcess(
+                [],
+                api_code,
+                payload if isinstance(payload, str) else json.dumps(payload),
+                "API unavailable",
+            )
 
         snapshot = gate.PullRequestSnapshot("OPEN", "MERGEABLE", HEAD)
         with (
@@ -33,21 +40,30 @@ class MergeConfirmationTests(unittest.TestCase):
             patch.object(gate, "_read_status_checks"),
             patch.object(gate, "_read_unresolved_review_threads", return_value=[]),
             patch.object(gate, "_require_workflow_runs"),
-            redirect_stdout(StringIO()), redirect_stderr(StringIO()),
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
         ):
             code = gate.main([URL])
         return code, commands
 
     def merged_payload(self):
-        return {"number": 473, "state": "closed", "merged": True,
-                "head": {"sha": HEAD}, "merge_commit_sha": MERGE}
+        return {
+            "number": 473,
+            "state": "closed",
+            "merged": True,
+            "head": {"sha": HEAD},
+            "merge_commit_sha": MERGE,
+        }
 
     def test_cli_failure_but_confirmed_remote_merge_is_not_repeated(self):
         code, commands = self.invoke(self.merged_payload(), merge_code=1)
         self.assertEqual(0, code)
         self.assertEqual(1, sum(command[:2] == ["pr", "merge"] for command in commands))
         self.assertNotIn("--delete-branch", commands[0])
-        self.assertEqual(["api", "--method", "GET", "repos/tomiya7688/AI_game_player/pulls/473"], commands[-1])
+        self.assertEqual(
+            ["api", "--method", "GET", "repos/tomiya7688/AI_game_player/pulls/473"],
+            commands[-1],
+        )
 
     def test_cli_success_also_requires_remote_confirmation(self):
         code, commands = self.invoke(self.merged_payload())
@@ -55,9 +71,15 @@ class MergeConfirmationTests(unittest.TestCase):
         self.assertEqual("api", commands[-1][0])
 
     def test_rejection_invalid_payload_and_changed_head_are_not_success(self):
-        for change in ({"merged": False}, {"merged": 1}, {"state": "open"},
-                       {"number": 474}, {"head": {"sha": "c"*40}},
-                       {"merge_commit_sha": None}, {"merge_commit_sha": "invalid"}):
+        for change in (
+            {"merged": False},
+            {"merged": 1},
+            {"state": "open"},
+            {"number": 474},
+            {"head": {"sha": "c" * 40}},
+            {"merge_commit_sha": None},
+            {"merge_commit_sha": "invalid"},
+        ):
             with self.subTest(change=change):
                 payload = self.merged_payload() | change
                 self.assertEqual(3, self.invoke(payload)[0])
@@ -69,7 +91,9 @@ class MergeConfirmationTests(unittest.TestCase):
         self.assertEqual(3, self.invoke(self.merged_payload(), api_code=1)[0])
 
     def test_timeout_does_not_repeat_merge_and_can_confirm_committed_result(self):
-        code, commands = self.invoke(self.merged_payload(), merge_code=gate.MergeGateError("timeout"))
+        code, commands = self.invoke(
+            self.merged_payload(), merge_code=gate.MergeGateError("timeout")
+        )
         self.assertEqual(0, code)
         self.assertEqual(1, sum(command[:2] == ["pr", "merge"] for command in commands))
 
@@ -78,7 +102,10 @@ class MergeConfirmationTests(unittest.TestCase):
 
     def test_batch_has_distinct_local_incomplete_exit_without_branch_deletion(self):
         from pathlib import Path
-        script = (Path(__file__).resolve().parents[1] / "finish_pr.bat").read_text(encoding="utf-8")
+
+        script = (Path(__file__).resolve().parents[1] / "finish_pr.bat").read_text(
+            encoding="utf-8"
+        )
         self.assertIn("if errorlevel 1 goto LOCAL_INCOMPLETE", script)
         self.assertIn(":LOCAL_INCOMPLETE", script)
         self.assertIn("exit /b 4", script)

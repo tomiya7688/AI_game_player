@@ -9,7 +9,11 @@ from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 from tools import finish_pr_merge
-from tools.pr_workflow_evidence import REQUIRED_WORKFLOW_PATHS, WorkflowRunGate, WorkflowEvidenceError
+from tools.pr_workflow_evidence import (
+    REQUIRED_WORKFLOW_PATHS,
+    WorkflowRunGate,
+    WorkflowEvidenceError,
+)
 
 
 HEAD_SHA = "a" * 40
@@ -46,14 +50,37 @@ class WorkflowMergeEntryTests(unittest.TestCase):
         def run_gh(arguments, timeout):
             if arguments[:2] == ["pr", "view"]:
                 return completed(
-                    {"state": "OPEN", "isDraft": False, "mergeable": "MERGEABLE", "headRefOid": HEAD_SHA, "headRefName": HEAD_REF}
+                    {
+                        "state": "OPEN",
+                        "isDraft": False,
+                        "mergeable": "MERGEABLE",
+                        "headRefOid": HEAD_SHA,
+                        "headRefName": HEAD_REF,
+                    }
                 )
             if arguments[:2] == ["pr", "checks"]:
-                return completed([{"name": "tests", "state": "SUCCESS", "bucket": "pass"}])
+                return completed(
+                    [{"name": "tests", "state": "SUCCESS", "bucket": "pass"}]
+                )
             if arguments[:2] == ["api", "graphql"]:
-                return completed({"data": {"repository": {"pullRequest": {"state": "OPEN", "reviewThreads": {
-                    "nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}
-                }}}}})
+                return completed(
+                    {
+                        "data": {
+                            "repository": {
+                                "pullRequest": {
+                                    "state": "OPEN",
+                                    "reviewThreads": {
+                                        "nodes": [],
+                                        "pageInfo": {
+                                            "hasNextPage": False,
+                                            "endCursor": None,
+                                        },
+                                    },
+                                }
+                            }
+                        }
+                    }
+                )
             if arguments[:2] == ["pr", "merge"]:
                 return completed({"merged": True})
             event = parse_qs(urlsplit(arguments[-1]).query)["event"][0]
@@ -66,7 +93,9 @@ class WorkflowMergeEntryTests(unittest.TestCase):
             with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
                 code = finish_pr_merge.main([PR_URL])
         self.assertEqual(3, code)
-        self.assertFalse(any(call.args[0][:2] == ["pr", "merge"] for call in gh.call_args_list))
+        self.assertFalse(
+            any(call.args[0][:2] == ["pr", "merge"] for call in gh.call_args_list)
+        )
 
     def test_success_message_counts_every_required_workflow(self):
         pull_request = finish_pr_merge.parse_pull_request_reference(PR_URL)
@@ -74,17 +103,32 @@ class WorkflowMergeEntryTests(unittest.TestCase):
 
         def run_gh(arguments, timeout):
             event = parse_qs(urlsplit(arguments[-1]).query)["event"][0]
-            return completed({"total_count": len(runs[event]), "workflow_runs": runs[event]})
+            return completed(
+                {"total_count": len(runs[event]), "workflow_runs": runs[event]}
+            )
 
         output = StringIO()
-        with patch.object(finish_pr_merge, "_run_gh", side_effect=run_gh), redirect_stdout(output):
+        with (
+            patch.object(finish_pr_merge, "_run_gh", side_effect=run_gh),
+            redirect_stdout(output),
+        ):
             finish_pr_merge._require_workflow_runs(pull_request, HEAD_SHA, HEAD_REF)
-        self.assertIn(f"Required {len(REQUIRED_WORKFLOW_PATHS)} workflows passed", output.getvalue())
+        self.assertIn(
+            f"Required {len(REQUIRED_WORKFLOW_PATHS)} workflows passed",
+            output.getvalue(),
+        )
 
     def test_missing_head_branch_in_pr_view_stops_before_workflow_lookup(self):
         def run_gh(arguments, timeout):
             if arguments[:2] == ["pr", "view"]:
-                return completed({"state": "OPEN", "isDraft": False, "mergeable": "MERGEABLE", "headRefOid": HEAD_SHA})
+                return completed(
+                    {
+                        "state": "OPEN",
+                        "isDraft": False,
+                        "mergeable": "MERGEABLE",
+                        "headRefOid": HEAD_SHA,
+                    }
+                )
             raise AssertionError(f"unexpected gh call: {arguments}")
 
         with patch.object(finish_pr_merge, "_run_gh", side_effect=run_gh):
@@ -108,14 +152,24 @@ class WorkflowRunGateTests(unittest.TestCase):
         if (event, page) in self.pages:
             return self.pages[event, page]
         runs = self.runs[event]
-        return {"total_count": len(runs), "workflow_runs": runs[(page-1)*100:page*100]}
+        return {
+            "total_count": len(runs),
+            "workflow_runs": runs[(page - 1) * 100 : page * 100],
+        }
 
     def verify(self):
-        WorkflowRunGate("tomiya7688/AI_game_player", 466, HEAD_SHA, HEAD_REF, self.read_json).verify()
+        WorkflowRunGate(
+            "tomiya7688/AI_game_player", 466, HEAD_SHA, HEAD_REF, self.read_json
+        ).verify()
 
     def newest(self, conclusion="failure", status="completed"):
         run = deepcopy(self.runs["push"][0])
-        run.update(id=9000, created_at="2026-10-18T02:00:00Z", status=status, conclusion=conclusion)
+        run.update(
+            id=9000,
+            created_at="2026-10-18T02:00:00Z",
+            status=status,
+            conclusion=conclusion,
+        )
         self.runs["push"].append(run)
 
     def test_all_sixteen_required_pairs_pass(self):
@@ -124,8 +178,11 @@ class WorkflowRunGateTests(unittest.TestCase):
 
     def test_required_policy_matches_repository_workflows(self):
         root = Path(__file__).resolve().parents[1]
-        actual = {path.relative_to(root).as_posix() for pattern in ("*.yml", "*.yaml")
-                  for path in (root / ".github/workflows").glob(pattern)}
+        actual = {
+            path.relative_to(root).as_posix()
+            for pattern in ("*.yml", "*.yaml")
+            for path in (root / ".github/workflows").glob(pattern)
+        }
         # 測定専用で必須gateにしないworkflow。ここに足すには設計書での合意が要る。
         # resource-stability-ci.ymlはREQUIRED_WORKFLOW_PATHSへ昇格済み(必須check 40件)のため、ここには含めない。
         measurement_only = {
@@ -165,7 +222,9 @@ class WorkflowRunGateTests(unittest.TestCase):
         self.runs["push"][0]["conclusion"] = "failure"
         self.newest("success")
         self.runs["push"][-1]["head_branch"] = "v1.0.0"
-        with self.assertRaisesRegex(WorkflowEvidenceError, str(self.runs["push"][0]["id"])):
+        with self.assertRaisesRegex(
+            WorkflowEvidenceError, str(self.runs["push"][0]["id"])
+        ):
             self.verify()
 
     def test_other_branch_or_tag_push_runs_are_not_evidence(self):
@@ -173,7 +232,9 @@ class WorkflowRunGateTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.runs["push"] = make_runs("push")
                 self.runs["push"][0]["head_branch"] = value
-                with self.assertRaisesRegex(WorkflowEvidenceError, "head branch .* missing"):
+                with self.assertRaisesRegex(
+                    WorkflowEvidenceError, "head branch .* missing"
+                ):
                     self.verify()
 
     def test_pull_request_runs_do_not_require_push_head_branch(self):
@@ -185,7 +246,13 @@ class WorkflowRunGateTests(unittest.TestCase):
         for value in (None, "", "  ", "refs/heads/x"):
             with self.subTest(value=value):
                 with self.assertRaisesRegex(WorkflowEvidenceError, "head branch"):
-                    WorkflowRunGate("tomiya7688/AI_game_player", 466, HEAD_SHA, value, self.read_json)
+                    WorkflowRunGate(
+                        "tomiya7688/AI_game_player",
+                        466,
+                        HEAD_SHA,
+                        value,
+                        self.read_json,
+                    )
         self.assertEqual([], self.requests)
 
     def test_current_rerun_attempt_must_be_successful(self):
@@ -211,7 +278,13 @@ class WorkflowRunGateTests(unittest.TestCase):
                         self.verify()
 
     def test_unavailable_or_other_pr_association_stops(self):
-        for value in (None, [], [{"number": 467, "head": {"sha": HEAD_SHA}}], [{"number": 466, "head": {"sha": "b"*40}}], [{}]):
+        for value in (
+            None,
+            [],
+            [{"number": 467, "head": {"sha": HEAD_SHA}}],
+            [{"number": 466, "head": {"sha": "b" * 40}}],
+            [{}],
+        ):
             with self.subTest(value=value):
                 self.runs["pull_request"][0]["pull_requests"] = value
                 with self.assertRaises(WorkflowEvidenceError):
@@ -232,7 +305,14 @@ class WorkflowRunGateTests(unittest.TestCase):
                         self.verify()
 
     def test_malformed_api_response_stops(self):
-        for value in (None, [], {}, {"total_count": False, "workflow_runs": []}, {"total_count": 0, "workflow_runs": {}}, {"total_count": 1, "workflow_runs": [None]}):
+        for value in (
+            None,
+            [],
+            {},
+            {"total_count": False, "workflow_runs": []},
+            {"total_count": 0, "workflow_runs": {}},
+            {"total_count": 1, "workflow_runs": [None]},
+        ):
             with self.subTest(value=value):
                 self.pages["push", 1] = value
                 with self.assertRaises(WorkflowEvidenceError):
@@ -247,12 +327,15 @@ class WorkflowRunGateTests(unittest.TestCase):
         template = self.runs["push"][0]
         for index in range(96):
             run = deepcopy(template)
-            run.update(id=3000+index, path=".github/workflows/extra.yml")
+            run.update(id=3000 + index, path=".github/workflows/extra.yml")
             self.runs["push"].append(run)
 
     def test_count_change_between_pages_stops(self):
         self.add_pagination_runs()
-        self.pages["push", 2] = {"total_count": len(self.runs["push"]) + 1, "workflow_runs": self.runs["push"][100:]}
+        self.pages["push", 2] = {
+            "total_count": len(self.runs["push"]) + 1,
+            "workflow_runs": self.runs["push"][100:],
+        }
         with self.assertRaisesRegex(WorkflowEvidenceError, "count changed"):
             self.verify()
 

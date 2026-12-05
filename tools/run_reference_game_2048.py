@@ -21,12 +21,16 @@ def main() -> int:
         default=Path("build/reference_games/2048"),
         help="検証済みsourceを次回以降も利用するcache directory",
     )
-    parser.add_argument("--browser", type=Path, help="省略時はEdge、次にChromeを自動検索します")
+    parser.add_argument(
+        "--browser", type=Path, help="省略時はEdge、次にChromeを自動検索します"
+    )
     arguments = parser.parse_args()
 
     try:
         source_lock = json.loads(SOURCE_LOCK_PATH.read_text(encoding="utf-8"))
-        with ReferenceGame2048Launcher(arguments.cache_dir.resolve(), arguments.browser) as launcher:
+        with ReferenceGame2048Launcher(
+            arguments.cache_dir.resolve(), arguments.browser
+        ) as launcher:
             launcher.start()
             print(
                 json.dumps(
@@ -46,7 +50,9 @@ def main() -> int:
                     indent=2,
                 )
             )
-            print("ゲームウィンドウを閉じるか Ctrl+C を押すと、ブラウザーとローカルサーバーを終了します。")
+            print(
+                "ゲームウィンドウを閉じるか Ctrl+C を押すと、ブラウザーとローカルサーバーを終了します。"
+            )
             return launcher.wait_until_closed()
     except KeyboardInterrupt:
         print("利用者が2048ランチャーを停止しました。")

@@ -26,7 +26,10 @@ class FakeRuntimeComposition:
         self.evaluations = []
 
     def explain_actions(self, observation, candidates):
-        result = [{"action_id": candidate.action_id, "accepted": True} for candidate in candidates]
+        result = [
+            {"action_id": candidate.action_id, "accepted": True}
+            for candidate in candidates
+        ]
         self.evaluations.append((observation, candidates, result))
         return result
 
@@ -54,10 +57,20 @@ class ApplicationWorkflowServiceTests(unittest.TestCase):
             {"screen_id": "title", "width": 640, "height": 480, "ocr_text": ["START"]}
         )
         self.candidates_json = json.dumps(
-            [{"action_id": "start", "kind": "click", "label": "START", "x": 100, "y": 200}]
+            [
+                {
+                    "action_id": "start",
+                    "kind": "click",
+                    "label": "START",
+                    "x": 100,
+                    "y": 200,
+                }
+            ]
         )
 
-    def test_execute_saves_settings_evaluates_candidates_and_updates_pipeline_source(self):
+    def test_execute_saves_settings_evaluates_candidates_and_updates_pipeline_source(
+        self,
+    ):
         result = self.service.prepare_step(
             self.settings,
             self.observation_json,
@@ -77,7 +90,9 @@ class ApplicationWorkflowServiceTests(unittest.TestCase):
         )
         self.assertFalse(result.dry_run)
 
-    def test_captured_ocr_and_image_candidates_reach_preview_without_manual_candidates(self):
+    def test_captured_ocr_and_image_candidates_reach_preview_without_manual_candidates(
+        self,
+    ):
         observation = ScreenObservation(
             "captured-title",
             640,
@@ -128,7 +143,10 @@ class ApplicationWorkflowServiceTests(unittest.TestCase):
 
         self.assertIs(source_observation, prepared.observation)
         self.assertEqual(source_observation.to_dict(), observation.to_dict())
-        self.assertEqual([candidate.action_id for candidate in candidates], ["ocr-start", "image-background"])
+        self.assertEqual(
+            [candidate.action_id for candidate in candidates],
+            ["ocr-start", "image-background"],
+        )
         self.assertEqual(
             prepared.evaluation,
             [
@@ -194,11 +212,13 @@ class ApplicationWorkflowServiceTests(unittest.TestCase):
 
         self.assertEqual(self.config_store.saved[0].capture_region, capture_region)
 
-    def test_session_runtime_uses_the_validated_source_and_explicit_target_snapshot(self):
+    def test_session_runtime_uses_the_validated_source_and_explicit_target_snapshot(
+        self,
+    ):
         created = []
-        self.composition.create_session_runtime = lambda configuration, **dependencies: created.append(
-            (configuration, dependencies)
-        ) or "session-runtime"
+        self.composition.create_session_runtime = lambda configuration, **dependencies: (
+            created.append((configuration, dependencies)) or "session-runtime"
+        )
         controller = object()
 
         def cursor_callback(*_arguments):
@@ -224,7 +244,9 @@ class ApplicationWorkflowServiceTests(unittest.TestCase):
         self.assertEqual(configuration.window_process_id, 456)
         self.assertIs(dependencies["source"], self.memory_source)
         self.assertIs(dependencies["controller"], controller)
-        self.assertIs(dependencies["automated_cursor_position_callback"], cursor_callback)
+        self.assertIs(
+            dependencies["automated_cursor_position_callback"], cursor_callback
+        )
         self.assertIs(dependencies["runtime_log"], runtime_log)
 
     def test_decision_and_disallowed_live_input_both_remain_dry_run(self):

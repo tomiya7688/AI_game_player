@@ -6,7 +6,10 @@ from ai_game_player.decision_context import CandidateDecisionContext, DecisionCo
 from ai_game_player.decision_reliability import ReliabilityStatus
 from ai_game_player.engine import GamePlayerEngine
 from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObservation
-from ai_game_player.noisy_provider import NOISY_OUTCOME_CONFIDENCE, NoisyLanguageProvider
+from ai_game_player.noisy_provider import (
+    NOISY_OUTCOME_CONFIDENCE,
+    NoisyLanguageProvider,
+)
 
 
 def decision_context(
@@ -26,7 +29,9 @@ def decision_context(
 
 
 def candidate_context(action_id: str, *, allowed: bool) -> CandidateDecisionContext:
-    return CandidateDecisionContext(action_id, "wait", action_id, 0.9, allowed, (), 0.0, 0.0, False, (), ())
+    return CandidateDecisionContext(
+        action_id, "wait", action_id, 0.9, allowed, (), 0.0, 0.0, False, (), ()
+    )
 
 
 class OutOfSetProvider:
@@ -44,7 +49,9 @@ class OutOfSetProvider:
 class NoisyLanguageProviderTests(unittest.TestCase):
     def test_same_seed_repeats_action_and_word_salad_sequences(self):
         context = decision_context(
-            tuple(candidate_context(f"action-{index}", allowed=True) for index in range(4)),
+            tuple(
+                candidate_context(f"action-{index}", allowed=True) for index in range(4)
+            ),
             tuple(f"action-{index}" for index in range(4)),
         )
         first_provider = NoisyLanguageProvider(178)
@@ -58,7 +65,9 @@ class NoisyLanguageProviderTests(unittest.TestCase):
             [(decision.action_id, decision.reason) for decision in second],
         )
         self.assertEqual(len(first[0].reason.split()), 5)
-        self.assertTrue(set(first[0].reason.split()).issubset(NoisyLanguageProvider._REASON_WORDS))
+        self.assertTrue(
+            set(first[0].reason.split()).issubset(NoisyLanguageProvider._REASON_WORDS)
+        )
 
     def test_selection_stays_inside_both_allowed_candidate_sources(self):
         context = decision_context(
@@ -78,7 +87,9 @@ class NoisyLanguageProviderTests(unittest.TestCase):
         self.assertEqual(len(selections), 2)
 
     def test_selection_fails_closed_when_no_candidate_is_allowed(self):
-        context = decision_context((candidate_context("blocked", allowed=False),), ("blocked",))
+        context = decision_context(
+            (candidate_context("blocked", allowed=False),), ("blocked",)
+        )
 
         with self.assertRaisesRegex(ValueError, "at least one allowed candidate"):
             NoisyLanguageProvider(0).choose_context(context)
@@ -99,16 +110,24 @@ class NoisyLanguageProviderTests(unittest.TestCase):
         self.assertTrue(assessment.reason)
 
     def test_core_rejects_provider_action_outside_the_allowed_set(self):
-        observation = ScreenObservation("menu", 100, 80, features={"signature": "menu-v1"})
-        allowed_candidate = ActionCandidate("allowed", "wait", "Allowed", confidence=0.9)
+        observation = ScreenObservation(
+            "menu", 100, 80, features={"signature": "menu-v1"}
+        )
+        allowed_candidate = ActionCandidate(
+            "allowed", "wait", "Allowed", confidence=0.9
+        )
         with tempfile.TemporaryDirectory() as temporary_directory:
-            engine = GamePlayerEngine(Path(temporary_directory), provider=OutOfSetProvider())
+            engine = GamePlayerEngine(
+                Path(temporary_directory), provider=OutOfSetProvider()
+            )
 
             with self.assertRaisesRegex(ValueError, "Decision rejected"):
                 engine.step(observation, [allowed_candidate])
 
         self.assertIsNotNone(engine.last_reliability_result)
-        self.assertEqual(engine.last_reliability_result.status, ReliabilityStatus.REJECT)
+        self.assertEqual(
+            engine.last_reliability_result.status, ReliabilityStatus.REJECT
+        )
 
 
 if __name__ == "__main__":
