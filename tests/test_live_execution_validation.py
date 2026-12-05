@@ -1,4 +1,5 @@
 import ctypes
+import json
 import queue
 import threading
 import unittest
@@ -494,6 +495,30 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 )
             ],
         )
+
+    # {
+    #   "責務": {"test_step_evaluation_shows_withheld_candidates_after_the_evaluation": "評価欄が評価結果の後ろに保留候補を表示することを検証する"},
+    #   "処理": ["書込みを記録する偽の評価欄を用意する", "保留候補ありと省略の両方で表示処理を呼ぶ", "書き込まれたJSONと元の評価結果が変わらないことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_step_evaluation_shows_withheld_candidates_after_the_evaluation(self):
+        evaluation = [{"action_id": "ocr-0", "accepted": True}]
+        withheld = [{"action_id": "dup", "status": "withheld", "explanation": "保留"}]
+        inserted = []
+        application = self.make_uninitialized_application()
+        application.evaluation = SimpleNamespace(
+            delete=lambda *_args: None,
+            insert=lambda _index, value: inserted.append(value),
+        )
+
+        application._display_step_evaluation(evaluation, withheld)
+        application._display_step_evaluation(evaluation)
+
+        self.assertEqual(json.loads(inserted[0]), evaluation + withheld)
+        self.assertIn("保留", inserted[0])
+        self.assertEqual(json.loads(inserted[1]), evaluation)
+        self.assertEqual(len(evaluation), 1)
 
     # {
     #   "責務": {"test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input": "同じ題名のwindowがあっても、選んだwindowを画面取得と入力の対象に保つ"},
