@@ -55,6 +55,7 @@
 - [画面取得と入力のAdapter（#919）](../design/issue-919-spd-screen-input.md)
 - [SpdHostの並列実行安全性と停止失敗の記録（#942）](../design/issue-942-spd-host-parallel.md)
 - [SPDの画面の大きさを1280×720に固定する（#945）](../design/issue-945-spd-fixed-resolution.md)
+- [SpdHostの起動タイムアウトを初回ビルドと分ける（#960）](../design/issue-960-spd-startup-timeout.md)
 - [SPDのCIが保証すること・しないこと、合成HUD画面の試験（#946）](../design/issue-946-spd-ci-guarantee.md)
 - [セーブの読み取りと照合（#920）](../design/issue-920-spd-save-reader.md)
 - [画面からの値の認識の調査（#921）](../design/issue-921-spd-screen-recognition.md)

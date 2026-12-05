@@ -17,6 +17,7 @@ from ai_game_player.spd_host_commands import (
     data_home,
     game_command,
     host_environment,
+    spd_is_built,
     window_manager_command,
     xvfb_command,
 )
@@ -60,7 +61,7 @@ class SpdHost:
     # {
     #   責務: [__init__: 設定と、外部との接点（起動・停止・ディスプレイ確認・時計）を受け取る。既定は実プロセスと実時計]
     #   処理: [受け取った値を保持し、起動済みプロセスの一覧とロックを空にする。この時点では何も起動・確保しない]
-    #   引数: [config: 検査済みの設定, base_env: 環境変数の元。Noneならos.environ, 他は試験用の差し替え口] 戻り値: [なし]
+    #   引数: [config: 検査済みの設定, base_env: 環境変数の元。Noneならos.environ, is_built: SPDがビルド済みかの判定, 他は試験用の差し替え口] 戻り値: [なし]
     # }
     def __init__(
         self,
@@ -74,6 +75,7 @@ class SpdHost:
         sleeper: Callable[[float], None] = time.sleep,
         in_use: Callable[[str], bool] = display_in_use,
         claim_dir: Path = CLAIM_DIR,
+        is_built: Callable[[SpdHostConfig], bool] = spd_is_built,
     ) -> None:
         self._config = config
         self._base_env = dict(os.environ if base_env is None else base_env)
@@ -84,6 +86,7 @@ class SpdHost:
         self._sleeper = sleeper
         self._display_in_use = in_use
         self._claim_dir = claim_dir
+        self._is_built = is_built
         self._work_lock: FileLock | None = None
         self._display_lock: FileLock | None = None
         self._requested_display = config.display
@@ -281,12 +284,17 @@ class SpdHost:
             self._sleeper(POLL_SECONDS)
 
     # {
-    #   責務: [_wait_for_game_ready: ゲームのログに描画の初期化の目印が出るまで待つ]
+    #   責務: [_wait_for_game_ready: ゲームのログに描画の初期化の目印が出るまで待つ。未ビルドに見え、first_build_timeout_sがあれば、その上限（startup_timeout_sより短くならない）で待つ]
+    #   処理: [上限を決めてから、ログの目印・ゲームの終了・時間切れの順に調べて繰り返す]
     #   引数: [game: ゲームのPopen相当] 戻り値: [なし]
     #   エラー: [SpdHostFailure(START_FAILED): 準備の前にゲームが終了, SpdHostFailure(GAME_NOT_READY): 時間内に目印が出ない]
     # }
     def _wait_for_game_ready(self, game: Any) -> None:
-        deadline = self._clock() + self._config.startup_timeout_s
+        limit = self._config.startup_timeout_s
+        first_build = self._config.first_build_timeout_s
+        if first_build is not None and not self._is_built(self._config):
+            limit = max(limit, first_build)
+        deadline = self._clock() + limit
         path = log_path(self._config, "game")
         while True:
             if self._config.ready_marker in self._read_log(path):

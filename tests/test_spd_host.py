@@ -11,6 +11,7 @@ from ai_game_player.spd_host import SpdHost
 from ai_game_player.spd_host_commands import (
     game_command,
     host_environment,
+    spd_is_built,
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
@@ -68,7 +69,13 @@ class FakeWorld:
     """起動・停止・ディスプレイ・時計の偽物。起動と停止の順序を記録する。"""
 
     def __init__(
-        self, marker="READY", display_ok=True, exits=None, fail_start=None, stuck=()
+        self,
+        marker="READY",
+        display_ok=True,
+        exits=None,
+        fail_start=None,
+        stuck=(),
+        ready_at=None,
     ):
         self.marker = marker
         self.display_ok = display_ok
@@ -80,6 +87,8 @@ class FakeWorld:
         self.envs = []
         self.cwds = {}
         self.now = 0.0
+        self.ready_at = ready_at  # 秒。指定すると、その時刻になるまでゲームのログに目印を出さない（初回ビルドの遅さの再現）
+        self.game_log = None
 
     def starter(self, command, env, log_path, cwd=None):
         name = log_path.stem
@@ -89,7 +98,9 @@ class FakeWorld:
         self.envs.append(env)
         self.cwds[name] = cwd
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        if name == "game" and self.marker is not None:
+        if name == "game":
+            self.game_log = log_path
+        if name == "game" and self.marker is not None and self.ready_at is None:
             log_path.write_text(f"boot\n{self.marker}\n", encoding="utf-8")
         return FakeProcess(name, self.exits.get(name))
 
@@ -105,6 +116,8 @@ class FakeWorld:
 
     def sleeper(self, seconds):
         self.now += seconds
+        if self.ready_at is not None and self.game_log and self.now >= self.ready_at:
+            self.game_log.write_text(f"boot\n{self.marker}\n", encoding="utf-8")
 
 
 class ConfigTest(unittest.TestCase):
@@ -120,6 +133,9 @@ class ConfigTest(unittest.TestCase):
             {"seed_code": "abc-def-ghi"},
             {"seed_code": "ABCDEFGHI"},
             {"startup_timeout_s": 0},
+            {"first_build_timeout_s": 0},
+            {"first_build_timeout_s": 601},
+            {"startup_timeout_s": 60, "first_build_timeout_s": 30},
             {"stop_grace_s": 9999},
             {"ready_marker": " "},
             {"spd_root": "relative"},
@@ -252,6 +268,34 @@ class HostTest(unittest.TestCase):
         with self.assertRaises(SpdHostFailure) as caught:
             host.start()
         return caught.exception.kind
+
+    def test_unbuilt_spd_waits_for_first_build_timeout_only_for_the_game(self):
+        # 未ビルドに見える時だけ、ゲームの描画待ちを first_build_timeout_s まで延ばす。目印は10秒後に出る
+        slow = {"ready_marker": "READY", "startup_timeout_s": 1.0, "first_build_timeout_s": 30.0}
+        host = self.host(FakeWorld(ready_at=10.0), **slow)
+        host._is_built = lambda config: False
+        self.assertEqual(host.start().display, ":90")  # 未ビルド: 30秒まで待つので間に合う
+        host.stop()
+        host = self.host(FakeWorld(ready_at=10.0), **slow)
+        host._is_built = lambda config: True
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # ビルド済み: 1秒で打ち切る
+
+    def test_display_wait_ignores_first_build_timeout(self):
+        world = FakeWorld(display_ok=False)
+        host = self.host(world, startup_timeout_s=1.0, first_build_timeout_s=30.0)
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+        self.assertLess(world.now, 5.0)  # 30秒まで待っていない
+
+    def test_spd_is_built_follows_the_build_directory(self):
+        config = make_config(self.root)
+        self.assertFalse(spd_is_built(config))
+        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)
+        self.assertTrue(spd_is_built(config))
+
+    def test_first_build_timeout_none_keeps_the_old_behaviour(self):
+        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
+        host._is_built = lambda config: False
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)
 
     def test_start_launches_in_order_and_returns_the_session(self):
         world = FakeWorld()
