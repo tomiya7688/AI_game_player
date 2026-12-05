@@ -14,7 +14,7 @@ Last-Checked: 2026-12-05
 
 ## 成果物
 
-- [`spd_host_config.py`](../../src/ai_game_player/spd_host_config.py): `first_build_timeout_s`（None または0〜600秒）。
+- [`spd_host_config.py`](../../src/ai_game_player/spd_host_config.py): `first_build_timeout_s`（Noneか、`startup_timeout_s`以上600秒以下。0・短すぎる値は`INVALID_CONFIG`）。
 - [`spd_host_commands.py`](../../src/ai_game_player/spd_host_commands.py): `spd_is_built`（`desktop/build/classes`があればビルド済みとみなす目安）。
 - [`spd_host.py`](../../src/ai_game_player/spd_host.py): `_wait_for_game_ready`が上限を決める。`is_built`は差し替え可能。
 - [`tests/test_spd_host.py`](../../tests/test_spd_host.py): 初回の遅い起動の再現（`ready_at`）と、既定が従来どおりであること。
@@ -36,11 +36,15 @@ Last-Checked: 2026-12-05
 
 ## テスト
 
-`tests/test_spd_host.py`: 目印が10秒後に出る偽の世界で、未ビルド（上限30秒）は成功し、ビルド済み（上限1秒）は`GAME_NOT_READY`になること。`first_build_timeout_s`が`None`なら従来どおりであること。範囲外（0・601）の拒否。
+`tests/test_spd_host.py`: 目印が10秒後に出る偽の世界で、未ビルド（上限30秒）は成功し、ビルド済み（上限1秒）は`GAME_NOT_READY`になること。`first_build_timeout_s`が`None`なら従来どおりであること。範囲外（0・601）と、`startup_timeout_s`より短い値の拒否。Xvfbの待機が`startup_timeout_s`のままであること。`spd_is_built`が一時ディレクトリの有無で変わること。
 
 ## 完了条件
 
 初回と2回目以降で、それぞれ適切な待ち時間になること。実機（SPDのビルドあり）で確認する。→ **仕組みと試験は完了、実機の確認は未了**（このため`Spec-Status`は`PARTIAL`）。
+
+## 既知の限界
+
+- 判定はディレクトリの有無だけです。初回ビルドが途中で失敗して`desktop/build/classes`が残ると「ビルド済み」と誤判定し、次回の初回待ちが短くなります。ビルド完了の確かな目印は、実機で調べます（残件）。
 
 ## 範囲外・残件
 

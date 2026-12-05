@@ -75,6 +75,13 @@ class SpdHostConfig:
                 continue
             if type(value) not in (int, float) or not 0 < value <= MAX_TIMEOUT_SECONDS:
                 problems.append(f"{name} must be in (0, {MAX_TIMEOUT_SECONDS}]")
+        first_build = self.first_build_timeout_s
+        if (
+            type(first_build) in (int, float)
+            and type(self.startup_timeout_s) in (int, float)
+            and first_build < self.startup_timeout_s
+        ):
+            problems.append("first_build_timeout_s must not be shorter than startup_timeout_s")
         if not isinstance(self.ready_marker, str) or not self.ready_marker.strip():
             problems.append("ready_marker must be a non-empty string")
         if problems:

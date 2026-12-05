@@ -11,6 +11,7 @@ from ai_game_player.spd_host import SpdHost
 from ai_game_player.spd_host_commands import (
     game_command,
     host_environment,
+    spd_is_built,
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
@@ -134,6 +135,7 @@ class ConfigTest(unittest.TestCase):
             {"startup_timeout_s": 0},
             {"first_build_timeout_s": 0},
             {"first_build_timeout_s": 601},
+            {"startup_timeout_s": 60, "first_build_timeout_s": 30},
             {"stop_grace_s": 9999},
             {"ready_marker": " "},
             {"spd_root": "relative"},
@@ -277,6 +279,18 @@ class HostTest(unittest.TestCase):
         host = self.host(FakeWorld(ready_at=10.0), **slow)
         host._is_built = lambda config: True
         self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # ビルド済み: 1秒で打ち切る
+
+    def test_display_wait_ignores_first_build_timeout(self):
+        world = FakeWorld(display_ok=False)
+        host = self.host(world, startup_timeout_s=1.0, first_build_timeout_s=30.0)
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+        self.assertLess(world.now, 5.0)  # 30秒まで待っていない
+
+    def test_spd_is_built_follows_the_build_directory(self):
+        config = make_config(self.root)
+        self.assertFalse(spd_is_built(config))
+        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)
+        self.assertTrue(spd_is_built(config))
 
     def test_first_build_timeout_none_keeps_the_old_behaviour(self):
         host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
