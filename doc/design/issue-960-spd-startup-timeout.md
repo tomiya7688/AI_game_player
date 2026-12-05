@@ -1,6 +1,6 @@
 Spec-Status: PARTIAL
 Depends-On: #942（SpdHostの並列実行。完了）、#945（画面の大きさ固定。完了）
-Decision-Gaps: 「ビルド済み」の見分け方（`desktop/build/classes`の有無）が、実機のSPDで正しいかは未確認です。
+Decision-Gaps: 目印を置く`desktop/build`が、実機のSPDのgradle出力の場所と合っているかは未確認です（合わない場合は目印が作られず、常に長く待つだけで安全です）。
 Parent: #960
 Last-Checked: 2026-12-05
 
@@ -15,7 +15,7 @@ Last-Checked: 2026-12-05
 ## 成果物
 
 - [`spd_host_config.py`](../../src/ai_game_player/spd_host_config.py): `first_build_timeout_s`（Noneか、`startup_timeout_s`以上600秒以下。0・短すぎる値は`INVALID_CONFIG`）。
-- [`spd_host_commands.py`](../../src/ai_game_player/spd_host_commands.py): `spd_is_built`（`desktop/build/classes`があればビルド済みとみなす目安）。
+- [`spd_host_commands.py`](../../src/ai_game_player/spd_host_commands.py): `spd_is_built`・`mark_spd_built`（ホストが、ゲームの描画まで起動できた時に`desktop/build/spd_host_ready`を残す。これがあれば「ビルド済み」）。
 - [`spd_host.py`](../../src/ai_game_player/spd_host.py): `_wait_for_game_ready`が上限を決める。`is_built`は差し替え可能。
 - [`tests/test_spd_host.py`](../../tests/test_spd_host.py): 初回の遅い起動の再現（`ready_at`）と、既定が従来どおりであること。
 
@@ -36,16 +36,16 @@ Last-Checked: 2026-12-05
 
 ## テスト
 
-`tests/test_spd_host.py`: 目印が10秒後に出る偽の世界で、未ビルド（上限30秒）は成功し、ビルド済み（上限1秒）は`GAME_NOT_READY`になること。`first_build_timeout_s`が`None`なら従来どおりであること。範囲外（0・601）と、`startup_timeout_s`より短い値の拒否。Xvfbの待機が`startup_timeout_s`のままであること。`spd_is_built`が一時ディレクトリの有無で変わること。
+`tests/test_spd_host.py`: 目印が10秒後に出る偽の世界で、未ビルド（上限30秒）は成功し、ビルド済み（上限1秒）は`GAME_NOT_READY`になること。`first_build_timeout_s`が`None`なら従来どおりであること。範囲外（0・601）と、`startup_timeout_s`より短い値の拒否。Xvfbの待機が`startup_timeout_s`のままであること。途中で失敗したビルドの出力（`classes`）だけが残っても「ビルド済み」にならず、起動に成功して初めて目印ができること。
 
 ## 完了条件
 
 初回と2回目以降で、それぞれ適切な待ち時間になること。実機（SPDのビルドあり）で確認する。→ **仕組みと試験は完了、実機の確認は未了**（このため`Spec-Status`は`PARTIAL`）。
 
-## 既知の限界
+## ビルド済みの見分け方
 
-- 判定はディレクトリの有無だけです。初回ビルドが途中で失敗して`desktop/build/classes`が残ると「ビルド済み」と誤判定し、次回の初回待ちが短くなります。ビルド完了の確かな目印は、実機で調べます（残件）。
+ビルド出力（`desktop/build/classes`など）の有無では、途中で失敗・中断したビルドの残りを「ビルド済み」と誤判定します。このため、**ホスト自身が成功を記録します**。ゲームの描画の目印が出て起動に成功した時に、`desktop/build/spd_host_ready`を作ります。目印が無ければ未ビルドとして長く待ちます。ビルド出力を消す（clean）と目印も消えるので、次の初回は再び長く待ちます。ビルド出力のディレクトリが無い環境では目印を作らず、常に長く待ちます（安全側）。
 
 ## 範囲外・残件
 
-- 「ビルド済み」判定が実機で正しいかの確認と、初回の実測時間に基づく既定値: SPDのビルドがある環境で行う（Issue #960は開いたままにします）。
+- `desktop/build`が実機のgradle出力の場所と合っているかの確認と、初回の実測時間に基づく既定値: SPDのビルドがある環境で行う（Issue #960は開いたままにします）。

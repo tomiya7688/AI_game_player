@@ -11,6 +11,7 @@ from ai_game_player.spd_host import SpdHost
 from ai_game_player.spd_host_commands import (
     game_command,
     host_environment,
+    mark_spd_built,
     spd_is_built,
     xvfb_command,
 )
@@ -286,11 +287,19 @@ class HostTest(unittest.TestCase):
         self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
         self.assertLess(world.now, 5.0)  # 30秒まで待っていない
 
-    def test_spd_is_built_follows_the_build_directory(self):
+    def test_build_marker_is_left_only_by_a_successful_start(self):
         config = make_config(self.root)
+        build_dir = config.spd_root / "desktop" / "build"
+        self.assertFalse(mark_spd_built(config))  # ビルド出力が無ければ何もしない
+        (build_dir / "classes").mkdir(parents=True)  # 途中で失敗したビルドの出力だけが残った状態
         self.assertFalse(spd_is_built(config))
-        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)
-        self.assertTrue(spd_is_built(config))
+        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # 起動に失敗した
+        self.assertFalse(spd_is_built(config))
+        host = self.host(FakeWorld(), ready_marker="READY")
+        host.start()
+        self.assertTrue(spd_is_built(config))  # 起動に成功して初めて「ビルド済み」になる
+        host.stop()
 
     def test_first_build_timeout_none_keeps_the_old_behaviour(self):
         host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)

@@ -59,16 +59,33 @@ def game_command(config: SpdHostConfig) -> tuple[str, ...]:
     )
 
 
-# ビルド済みの目安にするディレクトリ（SPDのチェックアウトからの相対）。保存先ではなく読み取りだけなので、データ棚卸しの対象にしない
-BUILD_MARKER_PARTS = ("desktop", "build", "classes")
+# 「このチェックアウトで、ゲームが一度は描画まで起動できた」ことを残す目印のファイル（SPDのチェックアウトの中の、ビルド出力の下）。
+# ビルドの出力の有無では、途中で失敗・中断したビルドを見分けられないため、ホスト自身が成功を記録する。ビルド出力を消せば目印も消える
+BUILD_MARKER_PARTS = ("desktop", "build", "spd_host_ready")
 
 
 # {
-#   責務: [spd_is_built: SPDがビルド済みに見えるかを返す。desktop/build/classes があればビルド済みとみなす（目安。実機での確認は未了で、Issue #960に残す）]
+#   責務: [spd_is_built: このチェックアウトで、ゲームが一度は描画まで起動できたか（初回ビルドが済んだか）を返す。ホストが残した目印のファイルの有無で決める]
 #   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool]
 # }
 def spd_is_built(config: SpdHostConfig) -> bool:
-    return Path(config.spd_root, *BUILD_MARKER_PARTS).is_dir()
+    return Path(config.spd_root, *BUILD_MARKER_PARTS).is_file()
+
+
+# {
+#   責務: [mark_spd_built: ゲームが描画まで起動できた印を残す。ビルド出力のディレクトリが無い（ビルドが別の場所・存在しない）時は何もしない]
+#   副作用: [ビルド出力の下に目印のファイルを作る。書けなくても起動は成功のまま（次回も長く待つだけ）]
+#   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool: 印を残せたか]
+# }
+def mark_spd_built(config: SpdHostConfig) -> bool:
+    marker = Path(config.spd_root, *BUILD_MARKER_PARTS)
+    if not marker.parent.is_dir():
+        return False
+    try:
+        marker.write_text("ready\n", encoding="utf-8")
+    except OSError:
+        return False
+    return True
 
 
 # {
