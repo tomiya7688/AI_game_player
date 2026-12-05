@@ -7,7 +7,6 @@ import unittest
 from pathlib import Path
 
 import argparse
-import fcntl
 from unittest import mock
 
 from tools import pr_wait
@@ -18,14 +17,21 @@ HOOK = (
 
 
 class PushBatchGuardTest(unittest.TestCase):
+    # {
+    #   "責務": {"run_hook": "pushのフックを、指定のコマンドを入力にして実行する"},
+    #   "処理": ["コマンドをJSONの入力にする", "文字コードをUTF-8にそろえてフックを実行する"],
+    #   "引数": {"command": "フックへ渡すコマンド文字列", "cwd": "フックを実行するリポジトリ"},
+    #   "戻り値": {"completed": "終了コードと出力を持つ実行結果"}
+    # }
     def run_hook(self, command, cwd):
         payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
-        env = dict(os.environ, TMPDIR=str(cwd))
+        # 日本語の出力を、親と子の環境設定に左右されずに読めるようにする
+        env = dict(os.environ, TMPDIR=str(cwd), PYTHONIOENCODING="utf-8")
         return subprocess.run(
             [sys.executable, str(HOOK)],
             input=payload,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             cwd=cwd,
             env=env,
         )
@@ -86,6 +92,12 @@ class WaiterTest(unittest.TestCase):
         self.assertEqual(self.run_waiter("a" * 40, dict(self.SNAP, failed=["x"]))[0], 1)
         self.assertEqual(self.run_waiter("b" * 40, self.SNAP), (4, []))
 
+    # {
+    #   "責務": {"test_second_waiter_for_the_same_head_is_refused": "同じHEADの2つ目の待機が拒否されることを検証する"},
+    #   "処理": ["待機のロックを先に取る", "待機を起動して終了コード3を確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_second_waiter_for_the_same_head_is_refused(self):
         pr = {"head": {"sha": "a" * 40, "ref": "claude/x"}}
         with (
@@ -96,7 +108,7 @@ class WaiterTest(unittest.TestCase):
                 open(Path(raw) / f"o_r-7-{'a' * 12}.lock", "w") as held,
                 mock.patch.object(pr_wait, "api", return_value=pr),
             ):
-                fcntl.flock(held, fcntl.LOCK_EX)
+                self.assertTrue(pr_wait.try_lock(held))
                 self.assertEqual(pr_wait.run(self.ARGS), 3)
 
 

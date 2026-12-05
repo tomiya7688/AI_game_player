@@ -3,8 +3,8 @@
 ## 要約
 
 - 目的: `CandidateMerger`が「同じIDなら同一対象」と無条件に統合する誤りを廃し、別の画面要素を同じ候補として実入力へ結び付けない。
-- 状態: 実装済み（Spec-Status: READY を実装）。Trace・候補UIへの理由表示の接続は後続。
-- 最終確認日: 2026-11-07
+- 状態: 実装済み（Spec-Status: READY を実装）。候補UIへの理由表示は接続済み。Traceへの理由記録は後続。
+- 最終確認日: 2026-12-05
 - 親ページ: [architecture目次](../architecture/README.md)
 - 関連: Issue [#495](https://github.com/tomiya7688/AI_game_player/issues/495)・[権限分離の正本](../architecture/autonomous_player_goal_authority.md)（候補の出所と採否の境界）
 
@@ -56,7 +56,7 @@ flowchart TD
 ## 制約と未決事項
 
 - 呼び出し元（`application_workflow`・`pipeline`）は、観測から作った`context`を渡します。ただしautomation候補には出所の文脈がないため、食い違い検出は実質的に未発動です（下記の#853）。
-- 衝突・拒否理由をTrace・候補UIへ表示する接続と、p50/p95の実測は後続で扱う。
+- 衝突・拒否理由のTrace記録と、p50/p95の実測は後続で扱います。
 - #853（一部実装）: 新しい候補は、統合済みグループの全メンバーの証拠と照合します。全員がSAMEのときだけ統合し、1人でも食い違えば曖昧として保留します。
   - 比較回数はメンバー数だけ増えますが、総比較はn(n-1)/2回以下で、上限を超えません。
   - 矩形の重なり判定は、IoU閾値より先に行います。画像由来を含まず、両方に矩形があって重ならない候補は、中心が近くても統合しません。
@@ -66,4 +66,9 @@ flowchart TD
   - OCRと画像は同一Frameの解析結果なので文脈を付けます。`ocr_texts`を外部指定した場合は別Frameの可能性があるため、OCRには付けません。
   - automationは観測に出所の情報がないため、文脈を付けません。未指定の入力元は食い違い判定の対象外です。
   - 現状はOCRと画像が同じ値になるので、食い違いが検出されるのは、automation候補が出所の文脈を持つようになってからです。
-- #853（未実装）: Trace・候補UIへの理由表示、automation候補の出所文脈、ラベル空で矩形のない近接候補の扱いは、後続で扱います。
+- #853（候補UIの理由表示を実装）: 統合で外した候補を、`describe_withheld`が表示用の一覧にします。
+  - 各項目は`action_id`・`label`・`status`（`withheld`固定）・`reason`・`explanation`・`sources`です。
+  - 候補数の超過は、候補ごとではなく1件にまとめます。
+  - 一覧は`PreparedObservation.withheld`と`PreparedSessionStep.withheld`で運び、画面の評価欄に評価結果と並べて表示します。
+  - 表示専用です。操作候補、判断の保存先（memory）、候補の説明には渡しません。
+- #853（未実装）: Traceへの理由記録、automation候補の出所文脈、ラベル空で矩形のない近接候補の扱いは、後続で扱います。
