@@ -216,11 +216,11 @@ class ApplicationWorkflowService:
         )
 
     # {
-    #   責務: [prepare_step: 利用者設定を保存し、画面取得結果と操作候補を次の判断に登録する]
-    #   処理: [判断元・人格・実入力・取得範囲の設定を保存し、認識文字・画像・任意の自動操作候補を統合して安全評価する]
-    #   引数: [settings: step開始時に確定したProvider・人格・入力・capture region設定, observation_json: UIが表示する観測JSON, candidates_json: UIが受け取った候補JSON, command: decisionまたはexecute]
-    #   戻り値: [PreparedSessionStep: Session ControllerとUIが共有する検証結果]
-    #   エラー: [ValueErrorまたはJSONDecodeError: command、観測JSON、候補JSONが不正な場合]
+    #   "責務": {"prepare_step": "利用者設定を保存し、画面取得結果と操作候補を次の判断に登録する"},
+    #   "処理": ["判断元・人格・実入力・取得範囲の設定を保存する", "認識文字・画像・任意の自動操作候補を統合して安全評価する", "評価結果と保留候補を返す"],
+    #   "引数": {"settings": "step開始時に確定したProvider・人格・入力・capture region設定", "observation_json": "UIが表示する観測JSON", "candidates_json": "UIが受け取った候補JSON", "command": "decisionまたはexecute"},
+    #   "戻り値": {"prepared_step": "Session ControllerとUIが共有する検証結果"},
+    #   "エラー": {"ValueErrorまたはJSONDecodeError": "command、観測JSON、候補JSONが不正な場合"}
     # }
     def prepare_step(
         self,

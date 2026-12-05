@@ -824,11 +824,11 @@ class Application:
             return None
 
     # {
-    #   責務: [_update_candidate_preview: 画面Observationから候補を統合し、由来と安全評価をGUIへ表示する]
-    #   処理: [画面取得のpreviewでは共有Session sourceを変更せず、連続実行stepの確定時だけ評価済み候補をsourceへ登録する]
-    #   引数: [observation: captureされた画面と検出候補, register_for_session: 評価候補をSession Pipeline sourceへ登録するか]
-    #   戻り値: [PreparedObservation: 統合候補と由来付き評価結果]
-    #   エラー: [ValueErrorまたはJSONDecodeError: 入力候補のschemaが不正な場合]
+    #   "責務": {"_update_candidate_preview": "画面Observationから候補を統合し、由来・安全評価・保留候補をGUIへ表示する"},
+    #   "処理": ["画面取得のpreviewでは共有Session sourceを変更しない", "連続実行stepの確定時だけ評価済み候補をsourceへ登録する", "評価結果と保留候補を表示する"],
+    #   "引数": {"observation": "captureされた画面と検出候補", "register_for_session": "評価候補をSession Pipeline sourceへ登録するか"},
+    #   "戻り値": {"prepared": "統合候補、由来付き評価結果、保留候補を持つPreparedObservation"},
+    #   "エラー": {"ValueErrorまたはJSONDecodeError": "入力候補のschemaが不正な場合"}
     # }
     def _update_candidate_preview(
         self,
@@ -1239,12 +1239,10 @@ class Application:
         )
 
     # {
-    #   責務: [
-    #     start_loop: 対象を検証してから連続実行を開始する
-    #   ]
-    #   処理: [入力対象と設定を検証し、Session controllerへ連続実行を依頼する。準備・開始の失敗はPlayer Seatを要確認にしてダイアログで通知する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"start_loop": "対象を検証してから連続実行を開始する"},
+    #   "処理": ["入力対象と設定を検証する", "準備した評価結果と保留候補を表示する", "Session controllerへ連続実行を依頼する", "準備・開始の失敗はPlayer Seatを要確認にしてダイアログで通知する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def start_loop(self) -> None:
         if self.session_controller.is_looping:
@@ -1339,10 +1337,10 @@ class Application:
         self._run_session_step("decision")
 
     # {
-    #   責務: [_run_session_step: UI入力を検証してSessionへ非同期stepを依頼する]
-    #   処理: [重複stepを拒否し、観測・候補・設定を更新した後にSession controllerを呼び出す。準備の失敗はPlayer Seatを要確認にしてダイアログで通知する]
-    #   引数: [command: executeなら安全評価後に実行し、decisionなら候補判断だけを行う]
-    #   戻り値: [bool: step要求を受け付けた場合はTrue]
+    #   "責務": {"_run_session_step": "UI入力を検証してSessionへ非同期stepを依頼する"},
+    #   "処理": ["重複stepを拒否する", "観測・候補・設定を更新して評価結果と保留候補を表示する", "Session controllerを呼び出す", "準備の失敗はPlayer Seatを要確認にしてダイアログで通知する"],
+    #   "引数": {"command": "executeなら安全評価後に実行し、decisionなら候補判断だけを行う"},
+    #   "戻り値": {"accepted": "step要求を受け付けた場合はTrue"}
     # }
     def _run_session_step(self, command: str) -> bool:
         if self._is_looping():

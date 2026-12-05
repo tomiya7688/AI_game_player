@@ -336,10 +336,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
         )
 
     # {
-    #   責務: [test_manual_capture_assessment_does_not_use_execution_generation: 手動画面取得の評価を実行停止状態から分離する]
-    #   処理: [停止中の手動取得では世代tokenを渡さず、連続実行stepでは現在tokenを渡す]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_manual_capture_assessment_does_not_use_execution_generation": "手動画面取得の評価を実行停止状態から分離する"},
+    #   "処理": ["停止中の手動取得では世代tokenを渡さないことを確認する", "連続実行stepでは現在tokenを渡すことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_manual_capture_assessment_does_not_use_execution_generation(self):
         observation = ScreenObservation("live", 1, 1, [])
@@ -495,6 +495,12 @@ class LiveExecutionValidationTests(unittest.TestCase):
             ],
         )
 
+    # {
+    #   "責務": {"test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input": "同じ題名のwindowがあっても、選んだwindowを画面取得と入力の対象に保つ"},
+    #   "処理": ["同じ題名の2つのwindowを一覧にする", "選択を切り替えて状態表示を確認する", "画面取得と入力が選択中のwindowを使うことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input(
         self,
     ):
@@ -796,10 +802,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
         show_error.assert_called_once()
 
     # {
-    #   責務: [test_start_loop_delegates_scheduling_to_session_controller: 連続実行のtimer所有権をSession controllerへ委譲する]
-    #   処理: [validなdry-run設定でApplicationが独自callbackを登録せずcontroller.start_loopを呼ぶことを確認する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_start_loop_delegates_scheduling_to_session_controller": "連続実行のtimer所有権をSession controllerへ委譲することを検証する"},
+    #   "処理": ["validなdry-run設定でstart_loopを呼ぶ", "独自callbackを登録せずcontroller.start_loopを呼ぶことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_start_loop_delegates_scheduling_to_session_controller(self):
         application = self.make_application(live=False)
@@ -824,10 +830,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
         self.assertTrue(application.session_controller.is_looping)
 
     # {
-    #   責務: [test_single_step_delegates_to_session_controller: 1回分の判断操作をSession controllerへ委譲する]
-    #   処理: [validなdry-run設定でApplication.run_and_executeがSession controller.stepを呼ぶことを確認する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_single_step_delegates_to_session_controller": "1回分の判断操作をSession controllerへ委譲することを検証する"},
+    #   "処理": ["validなdry-run設定でrun_and_executeを呼ぶ", "Session controller.stepが呼ばれることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_single_step_delegates_to_session_controller(self):
         application = self.make_application(live=False)
