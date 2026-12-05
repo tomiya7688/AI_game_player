@@ -15,7 +15,7 @@ Last-Checked: 2026-12-05
 ## 成果物
 
 - [`spd_host_config.py`](../../src/ai_game_player/spd_host_config.py): `first_build_timeout_s`（Noneか、`startup_timeout_s`以上600秒以下。0・短すぎる値は`INVALID_CONFIG`）。
-- [`spd_host_commands.py`](../../src/ai_game_player/spd_host_commands.py): `spd_is_built`・`mark_spd_built`（ホストが、ゲームの描画まで起動できた時に`desktop/build/spd_host_ready`を残す。これがあれば「ビルド済み」）。
+- [`spd_host_commands.py`](../../src/ai_game_player/spd_host_commands.py): `spd_revision`・`spd_is_built`・`mark_spd_built`（ホストが、ゲームの描画まで起動できた時に`desktop/build/spd_host_ready`へ今のコミットIDを書く。今の版と同じなら「ビルド済み」）。
 - [`spd_host.py`](../../src/ai_game_player/spd_host.py): `_wait_for_game_ready`が上限を決める。`is_built`は差し替え可能。
 - [`tests/test_spd_host.py`](../../tests/test_spd_host.py): 初回の遅い起動の再現（`ready_at`）と、既定が従来どおりであること。
 
@@ -36,7 +36,7 @@ Last-Checked: 2026-12-05
 
 ## テスト
 
-`tests/test_spd_host.py`: 目印が10秒後に出る偽の世界で、未ビルド（上限30秒）は成功し、ビルド済み（上限1秒）は`GAME_NOT_READY`になること。`first_build_timeout_s`が`None`なら従来どおりであること。範囲外（0・601）と、`startup_timeout_s`より短い値の拒否。Xvfbの待機が`startup_timeout_s`のままであること。途中で失敗したビルドの出力（`classes`）だけが残っても「ビルド済み」にならず、起動に成功して初めて目印ができること。
+`tests/test_spd_host.py`: 目印が10秒後に出る偽の世界で、未ビルド（上限30秒）は成功し、ビルド済み（上限1秒）は`GAME_NOT_READY`になること。`first_build_timeout_s`が`None`なら従来どおりであること。範囲外（0・601）と、`startup_timeout_s`より短い値の拒否。Xvfbの待機が`startup_timeout_s`のままであること。途中で失敗したビルドの出力だけが残っても「ビルド済み」にならず、起動に成功して初めて目印ができること。SPDの版が変わると目印が古いとみなされること。分離HEAD・書けない場合。
 
 ## 完了条件
 
@@ -44,7 +44,12 @@ Last-Checked: 2026-12-05
 
 ## ビルド済みの見分け方
 
-ビルド出力（`desktop/build/classes`など）の有無では、途中で失敗・中断したビルドの残りを「ビルド済み」と誤判定します。このため、**ホスト自身が成功を記録します**。ゲームの描画の目印が出て起動に成功した時に、`desktop/build/spd_host_ready`を作ります。目印が無ければ未ビルドとして長く待ちます。ビルド出力を消す（clean）と目印も消えるので、次の初回は再び長く待ちます。ビルド出力のディレクトリが無い環境では目印を作らず、常に長く待ちます（安全側）。
+ビルド出力（`desktop/build/classes`など）の有無では、途中で失敗・中断したビルドの残りを「ビルド済み」と誤判定します。また、目印だけでは、SPDを更新（git pullなど）した後の再ビルドを「ビルド済み」と誤判定します。このため、次のようにしました。
+
+- ホスト自身が成功を記録します。ゲームの描画の目印が出て起動に成功した時に、`desktop/build/spd_host_ready`へ、**その時のSPDのコミットID**（`.git/HEAD`から読む）を書きます。
+- 「ビルド済み」は、目印の中身が**今のコミットIDと同じ時だけ**です。目印が無い、読めない、版が違う（SPDを更新した）、今の版が決められない（gitのチェックアウトでない・packed-refsだけの参照など）時は、未ビルドとして長く待ちます（安全側）。
+- 書き込みに失敗しても起動は成功のままで、次回も長く待つだけです。
+- 限界: コミットされていない変更は検知しません（その場合は、前の版のビルドと同じ上限で待ちます）。
 
 ## 範囲外・残件
 

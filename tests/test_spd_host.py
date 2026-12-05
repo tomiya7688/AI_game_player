@@ -287,11 +287,18 @@ class HostTest(unittest.TestCase):
         self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
         self.assertLess(world.now, 5.0)  # 30秒まで待っていない
 
+    def make_checkout(self, config, revision="a" * 40):
+        git = config.spd_root / ".git"
+        (git / "refs" / "heads").mkdir(parents=True)
+        (git / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+        (git / "refs" / "heads" / "main").write_text(revision + "\n", encoding="utf-8")
+        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)  # 途中で失敗したビルドの出力だけがある状態
+        return git / "refs" / "heads" / "main"
+
     def test_build_marker_is_left_only_by_a_successful_start(self):
         config = make_config(self.root)
-        build_dir = config.spd_root / "desktop" / "build"
-        self.assertFalse(mark_spd_built(config))  # ビルド出力が無ければ何もしない
-        (build_dir / "classes").mkdir(parents=True)  # 途中で失敗したビルドの出力だけが残った状態
+        self.assertFalse(mark_spd_built(config))  # gitのチェックアウトでなければ版が決められず、何もしない
+        self.make_checkout(config)
         self.assertFalse(spd_is_built(config))
         host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
         self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # 起動に失敗した
@@ -300,6 +307,24 @@ class HostTest(unittest.TestCase):
         host.start()
         self.assertTrue(spd_is_built(config))  # 起動に成功して初めて「ビルド済み」になる
         host.stop()
+
+    def test_marker_from_an_older_spd_revision_is_not_built(self):
+        config = make_config(self.root)
+        ref = self.make_checkout(config, "a" * 40)
+        self.assertTrue(mark_spd_built(config))
+        self.assertTrue(spd_is_built(config))
+        ref.write_text("b" * 40 + "\n", encoding="utf-8")  # SPDを更新した（再ビルドが要る）
+        self.assertFalse(spd_is_built(config))
+
+    def test_detached_head_is_a_revision_and_unwritable_marker_is_not_fatal(self):
+        config = make_config(self.root)
+        git = config.spd_root / ".git"
+        git.mkdir(parents=True)
+        (git / "HEAD").write_text("c" * 40 + "\n", encoding="utf-8")
+        self.assertFalse(mark_spd_built(config))  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
+        (config.spd_root / "desktop" / "build").mkdir(parents=True)
+        self.assertTrue(mark_spd_built(config))
+        self.assertTrue(spd_is_built(config))
 
     def test_first_build_timeout_none_keeps_the_old_behaviour(self):
         host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)

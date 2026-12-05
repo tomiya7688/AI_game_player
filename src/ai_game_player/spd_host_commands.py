@@ -64,26 +64,56 @@ def game_command(config: SpdHostConfig) -> tuple[str, ...]:
 BUILD_MARKER_PARTS = ("desktop", "build", "spd_host_ready")
 
 
+GIT_HEAD_PARTS = (".git", "HEAD")
+GIT_DIR_NAME = ".git"
+GIT_REF_PREFIX = "ref: "
+
+
 # {
-#   責務: [spd_is_built: このチェックアウトで、ゲームが一度は描画まで起動できたか（初回ビルドが済んだか）を返す。ホストが残した目印のファイルの有無で決める]
+#   責務: [spd_revision: SPDのチェックアウトの版（gitのコミットID）を返す。SPDを更新すると変わり、目印が古いビルドのものかを見分けるのに使う]
+#   処理: [.git/HEADを読み、ブランチ参照ならその参照の中身（コミットID）を返す。gitのチェックアウトでない・読めない・参照が解決できない時はNone]
+#   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [str|None]
+# }
+def spd_revision(config: SpdHostConfig) -> str | None:
+    try:
+        head = Path(config.spd_root, *GIT_HEAD_PARTS).read_text(encoding="utf-8").strip()
+        if not head.startswith(GIT_REF_PREFIX):
+            return head or None  # 分離HEAD: コミットIDそのもの
+        reference = head[len(GIT_REF_PREFIX) :]
+        return Path(config.spd_root, GIT_DIR_NAME, *reference.split("/")).read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None  # packed-refsだけの参照などは、版を決められない（安全側＝未ビルド扱い）
+
+
+# {
+#   責務: [spd_is_built: このチェックアウトの今の版で、ゲームが一度は描画まで起動できたか（初回ビルドが済んだか）を返す。目印のファイルの中身が、今の版と同じ時だけ真]
+#   処理: [今の版が決められなければ偽。目印が無い・読めない・版が違う（SPDを更新した）なら偽]
 #   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool]
+#   補足: [コミットされていない変更は検知しない。その場合は、前の版のビルドと同じ上限で待つ]
 # }
 def spd_is_built(config: SpdHostConfig) -> bool:
-    return Path(config.spd_root, *BUILD_MARKER_PARTS).is_file()
+    revision = spd_revision(config)
+    if revision is None:
+        return False
+    try:
+        return Path(config.spd_root, *BUILD_MARKER_PARTS).read_text(encoding="utf-8").strip() == revision
+    except OSError:
+        return False
 
 
 # {
-#   責務: [mark_spd_built: ゲームが描画まで起動できた印を残す。ビルド出力のディレクトリが無い（ビルドが別の場所・存在しない）時は何もしない]
-#   副作用: [ビルド出力の下に目印のファイルを作る。書けなくても起動は成功のまま（次回も長く待つだけ）]
+#   責務: [mark_spd_built: ゲームが描画まで起動できた印を、今の版を中身にして残す]
+#   処理: [今の版が決められない、またはビルド出力のディレクトリが無い・書けない時は、何もせずFalse]
+#   副作用: [ビルド出力の下に目印のファイルを書く。書けなくても起動は成功のまま（次回も長く待つだけ）]
 #   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool: 印を残せたか]
 # }
 def mark_spd_built(config: SpdHostConfig) -> bool:
-    marker = Path(config.spd_root, *BUILD_MARKER_PARTS)
-    if not marker.parent.is_dir():
+    revision = spd_revision(config)
+    if revision is None:
         return False
     try:
-        marker.write_text("ready\n", encoding="utf-8")
-    except OSError:
+        Path(config.spd_root, *BUILD_MARKER_PARTS).write_text(revision + "\n", encoding="utf-8")
+    except OSError:  # ディレクトリが無い・書き込めない
         return False
     return True
 
