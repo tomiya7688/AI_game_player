@@ -114,6 +114,8 @@ class ConfigTest(unittest.TestCase):
         bad = [
             {"display": "90"},
             {"width": 100},
+            {"width": 1920, "height": 1080},
+            {"height": 1080},
             {"height": "720"},
             {"seed_code": "abc-def-ghi"},
             {"seed_code": "ABCDEFGHI"},
