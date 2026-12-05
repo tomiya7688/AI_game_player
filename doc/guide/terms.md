@@ -30,7 +30,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 
 | 言葉 | ここでの意味 | 設計書 | ソースコード |
 |---|---|---|---|
-| SpdHost | SPDを仮想画面（画面を持たない環境で動く見えない画面。Xvfbという仕組みで、大きさは1280×720）の中で起動し、閉じるまでの面倒を見る部品です。2つ同時に動かしても、displayと保存先を取り合わないよう排他します。 | [接続設計](../design/issue-914-spd-connection-design.md)、[並列実行](../design/issue-942-spd-host-parallel.md)、[画面の大きさ固定](../design/issue-945-spd-fixed-resolution.md) | `src/ai_game_player/spd_host.py` |
+| SpdHost | SPDを仮想画面（画面を持たない環境で動く見えない画面。Xvfbという仕組みで、大きさは1280×720）の中で起動し、閉じるまでの面倒を見る部品です。2つ同時に動かしても、displayと保存先を取り合わないよう排他します。 | [接続設計](../design/issue-914-spd-connection-design.md)、[並列実行](../design/issue-942-spd-host-parallel.md)、[画面の大きさ固定](../design/issue-945-spd-fixed-resolution.md)、[起動タイムアウト](../design/issue-960-spd-startup-timeout.md) | `src/ai_game_player/spd_host.py` |
 | 画面入力アダプタ | 画面を取り、キー・クリックを送る部品です。SPDの内部を覗かず、人間と同じ画面だけを使います。 | [画面入力](../design/issue-919-spd-screen-input.md)、[再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter.py`、`spd_x11_driver.py`、`spd_screen_driver.py` |
 | セーブ読み取り | ゲームが保存するファイル（game.dat、depth*.datなど）から、HP・階・床や敵の位置を読む処理です。**正解データとして使うだけ**で、ミスクが見る情報ではありません。 | [セーブ読み取り](../design/issue-920-spd-save-reader.md)、[保存のタイミング](../design/issue-917-spd-save-timing.md) | `src/ai_game_player/spd_save_reader.py`、`spd_save_check.py` |
 | HUD | 画面の左上などに出るHP・経験値・階の数字の表示です。 | [HUD数字の認識の方針](../design/issue-929-spd-hud-glyph-recognition.md) | `src/ai_game_player/spd_hud_recognizer.py` ほか`spd_hud_*.py` |

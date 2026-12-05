@@ -60,6 +60,14 @@ def game_command(config: SpdHostConfig) -> tuple[str, ...]:
 
 
 # {
+#   責務: [spd_is_built: SPDがビルド済みに見えるかを返す。desktop/build/classes があればビルド済みとみなす（目安。実機での確認は未了で、Issue #960に残す）]
+#   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool]
+# }
+def spd_is_built(config: SpdHostConfig) -> bool:
+    return (config.spd_root / "desktop" / "build" / "classes").is_dir()
+
+
+# {
 #   責務: [data_home: XDG_DATA_HOME に使う、隔離した保存先の親ディレクトリを返す]
 #   引数: [config: work_dirを持つ設定] 戻り値: [work_dir配下のdataディレクトリ]
 # }
