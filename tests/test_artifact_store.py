@@ -24,13 +24,20 @@ class ArtifactStoreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = FileSystemArtifactStore(Path(directory))
             payload = b"frame bytes\x00\x01"
-            reference = store.put(payload, media_type="image/png", artifact_type="frame.raw", sensitive=True)
+            reference = store.put(
+                payload,
+                media_type="image/png",
+                artifact_type="frame.raw",
+                sensitive=True,
+            )
 
             self.assertEqual(hashlib.sha256(payload).hexdigest(), reference.sha256)
             self.assertEqual(f"sha256.{reference.sha256}", reference.artifact_id)
             self.assertEqual(payload, store.read(reference))
             metadata = store.verify(reference)
-            restored = ArtifactMetadata.from_dict(json.loads(json.dumps(metadata.to_dict())))
+            restored = ArtifactMetadata.from_dict(
+                json.loads(json.dumps(metadata.to_dict()))
+            )
             self.assertEqual(metadata, restored)
             self.assertTrue(metadata.sensitive)
             self.assertEqual("frame.raw", metadata.artifact_type)
@@ -40,15 +47,25 @@ class ArtifactStoreTest(unittest.TestCase):
     def test_duplicate_content_reuses_object_and_conflicting_metadata_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             store = FileSystemArtifactStore(Path(directory))
-            first = store.put(b"same bytes", media_type="application/octet-stream", sensitive=False)
-            second = store.put(b"same bytes", media_type="application/octet-stream", sensitive=False)
+            first = store.put(
+                b"same bytes", media_type="application/octet-stream", sensitive=False
+            )
+            second = store.put(
+                b"same bytes", media_type="application/octet-stream", sensitive=False
+            )
 
             self.assertEqual(first, second)
             self.assertEqual(1, len(tuple(store._iter_digests())))
-            with self.assertRaisesRegex(ArtifactIntegrityError, "metadata does not match"):
+            with self.assertRaisesRegex(
+                ArtifactIntegrityError, "metadata does not match"
+            ):
                 store.put(b"same bytes", media_type="image/png", sensitive=False)
             with self.assertRaisesRegex(ArtifactIntegrityError, "artifact_type"):
-                store.put(b"same bytes", media_type="application/octet-stream", artifact_type="video.segment")
+                store.put(
+                    b"same bytes",
+                    media_type="application/octet-stream",
+                    artifact_type="video.segment",
+                )
 
     def test_reference_integrity_detects_missing_tampered_and_wrong_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -72,7 +89,9 @@ class ArtifactStoreTest(unittest.TestCase):
             root = Path(directory)
             store = FileSystemArtifactStore(root)
             reference = store.put(b"payload", media_type="application/octet-stream")
-            metadata_path = root / reference.sha256[:2] / reference.sha256 / "metadata.json"
+            metadata_path = (
+                root / reference.sha256[:2] / reference.sha256 / "metadata.json"
+            )
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
             metadata["size_bytes"] += 1
             metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
@@ -86,7 +105,9 @@ class ArtifactStoreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = FileSystemArtifactStore(Path(directory))
             kept = store.put(b"referenced", media_type="application/octet-stream")
-            orphan = store.put(b"not referenced", media_type="video/mp4", sensitive=True)
+            orphan = store.put(
+                b"not referenced", media_type="video/mp4", sensitive=True
+            )
 
             self.assertEqual((orphan.sha256,), store.find_orphans((kept,)))
             self.assertEqual(b"not referenced", store.read(orphan))
@@ -114,7 +135,9 @@ class ArtifactStoreTest(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=6) as pool:
                 references = tuple(
                     pool.map(
-                        lambda _: store.put(payload, media_type="application/octet-stream"),
+                        lambda _: store.put(
+                            payload, media_type="application/octet-stream"
+                        ),
                         range(12),
                     )
                 )

@@ -14,8 +14,12 @@ class LoopGuardTest(unittest.TestCase):
 
     def test_detects_nearly_same_perceptual_hashes(self):
         guard = LoopGuard(3)
-        first = ScreenObservation("menu", 10, 10, features={"perceptual_hash": "0000000000000000"})
-        near = ScreenObservation("menu", 10, 10, features={"perceptual_hash": "0000000000000001"})
+        first = ScreenObservation(
+            "menu", 10, 10, features={"perceptual_hash": "0000000000000000"}
+        )
+        near = ScreenObservation(
+            "menu", 10, 10, features={"perceptual_hash": "0000000000000001"}
+        )
         self.assertFalse(guard.observe(first))
         self.assertFalse(guard.observe(near))
         self.assertTrue(guard.observe(first))

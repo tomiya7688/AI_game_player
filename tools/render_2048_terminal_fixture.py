@@ -12,7 +12,10 @@ import zlib
 from ai_game_player.game_2048_adapter import ReferenceGame2048Adapter
 from ai_game_player.models import ScreenObservation
 from ai_game_player.screen_capture import ScreenFrame
-from tools.reference_game_2048_launcher import LoopbackStaticServer, find_browser_executable
+from tools.reference_game_2048_launcher import (
+    LoopbackStaticServer,
+    find_browser_executable,
+)
 from tools.reference_game_2048_source import PinnedGameSource
 
 
@@ -23,13 +26,17 @@ VIEWPORT = {"width": 1180, "height": 850}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-directory", type=Path, default=Path("build/e2e/terminal-render"))
+    parser.add_argument(
+        "--output-directory", type=Path, default=Path("build/e2e/terminal-render")
+    )
     arguments = parser.parse_args()
     try:
         from PIL import Image
         from playwright.sync_api import sync_playwright
     except ImportError as error:
-        parser.error(f"終了画面の生成にはPillowとplaywrightが必要です。pip install Pillow playwrightを実行してください: {error}")
+        parser.error(
+            f"終了画面の生成にはPillowとplaywrightが必要です。pip install Pillow playwrightを実行してください: {error}"
+        )
     source = PinnedGameSource(Path("build/reference_games/2048"))
     source_path = source.materialize()
     output = arguments.output_directory
@@ -41,7 +48,10 @@ def main() -> int:
         "grid": {
             "size": 4,
             "cells": [
-                [{"position": {"x": x, "y": y}, "value": TERMINAL_BOARD[y][x]} for y in range(4)]
+                [
+                    {"position": {"x": x, "y": y}, "value": TERMINAL_BOARD[y][x]}
+                    for y in range(4)
+                ]
                 for x in range(4)
             ],
         },
@@ -53,12 +63,20 @@ def main() -> int:
     failed = False
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(executable_path=str(find_browser_executable()), headless=True)
+            browser = playwright.chromium.launch(
+                executable_path=str(find_browser_executable()), headless=True
+            )
             try:
                 for scale in RENDER_SCALES:
-                    page = browser.new_page(viewport=VIEWPORT, device_scale_factor=scale)
+                    page = browser.new_page(
+                        viewport=VIEWPORT, device_scale_factor=scale
+                    )
                     try:
-                        page.add_init_script('localStorage.setItem("gameState", JSON.stringify(' + json.dumps(state) + '));')
+                        page.add_init_script(
+                            'localStorage.setItem("gameState", JSON.stringify('
+                            + json.dumps(state)
+                            + "));"
+                        )
                         page.goto(url)
                         page.locator(".game-message.game-over").wait_for()
                         # 固定版CSSのdelay 1200ms + fade-in 800msが完了するまで待つ。
@@ -69,16 +87,27 @@ def main() -> int:
                         page.evaluate("document.fonts.ready")
                         png = page.screenshot()
                         image = Image.open(io.BytesIO(png)).convert("RGBA")
-                        frame = ScreenFrame(image.width, image.height, image.tobytes("raw", "BGRA"))
+                        frame = ScreenFrame(
+                            image.width, image.height, image.tobytes("raw", "BGRA")
+                        )
                         adapted, candidates = ReferenceGame2048Adapter().adapt(
-                            frame, ScreenObservation("rendered-2048-terminal", frame.width, frame.height)
+                            frame,
+                            ScreenObservation(
+                                "rendered-2048-terminal", frame.width, frame.height
+                            ),
                         )
                         game_state = adapted.features["game_2048"]
-                        passed = game_state["board"] == TERMINAL_BOARD and game_state["game_over"] is True and not candidates
+                        passed = (
+                            game_state["board"] == TERMINAL_BOARD
+                            and game_state["game_over"] is True
+                            and not candidates
+                        )
                         failed = failed or not passed
                         name = f"terminal-{scale:g}"
                         (output / f"{name}.png").write_bytes(png)
-                        (output / f"{name}.bgra.zlib").write_bytes(zlib.compress(frame.bgra))
+                        (output / f"{name}.bgra.zlib").write_bytes(
+                            zlib.compress(frame.bgra)
+                        )
                         manifest = {
                             "source_commit": source.lock["commit"],
                             "browser_version": browser.version,
@@ -94,9 +123,12 @@ def main() -> int:
                             "candidate_count": len(candidates),
                         }
                         (output / f"{name}.json").write_text(
-                            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8",
                         )
-                        print(f"{name}: board_match={passed}, confidence={game_state['confidence']}")
+                        print(
+                            f"{name}: board_match={passed}, confidence={game_state['confidence']}"
+                        )
                     finally:
                         page.close()
             finally:

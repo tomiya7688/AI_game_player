@@ -14,7 +14,6 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
 import re
 import subprocess
@@ -24,11 +23,34 @@ import time
 from pathlib import Path
 
 DEFAULT_REPO = "tomiya7688/AI_game_player"
-FAILED = {"failure", "timed_out", "action_required", "startup_failure"}
+PASSING = {
+    "success",
+    "neutral",
+    "skipped",
+}  # 完了していて、これ以外（cancelled・failure等）は成功とみなさない
 STATE_DIR = Path(tempfile.gettempdir()) / "pr_wait"
 QUIET_SECONDS = (
     120  # CI完了後、レビューコメント数がこの間変わらなければ「出揃った」とみなす
 )
+
+
+# {
+#   責務: [try_lock: ファイルの排他ロックを非ブロックで取る（Windowsはmsvcrt、それ以外はfcntl）]
+#   引数: [handle: 開いたファイル] 戻り値: [bool: 取れたか]
+# }
+def try_lock(handle) -> bool:
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
 
 
 # {
@@ -59,12 +81,28 @@ def pending_marker(branch: str) -> Path:
 def snapshot(repo: str, number: int, head: str) -> dict:
     runs = api(f"repos/{repo}/commits/{head}/check-runs?per_page=100")["check_runs"]
     threads = api(f"repos/{repo}/pulls/{number}/ccr/review_threads")
+    reviews = api(f"repos/{repo}/pulls/{number}/reviews?per_page=100")
+    issue_comments = api(f"repos/{repo}/issues/{number}/comments?per_page=100")
+    latest = {
+        r["user"]["login"]: r["state"]
+        for r in reviews
+        if r.get("user") and r["state"] != "COMMENTED"
+    }
     return {
         "incomplete": sum(1 for r in runs if r["status"] != "completed"),
-        "failed": [r["name"] for r in runs if r.get("conclusion") in FAILED],
+        "failed": [
+            r["name"]
+            for r in runs
+            if r["status"] == "completed" and r.get("conclusion") not in PASSING
+        ],
+        "changes_requested": sum(
+            1 for state in latest.values() if state == "CHANGES_REQUESTED"
+        ),
         "total": len(runs),
         "unresolved": sum(1 for t in threads if not t.get("resolved")),
-        "comments": sum(len(t.get("comment_ids", [])) for t in threads),
+        "comments": sum(len(t.get("comment_ids", [])) for t in threads)
+        + len(reviews)
+        + len(issue_comments),
     }
 
 
@@ -74,13 +112,19 @@ def snapshot(repo: str, number: int, head: str) -> dict:
 #   引数: [args: コマンド行] 戻り値: [int: 終了コード]
 # }
 def run(args: argparse.Namespace) -> int:
-    pr = api(f"repos/{args.repo}/pulls/{args.number}")
+    try:
+        pr = api(f"repos/{args.repo}/pulls/{args.number}")
+    except RuntimeError as error:
+        print(f"ERROR: PRを取得できません: {error}")
+        return 5
     head, branch = pr["head"]["sha"], pr["head"]["ref"]
     STATE_DIR.mkdir(mode=0o700, exist_ok=True)
-    lock = open(STATE_DIR / f"{args.number}-{head[:12]}.lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
+    slug = re.sub(r"[^A-Za-z0-9._-]", "_", args.repo)
+    lock = open(
+        STATE_DIR / f"{slug}-{args.number}-{head[:12]}.lock", "w", encoding="utf-8"
+    )
+    if not try_lock(lock):
+        lock.close()
         print(
             f"DUPLICATE: PR {args.number} head {head[:7]} の待機は既に走っています。何もしません。"
         )
@@ -89,7 +133,7 @@ def run(args: argparse.Namespace) -> int:
     marker.write_text(f"{head}\n{time.time()}\n", encoding="utf-8")
     try:
         start = time.monotonic()
-        last_comments, last_change = -1, time.monotonic()
+        last_comments, last_change, ci_done_at = -1, time.monotonic(), None
         while time.monotonic() - start < args.max:
             time.sleep(args.poll)
             try:
@@ -104,16 +148,25 @@ def run(args: argparse.Namespace) -> int:
             if snap["comments"] != last_comments:
                 last_comments, last_change = snap["comments"], time.monotonic()
             ci_done = snap["incomplete"] == 0 and snap["total"] > 0
-            reviews_settled = (
-                time.monotonic() - last_change >= QUIET_SECONDS
-                or time.monotonic() - start >= args.review_grace
+            if ci_done and ci_done_at is None:
+                ci_done_at = (
+                    time.monotonic()
+                )  # レビューの猶予は、CIが終わってから数える
+            now = time.monotonic()
+            reviews_settled = ci_done_at is not None and (
+                now - max(last_change, ci_done_at) >= QUIET_SECONDS
+                or now - ci_done_at >= args.review_grace
             )
             if ci_done and reviews_settled:
-                verdict = "FIX" if snap["failed"] or snap["unresolved"] else "DONE"
-                print(
-                    f"{verdict}: head {head[:7]} CI {snap['total']}件 失敗 {snap['failed']} 未解決スレッド {snap['unresolved']}"
+                verdict = (
+                    "FIX"
+                    if snap["failed"] or snap["unresolved"] or snap["changes_requested"]
+                    else "DONE"
                 )
-                digest = subprocess.run(
+                print(
+                    f"{verdict}: head {head[:7]} CI {snap['total']}件 失敗 {snap['failed']} 未解決スレッド {snap['unresolved']} 変更要求 {snap['changes_requested']}"
+                )
+                digest = subprocess.run(  # nosec B603 - 引数は固定のスクリプトと数値のみ
                     [
                         sys.executable,
                         str(Path(__file__).with_name("pr_digest.py")),

@@ -32,7 +32,9 @@ def write_state(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Deterministic GUI target for Kadoka Windows E2E validation")
+    parser = argparse.ArgumentParser(
+        description="Deterministic GUI target for Kadoka Windows E2E validation"
+    )
     parser.add_argument("--state-file", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=24)
     parser.add_argument("--title", default="Kadoka E2E Sample Game")
@@ -57,7 +59,9 @@ def main() -> int:
         if completed:
             button = (120, 125, 400, 225)
             canvas.create_rectangle(*button, fill="#f5f5f5", outline="#f5f5f5")
-            canvas.create_text(260, 175, text="COMPLETE", fill="#101010", font=("Segoe UI", 24, "bold"))
+            canvas.create_text(
+                260, 175, text="COMPLETE", fill="#101010", font=("Segoe UI", 24, "bold")
+            )
             write_state(args.state_file, step, args.steps, None)
             return
         positions = ((60, 90), (220, 90), (60, 210), (220, 210))

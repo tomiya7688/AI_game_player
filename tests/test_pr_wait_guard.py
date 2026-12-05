@@ -53,7 +53,14 @@ class PushBatchGuardTest(unittest.TestCase):
 
 class WaiterTest(unittest.TestCase):
     ARGS = argparse.Namespace(number=7, repo="o/r", review_grace=0, poll=0, max=5)
-    SNAP = {"incomplete": 0, "failed": [], "total": 3, "unresolved": 0, "comments": 0}
+    SNAP = {
+        "incomplete": 0,
+        "failed": [],
+        "total": 3,
+        "unresolved": 0,
+        "changes_requested": 0,
+        "comments": 0,
+    }
 
     def run_waiter(self, head_after, snap):
         pr = {"head": {"sha": "a" * 40, "ref": "claude/x"}}
@@ -86,7 +93,7 @@ class WaiterTest(unittest.TestCase):
             mock.patch.object(pr_wait, "STATE_DIR", Path(raw)),
         ):
             with (
-                open(Path(raw) / f"7-{'a' * 12}.lock", "w") as held,
+                open(Path(raw) / f"o_r-7-{'a' * 12}.lock", "w") as held,
                 mock.patch.object(pr_wait, "api", return_value=pr),
             ):
                 fcntl.flock(held, fcntl.LOCK_EX)

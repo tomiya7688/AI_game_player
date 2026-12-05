@@ -12,7 +12,11 @@ from pathlib import Path
 
 from ai_game_player.action_executor import ActionExecutor
 from ai_game_player.models import ActionCandidate
-from ai_game_player.safety_guard import EmergencyStop, SafetyGuardConfig, WindowsTargetProbe
+from ai_game_player.safety_guard import (
+    EmergencyStop,
+    SafetyGuardConfig,
+    WindowsTargetProbe,
+)
 from ai_game_player.window_selector import WindowsWindowSelector
 
 
@@ -35,7 +39,9 @@ def wait_for_step(path: Path, expected: int, timeout_seconds: float = 3.0) -> No
         if read_step(path) == expected:
             return
         time.sleep(0.02)
-    raise RuntimeError(f"sample state did not reach step {expected}; current={read_step(path)}")
+    raise RuntimeError(
+        f"sample state did not reach step {expected}; current={read_step(path)}"
+    )
 
 
 def find_window(title: str, timeout_seconds: float = 15.0) -> int:
@@ -69,16 +75,22 @@ def ensure_foreground_window(handle: int, timeout_seconds: float = 5.0) -> None:
             user32.mouse_event(0x0002, 0, 0, 0, 0)
             user32.mouse_event(0x0004, 0, 0, 0, 0)
         time.sleep(0.05)
-    raise RuntimeError("safety CI target could not be focused for global input validation")
+    raise RuntimeError(
+        "safety CI target could not be focused for global input validation"
+    )
 
 
-def expect_blocked(executor: ActionExecutor, candidate: ActionCandidate, expected: str) -> str:
+def expect_blocked(
+    executor: ActionExecutor, candidate: ActionCandidate, expected: str
+) -> str:
     try:
         executor.execute(candidate)
     except RuntimeError as exc:
         message = str(exc)
         if expected.lower() not in message.lower():
-            raise AssertionError(f"expected block marker {expected!r}, got: {message}") from exc
+            raise AssertionError(
+                f"expected block marker {expected!r}, got: {message}"
+            ) from exc
         return message
     raise AssertionError(f"action unexpectedly executed: {candidate.action_id}")
 
@@ -92,7 +104,9 @@ def expect_inflight_stop(
 ) -> float:
     executor.rearm_safety()
     executor.record_observation()
-    timer = threading.Timer(delay_seconds, lambda: executor.trigger_emergency_stop(reason))
+    timer = threading.Timer(
+        delay_seconds, lambda: executor.trigger_emergency_stop(reason)
+    )
     timer.start()
     started = time.monotonic()
     try:
@@ -101,7 +115,9 @@ def expect_inflight_stop(
         if "emergency stop" not in str(exc).lower():
             raise
     else:
-        raise AssertionError(f"in-flight state was not interrupted: {candidate.action_id}")
+        raise AssertionError(
+            f"in-flight state was not interrupted: {candidate.action_id}"
+        )
     finally:
         timer.join(timeout=1.0)
     elapsed = time.monotonic() - started
@@ -113,9 +129,15 @@ def expect_inflight_stop(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Windows SafetyGuard / Emergency Stop acceptance smoke")
-    parser.add_argument("--state-file", type=Path, default=Path("build/safety-ci/sample_state.json"))
-    parser.add_argument("--log", type=Path, default=Path("build/safety-ci/safety_guard.jsonl"))
+    parser = argparse.ArgumentParser(
+        description="Windows SafetyGuard / Emergency Stop acceptance smoke"
+    )
+    parser.add_argument(
+        "--state-file", type=Path, default=Path("build/safety-ci/sample_state.json")
+    )
+    parser.add_argument(
+        "--log", type=Path, default=Path("build/safety-ci/safety_guard.jsonl")
+    )
     args = parser.parse_args()
 
     if os.name != "nt":
@@ -164,7 +186,9 @@ def main() -> int:
         if not target.valid or not target.visible or target.pid <= 0:
             raise RuntimeError(f"invalid safety CI target: {target}")
         if not target.foreground:
-            raise RuntimeError("safety CI target must be foreground for global input validation")
+            raise RuntimeError(
+                "safety CI target must be foreground for global input validation"
+            )
         wait_for_step(state_file, 0)
 
         emergency_stop = EmergencyStop()
@@ -210,16 +234,22 @@ def main() -> int:
             worker_started.set()
             worker_release.wait(timeout=2.0)
 
-        worker = threading.Thread(target=simulated_busy_upstream, name="safety-ci-busy-upstream")
+        worker = threading.Thread(
+            target=simulated_busy_upstream, name="safety-ci-busy-upstream"
+        )
         worker.start()
         if not worker_started.wait(timeout=1.0):
             raise AssertionError("simulated recognition/decision worker did not start")
         executor.trigger_emergency_stop("safety CI upstream-busy stop")
         if not emergency_stop.is_triggered():
-            raise AssertionError("Emergency Stop did not latch while upstream worker was busy")
+            raise AssertionError(
+                "Emergency Stop did not latch while upstream worker was busy"
+            )
         expect_blocked(executor, advance_button, "emergency_stop")
         if not worker.is_alive():
-            raise AssertionError("upstream worker unexpectedly ended before independent stop check")
+            raise AssertionError(
+                "upstream worker unexpectedly ended before independent stop check"
+            )
         worker_release.set()
         worker.join(timeout=1.0)
         if worker.is_alive():
@@ -245,7 +275,9 @@ def main() -> int:
             0.10,
             1.0,
         )
-        if executor.live_executor is None or getattr(executor.live_executor, "_held_keys", set()):
+        if executor.live_executor is None or getattr(
+            executor.live_executor, "_held_keys", set()
+        ):
             raise AssertionError("held key state remained after Emergency Stop")
         if read_step(state_file) != 0:
             raise AssertionError("target changed during interrupted key hold")
@@ -254,7 +286,9 @@ def main() -> int:
 
         double_click_latency = expect_inflight_stop(
             executor,
-            ActionCandidate("interruptible-double-click", "double_click", "No-op", noop_x, noop_y),
+            ActionCandidate(
+                "interruptible-double-click", "double_click", "No-op", noop_x, noop_y
+            ),
             "safety CI double-click stop",
             0.02,
             0.5,
@@ -262,7 +296,9 @@ def main() -> int:
         if read_step(state_file) != 0:
             raise AssertionError("no-op double-click changed sample state")
         report["double_click_inflight"] = True
-        report["double_click_interrupt_latency_seconds"] = round(double_click_latency, 4)
+        report["double_click_interrupt_latency_seconds"] = round(
+            double_click_latency, 4
+        )
 
         executor.rearm_safety()
         expect_blocked(executor, advance_button, "observation_stale")
@@ -292,9 +328,15 @@ def main() -> int:
         expect_blocked(executor, advance_button, "target_invalid")
         report["target_loss"] = True
 
-        events = log_path.read_text(encoding="utf-8").splitlines() if log_path.exists() else []
+        events = (
+            log_path.read_text(encoding="utf-8").splitlines()
+            if log_path.exists()
+            else []
+        )
         if len(events) < 9:
-            raise AssertionError(f"expected SafetyGuard audit events, found {len(events)}")
+            raise AssertionError(
+                f"expected SafetyGuard audit events, found {len(events)}"
+            )
         report["audit_event_count"] = len(events)
         report["all_implemented_states_stoppable"] = all(
             bool(report[key])

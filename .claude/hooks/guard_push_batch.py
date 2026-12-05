@@ -21,7 +21,7 @@ try:
 except ValueError:
     sys.exit(0)
 command = (payload.get("tool_input") or {}).get("command", "")
-if payload.get("tool_name") != "Bash" or not re.search(r"\bgit\s+(?:-C\s+\S+\s+)?push\b", command):
+if payload.get("tool_name") not in ("Bash", "PowerShell") or not re.search(r"\bgit\b[^\n;&|]*\bpush\b", command):
     sys.exit(0)
 branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
 marker = Path(tempfile.gettempdir()) / "pr_wait" / (re.sub(r"[^A-Za-z0-9._-]", "_", branch) + ".pending")

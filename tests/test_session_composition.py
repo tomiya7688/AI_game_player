@@ -87,7 +87,11 @@ class SessionCompositionTests(unittest.TestCase):
             return pipeline
 
         composition = RuntimeComposition(
-            provider_factories={"fake": lambda model, endpoint: (events.append((model, endpoint)) or provider)},
+            provider_factories={
+                "fake": lambda model, endpoint: (
+                    events.append((model, endpoint)) or provider
+                )
+            },
             pipeline_factory=build_pipeline,
         )
         source = object()
@@ -113,9 +117,17 @@ class SessionCompositionTests(unittest.TestCase):
             (source, self.configuration().game_directory, provider, controller),
         )
         self.assertEqual(
-            {key: build_arguments["keywords"][key] for key in (
-                "dry_run", "window_handle", "input_mode", "window_process_id", "migrate_legacy", "migrate_runtime_log"
-            )},
+            {
+                key: build_arguments["keywords"][key]
+                for key in (
+                    "dry_run",
+                    "window_handle",
+                    "input_mode",
+                    "window_process_id",
+                    "migrate_legacy",
+                    "migrate_runtime_log",
+                )
+            },
             {
                 "dry_run": True,
                 "window_handle": 12,
@@ -143,7 +155,18 @@ class SessionCompositionTests(unittest.TestCase):
             automated_cursor_position_callback=None,
             runtime_log=None,
         ):
-            events.append((source, game_directory, provider, controller, dry_run, window_handle, input_mode, window_process_id))
+            events.append(
+                (
+                    source,
+                    game_directory,
+                    provider,
+                    controller,
+                    dry_run,
+                    window_handle,
+                    input_mode,
+                    window_process_id,
+                )
+            )
             return pipeline
 
         provider = FakeProvider(events)
@@ -156,7 +179,9 @@ class SessionCompositionTests(unittest.TestCase):
 
         self.assertIs(runtime.pipeline, pipeline)
         self.assertEqual("source", events[0][0])
-        self.assertFalse(self.configuration().game_directory.joinpath("session_events").exists())
+        self.assertFalse(
+            self.configuration().game_directory.joinpath("session_events").exists()
+        )
         runtime.close()
 
     # {
@@ -195,7 +220,9 @@ class SessionCompositionTests(unittest.TestCase):
 
         self.assertEqual([True, False], migration_values)
 
-    def test_runtime_closes_pipeline_before_provider_and_retries_only_failed_cleanup(self):
+    def test_runtime_closes_pipeline_before_provider_and_retries_only_failed_cleanup(
+        self,
+    ):
         events = []
         pipeline = FakePipeline(events, RuntimeError("pipeline close failed"))
         provider = FakeProvider(events)
@@ -207,7 +234,9 @@ class SessionCompositionTests(unittest.TestCase):
         runtime = RuntimeComposition(
             provider_factories={"fake": lambda _model, _endpoint: provider},
             pipeline_factory=build_pipeline,
-        ).create_session_runtime(self.configuration(), source=object(), controller=object())
+        ).create_session_runtime(
+            self.configuration(), source=object(), controller=object()
+        )
 
         with self.assertRaisesRegex(RuntimeError, "pipeline close failed"):
             runtime.close()
@@ -313,7 +342,9 @@ class SessionCompositionTests(unittest.TestCase):
             pipeline_factory=fail_pipeline,
         )
         with self.assertRaisesRegex(ValueError, "pipeline construction failed"):
-            composition.create_session_runtime(self.configuration(), source=object(), controller=object())
+            composition.create_session_runtime(
+                self.configuration(), source=object(), controller=object()
+            )
         self.assertEqual(events, ["provider.close"])
 
     def test_initialization_and_provider_cleanup_errors_are_both_reported(self):
@@ -326,13 +357,19 @@ class SessionCompositionTests(unittest.TestCase):
             provider_factories={"fake": lambda _model, _endpoint: provider},
             pipeline_factory=fail_pipeline,
         )
-        with self.assertRaisesRegex(RuntimeError, "pipeline construction failed.*provider close failed"):
-            composition.create_session_runtime(self.configuration(), source=object(), controller=object())
+        with self.assertRaisesRegex(
+            RuntimeError, "pipeline construction failed.*provider close failed"
+        ):
+            composition.create_session_runtime(
+                self.configuration(), source=object(), controller=object()
+            )
 
     def test_unknown_provider_fails_before_creating_resources(self):
         composition = RuntimeComposition(provider_factories={})
         with self.assertRaisesRegex(ValueError, "Unsupported decision provider: fake"):
-            composition.create_session_runtime(self.configuration(), source=object(), controller=object())
+            composition.create_session_runtime(
+                self.configuration(), source=object(), controller=object()
+            )
 
     def test_resource_registry_closes_before_pipeline_and_provider(self):
         from ai_game_player.run_control import RunController
@@ -406,7 +443,9 @@ class SessionCompositionTests(unittest.TestCase):
     def test_outcome_provider_is_released_after_assessment(self):
         events = []
         provider = FakeProvider(events)
-        composition = RuntimeComposition(provider_factories={"Ollama": lambda *_args: provider})
+        composition = RuntimeComposition(
+            provider_factories={"Ollama": lambda *_args: provider}
+        )
 
         result = composition.assess_outcome(
             "Ollama", "model-a", "http://localhost", object(), None

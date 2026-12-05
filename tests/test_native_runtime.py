@@ -8,7 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ai_game_player.bright_region_detector import BGRA_BYTES_PER_PIXEL, BrightRegionDetector
+from ai_game_player.bright_region_detector import (
+    BGRA_BYTES_PER_PIXEL,
+    BrightRegionDetector,
+)
 from ai_game_player.frame_analyzer import FrameAnalyzer
 from ai_game_player.runtime import native as abi
 from ai_game_player.runtime import RuntimeCapability, RuntimeRegistry
@@ -84,7 +87,9 @@ class FakeLibrary:
         self.kadoka_wgc_close = FakeFunction(self.wgc_close)
 
     def wgc_is_supported(self, output_pointer):
-        ctypes.cast(output_pointer, ctypes.POINTER(ctypes.c_uint32))[0] = self.wgc_supported
+        ctypes.cast(output_pointer, ctypes.POINTER(ctypes.c_uint32))[0] = (
+            self.wgc_supported
+        )
         return 0
 
     def wgc_open_window(self, runtime_handle, window_handle, output_pointer):
@@ -159,7 +164,9 @@ class FakeLibrary:
 
     def batch(self, handle, request_pointer, result_pointer):
         assert handle.value == 0x12345678
-        request = ctypes.cast(request_pointer, ctypes.POINTER(abi._BatchRequest)).contents
+        request = ctypes.cast(
+            request_pointer, ctypes.POINTER(abi._BatchRequest)
+        ).contents
         result = ctypes.cast(result_pointer, ctypes.POINTER(abi._BatchResult)).contents
         assert request.struct_size == ctypes.sizeof(abi._BatchRequest)
         assert request.abi_version == 1
@@ -176,11 +183,20 @@ class FakeLibrary:
 
     def preprocess_frame(self, handle, input_pointer, result_pointer):
         assert handle.value == 0x12345678
-        frame_input = ctypes.cast(input_pointer, ctypes.POINTER(abi._FrameInput)).contents
-        frame_result = ctypes.cast(result_pointer, ctypes.POINTER(abi._FrameResult)).contents
+        frame_input = ctypes.cast(
+            input_pointer, ctypes.POINTER(abi._FrameInput)
+        ).contents
+        frame_result = ctypes.cast(
+            result_pointer, ctypes.POINTER(abi._FrameResult)
+        ).contents
         self.frame_capacities.append(frame_result.region_capacity)
         frame_result.abi_version = 1
-        frame_result.mean_red, frame_result.mean_green, frame_result.mean_blue, frame_result.mean_brightness = self.frame_mean
+        (
+            frame_result.mean_red,
+            frame_result.mean_green,
+            frame_result.mean_blue,
+            frame_result.mean_brightness,
+        ) = self.frame_mean
         frame_result.perceptual_hash = self.frame_hash
         frame_result.region_count = len(self.frame_regions)
         frame_result.input_frame_bytes_processed = (
@@ -196,7 +212,9 @@ class FakeLibrary:
             return abi.NativeStatus.BUFFER_TOO_SMALL
         for index, region in enumerate(self.frame_regions):
             frame_result.regions[index] = region
-        frame_result.output_bytes_written = len(self.frame_regions) * ctypes.sizeof(abi._FrameRegion)
+        frame_result.output_bytes_written = len(self.frame_regions) * ctypes.sizeof(
+            abi._FrameRegion
+        )
         for field, value in self.frame_corrupt_result.items():
             setattr(frame_result, field, value)
         return self.batch_status
@@ -249,7 +267,9 @@ class NativeRuntimeTest(unittest.TestCase):
         library.capabilities = 15 | (1 << 63)
         with abi.NativeRuntime(library) as runtime:
             self.assertEqual(library.capabilities, runtime.info.capability_bits)
-            self.assertEqual(frozenset(RuntimeCapability), runtime.descriptor.capabilities)
+            self.assertEqual(
+                frozenset(RuntimeCapability), runtime.descriptor.capabilities
+            )
 
     def test_wgc_window_capture_copies_frame_and_releases_native_leases(self):
         library = FakeLibrary()
@@ -315,7 +335,9 @@ class NativeRuntimeTest(unittest.TestCase):
                 ],
                 library.kadoka_runtime_preprocess_frame.argtypes,
             )
-            self.assertIs(ctypes.c_int32, library.kadoka_runtime_preprocess_frame.restype)
+            self.assertIs(
+                ctypes.c_int32, library.kadoka_runtime_preprocess_frame.restype
+            )
         del library.kadoka_runtime_preprocess_frame
         with self.assertRaisesRegex(abi.NativeABIError, "preprocess_frame"):
             abi.NativeRuntime(library)
@@ -355,13 +377,18 @@ class NativeRuntimeTest(unittest.TestCase):
             result = runtime.preprocess(frame)
 
         self.assertEqual(
-            [abi.INITIAL_REGION_BUFFER_CAPACITY, abi.INITIAL_REGION_BUFFER_CAPACITY + 1],
+            [
+                abi.INITIAL_REGION_BUFFER_CAPACITY,
+                abi.INITIAL_REGION_BUFFER_CAPACITY + 1,
+            ],
             library.frame_capacities,
         )
         self.assertEqual(257, len(result.detected_elements))
         self.assertEqual(246, result.processing_ns)
         self.assertEqual(2 * len(frame.bgra), result.input_frame_bytes_processed)
-        self.assertEqual(257 * ctypes.sizeof(abi._FrameRegion), result.output_bytes_written)
+        self.assertEqual(
+            257 * ctypes.sizeof(abi._FrameRegion), result.output_bytes_written
+        )
         self.assertEqual(4, result.input_copy_count)
         self.assertEqual(2 * len(frame.bgra), result.input_copy_bytes)
 
@@ -419,9 +446,22 @@ class NativeRuntimeTest(unittest.TestCase):
         with abi.NativeRuntime(library):
             self.assertEqual([], library.kadoka_runtime_abi_version.argtypes)
             self.assertIs(ctypes.c_uint32, library.kadoka_runtime_abi_version.restype)
-            self.assertEqual([ctypes.POINTER(abi._Options), ctypes.POINTER(ctypes.c_void_p)], library.kadoka_runtime_init.argtypes)
-            self.assertEqual([ctypes.POINTER(ctypes.c_void_p)], library.kadoka_runtime_shutdown.argtypes)
-            self.assertEqual([ctypes.c_void_p, ctypes.POINTER(abi._BatchRequest), ctypes.POINTER(abi._BatchResult)], library.kadoka_runtime_process_batch.argtypes)
+            self.assertEqual(
+                [ctypes.POINTER(abi._Options), ctypes.POINTER(ctypes.c_void_p)],
+                library.kadoka_runtime_init.argtypes,
+            )
+            self.assertEqual(
+                [ctypes.POINTER(ctypes.c_void_p)],
+                library.kadoka_runtime_shutdown.argtypes,
+            )
+            self.assertEqual(
+                [
+                    ctypes.c_void_p,
+                    ctypes.POINTER(abi._BatchRequest),
+                    ctypes.POINTER(abi._BatchResult),
+                ],
+                library.kadoka_runtime_process_batch.argtypes,
+            )
             self.assertIs(ctypes.c_int32, library.kadoka_runtime_process_batch.restype)
 
     def test_context_exception_releases_once_and_propagates(self):
@@ -488,7 +528,9 @@ class NativeRuntimeTest(unittest.TestCase):
         with abi.NativeRuntime(library) as runtime:
             for batch_id in (0, 1 << 63, (1 << 64) - 1):
                 result = runtime.process_batch(abi.NativeBatchKind.DECISION, batch_id)
-                self.assertEqual(abi.NativeBatchResult(batch_id, 1, abi.NativeStatus.OK), result)
+                self.assertEqual(
+                    abi.NativeBatchResult(batch_id, 1, abi.NativeStatus.OK), result
+                )
         self.assertEqual([(4, 0), (4, 1 << 63), (4, (1 << 64) - 1)], library.requests)
 
     def test_batch_error_mapping_and_placeholder_remain_explicit(self):
@@ -504,7 +546,13 @@ class NativeRuntimeTest(unittest.TestCase):
 
     def test_corrupted_batch_result_invalidates_backend(self):
         for status in (0, -4):
-            for field, value in (("struct_size", 0), ("abi_version", 2), ("batch_id", 3), ("status", -987), ("reserved", 1)):
+            for field, value in (
+                ("struct_size", 0),
+                ("abi_version", 2),
+                ("batch_id", 3),
+                ("status", -987),
+                ("reserved", 1),
+            ):
                 with self.subTest(status=status, field=field):
                     library = FakeLibrary()
                     library.batch_status = status
@@ -576,10 +624,14 @@ class NativeDiscoveryTest(unittest.TestCase):
             result = abi.discover_native_runtime("configured-runtime")
         self.assertEqual(abi.NativeLoadStatus.LOAD_FAILED, result.status)
         self.assertIn("path inaccessible", result.reason)
-        self.assertEqual(abi.NativeLoadStatus.LOAD_FAILED, abi.discover_native_runtime("").status)
+        self.assertEqual(
+            abi.NativeLoadStatus.LOAD_FAILED, abi.discover_native_runtime("").status
+        )
 
     def test_missing_explicit_library_does_not_fall_back(self):
-        with patch.object(abi.NativeRuntime, "load", side_effect=FileNotFoundError) as loader:
+        with patch.object(
+            abi.NativeRuntime, "load", side_effect=FileNotFoundError
+        ) as loader:
             result = abi.discover_native_runtime("missing-runtime")
         self.assertEqual(abi.NativeLoadStatus.UNAVAILABLE, result.status)
         self.assertIsNone(result.runtime)
@@ -587,33 +639,53 @@ class NativeDiscoveryTest(unittest.TestCase):
 
     def test_configured_environment_path_and_explicit_override(self):
         with patch.dict(os.environ, {"KADOKA_NATIVE_RUNTIME": "configured-runtime"}):
-            with patch.object(abi.NativeRuntime, "load", side_effect=FileNotFoundError) as loader:
+            with patch.object(
+                abi.NativeRuntime, "load", side_effect=FileNotFoundError
+            ) as loader:
                 abi.discover_native_runtime()
                 abi.discover_native_runtime("explicit-runtime")
-        self.assertEqual([Path("configured-runtime").resolve(), Path("explicit-runtime").resolve()], [call.args[0] for call in loader.call_args_list])
+        self.assertEqual(
+            [Path("configured-runtime").resolve(), Path("explicit-runtime").resolve()],
+            [call.args[0] for call in loader.call_args_list],
+        )
 
     def test_bundle_discovery_never_searches_working_directory_or_path(self):
         runtime = abi.NativeRuntime(FakeLibrary())
         self.addCleanup(runtime.close)
-        with patch.dict(os.environ, {"KADOKA_NATIVE_RUNTIME": ""}), patch.object(sys, "executable", str(Path("python-bin/python").resolve())), patch.object(sys, "_MEIPASS", str(Path("bundle").resolve()), create=True):
-            with patch.object(abi.NativeRuntime, "load", side_effect=[FileNotFoundError, runtime]) as loader:
+        with (
+            patch.dict(os.environ, {"KADOKA_NATIVE_RUNTIME": ""}),
+            patch.object(sys, "executable", str(Path("python-bin/python").resolve())),
+            patch.object(sys, "_MEIPASS", str(Path("bundle").resolve()), create=True),
+        ):
+            with patch.object(
+                abi.NativeRuntime, "load", side_effect=[FileNotFoundError, runtime]
+            ) as loader:
                 result = abi.discover_native_runtime()
         self.assertEqual(abi.NativeLoadStatus.AVAILABLE, result.status)
         self.assertIs(runtime, result.runtime)
         paths = [call.args[0] for call in loader.call_args_list]
-        self.assertEqual([Path("python-bin").resolve(), Path("bundle").resolve()], [path.parent for path in paths])
+        self.assertEqual(
+            [Path("python-bin").resolve(), Path("bundle").resolve()],
+            [path.parent for path in paths],
+        )
         self.assertEqual(paths[1], result.library_path)
 
     def test_discovery_reports_incompatibility_or_failure_without_fallback(self):
         for error, status in (
             (abi.NativeABIError("wrong version"), abi.NativeLoadStatus.INCOMPATIBLE),
-            (abi.NativeContractError("wrong layout"), abi.NativeLoadStatus.INCOMPATIBLE),
+            (
+                abi.NativeContractError("wrong layout"),
+                abi.NativeLoadStatus.INCOMPATIBLE,
+            ),
             (abi.NativeRuntimeError("init", -2), abi.NativeLoadStatus.INCOMPATIBLE),
             (abi.NativeRuntimeError("init", -3), abi.NativeLoadStatus.LOAD_FAILED),
             (OSError("invalid library"), abi.NativeLoadStatus.LOAD_FAILED),
             (ValueError("invalid path"), abi.NativeLoadStatus.LOAD_FAILED),
         ):
-            with self.subTest(error=error), patch.object(abi.NativeRuntime, "load", side_effect=error) as loader:
+            with (
+                self.subTest(error=error),
+                patch.object(abi.NativeRuntime, "load", side_effect=error) as loader,
+            ):
                 result = abi.discover_native_runtime("configured-runtime")
                 self.assertEqual(status, result.status)
                 self.assertIsNone(result.runtime)
@@ -625,20 +697,29 @@ class NativeDiscoveryTest(unittest.TestCase):
             path = Path(temp_dir) / "runtime-library"
             path.touch()
             for platform in ("win32", "linux", "darwin"):
-                with self.subTest(platform=platform), patch.object(sys, "platform", platform), patch.object(ctypes, "CDLL", return_value=FakeLibrary()) as loader:
+                with (
+                    self.subTest(platform=platform),
+                    patch.object(sys, "platform", platform),
+                    patch.object(ctypes, "CDLL", return_value=FakeLibrary()) as loader,
+                ):
                     with abi.NativeRuntime.load(path) as runtime:
                         self.assertEqual(path.resolve(), runtime.library_path)
                     kwargs = {"winmode": 0x1100} if platform == "win32" else {}
                     loader.assert_called_once_with(str(path.resolve()), **kwargs)
 
     def test_directory_is_not_loadable(self):
-        with tempfile.TemporaryDirectory() as temp_dir, patch.object(ctypes, "CDLL") as loader:
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            patch.object(ctypes, "CDLL") as loader,
+        ):
             with self.assertRaises(OSError):
                 abi.NativeRuntime.load(temp_dir)
             loader.assert_not_called()
 
 
-@unittest.skipUnless(os.environ.get("KADOKA_NATIVE_RUNTIME"), "built Native Runtime not configured")
+@unittest.skipUnless(
+    os.environ.get("KADOKA_NATIVE_RUNTIME"), "built Native Runtime not configured"
+)
 class NativeRuntimeIntegrationTest(unittest.TestCase):
     def test_real_library_lifecycle_query_and_all_metadata_batches(self):
         # A configured library must load; do not silently skip ABI/load failures.
@@ -649,7 +730,10 @@ class NativeRuntimeIntegrationTest(unittest.TestCase):
         self.addCleanup(runtime.close)
         with abi.NativeRuntime.load(os.environ["KADOKA_NATIVE_RUNTIME"]) as independent:
             self.assertEqual(1, runtime.info.abi_version)
-            expected_capabilities = {RuntimeCapability.SAFETY, RuntimeCapability.FAST_CV}
+            expected_capabilities = {
+                RuntimeCapability.SAFETY,
+                RuntimeCapability.FAST_CV,
+            }
             if runtime.is_wgc_capture_supported():
                 expected_capabilities.add(RuntimeCapability.CAPTURE)
             self.assertEqual(
@@ -660,9 +744,14 @@ class NativeRuntimeIntegrationTest(unittest.TestCase):
             registry.register(runtime)
             self.assertIs(runtime, registry.resolve({RuntimeCapability.SAFETY}))
             for kind in abi.NativeBatchKind:
-                with self.subTest(kind=kind), self.assertRaises(abi.NativeRuntimeError) as caught:
+                with (
+                    self.subTest(kind=kind),
+                    self.assertRaises(abi.NativeRuntimeError) as caught,
+                ):
                     runtime.process_batch(kind, (1 << 64) - 1)
-                self.assertEqual(abi.NativeStatus.NOT_IMPLEMENTED, caught.exception.status_code)
+                self.assertEqual(
+                    abi.NativeStatus.NOT_IMPLEMENTED, caught.exception.status_code
+                )
             runtime.close()
             runtime.close()
             self.assertTrue(independent.is_healthy())
@@ -688,10 +777,19 @@ class NativeRuntimeIntegrationTest(unittest.TestCase):
         native = FrameAnalyzer(frame_preprocessor=runtime).analyze(frame, "native")
         python = FrameAnalyzer().analyze(frame, "python")
 
-        for key in ("mean_rgb", "mean_brightness", "signature", "perceptual_hash", "image_candidates", "detected_elements"):
+        for key in (
+            "mean_rgb",
+            "mean_brightness",
+            "signature",
+            "perceptual_hash",
+            "image_candidates",
+            "detected_elements",
+        ):
             self.assertEqual(python.features[key], native.features[key], key)
 
-    def test_real_frame_preprocessing_matches_python_for_varied_dimensions_and_thresholds(self):
+    def test_real_frame_preprocessing_matches_python_for_varied_dimensions_and_thresholds(
+        self,
+    ):
         result = abi.discover_native_runtime()
         self.assertEqual(abi.NativeLoadStatus.AVAILABLE, result.status, result.reason)
         runtime = result.runtime
@@ -704,11 +802,18 @@ class NativeRuntimeIntegrationTest(unittest.TestCase):
             pixels = bytearray(width * height * 4)
             for index in range(width * height):
                 offset = index * 4
-                is_white_patch = width >= 5 and height >= 5 and width // 3 <= index % width < width // 3 + 3 and height // 3 <= index // width < height // 3 + 3
+                is_white_patch = (
+                    width >= 5
+                    and height >= 5
+                    and width // 3 <= index % width < width // 3 + 3
+                    and height // 3 <= index // width < height // 3 + 3
+                )
                 if is_white_patch or rng.random() < 0.28:
                     pixels[offset : offset + 3] = bytes([255, 255, 255])
                 else:
-                    pixels[offset : offset + 3] = bytes([rng.randrange(256) for _ in range(3)])
+                    pixels[offset : offset + 3] = bytes(
+                        [rng.randrange(256) for _ in range(3)]
+                    )
                 pixels[offset + 3] = rng.randrange(256)
             frame = ScreenFrame(width, height, bytes(pixels))
 
@@ -721,9 +826,20 @@ class NativeRuntimeIntegrationTest(unittest.TestCase):
                         bright_region_detector=detector,
                         frame_preprocessor=runtime,
                     ).analyze(frame, "native")
-                    python = FrameAnalyzer(bright_region_detector=detector).analyze(frame, "python")
-                    for key in ("mean_rgb", "mean_brightness", "signature", "perceptual_hash", "image_candidates", "detected_elements"):
-                        self.assertEqual(python.features[key], native.features[key], key)
+                    python = FrameAnalyzer(bright_region_detector=detector).analyze(
+                        frame, "python"
+                    )
+                    for key in (
+                        "mean_rgb",
+                        "mean_brightness",
+                        "signature",
+                        "perceptual_hash",
+                        "image_candidates",
+                        "detected_elements",
+                    ):
+                        self.assertEqual(
+                            python.features[key], native.features[key], key
+                        )
 
     def test_real_context_releases_on_exception(self):
         runtime = abi.NativeRuntime.load(os.environ["KADOKA_NATIVE_RUNTIME"])

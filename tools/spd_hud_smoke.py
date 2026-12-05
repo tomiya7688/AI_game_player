@@ -84,8 +84,10 @@ def evaluate(pairs: list[tuple[str, object, SpdGameState]]) -> dict[str, object]
                         "read": values[field],
                     }
                 )
-    # 合格は、組が1組以上あり、誤読が0件で、読めた値が1件以上あること（組0件や全棄却を素通りさせない）
-    read_any = any(c["correct"] for c in counts.values())
+    # 合格は、組が1組以上あり、誤読が0件で、hp・ht・depthが各1件以上正しく読めること（組0件や全棄却を素通りさせない）
+    read_any = all(
+        counts[field]["correct"] for field in ("hp", "ht", "depth")
+    )  # 主要3項目は1件以上読めること
     return {
         "pairs": len(pairs),
         "fields": counts,

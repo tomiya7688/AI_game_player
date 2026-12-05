@@ -28,9 +28,13 @@ class BrightRegionDetectorTest(unittest.TestCase):
                 offset = (y * 6 + x) * 4
                 pixels[offset : offset + 4] = bytes([255, 255, 255, 255])
 
-        detected_elements = BrightRegionDetector().detect(ScreenFrame(6, 5, bytes(pixels)))
+        detected_elements = BrightRegionDetector().detect(
+            ScreenFrame(6, 5, bytes(pixels))
+        )
         candidates = CandidateMerger().merge([], [], detected_elements)
-        report = ActionEvaluator().explain(ScreenObservation("bright-background", 6, 5), candidates)
+        report = ActionEvaluator().explain(
+            ScreenObservation("bright-background", 6, 5), candidates
+        )
 
         self.assertEqual(len(report), 1)
         self.assertFalse(report[0]["accepted"])
@@ -39,4 +43,6 @@ class BrightRegionDetectorTest(unittest.TestCase):
     def test_ignores_small_bright_noise(self):
         pixels = bytearray(4 * 4 * 4)
         pixels[0:4] = bytes([255, 255, 255, 255])
-        self.assertEqual(BrightRegionDetector().detect(ScreenFrame(4, 4, bytes(pixels))), [])
+        self.assertEqual(
+            BrightRegionDetector().detect(ScreenFrame(4, 4, bytes(pixels))), []
+        )

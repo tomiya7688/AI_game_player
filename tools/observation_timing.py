@@ -22,13 +22,18 @@ class ObservationTiming:
         try:
             yield
         finally:
-            self.stage_seconds[stage] = self.stage_seconds.get(stage, 0.0) + self.clock() - started_at
+            self.stage_seconds[stage] = (
+                self.stage_seconds.get(stage, 0.0) + self.clock() - started_at
+            )
             self.active_stage = None
 
     def snapshot(self) -> dict[str, object]:
         """要求開始からの経過ms、完了した区間の累積ms、実行中の区間名を返す。"""
         return {
             "elapsed_ms": round((self.clock() - self.started_at) * 1000, 3),
-            "stage_ms": {stage: round(seconds * 1000, 3) for stage, seconds in self.stage_seconds.items()},
+            "stage_ms": {
+                stage: round(seconds * 1000, 3)
+                for stage, seconds in self.stage_seconds.items()
+            },
             "active_stage": self.active_stage,
         }

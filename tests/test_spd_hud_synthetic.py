@@ -161,6 +161,21 @@ class SmokeToolTest(unittest.TestCase):
                 code = spd_hud_smoke.main([raw])
         self.assertEqual(code, 1)
 
+    def test_wrong_read_details_name_file_field_and_values(self):
+        good = [
+            ("a", screen("12/34", "5/10", "6"), state(6, 12, 34, 1, 5))
+            for _ in range(2)
+        ]
+        bad = good + [("c", screen("12/34", "5/10", "6"), state(6, 12, 34, 1, 5))]
+        # 正解のHPだけ13にした組を足す。学習が混ざるため、読んだ値と正解の食い違いが誤読として出る
+        wrong_truth = good + [
+            ("c", screen("12/34", "5/10", "6"), state(6, 13, 34, 1, 5))
+        ]
+        result = spd_hud_smoke.evaluate(wrong_truth)
+        self.assertTrue(result["wrong"])
+        self.assertEqual(set(result["wrong"][0]), {"file", "field", "expected", "read"})
+        self.assertTrue(spd_hud_smoke.evaluate(bad)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()
