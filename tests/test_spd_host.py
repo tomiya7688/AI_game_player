@@ -4,15 +4,19 @@ import tempfile
 import time
 import unittest
 import re
+import logging
 from pathlib import Path
 
 from ai_game_player.spd_host import SpdHost
 from ai_game_player.spd_host_commands import (
     game_command,
     host_environment,
+    spd_is_built,
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
+from ai_game_player.spd_host_display import claim_display, display_in_use
+from ai_game_player.spd_host_lock import FileLock
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
 from ai_game_player.spd_host_process import start_process_group, stop_process_group
 from ai_game_player.spd_host_workspace import (
@@ -47,6 +51,10 @@ def process_is_running(pid: int) -> bool:
     return True
 
 
+def never_in_use(display):
+    return False
+
+
 class FakeProcess:
     def __init__(self, name, exit_code=None):
         self.name = name
@@ -61,7 +69,13 @@ class FakeWorld:
     """起動・停止・ディスプレイ・時計の偽物。起動と停止の順序を記録する。"""
 
     def __init__(
-        self, marker="READY", display_ok=True, exits=None, fail_start=None, stuck=()
+        self,
+        marker="READY",
+        display_ok=True,
+        exits=None,
+        fail_start=None,
+        stuck=(),
+        ready_at=None,
     ):
         self.marker = marker
         self.display_ok = display_ok
@@ -73,6 +87,8 @@ class FakeWorld:
         self.envs = []
         self.cwds = {}
         self.now = 0.0
+        self.ready_at = ready_at  # 秒。指定すると、その時刻になるまでゲームのログに目印を出さない（初回ビルドの遅さの再現）
+        self.game_log = None
 
     def starter(self, command, env, log_path, cwd=None):
         name = log_path.stem
@@ -82,7 +98,9 @@ class FakeWorld:
         self.envs.append(env)
         self.cwds[name] = cwd
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        if name == "game" and self.marker is not None:
+        if name == "game":
+            self.game_log = log_path
+        if name == "game" and self.marker is not None and self.ready_at is None:
             log_path.write_text(f"boot\n{self.marker}\n", encoding="utf-8")
         return FakeProcess(name, self.exits.get(name))
 
@@ -98,6 +116,8 @@ class FakeWorld:
 
     def sleeper(self, seconds):
         self.now += seconds
+        if self.ready_at is not None and self.game_log and self.now >= self.ready_at:
+            self.game_log.write_text(f"boot\n{self.marker}\n", encoding="utf-8")
 
 
 class ConfigTest(unittest.TestCase):
@@ -107,10 +127,15 @@ class ConfigTest(unittest.TestCase):
         bad = [
             {"display": "90"},
             {"width": 100},
+            {"width": 1920, "height": 1080},
+            {"height": 1080},
             {"height": "720"},
             {"seed_code": "abc-def-ghi"},
             {"seed_code": "ABCDEFGHI"},
             {"startup_timeout_s": 0},
+            {"first_build_timeout_s": 0},
+            {"first_build_timeout_s": 601},
+            {"startup_timeout_s": 60, "first_build_timeout_s": 30},
             {"stop_grace_s": 9999},
             {"ready_marker": " "},
             {"spd_root": "relative"},
@@ -120,6 +145,14 @@ class ConfigTest(unittest.TestCase):
                 with self.assertRaises(SpdHostFailure) as caught:
                     make_config(root, **changes)
                 self.assertIs(caught.exception.kind, SpdHostFailureKind.INVALID_CONFIG)
+
+    def test_unsupported_resolution_failure_explains_the_reason(self):
+        with self.assertRaises(SpdHostFailure) as caught:
+            make_config(Path("/tmp/x"), width=1920, height=1080)
+        detail = caught.exception.detail
+        self.assertIn("width must be 1280", detail)
+        self.assertIn("height must be 720", detail)
+        self.assertIn("HUD recognition", detail)
 
     def test_failure_detail_is_bounded(self):
         failure = SpdHostFailure(SpdHostFailureKind.START_FAILED, "x" * 5000)
@@ -225,12 +258,44 @@ class HostTest(unittest.TestCase):
             display_ready=world.display_ready,
             clock=world.clock,
             sleeper=world.sleeper,
+            in_use=self.in_use,
+            claim_dir=self.root / "claims",
         )
+
+    in_use = staticmethod(never_in_use)
 
     def failure(self, host):
         with self.assertRaises(SpdHostFailure) as caught:
             host.start()
         return caught.exception.kind
+
+    def test_unbuilt_spd_waits_for_first_build_timeout_only_for_the_game(self):
+        # 未ビルドに見える時だけ、ゲームの描画待ちを first_build_timeout_s まで延ばす。目印は10秒後に出る
+        slow = {"ready_marker": "READY", "startup_timeout_s": 1.0, "first_build_timeout_s": 30.0}
+        host = self.host(FakeWorld(ready_at=10.0), **slow)
+        host._is_built = lambda config: False
+        self.assertEqual(host.start().display, ":90")  # 未ビルド: 30秒まで待つので間に合う
+        host.stop()
+        host = self.host(FakeWorld(ready_at=10.0), **slow)
+        host._is_built = lambda config: True
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # ビルド済み: 1秒で打ち切る
+
+    def test_display_wait_ignores_first_build_timeout(self):
+        world = FakeWorld(display_ok=False)
+        host = self.host(world, startup_timeout_s=1.0, first_build_timeout_s=30.0)
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+        self.assertLess(world.now, 5.0)  # 30秒まで待っていない
+
+    def test_spd_is_built_follows_the_build_directory(self):
+        config = make_config(self.root)
+        self.assertFalse(spd_is_built(config))
+        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)
+        self.assertTrue(spd_is_built(config))
+
+    def test_first_build_timeout_none_keeps_the_old_behaviour(self):
+        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
+        host._is_built = lambda config: False
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)
 
     def test_start_launches_in_order_and_returns_the_session(self):
         world = FakeWorld()
@@ -376,6 +441,229 @@ class ProcessGroupTest(unittest.TestCase):
             self.assertIn(
                 "leader up", (root / "logs" / "p.log").read_text(encoding="utf-8")
             )
+
+
+@POSIX_ONLY
+class FileLockTest(unittest.TestCase):
+    def test_second_lock_on_same_file_is_refused_until_released(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sub" / "a.lock"
+            first, second = FileLock(path), FileLock(path)
+            self.assertTrue(first.acquire())
+            self.assertTrue(first.acquire())
+            self.assertFalse(second.acquire())
+            first.release()
+            self.assertTrue(second.acquire())
+            second.release()
+            second.release()
+
+    def test_fifo_and_symlink_lock_paths_are_refused_without_blocking(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fifo = Path(tmp) / "fifo.lock"
+            os.mkfifo(fifo)
+            with self.assertRaises(OSError):
+                FileLock(fifo).acquire()
+            target = Path(tmp) / "target"
+            target.write_text("x", encoding="utf-8")
+            link = Path(tmp) / "link.lock"
+            link.symlink_to(target)
+            with self.assertRaises(OSError):
+                FileLock(link).acquire()
+
+
+@POSIX_ONLY
+class ClaimDisplayTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.claims = Path(self.tmp.name)
+
+    def test_auto_skips_displays_in_use_by_other_x_servers(self):
+        display, lock = claim_display(
+            "auto", lambda d: d in (":90", ":91"), self.claims
+        )
+        self.assertEqual(display, ":92")
+        lock.release()
+
+    def test_auto_skips_displays_claimed_by_another_host(self):
+        first, lock1 = claim_display("auto", lambda d: False, self.claims)
+        second, lock2 = claim_display("auto", lambda d: False, self.claims)
+        self.assertEqual((first, second), (":90", ":91"))
+        lock1.release()
+        again, lock3 = claim_display("auto", lambda d: False, self.claims)
+        self.assertEqual(again, ":90")
+        for lock in (lock2, lock3):
+            lock.release()
+
+    def test_zero_padded_alias_claims_the_same_display(self):
+        first, lock = claim_display(":90", lambda d: False, self.claims)
+        with self.assertRaises(SpdHostFailure):
+            claim_display(":090", lambda d: False, self.claims)
+        self.assertEqual(first, ":90")
+        lock.release()
+        alias, lock2 = claim_display(":090", lambda d: False, self.claims)
+        self.assertEqual(alias, ":90")
+        lock2.release()
+
+    def test_fixed_display_in_use_is_refused(self):
+        with self.assertRaises(SpdHostFailure) as caught:
+            claim_display(":90", lambda d: True, self.claims)
+        self.assertIs(caught.exception.kind, SpdHostFailureKind.DISPLAY_IN_USE)
+
+    def test_auto_fails_when_every_display_is_taken(self):
+        with self.assertRaises(SpdHostFailure) as caught:
+            claim_display("auto", lambda d: True, self.claims)
+        self.assertIs(caught.exception.kind, SpdHostFailureKind.DISPLAY_IN_USE)
+
+    def test_display_in_use_sees_lock_file_and_socket(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(display_in_use(":95", tmp, tmp))
+            (Path(tmp) / ".X95-lock").write_text("1", encoding="utf-8")
+            self.assertTrue(display_in_use(":95", tmp, tmp))
+            (Path(tmp) / ".X95-lock").unlink()
+            (Path(tmp) / "X95").write_text("", encoding="utf-8")
+            self.assertTrue(display_in_use(":95", tmp, tmp))
+
+    def test_config_accepts_auto_and_rejects_other_words(self):
+        SpdHostConfig(spd_root=Path("a"), work_dir=Path("b"), display="auto")
+        with self.assertRaises(SpdHostFailure):
+            SpdHostConfig(spd_root=Path("a"), work_dir=Path("b"), display="automatic")
+
+
+@POSIX_ONLY
+class HostParallelTest(unittest.TestCase):
+    """HostTestの道具を借りて、2つのSpdHostが同時に動く場合の衝突を確かめる。"""
+
+    setUp = HostTest.setUp
+    host = HostTest.host
+    failure = HostTest.failure
+    in_use = staticmethod(never_in_use)
+
+    def second_host(self, world, work="work2", **changes):
+        config = make_config(self.root, work_dir=self.root / work, **changes)
+        return SpdHost(
+            config,
+            base_env={"PATH": "/bin"},
+            starter=world.starter,
+            stopper=world.stopper,
+            display_ready=world.display_ready,
+            clock=world.clock,
+            sleeper=world.sleeper,
+            in_use=self.in_use,
+            claim_dir=self.root / "claims",
+        )
+
+    def test_two_hosts_with_auto_display_get_different_displays(self):
+        world = FakeWorld()
+        first = self.host(world, display="auto", ready_marker="READY")
+        second = self.second_host(world, display="auto", ready_marker="READY")
+        self.assertEqual(first.start().display, ":90")
+        self.assertEqual(second.start().display, ":91")
+        first.stop()
+        second.stop()
+
+    def test_two_hosts_on_the_same_work_dir_are_refused(self):
+        world = FakeWorld()
+        first = self.host(world, display="auto", ready_marker="READY")
+        second = self.second_host(
+            world, work="work", display="auto", ready_marker="READY"
+        )
+        first.start()
+        self.assertIs(self.failure(second), SpdHostFailureKind.WORK_DIR_BUSY)
+        self.assertEqual(world.started, ["xvfb", "window_manager", "game"])
+        first.stop()
+        second.start()
+        second.stop()
+
+    def test_fixed_display_taken_by_another_x_server_is_refused_before_launch(self):
+        world = FakeWorld()
+        self.in_use = lambda display: True
+        host = self.host(world, ready_marker="READY")
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_IN_USE)
+        self.assertEqual(world.started, [])
+
+    def test_failed_start_releases_the_locks(self):
+        world = FakeWorld(display_ok=False)
+        host = self.host(world, startup_timeout_s=1.0, display=":93")
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+        display, lock = claim_display(":93", lambda d: False, self.root / "claims")
+        lock.release()
+        self.assertTrue(FileLock(self.root / "work.lock").acquire())
+
+    def test_workspace_failure_releases_the_locks(self):
+        world = FakeWorld()
+        host = self.host(world, display=":94", ready_marker="READY")
+        (self.root / "work").write_text("a file, not a directory", encoding="utf-8")
+        self.assertIs(self.failure(host), SpdHostFailureKind.INVALID_CONFIG)
+        self.assertTrue(FileLock(self.root / "work.lock").acquire())
+
+    def test_restart_after_auto_looks_for_a_free_display_again(self):
+        world = FakeWorld()
+        host = self.host(world, display="auto", ready_marker="READY")
+        self.assertEqual(host.start().display, ":90")
+        host.stop()
+        blocker = self.second_host(world, display=":90", ready_marker="READY")
+        blocker.start()
+        self.assertEqual(host.start().display, ":91")
+        host.stop()
+        blocker.stop()
+
+    def test_symlinked_work_dir_shares_the_same_lock(self):
+        world = FakeWorld()
+        first = self.host(world, display="auto", ready_marker="READY")
+        alias = self.root / "alias"
+        alias.symlink_to(self.root / "work", target_is_directory=True)
+        second = self.second_host(
+            world, work="alias", display="auto", ready_marker="READY"
+        )
+        first.start()
+        self.assertIs(self.failure(second), SpdHostFailureKind.WORK_DIR_BUSY)
+        first.stop()
+
+    def test_interrupt_during_start_stops_children_and_releases_locks(self):
+        world = FakeWorld()
+        host = self.host(world, display=":96", ready_marker="READY")
+
+        def interrupted(game):
+            raise KeyboardInterrupt
+
+        host._wait_for_game_ready = interrupted
+        with self.assertRaises(KeyboardInterrupt):
+            host.start()
+        self.assertEqual(world.stopped, ["game", "window_manager", "xvfb"])
+        self.assertTrue(FileLock(self.root / "work.lock").acquire())
+
+    def test_stopper_exception_is_a_survivor_not_a_crash(self):
+        world = FakeWorld()
+        host = self.host(world, display="auto", ready_marker="READY")
+        host.start()
+        host._stopper = lambda process, grace: (_ for _ in ()).throw(
+            RuntimeError("boom")
+        )
+        with self.assertLogs("ai_game_player.spd_host", level=logging.WARNING):
+            host.__exit__(None, None, None)
+        self.assertFalse(FileLock(self.root / "work.lock").acquire())
+
+    def test_auto_display_is_rejected_by_command_helpers(self):
+        config = make_config(self.root, display="auto")
+        with self.assertRaises(SpdHostFailure):
+            xvfb_command(config)
+        with self.assertRaises(SpdHostFailure):
+            host_environment({}, config)
+
+    def test_exited_xvfb_is_not_mistaken_for_a_ready_foreign_display(self):
+        world = FakeWorld(exits={"xvfb": 1})
+        host = self.host(world, ready_marker="READY")
+        self.assertIs(self.failure(host), SpdHostFailureKind.DISPLAY_NOT_READY)
+
+    def test_unstoppable_process_keeps_the_locks_and_exit_logs_a_warning(self):
+        world = FakeWorld(stuck=("game",))
+        host = self.host(world, display="auto", ready_marker="READY")
+        host.start()
+        with self.assertLogs("ai_game_player.spd_host", level=logging.WARNING) as logs:
+            host.__exit__(None, None, None)
+        self.assertIn("game", logs.output[0])
+        self.assertFalse(FileLock(self.root / "work.lock").acquire())
 
 
 if __name__ == "__main__":

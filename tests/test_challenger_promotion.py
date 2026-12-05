@@ -77,7 +77,9 @@ class PromotionGateTest(unittest.TestCase):
     def test_no_improvement_is_rejected_and_pointer_stays(self):
         decision = self.decide(target_candidate=0.51)
         self.assertEqual(decision.reasons, ("no_target_improvement",))
-        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, DECISION.sha256)
+        self.assertEqual(
+            self.registry.champion("decision", SCOPE).sha256, DECISION.sha256
+        )
 
     def test_boundary_gain_is_not_lost_to_float_error(self):
         # 0.55-0.53は浮動小数で0.01999...になるが、基準0.02ちょうどは昇格する。
@@ -98,9 +100,13 @@ class PromotionGateTest(unittest.TestCase):
 
     def test_more_regression_failures_is_rejected_even_with_equal_accuracy(self):
         # 回帰群の故障がChampionより増えた候補は、母数もaccuracyも変わらなくても専用理由で却下する。
-        decision = self.decide(regression_failures_challenger=12, regression_failures_champion=0)
+        decision = self.decide(
+            regression_failures_challenger=12, regression_failures_champion=0
+        )
         self.assertEqual(decision.reasons, ("regression_failures",))
-        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, DECISION.sha256)
+        self.assertEqual(
+            self.registry.champion("decision", SCOPE).sha256, DECISION.sha256
+        )
 
     def test_more_target_failures_is_rejected_with_its_own_reason(self):
         decision = self.decide(target_failures_challenger=3)
@@ -108,8 +114,10 @@ class PromotionGateTest(unittest.TestCase):
 
     def test_equal_or_fewer_failures_are_not_a_rejection_reason(self):
         decision = self.decide(
-            regression_failures_champion=4, regression_failures_challenger=4,
-            target_failures_champion=2, target_failures_challenger=0,
+            regression_failures_champion=4,
+            regression_failures_challenger=4,
+            target_failures_champion=2,
+            target_failures_challenger=0,
         )
         self.assertTrue(decision.promoted)
 
@@ -149,7 +157,9 @@ class PromotionGateTest(unittest.TestCase):
             "decision", SCOPE, reason="regression_detected", at=LATER
         )
         self.assertEqual(decision.champion_version, DECISION.version)
-        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, DECISION.sha256)
+        self.assertEqual(
+            self.registry.champion("decision", SCOPE).sha256, DECISION.sha256
+        )
         with self.assertRaises(PromotionError) as context:
             self.registry.rollback("decision", SCOPE, reason="safety_stop", at=LATER)
         self.assertEqual(context.exception.code, "no_rollback_target")
@@ -180,8 +190,12 @@ class PromotionGateTest(unittest.TestCase):
         other = replace(DECISION, scope=OTHER_SCOPE)
         self.registry.initialize(other, at=TIME)
         self.decide()
-        self.assertEqual(self.registry.champion("recognition", SCOPE).sha256, RECOGNITION.sha256)
-        self.assertEqual(self.registry.champion("decision", OTHER_SCOPE).sha256, other.sha256)
+        self.assertEqual(
+            self.registry.champion("recognition", SCOPE).sha256, RECOGNITION.sha256
+        )
+        self.assertEqual(
+            self.registry.champion("decision", OTHER_SCOPE).sha256, other.sha256
+        )
 
     def test_uninitialized_and_duplicate_initialize_fail(self):
         with self.assertRaises(PromotionError) as context:
@@ -189,7 +203,9 @@ class PromotionGateTest(unittest.TestCase):
         self.assertEqual(context.exception.code, "already_initialized")
         fresh = ChampionRegistry(Path(self.directory.name) / "other.json")
         with self.assertRaises(PromotionError) as context:
-            fresh.decide(self.artifact, evaluation_for(self.artifact), CRITERIA, at=LATER)
+            fresh.decide(
+                self.artifact, evaluation_for(self.artifact), CRITERIA, at=LATER
+            )
         self.assertEqual(context.exception.code, "not_initialized")
 
     def test_state_survives_new_registry_instance(self):
@@ -241,26 +257,39 @@ class PromotionGateTest(unittest.TestCase):
 
     def test_evaluation_before_rollback_cannot_repromote(self):
         self.assertTrue(self.decide().promoted)
-        self.registry.rollback("decision", SCOPE, reason="regression_detected", at="2026-11-06T02:00:00Z")
-        self.assertEqual(self.decide(at="2026-11-06T03:00:00Z").reasons, ("stale_evaluation",))
+        self.registry.rollback(
+            "decision", SCOPE, reason="regression_detected", at="2026-11-06T02:00:00Z"
+        )
+        self.assertEqual(
+            self.decide(at="2026-11-06T03:00:00Z").reasons, ("stale_evaluation",)
+        )
         fresh = self.decide(at="2026-11-06T03:00:00Z", evaluated_at=AFTER_ROLLBACK)
         self.assertTrue(fresh.promoted)
 
     def test_stale_evaluation_stays_rejected_after_audit_is_truncated(self):
         # オーナー指摘の回帰: promote(R)→rollback→監査128件超→同じRで再試行。再生成後も拒否する。
         self.assertTrue(self.decide().promoted)
-        self.registry.rollback("decision", SCOPE, reason="regression_detected", at="2026-11-06T02:00:00Z")
+        self.registry.rollback(
+            "decision", SCOPE, reason="regression_detected", at="2026-11-06T02:00:00Z"
+        )
         for _ in range(MAX_AUDIT_EVENTS + 2):
-            self.assertEqual(self.decide(at="2026-11-06T03:00:00Z").reasons, ("stale_evaluation",))
+            self.assertEqual(
+                self.decide(at="2026-11-06T03:00:00Z").reasons, ("stale_evaluation",)
+            )
         events = self.registry.audit_events()
         self.assertEqual(len(events), MAX_AUDIT_EVENTS)
         self.assertNotIn("promote", [event["action"] for event in events])
         for registry in (self.registry, ChampionRegistry(self.path)):
             decision = registry.decide(
-                self.artifact, evaluation_for(self.artifact), CRITERIA, at="2026-11-06T03:00:00Z"
+                self.artifact,
+                evaluation_for(self.artifact),
+                CRITERIA,
+                at="2026-11-06T03:00:00Z",
             )
             self.assertEqual(decision.reasons, ("stale_evaluation",))
-        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, DECISION.sha256)
+        self.assertEqual(
+            self.registry.champion("decision", SCOPE).sha256, DECISION.sha256
+        )
 
     def test_evaluation_from_the_future_is_rejected(self):
         decision = self.decide(evaluated_at="2026-11-06T01:00:01Z")
@@ -280,7 +309,9 @@ class PromotionGateTest(unittest.TestCase):
         self.decide()
         state = json.loads(self.path.read_text(encoding="utf-8"))
         key = next(iter(state["targets"]))
-        state["targets"][key]["history"][-1] = replace(DECISION, version="decision.v9").to_dict()
+        state["targets"][key]["history"][-1] = replace(
+            DECISION, version="decision.v9"
+        ).to_dict()
         self.path.write_text(json.dumps(state), encoding="utf-8")
         with self.assertRaises(PromotionError) as context:
             self.registry.rollback("decision", SCOPE, reason="safety_stop", at=LATER)
@@ -292,15 +323,21 @@ class PromotionGateTest(unittest.TestCase):
         mutate(state["targets"][key]["history"])
         self.path.write_text(json.dumps(state), encoding="utf-8")
         with self.assertRaises(PromotionError) as context:
-            ChampionRegistry(self.path).rollback("decision", SCOPE, reason="safety_stop", at=AFTER_ROLLBACK)
+            ChampionRegistry(self.path).rollback(
+                "decision", SCOPE, reason="safety_stop", at=AFTER_ROLLBACK
+            )
         self.assertEqual(context.exception.code, "invalid_state")
 
     def test_history_swap_after_a_reject_is_rejected(self):
         # promote -> reject -> history改ざん -> 再open -> rollback。最新eventがrejectでも履歴を照合する。
         self.assertTrue(self.decide().promoted)
-        self.assertFalse(self.decide(at="2026-11-06T01:10:00Z", target_candidate=0.5).promoted)
+        self.assertFalse(
+            self.decide(at="2026-11-06T01:10:00Z", target_candidate=0.5).promoted
+        )
         forged = replace(DECISION, version="decision.v9").to_dict()
-        self._tamper_history_and_rollback(lambda history: history.__setitem__(-1, forged))
+        self._tamper_history_and_rollback(
+            lambda history: history.__setitem__(-1, forged)
+        )
 
     def test_older_history_entry_tamper_is_rejected(self):
         # 末尾は正しいまま、より古いrollback先だけを差し込んでも検出する。
@@ -313,31 +350,47 @@ class PromotionGateTest(unittest.TestCase):
         self.assertTrue(self.decide().promoted)
         for _ in range(MAX_AUDIT_EVENTS + 2):
             self.registry.decide(
-                self.artifact, evaluation_for(self.artifact, target_candidate=0.5), CRITERIA, at=LATER
+                self.artifact,
+                evaluation_for(self.artifact, target_candidate=0.5),
+                CRITERIA,
+                at=LATER,
             )
         events = ChampionRegistry(self.path).audit_events()
         self.assertNotIn("promote", [event["action"] for event in events])
         forged = replace(DECISION, version="decision.v9").to_dict()
-        self._tamper_history_and_rollback(lambda history: history.__setitem__(-1, forged))
+        self._tamper_history_and_rollback(
+            lambda history: history.__setitem__(-1, forged)
+        )
 
     def test_backdated_rollback_cannot_reopen_a_used_evaluation(self):
         # promote(R) -> 過去時刻のrollback -> 同じRの再送。巻戻しは拒否され、状態は変わらない。
         self.assertTrue(self.decide().promoted)
         before = self.path.read_text(encoding="utf-8")
         with self.assertRaises(PromotionError) as context:
-            self.registry.rollback("decision", SCOPE, reason="safety_stop", at="2026-11-06T00:15:00Z")
+            self.registry.rollback(
+                "decision", SCOPE, reason="safety_stop", at="2026-11-06T00:15:00Z"
+            )
         self.assertEqual(context.exception.code, "invalid_input")
         self.assertEqual(self.path.read_text(encoding="utf-8"), before)
-        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, self.artifact.challenger.sha256)
+        self.assertEqual(
+            self.registry.champion("decision", SCOPE).sha256,
+            self.artifact.challenger.sha256,
+        )
 
     def test_same_second_rollback_still_rejects_the_used_evaluation(self):
         self.assertTrue(self.decide().promoted)
-        self.registry.rollback("decision", SCOPE, reason="safety_stop", at=LATER)  # promoteと同じ秒
-        self.assertEqual(self.decide(at="2026-11-06T02:00:00Z").reasons, ("stale_evaluation",))
+        self.registry.rollback(
+            "decision", SCOPE, reason="safety_stop", at=LATER
+        )  # promoteと同じ秒
+        self.assertEqual(
+            self.decide(at="2026-11-06T02:00:00Z").reasons, ("stale_evaluation",)
+        )
 
     def test_non_list_history_and_empty_audit_are_rejected(self):
         for mutate in (
-            lambda state: state["targets"][next(iter(state["targets"]))].update(history={}),
+            lambda state: state["targets"][next(iter(state["targets"]))].update(
+                history={}
+            ),
             lambda state: state.update(audit=[]),
             lambda state: state.update(audit=[], targets={}, generation=5),
         ):
@@ -356,11 +409,15 @@ class PromotionGateTest(unittest.TestCase):
         self.assertEqual(context.exception.code, "invalid_input")
 
     def test_oversized_state_is_not_published(self):
-        with unittest.mock.patch("ai_game_player.challenger_promotion.MAX_STATE_BYTES", 10):
+        with unittest.mock.patch(
+            "ai_game_player.challenger_promotion.MAX_STATE_BYTES", 10
+        ):
             with self.assertRaises(PromotionError) as context:
                 self.decide()
         self.assertEqual(context.exception.code, "invalid_state")
-        self.assertEqual(self.registry.champion("decision", SCOPE).sha256, DECISION.sha256)
+        self.assertEqual(
+            self.registry.champion("decision", SCOPE).sha256, DECISION.sha256
+        )
 
     def test_bad_inputs_are_rejected(self):
         with self.assertRaises(PromotionError):
@@ -372,7 +429,9 @@ class PromotionGateTest(unittest.TestCase):
         with self.assertRaises(PromotionError):
             PromotionCriteria(min_target_gain=0)
         with self.assertRaises(PromotionError):
-            self.registry.decide(self.artifact, evaluation_for(self.artifact), CRITERIA, at="yesterday")
+            self.registry.decide(
+                self.artifact, evaluation_for(self.artifact), CRITERIA, at="yesterday"
+            )
 
     def test_audit_is_bounded_and_chain_stays_valid(self):
         for _ in range(MAX_AUDIT_EVENTS + 5):

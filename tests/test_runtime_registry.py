@@ -25,7 +25,9 @@ class RuntimeRegistryTest(unittest.TestCase):
                 RuntimeDescriptor(
                     "native",
                     "cpp",
-                    capabilities=frozenset({RuntimeCapability.CAPTURE, RuntimeCapability.SAFETY}),
+                    capabilities=frozenset(
+                        {RuntimeCapability.CAPTURE, RuntimeCapability.SAFETY}
+                    ),
                 )
             )
         )

@@ -61,7 +61,9 @@ class DecreasingTimestampCapture:
         self.timestamps = iter((2.0, 1.0))
 
     def capture(self):
-        return ScreenFrame(1, 1, bytes([0, 0, 0, 255]), captured_at=next(self.timestamps))
+        return ScreenFrame(
+            1, 1, bytes([0, 0, 0, 255]), captured_at=next(self.timestamps)
+        )
 
 
 class CaptureThenFail:
@@ -174,10 +176,14 @@ class SharedFrameProducerTest(unittest.TestCase):
         self.assertEqual(generation, 1)
         self.assertEqual(second_packet.source_generation, 1)
         self.assertGreater(second_packet.frame_id, first_packet.frame_id)
-        self.assertEqual((second_packet.frame.width, second_packet.frame.height), (4, 1))
+        self.assertEqual(
+            (second_packet.frame.width, second_packet.frame.height), (4, 1)
+        )
         self.assertTrue(producer.stop(timeout=1.0))
 
-    def test_source_replacement_waits_for_inflight_publication_then_flushes_old_frame(self):
+    def test_source_replacement_waits_for_inflight_publication_then_flushes_old_frame(
+        self,
+    ):
         producer = SharedFrameProducer(CountingCapture(), interval_seconds=0.005)
         subscriber = producer.subscribe()
         publishing = threading.Event()
@@ -227,7 +233,9 @@ class SharedFrameProducerTest(unittest.TestCase):
         self.assertGreaterEqual(producer.metrics.dropped_frames, 1)
         self.assertTrue(producer.stop(timeout=1.0))
 
-    def test_source_replacement_ignores_obsolete_capture_failures_and_invalid_frames(self):
+    def test_source_replacement_ignores_obsolete_capture_failures_and_invalid_frames(
+        self,
+    ):
         for old_source in (
             ObsoleteCapture(fail=True),
             ObsoleteCapture(malformed=True),
@@ -253,7 +261,9 @@ class SharedFrameProducerTest(unittest.TestCase):
         subscriber = producer.subscribe()
         producer.start()
 
-        with self.assertRaisesRegex(FrameProducerError, "capture backend rejected the source"):
+        with self.assertRaisesRegex(
+            FrameProducerError, "capture backend rejected the source"
+        ):
             subscriber.get(timeout=1.0)
 
         self.assertTrue(producer.stop(timeout=1.0))
@@ -294,7 +304,9 @@ class SharedFrameProducerTest(unittest.TestCase):
         subscriber = producer.subscribe()
         producer.start()
 
-        with self.assertRaisesRegex(FrameProducerError, "invalid BGRA frame or timestamp"):
+        with self.assertRaisesRegex(
+            FrameProducerError, "invalid BGRA frame or timestamp"
+        ):
             subscriber.get(timeout=1.0)
 
         self.assertEqual(producer.metrics.captured_frames, 0)
@@ -312,32 +324,45 @@ class SharedFrameProducerTest(unittest.TestCase):
                 subscriber = producer.subscribe()
                 producer.start()
 
-                with self.assertRaisesRegex(FrameProducerError, "invalid BGRA frame or timestamp"):
+                with self.assertRaisesRegex(
+                    FrameProducerError, "invalid BGRA frame or timestamp"
+                ):
                     subscriber.get(timeout=1.0)
 
                 self.assertEqual(producer.metrics.captured_frames, 0)
 
     def test_non_bytes_bgra_buffers_are_rejected(self):
-        invalid_buffers = ("abcd", bytearray(b"abcd"), memoryview(b"abcd"), [0, 0, 0, 0])
+        invalid_buffers = (
+            "abcd",
+            bytearray(b"abcd"),
+            memoryview(b"abcd"),
+            [0, 0, 0, 0],
+        )
         for bgra in invalid_buffers:
             with self.subTest(buffer_type=type(bgra).__name__):
                 producer = SharedFrameProducer(CustomFrameCapture(1, 1, bgra))
                 subscriber = producer.subscribe()
                 producer.start()
 
-                with self.assertRaisesRegex(FrameProducerError, "invalid BGRA frame or timestamp"):
+                with self.assertRaisesRegex(
+                    FrameProducerError, "invalid BGRA frame or timestamp"
+                ):
                     subscriber.get(timeout=1.0)
 
                 self.assertEqual(producer.metrics.captured_frames, 0)
 
     def test_capture_timestamps_must_not_move_backwards(self):
-        producer = SharedFrameProducer(DecreasingTimestampCapture(), interval_seconds=0.001)
+        producer = SharedFrameProducer(
+            DecreasingTimestampCapture(), interval_seconds=0.001
+        )
         subscriber = producer.subscribe()
         producer.start()
         first_packet = subscriber.get(timeout=1.0)
         self.assertEqual(first_packet.frame.captured_at, 2.0)
 
-        with self.assertRaisesRegex(FrameProducerError, "non-decreasing monotonic clock"):
+        with self.assertRaisesRegex(
+            FrameProducerError, "non-decreasing monotonic clock"
+        ):
             subscriber.get(timeout=1.0)
 
         self.assertEqual(producer.metrics.captured_frames, 2)
@@ -359,10 +384,16 @@ class SharedFrameProducerTest(unittest.TestCase):
 
     def test_invalid_cadence_and_queue_capacity_are_rejected(self):
         for interval in (0, float("nan"), float("inf")):
-            with self.subTest(interval=interval), self.assertRaisesRegex(ValueError, "interval_seconds"):
+            with (
+                self.subTest(interval=interval),
+                self.assertRaisesRegex(ValueError, "interval_seconds"),
+            ):
                 SharedFrameProducer(CountingCapture(), interval_seconds=interval)
         for capacity in (0, 1.5, True):
-            with self.subTest(capacity=capacity), self.assertRaisesRegex(ValueError, "max_pending"):
+            with (
+                self.subTest(capacity=capacity),
+                self.assertRaisesRegex(ValueError, "max_pending"),
+            ):
                 SharedFrameProducer(CountingCapture()).subscribe(
                     FrameDeliveryMode.ORDERED, max_pending=capacity
                 )

@@ -2588,6 +2588,7 @@ classDiagram
     class SpdScreenInputAdapter {
         +__init__()
         +observe()
+        +_observe_once()
         +act()
     }
     str <|-- SpdAdapterFailureKind
@@ -2603,10 +2604,13 @@ classDiagram
     class SpdHost {
         +__init__()
         +start()
+        +_start()
         +ensure_running()
         +stop()
         +__enter__()
         +__exit__()
+        +_acquire_locks()
+        +_release_locks_if_idle()
         +_launch()
         +_wait_for_display()
         +_wait_for_game_ready()
@@ -2624,6 +2628,12 @@ classDiagram
     Exception <|-- SpdHostFailure
     class SpdHostFailure {
         +__init__()
+    }
+    class FileLock {
+        +__init__()
+        +_open()
+        +acquire()
+        +release()
     }
     str <|-- SpdHudFailureKind
     Enum <|-- SpdHudFailureKind
@@ -2647,6 +2657,7 @@ classDiagram
         +learn()
         +recognize()
         +recognize_frame()
+        +learn_fresh()
         +learn_frame()
         +_read()
     }
@@ -2668,6 +2679,13 @@ classDiagram
     class SpdSaveFailure {
         +__init__()
     }
+    class SpdSaveFreshness {
+        +__init__()
+        +mark_saved()
+        +note_input()
+        +is_fresh()
+        +require_fresh()
+    }
     class SpdGameState {
     }
     class SpdRunRecord {
@@ -2675,6 +2693,12 @@ classDiagram
     class SpdMob {
     }
     class SpdLevelState {
+    }
+    Protocol <|-- SpdScreenDriver
+    class SpdScreenDriver {
+        +capture_png()
+        +click()
+        +press_key()
     }
     class SpdUiLayout {
         +__post_init__()

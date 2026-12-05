@@ -178,9 +178,7 @@ class EvaluationRunnerTest(unittest.TestCase):
                     )
 
     def test_bool_predictions_are_still_scored_normally(self):
-        _, event = self.run_eval(
-            self.improving_cases(), predictor=lambda _p, _c: True
-        )
+        _, event = self.run_eval(self.improving_cases(), predictor=lambda _p, _c: True)
         summary = event.groups["target"]["champion"]
         self.assertEqual((summary.scored, summary.failed), (12, 0))
 
@@ -224,9 +222,7 @@ class EvaluationRunnerTest(unittest.TestCase):
             ),
             (0, 12),
         )
-        self.assertEqual(
-            evaluation.regression_cases, regression["challenger"].scored
-        )
+        self.assertEqual(evaluation.regression_cases, regression["challenger"].scored)
 
     def test_target_failures_are_passed_to_the_gate_with_the_true_population(self):
         cases = group("t", 12, "target", 0.5, "failure") + group(
@@ -244,7 +240,10 @@ class EvaluationRunnerTest(unittest.TestCase):
         evaluation, _ = self.run_eval(cases, predictor=predictor)
         self.assertEqual(evaluation.target_cases, 12)
         self.assertEqual(
-            (evaluation.target_failures_champion, evaluation.target_failures_challenger),
+            (
+                evaluation.target_failures_champion,
+                evaluation.target_failures_challenger,
+            ),
             (0, 12),
         )
         with tempfile.TemporaryDirectory() as directory:

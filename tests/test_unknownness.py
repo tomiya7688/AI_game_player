@@ -94,15 +94,21 @@ class UnknownnessMonitorTests(unittest.TestCase):
             ),
         )
 
-        perceptual = next(item for item in result.scopes if item.scope is UnknownnessScope.PERCEPTUAL)
-        semantic = next(item for item in result.scopes if item.scope is UnknownnessScope.SEMANTIC)
+        perceptual = next(
+            item for item in result.scopes if item.scope is UnknownnessScope.PERCEPTUAL
+        )
+        semantic = next(
+            item for item in result.scopes if item.scope is UnknownnessScope.SEMANTIC
+        )
         self.assertEqual(perceptual.score, 0.857143)
         self.assertEqual(perceptual.confidence, 0.875)
         self.assertIsNone(semantic.score)
         self.assertEqual(semantic.confidence, 0.0)
         self.assertTrue(result.instant_unknown)
         self.assertEqual(result.instant_scopes, (UnknownnessScope.PERCEPTUAL,))
-        self.assertEqual(result.instant_types, (UnknownnessType.LOW_RECOGNITION_CONFIDENCE,))
+        self.assertEqual(
+            result.instant_types, (UnknownnessType.LOW_RECOGNITION_CONFIDENCE,)
+        )
 
     def test_weighted_fusion_does_not_average_across_unrelated_scopes(self):
         result = self.monitor.evaluate(
@@ -114,7 +120,11 @@ class UnknownnessMonitorTests(unittest.TestCase):
         )
 
         self.assertEqual(result.instant_scopes, (UnknownnessScope.PERCEPTUAL,))
-        self.assertFalse(next(item for item in result.scopes if item.scope is UnknownnessScope.ACTION).instant_unknown)
+        self.assertFalse(
+            next(
+                item for item in result.scopes if item.scope is UnknownnessScope.ACTION
+            ).instant_unknown
+        )
 
     def test_represents_each_supported_cause_and_scope(self):
         causes_and_scopes = (
@@ -139,7 +149,9 @@ class UnknownnessMonitorTests(unittest.TestCase):
         )
 
         self.assertEqual(result.instant_types, tuple(UnknownnessType))
-        self.assertEqual(set(result.instant_scopes), {scope for _, scope in causes_and_scopes})
+        self.assertEqual(
+            set(result.instant_scopes), {scope for _, scope in causes_and_scopes}
+        )
 
     def test_marks_unknown_instantly_and_latches_after_consecutive_observations(self):
         first = self.monitor.evaluate("frame-1", (evidence("recognition", 0.8),))
@@ -148,7 +160,9 @@ class UnknownnessMonitorTests(unittest.TestCase):
         self.assertTrue(first.instant_unknown)
         self.assertFalse(first.persistent_unknown)
         self.assertTrue(second.persistent_unknown)
-        self.assertEqual(second.persistent_types, (UnknownnessType.LOW_RECOGNITION_CONFIDENCE,))
+        self.assertEqual(
+            second.persistent_types, (UnknownnessType.LOW_RECOGNITION_CONFIDENCE,)
+        )
         self.assertEqual(len(second.to_dict()["scopes"]), len(UnknownnessScope))
 
     def test_transient_unknown_does_not_latch_after_a_low_observation(self):
@@ -186,8 +200,12 @@ class UnknownnessMonitorTests(unittest.TestCase):
         self.monitor.evaluate("frame-2", (evidence("recognition", 0.9),))
         self.monitor.evaluate("frame-3", (evidence("recognition", 0.1),))
         self.monitor.evaluate("frame-4", (evidence("recognition", 0.5),))
-        first_recovery = self.monitor.evaluate("frame-5", (evidence("recognition", 0.1),))
-        second_recovery = self.monitor.evaluate("frame-6", (evidence("recognition", 0.1),))
+        first_recovery = self.monitor.evaluate(
+            "frame-5", (evidence("recognition", 0.1),)
+        )
+        second_recovery = self.monitor.evaluate(
+            "frame-6", (evidence("recognition", 0.1),)
+        )
 
         self.assertTrue(first_recovery.persistent_unknown)
         self.assertFalse(second_recovery.persistent_unknown)
@@ -203,14 +221,20 @@ class UnknownnessMonitorTests(unittest.TestCase):
 
         self.assertEqual(
             result.instant_types,
-            (UnknownnessType.LOW_RECOGNITION_CONFIDENCE, UnknownnessType.RETRIEVAL_MISS),
+            (
+                UnknownnessType.LOW_RECOGNITION_CONFIDENCE,
+                UnknownnessType.RETRIEVAL_MISS,
+            ),
         )
         payload = result.to_dict()
         self.assertEqual(payload["schema"], "unknownness/v1")
-        self.assertEqual(payload["instant_types"], [
-            "low_recognition_confidence",
-            "retrieval_miss",
-        ])
+        self.assertEqual(
+            payload["instant_types"],
+            [
+                "low_recognition_confidence",
+                "retrieval_miss",
+            ],
+        )
         self.assertEqual(len(payload["scopes"]), len(UnknownnessScope))
 
     def test_rejects_reused_observation_and_duplicate_signal_ids(self):

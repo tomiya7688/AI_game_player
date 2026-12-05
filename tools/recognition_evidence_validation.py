@@ -11,14 +11,18 @@ EVIDENCE_BOARD_DIMENSION = 4
 
 
 def _reject_nonfinite_json(value: str) -> None:
-    raise ValueError(f"manifestにJSON標準外の数値{value}があります。元artifactを確認してください")
+    raise ValueError(
+        f"manifestにJSON標準外の数値{value}があります。元artifactを確認してください"
+    )
 
 
 def _parse_finite_float(value: str) -> float:
     """指数表記もfloat変換後に検査し、1e999のように無限大になる入力を拒否する。"""
     number = float(value)
     if not isfinite(number):
-        raise ValueError("manifestの数値を有限のfloatで表現できません。元artifactを確認してください")
+        raise ValueError(
+            "manifestの数値を有限のfloatで表現できません。元artifactを確認してください"
+        )
     return number
 
 
@@ -27,7 +31,9 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"manifestのJSON objectに重複キー{key[:80]!r}があります。元artifactを確認してください")
+            raise ValueError(
+                f"manifestのJSON objectに重複キー{key[:80]!r}があります。元artifactを確認してください"
+            )
         result[key] = value
     return result
 
@@ -58,7 +64,9 @@ def validate_recorded_visual_state(role: str, recorded: object) -> None:
     if "confidence" in recorded:
         confidence = recorded["confidence"]
         if type(confidence) not in (int, float) or not 0 <= confidence <= 1:
-            raise ValueError(f"{role}: confidenceには0から1の有限数が必要です。boolやnullは使えません")
+            raise ValueError(
+                f"{role}: confidenceには0から1の有限数が必要です。boolやnullは使えません"
+            )
     board = recorded.get("board")
     if board is None:
         return
@@ -71,7 +79,9 @@ def validate_recorded_visual_state(role: str, recorded: object) -> None:
             if value is None:
                 continue
             # 2の累乗はbitが一つだけなので、直前の整数とのANDが0になる。
-            if type(value) is int and (value == 0 or (value >= 2 and value & (value - 1) == 0)):
+            if type(value) is int and (
+                value == 0 or (value >= 2 and value & (value - 1) == 0)
+            ):
                 continue
             raise ValueError(
                 f"{role}: board[{row_index}][{column_index}]にはnull、整数0、"

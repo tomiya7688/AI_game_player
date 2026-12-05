@@ -18,13 +18,17 @@ class ReplayManifestValidationTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         frame = ScreenFrame(1, 1, bytes((0, 0, 0, 255)), captured_at=1.0)
-        self.manifest = RecognitionFailureEvidence(Path(self.temporary.name)).save_failure(
-            frame, {"board": None, "confidence": 0.0}, {}
-        )
+        self.manifest = RecognitionFailureEvidence(
+            Path(self.temporary.name)
+        ).save_failure(frame, {"board": None, "confidence": 0.0}, {})
 
     def run_cli(self):
         output, errors = io.StringIO(), io.StringIO()
-        with patch.object(sys, "argv", ["replay", str(self.manifest)]), redirect_stdout(output), redirect_stderr(errors):
+        with (
+            patch.object(sys, "argv", ["replay", str(self.manifest)]),
+            redirect_stdout(output),
+            redirect_stderr(errors),
+        ):
             try:
                 code = main()
             except SystemExit as error:
@@ -41,7 +45,9 @@ class ReplayManifestValidationTests(unittest.TestCase):
         self.assertIn("confidence", errors)
 
     def test_exponent_overflow_is_a_cli_input_error(self):
-        raw = self.manifest.read_text(encoding="utf-8").replace('"confidence": 0.0', '"confidence": 1e999')
+        raw = self.manifest.read_text(encoding="utf-8").replace(
+            '"confidence": 0.0', '"confidence": 1e999'
+        )
         self.manifest.write_text(raw, encoding="utf-8")
         code, output, errors = self.run_cli()
         self.assertEqual(2, code)
@@ -49,7 +55,9 @@ class ReplayManifestValidationTests(unittest.TestCase):
         self.assertIn("有限", errors)
 
     def test_duplicate_json_keys_are_not_silently_overwritten(self):
-        raw = self.manifest.read_text(encoding="utf-8").replace('"schema":', '"schema": "untrusted", "schema":')
+        raw = self.manifest.read_text(encoding="utf-8").replace(
+            '"schema":', '"schema": "untrusted", "schema":'
+        )
         self.manifest.write_text(raw, encoding="utf-8")
         code, output, errors = self.run_cli()
         self.assertEqual(2, code)
@@ -59,10 +67,16 @@ class ReplayManifestValidationTests(unittest.TestCase):
     def test_invalid_later_comparison_prevents_all_pixel_reads_and_recognition(self):
         payload = json.loads(self.manifest.read_text(encoding="utf-8"))
         first = dict(payload["frames"]["last_capture"])
-        payload["frames"] = {"last_playable": first, "last_capture": {"game_state": {"confidence": False}}}
+        payload["frames"] = {
+            "last_playable": first,
+            "last_capture": {"game_state": {"confidence": False}},
+        }
         self.manifest.write_text(json.dumps(payload), encoding="utf-8")
         replay = RecognitionEvidenceReplay(self.manifest)
-        with patch.object(replay, "_read_frame") as read_frame, patch.object(replay.adapter, "adapt") as adapt:
+        with (
+            patch.object(replay, "_read_frame") as read_frame,
+            patch.object(replay.adapter, "adapt") as adapt,
+        ):
             with self.assertRaisesRegex(ValueError, "confidence"):
                 replay.run()
             read_frame.assert_not_called()

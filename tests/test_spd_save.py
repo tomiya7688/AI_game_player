@@ -20,11 +20,26 @@ GAME = {
     "depth": 1,
     "score": 0,
     "amuletObtained": False,
-    "hero": {"class": "WARRIOR", "HP": 20, "HT": 20, "lvl": 1, "exp": 0, "STR": 10, "pos": 762, "inventory": [{}, {}, {}]},
+    "hero": {
+        "class": "WARRIOR",
+        "HP": 20,
+        "HT": 20,
+        "lvl": 1,
+        "exp": 0,
+        "STR": 10,
+        "pos": 762,
+        "inventory": [{}, {}, {}],
+    },
 }
 RECORD = {
-    "win": False, "depth": 1, "level": 1, "score": 133, "cause": "class x.Hunger",
-    "custom_seed": "ABC-DEF-GHI", "class": "WARRIOR", "version": "v4.0.3",
+    "win": False,
+    "depth": 1,
+    "level": 1,
+    "score": 133,
+    "cause": "class x.Hunger",
+    "custom_seed": "ABC-DEF-GHI",
+    "class": "WARRIOR",
+    "version": "v4.0.3",
 }
 
 
@@ -51,7 +66,10 @@ class SaveTestCase(unittest.TestCase):
 class ReaderTest(SaveTestCase):
     def test_reads_game_state(self):
         state = read_game_state(self.write_json("game.dat", GAME))
-        self.assertEqual((state.depth, state.hp, state.ht, state.level, state.inventory_size), (1, 20, 20, 1, 3))
+        self.assertEqual(
+            (state.depth, state.hp, state.ht, state.level, state.inventory_size),
+            (1, 20, 20, 1, 3),
+        )
         self.assertEqual(state.hero_class, "WARRIOR")
         self.assertFalse(state.amulet_obtained)
 
@@ -62,7 +80,9 @@ class ReaderTest(SaveTestCase):
         self.assertEqual(path.read_bytes(), before)
 
     def test_missing_and_invalidated(self):
-        self.assertFails(SpdSaveFailureKind.NOT_FOUND, read_game_state, self.root / "none.dat")
+        self.assertFails(
+            SpdSaveFailureKind.NOT_FOUND, read_game_state, self.root / "none.dat"
+        )
         one = self.root / "game.dat"
         one.write_bytes(b"\x01")
         self.assertFails(SpdSaveFailureKind.INVALIDATED, read_game_state, one)
@@ -108,10 +128,16 @@ class ReaderTest(SaveTestCase):
 
     def test_unsupported_version(self):
         for index, version in enumerate((931, 933, 0)):
-            path = self.write_json(f"v{index}.dat", GAME, lambda d, v=version: d.update(version=v))
-            self.assertFails(SpdSaveFailureKind.UNSUPPORTED_VERSION, read_game_state, path)
+            path = self.write_json(
+                f"v{index}.dat", GAME, lambda d, v=version: d.update(version=v)
+            )
+            self.assertFails(
+                SpdSaveFailureKind.UNSUPPORTED_VERSION, read_game_state, path
+            )
         for index, version in enumerate(("v4.0.3", None, 932.0, True)):
-            path = self.write_json(f"t{index}.dat", GAME, lambda d, v=version: d.update(version=v))
+            path = self.write_json(
+                f"t{index}.dat", GAME, lambda d, v=version: d.update(version=v)
+            )
             self.assertFails(SpdSaveFailureKind.INVALID_FORMAT, read_game_state, path)
         missing = self.write_json("missing.dat", GAME, lambda d: d.pop("version"))
         self.assertFails(SpdSaveFailureKind.INVALID_FORMAT, read_game_state, missing)
@@ -128,19 +154,28 @@ class ReaderTest(SaveTestCase):
 class RecordTest(SaveTestCase):
     def test_latest_index_selects_record_not_last(self):
         best = dict(RECORD, win=True, score=999, depth=26)
-        path = self.write_json("rankings.dat", {"latest": 1, "records": [best, RECORD, dict(RECORD, score=5)]})
+        path = self.write_json(
+            "rankings.dat",
+            {"latest": 1, "records": [best, RECORD, dict(RECORD, score=5)]},
+        )
         record = read_latest_record(path)
         self.assertFalse(record.win)
-        self.assertEqual((record.depth, record.score, record.custom_seed), (1, 133, "ABC-DEF-GHI"))
+        self.assertEqual(
+            (record.depth, record.score, record.custom_seed), (1, 133, "ABC-DEF-GHI")
+        )
         self.assertTrue(record.cause.endswith("Hunger"))
 
     def test_win_is_read_as_win(self):
-        path = self.write_json("rankings.dat", {"latest": 0, "records": [dict(RECORD, win=True, depth=26)]})
+        path = self.write_json(
+            "rankings.dat", {"latest": 0, "records": [dict(RECORD, win=True, depth=26)]}
+        )
         self.assertTrue(read_latest_record(path).win)
 
     def test_optional_fields_are_none_not_filled(self):
         bare = {k: v for k, v in RECORD.items() if k not in ("cause", "custom_seed")}
-        record = read_latest_record(self.write_json("rankings.dat", {"latest": 0, "records": [bare]}))
+        record = read_latest_record(
+            self.write_json("rankings.dat", {"latest": 0, "records": [bare]})
+        )
         self.assertIsNone(record.cause)
         self.assertIsNone(record.custom_seed)
 
@@ -168,7 +203,10 @@ class RecordTest(SaveTestCase):
 
 LEVEL = {
     "level": {
-        "version": 932, "width": 3, "height": 2, "map": [1, 1, 4, 1, 2, 1],
+        "version": 932,
+        "width": 3,
+        "height": 2,
+        "map": [1, 1, 4, 1, 2, 1],
         "mobs": [{"__className": "x.mobs.Rat", "pos": 4}],
         "heaps": [{"pos": 2}, {"pos": 5}],
     }
@@ -179,7 +217,9 @@ class LevelTest(SaveTestCase):
     def test_reads_level(self):
         level = read_level_state(self.write_json("depth1.dat", LEVEL))
         self.assertEqual((level.width, level.height, len(level.terrain)), (3, 2, 6))
-        self.assertEqual((level.mobs[0].class_name, level.mobs[0].position), ("x.mobs.Rat", 4))
+        self.assertEqual(
+            (level.mobs[0].class_name, level.mobs[0].position), ("x.mobs.Rat", 4)
+        )
         self.assertEqual(level.heap_positions, (2, 5))
 
     def test_level_failures(self):
@@ -189,17 +229,36 @@ class LevelTest(SaveTestCase):
         cases = [
             (SpdSaveFailureKind.INVALID_FORMAT, lambda d: d.pop("level")),
             (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(map=[1, 2]))),
-            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(map=[1, 1, 4, 1, 2, "1"]))),
-            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(width=0, map=[]))),
-            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(mobs=[{"pos": 1}]))),
-            (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(mobs=[{"__className": "x", "pos": "1"}]))),
+            (
+                SpdSaveFailureKind.INVALID_FORMAT,
+                edit(lambda lv: lv.update(map=[1, 1, 4, 1, 2, "1"])),
+            ),
+            (
+                SpdSaveFailureKind.INVALID_FORMAT,
+                edit(lambda lv: lv.update(width=0, map=[])),
+            ),
+            (
+                SpdSaveFailureKind.INVALID_FORMAT,
+                edit(lambda lv: lv.update(mobs=[{"pos": 1}])),
+            ),
+            (
+                SpdSaveFailureKind.INVALID_FORMAT,
+                edit(lambda lv: lv.update(mobs=[{"__className": "x", "pos": "1"}])),
+            ),
             (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(heaps=[{}]))),
             (SpdSaveFailureKind.INVALID_FORMAT, edit(lambda lv: lv.update(heaps="x"))),
-            (SpdSaveFailureKind.UNSUPPORTED_VERSION, edit(lambda lv: lv.update(version=1))),
+            (
+                SpdSaveFailureKind.UNSUPPORTED_VERSION,
+                edit(lambda lv: lv.update(version=1)),
+            ),
         ]
         for index, (kind, mutate) in enumerate(cases):
-            self.assertFails(kind, read_level_state, self.write_json(f"d{index}.dat", LEVEL, mutate))
-        self.assertFails(SpdSaveFailureKind.NOT_FOUND, read_level_state, self.root / "none.dat")
+            self.assertFails(
+                kind, read_level_state, self.write_json(f"d{index}.dat", LEVEL, mutate)
+            )
+        self.assertFails(
+            SpdSaveFailureKind.NOT_FOUND, read_level_state, self.root / "none.dat"
+        )
 
 
 class CompareTest(SaveTestCase):
@@ -207,7 +266,9 @@ class CompareTest(SaveTestCase):
         return read_game_state(self.write_json("game.dat", GAME))
 
     def test_fresh_compares_everything_recognized(self):
-        verdicts = compare_state(self.state(), {"depth": 1, "hp": 19, "ht": 20}, fresh=True)
+        verdicts = compare_state(
+            self.state(), {"depth": 1, "hp": 19, "ht": 20}, fresh=True
+        )
         self.assertIs(verdicts["depth"], SpdFieldVerdict.MATCH)
         self.assertIs(verdicts["hp"], SpdFieldVerdict.MISMATCH)
         self.assertIs(verdicts["ht"], SpdFieldVerdict.MATCH)
@@ -215,7 +276,9 @@ class CompareTest(SaveTestCase):
 
     def test_stale_save_does_not_judge_volatile_fields(self):
         verdicts = compare_state(
-            self.state(), {"depth": 2, "hp": 5, "seed": 1, "hero_class": "WARRIOR"}, fresh=False
+            self.state(),
+            {"depth": 2, "hp": 5, "seed": 1, "hero_class": "WARRIOR"},
+            fresh=False,
         )
         self.assertIs(verdicts["hp"], SpdFieldVerdict.UNCHECKABLE)
         self.assertIs(verdicts["depth"], SpdFieldVerdict.UNCHECKABLE)

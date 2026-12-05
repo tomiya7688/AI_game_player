@@ -105,6 +105,24 @@
       "reason": "X11サーバーのunixソケットの置き場は、環境のTMPDIRでなく/tmp/.X11-unixに固定されている慣習の名前です。接続を一瞬確認するだけで、ファイルの作成・書き込みはしません。",
       "expires": "2027-05-31",
       "issue": "#918"
+    },
+    {
+      "tool": "bandit",
+      "rule": "B108",
+      "path": "src/ai_game_player/spd_host_display.py",
+      "match": "X11_LOCK_DIR = \"/tmp\"",
+      "reason": "Xサーバーが使用中の目印（/tmp/.X<番号>-lock）の置き場は、X11の慣習で/tmpに固定されています。存在を確かめるだけで、書き込みはしません。",
+      "expires": "2027-05-31",
+      "issue": "#942"
+    },
+    {
+      "tool": "bandit",
+      "rule": "B108",
+      "path": "src/ai_game_player/spd_host_display.py",
+      "match": "CLAIM_DIR = Path(\"/tmp\")",
+      "reason": "複数のSpdHostが同じdisplayを取り合わないための空のロックファイルは、プロセス間で共有できるよう、環境のTMPDIRでなく固定の/tmpに置きます。ファイルの中身は書かず、user dataは含みません。",
+      "expires": "2027-05-31",
+      "issue": "#942"
     }
   ]
 }

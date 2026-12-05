@@ -30,13 +30,17 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 
 | 言葉 | ここでの意味 | 設計書 | ソースコード |
 |---|---|---|---|
-| SpdHost | SPDを仮想画面（画面を持たない環境で動く見えない画面。Xvfbという仕組みで、大きさは1280×720）の中で起動し、閉じるまでの面倒を見る部品です。 | [接続設計](../design/issue-914-spd-connection-design.md) | `src/ai_game_player/spd_host.py` |
-| 画面入力アダプタ | 画面を取り、キー・クリックを送る部品です。SPDの内部を覗かず、人間と同じ画面だけを使います。 | [画面入力](../design/issue-919-spd-screen-input.md) | `src/ai_game_player/spd_adapter.py`、`spd_x11_driver.py` |
+| SpdHost | SPDを仮想画面（画面を持たない環境で動く見えない画面。Xvfbという仕組みで、大きさは1280×720）の中で起動し、閉じるまでの面倒を見る部品です。2つ同時に動かしても、displayと保存先を取り合わないよう排他します。 | [接続設計](../design/issue-914-spd-connection-design.md)、[並列実行](../design/issue-942-spd-host-parallel.md)、[画面の大きさ固定](../design/issue-945-spd-fixed-resolution.md)、[起動タイムアウト](../design/issue-960-spd-startup-timeout.md) | `src/ai_game_player/spd_host.py` |
+| 画面入力アダプタ | 画面を取り、キー・クリックを送る部品です。SPDの内部を覗かず、人間と同じ画面だけを使います。 | [画面入力](../design/issue-919-spd-screen-input.md)、[再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter.py`、`spd_x11_driver.py`、`spd_screen_driver.py` |
 | セーブ読み取り | ゲームが保存するファイル（game.dat、depth*.datなど）から、HP・階・床や敵の位置を読む処理です。**正解データとして使うだけ**で、ミスクが見る情報ではありません。 | [セーブ読み取り](../design/issue-920-spd-save-reader.md)、[保存のタイミング](../design/issue-917-spd-save-timing.md) | `src/ai_game_player/spd_save_reader.py`、`spd_save_check.py` |
 | HUD | 画面の左上などに出るHP・経験値・階の数字の表示です。 | [HUD数字の認識の方針](../design/issue-929-spd-hud-glyph-recognition.md) | `src/ai_game_player/spd_hud_recognizer.py` ほか`spd_hud_*.py` |
 | 数字の型（テンプレート） | 数字1文字の形の見本です。実行中に「画面とセーブの組」から覚えます。見本の画像はリポジトリに入れません。tesseractなど別の道具をユーザーに入れさせません。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_templates.py`、`spd_hud_glyphs.py` |
+| fresh（新しい） | セーブが、いまの画面と同じ状態を表していること。セーブを書いた後に操作を送ると、画面だけ進んでセーブは古くなります。古いセーブで学習しないために、基準の後に操作が無く、ファイルの更新時刻が変わっていない間だけfreshとします。 | [fresh判定（#940）](../design/issue-940-spd-save-fresh.md) | `spd_save_freshness.py`、`spd_hud_recognizer.py`の`learn_fresh` |
+| 一時的な失敗（retryable） | 少し待ってもう一度やれば直るかもしれない失敗です。画面取得の時間切れ・途切れたPNGなどです。道具が無い・画面の大きさ違いは恒久的な失敗で、再試行しません。 | [再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter_failure.py`の`retryable`、`spd_adapter.py`の`observe` |
 | 確信度 | 型と一致した画素（画面を作る点一つ一つ）の割合です。0.99未満は「読めない」として捨てます。最も近い型が複数あって決められない（同点）場合も捨てます。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_recognizer.py`（0.99の判定）、`spd_hud_templates.py`（同点の判定） |
 | 計測（#933） | 実機33組（階1・レベル1）で、HUDの数字が読めるかを調べた作業です。誤読は0件で、学習していない字は「読めない」として捨てました。数字4・7・8・9、2桁の階、レベル2以降は未測定で、[#937](https://github.com/tomiya7688/AI_game_player/issues/937)で続けます。 | [実機測定（#933）](../design/issue-933-spd-hud-measure.md) | 収集用の一時スクリプトは`/tmp/spd/g929/`（リポジトリ外・永続しない） |
+| 合成HUD画面 | 実機の素材を使わず、架空の字形（七セグ風）で描いた1280×720のHUDの画面です。CIで、座標・切り出し・桁変化（9→10）が壊れていないかを確かめるのに使います。実機の見た目で読めることは保証しません。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tests/spd_synthetic_hud.py`、`tests/test_spd_hud_synthetic.py` |
+| 実機スモーク | 実機で撮った画面と正解の組を1組除き評価し、結果をJSONで出す道具です。CIでは回さず、手元で実行します。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tools/spd_hud_smoke.py` |
 
 ## 一般の用語
 

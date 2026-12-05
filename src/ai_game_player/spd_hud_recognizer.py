@@ -7,6 +7,7 @@ from ai_game_player.spd_hud_glyphs import REGIONS, Pixels, check_pixels_size, ex
 from ai_game_player.spd_hud_image import decode_png
 from ai_game_player.spd_hud_models import SpdRecognition
 from ai_game_player.spd_hud_templates import SpdGlyphTemplates
+from ai_game_player.spd_save_freshness import SpdSaveFreshness
 from ai_game_player.spd_save_models import SpdGameState
 
 # 確信度の既定の閾値。実機の交差検証（#929）では、読めた字は1.0（画素が同じ）、異なる字どうしの最大の類似度は約0.67だった。
@@ -74,6 +75,18 @@ class SpdHudRecognizer:
     # }
     def recognize_frame(self, frame: SpdFrame) -> SpdRecognition:
         return self.recognize(decode_png(frame.png), frame.captured_at)
+
+    # {
+    #   責務: [learn_fresh: セーブがfreshだと確認できた時だけ学習する。古いセーブでの誤学習を、入口で防ぐ]
+    #   処理: [freshnessでセーブの鮮度を確認し（freshでなければ失敗）、learnへ渡す]
+    #   引数: [pixels: 画面の画素, state: セーブの状態, freshness: 鮮度の判定, save_mtime_ns: いまのセーブの更新時刻（ナノ秒）]
+    #   戻り値: [list[str]: 学習した項目名]  エラー: [SpdSaveFailure: freshでない（stale）, SpdHudFailure: 画素が1280×720でない]
+    # }
+    def learn_fresh(
+        self, pixels: Pixels, state: SpdGameState, freshness: SpdSaveFreshness, save_mtime_ns: int
+    ) -> list[str]:
+        freshness.require_fresh(save_mtime_ns)
+        return self.learn(pixels, state)
 
     # {
     #   責務: [learn_frame: SpdFrameのPNGを復号して学習する] 処理: [PNGを復号し、learnへ渡す] 引数: [frame, state] 戻り値: [list[str]]  エラー: [SpdHudFailure]

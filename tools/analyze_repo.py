@@ -42,30 +42,53 @@ class RepositoryMapGenerator:
         try:
             config = json.loads(self.config_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            raise RepositoryMapError(f"cannot read repo-map config {self.config_path}: {error}") from error
+            raise RepositoryMapError(
+                f"cannot read repo-map config {self.config_path}: {error}"
+            ) from error
         if not isinstance(config, dict):
             raise RepositoryMapError("repo-map config must be a JSON object")
         required_keys = {"schema_version", "include", "exclude", "output"}
         if set(config) != required_keys:
             missing = sorted(required_keys - set(config))
             unknown = sorted(set(config) - required_keys)
-            raise RepositoryMapError(f"repo-map config keys are invalid; missing={missing}, unknown={unknown}")
-        if type(config["schema_version"]) is not int or config["schema_version"] != SCHEMA_VERSION:
-            raise RepositoryMapError(f"repo-map config schema_version must be {SCHEMA_VERSION}")
+            raise RepositoryMapError(
+                f"repo-map config keys are invalid; missing={missing}, unknown={unknown}"
+            )
+        if (
+            type(config["schema_version"]) is not int
+            or config["schema_version"] != SCHEMA_VERSION
+        ):
+            raise RepositoryMapError(
+                f"repo-map config schema_version must be {SCHEMA_VERSION}"
+            )
         for key in ("include", "exclude"):
             patterns = config[key]
-            if not isinstance(patterns, list) or any(not isinstance(item, str) or not item.strip() for item in patterns):
-                raise RepositoryMapError(f"repo-map config {key} must be an array of non-empty path patterns")
+            if not isinstance(patterns, list) or any(
+                not isinstance(item, str) or not item.strip() for item in patterns
+            ):
+                raise RepositoryMapError(
+                    f"repo-map config {key} must be an array of non-empty path patterns"
+                )
             for pattern in patterns:
                 path_pattern = PurePosixPath(pattern)
-                if path_pattern.is_absolute() or ".." in path_pattern.parts or "\\" in pattern:
-                    raise RepositoryMapError(f"repo-map config {key} pattern must be a relative POSIX path: {pattern}")
+                if (
+                    path_pattern.is_absolute()
+                    or ".." in path_pattern.parts
+                    or "\\" in pattern
+                ):
+                    raise RepositoryMapError(
+                        f"repo-map config {key} pattern must be a relative POSIX path: {pattern}"
+                    )
         output = config["output"]
         if not isinstance(output, str) or not output.strip():
-            raise RepositoryMapError("repo-map config output must be a non-empty repository-relative path")
+            raise RepositoryMapError(
+                "repo-map config output must be a non-empty repository-relative path"
+            )
         output_path = PurePosixPath(output)
         if output_path.is_absolute() or ".." in output_path.parts or "\\" in output:
-            raise RepositoryMapError("repo-map config output must be a repository-relative POSIX path")
+            raise RepositoryMapError(
+                "repo-map config output must be a repository-relative POSIX path"
+            )
         return config
 
     def _selected_source_paths(self) -> list[Path]:
@@ -74,14 +97,21 @@ class RepositoryMapGenerator:
             selected.update(self.repository_root.glob(pattern))
         root = self.repository_root
         safe_paths: list[Path] = []
-        for path in sorted(selected, key=lambda item: item.relative_to(root).as_posix()):
+        for path in sorted(
+            selected, key=lambda item: item.relative_to(root).as_posix()
+        ):
             if not path.is_file() or path.suffix != ".py":
                 continue
             resolved = path.resolve()
             if not resolved.is_relative_to(root):
-                raise RepositoryMapError(f"Python source symlink escapes the repository: {path}")
+                raise RepositoryMapError(
+                    f"Python source symlink escapes the repository: {path}"
+                )
             relative_path = PurePosixPath(path.relative_to(root).as_posix())
-            if any(self._matches_path_pattern(relative_path, pattern) for pattern in self.config["exclude"]):
+            if any(
+                self._matches_path_pattern(relative_path, pattern)
+                for pattern in self.config["exclude"]
+            ):
                 continue
             safe_paths.append(path)
         if not safe_paths:
@@ -94,7 +124,11 @@ class RepositoryMapGenerator:
         for path in source_files:
             module_name = self._module_name(path)
             if module_name in module_paths:
-                previous_path = module_paths[module_name].relative_to(self.repository_root).as_posix()
+                previous_path = (
+                    module_paths[module_name]
+                    .relative_to(self.repository_root)
+                    .as_posix()
+                )
                 current_path = path.relative_to(self.repository_root).as_posix()
                 raise RepositoryMapError(
                     f"Python module name {module_name!r} is ambiguous between {previous_path} and {current_path}"
@@ -113,13 +147,20 @@ class RepositoryMapGenerator:
         repository_map = self.build()
         content = self._serialize(repository_map)
         if check:
-            if not destination.is_file() or destination.read_text(encoding="utf-8") != content:
-                print(f"stale repository map: {destination.relative_to(self.repository_root).as_posix()}")
+            if (
+                not destination.is_file()
+                or destination.read_text(encoding="utf-8") != content
+            ):
+                print(
+                    f"stale repository map: {destination.relative_to(self.repository_root).as_posix()}"
+                )
                 return False
             print("repository map is current")
             return True
         self.publish(content, destination)
-        print(f"generated {destination.relative_to(self.repository_root).as_posix()} ({len(repository_map['modules'])} modules)")
+        print(
+            f"generated {destination.relative_to(self.repository_root).as_posix()} ({len(repository_map['modules'])} modules)"
+        )
         return True
 
     def publish(self, content: str, output_path: Path | None = None) -> None:
@@ -143,14 +184,24 @@ class RepositoryMapGenerator:
         except OSError as error:
             if temporary_path is not None:
                 temporary_path.unlink(missing_ok=True)
-            raise RepositoryMapError(f"cannot publish repository map {destination}: {error}") from error
+            raise RepositoryMapError(
+                f"cannot publish repository map {destination}: {error}"
+            ) from error
 
     def _validate_output_destination(self, destination: Path) -> None:
         if destination == self.config_path:
-            raise RepositoryMapError("repository-map output cannot overwrite its configuration file")
-        if any(source.resolve() == destination for source in self._selected_source_paths()):
-            raise RepositoryMapError("repository-map output cannot overwrite a selected Python source file")
-        relative_path = PurePosixPath(destination.relative_to(self.repository_root).as_posix())
+            raise RepositoryMapError(
+                "repository-map output cannot overwrite its configuration file"
+            )
+        if any(
+            source.resolve() == destination for source in self._selected_source_paths()
+        ):
+            raise RepositoryMapError(
+                "repository-map output cannot overwrite a selected Python source file"
+            )
+        relative_path = PurePosixPath(
+            destination.relative_to(self.repository_root).as_posix()
+        )
         included_as_source = destination.suffix == ".py" and any(
             self._matches_path_pattern(relative_path, pattern)
             for pattern in self.config["include"]
@@ -190,18 +241,23 @@ class RepositoryMapGenerator:
                 return path_index == len(path_parts)
             if pattern_parts[pattern_index] == "**":
                 return match(path_index, pattern_index + 1) or (
-                    path_index < len(path_parts) and match(path_index + 1, pattern_index)
+                    path_index < len(path_parts)
+                    and match(path_index + 1, pattern_index)
                 )
             return (
                 path_index < len(path_parts)
-                and fnmatch.fnmatchcase(path_parts[path_index], pattern_parts[pattern_index])
+                and fnmatch.fnmatchcase(
+                    path_parts[path_index], pattern_parts[pattern_index]
+                )
                 and match(path_index + 1, pattern_index + 1)
             )
 
         return match(0, 0)
 
     def output_path(self, override: Path | None = None) -> Path:
-        configured_path = override if override is not None else Path(self.config["output"])
+        configured_path = (
+            override if override is not None else Path(self.config["output"])
+        )
         return self._resolve_repository_path(configured_path)
 
     def render(self) -> str:
@@ -209,7 +265,10 @@ class RepositoryMapGenerator:
 
     @staticmethod
     def _serialize(repository_map: dict[str, Any]) -> str:
-        return json.dumps(repository_map, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        return (
+            json.dumps(repository_map, ensure_ascii=False, indent=2, sort_keys=True)
+            + "\n"
+        )
 
     def _read_module(self, path: Path, module_names: set[str]) -> dict[str, Any]:
         relative_path = path.relative_to(self.repository_root).as_posix()
@@ -217,9 +276,13 @@ class RepositoryMapGenerator:
             with tokenize.open(path) as source_file:
                 source = source_file.read()
         except (OSError, SyntaxError, UnicodeDecodeError, LookupError) as error:
-            raise RepositoryMapError(f"cannot read Python source {relative_path}: {error}") from error
+            raise RepositoryMapError(
+                f"cannot read Python source {relative_path}: {error}"
+            ) from error
         try:
-            syntax_tree = ast.parse(source, filename=relative_path, feature_version=(3, 10))
+            syntax_tree = ast.parse(
+                source, filename=relative_path, feature_version=(3, 10)
+            )
         except SyntaxError as error:
             raise RepositoryMapError(
                 f"cannot parse Python source {relative_path}:{error.lineno}:{error.offset}: {error.msg}"
@@ -239,7 +302,13 @@ class RepositoryMapGenerator:
                 "end_line": max(1, len(source.splitlines())),
             },
             "imports": imports,
-            "dependencies": sorted({dependency for item in imports for dependency in item["local_dependencies"]}),
+            "dependencies": sorted(
+                {
+                    dependency
+                    for item in imports
+                    for dependency in item["local_dependencies"]
+                }
+            ),
             "symbols": self._collect_symbols(syntax_tree, source),
         }
 
@@ -253,7 +322,9 @@ class RepositoryMapGenerator:
             parts[-1] = parts[-1][:-3]
         if not parts:
             relative_path = path.relative_to(self.repository_root).as_posix()
-            raise RepositoryMapError(f"Python source {relative_path} has no importable module name")
+            raise RepositoryMapError(
+                f"Python source {relative_path} has no importable module name"
+            )
         return ".".join(parts)
 
     @staticmethod
@@ -274,14 +345,16 @@ class RepositoryMapGenerator:
                         alias.name,
                         module_names,
                     )
-                    imports.append({
-                        "kind": "import",
-                        "module": alias.name,
-                        "level": 0,
-                        "names": [{"name": alias.name, "alias": alias.asname}],
-                        "line": node.lineno,
-                        "local_dependencies": local_dependencies,
-                    })
+                    imports.append(
+                        {
+                            "kind": "import",
+                            "module": alias.name,
+                            "level": 0,
+                            "names": [{"name": alias.name, "alias": alias.asname}],
+                            "line": node.lineno,
+                            "local_dependencies": local_dependencies,
+                        }
+                    )
             elif isinstance(node, ast.ImportFrom):
                 base_parts: list[str] = []
                 if node.level:
@@ -291,8 +364,12 @@ class RepositoryMapGenerator:
                         base_parts = []
                     elif parent_count:
                         base_parts = package_parts[:-parent_count]
-                resolved_module = ".".join([*base_parts, *(node.module.split(".") if node.module else [])])
-                names = [{"name": alias.name, "alias": alias.asname} for alias in node.names]
+                resolved_module = ".".join(
+                    [*base_parts, *(node.module.split(".") if node.module else [])]
+                )
+                names = [
+                    {"name": alias.name, "alias": alias.asname} for alias in node.names
+                ]
                 resolved_parts = resolved_module.split(".") if resolved_module else []
                 possible_dependencies = {resolved_module} if resolved_module else set()
                 if resolved_module:
@@ -306,15 +383,19 @@ class RepositoryMapGenerator:
                     if alias.name != "*"
                 )
                 local_dependencies = sorted(possible_dependencies & module_names)
-                imports.append({
-                    "kind": "from",
-                    "module": node.module,
-                    "level": node.level,
-                    "names": names,
-                    "line": node.lineno,
-                    "local_dependencies": local_dependencies,
-                })
-        return sorted(imports, key=lambda item: (item["line"], item["kind"], item["module"] or ""))
+                imports.append(
+                    {
+                        "kind": "from",
+                        "module": node.module,
+                        "level": node.level,
+                        "names": names,
+                        "line": node.lineno,
+                        "local_dependencies": local_dependencies,
+                    }
+                )
+        return sorted(
+            imports, key=lambda item: (item["line"], item["kind"], item["module"] or "")
+        )
 
     @staticmethod
     def _module_dependencies(module_name: str, module_names: set[str]) -> list[str]:
@@ -326,7 +407,9 @@ class RepositoryMapGenerator:
         )
 
     @classmethod
-    def _collect_symbols(cls, syntax_tree: ast.Module, source: str) -> list[dict[str, Any]]:
+    def _collect_symbols(
+        cls, syntax_tree: ast.Module, source: str
+    ) -> list[dict[str, Any]]:
         symbols: list[dict[str, Any]] = []
 
         def collect(
@@ -336,17 +419,27 @@ class RepositoryMapGenerator:
         ) -> None:
             for node in cls._find_definitions(statements):
                 qualified_name = ".".join([*parent_names, node.name])
-                symbols.append(cls._symbol_record(node, source, qualified_name, parent_is_class))
+                symbols.append(
+                    cls._symbol_record(node, source, qualified_name, parent_is_class)
+                )
                 if isinstance(node, ast.ClassDef):
                     collect(node.body, [*parent_names, node.name], True)
                 else:
                     collect(node.body, [*parent_names, node.name], False)
 
         collect(syntax_tree.body, [], False)
-        return sorted(symbols, key=lambda item: (item["source_location"]["start_line"], item["qualified_name"]))
+        return sorted(
+            symbols,
+            key=lambda item: (
+                item["source_location"]["start_line"],
+                item["qualified_name"],
+            ),
+        )
 
     @classmethod
-    def _find_definitions(cls, statements: list[ast.stmt]) -> list[ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef]:
+    def _find_definitions(
+        cls, statements: list[ast.stmt]
+    ) -> list[ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef]:
         definitions: list[ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef] = []
         pending: list[ast.AST] = list(reversed(statements))
         while pending:
@@ -367,18 +460,38 @@ class RepositoryMapGenerator:
     ) -> dict[str, Any]:
         if isinstance(node, ast.ClassDef):
             kind = "class"
-            bases = [cls._render_expression_with_redacted_literals(base) for base in node.bases]
+            bases = [
+                cls._render_expression_with_redacted_literals(base)
+                for base in node.bases
+            ]
             data_model = {
-                "dataclass": any(cls._terminal_name(decorator) == "dataclass" for decorator in node.decorator_list),
-                "enum": any(cls._terminal_name(base) in {"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"} for base in node.bases),
-                "protocol": any(cls._terminal_name(base) == "Protocol" for base in node.bases),
+                "dataclass": any(
+                    cls._terminal_name(decorator) == "dataclass"
+                    for decorator in node.decorator_list
+                ),
+                "enum": any(
+                    cls._terminal_name(base)
+                    in {"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"}
+                    for base in node.bases
+                ),
+                "protocol": any(
+                    cls._terminal_name(base) == "Protocol" for base in node.bases
+                ),
             }
             signature = None
             parameters = []
             return_annotation = None
         else:
             is_method = parent_is_class
-            kind = "async_method" if isinstance(node, ast.AsyncFunctionDef) and is_method else "method" if is_method else "async_function" if isinstance(node, ast.AsyncFunctionDef) else "function"
+            kind = (
+                "async_method"
+                if isinstance(node, ast.AsyncFunctionDef) and is_method
+                else "method"
+                if is_method
+                else "async_function"
+                if isinstance(node, ast.AsyncFunctionDef)
+                else "function"
+            )
             signature, parameters, return_annotation = cls._function_signature(node)
             bases = []
             data_model = None
@@ -391,7 +504,9 @@ class RepositoryMapGenerator:
                 "end_line": node.end_lineno or node.lineno,
                 "column": node.col_offset,
             },
-            "decorators": [cls._render_decorator(decorator) for decorator in node.decorator_list],
+            "decorators": [
+                cls._render_decorator(decorator) for decorator in node.decorator_list
+            ],
             "signature": signature,
             "parameters": parameters,
             "return_annotation": return_annotation,
@@ -421,7 +536,11 @@ class RepositoryMapGenerator:
                 return node
 
             def visit_Constant(self, node: ast.Constant) -> ast.expr:
-                if node.value is None or type(node.value) is bool or node.value is Ellipsis:
+                if (
+                    node.value is None
+                    or type(node.value) is bool
+                    or node.value is Ellipsis
+                ):
                     return node
                 return ast.copy_location(ast.Name(id="REDACTED", ctx=ast.Load()), node)
 
@@ -462,22 +581,32 @@ class RepositoryMapGenerator:
         rendered: list[str] = []
         for index, argument in enumerate(positional):
             defaulted = index >= default_start
-            kind = "positional_only" if index < len(arguments.posonlyargs) else "positional_or_keyword"
+            kind = (
+                "positional_only"
+                if index < len(arguments.posonlyargs)
+                else "positional_or_keyword"
+            )
             parameters.append(cls._parameter_record(argument, kind, defaulted))
             rendered.append(cls._render_parameter(argument, defaulted))
             if arguments.posonlyargs and index + 1 == len(arguments.posonlyargs):
                 rendered.append("/")
         if arguments.vararg is not None:
-            parameters.append(cls._parameter_record(arguments.vararg, "var_positional", False))
+            parameters.append(
+                cls._parameter_record(arguments.vararg, "var_positional", False)
+            )
             rendered.append(f"*{cls._render_parameter(arguments.vararg, False)}")
         elif arguments.kwonlyargs:
             rendered.append("*")
         for argument, default in zip(arguments.kwonlyargs, arguments.kw_defaults):
             defaulted = default is not None
-            parameters.append(cls._parameter_record(argument, "keyword_only", defaulted))
+            parameters.append(
+                cls._parameter_record(argument, "keyword_only", defaulted)
+            )
             rendered.append(cls._render_parameter(argument, defaulted))
         if arguments.kwarg is not None:
-            parameters.append(cls._parameter_record(arguments.kwarg, "var_keyword", False))
+            parameters.append(
+                cls._parameter_record(arguments.kwarg, "var_keyword", False)
+            )
             rendered.append(f"**{cls._render_parameter(arguments.kwarg, False)}")
         return_annotation = (
             cls._render_expression_with_redacted_literals(node.returns)
@@ -488,7 +617,9 @@ class RepositoryMapGenerator:
         return f"({', '.join(rendered)}){suffix}", parameters, return_annotation
 
     @classmethod
-    def _parameter_record(cls, argument: ast.arg, kind: str, has_default: bool) -> dict[str, Any]:
+    def _parameter_record(
+        cls, argument: ast.arg, kind: str, has_default: bool
+    ) -> dict[str, Any]:
         return {
             "name": argument.arg,
             "kind": kind,
@@ -512,16 +643,33 @@ class RepositoryMapGenerator:
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, help="repository root; defaults to the parent of tools/")
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="repository-relative JSON include/exclude config")
-    parser.add_argument("--output", type=Path, help="repository-relative output path overriding config")
-    parser.add_argument("--check", action="store_true", help="fail when the generated map differs from the saved file")
+    parser.add_argument(
+        "--root", type=Path, help="repository root; defaults to the parent of tools/"
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_CONFIG,
+        help="repository-relative JSON include/exclude config",
+    )
+    parser.add_argument(
+        "--output", type=Path, help="repository-relative output path overriding config"
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="fail when the generated map differs from the saved file",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parse_arguments(argv)
-    root = arguments.root.resolve() if arguments.root else Path(__file__).resolve().parents[1]
+    root = (
+        arguments.root.resolve()
+        if arguments.root
+        else Path(__file__).resolve().parents[1]
+    )
     try:
         generator = RepositoryMapGenerator(root, arguments.config)
         return 0 if generator.write(arguments.output, check=arguments.check) else 1

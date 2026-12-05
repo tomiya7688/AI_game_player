@@ -39,7 +39,9 @@ class RecognitionFailureEvidence:
     #   引数: [frame: 受理した盤面を認識した同一のBGRA画面, game_state: boardとconfidenceを含むAdapterの認識結果]
     #   戻り値: [なし。画素bytesは複製せず参照を保持し、認識結果は後続の変更から分離する]
     # }
-    def record_playable(self, frame: ScreenFrame, game_state: dict[str, object]) -> None:
+    def record_playable(
+        self, frame: ScreenFrame, game_state: dict[str, object]
+    ) -> None:
         self._last_playable = (frame, deepcopy(game_state))
 
     # {
@@ -55,22 +57,33 @@ class RecognitionFailureEvidence:
         diagnostics: dict[str, object],
     ) -> Path:
         self.output_directory.mkdir(parents=True, exist_ok=True)
-        bundle_directory = Path(tempfile.mkdtemp(prefix="recognition-failure-", dir=self.output_directory))
+        bundle_directory = Path(
+            tempfile.mkdtemp(prefix="recognition-failure-", dir=self.output_directory)
+        )
         frames: dict[str, object] = {}
         if self._last_playable is not None:
             accepted_frame, accepted_state = self._last_playable
-            frames["last_playable"] = _write_frame(bundle_directory, "last-playable", accepted_frame, accepted_state)
+            frames["last_playable"] = _write_frame(
+                bundle_directory, "last-playable", accepted_frame, accepted_state
+            )
         if frame is not None:
-            frames["last_capture"] = _write_frame(bundle_directory, "last-captured", frame, game_state)
+            frames["last_capture"] = _write_frame(
+                bundle_directory, "last-captured", frame, game_state
+            )
         manifest_path = bundle_directory / "manifest.json"
         manifest_path.write_text(
             json.dumps(
-                {"schema": "2048-recognition-evidence/v1", "diagnostics": diagnostics, "frames": frames},
+                {
+                    "schema": "2048-recognition-evidence/v1",
+                    "diagnostics": diagnostics,
+                    "frames": frames,
+                },
                 ensure_ascii=False,
                 indent=2,
                 sort_keys=True,
                 allow_nan=False,
-            ) + "\n",
+            )
+            + "\n",
             encoding="utf-8",
         )
         return manifest_path
@@ -81,7 +94,9 @@ class RecognitionFailureEvidence:
 #   引数: [directory: 新規bundle directory, name: writer内部で決めたファイル名, frame: 保存する画面, game_state: 同じ画面の認識結果]
 #   戻り値: [dict: 保存ファイル名、BGRAのSHA-256、frame取得情報、board認識結果を持つmanifest項目]
 # }
-def _write_frame(directory: Path, name: str, frame: ScreenFrame, game_state: dict[str, object]) -> dict[str, object]:
+def _write_frame(
+    directory: Path, name: str, frame: ScreenFrame, game_state: dict[str, object]
+) -> dict[str, object]:
     png_bytes = _encode_png(frame)
     png_name = f"{name}.png"
     bgra_name = f"{name}.bgra"
@@ -95,8 +110,12 @@ def _write_frame(directory: Path, name: str, frame: ScreenFrame, game_state: dic
         "height": frame.height,
         "captured_at": frame.captured_at,
         "frame_id": frame.frame_id,
-        "screen_bounds": asdict(frame.screen_bounds) if frame.screen_bounds is not None else None,
-        "window_bounds": asdict(frame.window_bounds) if frame.window_bounds is not None else None,
+        "screen_bounds": asdict(frame.screen_bounds)
+        if frame.screen_bounds is not None
+        else None,
+        "window_bounds": asdict(frame.window_bounds)
+        if frame.window_bounds is not None
+        else None,
         "game_state": game_state,
     }
 
@@ -108,18 +127,31 @@ def _write_frame(directory: Path, name: str, frame: ScreenFrame, game_state: dic
 #   エラー: [ValueError: 画面寸法またはBGRA byte数が不正]
 # }
 def _encode_png(frame: ScreenFrame) -> bytes:
-    if frame.width <= 0 or frame.height <= 0 or len(frame.bgra) != frame.width * frame.height * BGRA_BYTES_PER_PIXEL:
+    if (
+        frame.width <= 0
+        or frame.height <= 0
+        or len(frame.bgra) != frame.width * frame.height * BGRA_BYTES_PER_PIXEL
+    ):
         raise ValueError("Evidence frame dimensions do not match its packed BGRA bytes")
     scanlines = bytearray()
     for y in range(frame.height):
         start = y * frame.width * BGRA_BYTES_PER_PIXEL
         end = start + frame.width * BGRA_BYTES_PER_PIXEL
         row = bytearray(1 + frame.width * RGB_BYTES_PER_PIXEL)
-        row[1::RGB_BYTES_PER_PIXEL] = frame.bgra[start + 2:end:BGRA_BYTES_PER_PIXEL]
-        row[2::RGB_BYTES_PER_PIXEL] = frame.bgra[start + 1:end:BGRA_BYTES_PER_PIXEL]
+        row[1::RGB_BYTES_PER_PIXEL] = frame.bgra[start + 2 : end : BGRA_BYTES_PER_PIXEL]
+        row[2::RGB_BYTES_PER_PIXEL] = frame.bgra[start + 1 : end : BGRA_BYTES_PER_PIXEL]
         row[3::RGB_BYTES_PER_PIXEL] = frame.bgra[start:end:BGRA_BYTES_PER_PIXEL]
         scanlines.extend(row)
-    header = struct.pack(">IIBBBBB", frame.width, frame.height, PNG_BIT_DEPTH, PNG_COLOR_TYPE_RGB, 0, 0, 0)
+    header = struct.pack(
+        ">IIBBBBB",
+        frame.width,
+        frame.height,
+        PNG_BIT_DEPTH,
+        PNG_COLOR_TYPE_RGB,
+        0,
+        0,
+        0,
+    )
     return (
         b"\x89PNG\r\n\x1a\n"
         + _png_chunk(b"IHDR", header)
@@ -134,4 +166,9 @@ def _encode_png(frame: ScreenFrame) -> bytes:
 #   戻り値: [bytes: PNG仕様のbig-endian長さ・種別・内容・CRCを連結した一つのchunk]
 # }
 def _png_chunk(kind: bytes, data: bytes) -> bytes:
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (
+        struct.pack(">I", len(data))
+        + kind
+        + data
+        + struct.pack(">I", zlib.crc32(kind + data))
+    )

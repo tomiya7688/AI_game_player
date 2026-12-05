@@ -28,7 +28,9 @@ class ExecutionHistoryTest(unittest.TestCase):
             history.append(expected)
 
             self.assertEqual(history.load(), [expected])
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))[0]["action_id"], "a")
+            self.assertEqual(
+                json.loads(path.read_text(encoding="utf-8"))[0]["action_id"], "a"
+            )
 
     # {
     #   責務: [test_failed_replace_preserves_previous_history: 置換失敗時に既存履歴を保護する]
@@ -39,17 +41,24 @@ class ExecutionHistoryTest(unittest.TestCase):
     def test_failed_replace_preserves_previous_history(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "execution_history.json"
-            original = '[{"action_id":"before","executed":false,"mode":"dry_run","detail":""}]'
+            original = (
+                '[{"action_id":"before","executed":false,"mode":"dry_run","detail":""}]'
+            )
             path.write_text(original, encoding="utf-8")
             history = ExecutionHistory(path)
 
-            with patch("ai_game_player.atomic_json.os.replace", side_effect=OSError("disk error")):
+            with patch(
+                "ai_game_player.atomic_json.os.replace",
+                side_effect=OSError("disk error"),
+            ):
                 with self.assertRaisesRegex(OSError, "disk error"):
                     history.append(ExecutionResult("after", True, "live", "done"))
 
             self.assertEqual(path.read_text(encoding="utf-8"), original)
             self.assertEqual([entry.action_id for entry in history.load()], ["before"])
-            self.assertEqual(list(Path(directory).glob(".execution_history.json.*.tmp")), [])
+            self.assertEqual(
+                list(Path(directory).glob(".execution_history.json.*.tmp")), []
+            )
 
     # {
     #   責務: [test_failed_temporary_write_preserves_previous_history: 一時ファイルの書込失敗時に既存履歴を保護する]
@@ -60,7 +69,9 @@ class ExecutionHistoryTest(unittest.TestCase):
     def test_failed_temporary_write_preserves_previous_history(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "execution_history.json"
-            original = '[{"action_id":"before","executed":false,"mode":"dry_run","detail":""}]'
+            original = (
+                '[{"action_id":"before","executed":false,"mode":"dry_run","detail":""}]'
+            )
             path.write_text(original, encoding="utf-8")
 
             def fail_after_partial_write(_entries, temporary_file, **_options):
@@ -77,7 +88,9 @@ class ExecutionHistoryTest(unittest.TestCase):
                     )
 
             self.assertEqual(path.read_text(encoding="utf-8"), original)
-            self.assertEqual(list(Path(directory).glob(".execution_history.json.*.tmp")), [])
+            self.assertEqual(
+                list(Path(directory).glob(".execution_history.json.*.tmp")), []
+            )
 
     # {
     #   責務: [test_malformed_json_is_reported_without_overwrite: 不正JSONを上書きせず報告する]
@@ -92,7 +105,9 @@ class ExecutionHistoryTest(unittest.TestCase):
             path.write_text(malformed, encoding="utf-8")
 
             with self.assertRaisesRegex(ValueError, "invalid execution history JSON"):
-                ExecutionHistory(path).append(ExecutionResult("a", False, "dry_run", "none"))
+                ExecutionHistory(path).append(
+                    ExecutionResult("a", False, "dry_run", "none")
+                )
 
             self.assertEqual(path.read_text(encoding="utf-8"), malformed)
 
@@ -109,7 +124,9 @@ class ExecutionHistoryTest(unittest.TestCase):
             path.write_text(original, encoding="utf-8")
 
             with self.assertRaisesRegex(ValueError, "must contain an array"):
-                ExecutionHistory(path).append(ExecutionResult("a", False, "dry_run", "none"))
+                ExecutionHistory(path).append(
+                    ExecutionResult("a", False, "dry_run", "none")
+                )
 
             self.assertEqual(path.read_text(encoding="utf-8"), original)
 
