@@ -81,7 +81,7 @@ def spd_revision(config: SpdHostConfig) -> str | None:
             return head or None  # 分離HEAD: コミットIDそのもの
         reference = head[len(GIT_REF_PREFIX) :]
         return Path(config.spd_root, GIT_DIR_NAME, *reference.split("/")).read_text(encoding="utf-8").strip() or None
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None  # packed-refsだけの参照などは、版を決められない（安全側＝未ビルド扱い）
 
 
@@ -97,19 +97,18 @@ def spd_is_built(config: SpdHostConfig) -> bool:
         return False
     try:
         return Path(config.spd_root, *BUILD_MARKER_PARTS).read_text(encoding="utf-8").strip() == revision
-    except OSError:
+    except (OSError, UnicodeDecodeError):  # 目印が無い・読めない・不正なUTF-8
         return False
 
 
 # {
-#   責務: [mark_spd_built: ゲームが描画まで起動できた印を、今の版を中身にして残す]
-#   処理: [今の版が決められない、またはビルド出力のディレクトリが無い・書けない時は、何もせずFalse]
+#   責務: [mark_spd_built: ゲームが描画まで起動できた印を、起動した時のSPDの版を中身にして残す]
+#   処理: [起動前の版が決められない、または今の版が起動前と違う（起動中にSPDが更新された）、ビルド出力のディレクトリが無い・書けない時は、何もせずFalse]
 #   副作用: [ビルド出力の下に目印のファイルを書く。書けなくても起動は成功のまま（次回も長く待つだけ）]
-#   引数: [config: SPDのチェックアウトの場所を持つ設定] 戻り値: [bool: 印を残せたか]
+#   引数: [config: SPDのチェックアウトの場所を持つ設定, revision: 起動前に読んだSPDの版] 戻り値: [bool: 印を残せたか]
 # }
-def mark_spd_built(config: SpdHostConfig) -> bool:
-    revision = spd_revision(config)
-    if revision is None:
+def mark_spd_built(config: SpdHostConfig, revision: str | None) -> bool:
+    if revision is None or spd_revision(config) != revision:
         return False
     try:
         Path(config.spd_root, *BUILD_MARKER_PARTS).write_text(revision + "\n", encoding="utf-8")

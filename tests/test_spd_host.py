@@ -297,7 +297,7 @@ class HostTest(unittest.TestCase):
 
     def test_build_marker_is_left_only_by_a_successful_start(self):
         config = make_config(self.root)
-        self.assertFalse(mark_spd_built(config))  # gitのチェックアウトでなければ版が決められず、何もしない
+        self.assertFalse(mark_spd_built(config, None))  # gitのチェックアウトでなければ版が決められず、何もしない
         self.make_checkout(config)
         self.assertFalse(spd_is_built(config))
         host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
@@ -311,9 +311,13 @@ class HostTest(unittest.TestCase):
     def test_marker_from_an_older_spd_revision_is_not_built(self):
         config = make_config(self.root)
         ref = self.make_checkout(config, "a" * 40)
-        self.assertTrue(mark_spd_built(config))
+        self.assertTrue(mark_spd_built(config, "a" * 40))
         self.assertTrue(spd_is_built(config))
         ref.write_text("b" * 40 + "\n", encoding="utf-8")  # SPDを更新した（再ビルドが要る）
+        self.assertFalse(spd_is_built(config))
+        # 起動中に更新された（起動前の版 a と今の版 b が違う）時は、目印を残さない
+        self.assertFalse(mark_spd_built(config, "a" * 40))
+        (config.spd_root / "desktop" / "build" / "spd_host_ready").write_bytes(b"\xff\xfe")  # 不正なUTF-8
         self.assertFalse(spd_is_built(config))
 
     def test_detached_head_is_a_revision_and_unwritable_marker_is_not_fatal(self):
@@ -321,9 +325,9 @@ class HostTest(unittest.TestCase):
         git = config.spd_root / ".git"
         git.mkdir(parents=True)
         (git / "HEAD").write_text("c" * 40 + "\n", encoding="utf-8")
-        self.assertFalse(mark_spd_built(config))  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
+        self.assertFalse(mark_spd_built(config, "c" * 40))  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
         (config.spd_root / "desktop" / "build").mkdir(parents=True)
-        self.assertTrue(mark_spd_built(config))
+        self.assertTrue(mark_spd_built(config, "c" * 40))
         self.assertTrue(spd_is_built(config))
 
     def test_first_build_timeout_none_keeps_the_old_behaviour(self):
