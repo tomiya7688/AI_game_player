@@ -842,7 +842,7 @@ class Application:
             else self.workflow_service.preview_observation
         )
         prepared = update_observation(observation, self.actions.get("1.0", tk.END))
-        self._display_step_evaluation(prepared.evaluation)
+        self._display_step_evaluation(prepared.evaluation, prepared.withheld)
         return prepared
 
     # {
@@ -1260,7 +1260,9 @@ class Application:
                 self.actions.get("1.0", tk.END),
                 "execute",
             )
-            self._display_step_evaluation(prepared_step.evaluation)
+            self._display_step_evaluation(
+                prepared_step.evaluation, prepared_step.withheld
+            )
         except ValueError as exc:
             self.runtime_log.write("error", str(exc), {"operation": "start_loop"})
             self._show_player_state(PlayerState.WARNING)
@@ -1357,7 +1359,9 @@ class Application:
                 self.actions.get("1.0", tk.END),
                 command,
             )
-            self._display_step_evaluation(prepared_step.evaluation)
+            self._display_step_evaluation(
+                prepared_step.evaluation, prepared_step.withheld
+            )
             self._session_dry_run = prepared_step.dry_run
             if self.session_controller.status is SessionStatus.RUNNING:
                 self.session_controller.stop("new_step_configuration")
@@ -1388,14 +1392,28 @@ class Application:
         )
 
     # {
-    #   責務: [_display_step_evaluation: workflow serviceの候補評価結果を評価欄に表示する]
-    #   処理: [評価欄の旧JSONを置き換えて新しい候補理由を整形表示する]
-    #   引数: [evaluation: 操作候補ごとの許可状態と理由]
-    #   戻り値: []
+    #   "責務": {
+    #     "_display_step_evaluation": "workflow serviceの候補評価結果と保留候補を評価欄に表示する"
+    #   },
+    #   "処理": [
+    #     "評価欄の旧JSONを置き換える",
+    #     "評価結果の後ろに統合で保留した候補と理由を続けて表示する"
+    #   ],
+    #   "引数": {
+    #     "evaluation": "操作候補ごとの許可状態と理由",
+    #     "withheld": "統合で外した候補と理由（省略時はなし）"
+    #   },
+    #   "戻り値": []
     # }
-    def _display_step_evaluation(self, evaluation: list[dict[str, object]]) -> None:
+    def _display_step_evaluation(
+        self,
+        evaluation: list[dict[str, object]],
+        withheld: list[dict[str, object]] | None = None,
+    ) -> None:
         self.evaluation.delete("1.0", tk.END)
-        self.evaluation.insert("1.0", json.dumps(evaluation, ensure_ascii=False, indent=2))
+        # 保留候補は表示だけに加え、評価結果の一覧そのものは変更しない
+        shown = [*evaluation, *(withheld or [])]
+        self.evaluation.insert("1.0", json.dumps(shown, ensure_ascii=False, indent=2))
 
     # {
     #   責務: [close: アプリ終了時にSessionと共有capture producerを停止し、実行中workerの終了を待つ]

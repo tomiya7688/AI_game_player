@@ -168,6 +168,22 @@ class FakeSessionController:
 #   フィールド: [fake Applicationとfake Win32 APIを各testで構成する]
 # }
 class LiveExecutionValidationTests(unittest.TestCase):
+    # {
+    #   "責務": {"setUp": "想定外のエラー表示で実物のダイアログが開き、テストが止まり続けるのを防ぐ"},
+    #   "処理": ["messagebox.showerrorを、内容を示して失敗させる偽物へ差し替える", "テスト終了時に元へ戻す"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def setUp(self):
+        # 表示を期待するテストは、各自のpatchでこの偽物をさらに差し替える
+        guard = patch.object(
+            app_module.messagebox,
+            "showerror",
+            side_effect=lambda title, message: self.fail(f"想定外のエラー表示: {title}: {message}"),
+        )
+        guard.start()
+        self.addCleanup(guard.stop)
+
     def make_uninitialized_application(self):
         application = Application.__new__(Application)
         application.session_controller = FakeSessionController()
@@ -319,10 +335,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 application.actions = SimpleNamespace(get=lambda *_args: "[]")
                 application.workflow_service = SimpleNamespace(
                     preview_observation=lambda captured, _candidates: SimpleNamespace(
-                        evaluation=[]
+                        evaluation=[], withheld=[]
                     )
                 )
-                application._display_step_evaluation = lambda _evaluation: None
+                application._display_step_evaluation = lambda _evaluation, _withheld=None: None
                 application.runtime_log = RecordingLog()
                 application.controller = RunController()
                 if loop_step:
@@ -364,10 +380,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 )
 
     # {
-    #   責務: [test_capture_screen_previews_observation_candidates_without_manual_candidates: GUIの画面取得がAutomation候補なしで画面由来候補を評価欄へ渡すことを検証する]
-    #   処理: [画面取得後に空のAutomation候補JSONとOCR/画像特徴をworkflowへ渡し、由来付き評価を表示することを確認する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_capture_screen_previews_observation_candidates_without_manual_candidates": "GUIの画面取得がAutomation候補なしで画面由来候補と保留候補を評価欄へ渡すことを検証する"},
+    #   "処理": ["画面を取得する", "空のAutomation候補JSONとOCR・画像特徴がworkflowへ渡ることを確認する", "評価結果と保留候補が表示処理へ渡ることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_capture_screen_previews_observation_candidates_without_manual_candidates(self):
         observation = ScreenObservation(
@@ -403,10 +419,13 @@ class LiveExecutionValidationTests(unittest.TestCase):
                         "accepted": True,
                         "sources": ["ocr", "image"],
                     }
-                ]
+                ],
+                withheld=[{"action_id": "dup", "status": "withheld"}],
             )
         )
-        application._display_step_evaluation = displayed_evaluations.append
+        application._display_step_evaluation = lambda evaluation, withheld=None: (
+            displayed_evaluations.append((evaluation, withheld))
+        )
         application.runtime_log = RecordingLog()
         application._start_assessment_worker = lambda *_args, **_kwargs: None
 
@@ -414,7 +433,12 @@ class LiveExecutionValidationTests(unittest.TestCase):
         self.assertEqual(received_inputs, [(observation, "[]")])
         self.assertEqual(
             displayed_evaluations,
-            [[{"action_id": "ocr-0", "accepted": True, "sources": ["ocr", "image"]}]],
+            [
+                (
+                    [{"action_id": "ocr-0", "accepted": True, "sources": ["ocr", "image"]}],
+                    [{"action_id": "dup", "status": "withheld"}],
+                )
+            ],
         )
 
     def test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input(self):
@@ -465,9 +489,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application.obs = SimpleNamespace(delete=lambda *_args: None, insert=lambda *_args: None)
         application.actions = SimpleNamespace(get=lambda *_args: "[]")
         application.workflow_service = SimpleNamespace(
-            preview_observation=lambda _captured, _candidates: SimpleNamespace(evaluation=[])
+            preview_observation=lambda _captured, _candidates: SimpleNamespace(evaluation=[], withheld=[])
         )
-        application._display_step_evaluation = lambda _evaluation: None
+        application._display_step_evaluation = lambda _evaluation, _withheld=None: None
         application.controller = SimpleNamespace(rearm_token=None)
         application._start_assessment_worker = lambda *_args, **_kwargs: None
 
@@ -659,12 +683,12 @@ class LiveExecutionValidationTests(unittest.TestCase):
     def test_start_loop_delegates_scheduling_to_session_controller(self):
         application = self.make_application(live=False)
         application.workflow_service = SimpleNamespace(
-            prepare_step=lambda *_arguments: SimpleNamespace(evaluation=[], dry_run=True)
+            prepare_step=lambda *_arguments: SimpleNamespace(evaluation=[], withheld=[], dry_run=True)
         )
         application._application_settings = lambda: SimpleNamespace()
         application.obs = SimpleNamespace(get=lambda *_arguments: "{}")
         application.actions = SimpleNamespace(get=lambda *_arguments: "[]")
-        application._display_step_evaluation = lambda _evaluation: None
+        application._display_step_evaluation = lambda _evaluation, _withheld=None: None
         application._record_automated_cursor_position = lambda *_arguments: None
         application._cursor_position = lambda: (100, 200)
 
@@ -685,12 +709,12 @@ class LiveExecutionValidationTests(unittest.TestCase):
     def test_single_step_delegates_to_session_controller(self):
         application = self.make_application(live=False)
         application.workflow_service = SimpleNamespace(
-            prepare_step=lambda *_arguments: SimpleNamespace(evaluation=[], dry_run=True)
+            prepare_step=lambda *_arguments: SimpleNamespace(evaluation=[], withheld=[], dry_run=True)
         )
         application._application_settings = lambda: SimpleNamespace()
         application.obs = SimpleNamespace(get=lambda *_arguments: "{}")
         application.actions = SimpleNamespace(get=lambda *_arguments: "[]")
-        application._display_step_evaluation = lambda _evaluation: None
+        application._display_step_evaluation = lambda _evaluation, _withheld=None: None
 
         self.assertTrue(application.run_and_execute())
         self.assertEqual(application.session_controller.step_commands, ["execute"])

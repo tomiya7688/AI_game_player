@@ -339,6 +339,66 @@ class CandidateIdentityTest(unittest.TestCase):
         ]
         assert merger.merge([auto], [ocr], None, ctx) == [auto]
 
+    # {
+    #   "責務": {
+    #     "test_withheld_candidates_are_described_but_not_registered": "衝突候補は理由つきで返り、判断用の保存先へ登録されないことを確認する"
+    #   },
+    #   "処理": [
+    #     "同じIDで離れた2候補を観測更新へ渡す",
+    #     "保留一覧に2件あり、許可候補と保存先には無いことを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_withheld_candidates_are_described_but_not_registered(self) -> None:
+        import json
+        from unittest.mock import MagicMock
+
+        from ai_game_player.application_workflow import ApplicationWorkflowService
+        from ai_game_player.models import ScreenObservation
+
+        composition = MagicMock()
+        composition.explain_actions.return_value = []
+        memory = MagicMock()
+        service = ApplicationWorkflowService(MagicMock(), composition, memory)
+        values = [
+            {"action_id": "b", "kind": "click", "x": 20, "y": 20},
+            {"action_id": "b", "kind": "click", "x": 300, "y": 300},
+        ]
+        prepared = service.update_observation(
+            ScreenObservation("s", 640, 480), json.dumps(values)
+        )
+        assert prepared.candidates == []
+        assert [entry["reason"] for entry in prepared.withheld] == [
+            "collision/same_id_different_target"
+        ] * 2
+        assert prepared.withheld[0]["sources"] == ["automation"]
+        memory.update.assert_called_once()
+        assert memory.update.call_args.args[1] == []
+
+    # {
+    #   "責務": {
+    #     "test_capacity_overflow_is_described_as_one_entry": "候補数の上限超過は理由つきの1件として表示されることを確認する"
+    #   },
+    #   "処理": [
+    #     "上限を超える候補を統合する",
+    #     "容量超過の1件が返ることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_capacity_overflow_is_described_as_one_entry(self) -> None:
+        from ai_game_player.candidate_identity import (
+            MAX_CANDIDATES,
+            REASON_CAPACITY,
+            describe_withheld,
+        )
+
+        many = [button(f"id{i}", 20, 20) for i in range(MAX_CANDIDATES + 1)]
+        entries = describe_withheld(CandidateMerger().merge_detailed(many, []))
+        assert [entry["reason"] for entry in entries] == [REASON_CAPACITY]
+        assert entries[0]["action_id"] is None
+
 
 if __name__ == "__main__":
     unittest.main()
