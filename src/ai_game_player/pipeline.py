@@ -222,7 +222,8 @@ class DecisionPipeline:
     #   "処理": [
     #     "sourceから画面と設定済み候補を取得する（鮮度要求時は新しいFrameであることを検証する）",
     #     "FailSafeRuntimeが実行中なら観測完了時刻を更新する",
-    #     "OCR候補と画像候補を、観測の座標系・Frame・世代つきで設定済み候補へ統合する",
+    #     "sourceが統合済み候補を返す場合は再統合せず、そのまま判断候補にする",
+    #     "それ以外は、OCR候補と画像候補を観測の座標系・Frame・世代つきで設定済み候補へ統合する",
     #     "hook_runtime指定時は統合結果をperception/output Hookへ公開する"
     #   ],
     #   "引数": {
@@ -234,6 +235,7 @@ class DecisionPipeline:
     #   },
     #   "エラー": {
     #     "DecisionWithheld": "新しいFrameを取得できない場合、または失敗時HALT方針のHookが失敗した場合",
+    #     "ValueError": "統合済み候補を返すsourceに、追加のOCR結果を指定した場合",
     #     "Exception": "source、OCR検出、候補変換で発生した例外を呼び出し元へ伝える"
     #   }
     # }
@@ -275,6 +277,33 @@ class DecisionPipeline:
         runtime = self.executor.fail_safe_runtime
         if runtime is not None and runtime.state == FailSafeState.ACTIVE:
             self.record_observation()
+        if getattr(self.source, "candidates_are_merged", False) is True:
+            # 追加の入力を混ぜると、画面準備で外した候補を戻せてしまうため受け付けない
+            if ocr_texts is not None:
+                raise ValueError("統合済みの候補には追加のOCR結果を指定できません")
+            candidates = list(configured)
+        else:
+            candidates = self._merge_detected_candidates(
+                observation, configured, ocr_texts
+            )
+        if self.perception_hooks is not None:
+            # read/inject Hookだけを呼ぶ。出力は候補・判断・Safetyへ戻さない。
+            self.perception_hooks.run(observation, candidates)
+        return observation, candidates
+
+    # {
+    #   "責務": {"_merge_detected_candidates": "設定済み候補へ、画面内の認識文字と画像の候補を一度だけ統合する"},
+    #   "処理": ["認識文字を共通要素へ変換する", "画像候補を読み込む", "観測の座標系・Frame・世代つきで重複を統合する"],
+    #   "引数": {"observation": "候補を含む画面観測", "configured": "sourceが返した未統合の設定済み候補", "ocr_texts": "呼び出し側が指定するOCR結果。Noneなら観測内の認識文字を使う"},
+    #   "戻り値": {"candidates": "衝突と拒否を除いた判断候補"},
+    #   "エラー": {"ValueError": "候補の形式が不正な場合"}
+    # }
+    def _merge_detected_candidates(
+        self,
+        observation: ScreenObservation,
+        configured: list[ActionCandidate],
+        ocr_texts: list[dict[str, object]] | None,
+    ) -> list[ActionCandidate]:
         detected = self.ocr.detect(
             observation,
             ocr_texts
@@ -288,16 +317,12 @@ class DecisionPipeline:
         ]
         # 外部指定のOCR結果は観測Frameと同じとは限らないため、文脈は画像だけに付ける
         merge_groups = ("image",) if ocr_texts is not None else ("ocr", "image")
-        candidates = self.merger.merge(
+        return self.merger.merge(
             configured,
             detected,
             image,
             merge_context_from_features(observation.features, merge_groups),
         )
-        if self.perception_hooks is not None:
-            # read/inject Hookだけを呼ぶ。出力は候補・判断・Safetyへ戻さない。
-            self.perception_hooks.run(observation, candidates)
-        return observation, candidates
 
     # {
     #   責務: [_decide: 候補を判断し、推論応答を履歴へ確定する前に停止状態を再検証する]

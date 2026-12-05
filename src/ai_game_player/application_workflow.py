@@ -21,10 +21,13 @@ from ai_game_player.run_control import RunController
 
 
 # {
-#   責務: [MemorySource: 同じSession Runtimeへ最新の画面観測と操作候補を渡す]
-#   フィールド: [observation: 判断対象の画面, candidates: 画面に対する操作候補]
+#   "責務": {"MemorySource": "同じSession Runtimeへ最新の画面観測と統合済みの操作候補を渡す"},
+#   "フィールド": {"observation": "判断対象の画面", "candidates": "画面準備で統合と除外を済ませた操作候補", "candidates_are_merged": "判断処理が観測の候補を再統合してはならないことを示す固定値"}
 # }
 class MemorySource:
+    # 画面準備で外した衝突・上限超過の候補が、再統合で許可候補に戻るのを防ぐ
+    candidates_are_merged = True
+
     # {
     #   責務: [__init__: Session Pipelineが読む観測と候補の初期値を用意する]
     #   処理: [観測がない状態を明示して初期化する]
@@ -36,10 +39,10 @@ class MemorySource:
         self.candidates: list[ActionCandidate] = []
 
     # {
-    #   責務: [update: Pipelineが次に読む観測と候補を同時に登録する]
-    #   処理: [同じUI stepから受け取った観測と候補を一組で保持する]
-    #   引数: [observation: 操作判断の対象となる画面, candidates: 画面から抽出した操作候補]
-    #   戻り値: []
+    #   "責務": {"update": "Pipelineが次に読む観測と統合済み候補を同時に登録する"},
+    #   "処理": ["同じUI stepから受け取った観測と候補を一組で保持する"],
+    #   "引数": {"observation": "操作判断の対象となる画面", "candidates": "観測内の認識文字と画像候補まで統合し、衝突などを除いた操作候補"},
+    #   "戻り値": []
     # }
     def update(self, observation: ScreenObservation, candidates: list[ActionCandidate]) -> None:
         self.observation = observation
