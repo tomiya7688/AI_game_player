@@ -38,10 +38,10 @@ class SpdHostConfig:
     height: int = SUPPORTED_HEIGHT
     seed_code: str | None = None
     startup_timeout_s: float = 120.0
-    first_build_timeout_s: float | None = None
     stop_grace_s: float = 10.0
     use_window_manager: bool = True
     ready_marker: str = DEFAULT_READY_MARKER
+    first_build_timeout_s: float | None = None  # 既存の位置引数の順序を変えないよう、最後に置く
 
     # {
     #   責務: [__post_init__: 値の範囲と書式を検査し（画面の大きさはHUD認識の対応する1280×720のみ許す）、不正なら起動前に型つきの失敗にする]
