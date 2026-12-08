@@ -294,6 +294,7 @@
     {"site": "ai_game_player.ui_embedding:EmbeddingMemory", "data_class": "ui_metadata", "paths": []},
     {"site": "ai_game_player.ui_recognition:UiRecognitionMemory", "data_class": "ui_metadata", "paths": []},
     {"site": "ai_game_player.spd_host_process:start_process_group", "data_class": null, "paths": [], "note": "SPDホストが起動した外部プロセス（Xvfb・ウィンドウマネージャ・ゲーム）の標準出力・標準エラーを、work_dir/logsのログへ追記する。このアプリのuser dataは書かない（第三者ゲームの起動ログ）。"},
+    {"site": "ai_game_player.spd_host_commands:mark_spd_built", "data_class": null, "paths": [], "note": "SPDのチェックアウトのビルド出力の下に、ゲームが一度起動できたことを示す目印のファイルを書く。中身はSPDのgitコミットID（公開のソースの版）だけで、個人情報・ゲームの内容は含まない。"},
     {"site": "ai_game_player.spd_host_workspace:prepare_workspace", "data_class": null, "paths": [], "note": "SPDホストの作業領域に、ホストの目印とゲームのsettings.xml（custom_seedとintroだけ）を書く。work_dirは隔離した別ディレクトリで、このアプリのuser dataは書かない。"}
   ],
   "transmitters": [

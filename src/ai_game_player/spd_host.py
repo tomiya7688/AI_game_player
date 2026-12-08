@@ -17,7 +17,9 @@ from ai_game_player.spd_host_commands import (
     data_home,
     game_command,
     host_environment,
+    mark_spd_built,
     spd_is_built,
+    spd_revision,
     window_manager_command,
     xvfb_command,
 )
@@ -61,7 +63,7 @@ class SpdHost:
     # {
     #   責務: [__init__: 設定と、外部との接点（起動・停止・ディスプレイ確認・時計）を受け取る。既定は実プロセスと実時計]
     #   処理: [受け取った値を保持し、起動済みプロセスの一覧とロックを空にする。この時点では何も起動・確保しない]
-    #   引数: [config: 検査済みの設定, base_env: 環境変数の元。Noneならos.environ, is_built: SPDがビルド済みかの判定, 他は試験用の差し替え口] 戻り値: [なし]
+    #   引数: [config: 検査済みの設定, base_env: 環境変数の元。Noneならos.environ, is_built: SPDがビルド済みかの判定, mark_built: 起動に成功した印を残す処理, 他は試験用の差し替え口] 戻り値: [なし]
     # }
     def __init__(
         self,
@@ -76,6 +78,7 @@ class SpdHost:
         in_use: Callable[[str], bool] = display_in_use,
         claim_dir: Path = CLAIM_DIR,
         is_built: Callable[[SpdHostConfig], bool] = spd_is_built,
+        mark_built: Callable[[SpdHostConfig, str | None], bool] = mark_spd_built,
     ) -> None:
         self._config = config
         self._base_env = dict(os.environ if base_env is None else base_env)
@@ -87,6 +90,7 @@ class SpdHost:
         self._display_in_use = in_use
         self._claim_dir = claim_dir
         self._is_built = is_built
+        self._mark_built = mark_built
         self._work_lock: FileLock | None = None
         self._display_lock: FileLock | None = None
         self._requested_display = config.display
@@ -96,6 +100,7 @@ class SpdHost:
     # {
     #   責務: [start: work_dirとdisplayを他のホストと取り合わないよう確保し、作業領域を用意し、Xvfb→ウィンドウマネージャ→ゲームの順に起動して、ゲームの描画の準備を待つ]
     #   処理: [_lifecycleを持って_startを呼ぶ（同じSpdHostの同時startを1つずつにする）]
+    #   処理: [準備待ちに成功したら、ビルド済みの目印を残す（次回から短い上限にする）]
     #   処理: [displayが"auto"なら空きを探して設定へ反映する。失敗した時は、起動済みのプロセスを止め、止まりきったらロックも手放す]
     #   引数: [なし] 戻り値: [SpdHostSession]
     #   副作用: [外部プロセスを起動し、作業領域を書き換え、ロックファイルを作る]
@@ -107,7 +112,7 @@ class SpdHost:
 
     # {
     #   責務: [_start: startの本体。_lifecycleを持った状態で呼ぶ]
-    #   処理: [startと同じ。ロックの確保→作業領域→3つのプロセスの起動→準備待ち。失敗・中断（KeyboardInterruptなど）では起動済みのプロセスを止め、止まりきったらロックを手放して、元の例外を投げ直す]
+    #   処理: [startと同じ。ロックの確保→作業領域→3つのプロセスの起動→準備待ち→成功したらビルド済みの目印を（起動前のSPDの版で）残す。失敗・中断（KeyboardInterruptなど）では起動済みのプロセスを止め、止まりきったらロックを手放して、元の例外を投げ直す]
     #   引数: [なし] 戻り値: [SpdHostSession]
     #   エラー: [startと同じ]
     # }
@@ -123,6 +128,7 @@ class SpdHost:
             )
         try:
             self._acquire_locks()
+            revision = spd_revision(self._config)  # 起動前のSPDの版。起動中に更新されたビルドを「済み」にしないため
             prepare_workspace(self._config)
             env = host_environment(self._base_env, self._config)
             self._launch("xvfb", xvfb_command(self._config), env)
@@ -135,6 +141,7 @@ class SpdHost:
                 "game", game_command(self._config), env, self._config.spd_root
             )
             self._wait_for_game_ready(game)
+            self._mark_built(self._config, revision)  # 描画まで起動できた＝初回ビルドは済んだ。次回から短い上限にする
         except BaseException:
             # 型つきの失敗以外（作業領域を作れないOSError等）や中断（Ctrl+C）でも、起動済みのプロセスとロックを残さない
             self._stop_all_quietly()
