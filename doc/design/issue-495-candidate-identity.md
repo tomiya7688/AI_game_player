@@ -4,7 +4,7 @@
 
 - 目的: `CandidateMerger`が「同じIDなら同一対象」と無条件に統合する誤りを廃し、別の画面要素を同じ候補として実入力へ結び付けない。
 - 状態: 実装済み（Spec-Status: READY を実装）。候補UIへの理由表示は接続済み。Traceへの理由記録は後続。
-- 最終確認日: 2026-12-05
+- 最終確認日: 2026-12-06
 - 親ページ: [architecture目次](../architecture/README.md)
 - 関連: Issue [#495](https://github.com/tomiya7688/AI_game_player/issues/495)・[権限分離の正本](../architecture/autonomous_player_goal_authority.md)（候補の出所と採否の境界）
 
@@ -25,6 +25,16 @@
   - 衝突: `collision/same_id_different_target`
   - 不明: `unknown/ambiguous_identity`、`unknown/capacity`
   - 棄却: `rejected/invalid_geometry`
+
+## 統合は1回だけ
+
+統合で外した候補が、後の処理で戻らないようにします（[#967](https://github.com/tomiya7688/AI_game_player/issues/967)）。
+
+- 問題: GUIの画面準備は統合と除外を済ませた候補を`MemorySource`へ登録します。`DecisionPipeline`がそれを未統合とみなして観測の認識文字・画像候補をもう一度統合すると、衝突相手や上限超過の原因になった候補がなくなるため、外した候補が許可候補に戻ります。
+- 採用案: 統合済みの候補を返すsourceは`candidates_are_merged = True`を持ちます。`DecisionPipeline`はその候補をそのまま判断に使います。画面に表示した許可候補と、判断に使う候補が同じになります。
+- 追加のOCR結果（`ocr_texts`）を統合済みの候補へ指定した場合は、`ValueError`で拒否します。混ぜると外した候補を戻せるためです。
+- 未統合のsource（JSON観測など）は、従来どおりPipelineが1回だけ統合します。
+- 不採用案: `MemorySource`が統合前の自動操作候補を保持して、Pipelineで再計算する方法は、同じ結果になるべき統合を2か所で保つ必要があるため選びません。観測の`features`から候補を消す方法は、他の読み手がいるため選びません。
 
 ## 処理の流れ
 
