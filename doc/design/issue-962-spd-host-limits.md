@@ -39,7 +39,7 @@ Last-Checked: 2026-12-09
 ## テスト
 
 - `tests/test_spd_host_process_guard.py`（Linux実機）: 停止後にグループの生きた子が残らないこと。リーダーだけ先に終わっても、孫が残る間は止まったとしないこと。持ち主がSIGKILLで死んだ時、番人がグループを止めること。番人を壊すと最後の試験が落ちることを確認済み。
-- `tests/test_spd_host.py` `ClaimDirTest`: 目印の置き場所が`/tmp`の下にならないこと。
+- `tests/test_spd_host.py` `ClaimDirTest`: 目印の置き場所が`/tmp`の下にならないこと。`config/python_security_profile.json`の`/tmp`の例外（B108）は、もう使わないため削除した。
 
 ## 完了条件
 
@@ -47,5 +47,5 @@ Last-Checked: 2026-12-09
 
 ## 残件
 
-- 1番（外部のXサーバーとの競合窓）: Xvfbの`-displayfd`で、Xvfbにdisplayを選ばせて確定する。起動の受け渡し（pipeを子へ渡す）と、固定displayの扱いを変える必要があるため、別Issueにする。
+- 1番（外部のXサーバーとの競合窓）: Xvfbの`-displayfd`で、Xvfbにdisplayを選ばせて確定する。起動の受け渡し（pipeを子へ渡す）と、固定displayの扱いを変える必要があるため、[#971](https://github.com/tomiya7688/AI_game_player/issues/971)にする。
 - 孫プロセスの番人の限界: 番人はグループ単位で止める。グループの外へ出たプロセス（`setsid`などで別グループになったもの）は止まらない。
