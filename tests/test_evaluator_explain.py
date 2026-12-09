@@ -8,9 +8,9 @@ class EvaluatorExplainTest(unittest.TestCase):
     def test_reports_acceptance_and_rejection_reason(self):
         observation = ScreenObservation("menu", 100, 80)
         candidates = [
-            ActionCandidate("ok", "click", "OK", 10, 10, .9),
-            ActionCandidate("bad", "click", "Bad", 200, 10, .9),
-            ActionCandidate("wait", "wait", "Wait", confidence=.4),
+            ActionCandidate("ok", "click", "OK", 10, 10, 0.9),
+            ActionCandidate("bad", "click", "Bad", 200, 10, 0.9),
+            ActionCandidate("wait", "wait", "Wait", confidence=0.4),
         ]
         report = ActionEvaluator().explain(observation, candidates)
         self.assertEqual(report[0]["reason"], "accepted")
@@ -20,10 +20,13 @@ class EvaluatorExplainTest(unittest.TestCase):
     def test_rejects_all_candidates_with_duplicate_action_ids(self):
         observation = ScreenObservation("menu", 100, 80)
         candidates = [
-            ActionCandidate("duplicate", "click", "Outside", 200, 10, .9),
-            ActionCandidate("duplicate", "wait", "Wait", confidence=.9),
+            ActionCandidate("duplicate", "click", "Outside", 200, 10, 0.9),
+            ActionCandidate("duplicate", "wait", "Wait", confidence=0.9),
         ]
 
         report = ActionEvaluator().explain(observation, candidates)
 
-        self.assertEqual([entry["reason"] for entry in report], ["duplicate_action_id", "duplicate_action_id"])
+        self.assertEqual(
+            [entry["reason"] for entry in report],
+            ["duplicate_action_id", "duplicate_action_id"],
+        )

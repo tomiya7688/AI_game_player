@@ -842,11 +842,11 @@ class Application:
             return None
 
     # {
-    #   責務: [_update_candidate_preview: 画面Observationから候補を統合し、由来と安全評価をGUIへ表示する]
-    #   処理: [画面取得のpreviewでは共有Session sourceを変更せず、連続実行stepの確定時だけ評価済み候補をsourceへ登録する]
-    #   引数: [observation: captureされた画面と検出候補, register_for_session: 評価候補をSession Pipeline sourceへ登録するか]
-    #   戻り値: [PreparedObservation: 統合候補と由来付き評価結果]
-    #   エラー: [ValueErrorまたはJSONDecodeError: 入力候補のschemaが不正な場合]
+    #   "責務": {"_update_candidate_preview": "画面Observationから候補を統合し、由来・安全評価・保留候補をGUIへ表示する"},
+    #   "処理": ["画面取得のpreviewでは共有Session sourceを変更しない", "連続実行stepの確定時だけ評価済み候補をsourceへ登録する", "評価結果と保留候補を表示する"],
+    #   "引数": {"observation": "captureされた画面と検出候補", "register_for_session": "評価候補をSession Pipeline sourceへ登録するか"},
+    #   "戻り値": {"prepared": "統合候補、由来付き評価結果、保留候補を持つPreparedObservation"},
+    #   "エラー": {"ValueErrorまたはJSONDecodeError": "入力候補のschemaが不正な場合"}
     # }
     def _update_candidate_preview(
         self,
@@ -860,7 +860,7 @@ class Application:
             else self.workflow_service.preview_observation
         )
         prepared = update_observation(observation, self.actions.get("1.0", tk.END))
-        self._display_step_evaluation(prepared.evaluation)
+        self._display_step_evaluation(prepared.evaluation, prepared.withheld)
         return prepared
 
     # {
@@ -1257,12 +1257,10 @@ class Application:
         )
 
     # {
-    #   責務: [
-    #     start_loop: 対象を検証してから連続実行を開始する
-    #   ]
-    #   処理: [入力対象と設定を検証し、Session controllerへ連続実行を依頼する。準備・開始の失敗はPlayer Seatを要確認にしてダイアログで通知する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"start_loop": "対象を検証してから連続実行を開始する"},
+    #   "処理": ["入力対象と設定を検証する", "準備した評価結果と保留候補を表示する", "Session controllerへ連続実行を依頼する", "準備・開始の失敗はPlayer Seatを要確認にしてダイアログで通知する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def start_loop(self) -> None:
         if self.session_controller.is_looping:
@@ -1278,7 +1276,9 @@ class Application:
                 self.actions.get("1.0", tk.END),
                 "execute",
             )
-            self._display_step_evaluation(prepared_step.evaluation)
+            self._display_step_evaluation(
+                prepared_step.evaluation, prepared_step.withheld
+            )
         except ValueError as exc:
             self.runtime_log.write("error", str(exc), {"operation": "start_loop"})
             self._show_player_state(PlayerState.WARNING)
@@ -1355,10 +1355,10 @@ class Application:
         self._run_session_step("decision")
 
     # {
-    #   責務: [_run_session_step: UI入力を検証してSessionへ非同期stepを依頼する]
-    #   処理: [重複stepを拒否し、観測・候補・設定を更新した後にSession controllerを呼び出す。準備の失敗はPlayer Seatを要確認にしてダイアログで通知する]
-    #   引数: [command: executeなら安全評価後に実行し、decisionなら候補判断だけを行う]
-    #   戻り値: [bool: step要求を受け付けた場合はTrue]
+    #   "責務": {"_run_session_step": "UI入力を検証してSessionへ非同期stepを依頼する"},
+    #   "処理": ["重複stepを拒否する", "観測・候補・設定を更新して評価結果と保留候補を表示する", "Session controllerを呼び出す", "準備の失敗はPlayer Seatを要確認にしてダイアログで通知する"],
+    #   "引数": {"command": "executeなら安全評価後に実行し、decisionなら候補判断だけを行う"},
+    #   "戻り値": {"accepted": "step要求を受け付けた場合はTrue"}
     # }
     def _run_session_step(self, command: str) -> bool:
         if self._is_looping():
@@ -1375,7 +1375,9 @@ class Application:
                 self.actions.get("1.0", tk.END),
                 command,
             )
-            self._display_step_evaluation(prepared_step.evaluation)
+            self._display_step_evaluation(
+                prepared_step.evaluation, prepared_step.withheld
+            )
             self._session_dry_run = prepared_step.dry_run
             if self.session_controller.status is SessionStatus.RUNNING:
                 self.session_controller.stop("new_step_configuration")
@@ -1406,14 +1408,28 @@ class Application:
         )
 
     # {
-    #   責務: [_display_step_evaluation: workflow serviceの候補評価結果を評価欄に表示する]
-    #   処理: [評価欄の旧JSONを置き換えて新しい候補理由を整形表示する]
-    #   引数: [evaluation: 操作候補ごとの許可状態と理由]
-    #   戻り値: []
+    #   "責務": {
+    #     "_display_step_evaluation": "workflow serviceの候補評価結果と保留候補を評価欄に表示する"
+    #   },
+    #   "処理": [
+    #     "評価欄の旧JSONを置き換える",
+    #     "評価結果の後ろに統合で保留した候補と理由を続けて表示する"
+    #   ],
+    #   "引数": {
+    #     "evaluation": "操作候補ごとの許可状態と理由",
+    #     "withheld": "統合で外した候補と理由（省略時はなし）"
+    #   },
+    #   "戻り値": []
     # }
-    def _display_step_evaluation(self, evaluation: list[dict[str, object]]) -> None:
+    def _display_step_evaluation(
+        self,
+        evaluation: list[dict[str, object]],
+        withheld: list[dict[str, object]] | None = None,
+    ) -> None:
         self.evaluation.delete("1.0", tk.END)
-        self.evaluation.insert("1.0", json.dumps(evaluation, ensure_ascii=False, indent=2))
+        # 保留候補は表示だけに加え、評価結果の一覧そのものは変更しない
+        shown = [*evaluation, *(withheld or [])]
+        self.evaluation.insert("1.0", json.dumps(shown, ensure_ascii=False, indent=2))
 
     # {
     #   責務: [close: アプリ終了時にSessionと共有capture producerを停止し、実行中workerの終了を待つ]

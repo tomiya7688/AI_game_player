@@ -22,7 +22,9 @@ def _owner() -> subprocess.Popen[bytes]:
 def _watchdog(root: Path, state_dir: Path) -> subprocess.Popen[bytes]:
     env = os.environ.copy()
     src = str(root / "src")
-    env["PYTHONPATH"] = src + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["PYTHONPATH"] = src + (
+        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
     return subprocess.Popen(
         [sys.executable, "-m", "ai_game_player", "--failsafe-watchdog", str(state_dir)],
         cwd=root,
@@ -235,9 +237,14 @@ def main() -> int:
         "target_process_loss": _scenario_target_loss(root, base),
         "input_hold_ttl": _scenario_hold_ttl(root, base),
     }
-    report["all_failure_injections_passed"] = all(bool(value) for value in report.values())
+    report["all_failure_injections_passed"] = all(
+        bool(value) for value in report.values()
+    )
     report_path = base / "report.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
     return 0
 

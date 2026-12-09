@@ -9,7 +9,9 @@ from ai_game_player.outcome import OutcomeAssessment
 
 class EvaluationPrimitivesTest(unittest.TestCase):
     def test_terminal_outcome_maps_to_progress_and_survival(self):
-        result = PrimitiveEvaluator().evaluate(OutcomeAssessment("success", 0.9, "clear detected"))
+        result = PrimitiveEvaluator().evaluate(
+            OutcomeAssessment("success", 0.9, "clear detected")
+        )
 
         self.assertEqual(result.axes["progress"].value, 1.0)
         self.assertEqual(result.axes["survival"].value, 1.0)
@@ -36,7 +38,17 @@ class EvaluationPrimitivesTest(unittest.TestCase):
             },
         )
 
-        self.assertEqual(tuple(result.axes), ("progress", "survival", "resources", "novelty", "repetition", "irreversible_loss"))
+        self.assertEqual(
+            tuple(result.axes),
+            (
+                "progress",
+                "survival",
+                "resources",
+                "novelty",
+                "repetition",
+                "irreversible_loss",
+            ),
+        )
         self.assertEqual(result.axes["progress"].value, 0.25)
         self.assertEqual(result.axes["survival"].value, 0.75)
         self.assertEqual(result.axes["resources"].value, -0.5)
@@ -46,7 +58,19 @@ class EvaluationPrimitivesTest(unittest.TestCase):
         self.assertEqual(result.axes["resources"].confidence, 0.7)
 
     def test_weights_can_be_changed_per_evaluation(self):
-        evaluator = PrimitiveEvaluator({name: 0.0 for name in ("progress", "survival", "resources", "novelty", "repetition", "irreversible_loss")})
+        evaluator = PrimitiveEvaluator(
+            {
+                name: 0.0
+                for name in (
+                    "progress",
+                    "survival",
+                    "resources",
+                    "novelty",
+                    "repetition",
+                    "irreversible_loss",
+                )
+            }
+        )
         result = evaluator.evaluate(
             OutcomeAssessment("ongoing", 0.4, "continue"),
             {"resource_delta": -0.75},
@@ -57,7 +81,9 @@ class EvaluationPrimitivesTest(unittest.TestCase):
         self.assertEqual(result.confidence, 1.0)
 
     def test_decision_context_is_compact_and_structured(self):
-        result = PrimitiveEvaluator().evaluate(OutcomeAssessment("failure", 0.95, "game over"))
+        result = PrimitiveEvaluator().evaluate(
+            OutcomeAssessment("failure", 0.95, "game over")
+        )
         context = result.to_decision_context()
 
         self.assertEqual(context["evaluation_vector"]["progress"], -1.0)
@@ -66,7 +92,9 @@ class EvaluationPrimitivesTest(unittest.TestCase):
         self.assertEqual(context["evaluation_score_confidence"], result.confidence)
 
     def test_evaluation_log_keeps_axes_confidence_weights_and_score(self):
-        result = PrimitiveEvaluator().evaluate(OutcomeAssessment("success", 0.9, "clear"))
+        result = PrimitiveEvaluator().evaluate(
+            OutcomeAssessment("success", 0.9, "clear")
+        )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "evaluation.json"
             EvaluationLog(path).append(result, {"action_id": "start"})

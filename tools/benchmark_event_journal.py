@@ -13,7 +13,11 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from ai_game_player.event_journal import EVENT_ENVELOPE_SCHEMA_VERSION, EventEnvelope, EventJournal
+from ai_game_player.event_journal import (
+    EVENT_ENVELOPE_SCHEMA_VERSION,
+    EventEnvelope,
+    EventJournal,
+)
 
 
 EVENT_RATE_PER_SECOND = 1
@@ -38,10 +42,18 @@ def main() -> int:
         help="fsync the JSONL reference after this many records (default: each record)",
     )
     arguments = parser.parse_args()
-    if arguments.events <= 0 or arguments.payload_bytes < 0 or arguments.jsonl_fsync_every <= 0:
-        parser.error("--events and --jsonl-fsync-every must be positive; --payload-bytes cannot be negative")
+    if (
+        arguments.events <= 0
+        or arguments.payload_bytes < 0
+        or arguments.jsonl_fsync_every <= 0
+    ):
+        parser.error(
+            "--events and --jsonl-fsync-every must be positive; --payload-bytes cannot be negative"
+        )
 
-    with tempfile.TemporaryDirectory(prefix="ai-game-player-event-bench-") as temporary_directory:
+    with tempfile.TemporaryDirectory(
+        prefix="ai-game-player-event-bench-"
+    ) as temporary_directory:
         benchmark_root = Path(temporary_directory)
         monotonic_epoch_id = uuid4().hex
         payload = {"sample": "x" * arguments.payload_bytes}
@@ -107,9 +119,15 @@ def _benchmark_jsonl_reference(
                 stream.flush()
                 os.fsync(stream.fileno())
                 durable_at_ns = time.perf_counter_ns()
-                batch_start_index = len(append_latencies_ns) - len(pending_event_started_ns)
-                for batch_offset, event_started_ns in enumerate(pending_event_started_ns):
-                    append_latencies_ns[batch_start_index + batch_offset] = durable_at_ns - event_started_ns
+                batch_start_index = len(append_latencies_ns) - len(
+                    pending_event_started_ns
+                )
+                for batch_offset, event_started_ns in enumerate(
+                    pending_event_started_ns
+                ):
+                    append_latencies_ns[batch_start_index + batch_offset] = (
+                        durable_at_ns - event_started_ns
+                    )
                 pending_event_started_ns.clear()
     write_duration_ns = time.perf_counter_ns() - write_started_ns
 
@@ -129,9 +147,16 @@ def _benchmark_jsonl_reference(
             or event.sequence != expected_sequence
             or event.event_id in recovered_event_ids
         ):
-            raise RuntimeError(f"JSONL reference recovered an invalid event at line {line_number}")
-        previous_monotonic_ns = previous_monotonic_ns_by_epoch.get(event.monotonic_epoch_id)
-        if previous_monotonic_ns is not None and event.monotonic_ns < previous_monotonic_ns:
+            raise RuntimeError(
+                f"JSONL reference recovered an invalid event at line {line_number}"
+            )
+        previous_monotonic_ns = previous_monotonic_ns_by_epoch.get(
+            event.monotonic_epoch_id
+        )
+        if (
+            previous_monotonic_ns is not None
+            and event.monotonic_ns < previous_monotonic_ns
+        ):
             raise RuntimeError(
                 f"JSONL reference recovered decreasing monotonic time at line {line_number}"
             )
@@ -179,7 +204,9 @@ def _benchmark_sqlite_wal(
         recovered_count = recovered_journal.last_sequence
     recovery_duration_ns = time.perf_counter_ns() - recovery_started_ns
     if recovered_count != event_count:
-        raise RuntimeError("SQLite WAL journal did not recover the expected event count")
+        raise RuntimeError(
+            "SQLite WAL journal did not recover the expected event count"
+        )
     return _backend_report(
         append_latencies_ns,
         write_duration_ns,
@@ -231,7 +258,9 @@ def _backend_report(
             4,
         ),
         "write_duration_ms": round(write_duration_ns / NANOSECONDS_PER_MILLISECOND, 2),
-        "recovery_duration_ms": round(recovery_duration_ns / NANOSECONDS_PER_MILLISECOND, 2),
+        "recovery_duration_ms": round(
+            recovery_duration_ns / NANOSECONDS_PER_MILLISECOND, 2
+        ),
         "recovered_events": recovered_count,
         "stored_bytes": stored_bytes,
     }
@@ -246,7 +275,11 @@ def _median(sorted_values: list[int]) -> float:
 
 
 def _current_utc_timestamp() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+    return (
+        datetime.now(timezone.utc)
+        .isoformat(timespec="microseconds")
+        .replace("+00:00", "Z")
+    )
 
 
 if __name__ == "__main__":

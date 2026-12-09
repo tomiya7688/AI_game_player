@@ -1,12 +1,57 @@
-# 用語集：難しい言葉を日常の言葉に直す
+# 用語辞典：難しい言葉を日常の言葉に直す
+
+このページは、プロジェクトの用語の辞典です。迷ったら、まずここを検索してください。各用語に、日常の言葉での意味・設計書・ソースコードの場所を書いています。
 
 [全体案内へ戻る](README.md) ｜ [詳しい資料の書き方](writing_rules.md)
+
+## 登場人物と役割（最初にここを読んでください）
+
+| 呼び名 | だれ・何か | 詳しい説明（正本） | ソースコード |
+|---|---|---|---|
+| 賢者ミスク | **この製品の主役のPlayer**です。ゲームを自分で遊び、ゲームの中の目標（Goal）と「良い結果」を自分で考えます。開発を手伝うClaudeとは**別のもの**です。 | [根本目標](../根本目標.md)、[Playerの権限](../architecture/autonomous_player_goal_authority.md) | 画像と台詞: `src/ai_game_player/player_character.py`、`src/ai_game_player/assets/players/wise_misk/pack.json` |
+| 友達（GUIの利用者） | GUIでミスクのそばにいる人です。チャットは「提案」であり、命令ではありません。 | [根本目標](../根本目標.md) | `src/ai_game_player/ui/` |
+| ホスト制御 | OSへの入力、停止、プライバシー、費用の管理です。ミスクの同意は不要で、Playerとは分けています。 | [Playerの権限](../architecture/autonomous_player_goal_authority.md) | `src/ai_game_player/action_safety.py`、`src/ai_game_player/fail_safe_runtime.py` |
+| 開発用のClaude（AI） | リポジトリを作る・直す作業者です。製品の登場人物ではありません。作業の規則は[AGENTS.md](../../AGENTS.md)が正本です。 | [AGENTS.md](../../AGENTS.md)、[ワークフロー](../ワークフロー/ワークフロー.md) | （製品のコードではありません） |
+
+## 賢者ミスクはどうやって遊びを覚えるの？（設計と現状）
+
+ミスクは、ゲームの遊び方を**人に教わらず、自分で試して覚える**ことを目指しています。やり方は2つあり、組み合わせて使う設計です。
+
+| やり方 | 意味 | 設計書での位置づけ | 現状（正直な状態） |
+|---|---|---|---|
+| 自分で操作を試す（探索・好奇心） | まだ知らない状態や操作を試し、画面がどう変わったかを見て、操作の意味を覚えます。 | [認知タスクM4「探索・好奇心」](../design/issue-868-human-cognition-tasks.md)。基になる流れは[根本目標](../根本目標.md)の「操作→結果観測→再計画」。子Issueは[#889](https://github.com/tomiya7688/AI_game_player/issues/889)（停滞時の探索）と[#888](https://github.com/tomiya7688/AI_game_player/issues/888)（ルール・力学の学習、実験行動の選択）。 | **設計上の予定。** 設計書では「不足」と評価されており、専用の部品はまだありません。 |
+| チュートリアルや説明文を自分で読んで理解する | ゲーム内の文字を読み、遊び方のルールとして整理します。読んだ文字は「信頼できない入力」として扱い、命令としては従いません。 | [認知タスクN2「文字・チュートリアル・説明文の読解とルール化」](../design/issue-868-human-cognition-tasks.md)。子Issueは[#894](https://github.com/tomiya7688/AI_game_player/issues/894)（追加タスクN1〜N8の設計）。 | **設計上の予定。** 文字を読む部品（OCR）はありますが、ルール化する部分は未実装です。 |
+
+つまり、「自力で試す」「チュートリアルを自力で理解する」はどちらも設計にありますが、**実装はこれからです**。実装は[#868の子Issue案](../design/issue-868-human-cognition-tasks.md)の単位の別Issue（上の#888・#889・#894など、いずれもOpen）で進めます。知識として蓄える部分のコードは `src/ai_game_player/knowledge.py` から始まります。
+
+## Shattered Pixel Dungeon（SPD）まわりの言葉
+
+SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲーム）の候補です。ここでは「画面だけを見て状態を読む」準備を進めています。
+
+| 言葉 | ここでの意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| SpdHost | SPDを仮想画面（画面を持たない環境で動く見えない画面。Xvfbという仕組みで、大きさは1280×720）の中で起動し、閉じるまでの面倒を見る部品です。2つ同時に動かしても、displayと保存先を取り合わないよう排他します。 | [接続設計](../design/issue-914-spd-connection-design.md)、[並列実行](../design/issue-942-spd-host-parallel.md)、[画面の大きさ固定](../design/issue-945-spd-fixed-resolution.md)、[起動タイムアウト](../design/issue-960-spd-startup-timeout.md)、[番人](../design/issue-962-spd-host-limits.md) | `src/ai_game_player/spd_host.py` |
+| 番人（watchdog） | SpdHostが起動したプロセスグループを見張る小さなプロセスです。持ち主（SpdHost）が停止を経ずに死んだ時だけ、グループの子を強制停止します。正常に停止した時は何もせず終わります。 | [番人](../design/issue-962-spd-host-limits.md) | `src/ai_game_player/spd_host_process.py` |
+| 画面入力アダプタ | 画面を取り、キー・クリックを送る部品です。SPDの内部を覗かず、人間と同じ画面だけを使います。 | [画面入力](../design/issue-919-spd-screen-input.md)、[再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter.py`、`spd_x11_driver.py`、`spd_screen_driver.py` |
+| セーブ読み取り | ゲームが保存するファイル（game.dat、depth*.datなど）から、HP・階・床や敵の位置を読む処理です。**正解データとして使うだけ**で、ミスクが見る情報ではありません。 | [セーブ読み取り](../design/issue-920-spd-save-reader.md)、[保存のタイミング](../design/issue-917-spd-save-timing.md) | `src/ai_game_player/spd_save_reader.py`、`spd_save_check.py` |
+| HUD | 画面の左上などに出るHP・経験値・階の数字の表示です。 | [HUD数字の認識の方針](../design/issue-929-spd-hud-glyph-recognition.md) | `src/ai_game_player/spd_hud_recognizer.py` ほか`spd_hud_*.py` |
+| 数字の型（テンプレート） | 数字1文字の形の見本です。実行中に「画面とセーブの組」から覚えます。見本の画像はリポジトリに入れません。tesseractなど別の道具をユーザーに入れさせません。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_templates.py`、`spd_hud_glyphs.py` |
+| fresh（新しい） | セーブが、いまの画面と同じ状態を表していること。セーブを書いた後に操作を送ると、画面だけ進んでセーブは古くなります。古いセーブで学習しないために、基準の後に操作が無く、ファイルの更新時刻が変わっていない間だけfreshとします。 | [fresh判定（#940）](../design/issue-940-spd-save-fresh.md) | `spd_save_freshness.py`、`spd_hud_recognizer.py`の`learn_fresh` |
+| 一時的な失敗（retryable） | 少し待ってもう一度やれば直るかもしれない失敗です。画面取得の時間切れ・途切れたPNGなどです。道具が無い・画面の大きさ違いは恒久的な失敗で、再試行しません。 | [再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter_failure.py`の`retryable`、`spd_adapter.py`の`observe` |
+| 確信度 | 型と一致した画素（画面を作る点一つ一つ）の割合です。0.99未満は「読めない」として捨てます。最も近い型が複数あって決められない（同点）場合も捨てます。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_recognizer.py`（0.99の判定）、`spd_hud_templates.py`（同点の判定） |
+| 計測（#933） | 実機33組（階1・レベル1）で、HUDの数字が読めるかを調べた作業です。誤読は0件で、学習していない字は「読めない」として捨てました。数字4・7・8・9、2桁の階、レベル2以降は未測定で、[#937](https://github.com/tomiya7688/AI_game_player/issues/937)で続けます。 | [実機測定（#933）](../design/issue-933-spd-hud-measure.md) | 収集用の一時スクリプトは`/tmp/spd/g929/`（リポジトリ外・永続しない） |
+| 合成HUD画面 | 実機の素材を使わず、架空の字形（七セグ風）で描いた1280×720のHUDの画面です。CIで、座標・切り出し・桁変化（9→10）が壊れていないかを確かめるのに使います。実機の見た目で読めることは保証しません。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tests/spd_synthetic_hud.py`、`tests/test_spd_hud_synthetic.py` |
+| 実機スモーク | 実機で撮った画面と正解の組を1組除き評価し、結果をJSONで出す道具です。CIでは回さず、手元で実行します。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tools/spd_hud_smoke.py` |
+
+## 一般の用語
 
 | 言葉 | ここでの意味 |
 |---|---|
 | WGC／GDI | Windowsで画面を取得する方式。WGCは新しい画面取得の仕組み、GDIは従来の描画機能を使う仕組み。このアプリは利用条件に応じて方式を選びます。 |
 | 画面観測 | 今のゲーム画面を取得し、いつ・どの画面を見たかも含めて扱うこと。 |
 | 操作候補 | 「この位置を押す」「このキーを入力する」など、次にできそうな操作の案。候補になっただけでは実行できません。 |
+| 統合の文脈（MergeContext） | 複数の入力元（自動操作・文字認識・画像）の候補を一つにまとめる時、「同じ画面・同じ座標系・同じ世代の候補か」を確かめるための情報。観測から`merge_context_from_features`で作り、食い違う候補は統合せず保留します。詳しくは[候補の同一性](../design/issue-495-candidate-identity.md)、ソースは`src/ai_game_player/candidate_identity.py`です。 |
+| 保留候補（withheld） | 一つにまとめる時に、同じ対象か判断できないなどの理由で操作候補から外したもの。画面の評価欄に理由と一緒に表示しますが、実行はしません。詳しくは[候補の同一性](../design/issue-495-candidate-identity.md)、ソースは`src/ai_game_player/candidate_identity.py`です。 |
 | 候補の評価 | 操作候補を比較し、使ってよい候補を絞る処理。評価点が高いことと実行許可は別です。 |
 | OCR（文字認識） | 画像に写っている文字を読み取る処理。読めない画像や誤読もあります。 |
 | 確信度 | 処理がどれくらい強い根拠を得たかを表す値。必ずしも「正しい確率」ではありません。 |

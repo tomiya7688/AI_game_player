@@ -55,7 +55,9 @@ class RunControllerTest(unittest.TestCase):
             controller.stop("Stop during commit")
             stop_finished.set()
 
-        commit_worker = threading.Thread(target=lambda: controller.run_if_current(run_token, commit), daemon=True)
+        commit_worker = threading.Thread(
+            target=lambda: controller.run_if_current(run_token, commit), daemon=True
+        )
         stop_worker = threading.Thread(target=stop, daemon=True)
         commit_worker.start()
         self.assertTrue(commit_started.wait(timeout=2))

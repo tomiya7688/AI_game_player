@@ -66,6 +66,7 @@ class FakeWindowUser32:
         self.calls.append("GetForegroundWindow")
         return self.foreground_handle
 
+
 class FakeClock:
     def __init__(self) -> None:
         self.value = 100.0
@@ -123,7 +124,12 @@ class FakeExecutor:
         return type(
             "Result",
             (),
-            {"action_id": candidate.action_id, "executed": True, "mode": "fake", "detail": "ok"},
+            {
+                "action_id": candidate.action_id,
+                "executed": True,
+                "mode": "fake",
+                "detail": "ok",
+            },
         )()
 
     def release_all(self) -> None:
@@ -141,9 +147,13 @@ class SafetyGuardTest(unittest.TestCase):
 
         for label, expected_code in expected_codes.items():
             with self.subTest(label=label):
-                self.assertEqual(NativeSafetyValidator._key_descriptor(label), (expected_code, 0))
+                self.assertEqual(
+                    NativeSafetyValidator._key_descriptor(label), (expected_code, 0)
+                )
 
-    @unittest.skipUnless(os.environ.get("KADOKA_NATIVE_RUNTIME"), "requires the native Safety CI library")
+    @unittest.skipUnless(
+        os.environ.get("KADOKA_NATIVE_RUNTIME"), "requires the native Safety CI library"
+    )
     def test_native_safety_validator_loads_built_library_and_validates_actions(self):
         validator = NativeSafetyValidator.try_load()
         self.assertIsNotNone(validator)
@@ -200,8 +210,13 @@ class SafetyGuardTest(unittest.TestCase):
         configured_path = str(Path(__file__).resolve())
 
         with (
-            patch.dict(safety_guard_module.os.environ, {"KADOKA_NATIVE_RUNTIME": configured_path}),
-            patch.object(safety_guard_module.ctypes, "CDLL", return_value=library) as load_library,
+            patch.dict(
+                safety_guard_module.os.environ,
+                {"KADOKA_NATIVE_RUNTIME": configured_path},
+            ),
+            patch.object(
+                safety_guard_module.ctypes, "CDLL", return_value=library
+            ) as load_library,
         ):
             validator = NativeSafetyValidator.try_load()
 
@@ -240,12 +255,19 @@ class SafetyGuardTest(unittest.TestCase):
             },
         )
 
-    def test_windows_target_probe_reads_pid_visibility_and_client_geometry_without_os_calls(self):
+    def test_windows_target_probe_reads_pid_visibility_and_client_geometry_without_os_calls(
+        self,
+    ):
         user32 = FakeWindowUser32()
 
         with (
             patch.object(safety_guard_module.os, "name", "nt"),
-            patch.object(safety_guard_module.ctypes, "windll", SimpleNamespace(user32=user32), create=True),
+            patch.object(
+                safety_guard_module.ctypes,
+                "windll",
+                SimpleNamespace(user32=user32),
+                create=True,
+            ),
         ):
             target = WindowsTargetProbe().inspect(100)
 
@@ -265,25 +287,37 @@ class SafetyGuardTest(unittest.TestCase):
 
         with (
             patch.object(safety_guard_module.os, "name", "nt"),
-            patch.object(safety_guard_module.ctypes, "windll", SimpleNamespace(user32=user32), create=True),
+            patch.object(
+                safety_guard_module.ctypes,
+                "windll",
+                SimpleNamespace(user32=user32),
+                create=True,
+            ),
         ):
             target = WindowsTargetProbe().inspect(100)
 
         self.assertTrue(target.valid)
         self.assertFalse(target.visible)
         self.assertFalse(target.foreground)
+
     def test_windows_target_probe_stops_after_invalid_handle(self):
         user32 = FakeWindowUser32(valid=False)
 
         with (
             patch.object(safety_guard_module.os, "name", "nt"),
-            patch.object(safety_guard_module.ctypes, "windll", SimpleNamespace(user32=user32), create=True),
+            patch.object(
+                safety_guard_module.ctypes,
+                "windll",
+                SimpleNamespace(user32=user32),
+                create=True,
+            ),
         ):
             target = WindowsTargetProbe().inspect(100)
 
         self.assertFalse(target.valid)
         self.assertEqual(target.pid, 0)
         self.assertEqual(user32.calls, ["IsWindow"])
+
     def make_guard(self, **config_overrides):
         clock = FakeClock()
         config = SafetyGuardConfig(**config_overrides)
@@ -320,13 +354,17 @@ class SafetyGuardTest(unittest.TestCase):
         self.assertEqual(outside_window.code, "invalid_coordinate")
 
         title_bar_guard, _ = self.make_guard()
-        title_bar = title_bar_guard.check(ActionCandidate("title", "click", "TITLE", 100, 10))
+        title_bar = title_bar_guard.check(
+            ActionCandidate("title", "click", "TITLE", 100, 10)
+        )
         self.assertFalse(title_bar.allowed)
         self.assertEqual(title_bar.code, "outside_client_area")
 
     def test_target_exit_and_restart_are_detected_by_window_and_pid_validation(self):
         stop = EmergencyStop()
-        exit_probe = FakeTargetProbe([target_state(), target_state(valid=False, visible=False)])
+        exit_probe = FakeTargetProbe(
+            [target_state(), target_state(valid=False, visible=False)]
+        )
         guard = SafetyGuard(
             SafetyGuardConfig(),
             window_handle=100,
@@ -334,7 +372,9 @@ class SafetyGuardTest(unittest.TestCase):
             emergency_stop=stop,
             native_validator=None,
         )
-        self.assertTrue(guard.check(ActionCandidate("go", "click", "GO", 100, 100)).allowed)
+        self.assertTrue(
+            guard.check(ActionCandidate("go", "click", "GO", 100, 100)).allowed
+        )
         exited = guard.check(ActionCandidate("go2", "click", "GO", 100, 100))
         self.assertFalse(exited.allowed)
         self.assertEqual(exited.code, "target_invalid")
@@ -347,7 +387,9 @@ class SafetyGuardTest(unittest.TestCase):
             emergency_stop=EmergencyStop(),
             native_validator=None,
         )
-        self.assertTrue(restart_guard.check(ActionCandidate("go", "click", "GO", 100, 100)).allowed)
+        self.assertTrue(
+            restart_guard.check(ActionCandidate("go", "click", "GO", 100, 100)).allowed
+        )
         restarted = restart_guard.check(ActionCandidate("go2", "click", "GO", 100, 100))
         self.assertFalse(restarted.allowed)
         self.assertEqual(restarted.code, "target_pid_changed")
@@ -413,7 +455,9 @@ class SafetyGuardTest(unittest.TestCase):
         )
         for duration in ("nan", "inf", "-inf"):
             with self.subTest(duration=duration):
-                result = guard.check(ActionCandidate("wait-" + duration, "wait", duration))
+                result = guard.check(
+                    ActionCandidate("wait-" + duration, "wait", duration)
+                )
                 self.assertFalse(result.allowed)
                 self.assertEqual(result.code, "wait_timeout")
         accepted = guard.check(ActionCandidate("wait-short", "wait", "0.2"))
@@ -421,7 +465,9 @@ class SafetyGuardTest(unittest.TestCase):
 
     def test_key_hold_has_hard_maximum(self):
         guard = SafetyGuard(
-            SafetyGuardConfig(require_target=False, require_foreground=False, max_hold_seconds=0.5),
+            SafetyGuardConfig(
+                require_target=False, require_foreground=False, max_hold_seconds=0.5
+            ),
             emergency_stop=EmergencyStop(),
             native_validator=None,
         )
@@ -447,7 +493,9 @@ class SafetyGuardTest(unittest.TestCase):
         allowed = 0
         blocked = None
         for index in range(1000):
-            decision = guard.check(ActionCandidate(f"click-{index}", "click", "CLICK", 10, 10))
+            decision = guard.check(
+                ActionCandidate(f"click-{index}", "click", "CLICK", 10, 10)
+            )
             if decision.allowed:
                 allowed += 1
             else:
@@ -549,7 +597,9 @@ class SafetyGuardTest(unittest.TestCase):
             executor.execute(ActionCandidate("go", "wait", "0"))
 
     def test_safety_log_is_jsonl_and_config_round_trips(self):
-        config = SafetyGuardConfig(max_hold_seconds=0.25, require_target=False, require_foreground=False)
+        config = SafetyGuardConfig(
+            max_hold_seconds=0.25, require_target=False, require_foreground=False
+        )
         restored = SafetyGuardConfig.from_dict(config.to_dict())
         self.assertEqual(restored, config)
         with tempfile.TemporaryDirectory() as directory:

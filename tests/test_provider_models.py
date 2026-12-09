@@ -13,7 +13,9 @@ class FakeResponse:
         return False
 
     def read(self):
-        return json.dumps({"models": [{"name": "gemma3:4b"}, {"name": "llama3:8b"}]}).encode("utf-8")
+        return json.dumps(
+            {"models": [{"name": "gemma3:4b"}, {"name": "llama3:8b"}]}
+        ).encode("utf-8")
 
 
 class ProviderModelsTest(unittest.TestCase):

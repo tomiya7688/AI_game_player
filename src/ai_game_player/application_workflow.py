@@ -1,8 +1,13 @@
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
+from ai_game_player.candidate_identity import (
+    CandidateMergeReport,
+    describe_withheld,
+    merge_context_from_features,
+)
 from ai_game_player.candidate_merger import CandidateMerger
 from ai_game_player.capture_region import CaptureRegion
 from ai_game_player.config import AppConfig, ConfigStore
@@ -16,10 +21,13 @@ from ai_game_player.run_control import RunController
 
 
 # {
-#   責務: [MemorySource: 同じSession Runtimeへ最新の画面観測と操作候補を渡す]
-#   フィールド: [observation: 判断対象の画面, candidates: 画面に対する操作候補]
+#   "責務": {"MemorySource": "同じSession Runtimeへ最新の画面観測と統合済みの操作候補を渡す"},
+#   "フィールド": {"observation": "判断対象の画面", "candidates": "画面準備で統合と除外を済ませた操作候補", "candidates_are_merged": "判断処理が観測の候補を再統合してはならないことを示す固定値"}
 # }
 class MemorySource:
+    # 画面準備で外した衝突・上限超過の候補が、再統合で許可候補に戻るのを防ぐ
+    candidates_are_merged = True
+
     # {
     #   責務: [__init__: Session Pipelineが読む観測と候補の初期値を用意する]
     #   処理: [観測がない状態を明示して初期化する]
@@ -31,10 +39,10 @@ class MemorySource:
         self.candidates: list[ActionCandidate] = []
 
     # {
-    #   責務: [update: Pipelineが次に読む観測と候補を同時に登録する]
-    #   処理: [同じUI stepから受け取った観測と候補を一組で保持する]
-    #   引数: [observation: 操作判断の対象となる画面, candidates: 画面から抽出した操作候補]
-    #   戻り値: []
+    #   "責務": {"update": "Pipelineが次に読む観測と統合済み候補を同時に登録する"},
+    #   "処理": ["同じUI stepから受け取った観測と候補を一組で保持する"],
+    #   "引数": {"observation": "操作判断の対象となる画面", "candidates": "観測内の認識文字と画像候補まで統合し、衝突などを除いた操作候補"},
+    #   "戻り値": []
     # }
     def update(self, observation: ScreenObservation, candidates: list[ActionCandidate]) -> None:
         self.observation = observation
@@ -70,19 +78,35 @@ class ApplicationSettings:
 
 
 # {
-#   責務: [PreparedObservation: 候補評価に成功した画面と候補をUIへ返す]
-#   フィールド: [observation: Pipelineが判断する画面, candidates: 同画面で統合した操作候補, evaluation: 候補検査結果と入力元]
+#   "責務": {
+#     "PreparedObservation": "候補評価に成功した画面と候補をUIへ返す"
+#   },
+#   "フィールド": {
+#     "observation": "Pipelineが判断する画面",
+#     "candidates": "同画面で統合した操作候補",
+#     "evaluation": "候補検査結果と入力元",
+#     "withheld": "統合で外した候補と理由。表示専用で判断には使わない"
+#   }
 # }
 @dataclass(frozen=True)
 class PreparedObservation:
     observation: ScreenObservation
     candidates: list[ActionCandidate]
     evaluation: list[dict[str, object]]
+    withheld: list[dict[str, object]] = field(default_factory=list)
 
 
 # {
-#   責務: [PreparedSessionStep: 検証済みstep設定と観測評価をUIへ返す]
-#   フィールド: [observation: stepが判断する画面, candidates: 同画面で統合した操作候補, evaluation: 候補検査結果と入力元, dry_run: 実入力を行わないか]
+#   "責務": {
+#     "PreparedSessionStep": "検証済みstep設定と観測評価をUIへ返す"
+#   },
+#   "フィールド": {
+#     "observation": "stepが判断する画面",
+#     "candidates": "同画面で統合した操作候補",
+#     "evaluation": "候補検査結果と入力元",
+#     "dry_run": "実入力を行わないか",
+#     "withheld": "統合で外した候補と理由。表示専用"
+#   }
 # }
 @dataclass(frozen=True)
 class PreparedSessionStep:
@@ -90,6 +114,7 @@ class PreparedSessionStep:
     candidates: list[ActionCandidate]
     evaluation: list[dict[str, object]]
     dry_run: bool
+    withheld: list[dict[str, object]] = field(default_factory=list)
 
 
 # {
@@ -194,11 +219,11 @@ class ApplicationWorkflowService:
         )
 
     # {
-    #   責務: [prepare_step: 利用者設定を保存し、画面取得結果と操作候補を次の判断に登録する]
-    #   処理: [判断元・人格・実入力・取得範囲の設定を保存し、認識文字・画像・任意の自動操作候補を統合して安全評価する]
-    #   引数: [settings: step開始時に確定したProvider・人格・入力・capture region設定, observation_json: UIが表示する観測JSON, candidates_json: UIが受け取った候補JSON, command: decisionまたはexecute]
-    #   戻り値: [PreparedSessionStep: Session ControllerとUIが共有する検証結果]
-    #   エラー: [ValueErrorまたはJSONDecodeError: command、観測JSON、候補JSONが不正な場合]
+    #   "責務": {"prepare_step": "利用者設定を保存し、画面取得結果と操作候補を次の判断に登録する"},
+    #   "処理": ["判断元・人格・実入力・取得範囲の設定を保存する", "認識文字・画像・任意の自動操作候補を統合して安全評価する", "評価結果と保留候補を返す"],
+    #   "引数": {"settings": "step開始時に確定したProvider・人格・入力・capture region設定", "observation_json": "UIが表示する観測JSON", "candidates_json": "UIが受け取った候補JSON", "command": "decisionまたはexecute"},
+    #   "戻り値": {"prepared_step": "Session ControllerとUIが共有する検証結果"},
+    #   "エラー": {"ValueErrorまたはJSONDecodeError": "command、観測JSON、候補JSONが不正な場合"}
     # }
     def prepare_step(
         self,
@@ -229,6 +254,7 @@ class ApplicationWorkflowService:
             candidates=prepared_observation.candidates,
             evaluation=prepared_observation.evaluation,
             dry_run=command != "execute" or not settings.live_execution,
+            withheld=prepared_observation.withheld,
         )
 
     # {
@@ -262,18 +288,32 @@ class ApplicationWorkflowService:
         return self._prepare_observation(observation, candidates_json)
 
     # {
-    #   責務: [_prepare_observation: 自動操作・認識文字・画像の候補を統合して安全評価する]
-    #   処理: [同じ画面から得た候補だけを統合し、各候補の入力元を記録した評価結果を作る]
-    #   引数: [observation: 操作位置と画面状態を含む取得結果, candidates_json: 同じ画面上で利用する任意の自動操作候補]
-    #   戻り値: [PreparedObservation: 統合候補と入力元付き評価結果]
-    #   エラー: [ValueErrorまたはJSONDecodeError: 候補JSONまたはObservation featureが不正な場合]
+    #   "責務": {
+    #     "_prepare_observation": "自動操作・認識文字・画像の候補を統合して安全評価する"
+    #   },
+    #   "処理": [
+    #     "同じ画面の候補を統合する",
+    #     "許可候補だけを安全評価し、入力元を記録する",
+    #     "統合で外した候補は理由つきの表示用一覧にする"
+    #   ],
+    #   "引数": {
+    #     "observation": "操作位置と画面状態を含む取得結果",
+    #     "candidates_json": "任意の自動操作候補JSON配列"
+    #   },
+    #   "戻り値": {
+    #     "PreparedObservation": "統合候補、入力元つき評価結果、保留候補"
+    #   },
+    #   "エラー": {
+    #     "ValueErrorまたはJSONDecodeError": "候補JSONまたはObservation featureが不正な場合"
+    #   }
     # }
     def _prepare_observation(
         self,
         observation: ScreenObservation,
         candidates_json: str,
     ) -> PreparedObservation:
-        sourced_candidates = self._merge_observation_candidates(observation, candidates_json)
+        report = self._merge_observation_candidates(observation, candidates_json)
+        sourced_candidates = list(zip(report.candidates, report.sources))
         candidates = [candidate for candidate, _sources in sourced_candidates]
         source_by_action_id = {
             candidate.action_id: list(sources)
@@ -291,20 +331,35 @@ class ApplicationWorkflowService:
             observation=observation,
             candidates=candidates,
             evaluation=evaluation_with_sources,
+            withheld=describe_withheld(report),
         )
 
     # {
-    #   責務: [_merge_observation_candidates: 自動操作・認識文字・画像から得た候補を一つの一覧へまとめる]
-    #   処理: [各候補の形式を検証し、認識文字を共通要素へ変換して重複統合器へ渡す]
-    #   引数: [observation: 画面解析が検出した認識文字・画像候補を持つ画面, candidates_json: 任意の自動操作候補JSON配列]
-    #   戻り値: [list[tuple[ActionCandidate, tuple[str, ...]]]: 代表操作候補と自動操作・認識文字・画像の入力元]
-    #   エラー: [ValueErrorまたはJSONDecodeError: 候補JSONまたは画面内候補の形式が不正な場合]
+    #   "責務": {
+    #     "_merge_observation_candidates": "自動操作・認識文字・画像から得た候補を統合し、外した候補の理由も返す"
+    #   },
+    #   "処理": [
+    #     "自動操作候補JSONと画面内候補の形式を検証する",
+    #     "認識文字を共通要素へ変換する",
+    #     "観測の座標系・Frame・世代から統合文脈を作る",
+    #     "文脈つきで重複統合器へ渡す"
+    #   ],
+    #   "引数": {
+    #     "observation": "画面解析が検出した認識文字・画像候補と取得文脈を持つ画面",
+    #     "candidates_json": "任意の自動操作候補JSON配列"
+    #   },
+    #   "戻り値": {
+    #     "CandidateMergeReport": "許可候補・入力元・衝突・拒否・固定理由"
+    #   },
+    #   "エラー": {
+    #     "ValueErrorまたはJSONDecodeError": "候補JSONまたは画面内候補の形式が不正な場合"
+    #   }
     # }
     def _merge_observation_candidates(
         self,
         observation: ScreenObservation,
         candidates_json: str,
-    ) -> list[tuple[ActionCandidate, tuple[str, ...]]]:
+    ) -> CandidateMergeReport:
         candidate_values = json.loads(candidates_json)
         if not isinstance(candidate_values, list):
             raise ValueError("操作候補JSONには候補の配列を指定してください")
@@ -321,8 +376,9 @@ class ApplicationWorkflowService:
             raise ValueError("Observationの画像候補にはオブジェクトだけを指定してください")
         ocr_elements = self.ocr_detector.detect(observation, raw_ocr_candidates)
         image_candidates = [ActionCandidate.from_dict(item) for item in raw_image_candidates]
-        return self.candidate_merger.merge_with_sources(
+        return self.candidate_merger.merge_detailed(
             automation_candidates,
             ocr_elements,
             image_candidates,
+            merge_context_from_features(observation.features),
         )

@@ -31,42 +31,89 @@ class CandidateMerger:
         self.iou_threshold = iou_threshold
 
     # {
-    #   責務: [merge: 自動操作・認識文字・画像由来の候補を重複排除して判断一覧へ統合する]
-    #   処理: [候補の優先順位と確信度に従って代表候補を選び、入力元を含まない従来形式の一覧を返す]
-    #   引数: [automation: 利用者設定または自動操作から得た候補, ocr: 文字認識結果, image: 画像解析結果]
-    #   戻り値: [list[ActionCandidate]: 同じ画面要素を重複させず代表候補だけを含む一覧]
+    #   "責務": {
+    #     "merge": "自動操作・認識文字・画像由来の候補を重複排除して判断一覧へ統合する"
+    #   },
+    #   "処理": [
+    #     "merge_with_sourcesへ文脈ごと委譲する",
+    #     "入力元を除いた代表候補だけを返す"
+    #   ],
+    #   "引数": {
+    #     "automation": "利用者設定または自動操作から得た候補",
+    #     "ocr": "文字認識結果",
+    #     "image": "画像解析結果（省略時は空）",
+    #     "context": "入力元ごとの座標系・Frame・世代（省略時は単一Frame内とみなす）"
+    #   },
+    #   "戻り値": {
+    #     "list[ActionCandidate]": "同じ画面要素を重複させず代表候補だけを含む一覧"
+    #   }
     # }
     def merge(
         self,
         automation: list[ActionCandidate],
         ocr: Sequence[CandidateInput],
         image: Sequence[CandidateInput] | None = None,
+        context: MergeContext | None = None,
     ) -> list[ActionCandidate]:
         return [
             candidate
-            for candidate, _sources in self.merge_with_sources(automation, ocr, image)
+            for candidate, _sources in self.merge_with_sources(
+                automation, ocr, image, context
+            )
         ]
 
     # {
-    #   責務: [merge_with_sources: 候補を統合し、代表候補に寄与した入力元も呼び出し元へ返す]
-    #   処理: [merge_detailedの結果から、衝突・拒否を除いた代表候補と入力元の組だけを返す従来形式のアダプタ]
-    #   引数: [automation: 利用者設定または自動操作から得た候補, ocr: 文字認識結果, image: 画像解析結果]
-    #   戻り値: [list[tuple[ActionCandidate, tuple[str, ...]]]: 代表候補とその候補を検出した入力元の組]
+    #   "責務": {
+    #     "merge_with_sources": "候補を統合し、代表候補に寄与した入力元も呼び出し元へ返す"
+    #   },
+    #   "処理": [
+    #     "merge_detailedへ文脈ごと委譲する",
+    #     "衝突・拒否を除いた代表候補と入力元の組へ変換する"
+    #   ],
+    #   "引数": {
+    #     "automation": "利用者設定または自動操作から得た候補",
+    #     "ocr": "文字認識結果",
+    #     "image": "画像解析結果（省略時は空）",
+    #     "context": "入力元ごとの座標系・Frame・世代（省略時は単一Frame内とみなす）"
+    #   },
+    #   "戻り値": {
+    #     "list[tuple[ActionCandidate, tuple[str, ...]]]": "代表候補とその候補を検出した入力元の組"
+    #   }
     # }
     def merge_with_sources(
         self,
         automation: list[ActionCandidate],
         ocr: Sequence[CandidateInput],
         image: Sequence[CandidateInput] | None = None,
+        context: MergeContext | None = None,
     ) -> list[tuple[ActionCandidate, tuple[str, ...]]]:
-        report = self.merge_detailed(automation, ocr, image)
+        report = self.merge_detailed(automation, ocr, image, context)
         return list(zip(report.candidates, report.sources))
 
     # {
-    #   責務: [merge_detailed: 同一IDの無条件統合を行わず、対象の一致を証拠で確認して候補を統合する]
-    #   処理: [入力を検証し、ground_pairで同一と判定した組だけ統合する。同じIDが複数の異なる対象に残る場合は全て衝突として退避し許可候補から外す。世代・座標系が食い違う候補と不正な矩形は理由付きで拒否する。件数が上限を超えたら全候補を保留する]
-    #   引数: [automation: 利用者設定または自動操作から得た候補, ocr: 文字認識結果, image: 画像解析結果, context: 入力元ごとの座標系・Frame・世代（省略時は単一Frame内とみなす）]
-    #   戻り値: [CandidateMergeReport: 許可候補・入力元・元ID・衝突・拒否・固定理由・比較回数]
+    #   "責務": {
+    #     "merge_detailed": "同一IDの無条件統合を行わず、対象の一致を証拠で確認して候補を統合する"
+    #   },
+    #   "処理": [
+    #     "候補数が上限を超えたら全候補を保留して返す",
+    #     "不正な矩形の候補を理由付きで拒否する",
+    #     "統合済みグループの全メンバーとground_pairで照合し、全員SAMEのときだけ統合する",
+    #     "SAMEとDIFFERENT/AMBIGUOUSが混在する場合は曖昧として保留する",
+    #     "同じIDが複数の異なる対象に残る場合は衝突として許可候補から外す",
+    #     "許可候補・入力元・衝突・拒否・比較回数をレポートにまとめる"
+    #   ],
+    #   "引数": {
+    #     "automation": "利用者設定または自動操作から得た候補",
+    #     "ocr": "文字認識結果",
+    #     "image": "画像解析結果（省略時は空）",
+    #     "context": "入力元ごとの座標系・Frame・世代（省略時は単一Frame内とみなす）"
+    #   },
+    #   "戻り値": {
+    #     "CandidateMergeReport": "許可候補・入力元・元ID・衝突・拒否・固定理由・比較回数"
+    #   },
+    #   "補足": [
+    #     "比較回数は候補数nに対してn(n-1)/2以下で、MAX_PAIR_COMPARISONSを超えない"
+    #   ]
     # }
     def merge_detailed(
         self,
@@ -81,6 +128,8 @@ class CandidateMerger:
             # 上限超過は無制限のO(n^2)比較を避け、全候補を保留する
             return CandidateMergeReport(reason=REASON_CAPACITY)
         result: list[tuple[CandidateView, set[str], list[str]]] = []
+        # 統合済みグループの全メンバーの証拠（代表だけでなく全員と照合するため）
+        members: list[list[CandidateIdentity]] = []
         rejected: list[tuple[ActionCandidate, str]] = []
         comparisons = 0
         groups = (("automation", automation), ("ocr", ocr), ("image", image))
@@ -93,14 +142,25 @@ class CandidateMerger:
                 incoming_identity = self._identity(incoming, context)
                 duplicate = None
                 ambiguous = False
-                for index, (existing, _sources, _ids) in enumerate(result):
-                    comparisons += 1
-                    grounding = ground_pair(
-                        self._identity(existing, context),
-                        incoming_identity,
-                        self.proximity,
-                        self.iou_threshold,
-                    )
+                for index in range(len(result)):
+                    pairs = set()
+                    for member in members[index]:
+                        comparisons += 1
+                        pairs.add(
+                            ground_pair(
+                                member,
+                                incoming_identity,
+                                self.proximity,
+                                self.iou_threshold,
+                            )
+                        )
+                    # 全メンバーを確認し、1つでもSAME以外があれば統合せず曖昧として保留する
+                    if pairs == {Grounding.SAME}:
+                        grounding = Grounding.SAME
+                    elif Grounding.SAME in pairs or Grounding.AMBIGUOUS in pairs:
+                        grounding = Grounding.AMBIGUOUS
+                    else:
+                        grounding = Grounding.DIFFERENT
                     if grounding is Grounding.SAME:
                         duplicate = index
                         break
@@ -110,6 +170,7 @@ class CandidateMerger:
                         rejected.append((incoming[0], REASON_AMBIGUOUS))
                         continue
                     result.append((incoming, {group}, [incoming[0].action_id]))
+                    members.append([incoming_identity])
                     continue
                 existing, existing_sources, existing_ids = result[duplicate]
                 ids = (
@@ -121,6 +182,7 @@ class CandidateMerger:
                     incoming if self._prefer(incoming, existing) else existing
                 )
                 result[duplicate] = (representative, existing_sources | {group}, ids)
+                members[duplicate].append(incoming_identity)
         # 代表IDだけでなく統合された全元IDで衝突を判定する
         counts: dict[str, int] = {}
         for _view, _sources, ids in result:

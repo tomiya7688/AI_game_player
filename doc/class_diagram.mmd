@@ -476,6 +476,58 @@ classDiagram
         +read()
         +read_fresh()
     }
+    class PredictionInput {
+    }
+    ValueError <|-- EvaluationError
+    class EvaluationError {
+        +__init__()
+    }
+    class EvaluationCase {
+        +__post_init__()
+    }
+    class EvaluationPolicy {
+        +__post_init__()
+        +fingerprint()
+    }
+    class ArmSummary {
+        +__post_init__()
+        +to_dict()
+    }
+    class EvaluationEvent {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class ChampionRegistry {
+        +__init__()
+        +initialize()
+        +decide()
+        +rollback()
+        +champion()
+        +audit_events()
+        +_locked()
+        +_commit()
+    }
+    class _StateSession {
+        +__init__()
+        +__enter__()
+        +__exit__()
+        +_release()
+    }
+    ValueError <|-- PromotionError
+    class PromotionError {
+        +__init__()
+    }
+    class PromotionCriteria {
+        +__post_init__()
+        +fingerprint()
+    }
+    class CandidateEvaluation {
+        +__post_init__()
+    }
+    class PromotionDecision {
+        +promoted()
+    }
     ValueError <|-- ChallengerUpdateError
     class ChallengerUpdateError {
         +__init__()
@@ -1580,6 +1632,7 @@ classDiagram
         +__init__()
         +record_observation()
         +_read_candidates()
+        +_merge_detected_candidates()
         +_decide()
         +run()
         +run_and_execute()
@@ -2528,6 +2581,137 @@ classDiagram
         +__init__()
         +register()
         +get_model()
+    }
+    class SpdFrame {
+    }
+    class SpdAction {
+    }
+    class SpdScreenInputAdapter {
+        +__init__()
+        +observe()
+        +_observe_once()
+        +act()
+    }
+    str <|-- SpdAdapterFailureKind
+    Enum <|-- SpdAdapterFailureKind
+    class SpdAdapterFailureKind {
+    }
+    Exception <|-- SpdAdapterFailure
+    class SpdAdapterFailure {
+        +__init__()
+    }
+    class SpdHostSession {
+    }
+    class SpdHost {
+        +__init__()
+        +start()
+        +_start()
+        +ensure_running()
+        +stop()
+        +__enter__()
+        +__exit__()
+        +_acquire_locks()
+        +_release_locks_if_idle()
+        +_launch()
+        +_wait_for_display()
+        +_wait_for_game_ready()
+        +_read_log()
+        +_stop_all()
+        +_stop_all_quietly()
+    }
+    class SpdHostConfig {
+        +__post_init__()
+    }
+    str <|-- SpdHostFailureKind
+    Enum <|-- SpdHostFailureKind
+    class SpdHostFailureKind {
+    }
+    Exception <|-- SpdHostFailure
+    class SpdHostFailure {
+        +__init__()
+    }
+    class FileLock {
+        +__init__()
+        +_open()
+        +acquire()
+        +release()
+    }
+    str <|-- SpdHudFailureKind
+    Enum <|-- SpdHudFailureKind
+    class SpdHudFailureKind {
+    }
+    Exception <|-- SpdHudFailure
+    class SpdHudFailure {
+        +__init__()
+    }
+    class SpdGlyph {
+    }
+    class _LazyRows {
+        +__init__()
+        +__getitem__()
+        +__len__()
+    }
+    class SpdRecognition {
+    }
+    class SpdHudRecognizer {
+        +__init__()
+        +learn()
+        +recognize()
+        +recognize_frame()
+        +learn_fresh()
+        +learn_frame()
+        +_read()
+    }
+    class SpdGlyphTemplates {
+        +__init__()
+        +learn()
+        +match()
+        +characters()
+    }
+    str <|-- SpdFieldVerdict
+    Enum <|-- SpdFieldVerdict
+    class SpdFieldVerdict {
+    }
+    str <|-- SpdSaveFailureKind
+    Enum <|-- SpdSaveFailureKind
+    class SpdSaveFailureKind {
+    }
+    Exception <|-- SpdSaveFailure
+    class SpdSaveFailure {
+        +__init__()
+    }
+    class SpdSaveFreshness {
+        +__init__()
+        +mark_saved()
+        +note_input()
+        +is_fresh()
+        +require_fresh()
+    }
+    class SpdGameState {
+    }
+    class SpdRunRecord {
+    }
+    class SpdMob {
+    }
+    class SpdLevelState {
+    }
+    Protocol <|-- SpdScreenDriver
+    class SpdScreenDriver {
+        +capture_png()
+        +click()
+        +press_key()
+    }
+    class SpdUiLayout {
+        +__post_init__()
+        +from_dict()
+    }
+    class X11Driver {
+        +__init__()
+        +_env()
+        +capture_png()
+        +click()
+        +press_key()
+        +_input()
     }
     ValueError <|-- StageEnvelopeError
     class StageEnvelopeError {

@@ -17,17 +17,22 @@ class ObservationTimingTests(unittest.TestCase):
                 self.now += 0.5
         with self.timing.measure("frame_analysis"):
             self.now += 9
-        self.assertEqual(self.timing.snapshot(), {
-            "elapsed_ms": 10000.0,
-            "stage_ms": {"capture": 1000.0, "frame_analysis": 9000.0},
-            "active_stage": None,
-        })
+        self.assertEqual(
+            self.timing.snapshot(),
+            {
+                "elapsed_ms": 10000.0,
+                "stage_ms": {"capture": 1000.0, "frame_analysis": 9000.0},
+                "active_stage": None,
+            },
+        )
 
     def test_records_exception_duration_and_propagates_original_error(self):
         error = RuntimeError("original analysis failure")
         with self.assertRaises(RuntimeError) as raised:
             with self.timing.measure("frame_analysis"):
-                self.assertEqual("frame_analysis", self.timing.snapshot()["active_stage"])
+                self.assertEqual(
+                    "frame_analysis", self.timing.snapshot()["active_stage"]
+                )
                 self.now = 6
                 raise error
         self.assertIs(error, raised.exception)
@@ -44,10 +49,14 @@ class ObservationTimingTests(unittest.TestCase):
             raise RuntimeError("FailSafeRuntime blocked action")
 
         episode.pipeline = SimpleNamespace(
-            run_and_execute=blocked, last_safety_result=None,
-            executor=SimpleNamespace(fail_safe_runtime=SimpleNamespace(
-                state=SimpleNamespace(value="recovery_required"), reason="lease_expired"
-            )),
+            run_and_execute=blocked,
+            last_safety_result=None,
+            executor=SimpleNamespace(
+                fail_safe_runtime=SimpleNamespace(
+                    state=SimpleNamespace(value="recovery_required"),
+                    reason="lease_expired",
+                )
+            ),
         )
         with self.assertRaises(CampaignFailure) as raised:
             episode.act()

@@ -7,15 +7,31 @@ from ai_game_player.provider import OllamaProvider, RuleProvider
 
 
 class FakeResponse:
-    def __enter__(self): return self
-    def __exit__(self, *args): return False
-    def read(self): return json.dumps({"response": json.dumps({"status": "success", "confidence": 0.8, "reason": "clear screen"})}).encode("utf-8")
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return json.dumps(
+            {
+                "response": json.dumps(
+                    {"status": "success", "confidence": 0.8, "reason": "clear screen"}
+                )
+            }
+        ).encode("utf-8")
 
 
 class ProviderOutcomeTest(unittest.TestCase):
-    @patch("ai_game_player.provider.urlopen", side_effect=AssertionError("RuleProvider must not access the network"))
+    @patch(
+        "ai_game_player.provider.urlopen",
+        side_effect=AssertionError("RuleProvider must not access the network"),
+    )
     def test_rule_provider_assesses_outcome_without_network_access(self, _urlopen):
-        result = RuleProvider().assess_outcome(ScreenObservation("s", 10, 10, ["CLEAR"]))
+        result = RuleProvider().assess_outcome(
+            ScreenObservation("s", 10, 10, ["CLEAR"])
+        )
         self.assertEqual(result.status, "success")
         self.assertEqual(result.confidence, 0.9)
 

@@ -26,7 +26,9 @@ BACKGROUND_RESULT_WAIT_SECONDS = 5
 
 class Source:
     def read(self):
-        return ScreenObservation("menu", 100, 80, ["OCR START"]), [ActionCandidate("configured", "wait", "wait")]
+        return ScreenObservation("menu", 100, 80, ["OCR START"]), [
+            ActionCandidate("configured", "wait", "wait")
+        ]
 
 
 class PipelineExecuteTest(unittest.TestCase):
@@ -78,7 +80,9 @@ class PipelineExecuteTest(unittest.TestCase):
     def test_stop_invalidates_executor_for_original_run_after_rearm(self):
         controller = RunController()
         with tempfile.TemporaryDirectory() as directory:
-            pipeline = DecisionPipeline(Source(), Path(directory), controller=controller)
+            pipeline = DecisionPipeline(
+                Source(), Path(directory), controller=controller
+            )
             original_run_token = controller.rearm_token
             pipeline._bind_execution_stop_checker(original_run_token)
 
@@ -100,19 +104,28 @@ class PipelineExecuteTest(unittest.TestCase):
         class Provider(RuleProvider):
             def choose(self, candidates, observation, purpose="", personality=""):
                 return ActionDecision("ocr-0", "ocr", "test")
+
         with tempfile.TemporaryDirectory() as directory:
-            result = DecisionPipeline(Source(), Path(directory), Provider()).run_and_execute([{"text": "OCR START", "x": 10, "y": 10, "width": 20, "height": 10}])
+            result = DecisionPipeline(
+                Source(), Path(directory), Provider()
+            ).run_and_execute(
+                [{"text": "OCR START", "x": 10, "y": 10, "width": 20, "height": 10}]
+            )
             self.assertEqual(result.action_id, "ocr-0")
 
     def test_live_execution_remains_available_to_legacy_choose_providers(self):
         class LiveSource:
             def read(self):
-                observation = ScreenObservation("menu", 100, 80, features={"signature": "menu-v1"})
+                observation = ScreenObservation(
+                    "menu", 100, 80, features={"signature": "menu-v1"}
+                )
                 return observation, [ActionCandidate("continue", "wait", "Continue")]
 
         class LegacyProvider(RuleProvider):
             def choose(self, candidates, observation, purpose="", personality=""):
-                return ActionDecision(candidates[0].action_id, "Continue the game", "legacy-provider")
+                return ActionDecision(
+                    candidates[0].action_id, "Continue the game", "legacy-provider"
+                )
 
         class FakeExecutor:
             def execute(self, candidate):
@@ -139,7 +152,9 @@ class PipelineExecuteTest(unittest.TestCase):
     def test_executor_preflight_failure_marks_decision_as_not_executed(self):
         class LiveSource:
             def read(self):
-                observation = ScreenObservation("menu", 100, 80, features={"signature": "menu-v1"})
+                observation = ScreenObservation(
+                    "menu", 100, 80, features={"signature": "menu-v1"}
+                )
                 return observation, [ActionCandidate("continue", "wait", "Continue")]
 
         class LiveExecutor:
@@ -148,7 +163,9 @@ class PipelineExecuteTest(unittest.TestCase):
 
         class BlockedSafetyCheck:
             def check(self, _candidate):
-                return SimpleNamespace(allowed=False, code="test_block", reason="test preflight block")
+                return SimpleNamespace(
+                    allowed=False, code="test_block", reason="test preflight block"
+                )
 
         with tempfile.TemporaryDirectory() as directory:
             pipeline = DecisionPipeline(
@@ -179,8 +196,12 @@ class PipelineExecuteTest(unittest.TestCase):
             def read(self):
                 self.read_count += 1
                 if self.read_count == 1:
-                    return ScreenObservation("first", 100, 80, []), [ActionCandidate("first-action", "wait", "wait")]
-                return ScreenObservation("second", 100, 80, []), [ActionCandidate("second-action", "wait", "wait")]
+                    return ScreenObservation("first", 100, 80, []), [
+                        ActionCandidate("first-action", "wait", "wait")
+                    ]
+                return ScreenObservation("second", 100, 80, []), [
+                    ActionCandidate("second-action", "wait", "wait")
+                ]
 
         class Provider(RuleProvider):
             def choose(self, candidates, observation, purpose="", personality=""):
@@ -188,10 +209,13 @@ class PipelineExecuteTest(unittest.TestCase):
 
         source = ChangingSource()
         with tempfile.TemporaryDirectory() as directory:
-            result = DecisionPipeline(source, Path(directory), Provider()).run_and_execute()
+            result = DecisionPipeline(
+                source, Path(directory), Provider()
+            ).run_and_execute()
 
         self.assertEqual(source.read_count, 1)
         self.assertEqual(result.action_id, "first-action")
+
     def test_run_and_execute_passes_the_selected_candidate_instance_to_execution(self):
         selected_candidate = ActionCandidate("selected", "wait", "Wait")
         executed_candidates = []
@@ -202,10 +226,14 @@ class PipelineExecuteTest(unittest.TestCase):
 
         class Provider(RuleProvider):
             def choose(self, candidates, observation, purpose="", personality=""):
-                return ActionDecision(candidates[0].action_id, "select exact candidate", "test")
+                return ActionDecision(
+                    candidates[0].action_id, "select exact candidate", "test"
+                )
 
         with tempfile.TemporaryDirectory() as directory:
-            pipeline = DecisionPipeline(SingleCandidateSource(), Path(directory), Provider())
+            pipeline = DecisionPipeline(
+                SingleCandidateSource(), Path(directory), Provider()
+            )
 
             def record_execution(candidate):
                 executed_candidates.append(candidate)
@@ -221,8 +249,8 @@ class PipelineExecuteTest(unittest.TestCase):
         class DuplicateIdSource:
             def read(self):
                 return ScreenObservation("menu", 100, 80, []), [
-                    ActionCandidate("duplicate", "click", "Outside", 200, 10, .9),
-                    ActionCandidate("duplicate", "wait", "Wait", confidence=.9),
+                    ActionCandidate("duplicate", "click", "Outside", 200, 10, 0.9),
+                    ActionCandidate("duplicate", "wait", "Wait", confidence=0.9),
                 ]
 
         executed_candidates = []
@@ -239,9 +267,13 @@ class PipelineExecuteTest(unittest.TestCase):
 
         self.assertEqual(executed_candidates, [])
 
-    def test_run_and_execute_uses_original_candidate_after_provider_replaces_allowed_entry(self):
+    def test_run_and_execute_uses_original_candidate_after_provider_replaces_allowed_entry(
+        self,
+    ):
         original_candidate = ActionCandidate("same-id", "wait", "Original")
-        replacement_candidate = ActionCandidate("same-id", "click", "Replacement", 90, 70, .9)
+        replacement_candidate = ActionCandidate(
+            "same-id", "click", "Replacement", 90, 70, 0.9
+        )
         executed_candidates = []
 
         class ReplacingProvider(RuleProvider):
@@ -254,8 +286,13 @@ class PipelineExecuteTest(unittest.TestCase):
                 return ScreenObservation("menu", 100, 80, []), [original_candidate]
 
         with tempfile.TemporaryDirectory() as directory:
-            pipeline = DecisionPipeline(OriginalSource(), Path(directory), ReplacingProvider())
-            pipeline.executor.execute = lambda candidate: executed_candidates.append(candidate) or ExecutionResult(candidate.action_id, False, "test", "recorded")
+            pipeline = DecisionPipeline(
+                OriginalSource(), Path(directory), ReplacingProvider()
+            )
+            pipeline.executor.execute = lambda candidate: (
+                executed_candidates.append(candidate)
+                or ExecutionResult(candidate.action_id, False, "test", "recorded")
+            )
 
             pipeline.run_and_execute()
 
@@ -268,7 +305,9 @@ class PipelineExecuteTest(unittest.TestCase):
 
         class AlternateEngine(GamePlayerEngine):
             def step(self, observation, candidates, purpose="", personality=""):
-                return ActionDecision(alternate_candidate.action_id, "extension choice", "test")
+                return ActionDecision(
+                    alternate_candidate.action_id, "extension choice", "test"
+                )
 
         class TwoCandidateSource:
             def read(self):
@@ -280,7 +319,10 @@ class PipelineExecuteTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             pipeline = DecisionPipeline(TwoCandidateSource(), Path(directory))
             pipeline.engine = AlternateEngine(Path(directory))
-            pipeline.executor.execute = lambda candidate: executed_candidates.append(candidate) or ExecutionResult(candidate.action_id, False, "test", "recorded")
+            pipeline.executor.execute = lambda candidate: (
+                executed_candidates.append(candidate)
+                or ExecutionResult(candidate.action_id, False, "test", "recorded")
+            )
 
             pipeline.run_and_execute()
 
@@ -311,14 +353,20 @@ class PipelineExecuteTest(unittest.TestCase):
             # }
             def choose(self, candidates, observation=None, purpose="", personality=""):
                 provider_started.set()
-                if not allow_provider_to_return.wait(timeout=PROVIDER_RESPONSE_WAIT_SECONDS):
+                if not allow_provider_to_return.wait(
+                    timeout=PROVIDER_RESPONSE_WAIT_SECONDS
+                ):
                     raise TimeoutError("test provider was not released")
                 return ActionDecision(candidates[0].action_id, "delayed", "test")
 
         with tempfile.TemporaryDirectory() as directory:
             controller = RunController()
-            pipeline = DecisionPipeline(Source(), Path(directory), DelayedProvider(), controller, dry_run=False)
-            pipeline.executor.execute = lambda candidate: executed_actions.append(candidate.action_id)
+            pipeline = DecisionPipeline(
+                Source(), Path(directory), DelayedProvider(), controller, dry_run=False
+            )
+            pipeline.executor.execute = lambda candidate: executed_actions.append(
+                candidate.action_id
+            )
 
             application = Application.__new__(Application)
             application.controller = controller
@@ -336,22 +384,52 @@ class PipelineExecuteTest(unittest.TestCase):
             application._set_status = lambda _message: None
 
             run_token = controller.rearm_token
-            self.assertTrue(application._start_pipeline_worker(pipeline, "execute", "", "", run_token, False))
+            self.assertTrue(
+                application._start_pipeline_worker(
+                    pipeline, "execute", "", "", run_token, False
+                )
+            )
             self.assertTrue(provider_started.wait(timeout=PROVIDER_START_WAIT_SECONDS))
 
             controller.stop("停止ボタン")
             controller.start()
             allow_provider_to_return.set()
 
-            task_type, task_id, result_token, operation, _result, error, _loop_step, _observation, execution_records = application._background_results.get(timeout=BACKGROUND_RESULT_WAIT_SECONDS)
+            (
+                task_type,
+                task_id,
+                result_token,
+                operation,
+                _result,
+                error,
+                _loop_step,
+                _observation,
+                execution_records,
+            ) = application._background_results.get(
+                timeout=BACKGROUND_RESULT_WAIT_SECONDS
+            )
 
             logged_events = []
             application._execution_task_id = task_id
-            application.runtime_log = SimpleNamespace(write=lambda *record: logged_events.append(record))
+            application.runtime_log = SimpleNamespace(
+                write=lambda *record: logged_events.append(record)
+            )
             application.root = SimpleNamespace(after=lambda *_args: None)
             statuses = []
             application._set_status = statuses.append
-            application._background_results.put((task_type, task_id, result_token, operation, _result, error, _loop_step, _observation, execution_records))
+            application._background_results.put(
+                (
+                    task_type,
+                    task_id,
+                    result_token,
+                    operation,
+                    _result,
+                    error,
+                    _loop_step,
+                    _observation,
+                    execution_records,
+                )
+            )
             application._poll_background_results()
 
         self.assertEqual(task_type, "pipeline")
@@ -370,13 +448,17 @@ class PipelineExecuteTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             controller = RunController()
-            pipeline = DecisionPipeline(Source(), Path(directory), controller=controller)
+            pipeline = DecisionPipeline(
+                Source(), Path(directory), controller=controller
+            )
             original_prepare_append = pipeline.engine.history.prepare_append
 
             def delayed_history_staging(observation, decision):
                 staged_write = original_prepare_append(observation, decision)
                 history_staged.set()
-                if not allow_staging_to_finish.wait(timeout=PROVIDER_RESPONSE_WAIT_SECONDS):
+                if not allow_staging_to_finish.wait(
+                    timeout=PROVIDER_RESPONSE_WAIT_SECONDS
+                ):
                     raise TimeoutError("test did not release staged history")
                 return staged_write
 

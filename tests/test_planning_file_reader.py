@@ -59,7 +59,9 @@ class PlanningFileReaderTests(unittest.TestCase):
                     # The native reader stays open across planning POSIX atomic rename.
                     with _open_planning_reader(path) as opened:
                         publish_planning_json(path, {"version": version + 1}, 100)
-                        self.assertEqual(read_planning_json(path, 100), {"version": version + 1})
+                        self.assertEqual(
+                            read_planning_json(path, 100), {"version": version + 1}
+                        )
                         self.assertEqual(
                             json.loads(opened.read(101)), {"version": version}
                         )

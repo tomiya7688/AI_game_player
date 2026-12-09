@@ -5,14 +5,21 @@ from unittest.mock import Mock, patch
 
 from ai_game_player.window_selector import WindowInfo
 from tools import reference_game_2048_launcher as launcher_module
-from tools.reference_game_2048_launcher import BrowserWindowSession, ReferenceGame2048Launcher
+from tools.reference_game_2048_launcher import (
+    BrowserWindowSession,
+    ReferenceGame2048Launcher,
+)
 
 
 class BrowserProfileCleanupTests(unittest.TestCase):
     def test_close_waits_for_transient_profile_lock_then_clears_state(self):
         session = BrowserWindowSession(Path("browser.exe"), Path("source"))
         profile = Mock()
-        profile.cleanup.side_effect = [PermissionError("locked"), PermissionError("locked"), None]
+        profile.cleanup.side_effect = [
+            PermissionError("locked"),
+            PermissionError("locked"),
+            None,
+        ]
         session._profile = profile
         session.window_info = WindowInfo(1, "2048", 2)
         with patch.object(launcher_module.time, "sleep") as sleep:
@@ -31,8 +38,12 @@ class BrowserProfileCleanupTests(unittest.TestCase):
         with patch.object(launcher_module.time, "sleep") as sleep:
             with self.assertRaises(PermissionError):
                 session.close()
-        self.assertEqual(profile.cleanup.call_count, launcher_module.PROFILE_CLEANUP_MAX_ATTEMPTS)
-        self.assertEqual(sleep.call_count, launcher_module.PROFILE_CLEANUP_MAX_ATTEMPTS - 1)
+        self.assertEqual(
+            profile.cleanup.call_count, launcher_module.PROFILE_CLEANUP_MAX_ATTEMPTS
+        )
+        self.assertEqual(
+            sleep.call_count, launcher_module.PROFILE_CLEANUP_MAX_ATTEMPTS - 1
+        )
         self.assertIs(session._profile, profile)
         self.assertIsNone(session.window_info)
         profile.cleanup.side_effect = None
@@ -57,7 +68,11 @@ class BrowserProfileCleanupTests(unittest.TestCase):
         with (
             patch.object(launcher_module, "os", SimpleNamespace(name="nt")),
             patch.object(Path, "is_file", return_value=True),
-            patch.object(launcher_module.tempfile, "TemporaryDirectory", return_value=Mock(name="profile")),
+            patch.object(
+                launcher_module.tempfile,
+                "TemporaryDirectory",
+                return_value=Mock(name="profile"),
+            ),
             patch.object(launcher_module.subprocess, "Popen", return_value=Mock(pid=7)),
             patch.object(session, "_wait_for_window", side_effect=startup_error),
             patch.object(session, "close", side_effect=cleanup_error),
@@ -99,12 +114,16 @@ class BrowserStartupDiagnosticTests(unittest.TestCase):
         session = BrowserWindowSession(Path("browser.exe"), Path("source"))
         session.process = SimpleNamespace(pid=42, poll=lambda: None)
         windows = [
-            WindowInfo(1, "New tab", 42), WindowInfo(2, "2048 private-other-title", 99),
-            WindowInfo(3, "", 42), WindowInfo(4, "", 99),
+            WindowInfo(1, "New tab", 42),
+            WindowInfo(2, "2048 private-other-title", 99),
+            WindowInfo(3, "", 42),
+            WindowInfo(4, "", 99),
         ]
         with (
             patch("ai_game_player.window_selector.WindowsWindowSelector") as selector,
-            patch.object(launcher_module.time, "monotonic", side_effect=[0.0, 0.0, 1.0]),
+            patch.object(
+                launcher_module.time, "monotonic", side_effect=[0.0, 0.0, 1.0]
+            ),
             patch.object(launcher_module.time, "sleep"),
         ):
             selector.return_value.list_windows.return_value = windows
@@ -126,7 +145,9 @@ class BrowserStartupDiagnosticTests(unittest.TestCase):
             patch.object(launcher_module.time, "monotonic", side_effect=[0.0, 0.0]),
         ):
             selector.return_value.list_windows.return_value = [
-                WindowInfo(1, "2048", 99), WindowInfo(2, "New tab", 42), owned_game,
+                WindowInfo(1, "2048", 99),
+                WindowInfo(2, "New tab", 42),
+                owned_game,
             ]
             self.assertIs(session._wait_for_window(0.5), owned_game)
 
