@@ -24,6 +24,7 @@ WATCHDOG_CODE = (
 )
 BYE = b"b"
 # 起動したプロセス → その番人。停止が済むまで保持する（持ち主が死んだ時に子を残さないため）
+# 起動したプロセスの参照が無くなった（持ち主が手放した）時は、番人の書き込み側も解放され、番人がグループを止める（意図した動作）。
 _GUARDS: "weakref.WeakKeyDictionary[subprocess.Popen[bytes], subprocess.Popen[bytes]]" = weakref.WeakKeyDictionary()
 
 
@@ -33,7 +34,7 @@ _GUARDS: "weakref.WeakKeyDictionary[subprocess.Popen[bytes], subprocess.Popen[by
 #     cwd: 実行時の作業ディレクトリ。Noneなら呼び出し側のものを引き継ぐ（gradlewはチェックアウトの中で動かす必要がある）]
 #   戻り値: [subprocess.Popen。標準入力は閉じる]
 #   副作用: [log_pathの親ディレクトリを作り、ログファイルを開く（Popenへ渡した後、親側は閉じる）]
-#   補足: [持ち主（このPythonプロセス）が停止を経ずに終わっても、番人がグループを強制停止する（孤児の防止）。Linux以外では番人を作らない]
+#   補足: [持ち主（このPythonプロセス）が停止を経ずに終わる、またはPopenの参照を手放しても、番人がグループを強制停止する（孤児の防止）。Windowsでは番人を作らない]
 #   エラー: [OSError: コマンドが見つからない・起動できない・番人を作れない（その時は起動したグループを止めてから投げる）]
 # }
 def start_process_group(
@@ -128,15 +129,15 @@ def stop_process_group(process: subprocess.Popen[bytes], grace_s: float) -> bool
             pass
     kill_signal = getattr(signal, "SIGKILL", signal.SIGTERM)
     # リーダーが終了していても孫プロセスが残りうるので、グループへ強制停止を送る。
-    # リーダーを回収した後はpgidが他のプロセスに再利用される可能性がごく小さく残るが、
     # 孫プロセス（Gradleが起動するJava）を残さないことを優先する。
+    # リーダーを回収し、グループが空になった後で番人を終わらせる。その間に持ち主が死ぬと、再利用されたpgidを番人が殺す可能性が極めて小さく残る（残存リスク）。
     _signal_group(process, kill_signal)
     try:
         process.wait(timeout=KILL_WAIT_SECONDS)
     except subprocess.TimeoutExpired:
         return False
     if os.name != "nt" and not _wait_group_gone(process.pid, KILL_WAIT_SECONDS):
-        return False
+        return False  # 孫が残っている。番人は残し、止まったとはしない
     _release_watchdog(process)
     return True
 
@@ -167,7 +168,9 @@ def group_has_live_members(pgid: int) -> bool:
         try:
             os.killpg(pgid, 0)
             return True
-        except (ProcessLookupError, PermissionError):
+        except PermissionError:
+            return True  # 存在するが権限が無い（別の利用者のグループ）
+        except ProcessLookupError:
             return False
     for entry in proc.iterdir():
         if not entry.name.isdigit():

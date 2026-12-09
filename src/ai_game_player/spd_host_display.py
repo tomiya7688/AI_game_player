@@ -60,14 +60,9 @@ def display_number(display: str) -> str:
 #   引数: [display: ":90" のようなdisplay名, lock_dir: 目印の置き場, socket_dir: ソケットの置き場（試験で差し替える）] 戻り値: [使用中に見えればTrue]
 #   補足: [Xサーバーが落ちて目印だけ残った場合も使用中と扱う（安全側。別のdisplayへ逃がせばよい）]
 # }
-def display_in_use(
-    display: str, lock_dir: str = X11_LOCK_DIR, socket_dir: str = X11_SOCKET_DIR
-) -> bool:
+def display_in_use(display: str, lock_dir: str = X11_LOCK_DIR, socket_dir: str = X11_SOCKET_DIR) -> bool:
     number = display_number(display)
-    return (
-        Path(f"{lock_dir}/.X{number}-lock").exists()
-        or Path(f"{socket_dir}/X{number}").exists()
-    )
+    return Path(f"{lock_dir}/.X{number}-lock").exists() or Path(f"{socket_dir}/X{number}").exists()
 
 
 # {
@@ -83,9 +78,7 @@ def claim_display(
     claim_dir: Path = CLAIM_DIR,
 ) -> tuple[str, FileLock]:
     if requested == "auto":
-        candidates = [
-            f":{number}" for number in range(AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY + 1)
-        ]
+        candidates = [f":{number}" for number in range(AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY + 1)]
     else:
         candidates = [requested]
     for candidate in candidates:
@@ -97,8 +90,7 @@ def claim_display(
             claimed = lock.acquire()
         except OSError as error:
             raise SpdHostFailure(
-                SpdHostFailureKind.DISPLAY_IN_USE,
-                f"cannot create display claim file: {error}",
+                SpdHostFailureKind.DISPLAY_IN_USE, f"cannot create display claim file: {error}"
             ) from error
         if claimed:
             return display, lock

@@ -273,22 +273,14 @@ class HostTest(unittest.TestCase):
 
     def test_unbuilt_spd_waits_for_first_build_timeout_only_for_the_game(self):
         # 未ビルドに見える時だけ、ゲームの描画待ちを first_build_timeout_s まで延ばす。目印は10秒後に出る
-        slow = {
-            "ready_marker": "READY",
-            "startup_timeout_s": 1.0,
-            "first_build_timeout_s": 30.0,
-        }
+        slow = {"ready_marker": "READY", "startup_timeout_s": 1.0, "first_build_timeout_s": 30.0}
         host = self.host(FakeWorld(ready_at=10.0), **slow)
         host._is_built = lambda config: False
-        self.assertEqual(
-            host.start().display, ":90"
-        )  # 未ビルド: 30秒まで待つので間に合う
+        self.assertEqual(host.start().display, ":90")  # 未ビルド: 30秒まで待つので間に合う
         host.stop()
         host = self.host(FakeWorld(ready_at=10.0), **slow)
         host._is_built = lambda config: True
-        self.assertIs(
-            self.failure(host), SpdHostFailureKind.GAME_NOT_READY
-        )  # ビルド済み: 1秒で打ち切る
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # ビルド済み: 1秒で打ち切る
 
     def test_display_wait_ignores_first_build_timeout(self):
         world = FakeWorld(display_ok=False)
@@ -301,30 +293,20 @@ class HostTest(unittest.TestCase):
         (git / "refs" / "heads").mkdir(parents=True)
         (git / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
         (git / "refs" / "heads" / "main").write_text(revision + "\n", encoding="utf-8")
-        (config.spd_root / "desktop" / "build" / "classes").mkdir(
-            parents=True
-        )  # 途中で失敗したビルドの出力だけがある状態
+        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)  # 途中で失敗したビルドの出力だけがある状態
         return git / "refs" / "heads" / "main"
 
     def test_build_marker_is_left_only_by_a_successful_start(self):
         config = make_config(self.root)
-        self.assertFalse(
-            mark_spd_built(config, None)
-        )  # gitのチェックアウトでなければ版が決められず、何もしない
+        self.assertFalse(mark_spd_built(config, None))  # gitのチェックアウトでなければ版が決められず、何もしない
         self.make_checkout(config)
         self.assertFalse(spd_is_built(config))
-        host = self.host(
-            FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0
-        )
-        self.assertIs(
-            self.failure(host), SpdHostFailureKind.GAME_NOT_READY
-        )  # 起動に失敗した
+        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
+        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # 起動に失敗した
         self.assertFalse(spd_is_built(config))
         host = self.host(FakeWorld(), ready_marker="READY")
         host.start()
-        self.assertTrue(
-            spd_is_built(config)
-        )  # 起動に成功して初めて「ビルド済み」になる
+        self.assertTrue(spd_is_built(config))  # 起動に成功して初めて「ビルド済み」になる
         host.stop()
 
     def test_marker_from_an_older_spd_revision_is_not_built(self):
@@ -332,15 +314,11 @@ class HostTest(unittest.TestCase):
         ref = self.make_checkout(config, "a" * 40)
         self.assertTrue(mark_spd_built(config, "a" * 40))
         self.assertTrue(spd_is_built(config))
-        ref.write_text(
-            "b" * 40 + "\n", encoding="utf-8"
-        )  # SPDを更新した（再ビルドが要る）
+        ref.write_text("b" * 40 + "\n", encoding="utf-8")  # SPDを更新した（再ビルドが要る）
         self.assertFalse(spd_is_built(config))
         # 起動中に更新された（起動前の版 a と今の版 b が違う）時は、目印を残さない
         self.assertFalse(mark_spd_built(config, "a" * 40))
-        (config.spd_root / "desktop" / "build" / "spd_host_ready").write_bytes(
-            b"\xff\xfe"
-        )  # 不正なUTF-8
+        (config.spd_root / "desktop" / "build" / "spd_host_ready").write_bytes(b"\xff\xfe")  # 不正なUTF-8
         self.assertFalse(spd_is_built(config))
 
     def test_detached_head_is_a_revision_and_unwritable_marker_is_not_fatal(self):
@@ -348,17 +326,13 @@ class HostTest(unittest.TestCase):
         git = config.spd_root / ".git"
         git.mkdir(parents=True)
         (git / "HEAD").write_text("c" * 40 + "\n", encoding="utf-8")
-        self.assertFalse(
-            mark_spd_built(config, "c" * 40)
-        )  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
+        self.assertFalse(mark_spd_built(config, "c" * 40))  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
         (config.spd_root / "desktop" / "build").mkdir(parents=True)
         self.assertTrue(mark_spd_built(config, "c" * 40))
         self.assertTrue(spd_is_built(config))
 
     def test_first_build_timeout_none_keeps_the_old_behaviour(self):
-        host = self.host(
-            FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0
-        )
+        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
         host._is_built = lambda config: False
         self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)
 
@@ -737,12 +711,14 @@ class ClaimDirTest(unittest.TestCase):
         from ai_game_player.spd_host_display import default_claim_dir
 
         with mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": "/run/user/1000"}):
-            self.assertEqual(
-                default_claim_dir(),
-                Path("/run/user/1000/ai_game_player/spd_host_claims"),
-            )
-        with mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": ""}, clear=False):
-            self.assertFalse(str(default_claim_dir()).startswith("/tmp"))
+            self.assertEqual(default_claim_dir(), Path("/run/user/1000/ai_game_player/spd_host_claims"))
+
+    def test_without_runtime_dir_it_falls_back_to_cache_under_home(self):
+        from ai_game_player.spd_host_display import default_claim_dir
+
+        with mock.patch.dict(os.environ, {"HOME": "/home/alice"}), mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("XDG_RUNTIME_DIR", None)
+            self.assertEqual(default_claim_dir(), Path("/home/alice/.cache/ai_game_player/spd_host_claims"))
 
 
 if __name__ == "__main__":
