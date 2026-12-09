@@ -177,6 +177,7 @@ plugin_manifest_schema          1
 - Issue #942: SpdHostの並列実行安全性を追加。displayを`"auto"`で自動割当（`spd_host_display.py`の`claim_display`）、work_dirを`FileLock`で排他（使用中は`WORK_DIR_BUSY`）、停止失敗を警告ログへ記録、Xvfbの終了を接続確認より先に判定。設計は`doc/design/issue-942-spd-host-parallel.md`。
 - Issue #945: `SpdHostConfig`の画面の大きさを1280×720だけに限定。HUD認識が1280×720専用のため、他の値は起動前に`INVALID_CONFIG`で断る。設計は`doc/design/issue-945-spd-fixed-resolution.md`。
 - Issue #946: SPDのCIが保証すること・しないことの表、合成HUD画面（数字0〜9・桁変化・領域端）の試験、実機用の1組除き評価スモーク`tools/spd_hud_smoke.py`を追加。設計は`doc/design/issue-946-spd-ci-guarantee.md`。
+- Issue #962（途中）: SpdHostの番人（持ち主が死んだらプロセスグループを止める）、グループの孫の確認、ロックの置き場所を`/tmp`から実行時領域へ。Xvfbの`-displayfd`（外部Xサーバーとの競合窓）は残件。設計は`doc/design/issue-962-spd-host-limits.md`。
 - Issue #960（途中）: `SpdHostConfig.first_build_timeout_s`を追加。未ビルドに見える時だけ、ゲームの描画待ちを長くできる（既定は従来どおり）。実機での確認は未了。設計は`doc/design/issue-960-spd-startup-timeout.md`。
 - 運用: PR待機を機械化。`tools/pr_wait.py`（headごとに1本の待機・CIとレビューが出揃ってから判定を1回出す）と`.claude/hooks/guard_push_batch.py`（待機中のpushを止める）を追加し、`babysit`の手順を「通知を購読せず待機1本」に変更。
 - Issue #941: SPDの画面取得に、失敗の分類と再試行を追加。`SpdAdapterFailure`に`retryable`を足し、`observe`は一時的な失敗（時間切れ・非ゼロ終了・PNGでない・途切れ）だけ、既定で最大3回（`capture_attempts`で変更可）、0.2秒間隔で再試行する。道具が無い・大きさ違いなどは即座に返す。入力は再試行しない。差し替え口`SpdScreenDriver`（`spd_screen_driver.py`）を追加。Windowsは対象外と決め、理由と代替（WSL2は未確認）を設計書に記録。範囲外: 起動側（#942）。[設計](design/issue-941-spd-recovery.md)

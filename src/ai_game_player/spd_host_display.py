@@ -1,5 +1,6 @@
 """仮想ディスプレイ（X11）が接続を受け付けるかを調べる。"""
 
+import os
 from pathlib import Path
 import socket
 
@@ -8,7 +9,21 @@ from ai_game_player.spd_host_lock import FileLock
 
 X11_SOCKET_DIR = "/tmp/.X11-unix"
 X11_LOCK_DIR = "/tmp"
-CLAIM_DIR = Path("/tmp")
+
+
+# {
+#   責務: [default_claim_dir: display確保の目印（ロックファイル）を置く場所を返す。/tmpは掃除（tmpfiles）で保持中のロックが消されうるため使わない]
+#   処理: [XDG_RUNTIME_DIRがあれば（利用者ごとの実行時領域。ログアウトまで消えない）その下、無ければ~/.cache の下の専用ディレクトリ]
+#   引数: [なし] 戻り値: [Path]
+#   補足: [X11の目印（/tmp/.X<番号>-lock）はXサーバーが作るもので、ここでは変えられない。このロックは、SpdHost同士の確保だけに使う]
+# }
+def default_claim_dir() -> Path:
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    base = Path(runtime) if runtime else Path.home() / ".cache"
+    return base / "ai_game_player" / "spd_host_claims"
+
+
+CLAIM_DIR = default_claim_dir()
 AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY = 90, 99
 
 
