@@ -21,6 +21,7 @@ MIN_BODY_CHARACTERS = 20
 # 対象とする設計書の場所です。
 DESIGN_DIRECTORY = "doc/design"
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 
 def purpose_section_errors(path: Path) -> list[str]:
@@ -36,8 +37,12 @@ def purpose_section_errors(path: Path) -> list[str]:
     lines = path.read_text(encoding="utf-8").splitlines()
     body: list[str] | None = None
     found = False
+    in_fence = False
     for line in lines:
-        heading = HEADING.match(line)
+        # コードブロックの中の「#」行は見出しではないので、節の境界として読みません。
+        if FENCE.match(line):
+            in_fence = not in_fence
+        heading = None if in_fence else HEADING.match(line)
         if heading and (body is None or len(heading.group(1)) <= REQUIRED_LEVEL):
             if body is not None:
                 break
@@ -51,7 +56,9 @@ def purpose_section_errors(path: Path) -> list[str]:
         return [f"{path}: 「{REQUIRED_HEADING}」の節がありません。"]
     text = "".join("".join(body or []).split())
     if len(text) < MIN_BODY_CHARACTERS:
-        return [f"{path}: 「{REQUIRED_HEADING}」の本文が短すぎます（{MIN_BODY_CHARACTERS}文字以上）。"]
+        return [
+            f"{path}: 「{REQUIRED_HEADING}」の本文が短すぎます（{MIN_BODY_CHARACTERS}文字以上）。"
+        ]
     return []
 
 
@@ -65,16 +72,45 @@ def added_design_documents(base: str, root: Path) -> list[Path]:
     エラー: git が失敗した場合は RuntimeError を送出します。
     補足: 基準の版が取れない環境では、呼び出し側で明示的に扱ってください。
     """
+    top = _git(["rev-parse", "--show-toplevel"], root).strip()
+    listed = _git(
+        [
+            "diff",
+            "-z",
+            "--name-only",
+            "--diff-filter=A",
+            f"{base}...HEAD",
+            "--",
+            DESIGN_DIRECTORY,
+        ],
+        root,
+    )
+    # -z は改行でなくNULで区切るため、日本語のファイル名もそのまま読めます。
+    return [Path(top) / name for name in listed.split("\0") if name.endswith(".md")]
+
+
+def _git(arguments: list[str], cwd: Path) -> str:
+    """git を読み取り専用で1回実行し、標準出力を返します。
+
+    処理: git を引数の一覧で起動し、終了コードを確認します。
+    引数: arguments は git に渡す引数、cwd は実行する場所です。
+    戻り値: 標準出力の文字列です。
+    副作用: リポジトリを読むだけで、書き込みはしません。
+    エラー: 終了コードが0でなければ RuntimeError を送出します。
+    補足: シェルを使わないため、ファイル名が命令として解釈されることはありません。
+    """
     completed = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=A", f"{base}...HEAD", "--", DESIGN_DIRECTORY],
-        cwd=root,
+        ["git", *arguments],
+        cwd=cwd,
         capture_output=True,
         text=True,
         check=False,
     )
     if completed.returncode != 0:
-        raise RuntimeError(f"git diff に失敗しました: {completed.stderr.strip()}")
-    return [root / name for name in completed.stdout.splitlines() if name.endswith(".md")]
+        raise RuntimeError(
+            f"git {arguments[0]} に失敗しました: {completed.stderr.strip()}"
+        )
+    return completed.stdout
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -96,13 +132,22 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError as error:
         print(f"[ERROR] {error}", file=sys.stderr)
         return 2
-    errors = [message for document in documents for message in purpose_section_errors(document)]
+    errors = [
+        message
+        for document in documents
+        for message in purpose_section_errors(document)
+    ]
     for message in errors:
         print(f"[ERROR] {message}", file=sys.stderr)
     if errors:
-        print("書き方は doc/根本目標.md の「人間に近さの判定基準」を見てください。", file=sys.stderr)
+        print(
+            "書き方は doc/根本目標.md の「人間に近さの判定基準」を見てください。",
+            file=sys.stderr,
+        )
         return 1
-    print(f"OK: 追加された設計書 {len(documents)} 件に「賢者ミスクへの寄与」節があります。")
+    print(
+        f"OK: 追加された設計書 {len(documents)} 件に「賢者ミスクへの寄与」節があります。"
+    )
     return 0
 
 
