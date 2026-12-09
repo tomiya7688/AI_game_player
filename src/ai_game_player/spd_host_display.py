@@ -1,5 +1,6 @@
 """仮想ディスプレイ（X11）が接続を受け付けるかを調べる。"""
 
+import os
 from pathlib import Path
 import socket
 
@@ -8,7 +9,21 @@ from ai_game_player.spd_host_lock import FileLock
 
 X11_SOCKET_DIR = "/tmp/.X11-unix"
 X11_LOCK_DIR = "/tmp"
-CLAIM_DIR = Path("/tmp")
+
+
+# {
+#   責務: [default_claim_dir: display確保の目印（ロックファイル）を置く場所を返す。/tmpは掃除（tmpfiles）で保持中のロックが消されうるため使わない]
+#   処理: [XDG_RUNTIME_DIRがあれば（利用者ごとの実行時領域。ログアウトまで消えない）その下、無ければ~/.cache の下の専用ディレクトリ]
+#   引数: [なし] 戻り値: [Path]
+#   補足: [X11の目印（/tmp/.X<番号>-lock）はXサーバーが作るもので、ここでは変えられない。このロックは、SpdHost同士の確保だけに使う]
+# }
+def default_claim_dir() -> Path:
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    base = Path(runtime) if runtime else Path.home() / ".cache"
+    return base / "ai_game_player" / "spd_host_claims"
+
+
+CLAIM_DIR = default_claim_dir()
 AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY = 90, 99
 
 
@@ -45,9 +60,14 @@ def display_number(display: str) -> str:
 #   引数: [display: ":90" のようなdisplay名, lock_dir: 目印の置き場, socket_dir: ソケットの置き場（試験で差し替える）] 戻り値: [使用中に見えればTrue]
 #   補足: [Xサーバーが落ちて目印だけ残った場合も使用中と扱う（安全側。別のdisplayへ逃がせばよい）]
 # }
-def display_in_use(display: str, lock_dir: str = X11_LOCK_DIR, socket_dir: str = X11_SOCKET_DIR) -> bool:
+def display_in_use(
+    display: str, lock_dir: str = X11_LOCK_DIR, socket_dir: str = X11_SOCKET_DIR
+) -> bool:
     number = display_number(display)
-    return Path(f"{lock_dir}/.X{number}-lock").exists() or Path(f"{socket_dir}/X{number}").exists()
+    return (
+        Path(f"{lock_dir}/.X{number}-lock").exists()
+        or Path(f"{socket_dir}/X{number}").exists()
+    )
 
 
 # {
@@ -63,7 +83,9 @@ def claim_display(
     claim_dir: Path = CLAIM_DIR,
 ) -> tuple[str, FileLock]:
     if requested == "auto":
-        candidates = [f":{number}" for number in range(AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY + 1)]
+        candidates = [
+            f":{number}" for number in range(AUTO_FIRST_DISPLAY, AUTO_LAST_DISPLAY + 1)
+        ]
     else:
         candidates = [requested]
     for candidate in candidates:
@@ -75,7 +97,8 @@ def claim_display(
             claimed = lock.acquire()
         except OSError as error:
             raise SpdHostFailure(
-                SpdHostFailureKind.DISPLAY_IN_USE, f"cannot create display claim file: {error}"
+                SpdHostFailureKind.DISPLAY_IN_USE,
+                f"cannot create display claim file: {error}",
             ) from error
         if claimed:
             return display, lock
