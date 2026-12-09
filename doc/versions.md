@@ -174,6 +174,8 @@ plugin_manifest_schema          1
 
 ## Unreleased
 
+- 根本目標の「人間に近さの判定基準」を追加し、自己レビューを8観点（賢者ミスクへの寄与）にしました。新規の設計書に「賢者ミスクへの寄与」節を必須にする`tools/check_design_purpose.py`を`finish_task`へ組み込みました（#974）。
+
 - Issue #942: SpdHostの並列実行安全性を追加。displayを`"auto"`で自動割当（`spd_host_display.py`の`claim_display`）、work_dirを`FileLock`で排他（使用中は`WORK_DIR_BUSY`）、停止失敗を警告ログへ記録、Xvfbの終了を接続確認より先に判定。設計は`doc/design/issue-942-spd-host-parallel.md`。
 - Issue #945: `SpdHostConfig`の画面の大きさを1280×720だけに限定。HUD認識が1280×720専用のため、他の値は起動前に`INVALID_CONFIG`で断る。設計は`doc/design/issue-945-spd-fixed-resolution.md`。
 - Issue #946: SPDのCIが保証すること・しないことの表、合成HUD画面（数字0〜9・桁変化・領域端）の試験、実機用の1組除き評価スモーク`tools/spd_hud_smoke.py`を追加。設計は`doc/design/issue-946-spd-ci-guarantee.md`。
