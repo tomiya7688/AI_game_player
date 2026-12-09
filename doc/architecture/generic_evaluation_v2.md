@@ -129,9 +129,9 @@ flowchart TD
 |---|---|---|
 | PROPOSED | 出所がINFERRED・LEARNEDで、観測や画面の指示から推定しただけ | 表示と提案のみ |
 | PROVISIONAL | 独立した裏付けがk件以上あり、矛盾がない | 探索と代理指標の学習。能力の主張には使わない |
-| TRUSTED | Trusted Chat（[#436](https://github.com/tomiya7688/AI_game_player/issues/436)/[#584](https://github.com/tomiya7688/AI_game_player/issues/584)）でユーザーが確認した | 通常のGoalとして使用 |
+| TRUSTED | Trusted Chat（[#436](https://github.com/tomiya7688/AI_game_player/issues/436)/[#584](https://github.com/tomiya7688/AI_game_player/issues/584)）でユーザーが確認した | 利用者の確認は採用の根拠の一つです。Playerが検証してから採用し、直接は有効にしません |
 
-ユーザーの明示した制約とSafetyは常に優先します。kの値は未定です。
+Safety（Stop・OS権限・Privacy・費用などのホスト制御）は常に優先します。利用者の入力はGoalの提案であり、Playerが採否を決めます。kの値は未定です。
 
 ## Utilityの集約と、欠損の区間（#763）
 
@@ -148,7 +148,7 @@ flowchart TD
 **Issueで確定した設計：**
 
 - **範囲：** GLOBAL → GAME → SCENE → GOAL の順に具体的になり、合わなければ親の範囲を使います。ゲームの題名文字列やOCRで優先度が暗黙に上がることはありません。
-- **出所の優先：** USERの明示 > TRUSTED_GAME > LEARNED_CHALLENGER > BUILTIN。学習した候補はユーザーの明示的な上書きより優先しません。
+- **出所の優先：** TRUSTED_GAME > LEARNED_CHALLENGER > BUILTIN。USERの入力は提案として扱い、最優先の権限は与えません（根本目標の「利用者は提案者」）。
 - **版：** 保存はcontent digest付きの不変Snapshotです。`expected_revision` が違う同時書き込みは片方をCONFLICTで拒否し、勝手に合成しません。既存の `atomic_json.py` の仕組みを再利用します。
 - **Undo：** 前の版を直接戻すのではなく、前の版の内容を**新しいrevision**としてコミットします。履歴は最大32です。
 - **v1移行：** 旧6軸を厳密に読む → v2の式へ写す → v1の20 fixtureを再計算し、差があれば移行不可。元のv1ファイルは消しません。
