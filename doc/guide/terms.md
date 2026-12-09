@@ -9,6 +9,7 @@
 | 呼び名 | だれ・何か | 詳しい説明（正本） | ソースコード |
 |---|---|---|---|
 | 賢者ミスク | **この製品の主役のPlayer**です。ゲームを自分で遊び、ゲームの中の目標（Goal）と「良い結果」を自分で考えます。開発を手伝うClaudeとは**別のもの**です。 | [根本目標](../根本目標.md)、[Playerの権限](../architecture/autonomous_player_goal_authority.md) | 画像と台詞: `src/ai_game_player/player_character.py`、`src/ai_game_player/assets/players/wise_misk/pack.json` |
+| 人間に近さの判定基準 | 「世界で最も人間に近い」を確かめる5つの観点です。正本は[根本目標](../根本目標.md#人間に近さの判定基準)です。PRのレビューと設計書の「賢者ミスクへの寄与」で使います。 | [根本目標](../根本目標.md) | 該当なし（レビューと文書の基準） |
 | 友達（GUIの利用者） | GUIでミスクのそばにいる人です。チャットは「提案」であり、命令ではありません。 | [根本目標](../根本目標.md) | `src/ai_game_player/ui/` |
 | ホスト制御 | OSへの入力、停止、プライバシー、費用の管理です。ミスクの同意は不要で、Playerとは分けています。 | [Playerの権限](../architecture/autonomous_player_goal_authority.md) | `src/ai_game_player/action_safety.py`、`src/ai_game_player/fail_safe_runtime.py` |
 | 開発用のClaude（AI） | リポジトリを作る・直す作業者です。製品の登場人物ではありません。作業の規則は[AGENTS.md](../../AGENTS.md)が正本です。 | [AGENTS.md](../../AGENTS.md)、[ワークフロー](../ワークフロー/ワークフロー.md) | （製品のコードではありません） |

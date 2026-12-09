@@ -62,7 +62,7 @@ python tools/generate_docs.py          # generated/repo_map.json が古いとCI�
 Remove-Item Env:NoDefaultCurrentDirectoryInExePath -ErrorAction SilentlyContinue
 & "$PWD\finish_task.bat"               # 失敗したらcommitしない
 git checkout -- .codex/next_issue.md   # 生成物はcommitしない
-git add -N .; git diff origin/main     # 自己レビュー（コーディングルール7観点）
+git add -N .; git diff origin/main     # 自己レビュー（コーディングルール8観点）
 ```
 
 - 個別テストは finish_task と同じ環境で: `PYTHONPATH="src;." PYTHONUTF8=1 python -m unittest discover -s tests -p "test_x*.py"`（PYTHONPATH無しだとImportErrorで誤判定）。

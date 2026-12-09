@@ -21,6 +21,7 @@ python3 -m coverage report --show-missing
 python3 -m coverage xml
 python3 -m coverage html
 python3 -m compileall -q src tools tests
+python3 tools/check_design_purpose.py --base origin/main
 python3 tools/bug_check.py src tools tests --output build/bug-check/local-report.json
 python3 tools/runtime_boundary_check.py
 python3 tools/performance_check.py --budget-multiplier 1.5 --output build/performance/local-report.json

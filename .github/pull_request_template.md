@@ -17,7 +17,7 @@
 
 ## Self-review
 
-<!-- Read the change (`git add -N .` then `git diff origin/main`, see the workflow doc "差分の取得") and record each of the 7 points in doc/コーディングルール.md ("自己レビューの観点"): "OK" or "finding and fix". Write "unverified" for anything not checked. -->
+<!-- Read the change (`git add -N .` then `git diff origin/main`, see the workflow doc "差分の取得") and record each of the 8 points in doc/コーディングルール.md ("自己レビューの観点"): "OK" or "finding and fix". Write "unverified" for anything not checked. -->
 
 1. Correctness:
 2. Safety:
@@ -26,6 +26,7 @@
 5. Structured comments:
 6. Tests:
 7. Docs and doc/versions.md:
+8. Purpose (賢者ミスクへの寄与, see doc/根本目標.md 人間に近さの判定基準): which criterion this change moves, or neutral with the reason; no counter-example of the criteria:
 
 ## Local light review
 
