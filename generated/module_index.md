@@ -378,7 +378,7 @@ flowchart LR
 | [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 7: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_lock` 他2 | - |
 | [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | displayが"auto"のままなら、使えないコマンド・環境を作らないよう拒否する | 2: `spd_host_config`, `spd_host_failure` | 2: `spd_host`, `spd_host_workspace` |
 | [`spd_host_config`](../src/ai_game_player/spd_host_config.py) | `SpdHostConfig` | ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない | 2: `spd_host_failure`, `spd_hud_glyphs` | 3: `spd_host`, `spd_host_commands`, `spd_host_workspace` |
-| [`spd_host_display`](../src/ai_game_player/spd_host_display.py) | - | Xサーバーのunixソケットへ接続でき、ディスプレイが使える状態かを返す | 2: `spd_host_failure`, `spd_host_lock` | 1: `spd_host` |
+| [`spd_host_display`](../src/ai_game_player/spd_host_display.py) | - | display確保の目印（ロックファイル）を置く場所を返す。/tmpは掃除（tmpfiles）で保持中のロックが消されうるため使わない | 2: `spd_host_failure`, `spd_host_lock` | 1: `spd_host` |
 | [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 5: `spd_host`, `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_workspace` |
 | [`spd_host_lock`](../src/ai_game_player/spd_host_lock.py) | `FileLock` | ロックファイルの場所を受け取る。この時点では何も確保しない | - | 2: `spd_host`, `spd_host_display` |
 | [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 1: `spd_host` |

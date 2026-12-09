@@ -117,6 +117,7 @@
 | [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
 | [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
 | [`doc/design/issue-960-spd-startup-timeout.md`](../doc/design/issue-960-spd-startup-timeout.md) | Issue 960 SpdHostの起動タイムアウトを、初回ビルドとそれ以降で分ける | SpdHostConfig（SPDを起動する設定。 | #960 | 2026-12-05 |
+| [`doc/design/issue-962-spd-host-limits.md`](../doc/design/issue-962-spd-host-limits.md) | Issue 962 SpdHostの既知の限界（4項目）を直す | SpdHost（SPDを仮想画面の中で起動する部品。 | #962 | 2026-12-09 |
 | [`doc/design/issue-974-slogan-enforcement.md`](../doc/design/issue-974-slogan-enforcement.md) | Issue 974 賢者ミスクの目的を、レビュー・設計・実装の確認項目にする | スローガンは972でREADMEと根本目標に書きました。 | #972 | 2026-12-09 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |

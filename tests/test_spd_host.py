@@ -1,4 +1,5 @@
 import os
+from unittest import mock
 import sys
 import tempfile
 import time
@@ -702,6 +703,22 @@ class HostParallelTest(unittest.TestCase):
             host.__exit__(None, None, None)
         self.assertIn("game", logs.output[0])
         self.assertFalse(FileLock(self.root / "work.lock").acquire())
+
+
+class ClaimDirTest(unittest.TestCase):
+    def test_claim_dir_is_not_under_tmp(self):
+        # /tmpは掃除の対象になりうるため、目印の置き場所には使わない（#962）
+        from ai_game_player.spd_host_display import default_claim_dir
+
+        with mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": "/run/user/1000"}):
+            self.assertEqual(default_claim_dir(), Path("/run/user/1000/ai_game_player/spd_host_claims"))
+
+    def test_without_runtime_dir_it_falls_back_to_cache_under_home(self):
+        from ai_game_player.spd_host_display import default_claim_dir
+
+        with mock.patch.dict(os.environ, {"HOME": "/home/alice"}), mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("XDG_RUNTIME_DIR", None)
+            self.assertEqual(default_claim_dir(), Path("/home/alice/.cache/ai_game_player/spd_host_claims"))
 
 
 if __name__ == "__main__":
