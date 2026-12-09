@@ -30,6 +30,7 @@
 | [`doc/Windows安全統合ゲート.md`](../doc/Windows安全統合ゲート.md) | Windows安全統合ゲート（Issue 94） | GitHub ActionsのWindows runnerで、Windows固有のCapture・Window targeting・Input・Safety・bundleの回帰を検出する検査の一覧で… | - | - |
 | [`doc/Windows配布bundle説明書.md`](../doc/Windows配布bundle説明書.md) | Windows配布bundle説明書（Issue 149、515） | この文書は、tools/build_windows_bundle.ps1が作るWindows用配布物（以下、bundle）の配置と、bundleの起動・同梱CAを確かめる検査を説明します。 | - | - |
 | [`doc/architecture/README.md`](../doc/architecture/README.md) | 動作と配置の見取り図：詳しく読む入口 | このフォルダーには、開発者向けの実装配置資料があります。 | - | - |
+| [`doc/architecture/adaptive_compute_reliability.md`](../doc/architecture/adaptive_compute_reliability.md) | 手法の信頼性・コストを学び、追加計算を配分する（適応計算と信頼性） | 正本のIssueは次のとおりです。 | - | - |
 | [`doc/architecture/artifact_store.md`](../doc/architecture/artifact_store.md) | Content-addressed Artifact Store | ArtifactStore defines the backend-neutral API; FileSystemArtifactStore is the local immutable imple… | - | - |
 | [`doc/architecture/autonomous_player_goal_authority.md`](../doc/architecture/autonomous_player_goal_authority.md) | 自律Playerと権限分離：Goalは賢者ミスク本人が決める（845） | 過去の設計は「利用者がGUIで目標を与え、システムがそれを最優先で実行する」前提を含んでいました。 | - | - |
 | [`doc/architecture/belief_snapshot.md`](../doc/architecture/belief_snapshot.md) | 型付き BeliefSnapshot と有界候補 Store | Issue 478 の子 563 が実装する Versioned Bounded BeliefSnapshot Contract + Candidate Dedup/Residual Mass の契… | - | - |
@@ -40,6 +41,8 @@
 | [`doc/architecture/execution_receipts.md`](../doc/architecture/execution_receipts.md) | 実行受領記録と操作後観測 | Issue 628は、保存した判断だけを直前の実操作として扱っていた帰属の誤りを修正する。 | - | - |
 | [`doc/architecture/expectimax_planning.md`](../doc/architecture/expectimax_planning.md) | Belief-aware bounded Expectimax | Issue 565（親 480 / 478）は、typed immutable Beliefから複数worldとchanceを評価する汎用Coreと、停止可能な制限workerを提供します。 | - | - |
 | [`doc/architecture/flow_for_readers.md`](../doc/architecture/flow_for_readers.md) | 一回の判断と実行は、何をどの順番で行う？ | 例えば、前回「開始」を押したという記録がある場合、次に取得した画面でメニューが消えたか、別画面へ進んだかなどを調べます。 | - | - |
+| [`doc/architecture/gameplay_capability_benchmark.md`](../doc/architecture/gameplay_capability_benchmark.md) | 賢者ミスクの実力を測る（能力ベンチマークと最低実力Gate） | 本書では記述を次の3種類に分けます。 | - | - |
+| [`doc/architecture/generic_evaluation_v2.md`](../doc/architecture/generic_evaluation_v2.md) | 編集でき、学習で育つ汎用Goal・評価関数（汎用評価v2） | 本書では記述を次の3種類に分けます。 | - | - |
 | [`doc/architecture/hook_runtime.md`](../doc/architecture/hook_runtime.md) | Processing Hook Runtime：stage境界のread/modify/inject | Issue 151（親 58）で実装する、Pipelineのstage境界へStageEnvelope v1を渡してHookを実行する仕組みです。 | - | - |
 | [`doc/architecture/inference_provider_api.md`](../doc/architecture/inference_provider_api.md) | Inference Provider API v1 | Kadoka Core must not depend directly on one model server or vendor API. | - | - |
 | [`doc/architecture/knowledge_builder.md`](../doc/architecture/knowledge_builder.md) | Experienceから操作効果を数値Knowledgeへ増分集計する | この文書は、モデルの再学習を行わない環境でもプレイ経験を次の判断へ使うための 開発者向け説明です。 | - | - |
@@ -51,6 +54,7 @@
 | [`doc/architecture/native_abi_v1.md`](../doc/architecture/native_abi_v1.md) | Native Runtime C ABI v1 | native/include/kadoka/runtime_api.h is the public, C-compatible boundary between the high-level app… | - | - |
 | [`doc/architecture/native_runtime_boundary.md`](../doc/architecture/native_runtime_boundary.md) | Native Runtimeの配置宣言と境界コストを検査する | この文書は、AI Game PlayerのPythonとC++の責務を変更する開発者向けです。 | - | - |
 | [`doc/architecture/native_security_profile.md`](../doc/architecture/native_security_profile.md) | Native C++ Security Profile（Issue 115 第1段） | この文書は、Native Runtime（native/）のC/C++ソースへ適用するSecurity検査の構成、判定基準、実行方法、未対応範囲を記録します。 | - | - |
+| [`doc/architecture/outcome_interpretation.md`](../doc/architecture/outcome_interpretation.md) | 操作の結果を解釈し、次の判断と学習へ渡す（結果解釈） | 本書では記述を三つに分けます。 | - | - |
 | [`doc/architecture/planner_runtime.md`](../doc/architecture/planner_runtime.md) | Planner → Decision と receding-horizon 実行 | Issue 567（親 480）。 | - | - |
 | [`doc/architecture/planning_risk_information.md`](../doc/architecture/planning_risk_information.md) | 観測価値と下振れリスクを使うPlanning Policy | Issue 566は、探索が返す予測分布から、操作提案・追加観測・保留・追加判断要求を選ぶCoreです。 | - | - |
 | [`doc/architecture/plugin_capability_manifest.md`](../doc/architecture/plugin_capability_manifest.md) | Plugin Capability Manifest v1：Plugin権限の宣言と判定 | Issue 152（親 58）で定義する、PluginがどのHook接続点で何をするかを宣言する版付き契約と、その宣言だけを根拠にHookを許可する判定です。 | - | - |
@@ -67,6 +71,8 @@
 | [`doc/architecture/runtime_map_for_readers.md`](../doc/architecture/runtime_map_for_readers.md) | どの部品がどこで動く？ | これは役割をまとめた図で、すべての関数呼出しを一対一に描くものではありません。 | - | - |
 | [`doc/architecture/runtime_modes.md`](../doc/architecture/runtime_modes.md) | Runtime Mode / Phase 契約 | Issue 420 の基盤である 421 の実装契約です。 | - | - |
 | [`doc/architecture/runtime_resource_lifecycle.md`](../doc/architecture/runtime_resource_lifecycle.md) | Runtime Resource Lifecycle（Session Resource Registry / Cleanup Coordinator） | Session内で確保・借用される資源（共有Frame、GPU cache、capture session等）の所有者と解放経路を1か所に集め、release・task終了・世代切替・Stop・er… | - | - |
+| [`doc/architecture/self_evolving_reasoner.md`](../doc/architecture/self_evolving_reasoner.md) | 賢者ミスク自身が評価関数・計算・探索器を作り育てる（自己進化Reasoner） | 本書は記述を三つに分けます。 | - | - |
+| [`doc/architecture/self_improvement_loop.md`](../doc/architecture/self_improvement_loop.md) | 賢者ミスクが自分で賢くなる仕組み（自己成長ループの全体設計） | この文書は三つを区別して書きます。 | - | - |
 | [`doc/architecture/session_event_journal.md`](../doc/architecture/session_event_journal.md) | Session Event Journal | EventEnvelope in src/ai_game_player/event_journal.py is the versioned session-event contract. | - | - |
 | [`doc/architecture/stage_envelope.md`](../doc/architecture/stage_envelope.md) | StageEnvelope v1：stage間の中間データ契約 | Issue 150（親 58）で定義する、Pipeline各stageの境界で中間データを外部拡張（Hook・Provider・Replay）へ渡すための版付き契約です。 | - | - |
 | [`doc/architecture/startup_failure_evidence.md`](../doc/architecture/startup_failure_evidence.md) | 2048起動失敗の診断保存 | Issue 637は、自然なbrowser起動失敗の原因を調べるための証拠保存を追加する。 | - | - |
