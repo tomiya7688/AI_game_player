@@ -147962,6 +147962,32 @@
           "level": 0,
           "line": 5,
           "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "subprocess",
+          "names": [
+            {
+              "alias": null,
+              "name": "subprocess"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
           "module": "tempfile",
           "names": [
             {
@@ -147973,7 +147999,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 6,
+          "line": 8,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -147986,7 +148012,24 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 7,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "redirect_stderr"
+            },
+            {
+              "alias": null,
+              "name": "redirect_stdout"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -147999,7 +148042,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 12,
           "local_dependencies": [
             "tools",
             "tools.check_design_purpose"
@@ -148012,6 +148055,10 @@
             },
             {
               "alias": null,
+              "name": "main"
+            },
+            {
+              "alias": null,
               "name": "purpose_section_errors"
             }
           ]
@@ -148020,7 +148067,7 @@
       "module": "tests.test_design_purpose_check",
       "path": "tests/test_design_purpose_check.py",
       "source_location": {
-        "end_line": 59,
+        "end_line": 166,
         "start_line": 1
       },
       "symbols": [
@@ -148042,8 +148089,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 12
+            "end_line": 65,
+            "start_line": 15
           }
         },
         {
@@ -148071,8 +148118,8 @@
           "signature": "(self, text: str) -> Path",
           "source_location": {
             "column": 4,
-            "end_line": 29,
-            "start_line": 15
+            "end_line": 32,
+            "start_line": 18
           }
         },
         {
@@ -148094,8 +148141,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 36,
-            "start_line": 31
+            "end_line": 39,
+            "start_line": 34
           }
         },
         {
@@ -148117,8 +148164,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 42,
-            "start_line": 38
+            "end_line": 45,
+            "start_line": 41
           }
         },
         {
@@ -148140,8 +148187,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 48,
-            "start_line": 44
+            "end_line": 51,
+            "start_line": 47
           }
         },
         {
@@ -148163,8 +148210,215 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 55,
-            "start_line": 50
+            "end_line": 58,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_a_heading_inside_a_code_fence_does_not_end_the_section",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PurposeSectionTest.test_a_heading_inside_a_code_fence_does_not_end_the_section",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 65,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MainTest",
+          "parameters": [],
+          "qualified_name": "MainTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 162,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_repo",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MainTest._repo",
+          "return_annotation": "Path",
+          "signature": "(self) -> Path",
+          "source_location": {
+            "column": 4,
+            "end_line": 91,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_commit_design",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "MainTest._commit_design",
+          "return_annotation": "None",
+          "signature": "(self, root: Path, name: str, text: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 120,
+            "start_line": 93
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            }
+          ],
+          "qualified_name": "MainTest._run",
+          "return_annotation": "tuple[int, str]",
+          "signature": "(self, root: Path) -> tuple[int, str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 135,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_passes_when_the_added_japanese_named_document_has_the_section",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MainTest.test_passes_when_the_added_japanese_named_document_has_the_section",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 144,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fails_with_exit_1_when_the_japanese_named_document_lacks_the_section",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MainTest.test_fails_with_exit_1_when_the_japanese_named_document_lacks_the_section",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 153,
+            "start_line": 146
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_exit_2_when_git_cannot_be_read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MainTest.test_exit_2_when_git_cannot_be_read",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 162,
+            "start_line": 155
           }
         }
       ]
@@ -276980,7 +277234,7 @@
       "module": "tools.check_design_purpose",
       "path": "tools/check_design_purpose.py",
       "source_location": {
-        "end_line": 110,
+        "end_line": 155,
         "start_line": 1
       },
       "symbols": [
@@ -277003,8 +277257,8 @@
           "signature": "(path: Path) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 26
+            "end_line": 62,
+            "start_line": 27
           }
         },
         {
@@ -277032,8 +277286,37 @@
           "signature": "(base: str, root: Path) -> list[Path]",
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 58
+            "end_line": 89,
+            "start_line": 65
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_git",
+          "parameters": [
+            {
+              "annotation": "list[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "arguments"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cwd"
+            }
+          ],
+          "qualified_name": "_git",
+          "return_annotation": "str",
+          "signature": "(arguments: list[str], cwd: Path) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 113,
+            "start_line": 92
           }
         },
         {
@@ -277055,8 +277338,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 106,
-            "start_line": 80
+            "end_line": 151,
+            "start_line": 116
           }
         }
       ]
