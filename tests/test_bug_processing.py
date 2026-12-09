@@ -9,7 +9,9 @@ class BugProcessingTest(unittest.TestCase):
     def test_clean_source_passes(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "clean.py"
-            path.write_text("def add(left, right):\n    return left + right\n", encoding="utf-8")
+            path.write_text(
+                "def add(left, right):\n    return left + right\n", encoding="utf-8"
+            )
             report = run_bug_checks([path])
             self.assertTrue(report["passed"])
             self.assertEqual(report["findings"], [])
@@ -49,7 +51,9 @@ if value is "x":
             report = run_bug_checks([path])
             codes = {item["code"] for item in report["findings"]}
             self.assertFalse(report["passed"])
-            self.assertTrue({"BUG101", "BUG201", "BUG103", "BUG104", "BUG105"}.issubset(codes))
+            self.assertTrue(
+                {"BUG101", "BUG201", "BUG103", "BUG104", "BUG105"}.issubset(codes)
+            )
 
     def test_return_in_finally_is_reported(self):
         source = """

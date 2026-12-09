@@ -57,7 +57,9 @@ class OcrProviderTest(unittest.TestCase):
         return ScreenFrame(100, 80, bytes(100 * 80 * 4))
 
     def test_legacy_recognizer_adapter_adds_provenance(self):
-        provider = RecognizerOcrProvider(LegacyRecognizer(), "tesseract", "tesseract-5", "gray")
+        provider = RecognizerOcrProvider(
+            LegacyRecognizer(), "tesseract", "tesseract-5", "gray"
+        )
         result = provider.recognize(self.frame(), "frame-a")[0]
         self.assertEqual(result.source, "tesseract")
         self.assertEqual(result.model, "tesseract-5")
@@ -82,7 +84,10 @@ class OcrProviderTest(unittest.TestCase):
     def test_conflicting_text_in_same_region_stays_separate(self):
         first = FakeProvider("a", "m1", [("SAVE", (10, 10, 40, 15), 0.8)])
         second = FakeProvider("b", "m2", [("LOAD", (10, 10, 40, 15), 0.8)])
-        pipeline = OcrFusionPipeline([OcrProviderConfig(first), OcrProviderConfig(second)], fallback_threshold=0.0)
+        pipeline = OcrFusionPipeline(
+            [OcrProviderConfig(first), OcrProviderConfig(second)],
+            fallback_threshold=0.0,
+        )
         batch = pipeline.recognize_batch(self.frame())
         self.assertEqual({element.text for element in batch.elements}, {"SAVE", "LOAD"})
 
@@ -114,7 +119,10 @@ class OcrProviderTest(unittest.TestCase):
     def test_provider_failure_is_isolated(self):
         broken = FakeProvider("broken", "bad", error="load failed")
         healthy = FakeProvider("healthy", "ok", [("GO", (1, 1, 20, 10), 0.8)])
-        pipeline = OcrFusionPipeline([OcrProviderConfig(broken), OcrProviderConfig(healthy)], fallback_threshold=0.0)
+        pipeline = OcrFusionPipeline(
+            [OcrProviderConfig(broken), OcrProviderConfig(healthy)],
+            fallback_threshold=0.0,
+        )
         batch = pipeline.recognize_batch(self.frame())
         self.assertEqual([element.text for element in batch.elements], ["GO"])
         status = next(value for value in batch.statuses if value.provider == "broken")
@@ -123,21 +131,33 @@ class OcrProviderTest(unittest.TestCase):
 
     def test_temporal_consistency_boosts_repeated_evidence(self):
         provider = FakeProvider("fast", "small", [("NEXT", (10, 10, 30, 10), 0.5)])
-        pipeline = OcrFusionPipeline([OcrProviderConfig(provider)], fallback_threshold=0.0, temporal_window=3)
+        pipeline = OcrFusionPipeline(
+            [OcrProviderConfig(provider)], fallback_threshold=0.0, temporal_window=3
+        )
         first = pipeline.recognize_batch(self.frame(), "f1").elements[0].confidence
         second = pipeline.recognize_batch(self.frame(), "f2").elements[0].confidence
         self.assertGreater(second, first)
 
     def test_frame_analyzer_preserves_raw_provenance_and_fused_elements(self):
-        provider = FakeProvider("fast", "small", [("START", (10, 20, 50, 12), 0.8)], preprocessing="gray")
-        pipeline = OcrFusionPipeline([OcrProviderConfig(provider)], fallback_threshold=0.0)
+        provider = FakeProvider(
+            "fast", "small", [("START", (10, 20, 50, 12), 0.8)], preprocessing="gray"
+        )
+        pipeline = OcrFusionPipeline(
+            [OcrProviderConfig(provider)], fallback_threshold=0.0
+        )
         observation = FrameAnalyzer(ocr=pipeline).analyze(self.frame(), "menu")
         self.assertEqual(observation.ocr_text, ["START"])
         self.assertEqual(observation.features["ocr_results"][0]["model"], "small")
-        self.assertEqual(observation.features["ocr_results"][0]["preprocessing"], "gray")
+        self.assertEqual(
+            observation.features["ocr_results"][0]["preprocessing"], "gray"
+        )
         self.assertEqual(observation.features["ocr_results"][0]["frame_id"], "menu")
-        self.assertEqual(observation.features["ocr_provider_status"][0]["state"], "success")
-        self.assertEqual(observation.features["detected_elements"][0]["element_type"], "text")
+        self.assertEqual(
+            observation.features["ocr_provider_status"][0]["state"], "success"
+        )
+        self.assertEqual(
+            observation.features["detected_elements"][0]["element_type"], "text"
+        )
 
     def test_decision_impact_separates_recognition_only_from_downstream_error(self):
         evaluator = OcrDecisionImpactEvaluator()

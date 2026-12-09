@@ -31,35 +31,63 @@ class CandidateMerger:
         self.iou_threshold = iou_threshold
 
     # {
-    #   責務: [merge: 自動操作・認識文字・画像由来の候補を重複排除して判断一覧へ統合する]
-    #   処理: [候補の優先順位と確信度に従って代表候補を選び、入力元を含まない従来形式の一覧を返す]
-    #   引数: [automation: 利用者設定または自動操作から得た候補, ocr: 文字認識結果, image: 画像解析結果]
-    #   戻り値: [list[ActionCandidate]: 同じ画面要素を重複させず代表候補だけを含む一覧]
+    #   "責務": {
+    #     "merge": "自動操作・認識文字・画像由来の候補を重複排除して判断一覧へ統合する"
+    #   },
+    #   "処理": [
+    #     "merge_with_sourcesへ文脈ごと委譲する",
+    #     "入力元を除いた代表候補だけを返す"
+    #   ],
+    #   "引数": {
+    #     "automation": "利用者設定または自動操作から得た候補",
+    #     "ocr": "文字認識結果",
+    #     "image": "画像解析結果（省略時は空）",
+    #     "context": "入力元ごとの座標系・Frame・世代（省略時は単一Frame内とみなす）"
+    #   },
+    #   "戻り値": {
+    #     "list[ActionCandidate]": "同じ画面要素を重複させず代表候補だけを含む一覧"
+    #   }
     # }
     def merge(
         self,
         automation: list[ActionCandidate],
         ocr: Sequence[CandidateInput],
         image: Sequence[CandidateInput] | None = None,
+        context: MergeContext | None = None,
     ) -> list[ActionCandidate]:
         return [
             candidate
-            for candidate, _sources in self.merge_with_sources(automation, ocr, image)
+            for candidate, _sources in self.merge_with_sources(
+                automation, ocr, image, context
+            )
         ]
 
     # {
-    #   責務: [merge_with_sources: 候補を統合し、代表候補に寄与した入力元も呼び出し元へ返す]
-    #   処理: [merge_detailedの結果から、衝突・拒否を除いた代表候補と入力元の組だけを返す従来形式のアダプタ]
-    #   引数: [automation: 利用者設定または自動操作から得た候補, ocr: 文字認識結果, image: 画像解析結果]
-    #   戻り値: [list[tuple[ActionCandidate, tuple[str, ...]]]: 代表候補とその候補を検出した入力元の組]
+    #   "責務": {
+    #     "merge_with_sources": "候補を統合し、代表候補に寄与した入力元も呼び出し元へ返す"
+    #   },
+    #   "処理": [
+    #     "merge_detailedへ文脈ごと委譲する",
+    #     "衝突・拒否を除いた代表候補と入力元の組へ変換する"
+    #   ],
+    #   "引数": {
+    #     "automation": "利用者設定または自動操作から得た候補",
+    #     "ocr": "文字認識結果",
+    #     "image": "画像解析結果（省略時は空）",
+    #     "context": "入力元ごとの座標系・Frame・世代（省略時は単一Frame内とみなす）"
+    #   },
+    #   "戻り値": {
+    #     "list[tuple[ActionCandidate, tuple[str, ...]]]": "代表候補とその候補を検出した入力元の組"
+    #   }
     # }
     def merge_with_sources(
         self,
         automation: list[ActionCandidate],
         ocr: Sequence[CandidateInput],
         image: Sequence[CandidateInput] | None = None,
+        context: MergeContext | None = None,
     ) -> list[tuple[ActionCandidate, tuple[str, ...]]]:
-        report = self.merge_detailed(automation, ocr, image)
+        report = self.merge_detailed(automation, ocr, image, context)
         return list(zip(report.candidates, report.sources))
 
     # {

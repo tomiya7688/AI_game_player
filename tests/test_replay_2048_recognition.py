@@ -21,16 +21,21 @@ class RecognitionEvidenceReplayTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         directory = Path(__file__).parent / "fixtures/2048/terminal-render"
-        metadata = json.loads((directory / "terminal-0.75.json").read_text(encoding="utf-8"))
+        metadata = json.loads(
+            (directory / "terminal-0.75.json").read_text(encoding="utf-8")
+        )
         pixels = zlib.decompress((directory / "terminal-0.75.bgra.zlib").read_bytes())
         self.frame = ScreenFrame(metadata["width"], metadata["height"], pixels)
         adapted, _ = ReferenceGame2048Adapter().adapt(
-            self.frame, ScreenObservation("test-replay", self.frame.width, self.frame.height)
+            self.frame,
+            ScreenObservation("test-replay", self.frame.width, self.frame.height),
         )
         self.state = adapted.features["game_2048"]
         evidence = RecognitionFailureEvidence(Path(self.temporary.name))
         evidence.record_playable(self.frame, self.state)
-        self.manifest = evidence.save_failure(self.frame, self.state, {"failure_detail": "test-only evidence"})
+        self.manifest = evidence.save_failure(
+            self.frame, self.state, {"failure_detail": "test-only evidence"}
+        )
 
     def change_metadata(self, key, value):
         payload = json.loads(self.manifest.read_text(encoding="utf-8"))
@@ -43,7 +48,9 @@ class RecognitionEvidenceReplayTests(unittest.TestCase):
         self.assertEqual({"last_playable", "last_capture"}, report["frames"].keys())
         for frame in report["frames"].values():
             self.assertEqual(sha256(self.frame.bgra).hexdigest(), frame["bgra_sha256"])
-            self.assertEqual({"board": True, "confidence": True}, frame["visual_matches"])
+            self.assertEqual(
+                {"board": True, "confidence": True}, frame["visual_matches"]
+            )
             self.assertIs(frame["replayed_game_state"]["game_over"], True)
             self.assertEqual(0, frame["candidate_count"])
 
@@ -79,18 +86,29 @@ class RecognitionEvidenceReplayTests(unittest.TestCase):
     def test_cli_reports_visual_difference_with_exit_one(self):
         self.change_metadata("game_state", {"board": None, "confidence": 0.0})
         output = io.StringIO()
-        with patch.object(sys, "argv", ["replay", str(self.manifest)]), redirect_stdout(output):
+        with (
+            patch.object(sys, "argv", ["replay", str(self.manifest)]),
+            redirect_stdout(output),
+        ):
             self.assertEqual(1, main())
         result = json.loads(output.getvalue())["frames"]["last_capture"]
-        self.assertEqual({"board": False, "confidence": False}, result["visual_matches"])
+        self.assertEqual(
+            {"board": False, "confidence": False}, result["visual_matches"]
+        )
 
     def test_missing_visual_comparison_is_null_not_successful_match(self):
         self.change_metadata("game_state", {})
         report = RecognitionEvidenceReplay(self.manifest).run()
-        self.assertEqual({"board": None, "confidence": None}, report["frames"]["last_capture"]["visual_matches"])
+        self.assertEqual(
+            {"board": None, "confidence": None},
+            report["frames"]["last_capture"]["visual_matches"],
+        )
 
     def test_empty_frames_invalid_schema_and_manifest_size_are_rejected(self):
-        for payload in ({"schema": "unknown"}, {"schema": "2048-recognition-evidence/v1", "frames": {}}):
+        for payload in (
+            {"schema": "unknown"},
+            {"schema": "2048-recognition-evidence/v1", "frames": {}},
+        ):
             with self.subTest(payload=payload):
                 self.manifest.write_text(json.dumps(payload), encoding="utf-8")
                 with self.assertRaises(ValueError):
@@ -104,7 +122,8 @@ class RecognitionEvidenceReplayTests(unittest.TestCase):
         output, errors = io.StringIO(), io.StringIO()
         with (
             patch.object(sys, "argv", ["replay", str(self.manifest)]),
-            redirect_stdout(output), redirect_stderr(errors),
+            redirect_stdout(output),
+            redirect_stderr(errors),
             self.assertRaises(SystemExit) as raised,
         ):
             main()

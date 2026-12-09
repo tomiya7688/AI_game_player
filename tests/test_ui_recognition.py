@@ -51,9 +51,17 @@ class UiRecognitionTest(unittest.TestCase):
         self.assertIn("bright_region", batch.elements[0].source)
 
     def test_multiple_detectors_fuse_source_and_confidence(self):
-        first = FakeProvider("shape", [DetectedElement("a", "button", (4, 3, 8, 4), "shape", 0.7, "START")])
-        second = FakeProvider("edge", [DetectedElement("b", "button", (4, 3, 8, 4), "edge", 0.6, " start ")])
-        pipeline = UiDetectionPipeline([UiProviderConfig(first), UiProviderConfig(second)])
+        first = FakeProvider(
+            "shape",
+            [DetectedElement("a", "button", (4, 3, 8, 4), "shape", 0.7, "START")],
+        )
+        second = FakeProvider(
+            "edge",
+            [DetectedElement("b", "button", (4, 3, 8, 4), "edge", 0.6, " start ")],
+        )
+        pipeline = UiDetectionPipeline(
+            [UiProviderConfig(first), UiProviderConfig(second)]
+        )
         batch = pipeline.detect_batch(make_frame())
         self.assertEqual(len(batch.elements), 1)
         self.assertGreater(batch.elements[0].confidence, 0.7)
@@ -62,8 +70,12 @@ class UiRecognitionTest(unittest.TestCase):
 
     def test_provider_failure_is_isolated(self):
         broken = FakeProvider("broken", error="model load failed")
-        healthy = FakeProvider("healthy", [DetectedElement("ok", "button", (4, 3, 8, 4), "healthy", 0.8)])
-        batch = UiDetectionPipeline([UiProviderConfig(broken), UiProviderConfig(healthy)]).detect_batch(make_frame())
+        healthy = FakeProvider(
+            "healthy", [DetectedElement("ok", "button", (4, 3, 8, 4), "healthy", 0.8)]
+        )
+        batch = UiDetectionPipeline(
+            [UiProviderConfig(broken), UiProviderConfig(healthy)]
+        ).detect_batch(make_frame())
         self.assertEqual(len(batch.elements), 1)
         status = next(value for value in batch.statuses if value.provider == "broken")
         self.assertEqual(status.state, "error")
@@ -73,9 +85,24 @@ class UiRecognitionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             memory = UiRecognitionMemory(Path(directory) / "ui_memory.json")
             frame = make_frame()
-            element = DetectedElement("start", "button", (4, 3, 8, 4), "generic", 0.95, "START")
-            positive = memory.record("game-a", frame, element, interaction_id="click", transition_id="menu->play")
-            negative = memory.record("game-a", frame, element, sample_kind="hard_negative", interaction_id="ignore", transition_id="none")
+            element = DetectedElement(
+                "start", "button", (4, 3, 8, 4), "generic", 0.95, "START"
+            )
+            positive = memory.record(
+                "game-a",
+                frame,
+                element,
+                interaction_id="click",
+                transition_id="menu->play",
+            )
+            negative = memory.record(
+                "game-a",
+                frame,
+                element,
+                sample_kind="hard_negative",
+                interaction_id="ignore",
+                transition_id="none",
+            )
             loaded = memory.samples("game-a")
             self.assertEqual(len(loaded), 2)
             self.assertEqual(positive.visual_id, negative.visual_id)
@@ -87,12 +114,17 @@ class UiRecognitionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             memory = UiRecognitionMemory(Path(directory) / "ui_memory.json")
             frame = make_frame()
-            element = DetectedElement("start", "button", (4, 3, 8, 4), "generic", 0.95, "START")
+            element = DetectedElement(
+                "start", "button", (4, 3, 8, 4), "generic", 0.95, "START"
+            )
             memory.record("game-a", frame, element)
             known = KnownUiDetector(memory, "game-a")
             generic = FakeProvider("heavy", [element])
             pipeline = UiDetectionPipeline(
-                [UiProviderConfig(known, generic=False), UiProviderConfig(generic, generic=True)],
+                [
+                    UiProviderConfig(known, generic=False),
+                    UiProviderConfig(generic, generic=True),
+                ],
                 known_threshold=0.8,
             )
             batch = pipeline.detect_batch(frame)
@@ -105,10 +137,15 @@ class UiRecognitionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             memory = UiRecognitionMemory(Path(directory) / "ui_memory.json")
             known = KnownUiDetector(memory, "game-a")
-            element = DetectedElement("start", "button", (4, 3, 8, 4), "generic", 0.9, "START")
+            element = DetectedElement(
+                "start", "button", (4, 3, 8, 4), "generic", 0.9, "START"
+            )
             generic = FakeProvider("heavy", [element])
             batch = UiDetectionPipeline(
-                [UiProviderConfig(known, generic=False), UiProviderConfig(generic, generic=True)]
+                [
+                    UiProviderConfig(known, generic=False),
+                    UiProviderConfig(generic, generic=True),
+                ]
             ).detect_batch(make_frame())
             self.assertTrue(batch.generic_used)
             self.assertEqual(generic.calls, 1)
@@ -118,8 +155,12 @@ class UiRecognitionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             memory = UiRecognitionMemory(Path(directory) / "ui_memory.json")
             frame = make_frame()
-            first = DetectedElement("a", "button", (4, 3, 8, 4), "generic", 0.9, "START")
-            second = DetectedElement("b", "button", (4, 3, 8, 4), "generic", 0.8, "NEXT")
+            first = DetectedElement(
+                "a", "button", (4, 3, 8, 4), "generic", 0.9, "START"
+            )
+            second = DetectedElement(
+                "b", "button", (4, 3, 8, 4), "generic", 0.8, "NEXT"
+            )
             memory.record("game-a", frame, first)
             self.assertEqual(memory.promote_cross_game(), [])
             memory.record("game-b", frame, second)
@@ -148,7 +189,9 @@ class UiRecognitionTest(unittest.TestCase):
 
     def test_detection_impact_separates_recall_from_wrong_operation(self):
         reference = [DetectedElement("a", "button", (0, 0, 10, 10), "reference", 1.0)]
-        impact = UiDetectionImpactEvaluator().assess(reference, [], "start", "quit", "quit")
+        impact = UiDetectionImpactEvaluator().assess(
+            reference, [], "start", "quit", "quit"
+        )
         self.assertEqual(impact.recall, 0.0)
         self.assertTrue(impact.decision_error)
         self.assertTrue(impact.execution_error)

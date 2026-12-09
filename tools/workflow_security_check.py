@@ -19,13 +19,17 @@ INHERITED_REUSABLE_WORKFLOW_SECRETS = "WFS007"
 MINIMUM_WAIVER_REASON_LENGTH = 10
 WORKFLOW_SUFFIXES = frozenset({".yml", ".yaml"})
 
-PERMISSIONS_LINE_PATTERN = re.compile(r"^(?P<indent> *)permissions\s*:\s*(?P<value>.*)$")
+PERMISSIONS_LINE_PATTERN = re.compile(
+    r"^(?P<indent> *)permissions\s*:\s*(?P<value>.*)$"
+)
 OVERBROAD_PERMISSION_PATTERN = re.compile(
     r"(?:\b(?:read|write)-all\b|"
     r"\b[A-Za-z0-9_-]+\s*:\s*['\"]?write(?:['\"])?(?=\s|#|,|}|$))",
     re.IGNORECASE,
 )
-DANGEROUS_TRIGGER_PATTERN = re.compile(r"^\s*(?P<trigger>pull_request_target|workflow_run)\s*:", re.IGNORECASE)
+DANGEROUS_TRIGGER_PATTERN = re.compile(
+    r"^\s*(?P<trigger>pull_request_target|workflow_run)\s*:", re.IGNORECASE
+)
 INLINE_TRIGGER_PATTERN = re.compile(r"^on\s*:\s*(?P<value>.+)$", re.IGNORECASE)
 RUN_LINE_PATTERN = re.compile(r"^(?P<indent> *)-?\s*run\s*:\s*(?P<value>.*)$")
 BLOCK_SCALAR_PATTERN = re.compile(r"[|>](?:[+-]?\d)?[+-]?")
@@ -36,7 +40,9 @@ UNTRUSTED_SHELL_EXPRESSION_PATTERN = re.compile(
     r")",
     re.IGNORECASE,
 )
-SECRET_SHELL_EXPRESSION_PATTERN = re.compile(r"\$\{\{\s*secrets\.[^}]+\}\}", re.IGNORECASE)
+SECRET_SHELL_EXPRESSION_PATTERN = re.compile(
+    r"\$\{\{\s*secrets\.[^}]+\}\}", re.IGNORECASE
+)
 CHECKOUT_STEP_PATTERN = re.compile(
     r"^(?P<indent> *)-\s*uses\s*:\s*['\"]?actions/checkout(?:@[^'\"\s]+)?['\"]?\s*$",
     re.IGNORECASE,
@@ -44,8 +50,12 @@ CHECKOUT_STEP_PATTERN = re.compile(
 PERSIST_CHECKOUT_CREDENTIALS_PATTERN = re.compile(
     r"^\s*persist-credentials\s*:\s*(?P<value>[^\s#]+)", re.IGNORECASE
 )
-DOWNLOAD_ARTIFACT_PATTERN = re.compile(r"actions/download-artifact(?:@|\s|$)", re.IGNORECASE)
-INHERIT_SECRETS_PATTERN = re.compile(r"^\s*secrets\s*:\s*['\"]?inherit['\"]?\s*$", re.IGNORECASE)
+DOWNLOAD_ARTIFACT_PATTERN = re.compile(
+    r"actions/download-artifact(?:@|\s|$)", re.IGNORECASE
+)
+INHERIT_SECRETS_PATTERN = re.compile(
+    r"^\s*secrets\s*:\s*['\"]?inherit['\"]?\s*$", re.IGNORECASE
+)
 WAIVER_PATTERN = re.compile(
     r"#\s*workflow-security:\s*waive\s+(?P<rule>WFS\d{3})\s+"
     r"until=(?P<expiry>\d{4}-\d{2}-\d{2})\s+reason=(?P<reason>.+?)\s*$",
@@ -77,7 +87,11 @@ def _split_yaml_comment(line: str) -> tuple[str, str | None]:
         if quote == character:
             quote = None
             continue
-        if quote is None and character == "#" and (position == 0 or line[position - 1].isspace()):
+        if (
+            quote is None
+            and character == "#"
+            and (position == 0 or line[position - 1].isspace())
+        ):
             return line[:position], line[position + 1 :]
     return line, None
 
@@ -120,7 +134,10 @@ def _add_finding(
 
 
 def _check_permissions(
-    lines: list[str], workflow_path: Path, current_date: date, findings: list[WorkflowFinding]
+    lines: list[str],
+    workflow_path: Path,
+    current_date: date,
+    findings: list[WorkflowFinding],
 ) -> None:
     top_level_permissions_found = False
     active_permissions_indent: int | None = None
@@ -131,7 +148,10 @@ def _check_permissions(
             continue
 
         indentation = len(uncommented_line) - len(uncommented_line.lstrip(" "))
-        if active_permissions_indent is not None and indentation <= active_permissions_indent:
+        if (
+            active_permissions_indent is not None
+            and indentation <= active_permissions_indent
+        ):
             active_permissions_indent = None
 
         permission_match = PERMISSIONS_LINE_PATTERN.match(uncommented_line)
@@ -141,7 +161,10 @@ def _check_permissions(
             if indentation == 0:
                 top_level_permissions_found = True
             permission_value = permission_match.group("value")
-        elif active_permissions_indent is not None and indentation > active_permissions_indent:
+        elif (
+            active_permissions_indent is not None
+            and indentation > active_permissions_indent
+        ):
             permission_value = uncommented_line.strip()
         else:
             permission_value = ""
@@ -181,7 +204,12 @@ def _find_dangerous_trigger(uncommented_line: str) -> str | None:
         return None
 
     trigger_value = inline_trigger_match.group("value")
-    trigger_names = {name.lower() for name in re.findall(r"\b(pull_request_target|workflow_run)\b", trigger_value, re.I)}
+    trigger_names = {
+        name.lower()
+        for name in re.findall(
+            r"\b(pull_request_target|workflow_run)\b", trigger_value, re.I
+        )
+    }
     if "pull_request_target" in trigger_names:
         return "pull_request_target"
     if "workflow_run" in trigger_names:
@@ -190,7 +218,10 @@ def _find_dangerous_trigger(uncommented_line: str) -> str | None:
 
 
 def _check_triggers_and_artifacts(
-    lines: list[str], workflow_path: Path, current_date: date, findings: list[WorkflowFinding]
+    lines: list[str],
+    workflow_path: Path,
+    current_date: date,
+    findings: list[WorkflowFinding],
 ) -> None:
     workflow_run_line: int | None = None
 
@@ -247,7 +278,9 @@ def _iter_run_script_lines(lines: list[str]) -> Iterator[tuple[int, str, str]]:
         while continuation_index < len(lines):
             continuation_line = lines[continuation_index]
             if continuation_line.strip():
-                continuation_indentation = len(continuation_line) - len(continuation_line.lstrip(" "))
+                continuation_indentation = len(continuation_line) - len(
+                    continuation_line.lstrip(" ")
+                )
                 if continuation_indentation <= run_indentation:
                     break
                 yield continuation_index + 1, continuation_line, continuation_line
@@ -255,7 +288,10 @@ def _iter_run_script_lines(lines: list[str]) -> Iterator[tuple[int, str, str]]:
 
 
 def _check_shell_interpolation(
-    lines: list[str], workflow_path: Path, current_date: date, findings: list[WorkflowFinding]
+    lines: list[str],
+    workflow_path: Path,
+    current_date: date,
+    findings: list[WorkflowFinding],
 ) -> None:
     for line_number, script_text, source_line in _iter_run_script_lines(lines):
         if UNTRUSTED_SHELL_EXPRESSION_PATTERN.search(script_text):
@@ -281,7 +317,10 @@ def _check_shell_interpolation(
 
 
 def _check_checkout_credentials(
-    lines: list[str], workflow_path: Path, current_date: date, findings: list[WorkflowFinding]
+    lines: list[str],
+    workflow_path: Path,
+    current_date: date,
+    findings: list[WorkflowFinding],
 ) -> None:
     for line_index, source_line in enumerate(lines):
         uncommented_line = _remove_yaml_comment(source_line)
@@ -304,7 +343,9 @@ def _check_checkout_credentials(
                 )
                 if step_line_indentation <= step_indentation:
                     break
-            credential_match = PERSIST_CHECKOUT_CREDENTIALS_PATTERN.match(uncommented_step_line)
+            credential_match = PERSIST_CHECKOUT_CREDENTIALS_PATTERN.match(
+                uncommented_step_line
+            )
             if credential_match is not None:
                 credential_value = credential_match.group("value").strip("\"'").lower()
                 credential_line = step_line
@@ -312,7 +353,11 @@ def _check_checkout_credentials(
             following_index += 1
 
         if credential_value != "false":
-            finding_line_number = credential_line_number if credential_value == "true" else checkout_line_number
+            finding_line_number = (
+                credential_line_number
+                if credential_value == "true"
+                else checkout_line_number
+            )
             _add_finding(
                 findings,
                 workflow_path,
@@ -325,7 +370,10 @@ def _check_checkout_credentials(
 
 
 def _check_reusable_workflow_secrets(
-    lines: list[str], workflow_path: Path, current_date: date, findings: list[WorkflowFinding]
+    lines: list[str],
+    workflow_path: Path,
+    current_date: date,
+    findings: list[WorkflowFinding],
 ) -> None:
     for line_number, source_line in enumerate(lines, start=1):
         if INHERIT_SECRETS_PATTERN.match(_remove_yaml_comment(source_line)):
@@ -350,26 +398,38 @@ def scan_workflow_text(
     findings: list[WorkflowFinding] = []
 
     _check_permissions(source_lines, workflow_path, validation_date, findings)
-    _check_triggers_and_artifacts(source_lines, workflow_path, validation_date, findings)
+    _check_triggers_and_artifacts(
+        source_lines, workflow_path, validation_date, findings
+    )
     _check_shell_interpolation(source_lines, workflow_path, validation_date, findings)
     _check_checkout_credentials(source_lines, workflow_path, validation_date, findings)
-    _check_reusable_workflow_secrets(source_lines, workflow_path, validation_date, findings)
+    _check_reusable_workflow_secrets(
+        source_lines, workflow_path, validation_date, findings
+    )
     return findings
 
 
-def scan_workflow_path(workflow_path: Path, current_date: date | None = None) -> list[WorkflowFinding]:
+def scan_workflow_path(
+    workflow_path: Path, current_date: date | None = None
+) -> list[WorkflowFinding]:
     if not workflow_path.exists():
         raise FileNotFoundError(f"workflow path does not exist: {workflow_path}")
     if workflow_path.is_file():
         if workflow_path.suffix.lower() not in WORKFLOW_SUFFIXES:
             return []
-        return scan_workflow_text(workflow_path.read_text(encoding="utf-8"), workflow_path, current_date)
+        return scan_workflow_text(
+            workflow_path.read_text(encoding="utf-8"), workflow_path, current_date
+        )
 
     workflow_files = sorted(
-        path for path in workflow_path.rglob("*") if path.is_file() and path.suffix.lower() in WORKFLOW_SUFFIXES
+        path
+        for path in workflow_path.rglob("*")
+        if path.is_file() and path.suffix.lower() in WORKFLOW_SUFFIXES
     )
     if not workflow_files:
-        raise FileNotFoundError(f"no .yml or .yaml workflow files found under: {workflow_path}")
+        raise FileNotFoundError(
+            f"no .yml or .yaml workflow files found under: {workflow_path}"
+        )
     return [
         finding
         for workflow_file in workflow_files
@@ -393,15 +453,21 @@ def main() -> int:
     arguments = parser.parse_args()
 
     try:
-        findings = [finding for path in arguments.paths for finding in scan_workflow_path(path)]
+        findings = [
+            finding for path in arguments.paths for finding in scan_workflow_path(path)
+        ]
     except (OSError, UnicodeError) as error:
         print(f"WORKFLOW SECURITY CHECK ERROR: {error}", file=sys.stderr)
         return 2
 
     for finding in findings:
-        print(f"E {finding.rule} {finding.workflow_path}:{finding.line_number} {finding.message}")
+        print(
+            f"E {finding.rule} {finding.workflow_path}:{finding.line_number} {finding.message}"
+        )
     if findings:
-        print(f"WORKFLOW SECURITY CHECK FAILED findings={len(findings)}", file=sys.stderr)
+        print(
+            f"WORKFLOW SECURITY CHECK FAILED findings={len(findings)}", file=sys.stderr
+        )
         return 1
     print("WORKFLOW SECURITY CHECK OK")
     return 0

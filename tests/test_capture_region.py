@@ -43,11 +43,18 @@ class CaptureRegionTest(unittest.TestCase):
     def test_window_mode_keeps_frame_and_requires_a_selected_window(self):
         region = CaptureRegion(CaptureRegionMode.WINDOW)
         frame = crop_screen_frame(
-            patterned_frame(2, 2, screen_bounds=PixelRect(10, 20, 2, 2), window_bounds=PixelRect(10, 20, 2, 2)),
+            patterned_frame(
+                2,
+                2,
+                screen_bounds=PixelRect(10, 20, 2, 2),
+                window_bounds=PixelRect(10, 20, 2, 2),
+            ),
             region,
         )
 
-        self.assertEqual(frame.bgra, bytes((0, 0, 0, 255, 1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255)))
+        self.assertEqual(
+            frame.bgra, bytes((0, 0, 0, 255, 1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255))
+        )
         self.assertEqual(region.capture_handle(123), 123)
         with self.assertRaisesRegex(ValueError, "対象ウィンドウが必要"):
             region.capture_handle(None)
@@ -73,7 +80,9 @@ class CaptureRegionTest(unittest.TestCase):
         self.assertEqual(frame.capture_geometry.roi_to_window(0, 0), (1.0, 1.0))
         self.assertEqual(frame.capture_geometry.window_to_roi(2, 2), (1.0, 1.0))
         self.assertEqual(frame.capture_geometry.roi_to_normalized(1, 1), (0.5, 2 / 3))
-        self.assertEqual(frame.capture_geometry.normalized_to_roi(0.5, 2 / 3), (1.0, 1.0))
+        self.assertEqual(
+            frame.capture_geometry.normalized_to_roi(0.5, 2 / 3), (1.0, 1.0)
+        )
 
     def test_fixed_region_fails_instead_of_silently_clipping_screen_edges(self):
         region = CaptureRegion(CaptureRegionMode.FIXED_REGION, PixelRect(3, 0, 2, 1))
@@ -110,7 +119,9 @@ class CaptureRegionTest(unittest.TestCase):
         self.assertEqual((resized_frame.width, resized_frame.height), (4, 4))
         self.assertEqual(first_frame.capture_geometry.roi_to_window(0, 0), (1.0, 1.0))
         self.assertEqual(resized_frame.capture_geometry.roi_to_window(0, 0), (2.0, 1.0))
-        self.assertEqual(resized_frame.capture_geometry.roi_to_screen(0, 0), (202.0, 301.0))
+        self.assertEqual(
+            resized_frame.capture_geometry.roi_to_screen(0, 0), (202.0, 301.0)
+        )
 
     def test_relative_region_rejects_missing_window_bounds(self):
         region = CaptureRegion(

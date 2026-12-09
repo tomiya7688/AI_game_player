@@ -6,22 +6,25 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_cloud.py\"; rc=$?; if [ $rc -eq 49 ] || [ $rc -eq 127 ]; then python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_cloud.py\"; rc=$?; fi; exit $rc",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_cloud.py\"",
             "timeout": 30
           }
         ]
-      }
-    ],
-    "UserPromptSubmit": [
+      },
       {
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/prompt_cloud.py\"; rc=$?; if [ $rc -eq 49 ] || [ $rc -eq 127 ]; then python \"$CLAUDE_PROJECT_DIR/.claude/hooks/prompt_cloud.py\"; rc=$?; fi; exit $rc",
-            "timeout": 30
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_push_batch.py\"",
+            "timeout": 10
           }
         ]
       }
     ]
-  }
+  },
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 150000,
+  "precomputeCompactionEnabled": true,
+  "bashOutputMaxChars": 12000
 }

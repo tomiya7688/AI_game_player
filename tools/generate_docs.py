@@ -79,7 +79,9 @@ def generated_documents(root: Path, config: dict) -> list[GeneratedDocument]:
                 )
             )
     if config["docs"].get("doc_index", False):
-        documents.append(GeneratedDocument(root / paths["doc_index"], render_doc_index(root)))
+        documents.append(
+            GeneratedDocument(root / paths["doc_index"], render_doc_index(root))
+        )
     return documents
 
 
@@ -96,14 +98,21 @@ def stale_documents(documents: list[GeneratedDocument]) -> list[Path]:
     return [
         document.path
         for document in documents
-        if not document.path.exists() or document.path.read_text(encoding="utf-8") != document.content
+        if not document.path.exists()
+        or document.path.read_text(encoding="utf-8") != document.content
     ]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate or verify code-derived Mermaid documentation")
-    parser.add_argument("--check", action="store_true", help="fail if generated files are stale")
-    parser.add_argument("--config", type=Path, help="configuration path relative to the project root")
+    parser = argparse.ArgumentParser(
+        description="Generate or verify code-derived Mermaid documentation"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="fail if generated files are stale"
+    )
+    parser.add_argument(
+        "--config", type=Path, help="configuration path relative to the project root"
+    )
     args = parser.parse_args()
 
     root = project_root()

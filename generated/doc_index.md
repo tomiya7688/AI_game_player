@@ -79,7 +79,7 @@
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
 | [`doc/design/issue-173-evaluation-runner.md`](../doc/design/issue-173-evaluation-runner.md) | Issue 173 Candidate Evaluation Runner 設計と検証 | 対象外: BoardGame Arena（756）のAdapter、prototypeの効果の測定、実runtimeへの配線、複数processの並列採点。 | #37（兄弟: #170 Challenger Update、#171 Promotion Gate）。最終確認日: 2026-11-08。 | - |
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
-| [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | tests/test_candidate_identity.pyと既存tests/test_candidate_merger.pyで次を検証します。 | - | - |
+| [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |
 | [`doc/design/issue-787-long-session-resource-stability-gate.md`](../doc/design/issue-787-long-session-resource-stability-gate.md) | Issue 787 Long-session Resource Stability Gate | 長時間のSessionで資源使用量が単調増加し続けないことを、peakだけでなくwarmup後の傾き・Session終了後の回収・複数Session反復のbaselineで判定するHarness /… | #785 | - |
@@ -99,6 +99,25 @@
 | [`doc/design/issue-866-decision-architecture.md`](../doc/design/issue-866-decision-architecture.md) | Issue 866 判断・操作の層構造と、モデル運用・学習・知識増築・データ圧縮の統合設計 | 設計資料のみ。 | #19 | 2026-11-08 |
 | [`doc/design/issue-868-human-cognition-tasks.md`](../doc/design/issue-868-human-cognition-tasks.md) | Issue 868 人間のゲームプレイ中の認知をタスクとして洗い出し、タスク別のモデル・手法を割り当てる | 設計資料のみ。 | #866 | 2026-11-08 |
 | [`doc/design/issue-895-reading-indexes.md`](../doc/design/issue-895-reading-indexes.md) | Issue 895 読む時のトークンを減らす目次・責務表・依存図の自動生成 | 設計書やソースを読む時に、探すためだけに読む量を減らす。 | #19 | 2026-11-09 |
+| [`doc/design/issue-905-oss-game-candidates.md`](../doc/design/issue-905-oss-game-candidates.md) | Issue 905 OSSゲーム候補の調査（実際に遊ばせる候補） | 自作の簡易ゲームだけで評価関数・認識・判断を磨くと、自作ゲームの癖に合わせ込んでしまいます。 | #905 | 2026-11-29 |
+| [`doc/design/issue-908-vizdoom-feasibility.md`](../doc/design/issue-908-vizdoom-feasibility.md) | Issue 908 ViZDoomの接続可否の検証結果 | ViZDoom 1.3.3 を、ディスプレイ無しのLinuxコンテナで実機検証しました。 | #908 | 2026-11-29 |
+| [`doc/design/issue-910-spd-screen-only-feasibility.md`](../doc/design/issue-910-spd-screen-only-feasibility.md) | Issue 910 Shattered Pixel Dungeon へ画面のみで接続する方法の調査 | Shattered Pixel Dungeon（以下SPD）v4.0.3 を、ディスプレイ無しのLinux上でビルドして起動し、画面の取得と入力の自動化を実機で確かめました。 | #910 | 2026-11-29 |
+| [`doc/design/issue-914-spd-connection-design.md`](../doc/design/issue-914-spd-connection-design.md) | Issue 914 Shattered Pixel Dungeon への画面のみ接続の設計 | SPD v4.0.3 に、画面から状態を取り、入力で操作する形で接続する設計です。 | #914 | 2026-11-29 |
+| [`doc/design/issue-917-spd-save-timing.md`](../doc/design/issue-917-spd-save-timing.md) | Issue 917 SPDのセーブの書き出しタイミング（死亡・勝利の記録は923） | SPD v4.0.3（:desktop:debug、Xvfb）のセーブの書き出しタイミングを、ファイルの更新を0.2秒間隔で監視して実機で確かめました。 | #917 | 2026-11-29 |
+| [`doc/design/issue-919-spd-screen-input.md`](../doc/design/issue-919-spd-screen-input.md) | Issue 919 SPDの画面取得と入力のAdapter | Xvfb上のSPDへ、画面（PNG）の取得とクリック・キー・待ちの入力を行うAdapterです。 | #919 | 2026-11-30 |
+| [`doc/design/issue-920-spd-save-reader.md`](../doc/design/issue-920-spd-save-reader.md) | Issue 920 SPDのセーブの読み取りと、認識した値との照合 | SPDのセーブ（gzip圧縮のJSON）を、読み取り専用で型つきの値にし、画面から認識した値と照合する部品です。 | #920 | 2026-11-30 |
+| [`doc/design/issue-921-spd-screen-recognition.md`](../doc/design/issue-921-spd-screen-recognition.md) | Issue 921 SPDの画面からの値の認識（調査） | Xvfb上のSPD（v4.0.3-INDEV、1280×720）の、ゲーム中の画面から、評価の対象にする値（階層・HP・レベル・経験値・メッセージ）を取れるかを、実機で調べました。 | #921 | 2026-11-30 |
+| [`doc/design/issue-923-spd-death-record.md`](../doc/design/issue-923-spd-death-record.md) | Issue 923 SPDの死亡の記録の実機確認 | SPD v4.0.3（:desktop:debug、Xvfb）で、ヒーローを餓死させ、死亡時の記録を実機で確かめました。 | #923 | 2026-11-29 |
+| [`doc/design/issue-929-spd-hud-glyph-recognition.md`](../doc/design/issue-929-spd-hud-glyph-recognition.md) | Issue 929 SPDのHUD数字のグリフ照合（調査） | この文書だけです。 | #929 | 2026-12-01 |
+| [`doc/design/issue-932-spd-hud-recognizer.md`](../doc/design/issue-932-spd-hud-recognizer.md) | Issue 932 SPDのHUD数字の認識部（グリフ照合） | SPDの画面（1280×720）のHP・最大HP・経験値・階層を、グリフのテンプレート照合で読む認識部を実装しました。 | #932 | 2026-12-01 |
+| [`doc/design/issue-933-spd-hud-measure.md`](../doc/design/issue-933-spd-hud-measure.md) | Issue 933 SPDのHUD認識の実機測定（第2回） | 収集と評価のスクリプトは、一時の作業場所 /tmp/spd/g929/（リポジトリ外）にあり、永続しません。 | #933 | 2026-12-03 |
+| [`doc/design/issue-940-spd-save-fresh.md`](../doc/design/issue-940-spd-save-fresh.md) | Issue 940 SPDのセーブのfresh判定規則 | SPDのセーブ（game.dat）が「いまの画面と同じ状態を表しているか」を、fresh（新しい）と呼びます。 | #940 | 2026-12-03 |
+| [`doc/design/issue-941-spd-recovery.md`](../doc/design/issue-941-spd-recovery.md) | Issue 941 SPDの画面取得の再試行と失敗分類、Windows方針 | 画面取得（ImageMagickのimport）は、一時的に失敗することがあります。 | #941 | 2026-12-04 |
+| [`doc/design/issue-942-spd-host-parallel.md`](../doc/design/issue-942-spd-host-parallel.md) | Issue 942 SpdHostの並列実行安全性と停止失敗の記録 | SpdHost（SPDをXvfb上で起動・停止する部品。 | #942 | 2026-12-04 |
+| [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
+| [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
+| [`doc/design/issue-960-spd-startup-timeout.md`](../doc/design/issue-960-spd-startup-timeout.md) | Issue 960 SpdHostの起動タイムアウトを、初回ビルドとそれ以降で分ける | SpdHostConfig（SPDを起動する設定。 | #960 | 2026-12-05 |
+| [`doc/design/issue-962-spd-host-limits.md`](../doc/design/issue-962-spd-host-limits.md) | Issue 962 SpdHostの既知の限界（4項目）を直す | SpdHost（SPDを仮想画面の中で起動する部品。 | #962 | 2026-12-09 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |
@@ -107,7 +126,7 @@
 | [`doc/guide/records_learning.md`](../doc/guide/records_learning.md) | ゲームを動かした記録は、どう残し、何に使う？ | このアプリは、画面を見て判断したことや入力の結果を、後で確かめられるように記録する仕組みを持っています。 | - | - |
 | [`doc/guide/safety.md`](../doc/guide/safety.md) | モデルが「押す」と答えたら、すぐゲームに入力される？ | このページは、操作の許可・拒否・確認運転・停止・記録を説明します。 | - | - |
 | [`doc/guide/target_and_current.md`](../doc/guide/target_and_current.md) | 目指す完成形と、いま動く仕組み | 以下の二つの図は、同じ完成度を表しません。 | - | - |
-| [`doc/guide/terms.md`](../doc/guide/terms.md) | 用語集：難しい言葉を日常の言葉に直す | 言葉の意味はページを開いたときにも説明します。 | - | - |
+| [`doc/guide/terms.md`](../doc/guide/terms.md) | 用語辞典：難しい言葉を日常の言葉に直す | このページは、プロジェクトの用語の辞典です。 | - | - |
 | [`doc/guide/writing_rules.md`](../doc/guide/writing_rules.md) | 詳しい資料の書き方と確認事項 | この様式は、長い説明を読みやすく分けるためのものです。 | - | - |
 | [`doc/licensing_rationale.md`](../doc/licensing_rationale.md) | ライセンス方針と、その意図 | この文書は法的なライセンス本文ではなく、AI Game Player Projectがなぜ現在のライセンス構成を選んでいるかを説明するためのものです。 | - | - |
 | [`doc/main保護方針.md`](../doc/main保護方針.md) | mainブランチ保護方針（Repository Ruleset） | この文書は、AI Game Playerのmainブランチへ、CIを通過していない変更が通常のマージ経路で入らないようにする設定と運用を説明します。 | - | - |
@@ -130,7 +149,7 @@
 | [`doc/学習診断機能説明書.md`](../doc/学習診断機能説明書.md) | 学習診断（Training Value / Error Diagnosis）機能説明書 | Issue 169（親 36）の実装範囲を説明します。 | - | - |
 | [`doc/提案メモ.md`](../doc/提案メモ.md) | (題名なし) | - | - | - |
 | [`doc/操作実行機能説明書.md`](../doc/操作実行機能説明書.md) | 操作実行 | ActionExecutor は安全評価済み候補の実行境界を提供する。 | - | - |
-| [`doc/根本目標.md`](../doc/根本目標.md) | 根本目標（最初に読む1ページ） | 作業を始める前に、次の3点に答えられることを確認します。 | - | - |
+| [`doc/根本目標.md`](../doc/根本目標.md) | 根本目標（最初に読む1ページ） | スローガン：このアプリは、世界で最も人間に近いゲームプレイヤーである賢者ミスクを作ることが目的です。 | - | - |
 | [`doc/独立テストゲーム集.md`](../doc/独立テストゲーム集.md) | 独立テストゲーム集の境界と検証 | 汎用プレイヤーを多様な画面・入力方式で検証するため、634で既存ゲーム追加commit a1b7214ca97b4d188f389c0f0efbe876ff67b151の独立成果物を統合します。 | - | - |
 | [`doc/画像解析機能説明書.md`](../doc/画像解析機能説明書.md) | 画像解析 | FrameAnalyzer はBGRAフレームを ScreenObservation へ変換する。 | - | - |
 | [`doc/画面キャプチャ機能説明書.md`](../doc/画面キャプチャ機能説明書.md) | 画面キャプチャ | WindowsScreenCapture は選択したウィンドウをWindows Graphics Capture（WGC）で取得し、WGCを開始できない場合は既存のWin32/GDI経路へ切り替える。 | - | - |

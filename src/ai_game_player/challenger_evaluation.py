@@ -130,16 +130,15 @@ def evaluate_candidate(
         champion_sha256=artifact.parent.sha256,
         challenger_sha256=artifact.challenger.sha256,
         target_cases=min(target["champion"].scored, target["challenger"].scored),
-        # #171 Gateの型は故障数を持たない。故障が増えた候補は回帰証拠を渡さず(0件)、Gateに insufficient_regression_cases で拒否させる。
-        regression_cases=(
-            0
-            if _failures_increased(summaries)
-            else min(regression["champion"].scored, regression["challenger"].scored)
-        ),
+        regression_cases=min(regression["champion"].scored, regression["challenger"].scored),
         target_baseline=target["champion"].accuracy,
         target_candidate=target["challenger"].accuracy,
         regression_baseline=regression["champion"].accuracy,
         regression_candidate=regression["challenger"].accuracy,
+        target_failures_champion=target["champion"].failed,
+        target_failures_challenger=target["challenger"].failed,
+        regression_failures_champion=regression["champion"].failed,
+        regression_failures_challenger=regression["challenger"].failed,
     )
     return evaluation, event
 
@@ -322,6 +321,10 @@ def _unsupported(
         target_candidate=0.0,
         regression_baseline=0.0,
         regression_candidate=0.0,
+        target_failures_champion=0,
+        target_failures_challenger=0,
+        regression_failures_champion=0,
+        regression_failures_challenger=0,
     )
     return evaluation, event
 
@@ -346,17 +349,6 @@ def _p95(values: list[float]) -> float:
         return 0.0
     ordered = sorted(values)
     return round(ordered[min(len(ordered) - 1, math.ceil(0.95 * len(ordered)) - 1)], 6)
-
-
-# {
-#   責務: [challengerのtarget/regression群で故障(例外・時間超過)がchampionより増えたかを判定する]
-#   処理: [各群のfailedを比較する] 引数: [summaries: 群別のArm集計] 戻り値: [増えたらTrue]
-# }
-def _failures_increased(summaries: dict[str, dict[str, ArmSummary]]) -> bool:
-    return any(
-        summaries[group]["challenger"].failed > summaries[group]["champion"].failed
-        for group in GROUPS
-    )
 
 
 def _signal(

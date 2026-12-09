@@ -39,14 +39,25 @@ class FrameAnalyzerTest(unittest.TestCase):
 
     def test_explicit_python_preprocessor_preserves_frame_features(self):
         frame = load_ppm(FIXTURES / "bright_button.ppm")
-        fallback = FrameAnalyzer(frame_preprocessor=PythonFramePreprocessor()).analyze(frame, "fallback")
+        fallback = FrameAnalyzer(frame_preprocessor=PythonFramePreprocessor()).analyze(
+            frame, "fallback"
+        )
         default = FrameAnalyzer().analyze(frame, "default")
 
-        for key in ("mean_rgb", "mean_brightness", "signature", "perceptual_hash", "image_candidates", "detected_elements"):
+        for key in (
+            "mean_rgb",
+            "mean_brightness",
+            "signature",
+            "perceptual_hash",
+            "image_candidates",
+            "detected_elements",
+        ):
             self.assertEqual(default.features[key], fallback.features[key], key)
 
     def test_fixture_image_emits_common_detected_element_and_legacy_candidate(self):
-        observation = FrameAnalyzer().analyze(load_ppm(FIXTURES / "bright_button.ppm"), "fixture")
+        observation = FrameAnalyzer().analyze(
+            load_ppm(FIXTURES / "bright_button.ppm"), "fixture"
+        )
         elements = observation.features["detected_elements"]
         self.assertEqual(len(elements), 1)
         self.assertEqual(elements[0]["source"], "bright_region")
@@ -54,7 +65,9 @@ class FrameAnalyzerTest(unittest.TestCase):
         candidates = observation.features["image_candidates"]
         self.assertEqual((candidates[0]["x"], candidates[0]["y"]), (3, 2))
 
-    def test_roi_candidates_are_mapped_to_window_coordinates_and_keep_geometry_metadata(self):
+    def test_roi_candidates_are_mapped_to_window_coordinates_and_keep_geometry_metadata(
+        self,
+    ):
         raw_frame = load_ppm(FIXTURES / "bright_button.ppm")
         geometry = CaptureGeometry(
             CaptureRegionMode.WINDOW_RELATIVE_REGION,
@@ -73,13 +86,22 @@ class FrameAnalyzerTest(unittest.TestCase):
         )
 
         self.assertEqual((observation.width, observation.height), (200, 100))
-        self.assertEqual(observation.features["image_candidates"][0]["bbox"], (12, 13, 3, 3))
         self.assertEqual(
-            (observation.features["image_candidates"][0]["x"], observation.features["image_candidates"][0]["y"]),
+            observation.features["image_candidates"][0]["bbox"], (12, 13, 3, 3)
+        )
+        self.assertEqual(
+            (
+                observation.features["image_candidates"][0]["x"],
+                observation.features["image_candidates"][0]["y"],
+            ),
             (13, 14),
         )
-        self.assertEqual(observation.features["capture_region"]["coordinate_space"], "window")
-        self.assertEqual(observation.features["capture_region"]["source"], "test:window-relative")
+        self.assertEqual(
+            observation.features["capture_region"]["coordinate_space"], "window"
+        )
+        self.assertEqual(
+            observation.features["capture_region"]["source"], "test:window-relative"
+        )
 
     def test_rejects_invalid_buffer(self):
         with self.assertRaises(ValueError):

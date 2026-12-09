@@ -8,13 +8,23 @@ from tools.run_windows_e2e import match_sample_control_to_image
 
 
 class Source:
-    def read(self): return ScreenObservation("menu",200,100),[ActionCandidate("configured","click","Configured",10,10,.8)]
+    def read(self):
+        return ScreenObservation("menu", 200, 100), [
+            ActionCandidate("configured", "click", "Configured", 10, 10, 0.8)
+        ]
+
+
 class PipelineTest(unittest.TestCase):
     def test_runs_source_to_decision(self):
         with tempfile.TemporaryDirectory() as d:
-            decision=DecisionPipeline(Source(),Path(d)).run([{"text":"Other","x":100,"y":20,"width":20,"height":10}],"start","careful")
-            self.assertEqual(decision.action_id,"configured")
-            self.assertTrue((Path(d)/"history.json").exists())
+            decision = DecisionPipeline(Source(), Path(d)).run(
+                [{"text": "Other", "x": 100, "y": 20, "width": 20, "height": 10}],
+                "start",
+                "careful",
+            )
+            self.assertEqual(decision.action_id, "configured")
+            self.assertTrue((Path(d) / "history.json").exists())
+
     def test_rejects_image_candidate_without_ui_evidence(self):
         class ImageSource:
             def read(self):
@@ -36,6 +46,7 @@ class PipelineTest(unittest.TestCase):
                     features={"image_candidates": image_candidates},
                 )
                 return observation, []
+
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "許可された操作候補がありません"):
                 DecisionPipeline(ImageSource(), Path(directory)).run()
@@ -65,7 +76,9 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(candidate.action_id, "advance-1")
         self.assertEqual(candidate.confidence, 1.0)
         self.assertEqual((candidate.x, candidate.y), (170, 130))
-        self.assertIsNone(match_sample_control_to_image(active_control, image_candidates * 2))
+        self.assertIsNone(
+            match_sample_control_to_image(active_control, image_candidates * 2)
+        )
 
     def test_sample_game_metadata_allows_uniform_capture_scaling_only(self):
         active_control = {
@@ -89,4 +102,6 @@ class PipelineTest(unittest.TestCase):
         self.assertIsNotNone(candidate)
         self.assertEqual(candidate.action_id, "advance-1")
         self.assertEqual(candidate.confidence, 1.0)
-        self.assertIsNone(match_sample_control_to_image(active_control, [mismatched_shape]))
+        self.assertIsNone(
+            match_sample_control_to_image(active_control, [mismatched_shape])
+        )

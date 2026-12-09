@@ -1,4 +1,5 @@
 import ctypes
+import json
 import queue
 import threading
 import unittest
@@ -84,7 +85,9 @@ class FakeUser32:
     #   戻り値: [int: 有効なスレッドID]
     # }
     def GetWindowThreadProcessId(self, _handle, process_id_pointer):
-        ctypes.cast(process_id_pointer, ctypes.POINTER(ctypes.c_ulong)).contents.value = self.process_id
+        ctypes.cast(
+            process_id_pointer, ctypes.POINTER(ctypes.c_ulong)
+        ).contents.value = self.process_id
         return 1
 
 
@@ -168,6 +171,24 @@ class FakeSessionController:
 #   フィールド: [fake Applicationとfake Win32 APIを各testで構成する]
 # }
 class LiveExecutionValidationTests(unittest.TestCase):
+    # {
+    #   "責務": {"setUp": "想定外のエラー表示で実物のダイアログが開き、テストが止まり続けるのを防ぐ"},
+    #   "処理": ["messagebox.showerrorを、内容を示して失敗させる偽物へ差し替える", "テスト終了時に元へ戻す"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def setUp(self):
+        # 表示を期待するテストは、各自のpatchでこの偽物をさらに差し替える
+        guard = patch.object(
+            app_module.messagebox,
+            "showerror",
+            side_effect=lambda title, message: self.fail(
+                f"想定外のエラー表示: {title}: {message}"
+            ),
+        )
+        guard.start()
+        self.addCleanup(guard.stop)
+
     def make_uninitialized_application(self):
         application = Application.__new__(Application)
         application.session_controller = FakeSessionController()
@@ -186,7 +207,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application.input_mode = FakeVariable(mode)
         application.selected_window_display_name_var = FakeVariable("Game")
         application.window_handles = handles or {}
-        application.window_process_ids = {name: 456 for name in application.window_handles}
+        application.window_process_ids = {
+            name: 456 for name in application.window_handles
+        }
         application._execution_in_progress = False
         return application
 
@@ -242,7 +265,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application.root = SimpleNamespace(after=lambda *_args: scheduled.append(True))
         application._closing = False
         completions = []
-        application._complete_session_step = lambda result=None: completions.append(result)
+        application._complete_session_step = lambda result=None: completions.append(
+            result
+        )
 
         with patch.object(app_module.messagebox, "showerror") as show_error:
             application._poll_background_results()
@@ -273,7 +298,17 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 run_token = application.controller.rearm_token
                 application._background_results = queue.Queue()
                 application._background_results.put(
-                    ("pipeline", 1, run_token, operation, result, None, False, None, None)
+                    (
+                        "pipeline",
+                        1,
+                        run_token,
+                        operation,
+                        result,
+                        None,
+                        False,
+                        None,
+                        None,
+                    )
                 )
                 application._execution_in_progress = True
                 application._execution_task_id = 1
@@ -282,7 +317,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 application.runtime_log = RecordingLog()
                 application.root = SimpleNamespace(after=lambda *_args: None)
                 application.shell = SimpleNamespace(
-                    set_latest_action=lambda action_id, detail: action_summaries.append((action_id, detail))
+                    set_latest_action=lambda action_id, detail: action_summaries.append(
+                        (action_id, detail)
+                    )
                 )
                 application._set_status = lambda _message: None
                 application._complete_session_step = lambda *_args: None
@@ -300,10 +337,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
         )
 
     # {
-    #   責務: [test_manual_capture_assessment_does_not_use_execution_generation: 手動画面取得の評価を実行停止状態から分離する]
-    #   処理: [停止中の手動取得では世代tokenを渡さず、連続実行stepでは現在tokenを渡す]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_manual_capture_assessment_does_not_use_execution_generation": "手動画面取得の評価を実行停止状態から分離する"},
+    #   "処理": ["停止中の手動取得では世代tokenを渡さないことを確認する", "連続実行stepでは現在tokenを渡すことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_manual_capture_assessment_does_not_use_execution_generation(self):
         observation = ScreenObservation("live", 1, 1, [])
@@ -313,16 +350,24 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 application = self.make_uninitialized_application()
                 application.window_handles = {}
                 application.selected_window_display_name_var = FakeVariable("Game")
-                application.capture_mode = FakeVariable(CaptureRegionMode.FULL_SCREEN.value)
-                application._active_capture_region = CaptureRegion(CaptureRegionMode.FULL_SCREEN)
-                application.obs = SimpleNamespace(delete=lambda *_args: None, insert=lambda *_args: None)
+                application.capture_mode = FakeVariable(
+                    CaptureRegionMode.FULL_SCREEN.value
+                )
+                application._active_capture_region = CaptureRegion(
+                    CaptureRegionMode.FULL_SCREEN
+                )
+                application.obs = SimpleNamespace(
+                    delete=lambda *_args: None, insert=lambda *_args: None
+                )
                 application.actions = SimpleNamespace(get=lambda *_args: "[]")
                 application.workflow_service = SimpleNamespace(
                     preview_observation=lambda captured, _candidates: SimpleNamespace(
-                        evaluation=[]
+                        evaluation=[], withheld=[]
                     )
                 )
-                application._display_step_evaluation = lambda _evaluation: None
+                application._display_step_evaluation = (
+                    lambda _evaluation, _withheld=None: None
+                )
                 application.runtime_log = RecordingLog()
                 application.controller = RunController()
                 if loop_step:
@@ -333,13 +378,16 @@ class LiveExecutionValidationTests(unittest.TestCase):
                     application.controller.stop("manual")
                     expected_token = None
                 started_assessments = []
-                application._start_assessment_worker = lambda captured_observation, **options: started_assessments.append(
-                    (captured_observation, options)
+                application._start_assessment_worker = (
+                    lambda captured_observation, **options: started_assessments.append(
+                        (captured_observation, options)
+                    )
                 )
                 captured_frames = []
                 application.observation_service = LiveObservationService(
-                    capture_frame=lambda handle: captured_frames.append(handle)
-                    or ScreenFrame(1, 1, bytes(4)),
+                    capture_frame=lambda handle: (
+                        captured_frames.append(handle) or ScreenFrame(1, 1, bytes(4))
+                    ),
                     analyzer_factory=lambda _ocr: SimpleNamespace(
                         analyze=lambda _frame, _screen_id: observation
                     ),
@@ -364,19 +412,32 @@ class LiveExecutionValidationTests(unittest.TestCase):
                 )
 
     # {
-    #   責務: [test_capture_screen_previews_observation_candidates_without_manual_candidates: GUIの画面取得がAutomation候補なしで画面由来候補を評価欄へ渡すことを検証する]
-    #   処理: [画面取得後に空のAutomation候補JSONとOCR/画像特徴をworkflowへ渡し、由来付き評価を表示することを確認する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_capture_screen_previews_observation_candidates_without_manual_candidates": "GUIの画面取得がAutomation候補なしで画面由来候補と保留候補を評価欄へ渡すことを検証する"},
+    #   "処理": ["画面を取得する", "空のAutomation候補JSONとOCR・画像特徴がworkflowへ渡ることを確認する", "評価結果と保留候補が表示処理へ渡ることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
-    def test_capture_screen_previews_observation_candidates_without_manual_candidates(self):
+    def test_capture_screen_previews_observation_candidates_without_manual_candidates(
+        self,
+    ):
         observation = ScreenObservation(
             "captured-title",
             640,
             480,
             features={
-                "ocr_candidates": [{"text": "START", "x": 20, "y": 30, "width": 80, "height": 32}],
-                "image_candidates": [{"action_id": "bright", "kind": "click", "label": "bright_region", "x": 40, "y": 46, "confidence": 0.0}],
+                "ocr_candidates": [
+                    {"text": "START", "x": 20, "y": 30, "width": 80, "height": 32}
+                ],
+                "image_candidates": [
+                    {
+                        "action_id": "bright",
+                        "kind": "click",
+                        "label": "bright_region",
+                        "x": 40,
+                        "y": 46,
+                        "confidence": 0.0,
+                    }
+                ],
             },
         )
         received_inputs = []
@@ -385,28 +446,35 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application.window_handles = {}
         application.selected_window_display_name_var = FakeVariable("Game")
         application.capture_mode = FakeVariable(CaptureRegionMode.FULL_SCREEN.value)
-        application._active_capture_region = CaptureRegion(CaptureRegionMode.FULL_SCREEN)
+        application._active_capture_region = CaptureRegion(
+            CaptureRegionMode.FULL_SCREEN
+        )
         application._apply_capture_region = lambda: None
         application.observation_service = SimpleNamespace(
             capture_observation=lambda _handle: observation
         )
-        application.obs = SimpleNamespace(delete=lambda *_args: None, insert=lambda *_args: None)
+        application.obs = SimpleNamespace(
+            delete=lambda *_args: None, insert=lambda *_args: None
+        )
         application.actions = SimpleNamespace(get=lambda *_args: "[]")
         application.workflow_service = SimpleNamespace(
-            preview_observation=lambda captured, candidates_json: received_inputs.append(
-                (captured, candidates_json)
-            )
-            or SimpleNamespace(
-                evaluation=[
-                    {
-                        "action_id": "ocr-0",
-                        "accepted": True,
-                        "sources": ["ocr", "image"],
-                    }
-                ]
+            preview_observation=lambda captured, candidates_json: (
+                received_inputs.append((captured, candidates_json))
+                or SimpleNamespace(
+                    evaluation=[
+                        {
+                            "action_id": "ocr-0",
+                            "accepted": True,
+                            "sources": ["ocr", "image"],
+                        }
+                    ],
+                    withheld=[{"action_id": "dup", "status": "withheld"}],
+                )
             )
         )
-        application._display_step_evaluation = displayed_evaluations.append
+        application._display_step_evaluation = lambda evaluation, withheld=None: (
+            displayed_evaluations.append((evaluation, withheld))
+        )
         application.runtime_log = RecordingLog()
         application._start_assessment_worker = lambda *_args, **_kwargs: None
 
@@ -414,23 +482,70 @@ class LiveExecutionValidationTests(unittest.TestCase):
         self.assertEqual(received_inputs, [(observation, "[]")])
         self.assertEqual(
             displayed_evaluations,
-            [[{"action_id": "ocr-0", "accepted": True, "sources": ["ocr", "image"]}]],
+            [
+                (
+                    [
+                        {
+                            "action_id": "ocr-0",
+                            "accepted": True,
+                            "sources": ["ocr", "image"],
+                        }
+                    ],
+                    [{"action_id": "dup", "status": "withheld"}],
+                )
+            ],
         )
 
-    def test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input(self):
+    # {
+    #   "責務": {"test_step_evaluation_shows_withheld_candidates_after_the_evaluation": "評価欄が評価結果の後ろに保留候補を表示することを検証する"},
+    #   "処理": ["書込みを記録する偽の評価欄を用意する", "保留候補ありと省略の両方で表示処理を呼ぶ", "書き込まれたJSONと元の評価結果が変わらないことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_step_evaluation_shows_withheld_candidates_after_the_evaluation(self):
+        evaluation = [{"action_id": "ocr-0", "accepted": True}]
+        withheld = [{"action_id": "dup", "status": "withheld", "explanation": "保留"}]
+        inserted = []
+        application = self.make_uninitialized_application()
+        application.evaluation = SimpleNamespace(
+            delete=lambda *_args: None,
+            insert=lambda _index, value: inserted.append(value),
+        )
+
+        application._display_step_evaluation(evaluation, withheld)
+        application._display_step_evaluation(evaluation)
+
+        self.assertEqual(json.loads(inserted[0]), evaluation + withheld)
+        self.assertIn("保留", inserted[0])
+        self.assertEqual(json.loads(inserted[1]), evaluation)
+        self.assertEqual(len(evaluation), 1)
+
+    # {
+    #   "責務": {"test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input": "同じ題名のwindowがあっても、選んだwindowを画面取得と入力の対象に保つ"},
+    #   "処理": ["同じ題名の2つのwindowを一覧にする", "選択を切り替えて状態表示を確認する", "画面取得と入力が選択中のwindowを使うことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_duplicate_title_selection_keeps_the_selected_window_for_capture_and_input(
+        self,
+    ):
         first_window = WindowInfo(0x101, "Game", 456)
         second_window = WindowInfo(0x202, "Game", 456)
         application = self.make_uninitialized_application()
         application.runtime_log = RecordingLog()
         application.window_selector_combobox = {}
-        application.selected_window_display_name_var = FakeVariable(first_window.display_name)
+        application.selected_window_display_name_var = FakeVariable(
+            first_window.display_name
+        )
         application.window_selection_status_var = FakeVariable("")
 
         with (
             patch.object(
                 app_module,
                 "WindowsWindowSelector",
-                return_value=SimpleNamespace(list_windows=lambda: [first_window, second_window]),
+                return_value=SimpleNamespace(
+                    list_windows=lambda: [first_window, second_window]
+                ),
             ),
             patch.object(app_module.messagebox, "showerror"),
         ):
@@ -442,9 +557,16 @@ class LiveExecutionValidationTests(unittest.TestCase):
             application.window_selector_combobox["values"],
             [first_window.display_name, second_window.display_name],
         )
-        self.assertEqual(application.window_handles[first_window.display_name], first_window.handle)
-        self.assertEqual(application.window_handles[second_window.display_name], second_window.handle)
-        self.assertEqual(application.window_process_ids[second_window.display_name], second_window.process_id)
+        self.assertEqual(
+            application.window_handles[first_window.display_name], first_window.handle
+        )
+        self.assertEqual(
+            application.window_handles[second_window.display_name], second_window.handle
+        )
+        self.assertEqual(
+            application.window_process_ids[second_window.display_name],
+            second_window.process_id,
+        )
         self.assertEqual(
             application.window_selection_status_var.get(),
             f"選択中の対象: {first_window.display_name}",
@@ -460,14 +582,20 @@ class LiveExecutionValidationTests(unittest.TestCase):
         observation = ScreenObservation("selected-window", 100, 100, [])
         application._apply_capture_region = lambda: None
         application.observation_service = SimpleNamespace(
-            capture_observation=lambda handle: captured_handles.append(handle) or observation
+            capture_observation=lambda handle: (
+                captured_handles.append(handle) or observation
+            )
         )
-        application.obs = SimpleNamespace(delete=lambda *_args: None, insert=lambda *_args: None)
+        application.obs = SimpleNamespace(
+            delete=lambda *_args: None, insert=lambda *_args: None
+        )
         application.actions = SimpleNamespace(get=lambda *_args: "[]")
         application.workflow_service = SimpleNamespace(
-            preview_observation=lambda _captured, _candidates: SimpleNamespace(evaluation=[])
+            preview_observation=lambda _captured, _candidates: SimpleNamespace(
+                evaluation=[], withheld=[]
+            )
         )
-        application._display_step_evaluation = lambda _evaluation: None
+        application._display_step_evaluation = lambda _evaluation, _withheld=None: None
         application.controller = SimpleNamespace(rearm_token=None)
         application._start_assessment_worker = lambda *_args, **_kwargs: None
 
@@ -479,18 +607,29 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application._session_dry_run = False
         application._application_settings = lambda: object()
         application.workflow_service = SimpleNamespace(
-            create_session_runtime=lambda _settings, **arguments: runtime_arguments.append(arguments)
-            or "session-runtime"
+            create_session_runtime=lambda _settings, **arguments: (
+                runtime_arguments.append(arguments) or "session-runtime"
+            )
         )
         application.controller = object()
 
-        fake_user32 = FakeUser32({first_window.handle, second_window.handle}, process_id=second_window.process_id)
-        with patch.object(app_module.ctypes, "windll", SimpleNamespace(user32=fake_user32), create=True):
+        fake_user32 = FakeUser32(
+            {first_window.handle, second_window.handle},
+            process_id=second_window.process_id,
+        )
+        with patch.object(
+            app_module.ctypes,
+            "windll",
+            SimpleNamespace(user32=fake_user32),
+            create=True,
+        ):
             runtime = application._create_session_runtime()
 
         self.assertEqual(runtime, "session-runtime")
         self.assertEqual(runtime_arguments[0]["window_handle"], second_window.handle)
-        self.assertEqual(runtime_arguments[0]["window_process_id"], second_window.process_id)
+        self.assertEqual(
+            runtime_arguments[0]["window_process_id"], second_window.process_id
+        )
 
     def test_refresh_windows_clears_a_target_that_is_no_longer_available(self):
         previous_window = WindowInfo(0x101, "Old Game", 456)
@@ -498,7 +637,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application = self.make_uninitialized_application()
         application.runtime_log = RecordingLog()
         application.window_selector_combobox = {}
-        application.selected_window_display_name_var = FakeVariable(previous_window.display_name)
+        application.selected_window_display_name_var = FakeVariable(
+            previous_window.display_name
+        )
         application.window_selection_status_var = FakeVariable("")
 
         with patch.object(
@@ -508,17 +649,30 @@ class LiveExecutionValidationTests(unittest.TestCase):
         ):
             application.refresh_windows()
 
-        self.assertEqual(application.window_selector_combobox["values"], [available_window.display_name])
+        self.assertEqual(
+            application.window_selector_combobox["values"],
+            [available_window.display_name],
+        )
         self.assertEqual(application.selected_window_display_name_var.get(), "")
-        self.assertEqual(application.window_selection_status_var.get(), "対象ウィンドウを選択してください。")
-        self.assertEqual(application.window_handles, {available_window.display_name: available_window.handle})
+        self.assertEqual(
+            application.window_selection_status_var.get(),
+            "対象ウィンドウを選択してください。",
+        )
+        self.assertEqual(
+            application.window_handles,
+            {available_window.display_name: available_window.handle},
+        )
 
-    def test_refresh_windows_without_candidates_clears_selection_and_explains_next_step(self):
+    def test_refresh_windows_without_candidates_clears_selection_and_explains_next_step(
+        self,
+    ):
         previous_window = WindowInfo(0x101, "Closed Game", 456)
         application = self.make_uninitialized_application()
         application.runtime_log = RecordingLog()
         application.window_selector_combobox = {}
-        application.selected_window_display_name_var = FakeVariable(previous_window.display_name)
+        application.selected_window_display_name_var = FakeVariable(
+            previous_window.display_name
+        )
         application.window_selection_status_var = FakeVariable("")
 
         with patch.object(
@@ -540,7 +694,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application = self.make_uninitialized_application()
         application.runtime_log = RecordingLog()
         application.window_selector_combobox = {}
-        application.selected_window_display_name_var = FakeVariable(previous_window.display_name)
+        application.selected_window_display_name_var = FakeVariable(
+            previous_window.display_name
+        )
         application.window_selection_status_var = FakeVariable("")
 
         def fail_to_list_windows():
@@ -578,7 +734,19 @@ class LiveExecutionValidationTests(unittest.TestCase):
         assessment = OutcomeAssessment("ongoing", 0.6, "ゲームは継続中です")
         displayed_statuses = []
         application._background_results = queue.Queue()
-        application._background_results.put(("assessment", 1, None, "assessment", assessment, None, False, observation, None))
+        application._background_results.put(
+            (
+                "assessment",
+                1,
+                None,
+                "assessment",
+                assessment,
+                None,
+                False,
+                observation,
+                None,
+            )
+        )
         application._latest_assessment_task_id = 1
         application.controller = RunController()
         application.controller.start()
@@ -587,7 +755,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application.provider = FakeVariable("Rule")
         application.previous_observation = previous_observation
         application.current_assessment = None
-        application.outcome = SimpleNamespace(config=lambda **values: displayed_statuses.append(values["text"]))
+        application.outcome = SimpleNamespace(
+            config=lambda **values: displayed_statuses.append(values["text"])
+        )
         application.root = SimpleNamespace(after=lambda *_args: None)
 
         application._poll_background_results()
@@ -595,7 +765,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         self.assertIs(application.previous_observation, observation)
         self.assertIs(application.current_assessment, assessment)
         self.assertEqual(displayed_statuses, ["状態: ongoing (60%)"])
-        self.assertEqual(application.runtime_log.records[-1][0:2], ("outcome", "ゲームは継続中です"))
+        self.assertEqual(
+            application.runtime_log.records[-1][0:2], ("outcome", "ゲームは継続中です")
+        )
 
     # {
     #   責務: [test_lost_window_handle_is_rejected: 無効HWNDへの実入力を拒否することを検証する]
@@ -607,8 +779,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application = self.make_application(handles={"Game": 123})
         user32 = FakeUser32(valid_handles=[])
 
-        with patch.object(app_module.os, "name", "nt"), patch.object(
-            ctypes, "windll", SimpleNamespace(user32=user32), create=True
+        with (
+            patch.object(app_module.os, "name", "nt"),
+            patch.object(ctypes, "windll", SimpleNamespace(user32=user32), create=True),
         ):
             with self.assertRaisesRegex(ValueError, "失効"):
                 application._validate_live_execution()
@@ -625,8 +798,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application = self.make_application(handles={"Game": 123})
         user32 = FakeUser32(valid_handles=[123], process_id=999)
 
-        with patch.object(app_module.os, "name", "nt"), patch.object(
-            ctypes, "windll", SimpleNamespace(user32=user32), create=True
+        with (
+            patch.object(app_module.os, "name", "nt"),
+            patch.object(ctypes, "windll", SimpleNamespace(user32=user32), create=True),
         ):
             with self.assertRaisesRegex(ValueError, "別の対象"):
                 application._validate_live_execution()
@@ -642,7 +816,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
     def test_start_loop_refuses_invalid_target_before_starting_controller(self):
         application = self.make_application()
         application.runtime_log = RecordingLog()
-        application.controller = SimpleNamespace(start=lambda: self.fail("controller started"))
+        application.controller = SimpleNamespace(
+            start=lambda: self.fail("controller started")
+        )
         application._set_status = lambda _message: None
 
         with patch.object(app_module.messagebox, "showerror") as show_error:
@@ -651,20 +827,22 @@ class LiveExecutionValidationTests(unittest.TestCase):
         show_error.assert_called_once()
 
     # {
-    #   責務: [test_start_loop_delegates_scheduling_to_session_controller: 連続実行のtimer所有権をSession controllerへ委譲する]
-    #   処理: [validなdry-run設定でApplicationが独自callbackを登録せずcontroller.start_loopを呼ぶことを確認する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_start_loop_delegates_scheduling_to_session_controller": "連続実行のtimer所有権をSession controllerへ委譲することを検証する"},
+    #   "処理": ["validなdry-run設定でstart_loopを呼ぶ", "独自callbackを登録せずcontroller.start_loopを呼ぶことを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_start_loop_delegates_scheduling_to_session_controller(self):
         application = self.make_application(live=False)
         application.workflow_service = SimpleNamespace(
-            prepare_step=lambda *_arguments: SimpleNamespace(evaluation=[], dry_run=True)
+            prepare_step=lambda *_arguments: SimpleNamespace(
+                evaluation=[], withheld=[], dry_run=True
+            )
         )
         application._application_settings = lambda: SimpleNamespace()
         application.obs = SimpleNamespace(get=lambda *_arguments: "{}")
         application.actions = SimpleNamespace(get=lambda *_arguments: "[]")
-        application._display_step_evaluation = lambda _evaluation: None
+        application._display_step_evaluation = lambda _evaluation, _withheld=None: None
         application._record_automated_cursor_position = lambda *_arguments: None
         application._cursor_position = lambda: (100, 200)
 
@@ -677,20 +855,22 @@ class LiveExecutionValidationTests(unittest.TestCase):
         self.assertTrue(application.session_controller.is_looping)
 
     # {
-    #   責務: [test_single_step_delegates_to_session_controller: 1回分の判断操作をSession controllerへ委譲する]
-    #   処理: [validなdry-run設定でApplication.run_and_executeがSession controller.stepを呼ぶことを確認する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {"test_single_step_delegates_to_session_controller": "1回分の判断操作をSession controllerへ委譲することを検証する"},
+    #   "処理": ["validなdry-run設定でrun_and_executeを呼ぶ", "Session controller.stepが呼ばれることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
     # }
     def test_single_step_delegates_to_session_controller(self):
         application = self.make_application(live=False)
         application.workflow_service = SimpleNamespace(
-            prepare_step=lambda *_arguments: SimpleNamespace(evaluation=[], dry_run=True)
+            prepare_step=lambda *_arguments: SimpleNamespace(
+                evaluation=[], withheld=[], dry_run=True
+            )
         )
         application._application_settings = lambda: SimpleNamespace()
         application.obs = SimpleNamespace(get=lambda *_arguments: "{}")
         application.actions = SimpleNamespace(get=lambda *_arguments: "[]")
-        application._display_step_evaluation = lambda _evaluation: None
+        application._display_step_evaluation = lambda _evaluation, _withheld=None: None
 
         self.assertTrue(application.run_and_execute())
         self.assertEqual(application.session_controller.step_commands, ["execute"])
@@ -724,22 +904,52 @@ class LiveExecutionValidationTests(unittest.TestCase):
         displayed_statuses = []
         application._background_results = queue.Queue()
         application._latest_assessment_task_id = 2
-        application.controller = SimpleNamespace(is_running=False, rearm_token=0, stop_reason=None)
+        application.controller = SimpleNamespace(
+            is_running=False, rearm_token=0, stop_reason=None
+        )
         application.runtime_log = RecordingLog()
         application.provider = FakeVariable("Rule")
         application.previous_observation = previous_observation
         application.current_assessment = None
-        application.outcome = SimpleNamespace(config=lambda **values: displayed_statuses.append(values["text"]))
+        application.outcome = SimpleNamespace(
+            config=lambda **values: displayed_statuses.append(values["text"])
+        )
         application.root = SimpleNamespace(after=lambda *_args: None)
-        application._background_results.put(("assessment", 2, None, "assessment", latest_assessment, None, False, latest_observation, None))
-        application._background_results.put(("assessment", 1, None, "assessment", earlier_assessment, None, False, earlier_observation, None))
+        application._background_results.put(
+            (
+                "assessment",
+                2,
+                None,
+                "assessment",
+                latest_assessment,
+                None,
+                False,
+                latest_observation,
+                None,
+            )
+        )
+        application._background_results.put(
+            (
+                "assessment",
+                1,
+                None,
+                "assessment",
+                earlier_assessment,
+                None,
+                False,
+                earlier_observation,
+                None,
+            )
+        )
 
         application._poll_background_results()
 
         self.assertIs(application.previous_observation, latest_observation)
         self.assertIs(application.current_assessment, latest_assessment)
         self.assertEqual(displayed_statuses, ["状態: ongoing (40%)"])
-        self.assertEqual(application.runtime_log.records[-1][1], "outcome_result_discarded")
+        self.assertEqual(
+            application.runtime_log.records[-1][1], "outcome_result_discarded"
+        )
         self.assertEqual(application.runtime_log.records[-1][2]["task_id"], 1)
         self.assertEqual(application.runtime_log.records[-1][2]["latest_task_id"], 2)
 
@@ -796,17 +1006,33 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application._background_results = queue.Queue()
         application._latest_assessment_task_id = 2
         application.session_controller.is_looping = True
-        application.controller = SimpleNamespace(is_running=True, rearm_token=4, stop_reason=None)
+        application.controller = SimpleNamespace(
+            is_running=True, rearm_token=4, stop_reason=None
+        )
         application.runtime_log = RecordingLog()
         application.root = SimpleNamespace(after=lambda *_args: None)
         stopped_reasons = []
         application.stop = stopped_reasons.append
-        application._background_results.put(("assessment", 1, 4, "assessment", None, None, True, ScreenObservation("old", 1280, 720, []), None))
+        application._background_results.put(
+            (
+                "assessment",
+                1,
+                4,
+                "assessment",
+                None,
+                None,
+                True,
+                ScreenObservation("old", 1280, 720, []),
+                None,
+            )
+        )
 
         application._poll_background_results()
 
         self.assertEqual(stopped_reasons, ["assessment_superseded"])
-        self.assertEqual(application.runtime_log.records[0][1], "outcome_result_discarded")
+        self.assertEqual(
+            application.runtime_log.records[0][1], "outcome_result_discarded"
+        )
 
     # {
     #   責務: [test_poll_global_stop_ignores_automated_cursor_move: 自動クリック先への移動を手動停止と誤認しないことを検証する]
@@ -885,7 +1111,10 @@ class LiveExecutionValidationTests(unittest.TestCase):
         application._poll_global_stop()
 
         self.assertEqual(stopped, ["手動マウス移動"])
-        self.assertEqual(application.runtime_log.records, [("run_control", "stopped_by_manual_mouse_move")])
+        self.assertEqual(
+            application.runtime_log.records,
+            [("run_control", "stopped_by_manual_mouse_move")],
+        )
 
     # {
     #   責務: [test_run_and_execute_validates_before_persisting_or_constructing_pipeline: 実行前検証が設定保存より先に行われることを検証する]
@@ -896,7 +1125,9 @@ class LiveExecutionValidationTests(unittest.TestCase):
     def test_run_and_execute_validates_before_persisting_or_constructing_pipeline(self):
         application = self.make_application()
         application.controller = RunController()
-        application.config_store = SimpleNamespace(save=lambda _config: self.fail("config saved before validation"))
+        application.config_store = SimpleNamespace(
+            save=lambda _config: self.fail("config saved before validation")
+        )
         application.runtime_log = RecordingLog()
 
         with patch.object(app_module.messagebox, "showerror") as show_error:

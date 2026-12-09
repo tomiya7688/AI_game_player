@@ -1,0 +1,54 @@
+"""SPDのHUDの字のテンプレート。利用者のゲームの画面とセーブの組から実行時に作る（素材の画像はリポジトリへ置かない）。"""
+
+from ai_game_player.spd_hud_glyphs import SpdGlyph
+
+
+# {
+#   責務: [SpdGlyphTemplates: 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする]
+#   フィールド: [_by_shape: (高さ, 幅, 上端)→[(文字, 形)]]
+# }
+class SpdGlyphTemplates:
+    # {
+    #   責務: [__init__: 空のテンプレート表を作る] 処理: [形の大きさ・縦位置ごとの表を空で用意する] 引数: [なし] 戻り値: [なし]
+    # }
+    def __init__(self) -> None:
+        self._by_shape: dict[tuple[int, int, int], list[tuple[str, tuple[tuple[int, ...], ...]]]] = {}
+
+    # {
+    #   責務: [learn: 切り出した字と正解の文字列を対応づける。字の数と文字数が違えば何も学習せずFalseを返す（正解の文字列と画面が食い違うため。盾の「+2」など）]
+    #   処理: [1: 字数と文字数を比べる, 2: 形の大きさ・縦位置ごとの表へ、同じ（文字, 形）が無ければ追加する]
+    #   引数: [glyphs: 切り出した字, label: 正解の文字列] 戻り値: [bool: 学習したか]
+    # }
+    def learn(self, glyphs: list[SpdGlyph], label: str) -> bool:
+        if len(glyphs) != len(label) or not glyphs:
+            return False
+        for glyph, char in zip(glyphs, label):
+            key = (len(glyph.bits), len(glyph.bits[0]), glyph.top)
+            known = self._by_shape.setdefault(key, [])
+            if not any(c == char and b == glyph.bits for c, b in known):
+                known.append((char, glyph.bits))
+        return True
+
+    # {
+    #   責務: [match: 字に最も近いテンプレートの文字と確信度を返す。同じ大きさ・縦位置のテンプレートが無い、または最も近い文字が複数ある（同じ形に別の文字を学習した）時は(None, 0.0)]
+    #   処理: [1: 同じ大きさ・縦位置のテンプレートと一致率を計算, 2: 最大の一致率の文字が1種類だけならそれを返す, 3: 複数なら曖昧として棄却]
+    #   引数: [glyph: 切り出した字] 戻り値: [tuple[str|None, float]]
+    # }
+    def match(self, glyph: SpdGlyph) -> tuple[str | None, float]:
+        key = (len(glyph.bits), len(glyph.bits[0]), glyph.top)
+        total = key[0] * key[1]
+        scores: dict[str, float] = {}
+        for char, bits in self._by_shape.get(key, []):
+            same = sum(a == b for row_a, row_b in zip(bits, glyph.bits) for a, b in zip(row_a, row_b))
+            scores[char] = max(scores.get(char, 0.0), same / total)
+        if not scores:
+            return None, 0.0
+        top_score = max(scores.values())
+        leaders = [char for char, score in scores.items() if score == top_score]
+        return (leaders[0], top_score) if len(leaders) == 1 else (None, 0.0)
+
+    # {
+    #   責務: [characters: 学習済みの文字の集合を返す（未測定の字の確認用）] 処理: [全テンプレートの文字を集める] 引数: [なし] 戻り値: [set[str]]
+    # }
+    def characters(self) -> set[str]:
+        return {char for items in self._by_shape.values() for char, _ in items}

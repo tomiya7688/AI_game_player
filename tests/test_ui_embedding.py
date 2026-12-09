@@ -58,7 +58,15 @@ class SemanticFallbackProvider:
 
     def embed(self, frame, element):
         self.calls += 1
-        return EmbeddingVector("semantic", (1.0, 0.0, 0.0, 0.0), self.name, self.model, self.version, self.preprocessing, 0.9)
+        return EmbeddingVector(
+            "semantic",
+            (1.0, 0.0, 0.0, 0.0),
+            self.name,
+            self.model,
+            self.version,
+            self.preprocessing,
+            0.9,
+        )
 
 
 class UiEmbeddingTest(unittest.TestCase):
@@ -67,10 +75,14 @@ class UiEmbeddingTest(unittest.TestCase):
         return ScreenFrame(32, 24, pixel * (32 * 24))
 
     def element(self, text="START", confidence=0.9):
-        return DetectedElement("button", "button", (4, 4, 16, 10), "test", confidence, text)
+        return DetectedElement(
+            "button", "button", (4, 4, 16, 10), "test", confidence, text
+        )
 
     def vector(self, values, lane="visual", model="m", version="1", preprocessing="p"):
-        return EmbeddingVector(lane, tuple(values), "test", model, version, preprocessing, 1.0)
+        return EmbeddingVector(
+            lane, tuple(values), "test", model, version, preprocessing, 1.0
+        )
 
     def test_visual_and_semantic_embeddings_stay_separate_with_metadata(self):
         pipeline = EmbeddingPipeline(
@@ -113,32 +125,58 @@ class UiEmbeddingTest(unittest.TestCase):
             ]
         )
         batch = pipeline.embed(self.frame(), self.element(text=None))
-        self.assertEqual({vector.lane for vector in batch.vectors}, {"visual", "semantic"})
+        self.assertEqual(
+            {vector.lane for vector in batch.vectors}, {"visual", "semantic"}
+        )
         self.assertEqual(fallback.calls, 1)
-        fallback_status = next(status for status in batch.statuses if status.provider == fallback.name)
+        fallback_status = next(
+            status for status in batch.statuses if status.provider == fallback.name
+        )
         self.assertEqual(fallback_status.state, "success")
 
     def test_fallback_is_skipped_when_primary_lane_exists(self):
         primary = HashedTextEmbeddingProvider(8)
         fallback = SemanticFallbackProvider()
         pipeline = EmbeddingPipeline(
-            [EmbeddingProviderConfig(primary), EmbeddingProviderConfig(fallback, fallback=True)]
+            [
+                EmbeddingProviderConfig(primary),
+                EmbeddingProviderConfig(fallback, fallback=True),
+            ]
         )
         batch = pipeline.embed(self.frame(), self.element("PLAY"))
         self.assertEqual(fallback.calls, 0)
-        fallback_status = next(status for status in batch.statuses if status.provider == fallback.name)
+        fallback_status = next(
+            status for status in batch.statuses if status.provider == fallback.name
+        )
         self.assertEqual(fallback_status.state, "skipped")
 
     def test_nearest_neighbor_keeps_embedding_spaces_isolated(self):
         with tempfile.TemporaryDirectory() as directory:
             memory = EmbeddingMemory(Path(directory) / "embedding.json")
             element = self.element()
-            memory.add("game-a", "start", element, EmbeddingBatch((self.vector((1.0, 0.0)),), ()))
-            memory.add("game-a", "quit", element, EmbeddingBatch((self.vector((0.0, 1.0)),), ()))
-            memory.add("game-a", "wrong-model", element, EmbeddingBatch((self.vector((1.0, 0.0), model="other"),), ()))
+            memory.add(
+                "game-a",
+                "start",
+                element,
+                EmbeddingBatch((self.vector((1.0, 0.0)),), ()),
+            )
+            memory.add(
+                "game-a",
+                "quit",
+                element,
+                EmbeddingBatch((self.vector((0.0, 1.0)),), ()),
+            )
+            memory.add(
+                "game-a",
+                "wrong-model",
+                element,
+                EmbeddingBatch((self.vector((1.0, 0.0), model="other"),), ()),
+            )
             neighbors = memory.nearest(self.vector((0.99, 0.01)), game_id="game-a")
             self.assertEqual(neighbors[0].identity_id, "start")
-            self.assertNotIn("wrong-model", [neighbor.identity_id for neighbor in neighbors])
+            self.assertNotIn(
+                "wrong-model", [neighbor.identity_id for neighbor in neighbors]
+            )
 
     def test_same_game_and_cross_game_retrieval_metrics(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -148,8 +186,18 @@ class UiEmbeddingTest(unittest.TestCase):
             quit_vector = self.vector((0.0, 1.0))
             memory.add("game-a", "start", element, EmbeddingBatch((start,), ()))
             memory.add("game-a", "quit", element, EmbeddingBatch((quit_vector,), ()))
-            memory.add("game-b", "start", element, EmbeddingBatch((self.vector((0.98, 0.02)),), ()))
-            memory.add("game-b", "quit", element, EmbeddingBatch((self.vector((0.02, 0.98)),), ()))
+            memory.add(
+                "game-b",
+                "start",
+                element,
+                EmbeddingBatch((self.vector((0.98, 0.02)),), ()),
+            )
+            memory.add(
+                "game-b",
+                "quit",
+                element,
+                EmbeddingBatch((self.vector((0.02, 0.98)),), ()),
+            )
             evaluator = EmbeddingRetrievalEvaluator()
             case = EmbeddingRetrievalCase(self.vector((0.95, 0.05)), "start", "game-a")
             same = evaluator.evaluate(memory, [case], top_k=1)
@@ -161,8 +209,18 @@ class UiEmbeddingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             memory = EmbeddingMemory(Path(directory) / "embedding.json")
             element = self.element()
-            memory.add("game-a", "visual-start", element, EmbeddingBatch((self.vector((1.0, 0.0)),), ()))
-            memory.add("game-b", "visual-start", element, EmbeddingBatch((self.vector((0.8, 0.2)),), ()))
+            memory.add(
+                "game-a",
+                "visual-start",
+                element,
+                EmbeddingBatch((self.vector((1.0, 0.0)),), ()),
+            )
+            memory.add(
+                "game-b",
+                "visual-start",
+                element,
+                EmbeddingBatch((self.vector((0.8, 0.2)),), ()),
+            )
             ui_prototype = UiPrototype(
                 "prototype-start",
                 "visual-start",

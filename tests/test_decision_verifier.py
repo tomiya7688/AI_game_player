@@ -12,7 +12,9 @@ from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObserva
 class DecisionVerifierTest(unittest.TestCase):
     def setUp(self):
         self.verifier = DecisionVerifier()
-        self.observation = ScreenObservation("menu", 100, 80, features={"signature": "menu-v1"})
+        self.observation = ScreenObservation(
+            "menu", 100, 80, features={"signature": "menu-v1"}
+        )
         self.candidate = ActionCandidate("start", "wait", "Start", confidence=0.9)
         self.context = DecisionContextBuilder().build(
             self.observation,
@@ -38,13 +40,20 @@ class DecisionVerifierTest(unittest.TestCase):
         self.assertEqual(result.status, ReliabilityStatus.TRUST)
         self.assertEqual(result.action_id, "start")
         self.assertEqual(result.snapshot_id, self.context.snapshot_id)
-        self.assertTrue(all(item.source == "decision_verifier/v1" for item in result.evidence))
+        self.assertTrue(
+            all(item.source == "decision_verifier/v1" for item in result.evidence)
+        )
         self.assertEqual(result.to_dict()["schema"], "reliability/v1")
 
     def test_rejects_invalid_schema_types_and_unexpected_fields(self):
         for decision in (
             {"action_id": 7, "reason": "start", "provider": "test-provider"},
-            {"action_id": "start", "reason": "start", "provider": "test-provider", "coordinate": [1, 2]},
+            {
+                "action_id": "start",
+                "reason": "start",
+                "provider": "test-provider",
+                "coordinate": [1, 2],
+            },
             object(),
         ):
             with self.subTest(decision=decision):
@@ -53,31 +62,47 @@ class DecisionVerifierTest(unittest.TestCase):
                 self.assertEqual(result.evidence[0].check, "decision_schema")
 
     def test_rejects_action_outside_allowed_candidate_set(self):
-        result = self.verifier.verify(self.decision(action_id="quit"), self.context, self.observation)
+        result = self.verifier.verify(
+            self.decision(action_id="quit"), self.context, self.observation
+        )
 
         self.assertEqual(result.status, ReliabilityStatus.REJECT)
-        self.assertIn("allowed_candidate_grounding", {item.check for item in result.evidence})
+        self.assertIn(
+            "allowed_candidate_grounding", {item.check for item in result.evidence}
+        )
 
     def test_rejects_stale_snapshot_and_state_references(self):
         stale_snapshot = self.verifier.verify(
-            self.decision(snapshot_id="previous-snapshot"), self.context, self.observation
+            self.decision(snapshot_id="previous-snapshot"),
+            self.context,
+            self.observation,
         )
         stale_state = self.verifier.verify(
-            self.decision(state_signature="previous-state"), self.context, self.observation
+            self.decision(state_signature="previous-state"),
+            self.context,
+            self.observation,
         )
 
         self.assertEqual(stale_snapshot.status, ReliabilityStatus.REJECT)
         self.assertEqual(stale_state.status, ReliabilityStatus.REJECT)
-        self.assertTrue(any(item.check == "snapshot_reference" for item in stale_snapshot.evidence))
-        self.assertTrue(any(item.check == "state_reference" for item in stale_state.evidence))
+        self.assertTrue(
+            any(item.check == "snapshot_reference" for item in stale_snapshot.evidence)
+        )
+        self.assertTrue(
+            any(item.check == "state_reference" for item in stale_state.evidence)
+        )
 
     def test_rejects_context_from_a_different_screen(self):
-        different_screen = ScreenObservation("battle", 100, 80, features={"signature": "menu-v1"})
+        different_screen = ScreenObservation(
+            "battle", 100, 80, features={"signature": "menu-v1"}
+        )
 
         result = self.verifier.verify(self.decision(), self.context, different_screen)
 
         self.assertEqual(result.status, ReliabilityStatus.REJECT)
-        self.assertTrue(any(item.check == "context_scene_consistency" for item in result.evidence))
+        self.assertTrue(
+            any(item.check == "context_scene_consistency" for item in result.evidence)
+        )
 
     def test_rejects_reason_that_explicitly_denies_selected_action(self):
         for reason in (
@@ -85,14 +110,23 @@ class DecisionVerifierTest(unittest.TestCase):
             "Startは選択しない",
         ):
             with self.subTest(reason=reason):
-                result = self.verifier.verify(self.decision(reason=reason), self.context, self.observation)
+                result = self.verifier.verify(
+                    self.decision(reason=reason), self.context, self.observation
+                )
 
                 self.assertEqual(result.status, ReliabilityStatus.REJECT)
-                self.assertTrue(any(item.check == "reason_action_consistency" for item in result.evidence))
+                self.assertTrue(
+                    any(
+                        item.check == "reason_action_consistency"
+                        for item in result.evidence
+                    )
+                )
 
     def test_normalizes_candidate_separators_when_checking_negation(self):
         candidate = ActionCandidate("quit_game", "wait", "Exit", confidence=0.9)
-        context = DecisionContextBuilder().build(self.observation, [candidate], [candidate])
+        context = DecisionContextBuilder().build(
+            self.observation, [candidate], [candidate]
+        )
         decision = ActionDecision(
             "quit_game",
             "Do not select quit-game",
@@ -105,11 +139,15 @@ class DecisionVerifierTest(unittest.TestCase):
         result = self.verifier.verify(decision, context, self.observation)
 
         self.assertEqual(result.status, ReliabilityStatus.REJECT)
-        self.assertTrue(any(item.check == "reason_action_consistency" for item in result.evidence))
+        self.assertTrue(
+            any(item.check == "reason_action_consistency" for item in result.evidence)
+        )
 
     def test_does_not_treat_negated_description_as_selection_rejection(self):
         candidate = ActionCandidate("exit", "wait", "Exit", confidence=0.9)
-        context = DecisionContextBuilder().build(self.observation, [candidate], [candidate])
+        context = DecisionContextBuilder().build(
+            self.observation, [candidate], [candidate]
+        )
         decision = ActionDecision(
             "exit",
             "Exit is not dangerous, select Exit",
@@ -124,10 +162,14 @@ class DecisionVerifierTest(unittest.TestCase):
         self.assertEqual(result.status, ReliabilityStatus.TRUST)
 
     def test_does_not_match_english_prefixes_of_different_candidate_phrases(self):
-        longer_candidate = ActionCandidate("start-over", "wait", "Start Over", confidence=0.9)
+        longer_candidate = ActionCandidate(
+            "start-over", "wait", "Start Over", confidence=0.9
+        )
         candidate_sets = ([self.candidate, longer_candidate],)
         for candidates in candidate_sets:
-            context = DecisionContextBuilder().build(self.observation, candidates, candidates)
+            context = DecisionContextBuilder().build(
+                self.observation, candidates, candidates
+            )
             for reason in (
                 "Avoid startup delay; select Start",
                 "Do not select Start Over; select Start",
@@ -156,13 +198,19 @@ class DecisionVerifierTest(unittest.TestCase):
             "Do not select Start Now; select Start",
         ):
             with self.subTest(reason=reason):
-                result = self.verifier.verify(self.decision(reason=reason), self.context, self.observation)
+                result = self.verifier.verify(
+                    self.decision(reason=reason), self.context, self.observation
+                )
 
                 self.assertEqual(result.status, ReliabilityStatus.REJECT)
 
     def test_rejects_english_negation_of_click_and_press_actions(self):
-        candidate = ActionCandidate("start", "click", "Start", x=20, y=20, confidence=0.9)
-        context = DecisionContextBuilder().build(self.observation, [candidate], [candidate])
+        candidate = ActionCandidate(
+            "start", "click", "Start", x=20, y=20, confidence=0.9
+        )
+        context = DecisionContextBuilder().build(
+            self.observation, [candidate], [candidate]
+        )
         for reason in (
             "Do not click Start",
             "Do not click on Start",
@@ -191,7 +239,12 @@ class DecisionVerifierTest(unittest.TestCase):
                 )
 
                 self.assertEqual(result.status, ReliabilityStatus.REJECT)
-                self.assertTrue(any(item.check == "reason_action_consistency" for item in result.evidence))
+                self.assertTrue(
+                    any(
+                        item.check == "reason_action_consistency"
+                        for item in result.evidence
+                    )
+                )
 
     def test_does_not_reject_japanese_negation_of_negation(self):
         for reason in (
@@ -201,7 +254,9 @@ class DecisionVerifierTest(unittest.TestCase):
             "Startを避けるわけではない",
         ):
             with self.subTest(reason=reason):
-                result = self.verifier.verify(self.decision(reason=reason), self.context, self.observation)
+                result = self.verifier.verify(
+                    self.decision(reason=reason), self.context, self.observation
+                )
 
                 self.assertEqual(result.status, ReliabilityStatus.TRUST)
 
@@ -216,11 +271,17 @@ class DecisionVerifierTest(unittest.TestCase):
     #   ]
     #   戻り値: [なし。期待した状態をassertで確認し、期待と異なる場合はunittestがテスト失敗にする]
     # }
-    def test_japanese_negation_of_longer_candidate_does_not_reject_selected_candidate(self):
+    def test_japanese_negation_of_longer_candidate_does_not_reject_selected_candidate(
+        self,
+    ):
         selected = ActionCandidate("finish", "wait", "終了", confidence=0.9)
-        confirmation = ActionCandidate("finish-confirmation", "wait", "終了確認", confidence=0.9)
+        confirmation = ActionCandidate(
+            "finish-confirmation", "wait", "終了確認", confidence=0.9
+        )
         candidates = [selected, confirmation]
-        context = DecisionContextBuilder().build(self.observation, candidates, candidates)
+        context = DecisionContextBuilder().build(
+            self.observation, candidates, candidates
+        )
 
         for reason in (
             "終了確認を避けるため終了を選択する",
@@ -254,11 +315,15 @@ class DecisionVerifierTest(unittest.TestCase):
         )
         self.assertEqual(rejected.status, ReliabilityStatus.REJECT)
 
-    def test_japanese_candidate_inside_prefixed_compound_is_not_treated_as_standalone(self):
+    def test_japanese_candidate_inside_prefixed_compound_is_not_treated_as_standalone(
+        self,
+    ):
         selected = ActionCandidate("normal-finish", "wait", "終了", confidence=0.9)
         forced = ActionCandidate("forced-finish", "wait", "強制終了", confidence=0.9)
         candidates = [selected, forced]
-        context = DecisionContextBuilder().build(self.observation, candidates, candidates)
+        context = DecisionContextBuilder().build(
+            self.observation, candidates, candidates
+        )
         decision = ActionDecision(
             "normal-finish",
             "強制終了を避けるため終了を選択する",
@@ -274,7 +339,9 @@ class DecisionVerifierTest(unittest.TestCase):
 
     def test_rejects_negation_of_one_character_action(self):
         candidate = ActionCandidate("A", "wait", "A", confidence=0.9)
-        context = DecisionContextBuilder().build(self.observation, [candidate], [candidate])
+        context = DecisionContextBuilder().build(
+            self.observation, [candidate], [candidate]
+        )
         decision = ActionDecision(
             "A",
             "Do not select A",
@@ -287,16 +354,22 @@ class DecisionVerifierTest(unittest.TestCase):
         result = self.verifier.verify(decision, context, self.observation)
 
         self.assertEqual(result.status, ReliabilityStatus.REJECT)
-        self.assertTrue(any(item.check == "reason_action_consistency" for item in result.evidence))
+        self.assertTrue(
+            any(item.check == "reason_action_consistency" for item in result.evidence)
+        )
 
     def test_missing_snapshot_reference_requires_verification(self):
-        result = self.verifier.verify(self.decision(snapshot_id=None), self.context, self.observation)
+        result = self.verifier.verify(
+            self.decision(snapshot_id=None), self.context, self.observation
+        )
 
         self.assertEqual(result.status, ReliabilityStatus.VERIFY)
         self.assertTrue(any(item.severity == "verify" for item in result.evidence))
 
     def test_empty_reason_is_caution_without_claiming_trust(self):
-        result = self.verifier.verify(self.decision(reason=""), self.context, self.observation)
+        result = self.verifier.verify(
+            self.decision(reason=""), self.context, self.observation
+        )
 
         self.assertEqual(result.status, ReliabilityStatus.CAUTION)
 
@@ -317,13 +390,17 @@ class DecisionVerifierTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reliability verifier"):
                 engine.step(self.observation, [self.candidate])
 
-            trace = json.loads((Path(directory) / "decision_trace.json").read_text(encoding="utf-8"))
+            trace = json.loads(
+                (Path(directory) / "decision_trace.json").read_text(encoding="utf-8")
+            )
 
         self.assertEqual(len(trace), 1)
         self.assertIsNone(trace[0]["decision"])
         self.assertEqual(trace[0]["reliability"]["status"], "REJECT")
 
-    def test_engine_preserves_evaluator_grounding_when_context_builder_is_overpermissive(self):
+    def test_engine_preserves_evaluator_grounding_when_context_builder_is_overpermissive(
+        self,
+    ):
         class OverpermissiveContextBuilder(DecisionContextBuilder):
             def build(self, observation, candidates, allowed_candidates, **kwargs):
                 return super().build(observation, candidates, candidates, **kwargs)
@@ -350,9 +427,13 @@ class DecisionVerifierTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "allowed_candidate_grounding"):
                 engine.step(self.observation, [weak_candidate])
 
-        self.assertEqual(engine.last_reliability_result.status, ReliabilityStatus.REJECT)
+        self.assertEqual(
+            engine.last_reliability_result.status, ReliabilityStatus.REJECT
+        )
         grounding = [
-            item for item in engine.last_reliability_result.evidence if item.check == "allowed_candidate_grounding"
+            item
+            for item in engine.last_reliability_result.evidence
+            if item.check == "allowed_candidate_grounding"
         ]
         self.assertTrue(any(item.severity == "reject" for item in grounding))
 

@@ -15,7 +15,9 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
             return capture.capture()
         except RuntimeError as exc:
             if "BitBlt failed" in str(exc):
-                self.skipTest("this Windows session does not expose a capturable desktop DC")
+                self.skipTest(
+                    "this Windows session does not expose a capturable desktop DC"
+                )
             raise
 
     def test_desktop_capture_produces_an_observation_without_sending_input(self):
@@ -27,13 +29,19 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
         self.assertEqual(len(frame.bgra), frame.width * frame.height * 4)
 
         try:
-            observation, candidates = CapturedObservationSource(capture, "windows-desktop").read()
+            observation, candidates = CapturedObservationSource(
+                capture, "windows-desktop"
+            ).read()
         except RuntimeError as exc:
             if "BitBlt failed" in str(exc):
-                self.skipTest("this Windows session does not expose a capturable desktop DC")
+                self.skipTest(
+                    "this Windows session does not expose a capturable desktop DC"
+                )
             raise
         self.assertEqual(observation.screen_id, "windows-desktop")
-        self.assertEqual((observation.width, observation.height), (frame.width, frame.height))
+        self.assertEqual(
+            (observation.width, observation.height), (frame.width, frame.height)
+        )
         self.assertEqual(candidates, [])
         self.assertIn("mean_rgb", observation.features)
 
@@ -44,7 +52,9 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
             frame = capture.capture(desktop_window)
         except RuntimeError as exc:
             if "BitBlt failed" in str(exc):
-                self.skipTest("this Windows session does not expose a capturable desktop DC")
+                self.skipTest(
+                    "this Windows session does not expose a capturable desktop DC"
+                )
             raise
 
         self.assertGreater(frame.width, 0)
@@ -55,7 +65,12 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
         capture = WindowsScreenCapture()
         frames = [self.capture_desktop_or_skip(capture) for _ in range(3)]
 
-        self.assertTrue(all(earlier.captured_at <= later.captured_at for earlier, later in zip(frames, frames[1:])))
+        self.assertTrue(
+            all(
+                earlier.captured_at <= later.captured_at
+                for earlier, later in zip(frames, frames[1:])
+            )
+        )
 
     def test_repeated_capture_releases_gdi_resources(self):
         user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -68,7 +83,9 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
         process = get_current_process()
 
         capture = WindowsScreenCapture()
-        self.capture_desktop_or_skip(capture)  # Warm up ctypes and GDI before taking the baseline.
+        self.capture_desktop_or_skip(
+            capture
+        )  # Warm up ctypes and GDI before taking the baseline.
         for _ in range(4):
             self.capture_desktop_or_skip(capture)
         steady_state = get_gui_resources(process, 0)  # GR_GDIOBJECTS
@@ -114,34 +131,47 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
         window_class_type = type(
             "WindowClass",
             (ctypes.Structure,),
-            {"_fields_": [
-                ("style", wintypes.UINT),
-                ("window_proc", window_proc_type),
-                ("class_extra", ctypes.c_int),
-                ("window_extra", ctypes.c_int),
-                ("instance", wintypes.HINSTANCE),
-                ("icon", wintypes.HICON),
-                ("cursor", wintypes.HCURSOR),
-                ("background", wintypes.HBRUSH),
-                ("menu_name", wintypes.LPCWSTR),
-                ("class_name", wintypes.LPCWSTR),
-            ]},
+            {
+                "_fields_": [
+                    ("style", wintypes.UINT),
+                    ("window_proc", window_proc_type),
+                    ("class_extra", ctypes.c_int),
+                    ("window_extra", ctypes.c_int),
+                    ("instance", wintypes.HINSTANCE),
+                    ("icon", wintypes.HICON),
+                    ("cursor", wintypes.HCURSOR),
+                    ("background", wintypes.HBRUSH),
+                    ("menu_name", wintypes.LPCWSTR),
+                    ("class_name", wintypes.LPCWSTR),
+                ]
+            },
         )
         register_class = user32.RegisterClassW
         register_class.argtypes = [ctypes.POINTER(window_class_type)]
         register_class.restype = wintypes.ATOM
         get_client_rect = user32.GetClientRect
         get_client_rect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
-        create_solid_brush = ctypes.WinDLL("gdi32", use_last_error=True).CreateSolidBrush
+        create_solid_brush = ctypes.WinDLL(
+            "gdi32", use_last_error=True
+        ).CreateSolidBrush
         create_solid_brush.argtypes = [wintypes.DWORD]
         create_solid_brush.restype = wintypes.HBRUSH
         fill_rect = user32.FillRect
-        fill_rect.argtypes = [wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.HBRUSH]
+        fill_rect.argtypes = [
+            wintypes.HDC,
+            ctypes.POINTER(wintypes.RECT),
+            wintypes.HBRUSH,
+        ]
         delete_object = ctypes.WinDLL("gdi32", use_last_error=True).DeleteObject
         delete_object.argtypes = [wintypes.HGDIOBJ]
         delete_object.restype = wintypes.BOOL
         default_proc = user32.DefWindowProcW
-        default_proc.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        default_proc.argtypes = [
+            wintypes.HWND,
+            wintypes.UINT,
+            wintypes.WPARAM,
+            wintypes.LPARAM,
+        ]
         default_proc.restype = ctypes.c_ssize_t
         set_window_pos = user32.SetWindowPos
         set_window_pos.argtypes = [
@@ -208,17 +238,30 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
         try:
             # Exercise hidden HWNDs without disturbing the user's desktop.
             set_window_pos(window, None, -32000, -32000, 180, 120, 0x0004 | 0x0010)
-            set_window_pos(second_window, None, -32000, -32000, 180, 120, 0x0004 | 0x0010)
+            set_window_pos(
+                second_window, None, -32000, -32000, 180, 120, 0x0004 | 0x0010
+            )
             show_window(window, 4)  # SW_SHOWNOACTIVATE
             show_window(second_window, 4)
             update_window(window)
             update_window(second_window)
             visible_frame = capture.capture(int(window))
             second_visible_frame = capture.capture(int(second_window))
-            first_center = (visible_frame.height // 2 * visible_frame.width + visible_frame.width // 2) * 4
-            second_center = (second_visible_frame.height // 2 * second_visible_frame.width + second_visible_frame.width // 2) * 4
-            self.assertEqual(visible_frame.bgra[first_center : first_center + 3], b"\x00\x00\xff")
-            self.assertEqual(second_visible_frame.bgra[second_center : second_center + 3], b"\x00\xff\x00")
+            first_center = (
+                visible_frame.height // 2 * visible_frame.width
+                + visible_frame.width // 2
+            ) * 4
+            second_center = (
+                second_visible_frame.height // 2 * second_visible_frame.width
+                + second_visible_frame.width // 2
+            ) * 4
+            self.assertEqual(
+                visible_frame.bgra[first_center : first_center + 3], b"\x00\x00\xff"
+            )
+            self.assertEqual(
+                second_visible_frame.bgra[second_center : second_center + 3],
+                b"\x00\xff\x00",
+            )
             show_window(window, 0)  # SW_HIDE
             show_window(second_window, 0)
 
@@ -226,7 +269,9 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
             hidden_second_window = capture.capture(int(second_window))
             self.assertEqual(hidden_window.bgra, visible_frame.bgra)
             self.assertEqual(hidden_second_window.bgra, second_visible_frame.bgra)
-            listed_handles = {item.handle for item in WindowsWindowSelector().list_windows()}
+            listed_handles = {
+                item.handle for item in WindowsWindowSelector().list_windows()
+            }
             self.assertIn(int(window), listed_handles)
             self.assertIn(int(second_window), listed_handles)
 
@@ -248,7 +293,9 @@ class WindowsCaptureIntegrationTest(unittest.TestCase):
 
             recreated_window = create_hidden_window("WINDOW C", 0x000000FF)
             try:
-                set_window_pos(recreated_window, None, -32000, -32000, 180, 120, 0x0004 | 0x0010)
+                set_window_pos(
+                    recreated_window, None, -32000, -32000, 180, 120, 0x0004 | 0x0010
+                )
                 show_window(recreated_window, 4)
                 update_window(recreated_window)
                 recreated_frame = capture.capture(int(recreated_window))

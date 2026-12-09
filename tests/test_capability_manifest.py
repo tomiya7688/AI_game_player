@@ -47,7 +47,11 @@ class CapabilityManifestTest(unittest.TestCase):
 
     def test_rejects_incompatible_runtime_contract_version(self):
         with self.assertRaisesRegex(ValueError, "incompatible runtime contract"):
-            manifest("feature.test", frozenset({"capture.window"}), contract_version=RUNTIME_CONTRACT_VERSION + 1)
+            manifest(
+                "feature.test",
+                frozenset({"capture.window"}),
+                contract_version=RUNTIME_CONTRACT_VERSION + 1,
+            )
 
     def test_rejects_overlapping_required_and_optional_dependencies(self):
         with self.assertRaisesRegex(ValueError, "both required and optional"):
@@ -61,9 +65,15 @@ class CapabilityManifestTest(unittest.TestCase):
 
     def test_optional_dependency_requires_explicit_degraded_mode(self):
         with self.assertRaisesRegex(ValueError, "explicit degraded_mode"):
-            manifest("feature.test", frozenset({"ocr.text"}), optional_dependencies=frozenset({"tesseract"}))
+            manifest(
+                "feature.test",
+                frozenset({"ocr.text"}),
+                optional_dependencies=frozenset({"tesseract"}),
+            )
 
-    def test_optional_dependencies_and_degraded_mode_are_declared_without_selection(self):
+    def test_optional_dependencies_and_degraded_mode_are_declared_without_selection(
+        self,
+    ):
         registry = CapabilityManifestRegistry()
         optional = manifest(
             "ocr.optional",
@@ -79,7 +89,11 @@ class CapabilityManifestTest(unittest.TestCase):
 
     def test_required_dependency_and_fallback_are_declared_and_validated(self):
         registry = CapabilityManifestRegistry()
-        basic = manifest("ocr.basic", frozenset({"ocr.text", "ocr.layout"}), lifecycle=FeatureLifecycle.STABLE)
+        basic = manifest(
+            "ocr.basic",
+            frozenset({"ocr.text", "ocr.layout"}),
+            lifecycle=FeatureLifecycle.STABLE,
+        )
         registry.register(
             manifest(
                 "ocr.advanced",
@@ -122,15 +136,23 @@ class CapabilityManifestTest(unittest.TestCase):
 
         manifests = registry.manifests_for("ocr.text")
 
-        self.assertEqual(("ocr.optional", "ocr.basic"), tuple(item.manifest_id for item in manifests))
+        self.assertEqual(
+            ("ocr.optional", "ocr.basic"), tuple(item.manifest_id for item in manifests)
+        )
 
     def test_rejects_missing_required_dependency_without_fallback(self):
         registry = CapabilityManifestRegistry()
         registry.register(
-            manifest("ocr.required", frozenset({"ocr.text"}), required_dependencies=frozenset({"pillow"}))
+            manifest(
+                "ocr.required",
+                frozenset({"ocr.text"}),
+                required_dependencies=frozenset({"pillow"}),
+            )
         )
 
-        with self.assertRaisesRegex(ValueError, "missing required dependencies: pillow"):
+        with self.assertRaisesRegex(
+            ValueError, "missing required dependencies: pillow"
+        ):
             registry.validate(available_dependencies=set())
 
     def test_rejects_unknown_manifest_fields_and_schema_versions(self):
@@ -146,17 +168,29 @@ class CapabilityManifestTest(unittest.TestCase):
     def test_rejects_missing_fallback_reference_and_cycles(self):
         missing_registry = CapabilityManifestRegistry()
         missing_registry.register(
-            manifest("feature.primary", frozenset({"feature.run"}), fallback_manifest_id="feature.missing")
+            manifest(
+                "feature.primary",
+                frozenset({"feature.run"}),
+                fallback_manifest_id="feature.missing",
+            )
         )
         with self.assertRaisesRegex(ValueError, "fallback manifest not registered"):
             missing_registry.validate()
 
         cyclic_registry = CapabilityManifestRegistry()
         cyclic_registry.register(
-            manifest("feature.first", frozenset({"feature.run"}), fallback_manifest_id="feature.second")
+            manifest(
+                "feature.first",
+                frozenset({"feature.run"}),
+                fallback_manifest_id="feature.second",
+            )
         )
         cyclic_registry.register(
-            manifest("feature.second", frozenset({"feature.run"}), fallback_manifest_id="feature.first")
+            manifest(
+                "feature.second",
+                frozenset({"feature.run"}),
+                fallback_manifest_id="feature.first",
+            )
         )
         with self.assertRaisesRegex(ValueError, "fallback cycle detected"):
             cyclic_registry.validate()

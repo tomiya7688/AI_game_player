@@ -44,3 +44,24 @@
 詳細なモデル名・版の調査と台帳は [#609](https://github.com/tomiya7688/AI_game_player/issues/609)、処理選択の設計は [#611](https://github.com/tomiya7688/AI_game_player/issues/611)、図とリンクの継続検査は [#614](https://github.com/tomiya7688/AI_game_player/issues/614) に分けます。
 
 この二つの図は人が理解するための説明図です。[自動生成のシーケンス図](../sequence_diagram.mmd)とは目的が違います。自動生成図は呼出し名を追う入口ですが、仕様の意味や安全性が正しいことを自動で証明するものではありません。
+
+## 既存ゲームへの接続の調査と設計（Shattered Pixel Dungeon）
+
+自作の簡単なゲームに加えて、公開されている既存ゲームを評価対象にするための調査・設計・実機検証の文書です。画面は評価の対象で、セーブの記録は読み取り専用の正解として使います。
+
+- [候補ゲームの調査（#905）](../design/issue-905-oss-game-candidates.md)、[ViZDoomの実現性（#908）](../design/issue-908-vizdoom-feasibility.md)
+- [画面のみでの実機検証（#910）](../design/issue-910-spd-screen-only-feasibility.md)、[接続の設計（#914）](../design/issue-914-spd-connection-design.md)
+- [セーブの書き出しタイミング（#917）](../design/issue-917-spd-save-timing.md)、[死亡の記録（#923）](../design/issue-923-spd-death-record.md)
+- [画面取得と入力のAdapter（#919）](../design/issue-919-spd-screen-input.md)
+- [SpdHostの並列実行安全性と停止失敗の記録（#942）](../design/issue-942-spd-host-parallel.md)
+- [SPDの画面の大きさを1280×720に固定する（#945）](../design/issue-945-spd-fixed-resolution.md)
+- [SpdHostの既知の限界（番人・グループの確認・ロックの場所）（#962）](../design/issue-962-spd-host-limits.md)
+- [SpdHostの起動タイムアウトを初回ビルドと分ける（#960）](../design/issue-960-spd-startup-timeout.md)
+- [SPDのCIが保証すること・しないこと、合成HUD画面の試験（#946）](../design/issue-946-spd-ci-guarantee.md)
+- [セーブの読み取りと照合（#920）](../design/issue-920-spd-save-reader.md)
+- [画面からの値の認識の調査（#921）](../design/issue-921-spd-screen-recognition.md)
+- [HUD数字のグリフ照合の調査（#929）](../design/issue-929-spd-hud-glyph-recognition.md)
+- [HUD数字の認識部（#932）](../design/issue-932-spd-hud-recognizer.md)
+- [HUD認識の実機測定・第2回（#933）](../design/issue-933-spd-hud-measure.md)
+- [SPDのセーブのfresh判定規則（#940）](../design/issue-940-spd-save-fresh.md)
+- [SPDの画面取得の再試行と失敗分類、Windows方針（#941）](../design/issue-941-spd-recovery.md)

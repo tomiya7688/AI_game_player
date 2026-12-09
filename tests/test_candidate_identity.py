@@ -255,6 +255,150 @@ class CandidateIdentityTest(unittest.TestCase):
         report = CandidateMerger().merge_detailed(items, [])
         assert report.comparisons <= MAX_PAIR_COMPARISONS
 
+    # {
+    #   "責務": {
+    #     "test_merge_context_from_features_maps_capture_metadata": "観測のcapture情報が指定した入力元の座標系・Frame・世代へ写ることを確認する"
+    #   },
+    #   "処理": [
+    #     "capture_regionとcapture_metadataを持つfeaturesを渡す",
+    #     "ocrとimageにだけ同じ値が入り、automationには入らないことを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_merge_context_from_features_maps_capture_metadata(self) -> None:
+        from ai_game_player.candidate_identity import merge_context_from_features
+
+        features = {
+            "capture_region": {"coordinate_space": "window"},
+            "capture_metadata": {"frame_id": "src:0:7", "source_generation": 3},
+        }
+        ctx = merge_context_from_features(features)
+        assert ctx.coordinate_spaces == {"ocr": "window", "image": "window"}
+        assert ctx.frame_refs == {"ocr": "src:0:7", "image": "src:0:7"}
+        assert ctx.generations == {"ocr": 3, "image": 3}
+        only_image = merge_context_from_features(features, ("image",))
+        assert only_image.frame_refs == {"image": "src:0:7"}
+
+    # {
+    #   "責務": {
+    #     "test_merge_context_from_features_ignores_unreadable_values": "読めない値や型の違う値は文脈へ入らず、食い違い判定の対象にならないことを確認する"
+    #   },
+    #   "処理": [
+    #     "欠損・空文字・bool・文字列の世代を含むfeaturesを渡す",
+    #     "空のMergeContextが返ることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_merge_context_from_features_ignores_unreadable_values(self) -> None:
+        from ai_game_player.candidate_identity import (
+            MergeContext,
+            merge_context_from_features,
+        )
+
+        assert merge_context_from_features({}) == MergeContext()
+        bad = {
+            "capture_region": {"coordinate_space": ""},
+            "capture_metadata": {"frame_id": 5, "source_generation": True},
+        }
+        assert merge_context_from_features(bad) == MergeContext()
+        assert (
+            merge_context_from_features(
+                {"capture_region": "x", "capture_metadata": ["y"]}
+            )
+            == MergeContext()
+        )
+
+    # {
+    #   "責務": {
+    #     "test_merge_passes_context_to_identity_check": "merge と merge_with_sources が文脈を統合判定へ渡すことを確認する"
+    #   },
+    #   "処理": [
+    #     "同じ位置の2候補に別世代の文脈を付けて統合へ渡す",
+    #     "文脈なしでは統合され、文脈ありでは食い違う候補が保留されることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_merge_passes_context_to_identity_check(self) -> None:
+        from ai_game_player.candidate_identity import MergeContext
+        from ai_game_player.candidate_merger import CandidateMerger
+        from ai_game_player.models import ActionCandidate
+
+        auto = ActionCandidate("a", "click", "", 10, 10, 0.9, False, (0, 0, 10, 10))
+        ocr = ActionCandidate("b", "click", "", 10, 10, 0.5, False, (0, 0, 10, 10))
+        ctx = MergeContext(generations={"automation": 1, "ocr": 2})
+        merger = CandidateMerger()
+        assert merger.merge_with_sources([auto], [ocr]) == [
+            (auto, ("automation", "ocr"))
+        ]
+        # 世代が食い違うOCR候補は統合されず保留され、自動操作候補だけが残る
+        assert merger.merge_with_sources([auto], [ocr], None, ctx) == [
+            (auto, ("automation",))
+        ]
+        assert merger.merge([auto], [ocr], None, ctx) == [auto]
+
+    # {
+    #   "責務": {
+    #     "test_withheld_candidates_are_described_but_not_registered": "衝突候補は理由つきで返り、判断用の保存先へ登録されないことを確認する"
+    #   },
+    #   "処理": [
+    #     "同じIDで離れた2候補を観測更新へ渡す",
+    #     "保留一覧に2件あり、許可候補と保存先には無いことを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_withheld_candidates_are_described_but_not_registered(self) -> None:
+        import json
+        from unittest.mock import MagicMock
+
+        from ai_game_player.application_workflow import ApplicationWorkflowService
+        from ai_game_player.models import ScreenObservation
+
+        composition = MagicMock()
+        composition.explain_actions.return_value = []
+        memory = MagicMock()
+        service = ApplicationWorkflowService(MagicMock(), composition, memory)
+        values = [
+            {"action_id": "b", "kind": "click", "x": 20, "y": 20},
+            {"action_id": "b", "kind": "click", "x": 300, "y": 300},
+        ]
+        prepared = service.update_observation(
+            ScreenObservation("s", 640, 480), json.dumps(values)
+        )
+        assert prepared.candidates == []
+        assert [entry["reason"] for entry in prepared.withheld] == [
+            "collision/same_id_different_target"
+        ] * 2
+        assert prepared.withheld[0]["sources"] == ["automation"]
+        memory.update.assert_called_once()
+        assert memory.update.call_args.args[1] == []
+
+    # {
+    #   "責務": {
+    #     "test_capacity_overflow_is_described_as_one_entry": "候補数の上限超過は理由つきの1件として表示されることを確認する"
+    #   },
+    #   "処理": [
+    #     "上限を超える候補を統合する",
+    #     "容量超過の1件が返ることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_capacity_overflow_is_described_as_one_entry(self) -> None:
+        from ai_game_player.candidate_identity import (
+            MAX_CANDIDATES,
+            REASON_CAPACITY,
+            describe_withheld,
+        )
+
+        many = [button(f"id{i}", 20, 20) for i in range(MAX_CANDIDATES + 1)]
+        entries = describe_withheld(CandidateMerger().merge_detailed(many, []))
+        assert [entry["reason"] for entry in entries] == [REASON_CAPACITY]
+        assert entries[0]["action_id"] is None
+
 
 if __name__ == "__main__":
     unittest.main()
