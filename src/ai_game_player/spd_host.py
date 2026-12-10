@@ -24,13 +24,21 @@ from ai_game_player.spd_host_commands import (
     xvfb_command,
 )
 from ai_game_player.spd_host_config import SpdHostConfig
-from ai_game_player.spd_host_display import CLAIM_DIR, claim_display, display_accepts_connections, display_in_use
+from ai_game_player.spd_host_display import (
+    CLAIM_DIR,
+    claim_display,
+    display_accepts_connections,
+    display_in_use,
+    display_number,
+)
 from ai_game_player.spd_host_failure import SpdHostFailure, SpdHostFailureKind
 from ai_game_player.spd_host_lock import FileLock
 from ai_game_player.spd_host_process import start_process_group, stop_process_group
 from ai_game_player.spd_host_workspace import log_path, prepare_workspace
 
 LOGGER = logging.getLogger(__name__)
+# autoのdisplayで、Xvfbの準備が間に合わない時に番号を取り直す上限の回数です。
+AUTO_DISPLAY_ATTEMPTS = 3
 POLL_SECONDS = 0.2
 MAX_LOG_BYTES = 1_048_576
 
@@ -96,6 +104,8 @@ class SpdHost:
         self._requested_display = config.display
         self._lifecycle = threading.RLock()
         self._processes: list[tuple[str, Any]] = []
+        self._display_fd: int | None = None  # Xvfbが準備完了を書く読み取り側。起動中だけ開く
+        self._display_report = b""  # 読んだが改行まで届いていない途中の文字列
 
     # {
     #   責務: [start: work_dirとdisplayを他のホストと取り合わないよう確保し、作業領域を用意し、Xvfb→ウィンドウマネージャ→ゲームの順に起動して、ゲームの描画の準備を待つ]
@@ -127,12 +137,8 @@ class SpdHost:
                 SpdHostFailureKind.START_FAILED, "host is already started"
             )
         try:
-            self._acquire_locks()
             revision = spd_revision(self._config)  # 起動前のSPDの版。起動中に更新されたビルドを「済み」にしないため
-            prepare_workspace(self._config)
-            env = host_environment(self._base_env, self._config)
-            self._launch("xvfb", xvfb_command(self._config), env)
-            self._wait_for_display()
+            env = self._start_display()
             if self._config.use_window_manager:
                 self._launch(
                     "window_manager", window_manager_command(self._config), env
@@ -145,6 +151,7 @@ class SpdHost:
         except BaseException:
             # 型つきの失敗以外（作業領域を作れないOSError等）や中断（Ctrl+C）でも、起動済みのプロセスとロックを残さない
             self._stop_all_quietly()
+            self._close_display_fd()
             self._release_locks_if_idle()
             raise
         return SpdHostSession(
@@ -153,6 +160,35 @@ class SpdHost:
             game_log=log_path(self._config, "game"),
             game_pid=game.pid,
         )
+
+    # {
+    #   責務: [_start_display: Xvfbを、確保したdisplayで起動して準備完了を待つ。autoでは、別のXサーバーに取られた時だけ空きを探し直す]
+    #   処理: [autoなら最大AUTO_DISPLAY_ATTEMPTS回まで、ロックの確保→作業領域→Xvfb→準備完了の確認を繰り返す。失敗したら起動したものと目印を手放して次へ。固定のdisplayは1回だけ試す]
+    #   引数: [なし] 戻り値: [起動に使った環境変数]
+    #   副作用: [ロックとプロセスを確保する。失敗した回の分は手放す]
+    #   エラー: [SpdHostFailure(DISPLAY_NOT_READY): 最後の回まで準備できない、または固定のdisplayが準備できない。他の型は再送出する]
+    #   補足: [番号の取り直しは、Xvfbが準備できなかった時だけ。ゲームの失敗では取り直さない]
+    # }
+    def _start_display(self) -> dict[str, str]:
+        attempts = AUTO_DISPLAY_ATTEMPTS if self._requested_display == "auto" else 1
+        for attempt in range(1, attempts + 1):
+            self._acquire_locks()
+            prepare_workspace(self._config)
+            env = host_environment(self._base_env, self._config)
+            self._launch_xvfb(env)
+            try:
+                self._wait_for_display()
+                return env
+            except SpdHostFailure as failure:
+                if failure.kind is not SpdHostFailureKind.DISPLAY_NOT_READY or attempt == attempts:
+                    raise
+                LOGGER.info("SpdHost: display %s not ready (attempt %d/%d), retrying", self._config.display, attempt, attempts)
+                self._stop_all_quietly()
+                if self._processes:
+                    raise  # 止まらないものが残るなら、別の番号で試すとプロセスを増やすため、ここで止める
+                self._close_display_fd()
+                self._release_locks_if_idle()
+        raise AssertionError("unreachable: the loop returns or raises")
 
     # {
     #   責務: [ensure_running: 起動した全プロセスが生きているかを確かめ、終了したものがあれば型つきで通知する]
@@ -252,11 +288,12 @@ class SpdHost:
         command: tuple[str, ...],
         env: dict[str, str],
         cwd: Path | None = None,
+        pass_fds: tuple[int, ...] = (),
     ) -> Any:
         path = log_path(self._config, name)
         path.unlink(missing_ok=True)
         try:
-            process = self._starter(command, env, path, cwd)
+            process = self._starter(command, env, path, cwd, pass_fds=pass_fds)
         except OSError as error:
             raise SpdHostFailure(
                 SpdHostFailureKind.START_FAILED,
@@ -266,29 +303,130 @@ class SpdHost:
         return process
 
     # {
-    #   責務: [_wait_for_display: Xvfbが接続を受け付けるまで、上限秒だけ待つ。接続の確認より先にXvfbの終了を見る（他のXサーバーが同じdisplayに居ても、自分のXvfbが落ちたなら成功としない）]
-    #   処理: [Xvfbの終了→接続の確認→時間切れの順に調べ、どれでもなければ待って繰り返す。自分のXvfbがこのdisplayの持ち主かの確認はできない（設計書の既知の制約）]
+    #   責務: [_launch_xvfb: Xvfbを、準備完了をfdで報告させる形で起動する]
+    #   処理: [準備完了の報告用のパイプを作り、書き込み側だけをXvfbへ渡す。読み取り側は非ブロッキングにする]
+    #   引数: [env: 子プロセスの環境変数] 戻り値: [なし]
+    #   副作用: [パイプを2本開く。書き込み側は起動後に閉じ、読み取り側は起動中だけ保持する]
+    #   エラー: [SpdHostFailure(START_FAILED): 起動できない。パイプは閉じる]
+    #   補足: [ソケットの接続確認だけでは、別のXサーバーを自分のものと誤認するため、報告を主な証拠にする]
+    # }
+    def _launch_xvfb(self, env: dict[str, str]) -> None:
+        """Xvfbを、準備完了をfdで報告させる形で起動します。
+
+        処理: 準備完了の報告用のパイプを作り、書き込み側だけをXvfbへ渡します。読み取り側は非ブロッキングにします。
+        引数: env は子プロセスの環境変数です。
+        戻り値: なし。
+        副作用: パイプを2本開き、書き込み側は起動後に閉じ、読み取り側は起動中だけ保持します。
+        エラー: 起動できない場合は SpdHostFailure(START_FAILED) を送出し、パイプを閉じます。
+        補足: 接続の確認（ソケット）だけでは、別のXサーバーを自分のものと誤認するため、報告を主な証拠にします。
+        """
+        read_fd, write_fd = os.pipe()
+        try:
+            os.set_blocking(read_fd, False)
+            self._display_fd = read_fd
+            self._display_report = b""
+            self._launch("xvfb", xvfb_command(self._config, write_fd), env, pass_fds=(write_fd,))
+        finally:
+            os.close(write_fd)  # 子プロセスが持つ写しだけで書き込み側を保つ（親の写しを残すと、Xvfbの終了を検出できない）
+
+    # {
+    #   責務: [_close_display_fd: 準備完了の報告用の読み取り側を閉じる]
+    #   処理: [開いていれば閉じ、保持を空にする。何度呼んでも安全]
     #   引数: [なし] 戻り値: [なし]
-    #   エラー: [SpdHostFailure(DISPLAY_NOT_READY): Xvfbが終了した、または時間内に接続できない]
+    #   副作用: [fdを1つ閉じる]
+    #   エラー: [閉じられなくても握りつぶす。起動の失敗理由を隠さないため]
+    # }
+    def _close_display_fd(self) -> None:
+        """準備完了の報告用の読み取り側を閉じます。
+
+        処理: 開いていれば閉じ、保持を空にします。
+        引数: なし。戻り値: なし。
+        副作用: fdを1つ閉じます。
+        エラー: 閉じられない場合は握りつぶします（起動の失敗理由を隠さないため）。
+        補足: 何度呼んでも安全です。
+        """
+        if self._display_fd is None:
+            return
+        try:
+            os.close(self._display_fd)
+        except OSError:
+            pass
+        self._display_fd = None
+
+    # {
+    #   責務: [_read_reported_display: Xvfbが書いた番号を、改行まで読めた時だけ返す]
+    #   処理: [非ブロッキングに読み、改行までたまった文字列の先頭を返す]
+    #   引数: [なし] 戻り値: [改行までたまった番号（例 "90"）。まだ届いていなければNone]
+    #   副作用: [読み取り側のfdから読み、途中の文字列を保持する]
+    #   エラー: [データが無い時（EAGAIN）は何も受け取らなかったものとする]
+    #   補足: [書き込み側が閉じて0バイトになった場合も何も受け取らなかったものとし、終了は別に検出する]
+    # }
+    def _read_reported_display(self) -> str | None:
+        """Xvfbが書いた番号を、改行まで読めた時だけ返します。
+
+        処理: 非ブロッキングに読み、改行までたまった文字列の先頭を返します。
+        引数: なし。
+        戻り値: 改行までたまった番号（例 "90"）。まだ届いていなければNone。
+        副作用: 読み取り側のfdから読み、途中の文字列を保持します。
+        エラー: 読めるデータが無い時（EAGAIN）は、何も受け取らなかったものとして扱います。
+        補足: 書き込み側が閉じて0バイトになった場合も、何も受け取らなかったものとして扱い、終了は別に検出します。
+        """
+        if self._display_fd is None:
+            return None
+        try:
+            chunk = os.read(self._display_fd, 64)
+        except BlockingIOError:
+            chunk = b""
+        self._display_report += chunk
+        if b"\n" not in self._display_report:
+            return None
+        return self._display_report.split(b"\n", 1)[0].decode("ascii", "replace").strip()
+
+    # {
+    #   責務: [_wait_for_display: Xvfbが自分の番号を報告し、その番号で接続を受け付けるまで待つ]
+    #   処理: [終了・報告・時間切れの順に調べて繰り返す。報告が来たら番号を照合し、接続も確かめる]
+    #   引数: [なし] 戻り値: [なし]
+    #   副作用: [報告の読み取り側を、待ちが終わったときに閉じる]
+    #   エラー: [SpdHostFailure(DISPLAY_NOT_READY): Xvfbが終了した、報告の番号が違う、時間内に接続できない]
+    #   補足: [報告の番号が違うのは、別のXサーバーが同じ番号を取った場合。自分のXvfbの報告だけを準備完了の証拠にする]
     # }
     def _wait_for_display(self) -> None:
+        """Xvfbが自分の番号を報告し、その番号で接続を受け付けるまで待ちます。
+
+        処理: 終了・報告・時間切れの順に調べて繰り返します。報告が来たら番号を照合し、接続も確かめます。
+        引数: なし。戻り値: なし。
+        副作用: 報告の読み取り側を、待ちが終わったときに閉じます。
+        エラー: SpdHostFailure(DISPLAY_NOT_READY): Xvfbが終了した、報告の番号が違う、時間内に接続できない
+        補足: 報告の番号が違うのは、別のXサーバーが同じ番号を取った場合です。自分のXvfbの報告だけを準備完了の証拠にします。
+        """
         xvfb = self._processes[-1][1]
+        expected = display_number(self._config.display)
         deadline = self._clock() + self._config.startup_timeout_s
-        while True:
-            code = xvfb.poll()
-            if code is not None:
-                raise SpdHostFailure(
-                    SpdHostFailureKind.DISPLAY_NOT_READY,
-                    f"Xvfb exited with code {code}",
-                )
-            if self._display_ready(self._config.display):
-                return
-            if self._clock() >= deadline:
-                raise SpdHostFailure(
-                    SpdHostFailureKind.DISPLAY_NOT_READY,
-                    f"display {self._config.display} did not accept connections in time",
-                )
-            self._sleeper(POLL_SECONDS)
+        try:
+            while True:
+                code = xvfb.poll()
+                if code is not None:
+                    raise SpdHostFailure(
+                        SpdHostFailureKind.DISPLAY_NOT_READY,
+                        f"Xvfb exited with code {code}",
+                    )
+                reported = self._read_reported_display()
+                if reported is not None:
+                    if reported != expected:
+                        raise SpdHostFailure(
+                            SpdHostFailureKind.DISPLAY_NOT_READY,
+                            f"Xvfb reported display {reported}, expected {expected}",
+                        )
+                    if self._display_ready(self._config.display):
+                        return
+                if self._clock() >= deadline:
+                    raise SpdHostFailure(
+                        SpdHostFailureKind.DISPLAY_NOT_READY,
+                        f"display {self._config.display} did not accept connections in time",
+                    )
+                self._sleeper(POLL_SECONDS)
+        finally:
+            self._close_display_fd()
 
     # {
     #   責務: [_wait_for_game_ready: ゲームのログに描画の初期化の目印が出るまで待つ。未ビルドに見え、first_build_timeout_sがあれば、その上限（startup_timeout_sより短くならない）で待つ]
