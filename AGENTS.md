@@ -127,3 +127,12 @@ Non-negotiable constraints:
 - 参照ゲームの固定ソース宣言: `config/e2e_reference_games.json`。現行2048 runnerの正本は`tools/reference_games/2048.source.lock.json`です。
 - 1.0の受入れ・配布方針: `doc/release_1_0.md`。ライセンスの説明は`LICENSE_INTENT.md`と`doc/licensing_rationale.md`、正式な条件は各ライセンス本文を確認してください。
 - Noisy Providerはmainの`src/ai_game_player/noisy_provider.py`と`tools/run_noisy_provider_benchmark.py`へ統合済みです（#178、PR #458）。旧Draftの別実装を復活させないでください。
+
+## サブエージェントの使い方
+
+- 方針の正本: `~/.claude/CLAUDE.md` の「サブエージェントは全体の使用量が減るなら積極的に使ってよい」。
+- 広範囲のファイル検索・コード調査、長いログやテスト出力・差分の要約、複数ファイルの棚卸しは、読み取り専用のサブエージェントに分け、結論だけを受け取る。
+- 数回のツール呼び出しで済む作業、同じファイルを複数のエージェントが同時に編集する作業は、サブエージェントに分けない。
+- サブエージェントから別のサブエージェントを起動しない（入れ子禁止）。
+- 返ってきた結果は、重要な点だけ主担当が原典で確認する。
+
