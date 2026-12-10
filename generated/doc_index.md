@@ -125,6 +125,7 @@
 | [`doc/design/issue-960-spd-startup-timeout.md`](../doc/design/issue-960-spd-startup-timeout.md) | Issue 960 SpdHostの起動タイムアウトを、初回ビルドとそれ以降で分ける | SpdHostConfig（SPDを起動する設定。 | #960 | 2026-12-05 |
 | [`doc/design/issue-962-spd-host-limits.md`](../doc/design/issue-962-spd-host-limits.md) | Issue 962 SpdHostの既知の限界（4項目）を直す | SpdHost（SPDを仮想画面の中で起動する部品。 | #962 | 2026-12-09 |
 | [`doc/design/issue-970-connection-capability-boundary.md`](../doc/design/issue-970-connection-capability-boundary.md) | Issue 970 ゲーム専用の接続検証と賢者ミスク自身の汎用攻略能力を分離する | ゲームとの接続部品（画面を取り、許可された入力を送る部品）は、ゲームの目的や攻略手順を決めません。 | #970 | 2026-12-10 |
+| [`doc/design/issue-971-xvfb-displayfd.md`](../doc/design/issue-971-xvfb-displayfd.md) | Issue 971 Xvfbの-displayfdで、外部のXサーバーとの競合窓を閉じる | これまでのSpdHostは、番号を確認してからXvfbを起動し、接続できたらXvfbの準備完了とみなしていました。 | #971 | 2026-12-10 |
 | [`doc/design/issue-974-slogan-enforcement.md`](../doc/design/issue-974-slogan-enforcement.md) | Issue 974 賢者ミスクの目的を、レビュー・設計・実装の確認項目にする | スローガンは972でREADMEと根本目標に書きました。 | #972 | 2026-12-09 |
 | [`doc/design/issue-981-target-from-screen.md`](../doc/design/issue-981-target-from-screen.md) | Issue 981 操作対象の位置を、固定座標表ではなく画面から見つける | 今のSPD操作（spd_ui_layout.py）は、「start」や「welcome」などのボタンを、固定の座標表で押しています。 | #981 | 2026-12-10 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |

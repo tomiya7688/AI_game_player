@@ -78,9 +78,14 @@ class FakeWorld:
         fail_start=None,
         stuck=(),
         ready_at=None,
+        reported_display=None,
+        xvfb_fail_times=0,
     ):
         self.marker = marker
         self.display_ok = display_ok
+        self.xvfb_fail_times = xvfb_fail_times  # 最初のn回のXvfbは準備できずに終了する（別のXサーバーが番号を取った再現）
+        self.xvfb_starts = 0
+        self.reported_display = reported_display  # Xvfbが報告する番号を変える（別のXサーバーが番号を取った再現）
         self.exits = exits or {}
         self.fail_start = fail_start
         self.stuck = set(stuck)
@@ -92,13 +97,21 @@ class FakeWorld:
         self.ready_at = ready_at  # 秒。指定すると、その時刻になるまでゲームのログに目印を出さない（初回ビルドの遅さの再現）
         self.game_log = None
 
-    def starter(self, command, env, log_path, cwd=None):
+    def starter(self, command, env, log_path, cwd=None, pass_fds=()):
         name = log_path.stem
         if name == self.fail_start:
             raise OSError("no such file")
         self.started.append(name)
         self.envs.append(env)
         self.cwds[name] = cwd
+        if name == "xvfb":
+            self.xvfb_starts += 1
+            if self.xvfb_starts <= self.xvfb_fail_times:
+                return FakeProcess(name, 1)
+        if name == "xvfb" and pass_fds and self.display_ok:
+            # 本物のXvfbは、接続を受け付ける準備ができると番号を改行つきで書く
+            number = self.reported_display or command[1].lstrip(":")
+            os.write(pass_fds[0], f"{number}\n".encode("ascii"))
         log_path.parent.mkdir(parents=True, exist_ok=True)
         if name == "game":
             self.game_log = log_path
@@ -363,6 +376,31 @@ class HostTest(unittest.TestCase):
         self.assertIs(kind, SpdHostFailureKind.DISPLAY_NOT_READY)
         self.assertEqual(world.started, ["xvfb"])
         self.assertEqual(world.stopped, ["xvfb"])
+
+    def test_xvfb_reporting_another_display_is_not_taken_as_ours(self):
+        # 別のXサーバーが同じ番号を取り、報告の番号が違う場合は、準備完了と認めない
+        world = FakeWorld(reported_display="91")
+        kind = self.failure(self.host(world, startup_timeout_s=1.0))
+        self.assertIs(kind, SpdHostFailureKind.DISPLAY_NOT_READY)
+        self.assertEqual(world.stopped, ["xvfb"])
+
+    def test_auto_takes_another_free_number_when_the_first_is_taken_by_another_x_server(self):
+        world = FakeWorld(xvfb_fail_times=1)
+        host = self.host(world, display="auto", ready_marker="READY")
+        # 最初のXvfbの後、別のXサーバーが:90を取る
+        host._display_in_use = lambda display: display == ":90" and world.xvfb_starts >= 1
+        session = host.start()
+        try:
+            self.assertEqual(session.display, ":91")
+            self.assertEqual(world.started.count("xvfb"), 2)
+        finally:
+            host.stop()
+
+    def test_fixed_display_that_is_not_ready_is_not_retried(self):
+        world = FakeWorld(xvfb_fail_times=1)
+        kind = self.failure(self.host(world, display=":90"))
+        self.assertIs(kind, SpdHostFailureKind.DISPLAY_NOT_READY)
+        self.assertEqual(world.started.count("xvfb"), 1)
 
     def test_xvfb_that_exits_is_reported_as_display_not_ready(self):
         world = FakeWorld(display_ok=False, exits={"xvfb": 1})
@@ -723,3 +761,38 @@ class ClaimDirTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealXvfbReportsItsDisplayTest(unittest.TestCase):
+    """本物のXvfbが、-displayfdで番号を報告することを確かめます（Xvfbが無い環境では飛ばします）。"""
+
+    @unittest.skipUnless(os.name != "nt" and __import__("shutil").which("Xvfb"), "needs Xvfb on Linux")
+    def test_real_xvfb_writes_its_display_number_to_the_given_fd(self):
+        from ai_game_player.spd_host_display import display_in_use
+
+        display = ":97"
+        if display_in_use(display):
+            self.skipTest("display :97 is already in use")
+        with tempfile.TemporaryDirectory() as root:
+            config = make_config(Path(root), display=display)
+            read_fd, write_fd = os.pipe()
+            os.set_blocking(read_fd, True)
+            process = start_process_group(
+                xvfb_command(config, write_fd),
+                {"PATH": os.environ.get("PATH", "")},
+                Path(root) / "xvfb.log",
+                pass_fds=(write_fd,),
+            )
+            os.close(write_fd)
+            try:
+                line = b""
+                deadline = time.monotonic() + 30
+                while not line.endswith(b"\n") and time.monotonic() < deadline:
+                    chunk = os.read(read_fd, 64)
+                    if not chunk:
+                        break
+                    line += chunk
+                self.assertEqual(line.decode("ascii").strip(), "97")
+            finally:
+                os.close(read_fd)
+                stop_process_group(process, 2.0)

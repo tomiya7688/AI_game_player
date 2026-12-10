@@ -42,6 +42,7 @@ def start_process_group(
     env: Mapping[str, str],
     log_path: Path,
     cwd: Path | None = None,
+    pass_fds: Sequence[int] = (),
 ) -> subprocess.Popen[bytes]:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("ab") as log:
@@ -53,6 +54,7 @@ def start_process_group(
             stdout=log,
             stderr=subprocess.STDOUT,
             start_new_session=os.name != "nt",
+            pass_fds=tuple(pass_fds),
         )
     if os.name != "nt":
         try:
