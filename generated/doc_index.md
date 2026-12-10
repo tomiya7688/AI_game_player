@@ -127,7 +127,7 @@
 | [`doc/design/issue-970-connection-capability-boundary.md`](../doc/design/issue-970-connection-capability-boundary.md) | Issue 970 ゲーム専用の接続検証と賢者ミスク自身の汎用攻略能力を分離する | ゲームとの接続部品（画面を取り、許可された入力を送る部品）は、ゲームの目的や攻略手順を決めません。 | #970 | 2026-12-10 |
 | [`doc/design/issue-971-xvfb-displayfd.md`](../doc/design/issue-971-xvfb-displayfd.md) | Issue 971 Xvfbの-displayfdで、外部のXサーバーとの競合窓を閉じる | これまでのSpdHostは、番号を確認してからXvfbを起動し、接続できたらXvfbの準備完了とみなしていました。 | #971 | 2026-12-10 |
 | [`doc/design/issue-974-slogan-enforcement.md`](../doc/design/issue-974-slogan-enforcement.md) | Issue 974 賢者ミスクの目的を、レビュー・設計・実装の確認項目にする | スローガンは972でREADMEと根本目標に書きました。 | #972 | 2026-12-09 |
-| [`doc/design/issue-980-human-like-input.md`](../doc/design/issue-980-human-like-input.md) | Issue 980 入力を人の身体の制約に近づける | 今の入力（X11Driver）は、マウスを瞬間移動させて即クリックし、キーは押して離すだけです。 | #980 | 2026-12-10 |
+| [`doc/design/issue-980-human-like-input.md`](../doc/design/issue-980-human-like-input.md) | Issue 980 入力を、賢者ミスク（おばけ）らしい動かし方にする | 今の入力（X11Driver）は、マウスを瞬間移動させて即クリックし、キーは押して離すだけです。 | #980 | 2026-12-10 |
 | [`doc/design/issue-981-target-from-screen.md`](../doc/design/issue-981-target-from-screen.md) | Issue 981 操作対象の位置を、固定座標表ではなく画面から見つける | 今のSPD操作（spd_ui_layout.py）は、「start」や「welcome」などのボタンを、固定の座標表で押しています。 | #981 | 2026-12-10 |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
