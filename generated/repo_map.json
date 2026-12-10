@@ -277898,6 +277898,201 @@
       "dependencies": [],
       "imports": [
         {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "subprocess",
+          "names": [
+            {
+              "alias": null,
+              "name": "subprocess"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        }
+      ],
+      "module": "tools.check_design_purpose",
+      "path": "tools/check_design_purpose.py",
+      "source_location": {
+        "end_line": 155,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "purpose_section_errors",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "purpose_section_errors",
+          "return_annotation": "list[str]",
+          "signature": "(path: Path) -> list[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 62,
+            "start_line": 27
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "added_design_documents",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            }
+          ],
+          "qualified_name": "added_design_documents",
+          "return_annotation": "list[Path]",
+          "signature": "(base: str, root: Path) -> list[Path]",
+          "source_location": {
+            "column": 0,
+            "end_line": 89,
+            "start_line": 65
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_git",
+          "parameters": [
+            {
+              "annotation": "list[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "arguments"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cwd"
+            }
+          ],
+          "qualified_name": "_git",
+          "return_annotation": "str",
+          "signature": "(arguments: list[str], cwd: Path) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 113,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "list[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: list[str] | None = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 151,
+            "start_line": 116
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
           "kind": "import",
           "level": 0,
           "line": 15,
@@ -278093,201 +278288,6 @@
             "column": 0,
             "end_line": 168,
             "start_line": 138
-          }
-        }
-      ]
-    },
-    {
-      "dependencies": [],
-      "imports": [
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 7,
-          "local_dependencies": [],
-          "module": "__future__",
-          "names": [
-            {
-              "alias": null,
-              "name": "annotations"
-            }
-          ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 9,
-          "local_dependencies": [],
-          "module": "argparse",
-          "names": [
-            {
-              "alias": null,
-              "name": "argparse"
-            }
-          ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 10,
-          "local_dependencies": [],
-          "module": "re",
-          "names": [
-            {
-              "alias": null,
-              "name": "re"
-            }
-          ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 11,
-          "local_dependencies": [],
-          "module": "subprocess",
-          "names": [
-            {
-              "alias": null,
-              "name": "subprocess"
-            }
-          ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 12,
-          "local_dependencies": [],
-          "module": "sys",
-          "names": [
-            {
-              "alias": null,
-              "name": "sys"
-            }
-          ]
-        },
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 13,
-          "local_dependencies": [],
-          "module": "pathlib",
-          "names": [
-            {
-              "alias": null,
-              "name": "Path"
-            }
-          ]
-        }
-      ],
-      "module": "tools.check_design_purpose",
-      "path": "tools/check_design_purpose.py",
-      "source_location": {
-        "end_line": 155,
-        "start_line": 1
-      },
-      "symbols": [
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "purpose_section_errors",
-          "parameters": [
-            {
-              "annotation": "Path",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "path"
-            }
-          ],
-          "qualified_name": "purpose_section_errors",
-          "return_annotation": "list[str]",
-          "signature": "(path: Path) -> list[str]",
-          "source_location": {
-            "column": 0,
-            "end_line": 62,
-            "start_line": 27
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "added_design_documents",
-          "parameters": [
-            {
-              "annotation": "str",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "base"
-            },
-            {
-              "annotation": "Path",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "root"
-            }
-          ],
-          "qualified_name": "added_design_documents",
-          "return_annotation": "list[Path]",
-          "signature": "(base: str, root: Path) -> list[Path]",
-          "source_location": {
-            "column": 0,
-            "end_line": 89,
-            "start_line": 65
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "_git",
-          "parameters": [
-            {
-              "annotation": "list[str]",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "arguments"
-            },
-            {
-              "annotation": "Path",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "cwd"
-            }
-          ],
-          "qualified_name": "_git",
-          "return_annotation": "str",
-          "signature": "(arguments: list[str], cwd: Path) -> str",
-          "source_location": {
-            "column": 0,
-            "end_line": 113,
-            "start_line": 92
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "main",
-          "parameters": [
-            {
-              "annotation": "list[str] | None",
-              "has_default": true,
-              "kind": "positional_or_keyword",
-              "name": "argv"
-            }
-          ],
-          "qualified_name": "main",
-          "return_annotation": "int",
-          "signature": "(argv: list[str] | None = …) -> int",
-          "source_location": {
-            "column": 0,
-            "end_line": 151,
-            "start_line": 116
           }
         }
       ]
