@@ -26,15 +26,19 @@ def _require_resolved_display(config: SpdHostConfig) -> None:
 #   引数: [config: displayと画面の大きさを持つ設定] 戻り値: [コマンドのtuple。シェルを介さず実行する]
 #   エラー: [SpdHostFailure(INVALID_CONFIG): displayが"auto"のまま]
 # }
-def xvfb_command(config: SpdHostConfig) -> tuple[str, ...]:
+def xvfb_command(config: SpdHostConfig, displayfd: int | None = None) -> tuple[str, ...]:
     _require_resolved_display(config)
-    return (
+    command = (
         "Xvfb",
         config.display,
         "-screen",
         "0",
         f"{config.width}x{config.height}x24",
     )
+    if displayfd is None:
+        return command
+    # Xvfbは接続を受け付ける準備ができると、displayの番号を改行つきでこのfdへ書く。その書き込みだけを準備完了の証拠にする
+    return (*command, "-displayfd", str(displayfd))
 
 
 # {
