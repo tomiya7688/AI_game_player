@@ -58,6 +58,12 @@ Last-Checked: 2026-12-10
 - 判断をした主体（賢者ミスクか、専用部品か）
 - 入力と、その結果
 - 独立した結果の観測（画面またはゲームの記録）
+- 情報源の使用先（判断に使ったか、評価後の照合だけに使ったか）
+
+## 関連するソースとテスト
+
+- 接続部品: [spd_host.py](../../src/ai_game_player/spd_host.py)、[spd_hud_glyphs.py](../../src/ai_game_player/spd_hud_glyphs.py)
+- テスト: [test_spd_host.py](../../tests/test_spd_host.py)、[test_spd_hud.py](../../tests/test_spd_hud.py)
 
 ## 受入
 
@@ -77,7 +83,7 @@ Last-Checked: 2026-12-10
 
 ## 範囲外・残件
 
-- 実機での T3・T4 の試験は、#947 の範囲で行います。
+- #947 の受入は、SPDの階1で標準Sessionを通した閉ループの一周（T2）です。T3・T4 の試験先と計画は未定で、[Issue #978](https://github.com/tomiya7688/AI_game_player/issues/978) で決めます。
 - 専用攻略器の結果をどこまで比較に使うかは、Decision-Gaps に残します。
 
 ## 賢者ミスクへの寄与
