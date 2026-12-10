@@ -179,6 +179,8 @@ plugin_manifest_schema          1
 
 ## Unreleased
 
+- 接続部品と賢者ミスク自身の能力の責務の境界、試験の区分（T1〜T4）を設計書にまとめ、根本目標に一文を追加しました（#970）。
+
 - 根本目標の「人間に近さの判定基準」を追加し、自己レビューを8観点（賢者ミスクへの寄与）にしました。新規の設計書に「賢者ミスクへの寄与」節を必須にする`tools/check_design_purpose.py`を`finish_task`へ組み込みました（#974）。
 
 - Issue #942: SpdHostの並列実行安全性を追加。displayを`"auto"`で自動割当（`spd_host_display.py`の`claim_display`）、work_dirを`FileLock`で排他（使用中は`WORK_DIR_BUSY`）、停止失敗を警告ログへ記録、Xvfbの終了を接続確認より先に判定。設計は`doc/design/issue-942-spd-host-parallel.md`。
