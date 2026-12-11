@@ -1055,6 +1055,19 @@ classDiagram
         +_finish()
         +close()
     }
+    class FusionScope {
+        +__post_init__()
+    }
+    class MethodContributionReport {
+        +to_dict()
+    }
+    class ContributionAdapter {
+        +__init__()
+        +apply()
+        +report()
+        +_build()
+        +_report()
+    }
     class ReferenceGame2048Adapter {
         +__init__()
         +adapt()
