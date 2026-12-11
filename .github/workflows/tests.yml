@@ -1,15 +1,169 @@
 name: tests
+
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
+
 jobs:
-  unit-tests:
+  python-quality:
+    name: Python quality (Ruff + syntax)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: '3.14'
+      - name: Python trust inventory before the trust floor (Issue #513, read-only)
+        shell: bash
+        # The report also goes to the job log, because step summaries cannot be read through the API.
+        run: |
+          status=0
+          # The runner's OS CA bundle is what truststore loads through OpenSSL's default paths.
+          os_bundle=()
+          if [ -f /etc/ssl/certs/ca-certificates.crt ]; then
+            os_bundle=(--bundle /etc/ssl/certs/ca-certificates.crt)
+          fi
+          python tools/trust_inventory.py --python "$(command -v python)" "${os_bundle[@]}" --markdown "$RUNNER_TEMP/trust-inventory.md" || status=$?
+          if [ -f "$RUNNER_TEMP/trust-inventory.md" ]; then
+            # Certificate names and paths are not workflow commands; stop parsing them as such.
+            token="$(python -c 'import secrets; print(secrets.token_hex(16))')"
+            echo "::stop-commands::$token"
+            cat "$RUNNER_TEMP/trust-inventory.md"
+            echo "::$token::"
+            cat "$RUNNER_TEMP/trust-inventory.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::trust inventory wrote no report (exit $status)"
+          fi
+          exit "$status"
+      - uses: ./.github/actions/python-trust-floor
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff format --check --force-exclude tests/test_fail_safe_initial_observation_grace.py
+      - run: python -m ruff check src tools tests
+      - run: python tools/workflow_security_check.py .github/workflows
+      - run: python tools/ruleset_check.py
+      - name: Require bounded SafetyLog retention
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          source = Path("src/ai_game_player/safety_guard.py").read_text(encoding="utf-8")
+          tree = ast.parse(source)
+          safety_log = next(
+              node for node in tree.body
+              if isinstance(node, ast.ClassDef) and node.name == "SafetyLog"
+          )
+          initializer = next(
+              node for node in safety_log.body
+              if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+          )
+          bounded = False
+          for node in ast.walk(initializer):
+              if not isinstance(node, ast.Call):
+                  continue
+              if not isinstance(node.func, ast.Name) or node.func.id != "deque":
+                  continue
+              for keyword in node.keywords:
+                  if keyword.arg != "maxlen":
+                      continue
+                  value = keyword.value
+                  if isinstance(value, ast.Constant) and isinstance(value.value, int) and value.value > 0:
+                      bounded = True
+          if not bounded:
+              raise SystemExit("SafetyLog must retain events in deque(maxlen=<positive integer>)")
+          print("SafetyLog retention is bounded")
+          PY
+      - run: python -m mypy
+      - run: python -m compileall -q src tools tests
+      - name: Test isolated standalone game fixtures
+        shell: bash
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          python -m venv "$RUNNER_TEMP/test-game-suite"
+          # A new venv gets the pip bundled with ensurepip, which can be older than the trust
+          # floor; the host pip, already gated, downloads the upgrade instead of that old pip.
+          python -m pip --python "$RUNNER_TEMP/test-game-suite/bin/python" install --disable-pip-version-check --upgrade -c requirements/python-trust-constraints.txt pip
+          python tools/trust_gate.py --python "$RUNNER_TEMP/test-game-suite/bin/python"
+          "$RUNNER_TEMP/test-game-suite/bin/python" -m pip install -c requirements/python-trust-constraints.txt -r tools/test_games/requirements-dev.txt
+          "$RUNNER_TEMP/test-game-suite/bin/python" -m pytest tools/test_games/tests -q -p no:cacheprovider
+          "$RUNNER_TEMP/test-game-suite/bin/python" -m tools.test_games --smoke build/test-games-artifacts/smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone-test-game-renders
+          path: build/test-games-artifacts/smoke
+          if-no-files-found: error
+
+  python-coverage:
+    name: Python branch coverage (3.14)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: ./.github/actions/python-trust-floor
+      - run: python -m pip install -e ".[dev]"
+      - run: mkdir -p build/coverage
+      - name: Run unit tests with branch coverage
+        run: python -m coverage run -m unittest discover -s tests -v
+        env:
+          PYTHONPATH: src:.
+      - name: Show branch coverage and enforce baseline
+        if: always()
+        run: python -m coverage report --show-missing
+      - name: Generate XML coverage report
+        if: always()
+        run: python -m coverage xml
+      - name: Generate HTML coverage report
+        if: always()
+        run: python -m coverage html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-coverage-reports
+          path: build/coverage
+          if-no-files-found: warn
+
+  unit-tests:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python tools/generate_docs.py --check
       - run: python -m unittest discover -s tests -v
         env:
           PYTHONPATH: src:.
+      - uses: actions/setup-node@v4
+        if: matrix.python-version == '3.14'
+        with:
+          node-version: '22'
+      - name: Compare pure transitions with pinned 2048 source
+        if: matrix.python-version == '3.14'
+        run: python tools/check_2048_transition.py --boards 250
+        env:
+          PYTHONPATH: src:.
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.python-version == '3.14'
+        with:
+          name: transition-2048-oracle
+          path: build/transition-2048/report.json
+          if-no-files-found: warn

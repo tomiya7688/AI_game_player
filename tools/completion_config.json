@@ -1,0 +1,28 @@
+{
+  "docs": {
+    "class_diagram": true,
+    "sequence_diagram": true,
+    "module_index": true,
+    "doc_index": true
+  },
+  "repository_map": {
+    "config": "config/repo_map.json"
+  },
+  "paths": {
+    "source": "src/ai_game_player",
+    "class_diagram": "doc/class_diagram.mmd",
+    "sequence_diagram": "doc/sequence_diagram.mmd",
+    "module_index": "generated/module_index.md",
+    "doc_index": "generated/doc_index.md"
+  },
+  "sequence": {
+    "source_file": "src/ai_game_player/pipeline.py",
+    "class_name": "DecisionPipeline",
+    "method_name": "run_and_execute"
+  },
+  "checks": {
+    "tests": true,
+    "compile": true,
+    "git_diff": true
+  }
+}

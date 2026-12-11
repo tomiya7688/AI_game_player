@@ -1,10 +1,493 @@
+## 2026-11-07 Orphan Reconciliation（Issue #790）
+
+- `artifact_trash.py`の`ArtifactTrash`（intent record→rename→掃除→ack、使用量への残存byte加算）と、`orphan_reconciler.py`の`OrphanReconciler`（状態分類・dry-run・再検査付きapply・audit・`reclaim_budget`）を追加。`LocalRetentionFileSystem.remove_object`をtrash経由にし、`collect`・#789補償・`recover_pending`の削除途中停止でも半壊objectを残さない。`StoreUsage.trash_bytes`を追加。
+- 範囲外（残件）: runtimeへの配線とauditの永続化（#225）、corrupt objectの隔離。[契約](architecture/retention_core.md)、[設計](design/issue-790-orphan-reconciliation.md)。
+## 2026-11-07 Windows長枠3 Provider比較の実装（Issue #795）
+
+- `tools/compare_2048_windows_long.py`（provider順の6順列巡回、600秒内のepisode反復、recovery 2回、780秒hard timeoutの子process回収、hardware・条件fingerprint照合）、`tools/windows_long_comparison_stats.py`（指標・Wilson区間・bootstrap・符号反転検定、コード定数の閾値）、`tools/aggregate_2048_windows_long.py`（期待manifestを母数にした比較表・対比・感度分析・終了コード0/1/2）を追加。`run_episode`へ任意の`deadline_monotonic`を追加（`None`なら従来の短比較と同じ）。
+- 別workflow `windows-long-comparison.yml`（`workflow_dispatch`＋週1回、required checks・rulesetは変更なし）。未計測は`unknown`、失敗・打切り・欠測は母数に残る。実測は手動実行後に#567へ記録。[設計](design/issue-795-windows-long-comparison.md)、[説明](architecture/windows_long_comparison.md)。
+## 2026-11-07 Session Resource Registry / Cleanup Coordinator（Issue #786）
+
+- `runtime/resource_lifecycle.py`に`SessionResourceRegistry`・`CleanupCoordinator`・typed lease/snapshot（`ResourceLease`、`ResourcePressureSnapshot` v1、`CleanupReport`、`ResourceLifecycleSnapshot` schema 1）を追加。Session/Generation/Task単位の一括解放、二重解放の防止、stale generationの借用拒否、借用中の解放保留、pressure/期限切れの上限付き解放（期限切れ→priority→古い順）、解放件数・推定bytes・所要時間のTrace（`resource.cleanup/v1`）を提供します。[契約](architecture/runtime_resource_lifecycle.md)、[設計](design/issue-786-session-resource-registry.md)。
+- `ManagedSessionRuntime`がRegistryを1つ所有し（`resources`）、`close()`の先頭で閉じ、各stepを`task_scope`で包み、世代を`RunController.rearm_token`へ同期します。Registryの失敗・打ち切りでも後続のpipeline/provider/journalのcloseは続行します。
+- 範囲外（残件）: pressure発生源の接続（#425/#546）、実owner（#571/#534/#334）のAdapter登録、長時間増加の判定（#787）。
+
+## 2026-11-05 Windows長枠3 Provider比較の設計（Issue #795）
+
+- Cycling・Baseline・Belief Plannerを、同一VM・同一seed集合・同一wall予算（各600秒）で比較するRunner/Reportの設計書を追加（実装は後続PR）。既存`CampaignRunner`はABSTAIN保留を即失敗にするため流用せず、短比較の`run_episode`にdeadlineを足して使う方針。[設計](design/issue-795-windows-long-comparison.md)。
+- 失敗・打切り・欠測を母数に含め、未計測は`unknown`（0にしない）。対応ありbootstrap区間・符号反転検定・Bonferroni補正、最小8 block、verdictは条件を満たす時だけで、緩和手段を持たない。
+- 長枠は`workflow_dispatch`＋週1回の別workflowに置き、required checks・rulesetは変更しない。
+
+## 2026-11-05 Observation Lease失効の根因修正（Issue #794）
+
+- CI E2Eの`runtime_not_active (lease_expired)`の因果を2件の自然失敗ringで特定: CPU-boundな認識処理とのGIL競合でheartbeatの永続読取・書込が数百msに伸び、「完了後に0.25秒待つ」周期のため更新間隔が761.5ms/749.7ms＋書込となって0.75秒TTLを超えた。[設計](design/issue-794-observation-lease.md)。
+- heartbeatを開始時刻基準の周期にし、永続Stop確認と書込を1回のcross-process lock内の条件付き書込（`AtomicJsonStore.replace_unless`）に統合、更新時刻を書込直前に取得。lock/書込の冗長なsyscallを削減。TTL・watchdog・Stop・fsyncは不変。
+- 安全側の修正: 失効済みleaseをheartbeat/観測/完了処理で延長しない。読取と書込の間にwatchdogが書いたStopを`active`で上書きしない（lost update）。closeが直前の状態・理由をjournalへ残す。
+- heartbeat診断schema 2（`renewal_mono_ns`、`lease_expired`、`summary`）とcampaignの`heartbeat_lease_budget`出力を追加。
+- `tools/run_windows_e2e.py`: sample UIの最初の描画前に候補0件で即失敗する起動競合（leaseとは別原因、`origin/main`でも再現）に対し、確認済み候補が得られるまで読取専用で最大20秒待つ`wait_for_sample_ready`を追加。入力は送らず、期限切れは失敗。
+## 2026-11-05 merge gateのDraft事前検出と読取照会の有界再試行（Issue #807）
+
+- `tools/finish_pr_merge.py`は`gh pr view`で`isDraft`を取得し、Draft PRをCI待機前に「Pull request is a draft」と明示して停止します（自動でreadyにはしません）。merge直前の再取得でも検査します。[設計](design/issue-807-merge-gate-draft-retry.md)。
+- `gh pr merge`が通信失敗以外のエラー本文で失敗し、REST確認で同じheadのPRがopen・未mergeなら「PR was not merged」とGitHub CLIのエラー本文を表示します。timeout等で結果を確定できない場合は従来どおり結果不明として停止し、本文を先頭に表示します。
+- 読取専用のGitHub照会（PR状態・checks・checks待機・review thread・Workflow Run・merge後確認）は、`TLS handshake timeout`等の一時的な通信失敗に限り10秒・30秒間隔で最大3回試行します。`--watch`は60分の共通予算内。`gh pr merge`は再実行しません。
+## 2026-11-05 Noisy Provider性能予算の判定をrunner揺らぎに強くする（Issue #811）
+
+- `tools/run_noisy_provider_benchmark.py`を、従来と同じ測定を独立した5 round（`--rounds`、奇数かつ3以上）で繰り返し、roundごとのp95の中央値で予算判定する方式へ変更。予算値・Windows multiplierは変更しません。reportは`noisy-provider-benchmark/v3`でround別p95・最悪round・結合p95を残します。
+- 疑似時計と軽量Engineの回帰テストで、処理量2倍・全roundの尾部退行・過半数roundの遅延は不合格、1 roundだけの停止とPR #732相当の僅差超過は合格になることを確認。安全不変条件の違反は従来どおり終了コード2（fail-closed）です。[判定方法と根拠](E2E受入試験手順.md)、[設計](design/issue-811-perf-budget-robustness.md)。
+- 付随: `tests/test_runtime_boundary_benchmark.py`のspawn IPC往復テストだけ応答期限を60秒にし、高負荷のfull suiteでinterpreter起動待ちによる偽の`TimeoutError`を避けます（製品の既定5秒と期限切れテストは変更なし）。
+
+## 2026-11-04 自己成長ループの設計書を追加（Issue #800）
+
+- Open Issue全件の点検に基づき、`doc/architecture/` へ設計書6件を追加。全体の成長ループと方針適合の評価・追加手法D1〜D21（[自己成長ループ](architecture/self_improvement_loop.md)）、自己進化Reasoner（#769）、汎用評価v2（#760）、結果解釈（#643）、適応計算と信頼性（#406・#409）、能力ベンチマーク（#714・#735）です。
+- 設計のみで、コード・設定・CI・実行時の動作は変更しません。D番号の提案は設計者の承認前は正本ではなく、採否は#800で記録します。
+
+## 2026-11-04 Experience Retention Core（Issue #164）
+
+- Artifact Store上の保持記録索引と`RetentionCollector`を追加。soft budget/hard limit、Protected（どの理由でも削除しない）、型別TTL、同一digestのexact dedupを、決定的な純粋関数`plan_retention`で判断します。削除順序は重複→TTL→古い順のbudget退避です。[設計](architecture/retention_core.md)。
+- 外部参照中のArtifactはTTL・budgetでも削除せず、索引を先に原子的置換してからobjectを削除します。削除先はroot内の正規配置かつsymlinkなしの場合だけで、索引・metadataの破損やsize不一致は何も変えずに停止します（fail-closed）。
+- 言語非依存の索引/policy契約`config/retention_index.schema.json`・`config/retention_policy.schema.json`（時刻は整数UNIXエポックms）を追加。Artifact Storeへ`read_metadata`/`object_path`を追加しました。runtime接続・orphan自動削除・プロセス間lockは未実装です。
+
+## 2026-11-04 merge gateのpush証跡をPR head branchに限定（Issue #719）
+
+- `tools/pr_workflow_evidence.py`のpush Workflow Runを、head SHA・pathに加えて`head_branch`がPRのhead branch名と一致するrunだけから選ぶよう変更。同じcommitへのtag push・別branch pushで成功したrunが、PR branchのpush失敗を隠さないようにしました。一致runが無いpathは従来どおり欠落として停止します（fail-closed）。
+- `tools/finish_pr_merge.py`は`gh pr view`で`headRefName`も取得し、欠落・空ならWorkflow Run照会前に停止します。pull_request runは従来どおりPR番号とhead SHAの関連付けで検証します。
+- 成功時の表示「Required N workflows」を固定の7から`REQUIRED_WORKFLOW_PATHS`の件数（現在8）へ変更しました。
+- 同一SHAでbranch push失敗→tag push成功の再現テスト、tag/別branch/型不正のhead_branch、head branch名欠落の停止テストを追加しました。
+
+## 2026-11-01 参照2048の発光・得点認識回帰（Issue #659）
+
+- 実プレイの256発光で盤面矩形が11px拡大する回帰を、行端点の中央値と幾何支持で修正。色距離/確信度の既存閾値を保ち、未知セル補完はせず候補を拒否します。
+- 修正版5ed5の画像だけを用いるdepth1実プレイではseed479/480各180手・360遷移/観測完了を照合し、元の135/131手の認識停止を越えました。測定headと限界は[認識資料](architecture/reference_2048_recognition.md)へ記録します。
+- 比較probeのOCR bboxを保持し、SCOREの位置対応・明示文字列以外の曖昧な得点をunknownへ。元失敗2画像と複数glow/scale/位置/overlay、未知色・得点負例を回帰化しました。[設計と検証範囲](architecture/reference_2048_recognition.md)。
+- 機能親37bbの一時planning IPC改善・通常OFFの失敗後診断を通常mergeし、659の認識codeとfixtureを保持。元8dcの数字tileが描画されない初期空画面、294の12保留失敗は元glow回帰と区別し、新headのWindows CIを別に要求します。
+
+## 2026-11-01 任意Plannerと一手実行の接続（Issue #567）
+
+- 37bbの全18比較は17成功/1初期化失敗、Planner72実入力/保留0と両600秒成功を保存し、失敗PNG/元時刻・hash・HB/CDPを保全。私有固定ゲームHTTPだけ有限backlog32を要求し、GET工程の診断欠落flagと事後ResourceTiming/Grid/Tile有無を追加します。Linux機構/反事実試験は元Windows原因や新head成功の証明ではなく、元予算・未知拒否・入力条件は維持します。
+- 294は63/64必須CIと両600秒Campaignが成功、PR480 Plannerの12保留/実入力0は失敗として保持。一時planning IPCだけ単一encode/flush-close/atomic publishと有界raw再利用へ分離し、一般Store/lease/Stopの永続化・400ms等の元条件は維持。取得済み固定artifact3step/actions:readを除去し、旧empty/lease原因未確定と新Windows未確認を明記します。
+- 8dcの空盤面45秒失敗とcontrol lease失効を保った一時診断を追加。同一最後frameの保全後だけ事後CDPを一度実行し、明示heartbeat memory snapshotをclose前に保存。通常OFF/元エラー/入力・lease・TTL・合否を維持。標準artifact download→bounded exportは元検査後の一時stepとし、次の原因修正で除去します。原因修正・新Windows成功は未確認です。
+- 短比較の初期parityをSAFE_IDLEで検証し、元Run token・同一絶対45秒期限・新物理frame・既存5秒age/Stopを初回activationまで保持。通常600秒経路を維持し、固定d4e15a1の新phase実Windowsは全18試行成功/213実入力=盤面変化/3保留/全Stop・旧世代拒否を確認。機能コードhashを保った資料のみの後継headの必須CIと600秒受入は別に確認します。175の旧phase全18成功/212入力/4保留は別cohortへ保存し、起動前testは元15秒/4候補で未準備を待ちます。
+- 参照2048のnonterminal全空盤は画素confidenceを保持して未準備とし、汎用Coreの共通合法手無しをcontrolled cutoffへ分離。評価OCRはbinary空時だけ同じ2ROIのgray/無whitelistへ進み、literal numeric/.65/端切れ/矛盾拒否を維持。親processの予算内工程時刻は診断だけに保持し、400ms/TTL/child wire/入力は変更しません。
+- 評価Scoreのengine差を固定128条件で診断。同RGB/modelのWin0空を保全し、whitelist/出力形式/白余白整列/階調を同じ変換で比較。選択mode/.65/入力/学習/0期待値は変更しません。
+- 実request以後の物理frameをread_fresh/初期parity後に要求し、旧queueはlease前に破棄。空の予算保留通知は完成SELECTの受領期限と区別し、比較だけmax12判断attempt/holdも消費してfresh再計画します。400ms/3s/4s/5s/GUI停止仕様は維持。評価Scoreは全foreground union＋異なる2marginへ進め、Winの0画像失敗をPSM/model/画素hash診断で再検証します。
+- 評価専用Score OCRで、同frameのSCORE panelを局所Otsu/連結成分で分離しbilinear3倍・二値化・白余白を追加。文字推測や値補完をせず、0.65/二幅一致/元support端切れ拒否を維持。9実Win header×2geometryと元4桁画像を回帰化し、実OS失敗を成功へ書換えません。
+- Windows planning専用publicationをFileRenameInfoEx/REPLACE_IF_EXISTS|POSIX_SEMANTICSへ変更。一般atomic_jsonは維持し、未対応はfail-closed。5bbcのWindows実OSで旧handle維持・新規open=newの20回とnative30ケースを確認しました。別のc974 stressでは深さ未完のcompute_budgetが残り、全32gate完了とは扱いません。
+- 実ログのWGC timeout約2秒とbackend切替時の署名拒否に対し、独立の短比較だけWGC待ちを250msへ明示設定。一般capture/既存600秒Campaignの2000ms、5秒実観測age、Planner4秒TTL・3秒再観測予算は維持し、調整後Windows gameplayは次CIで検証します。
+- 初期parityの両未知を成功へ変えず、既存ready期限内・最大2回の新しい実frameだけで再検査し、available/parity成立後に入力開始。final-markerの順序回帰は固定clockと同期protocolで最終再読を直接検証し、実worker予算・遅延拒否・OS probeは維持します。
+- SELECTだけを既存Verifier/Safetyへ渡し、非SELECTは操作履歴と分離。Sessionは有限なfresh再観測をProviderの外で処理します。
+- 入力前の新Frame/semantic state/候補実体/期限/Run世代を照合し、実receipt後に新しい実観測で再計画します。予測terminal/valueは実Outcomeへ渡しません。
+- 画面Recognizerだけを使う任意2048 profileとWindows Campaignの明示比較CLIを追加。未校正global riskはunknownを維持し、既存Windows600秒gateは変更しません。[設計・忠実性と限界](architecture/planner_runtime.md)。
+- Windows短比較の各provider終了時に、失敗段階・元探索理由・入力件数・score読取状態・Stop/旧世代検証結果の有界JSONをjobログへ出力。成果物が取得できない場合も未検証を成功へ置換せず診断できます。
+- 得点評価だけにSCOREラベル由来の数字行OCR（拡大・2幅一致・端切れ拒否）を追加。元Snapshotの版/期限と工程時間を診断し、短比較は実盤面変化も必須にします。既定depth2の固定3seed実画面比較を、旧失敗cohort・Windows未達と区別して保存します。
+- Windowsの追加診断はworker例外の固定分類、実frame生産/受領/OS送信時刻を分離。得点にもclockと2つの鮮度barrierを適用し、短比較の明示Native FAST_CV profileは同画素の候補・意味・判断の同値とDLL hashを検証します。既定の入力OCR/Campaign/TTL/Safety期限は維持します。
+- 実ログのcheckpoint_publishアクセス拒否に対し、Windows親readerへdelete共有とplanning限定POSIX publicationを組み合わせます（reader共有だけでは従来os.replaceの失敗が残りました）。未来時刻のWGC frameは既存の契約違反経路で破棄してGDIを新規取得し、解析中の5秒失効もcache公開前に拒否します。
+
+## 2026-11-01 ウィンドウ一覧更新ボタンの補足説明（Issue #475 / PR #615）
+
+- Play画面の「一覧更新」へ共通ToolTipを接続し、ゲームのウィンドウを起動・再起動した後に一覧を取得し直す操作を案内します。マウスのホバーとキーボードのフォーカスで表示します。
+- mainのPlayer Seat・配色・実入力の許可欄を保持し、一覧更新ボタンの既存のクリック処理を共通ToolTipの追加後も利用します。説明の表示自体はゲームへの入力を開始しません。
+- 共通ToolTipはマウス進入とキーボードフォーカスを別々に保持し、両方が離れた時に閉じます。クリック・Esc・対象の非表示・破棄では従来どおり直ちに閉じます。
+
+
+## 2026-10-31 emSignインシデント対象の特定とpipの信頼源（Issue #513）
+
+- 公開アドバイザリGHSA-6q48-6c7w-9gw2と、certifiの公開版（2026.7.22・10.18・10.19・10.23）の比較から、インシデントの対象ルートは`emSign ECC Root CA - G3`だけと特定しました。前回の棚卸しで残っていたemSign Root CA - G1・C1・ECC C3は対象外です。
+- `tools/trust_inventory.py`は、eMudhra/emSignの証明書ごとにインシデントとの照合結果を表示します（対象ルートのフィンガープリント一致、対象ルート名を発行者または主体に持つ証明書、既知の対象に該当なし。最後は安全の判定ではない）。bundleとWindowsストアごとに該当件数も表示します。合否判定ではなく、終了コードは変えていません。
+- pipの設定ファイル（場所・有無・証明書関連の設定。`global`節とコマンド別の節を区別し、環境変数を優先）を読み取り専用で記録し、pipのversion・同梱truststore・`legacy-certs`の指定から、pipが使う信頼源を表示します。ローカルのpip 26.2.2は、Windowsの信頼ストアとpip同梱certifiを使います。pip同梱certifiに対象ルートは無く、Windowsストアでは確認時点で未検出です。設定を読めない場合と`cert`指定時は`unknown`と表示します。
+- `tests.yml`の棚卸し結果をjobのログにも出力し（ランダムなトークンの`::stop-commands::`でworkflow commandの解釈を止めて出力し、レポートが無い場合は警告）、CIの実際の値を文書へ記録できるようにしました。PyInstaller配布物の確認は#515に残ります。
+
+## 2026-10-29 Provider・参照ゲーム宣言のmain追従（Issue #475 / Draft PR #177）
+
+- 最新mainの安全CI、コンテキスト削減、ソース案内を保持し、旧Draftの競合を解消します。完了済み#178のNoisy ProviderはPR #458の現行実装を使用し、旧Draftの別実装を重複として除外します。
+- Provider・設定スキーマと固定ソース宣言のcheckを追加し、リポジトリ内の必須check定義を29件へ合わせます。GitHubの実rulesetは自動変更しません。実推論・全ゲームの実プレイ・1.0配布受入れは未完了です。
+- 参照ゲーム取得では固定SHAと保存先を検証し、既存ディレクトリの取得元や未保存・無視対象ファイルを確認してから再取得します。GPU計測では不正な間隔を子の起動前に拒否し、中断時に起動した子だけを回収します。
+
+## 2026-10-31 賢者ミスクのPlayer Seatとアプリ全体のテーマ（Issue #156 / #155の一部）
+
+- Navigatorの下部にPlayer Seatを置き、Development既定のoccupantとして賢者ミスクを表示します。64pxの原画を整数倍のnearest-neighborで128pxへ拡大し、ぼかしを入れません。表示名、状態、短い吹き出し、License名を表示し、停止・要確認以外の状態ではゆっくり上下に浮遊します。
+- 画面取得（連続実行を含む）は「観察中」、判断とdry-runの実行は「考え中」、実入力の実行だけを「操作中」、結果表示とSession完了は「評価中」、停止は「停止」（実行中workerの完了待ちでも即時）、失敗・連続実行の画面取得失敗・状態評価の失敗は「要確認」としてPlayer Seatへ反映します。停止・要確認では浮遊を止めます。エラーは従来どおりステータス表示とエラーダイアログでも確認でき、Player Seatだけに依存しません。
+- 描画方法から独立したPlayer状態（8種）とPlayer Asset Pack manifest（表示名、画像、SHA-256、License名・参照先、出典、profile、状態別メッセージ）を追加しました。manifestはschema_version 1、Pack外を指さない相対画像パス、記録されたSHA-256と画像の一致を要求します。画像が欠けた場合（SHA-256の記録なし）は表示名の頭文字、manifestを読めない場合は汎用Playerへfallbackし、Player Seatの描画失敗をCore処理へ伝えません。
+- 賢者ミスクの原画（Tomiya Character License v1.0.1）を`src/ai_game_player/assets/players/wise_misk/`へ同梱し、Windows bundleにも含めます。1.0.0 Release用のoccupant差し替えは未実装で、#155に残ります。
+- アプリ全体を賢者ミスクの原画と同じ黒・白・灰の配色へ揃えました。ヘッダーにミスクのアイコン、選択中のWorkspaceとボタンは白地に黒文字、停止ボタンだけを白文字とのコントラスト比4.5:1以上の赤（無効時は灰色）、要確認を黄で表示し、狭いウィンドウでも停止ボタンを優先して配置します。ToolTipも白い吹き出しに揃えました。操作、停止処理、実入力の既定値は変更していません。
+
+## 2026-10-29 具象クラス起点の多段継承の規約（Issue #475 / PR #604）
+
+- 新規・変更するプロジェクト所有コードでは、連続する3クラスが`具象A → B → C`となる継承を禁止します。暗黙の最上位基底型とインターフェースは対象外です。より厳しい既存規則を優先し、対象機能のGitHub IssueまたはそのIssueが参照する設計書に、理由と範囲を記録した例外を認めます。
+- 継承より委譲・合成を優先する設計原則と、実装規約を言語仕様・テスト用入力へ誤適用しない条件を追記しました。実装、継承解析、既存コードやCIの合否判定は変更していません。
+
+## 2026-10-29 実入力の許可欄の補足説明（Issue #475 / PR #601、PR #507を置換）
+
+- 「実入力を許可」のホバーまたはキーボードフォーカスで、許可後に操作を実行した場合の入力、判断だけの場合の入力なし、連続実行中・処理完了待ちの設定変更制限を説明します。
+- PR #511で統合した共通ToolTipを使います。PR #507の重複した旧ToolTip・停止案内は最新mainを保持し、実入力の既定値・チェックボックスの処理・停止処理は変更しません。
+
+
+## 2026-10-29 サンプルE2Eの完了公開と候補取得の競合（Issue #597）
+
+- 実入力後の完了確認では未完了でも、次の判断時に許可候補が空になった場合は完了条件を再確認します。先行する実入力と操作記録があり、停止要求や実行世代の変更がなく、完了確認が厳密なTrueを返した場合だけ、追加入力せず到達成功を記録します。
+- 完了の再確認は判断呼出し中の規則判断の許可候補なし例外に限定します。観測・完了確認コールバックの例外は再確認しません。不正な候補、安全拒否、キャプチャ失敗、停止、完了確認の例外を成功へ変換しません。再確認の読取失敗は元の候補なし例外とともに記録します。
+- サンプル状態の読取ではcompletedのbool値を要求します。ファイル欠落、読取失敗、不正JSON、欠落・非boolのcompletedは例外を伝え、未完了として隠しません。
+- 再確認による成功は独立したmilestoneイベントに記録し、実行していない操作や安全評価を追加しません。実入力の確認、600秒の継続条件、CIの合否基準は維持します。
+
+## 2026-10-29 停止ボタンの条件付き案内（Issue #475 / PR #595）
+
+- 停止ボタンのToolTipへ、Escは本アプリにフォーカスがある場合、F12はWindowsの場合に停止を要求することを記載しました。
+- Windowsの連続実行中は、自動操作以外のマウス移動を検出すると停止を要求することも説明します。非Windowsの案内にはF12とマウス移動停止を含めません。
+- Play画面の固定案内も、共通の停止方法と詳しい条件を確認する操作へ揃え、利用できる追加手段が必ずあるようには案内しません。文章はPlay領域の幅に合わせて折り返します。
+- PR #511の共通ToolTipへ案内を接続し、停止処理自体は変更しません。停止完了までの時間を保証する文面は使いません。
+
+## 2026-10-29 ヘッダーの補足説明（Issue #475 / PR #511）
+
+- Inspector・Bottom Panel・停止ボタンへ、400msのホバーまたはキーボードフォーカスで説明を表示します。説明窓はフォーカスを奪わず、退出・クリック・Esc・非表示・対象破棄で閉じます。説明窓の位置はTkが報告する仮想画面の範囲へ調整します。
+- 共通ToolTipは対象破棄時に表示タイマーも取り消します。停止ショートカットの説明はOSに合わせ、停止・実入力の処理自体は変更しません。
+- PR #511の設定画面ボタンへの案内追加は、この基盤変更から分離してIssue #475で継続します。今回の対象は共通部品とヘッダー3ボタンです。
+
 # Versions
+
+## Versioning policy
+
+Application versionとSchema/API/ABI versionは独立して管理する。
+
+### Application
+
+正式リリース前は先頭を必ず `0` とする。
+
+- `0.0.0`: 開発開始点
+- `0.0.1`: 軽微な修正・小変更
+- `0.1.0`: 大きめの機能追加・開発マイルストーン
+- `1.0.0`: 最初の正式リリース
+- `1.0.1`: 正式版のbugfix / 軽微変更
+- `1.1.0`: 通常の機能追加
+- `2.0.0`: 大規模breaking change
+
+現在の `0.1.0` は既に到達した開発マイルストーンとして維持し、巻き戻さない。
+
+### Schema / API / ABI
+
+対象contract自体が更新された時だけversionを上げる。Application version変更だけでは連動して上げない。
+
+```text
+app_version                     0.1.0
+native_runtime_abi_version      1
+inference_provider_api_version  1
+decision_context_schema         1
+experience_schema               1
+stage_envelope_schema           1
+plugin_manifest_schema          1
+```
+
+各contractのbreaking/compatible変更規則は、そのmachine-readable schemaまたはarchitecture documentを正本とする。
 
 ## Unreleased
 
+- 入力の動きの設定と、揺らぎのあるマウスの経路の計算を追加しました（#980 段階1）。外部コマンドには触れず、試験は偽物で確かめます。
+- 入力を、賢者ミスク（おばけ）らしい動かし方にする設計を書きました（#980）。ゆっくり・ゆらぎの動きと、利用者のPlayer向けの操作経路のプリセットを定めます。段階1以降の実装と、実機での確認は未実施です。
+
+- 操作対象を固定の座標表ではなく画面から見つける設計を書きました（#981）。段階1・2の実装と、実機での確認は未実施です。
+- SpdHostのXvfb起動を`-displayfd`の報告で確かめるようにし、外部のXサーバーに番号を取られたautoの起動は別の番号で取り直すようにしました（#971）。
+
+- 接続部品と賢者ミスク自身の能力の責務の境界、試験の区分（T1〜T4）を設計書にまとめ、根本目標に一文を追加しました（#970）。
+
+- 根本目標の「人間に近さの判定基準」を追加し、自己レビューを8観点（賢者ミスクへの寄与）にしました。新規の設計書に「賢者ミスクへの寄与」節を必須にする`tools/check_design_purpose.py`を`finish_task`へ組み込みました（#974）。
+
+- Issue #942: SpdHostの並列実行安全性を追加。displayを`"auto"`で自動割当（`spd_host_display.py`の`claim_display`）、work_dirを`FileLock`で排他（使用中は`WORK_DIR_BUSY`）、停止失敗を警告ログへ記録、Xvfbの終了を接続確認より先に判定。設計は`doc/design/issue-942-spd-host-parallel.md`。
+- Issue #945: `SpdHostConfig`の画面の大きさを1280×720だけに限定。HUD認識が1280×720専用のため、他の値は起動前に`INVALID_CONFIG`で断る。設計は`doc/design/issue-945-spd-fixed-resolution.md`。
+- Issue #946: SPDのCIが保証すること・しないことの表、合成HUD画面（数字0〜9・桁変化・領域端）の試験、実機用の1組除き評価スモーク`tools/spd_hud_smoke.py`を追加。設計は`doc/design/issue-946-spd-ci-guarantee.md`。
+- Issue #962（途中）: SpdHostの番人（持ち主が死んだらプロセスグループを止める）、グループの孫の確認、ロックの置き場所を`/tmp`から実行時領域へ。Xvfbの`-displayfd`（外部Xサーバーとの競合窓）は残件。設計は`doc/design/issue-962-spd-host-limits.md`。
+- Issue #960（途中）: `SpdHostConfig.first_build_timeout_s`を追加。未ビルドに見える時だけ、ゲームの描画待ちを長くできる（既定は従来どおり）。実機での確認は未了。設計は`doc/design/issue-960-spd-startup-timeout.md`。
+- 運用: PR待機を機械化。`tools/pr_wait.py`（headごとに1本の待機・CIとレビューが出揃ってから判定を1回出す）と`.claude/hooks/guard_push_batch.py`（待機中のpushを止める）を追加し、`babysit`の手順を「通知を購読せず待機1本」に変更。
+- Issue #941: SPDの画面取得に、失敗の分類と再試行を追加。`SpdAdapterFailure`に`retryable`を足し、`observe`は一時的な失敗（時間切れ・非ゼロ終了・PNGでない・途切れ）だけ、既定で最大3回（`capture_attempts`で変更可）、0.2秒間隔で再試行する。道具が無い・大きさ違いなどは即座に返す。入力は再試行しない。差し替え口`SpdScreenDriver`（`spd_screen_driver.py`）を追加。Windowsは対象外と決め、理由と代替（WSL2は未確認）を設計書に記録。範囲外: 起動側（#942）。[設計](design/issue-941-spd-recovery.md)
+- Issue #921: Shattered Pixel Dungeonの画面からの値の認識の調査を`doc/design/issue-921-spd-screen-recognition.md`に追加した（コードの変更は無し）。実機（1280×720）で、階層・HP・レベル・経験値・メッセージの表示位置と見え方を整理し、tesseract 5.3.4で試した。メッセージとレベルは正確に読めたが、HP・経験値・階層の数字は、欠けたドット字体のため、試した前処理（閾値・拡大率を変えた8通りを含む）の範囲では読めなかった。数字は固定領域のグリフのテンプレート照合が有力な案だが未測定（#929）。認識結果は値・確信度・取得時刻の形で#920の照合へ渡す案を示した（確信度の値と誤読の棄却基準は未決）。試した画面は値が変わらない1つの状態だけで、精度の測定は後続。[設計](design/issue-921-spd-screen-recognition.md)
+- Issue #920: Shattered Pixel Dungeonのセーブの読み取りと照合を追加。`spd_save_reader.py`が`game.dat`（階層・HP・HT・レベル・スコア・持ち物の数など）、`depth*.dat`（地形・敵の種類と位置・アイテムの山の位置）と`rankings.dat`の直近の記録（`latest`の添字。勝敗・到達階・スコア・原因）を、gzip圧縮のJSONから読み取り専用で型つきの値にする（圧縮16MB・解凍後64MBまで）。欠けた項目・型違いは補わず`invalid_format`、死亡後の1バイトの`game.dat`は`invalidated`、壊れた・途中切れは`unreadable`、対応する版は`game.dat`・`depth*.dat`が整数の版コード932（実機の値）、`rankings.dat`の記録が`v4.`で始まる文字列で、他は`unsupported_version`で返す。`spd_save_check.py`は認識した値との照合結果（一致・不一致・比較不能）を返し、セーブが書き出し直後でないときは、変わりうる項目（階層を含む）を比べない（#917）。範囲外: 勝利の記録の実機確認、画面認識との結合（#921）。[設計](design/issue-920-spd-save-reader.md)
+- Issue #919: Shattered Pixel Dungeonの画面取得と入力のAdapterを追加。`spd_screen_input`相当として`spd_adapter.py`の`SpdScreenInputAdapter`が、`spd_x11_driver.py`（ImageMagickの`import`で画面をPNG取得、`xdotool`＝XTESTでクリック・キー）を使い、観測（PNGと取得秒）と操作（click・key・wait）を扱う。座標・キー割り当ては`spd_ui_layout.py`の`SpdUiLayout`（設定の辞書から作る）へ外出しし、実機で確かめていない操作は`unconfirmed_operation`で拒否して何も送らない。画面の大きさが表と違う観測は`capture_failed`にする。失敗は`SpdAdapterFailure`の種類で返す。画面画像はリポジトリへ取り込まない。実測: Xvfb 1280x720で取得は約0.055秒（初回約0.5秒）。範囲外: 実際のSPDの座標表の値（画面を見て確認する作業）、画面認識（#921）、セーブ読取（#920）。[設計](design/issue-919-spd-screen-input.md)
+- Issue #918: Shattered Pixel Dungeonのプロセスホストを追加。`spd_host.py`の`SpdHost`が、Xvfb→ウィンドウマネージャ→SPDのINDEV版（`:desktop:debug`）の順に別プロセスで起動し、描画の準備（ログの目印）を待ち、異常終了を検出し、逆順にプロセスグループごと停止する（孫プロセスも止める）。保存先は`XDG_DATA_HOME`で隔離し、`settings.xml`には`custom_seed`と`intro=false`だけを書く。失敗は`SpdHostFailure`の種類（設定不正・非対応環境・起動失敗・ディスプレイ未準備・描画未準備・予期しない終了・停止失敗）で返し、起動失敗時は起動済みのプロセスを残さない。目印の無い空でない作業ディレクトリは何も消さずに拒否する。Windowsでは起動せず`unsupported_platform`を返す。ゲーム本体・素材・Xvfbは取り込まない。範囲外（残件）: 画面取得と入力（#919）、セーブの読み取り（#920）、画面認識（#921）、勝利の記録（未確認）。[設計](design/issue-914-spd-connection-design.md)
+- Issue #895（第2段）: PR作業の繰り返し確認を`tools/pr_digest.py`にまとめました。PRの状態・CI件数・失敗チェック・botの指摘の見出し・未返信を1回で出し、`--rerun-failed`で全runが完了し失敗かつ未再実行の時だけ失敗ジョブを1回再実行します。レビュースレッドの解決状態はGraphQLでしか取れないため対象外（MCPで確認）です。再実行の要求がGitHubの状態に反映されるまでの短い遅れの間は、「1回だけ」を保証しきれません（実行中のrunがある間は何もしない条件とPOST直前の再確認で窓を狭めています）。[設計](design/issue-895-reading-indexes.md)
+- Issue #895: 読む時のトークンを減らす自動生成の目次を追加。`tools/generate_module_index.py`（モジュール目次・責務表・グループ間の依存図、`generated/module_index.md`）と`tools/generate_doc_index.py`（全文書の題名と先頭の1文、`generated/doc_index.md`）を`generate_docs.py`へ接続し、陳腐化を`--check`とfinish_taskで検出。手書き図の下書き用に`tools/diagram_hints.py`（見出し・表・参照・Issue番号の抽出）を追加。繰り返し手順のスクリプト化は別Issue。[設計](design/issue-895-reading-indexes.md)、[AI_CONTEXT](../AI_CONTEXT.md)
+- Issue #495: `CandidateMerger`の「同一IDなら同一対象」の無条件統合を廃止。`CandidateIdentity`/`ground_pair`で対象の同一性を証拠から判定し、同ID異対象は衝突として許可候補から除外、異ID同対象は出所と元IDを保持して統合する（`merge_detailed`追加、既存APIは互換）。128候補・16,384比較の上限付き。[仕様](design/issue-495-candidate-identity.md)
+- Issue #853（一部）: `merge_detailed`が統合済みグループの全メンバーと照合し、全員SAMEのときだけ統合する（SAMEと他が混在すれば曖昧として保留）。`ground_pair`は矩形が重ならない設定済み・認識済み候補を近接だけでは同一視しない（画像由来を除く）。MergeContext配線・Trace/UI理由・ラベルなし/bboxなしの扱いは残件。[仕様](design/issue-495-candidate-identity.md)
+- Issue #853（接続）: `merge_context_from_features`で観測のcapture情報から`MergeContext`を作り、`application_workflow`と`pipeline`の統合呼出しへ渡す（外部指定のOCRには付けない）。Trace・候補UIの理由表示とautomation候補の出所文脈は残件。[仕様](design/issue-495-candidate-identity.md)
+- Issue #853（理由表示）: 統合で外した候補（衝突・曖昧・不正な矩形・候補数超過）の理由を、画面の評価欄に表示する。表示専用で操作候補にはしない。Trace記録とautomation候補の出所文脈は残件。[仕様](design/issue-495-candidate-identity.md)
+- Issue #967: GUIの画面準備で外した候補（ID衝突・候補数超過）が、`DecisionPipeline`の再統合で許可候補に戻る不具合を修正。統合済みの候補を返すsource（`MemorySource`）は再統合せず、追加のOCR結果は拒否する。[仕様](design/issue-495-candidate-identity.md)
+- Issue #845（設計のみ）: 賢者ミスク本人がPlayer、GUI発言は友達の提案、ホスト制御は別という権限分離の正本（[根本目標](根本目標.md)・[権限分離](architecture/autonomous_player_goal_authority.md)）を追加。現行の`目的`欄を旧来の直接Goal経路と明記し、脅威モデルと旧契約が残るIssueを整合。実装はなし。
+- Issue #787（設計のみ）: Long-session Resource Stability Gateの設計書を追加。warmup分離・区間中央値とTheil-Senの傾き・Session終了後の回収・複数Session反復のbaseline driftで資源の非有界増加を判定し、測定不能を成功扱いしない（unsupported語彙・`no_judged_metrics`）。fast（fake資源世界とcanary）・integration（既存campaignを外部から観測）・real_hardware（#250へ同一schema）の3層、report/sample schema、CI組込み方針（required checksは設計のみ）を定める。実装は後続PR。[設計](design/issue-787-long-session-resource-stability-gate.md)
+- Issue #791（設計のみ）: 2048の空盤面・HTMLActuator欠落を、Frame・HTTP・JS・DOMの証拠を起動世代の相関IDと親processの単調時計で結び、境界順の原因カテゴリへ分類する診断（`reference-startup-correlation/v1`、`classify_startup_failure`、証拠欠落時は`evidence_incomplete`でfail-closed）と、起動時間p50/p95・失敗率のcohort別集計の実装Packetを追加。根因未確定のため製品の挙動修正は行わず、修正の条件を定めました。実装は後続PRです。[設計](design/issue-791-2048-empty-board-diagnosis.md)
+- Issue #790（設計のみ）: crash由来の未索引Artifactを、pending admission・live reference・grace periodと照合して5状態に分類し、`safe_orphan`だけをtrash経由で原子的に回収する`OrphanReconciler`の実装Packetを追加（dry-run/apply一致、fail-closed、delete audit、予算超過時に正常dataを先に消さない順序）。実装は#789（PR #821）のマージ後。[設計](design/issue-790-orphan-reconciliation.md)
+- Issue #788（設計のみ）: Runtime Retention Adapterの実装前設計書を追加。Session単位のArtifact Storeへ#164 `RetentionCollector`を接続し、Event Journal（sequence増分の参照索引）・Experience・保存中pinからlive reference snapshotを作って必ず`collect`へ渡す。snapshot失敗・不完全・stale・世代不一致・lock待ち超過は削除0（fail-closed）、gate→root lock→journal lockの順序で参照追加とGCを直列化、trigger（soft budget・件数・周期・close・maintenance）に最短間隔と1回の削除上限を持たせ背景workerで実行、`retention.gc/v1`をJournalへTraceする。#789（PR #821、マージ済み）のroot lockとadmissionを再利用する（Spec-Status: READY）。[設計](design/issue-788-runtime-retention-adapter.md)
+- Issue #786（設計のみ）: Session内のruntime resourceの所有者・lease・解放経路を一元管理する`SessionResourceRegistry`/`CleanupCoordinator`の設計書を追加。task/generation/session scopeの一括解放、stale generation・二重解放・解放失敗の負例、pressure時の上限付きeviction順序、#571/#534/#334のowner Adapter、#787へのsnapshot接続点を定めました。実装は後続PRです。[設計](design/issue-786-session-resource-registry.md)
+- Issue #812: Windows planning comparisonでplannerの入力が0のまま断続的に失敗する問題（`compute_budget`で11/12 decisionが保留）に対し、予算や判定を緩めず、最初の観測前にworkerの起動往復が通常と同じ`SearchBudget`で連続2回成立するまで最大30秒待つ`planner_readiness`ゲート（`ai_game_player.planning_readiness`）を追加。ゲートは実Pipelineと分離した使い捨てplannerと固定の合成盤面を使い、入力・Safety・Stopへ触れない。期限切れは`failure_stage=planner_readiness`で入力0のまま失敗（fail-closed）。`invalid_frame`は保存frame無しを示す診断で原因ではない。[設計](design/issue-812-invalid-frame-planner-readiness.md)。
+- Issue #806: Provider wire schema v1の送信data class列挙（`privacy.data_classes`・`declared_data_classes`）へ`ui_metadata`と`model_output`を追加（v1の互換拡張。既存のmanifest/requestは有効、新classを使う要求は旧schemaで拒否）。列挙は`remote_eligible_classes()`と一致し、`OllamaProvider`の送信3箇所の実payloadの全fieldをdata classへ対応付ける契約test（未分類fieldで失敗）を追加。`_request_decision`のtransmitterへ`model_output`を宣言。送信条件・既定（opt-in、loopback）は不変で、consent判定は#226。候補の参考知識の分類はDG-3として#226へ引き継ぎ。[設計](design/issue-806-provider-wire-data-classes.md)
+- Issue #868: 人間のゲームプレイ中の認知を19のタスクに分け（知覚・世界モデルと計画・実行とメタの三層）、既存の判断機との対応、タスク別の候補モデル・手法とその根拠（根拠は書誌の確認と検索結果の要約に基づき、本文は精読していない。表の「検証済」は書誌の確認を指し、内容と適用性の確認ではない）、評価関数の生成・改善・自己欺瞞の防止を定める（設計のみ、コード不変）。[設計](design/issue-868-human-cognition-tasks.md)
+- Issue #866: 判断・操作の層構造と、モデル運用・学習・知識増築・データ圧縮の統合設計を追加。呼出しの仕組み（#440/#162/#864）の責務分割、資源予算のAdmission一本化、ローカルモデルlifecycleの所有者、StrategicPriorとKnowledgeの関係、蒸留後の原本忘却契約、子Issue案を定める（設計のみ、コード不変）。[設計](design/issue-866-decision-architecture.md)
+- Issue #864: 重い判断機（LLM/VLM/重いOCR/深い探索）をhot pathの外で非同期にし（判断機の名簿と未接続部品の洗い出しを含む）、マクロ/ミクロ（戦術・反射）/実操作の層に分ける設計を追加。マクロ層のLLMは「必要な時」（MacroTrigger）だけ呼ぶ。LLMの出力は期限付きStrategicPriorに限り、同時1呼出し・世代破棄・LLM不在時のBaseline降格を定める（設計のみ、コード不変）。[設計](design/issue-864-macro-trigger.md)
+- Issue #817: reference game HTTPサーバーの並行10 scriptテストが、サーバーのカウンター更新前に判定する競合と、2秒の接続上限で不安定だった問題を、期限付きポーリングと15秒上限で解消（製品コード不変）。[設計](design/issue-817-http-test-race.md)
+- Issue #152（一部）: Pluginが使うHook接続点・mode・payload契約・予算・権限IDを宣言する版付き契約`Plugin Capability Manifest` v1（JSON Schema、Manifest検証の適合ケース67件、権限判定の適合ケース29件、有効例1件）と、参照validator・`PluginCapabilityPolicy`を追加しました。`HookRuntime(access_policy=...)`に渡すと、宣言のないHookを登録せず（deny-by-default）、Hookへの入力Envelopeのpayload契約、inject出力の接続点・payload契約・Artifact参照を判定し、拒否を`capability_denied`と決定論的なcodeで記録します。不正・未知版・未知権限のManifestは拒否します（fail-closed）。`input.direct`・`safety.override`は付与せず、`model`・`network`・`filesystem`権限は隔離runtime（#235）まで登録時に拒否します。同じprocess内の判定でsandboxではありません。[権限IDと判定](architecture/plugin_capability_manifest.md)。
+- Issue #173（第1段）: ChampionとChallengerを同じ症例で採点し、対象の改善・回帰・latency/資源を分けて返す`challenger_evaluation.evaluate_candidate`を追加しました。正解は確定ラベル（#647 verified_effect）だけで、prototypeだけ違う候補（組込みの採点はprototypesを参照せず、必ずChampionと同じ予測になる）は、改善0と測らず採点不可（件数0・hold・`unsupported_evaluation`）として昇格させず、採点関数には正解ラベルを渡さず予測用の入力だけを渡します。例外（型を問わない）と時間超過は誤り扱いで母数に含め（同期callableを強制停止できない限界は設計書に明記）、同じ症例refをtargetとregressionの両群に置くことは拒否します。結果は#171のGateが読む`CandidateEvaluation`と、内容hash付きで保存できる`EvaluationEvent`（offline／real_worldの区別付き）で返し、学習Levelへの助言信号（escalate/hold/de_escalate）も出します。BoardGame Arena（#756）のAdapter、prototypeの効果の測定、実Provider経由の評価は未実装です。[設計と検証](design/issue-173-evaluation-runner.md)。
+- Issue #171: Challengerの採否・Champion pointer・rollback・監査を行う`challenger_promotion.ChampionRegistry`を追加しました。#173系の比較評価の数値（対象改善・回帰・件数・資源）からGateが採否を計算し、外部の`passed`は受け付けません。昇格でpointerを切り替えて旧版を履歴へ積み、`rollback`で戻せます。却下を含む全操作がhash連鎖のaudit eventに残り、状態は原子的に保存します。実runtimeへの配線と#173の評価runnerは未実装です。[設計と検証](design/issue-171-promotion-gate.md)。
+- Issue #901（#173後続）: `CandidateEvaluation`に各armの故障数（`target/regression_failures_champion/challenger`）を追加し、runnerは実測の母数のまま渡す。Gateは故障増加を`target_failures`/`regression_failures`で却下する（故障増加を`regression_cases=0`に偽る暫定接続を廃止）。p95遅延・`validation_state`のGate連携は未実施。
+- 開発運用（クラウド環境）: `tools/issue_context.py`が、GraphQLを使えない環境（クラウドセッション）ではRESTでIssueメタデータを取得するようにしました。自動選択では、`<agent>/issue-N-*`形式のbranchがあるIssueと、「着手:」「着手：」で始まるコメントがあるIssue（コメントは時系列に全ページ確認し、最後が「中断:」「解除:」「放棄:」なら手放した扱い）を他の作業者が占有済みとして飛ばします。取得が不完全な場合は部分結果で選ばず停止します（fail-closed）。`--issue`による明示指定は従来どおり占有判定を行いません。
+- 開発運用（作業規則）: `AGENTS.md`のMulti-agent collaborationに、定型の運用判断（混在PRの分割、Draft/Ready切替とマージ、botレビュー指摘への対応、レビュー再依頼）は確認を待たず自分で判断して事後報告する規則を追加しました。破壊的操作、権限・資格情報の変更、他者が占有したIssueへの着手、要件の曖昧さは従来どおり確認します。
+- 開発運用（クラウド環境）: Linux/クラウドセッション向けに`start_task.sh`・`finish_task.sh`・`format_code.sh`を追加しました（`.bat`と同じ工程）。`start_task.sh`は`gh auth status`が`GH_TOKEN`環境で誤判定するため実APIで疎通を確認します。`finish_task.sh`は`tkinter`が無いとGUI系テストを実行できないため、先に理由を表示して停止します。`.bat`は変更していません。
+- 開発運用（使用量の削減）: `.claude/settings.json`に自動コンパクトの基準（`autoCompactWindow`=150000、要約の先行計算、Bash出力の上限12000文字）を追加しました。`.claude/skills/babysit/SKILL.md`にPRイベントへの対応手順（行動が要らない通知には返答しない、指摘は全件読んで1回でpush、botの枠切れは1回だけ記録）を、PRの状態確認には#898でmainに入った`tools/pr_digest.py`（インラインの指摘だけを出す。`--rerun-failed`で全run完了後に失敗ジョブを1回再実行）を使う前提で、`CLAUDE.md`に「Compact Instructions」を追加しました。効果（トークン削減量）は未計測です。
+- Issue #170（第1段）: #169の学習診断から型付きの更新提案を作り、Championを変えずにChallenger artifactを生成する`challenger_update`を追加しました。確定根拠は#647の`verified_effect`だけで、`findings`から数え直した件数がtargetと一致しない場合は提案しません。`hypothesis`は更新せず観測要求（#712向け）として分けます。strategyはcalibration・threshold・prototype（負例）の3つで、policyの表と`intensity`（#426の受け口、更新量の上限だけ）から選びます。artifactは元Championのparameterを同梱してrollback可能で、版（`<Champion版>+c.<提案ID>`）・出所・決定論的な資源見積り・#173向け`evaluation_contract`を持ち、内容hashで保存・再検証して読み込めます。採否・pointer（#171）、比較評価（#173）、実runtimeへの接続、lightweight ML strategyは未実装です。[契約と制限](Challenger更新機能説明書.md)、[設計](design/issue-170-challenger-update.md)。
+- Issue #224: Privacy data inventoryを追加。raw_frame・cropped_image・ocr_text・ui_metadata・decision_context・model_output・trace・video・replay・learning_dataset・challenger_artifact・crash_diagnostic・credential等21 classの機微度・1.0既定保存（raw frame/replay/video/crop保存OFF、traceはlocal期限付き）・既定TTL・端末外送信可否（never/opt_in）・所有moduleを、版付きJSON（`src/ai_game_player/assets/privacy/data_inventory.json`、schema `config/data_inventory.schema.json`）で正本化し、`load_data_inventory()`で問合せ可能にしました。現行の保存・送信箇所とartifact型をASTで走査し、未分類のものがあると失敗するtestを追加。`ttl_ms_by_artifact_type()`はRetention Coreの`RetentionPolicy.ttl_ms_by_type`へ渡せます。runtimeの保存・送信挙動は変えていません。[設計](architecture/privacy_data_inventory.md)。
+- Issue #94: `safety-ci`へ`Windows platform gate (no live input)`ジョブを追加（必須checkは38件）。`tools/run_windows_platform_gate.py`がWindows境界のテストと`test_fail_safe*.py`を1プロセスで実行し、`tools/windows_input_sentinel.py`がuser32のグローバル入力APIを呼出し前に遮断、キーボード／マウスのwindow messageはテストプロセス自身の窓宛てだけを通します。遮断が1回でもあるか、Windowsでしか実行されない必須テストがskipされるとgateは失敗し、`build/windows-platform-gate/report.json`を保存します。導入時に検出した`test_fail_safe_runtime`の外部watchdog試験のグローバルkey-up送信は、OS境界を記録用に置き換えて解放要求を検証する形に直しました（本番の解放処理は不変）。完了条件と検証場所の対応、センチネルの範囲外、実機-only項目は[Windows安全統合ゲート](Windows安全統合ゲート.md)。
+- Issue #808: comparison preflightテストの実時計期限を5秒から30秒へ（製品の45秒上限・期限検査は不変）。高負荷のfinish_taskで期限切れになる不安定を解消。[設計](design/issue-808-preflight-deadline-margin.md)
+- Issue #205（第1段）: `SelfCheckEvent`を有限回の再観測・再判断・停止要求へ変換するSession単位の純粋状態機械`RecoveryController`（`recovery_controller.py`、型は`recovery_models.py`）と、planを`recovery.plan/v1`・attempt結果を`recovery.attempt/v1`としてEvent Journalへ記録し`REQUEST_STOP`だけを停止要求関数へ渡す`RecoverySessionAdapter`を追加しました。既定上限は再観測2回・再判断1回・3秒・cooldown 2step・同一Scene連続失敗2回で停止要求。新しいFrameが来ない再観測は再観測済みに数えず、同じFrameでの再判断を禁止します。既存Stop・旧世代・Target喪失を最優先で拒否し、停止理由を置き換えません。Journal失敗は停止要求へ昇格します（fail-closed）。実入力は送らず、`GameSessionController`の連続loopへの自動接続は後続です。[契約と接続点](RecoveryController機能説明書.md)。
+- Issue #169: Experienceの操作効果から学習対象としての価値（training value）と原因候補componentを選ぶ純粋・決定論の診断`training_diagnosis`を追加しました。誤り・低価値をrecognition/decision/execution/outcome_interpretationへ確信度と元Experience参照付きで帰属し、component×scopeの候補を版付き（`schema_version=1`、policy指紋、`diagnosis_id`）・件数上限付きで出力します。確定ラベルは#647の`verified_effect`段階だけで、文脈eventは確定度を弱める方向にだけ作用し、不確実な根拠は確信度0.5以下の`hypothesis`に留めます。training valueはretention（#164）の保持価値と別の値で、artifactや保持状態を読みません。更新提案（#170）・採否（#171）・評価（#173）と文脈eventの本番生成経路は未実装です。[診断規則と限界](学習診断機能説明書.md)。
+- Issue #151（一部）: stage境界のread/modify/inject Hookを実行する`HookRuntime`を追加しました。既定で無効です。接続点ごとに許可するmodeを宣言し（`safety`・`execution`はreadだけ）、modify→read→inject・priority・hook_idの順で実行します。Hookごとにtimeout（既定50ms）・出力byte数・inject件数の上限を設け、出力はcanonical JSONの往復で再検証し、producer・parent・session/traceを確認します。失敗した出力は使わず、`skip`/`halt`方針で続行か停止を決めます。timeoutしたHookはquarantineにします。`DecisionPipeline`は`hook_runtime`指定時だけ候補統合直後（`perception`/`output`）を座標なしのEnvelopeでread/inject Hookへ公開し、halt方針のHookの失敗は入力なしの保留（ABSTAIN）にします。同じprocessで動き、隔離しません（#152/#235）。[順序・予算・失敗時方針](architecture/hook_runtime.md)。
+- Issue #115: Native C++ Security Profileの第1段として、`tools/native_security_check.py`（コメント・文字列・行継続を処理し、境界なし文字列/書式API・プロセス起動・`alloca`をhigh、失敗を検出できない変換・生のメモリ転送・手動ヒープ管理・生のnew/deleteをmediumとして検出。許可は`config/native_security_allowlist.json`の理由付き1項目=1検出のみで、未使用項目と対象0件も失敗）と、`clang-tidy==22.1.8`固定の`native/.clang-tidy`・`tools/native_clang_tidy.py`（Linuxは非Windows stub、WindowsはWGC / Direct3D実装を解析）を追加し、`language-ci`の新3ジョブを必須チェック宣言へ登録しました（必須checkは37件、`doc/main保護方針.md`も更新）。導入時の検出に従い`runtime_api.h`の負のstatusマクロを括弧で囲みました（値は不変）。CodeQL、Windows sanitizer、FFI異常入力fuzz、handle lifetime検査は未対応です。[検査範囲と限界](architecture/native_security_profile.md)。
+- Issue #718: `PYTHONUTF8`未設定のcp932 Windowsで`finish_task.bat`のunittestが失敗する問題を修正。tests/toolsの`read_text`/`write_text`と`subprocess`の`text=True`に`encoding="utf-8"`を明示し、`runtime_boundary_check`の子processは`-X utf8`で起動します。`src/`は既にUTF-8明示済みで、製品の動作は変わりません。
+- Planner workerがcompute budget内でテストmodule本体（`unittest.mock`等を含む）をimportしていたため、toy domainを`tests/planning_toy_domains.py`へ分離。worker結果を期待するテストだけ予算上限を2500ms、テスト既定belief TTLを10秒とし、cutoff・遅延・停止系の予算と判定は維持します。
+- テスト内のSQLite読取接続を`contextlib.closing`で閉じ、Windowsで一時`events.db`の削除がWinError 32になる問題を解消。symlinkテストは`ERROR_PRIVILEGE_NOT_HELD`（1314）のときだけ理由付きでskipします。
+- Issue #729: CPU飽和時に結果を期待するテストが予算超過で失敗する問題を修正。8並列のbusy loop下でworkerの新規起動は2.6〜6.3秒かかり、予算2500msを使い切っていました。worker結果を期待する`test_expectimax_planner`のテストは`tests/planning_warm_worker.py`でinterpreter起動と製品moduleのimportを`plan()`の前に済ませ、実processを親へ渡します（factoryのimportは従来どおり資源制限の後）。cutoff・遅延・Stopのテストは通常起動と既存の予算のままです。warm起動後も予算内の処理（引渡し・資源制限・request読取・探索・親の待ち）は負荷下で最大2.9秒かかったため、結果を期待するテストの予算を10秒にしました（max_depthで終わるため通常は待ちません）。深さ1受領後の打切りを検証する`slow_deep`は、深さ2が開始から4秒以上かかる性質を保ったまま予算を3.5秒にしました。参照2048の深さ2探索は負荷下で2.8〜4.7秒以上かかるため予算を20秒、テスト既定belief TTLを120秒、fixtureのbelief store更新期限を10秒にしました。
+- 同Issue: plannerの監視loopが、速く終わるworkerの`ready.json`を読む前に`finished.json`を処理して`limit_enforcement`を`not_applied`と報告する競合を修正しました（各周回の最初に`finished.json`の有無を確認）。予算の意味論は変更していません。`test_knowledge_promotion`のメモリ上限テストは、先に判定される遅延比で落ちないよう遅延の上限だけを緩め、遅延上限そのものは固定p95値で比と絶対上限を検証するテストを追加しました。`test_runtime_boundary_report`の子process待ちは結果を待つだけのhang guardを120秒にしました。
+- Issue #150: Pipeline stage間の中間データをHook・Provider・Replayへ渡す版付き契約`StageEnvelope` v1を追加しました。JSON Schema、言語共通の適合ケース52件、有効例2件、Python参照validatorとcodecを用意します。未知field・未知版・重複key・NaN・int64範囲外・binary64のunderflow・対のないsurrogate・自己参照を拒否し、1MiB・深さ32・件数上限をparse前に判定します。canonical JSONの往復と版移行点（v1では空）を試験します。Pipelineからの生成とHook runtimeへの接続は#151/#152/#153の範囲です。[契約と上限](architecture/stage_envelope.md)。
+- Issue #149（一部）: `tools/windows_bundle_check.py layout`を追加し、`tools/build_windows_bundle.ps1`の最後に実行します。bundle内の全PE fileのimport表（遅延読込を含む）を読み、各DLLがbundle内にあるかWindowsの部品であることを、build機の`System32`を参照せずに判定します。VC++ runtimeはWindowsの部品として扱いません。
+- 従来のNative DLLは`MSVCP140.dll`を必要とし、PyInstallerはこのDLLを同梱していませんでした（VC++再頒布パッケージのないWindowsではNative Runtimeなしで起動する状態）。bundle用のNative buildだけMSVC runtimeを静的リンク（`/MT`）へ変更しました。buildの各段階の終了codeも検査します。
+- `Kadoka.exe --bundle-self-check <report>`を追加しました。凍結状態、`sys.path`とpackageがbundle内にあること、bundle直下のNative DLLの読込（通常の探索とSafety補助経路）、同梱資源、Tcl/Tk、OpenSSLを検査し、JSON reportと終了codeで返します。
+- `tools/windows_bundle_check.py launch`は、bundleを空白・日本語を含む別pathへ複製し、WindowsのdirectoryだけのPATH、`PYTHON*`/`KADOKA_*`なし、新しいprofile directory、リポジトリ外の作業directoryで自己検査と`--smoke-test`を実行します。CIの`windows-app-bundle` jobへ追加しました。
+- CI runnerにはVC++再頒布パッケージ等が導入済みのため、clean Windowsでの起動確認は未実施です。確認範囲と残りの作業は[Windows配布bundle説明書](Windows配布bundle説明書.md)に記録しました。
+- Issue #114: Python Security Profile。Bandit 1.9.4とpip-audit 2.10.1を固定版で導入し、`python-security-ci`の別jobとしてpush・PR・毎週の定期実行で動かします。一般lint・型検査（#86）とは別に結果を確認します。
+- `config/python_security_profile.json`と`tools/python_security_check.py`で、MEDIUM以上の指摘をblockingにし、Provider・worker起動・file/network境界の重点moduleでは低severityの指定ruleもblockingにします。抑制は理由・期限（366日以内）・Issue番号が必須で、期限切れと未使用の抑制も失敗にします。行内`# nosec`は無効化します。
+- dependency auditは別venvの実依存をpip-auditで監査し、#90の方針が決まるまで警告だけを出します。
+- `python-security-ci`を必須workflow（8件）とrulesetの必須check（34件）へ追加し、`doc/main保護方針.md`とワークフロー文書の件数を実際の定義に合わせました。
+- ID生成用のSHA-1呼出しへ`usedforsecurity=False`を指定しました。生成されるIDの値は変わりません。[判定規則と未対応範囲](security/python_security_profile.md)。
+- Issue #514: #482の最低版（pip 26.2.2、certifi 2026.10.19、uv 0.13.4、sigstore 4.5.1）を`requirements/python-trust-constraints.txt`へ固定しました。`tools/trust_gate.py`は、pip・pip同梱certifiの最低版未満、CA bundleとWindowsのROOT・CAストアのインシデント対象証明書、確認できない信頼源を失敗にします。pip installを行うLinux・WindowsのCI job、テストゲームのbootstrap、Windows bundleのbuild scriptが、pipを使う前に検査します。配布物の中のCA bundleは#515へ残します。[固定版の検証](Python証明書信頼棚卸し.md#固定版の検証issue-514)。
+- Issue #515: 配布bundleが同梱・信頼するCAの検査を追加しました。`tools/windows_bundle_check.py trust`は、bundleの全ファイルとzip member（`base_library.zip`、Tcl DLL末尾のzip）からCA資料を探し、`tools/trust_inventory.py`で照合して、インシデント（GHSA-6q48-6c7w-9gw2）の対象証明書と読めないCA資料を失敗にします。`tools/build_windows_bundle.ps1`は、PyInstallerの前に前回の`pyinstaller-work`・`dist`・`spec`を削除し、build後にこの検査を実行します。
+- `Kadoka.exe --bundle-self-check`に`trust`項目を追加しました。凍結した`_ssl`の既定TLS contextのCA一覧、WindowsのCA・ROOTストア、OpenSSLの既定のCA path、`certifi`・`pip`・`truststore`の有無を記録し、`launch`が照合します。2026-11-04のクリーンbuildでは、同梱するCA資料は0件、凍結したアプリの信頼源はhostのWindowsストアで、対象は0件でした。過去のCI artifact（1560件）は作り直せず、中身は未確認です。[配布物の信頼源](Python証明書信頼棚卸し.md#配布物の信頼源issue-515)。
+
+- Issue #661: 恒久GUIをQt 6 Widgets/C++ native（埋込WebViewなし）、常駐CoreをRust別プロセス、Pythonを任意workerとする目標配置を正本化しました。現Tkinter/Python+C++ C ABI v1とWindows E2Eを保ち、manifestのplanned配置を既存ABIと分離して検査します。未実装のShell/Core/bridge/Safetyは#664–#667、Qt配布gateは#228/#149/#663へ接続しました。 実機能親18eのplanning専用IPC・私有HTTPの有限queue・失敗後診断も互換実装として保持し、永続Safetyと将来Rust配置、新headのWindows受入を区別します。[移行境界と未確認事項](architecture/qt_rust_migration.md)。
+
+- Issue #649 / PR #651: Native Safety C ABIで押下時間と上限のNaN・正負Infinityを既存のHOLD_TIMEOUT理由で拒否し、有限値への回復を回帰確認しました。構造体ABI・バージョンは維持し、WGCの所有権・メモリ寿命の検証は#652へ残します。
+- Issue #653 / PR #655: SafetyGuardの時間設定は有限の正数、回数設定はboolを除く正の整数に限定し、wait文字列と押下時間の非有限値を拒否します。既定の許可・Stop・FailSafeを保全し、元authorの変更へ現mainと生成索引を統合しました。実OS入力での全保証とは区別します。
+- Issue #669: Python互換FailSafeConfigの5時間値を有限正数、queue上限を正整数へ限定。外部/直接commandの非有限・非数値時刻と、不正観測・watchdog lease時刻を拒否し、NaNによる期限迂回を入力なし回帰で修正しました。既存deadline・Stop/rearm・Native ABIを保ち、時計前提とRust安全停止#667との境界をFailSafeRuntime説明書へ記録しました。
+
+- Issue #491: 既存6軸PrimitiveEvaluatorを実Session/Context/Trace/Baselineへ接続しました。前実操作のreceipt/Outcomeと候補hypotheticalを分離し、未計測はavailable=False/confidence0、欠損coverageを保持したMCDAと共通NumericQualityでsoft順位付けします。Scope/goal/frameへ束縛したtyped profile/数値仮説だけを明示注入し、pixel/Model主張を意味的進捗へ転記しません。Safety/allowedは維持し、local監査とModel opt-in要約、suite digest・p50/p95を追加しました。[契約・根拠・未達](architecture/runtime_evaluation.md)。
+
+- Issue #422: 既定Light Modeを実Sessionへ接続し、非blocking有限queue、CPU/時間/保持量/書込/公開間隔の予算、immutable次版、Gate自身のsoft-prior限定検証、Mode世代CAS後のdurable ackと故障recoveryを追加しました。実送信receiptと明示因果証拠だけを既知効果へ変換し、unknown/得点表示/背景変化を成功やno-effectへ捏造しません。profile保証のhash識別と衝突保留、Stop時の有限事実checkpoint、数値Utility EWMA portを追加しました。[設計・測定・未実装の境界](architecture/light_adaptation.md)を参照してください。
+
+- Issue #637: 既存`--save-failure-evidence`の明示ON時、2048 browser起動失敗のcleanup前に所有PIDの最大3窓の固定分類・可視状態・矩形・phase時間と、取得可能なWGC画素を有界保存します。GDIのdesktop矩形代替は使わず、WGC不可時もmetadataを残します。既存PNG/BGRA writerとatomic JSONを再利用し、診断子processを5秒、画素を窓あたり8MiB・合計16MiBに制限します。Native WGCの任意byte上限はPython allocation前に検査し、拒否時もleaseを解放します。保存失敗でも元の起動例外とcleanupを維持し、PID/title・25秒・600秒・Safety条件は変更しません。自然起動失敗の原因は#459に残り、Windows実測はUnverifiedです。
+
+- Issue #628: `ExecutionReceipt` と `ExecutionObservation` を導入し、判断保存と実操作後結果を分離します。snapshot・action・実行世代・入力前画面を照合し、実送信だけでpending操作を更新します。明示観測完了を次の実判断前とSession/E2E/campaignの実行後へ接続し、終端や次判断失敗でも最後の結果を保存します。dry-run・入力前失敗は過去の実操作を上書きせず、送信開始後の例外はunknownで監査します。停止/rearmをまたぐ結果・履歴を新世代へ混ぜません。Windows backendのdispatch信号を前処理後の最初の入力API直前へ移し、legacy traceの遅延公開が途中の実行auditを消す競合も修正します。Windows OS上の実入力受入れは別途確認が必要です。 campaign初回観測は実操作前の初期化として結果完了から除外し、後続観測のStop/rearm世代検査を保ったまま開始できるようにします。初回リース開始は明示再開と分離し、世代0とdefault/local緊急停止・時間/操作回数制限を保ち、初期化I/O中のStop/rearmも拒否します。
+
+- Issue #608: 動作順と実行場所の日本語図を追加しました。単独操作の登録済み観測と連続取得、前回判断と実入力、確認運転と実入力時の追加確認を区別し、停止競合と記録の未保証範囲を明示します。
+- Issue #475 / PR #136（Issue #56の部分実装）: 言語・責務配置manifestとPython/C ABI宣言の整合性検査を追加します。不正な型、重複した能力配置、細かすぎる境界、読取失敗を検出します。能力ビットの数値をPython bindingへ照合し、現在の言語一覧も検査します。試行IDと既存の原子的保存・ファイルロックでレポートの競合と旧成功の残存を防ぎます。NativeのABI照会・安全検証、JSON変換、画像コピー・ビュー作成、応答期限付きIPCの時間をUbuntu/Windows CIの成果物へ記録します。既存のNative sanitizers・CTest反復・配布物起動・E2Eは保持します。Native bufferの所有権（#233）、独立したNative停止機構、clean Windows配布受入れ（#149）は完了扱いにしません。
+
+- Issue #475 / PR #626: Play画面の「再開」ボタンへ共通ToolTipを接続し、停止状態の解除と実行世代の更新（re-arm）を案内します。マウスのホバーとキーボードのフォーカスで表示し、処理の終了待ち中は再開できないこと、ゲーム操作は自動では始まらないことを説明します。既存の停止処理・旧世代結果の破棄・再開処理は変更しません。
+
+- Issue #357 / PR #366: ルートREADMEにPython、ネイティブ実装、GUI、テスト、開発用ツールへのリンクを追加しました。PythonパッケージのREADMEは責務別の実装入口、一回の操作を読む順序、現在の配置とIssue #356の移行計画の区別を説明します。`tests/test_source_navigation.py`は二つのREADMEの相対リンク先の存在を確認し、外部URLとページ内見出しは検査しません。ファイルの移動や入力処理の変更は行いません。
+
+- Issue #607: READMEから入る日本語の全体案内、完成形と現状の比較、実装状況、用語集、執筆様式を追加しました。保存済みの実入力許可が次回起動時に復元されることを案内し、モデル設定・実呼出し・実機検証を区別します。
+
+- Issue #475 / PR #593: InspectorとBottom Panelの切替ボタンに、次に行う操作を「を表示」「を非表示」で表示します。保存済みの非表示状態から起動した場合もラベルを合わせ、クリック後はPanel配置・保存状態・ラベルを同期します。停止操作とPanel状態の保存形式は変更しません。
+
+- Issue #475 / PR #488: 既にmainにあるSafetyLogの直近4096件保持を維持し、メモリ上限超過後もファイルへ全監査イベントが残る回帰テストを追加します。メモリのみの保持順、返却一覧の分離、許可・拒否イベントと日本語のJSONL保存を検査します。保持上限・公開API・安全判定は変更しません。
+
+- Issue #513: Python環境と証明書信頼源の棚卸しツール`tools/trust_inventory.py`と、2026-10-28時点の確認結果`doc/Python証明書信頼棚卸し.md`を追加する。指定したPythonで確認スクリプトを実行し（`PYTHONDONTWRITEBYTECODE=1`、空の一時ディレクトリから起動）、pip・certifi・uv・sigstore・truststoreのversion、pip・certifiのimport元、`certifi.where()`の実ファイル、pip同梱certifi、証明書関連の環境変数、OpenSSLの既定パス、WindowsのROOT・CA・Disallowedストアと信頼設定を記録する。外部コマンドは実行しない。CA bundleとWindowsストアのうちeMudhra/emSignを含む証明書を、SHA-256とcommonName付きで列挙する。bundleは絶対パスの通常ファイル20MB以下だけを1回読み、読めない・空・不正なものは「未検査」として0件と区別する。リポジトリ内のpip・certifi等の利用・固定箇所と子プロセス出力・環境変数の値を、認証情報を伏せて出力する。終了コードは確認不能1・書込失敗2・検出の有無に関わらず確認できれば0。`tests.yml`のquality jobでCIのPython環境を確認しstep summaryへ出力する。パッケージの更新・設定変更はしない。インシデント対象の証明書の特定、PyInstaller配布物・CI実値・pip設定の確認は未実施。
+- Issue #459（起動失敗の限定診断）: 2048の専用ブラウザー起動がタイムアウトした場合、ゲームページGETに対してローカルサーバーが生成したHTTP 200応答とそれ以外の応答の件数をエラー文へ追加します。件数はサーバー起動ごとに分離し、再起動前の遅延応答は新しい起動の件数へ加算しません。同じサーバーの起動・終了を排他制御し、同時起動による管理漏れを防ぎます。生のURL・query・タイトル・本文は保存しません。応答生成はブラウザーでの受信や描画完了の証拠ではありません。起動PID・2048タイトル照合、25秒の期限、停止条件は変更せず、既存の起動失敗の根本原因解消とは扱いません。
+
+- Issue #418: 学習Modelを読み込まないmodel-less CI profileとして`tests/test_model_less_core_path.py`を追加する。`JsonObservationSource`が読むObservation fixture（`tests/fixtures/model_less/`）から、OCRテキストによる候補生成、`BaselineDecisionProvider`の判断、`DecisionVerifier`の検証、dry-run実行までを通す。テスト中は`socket`の`connect`・`connect_ex`・`sendto`・`create_connection`・`getaddrinfo`と`urlopen`を遮断し、通信の試行を記録して0件であることを確認する（他のHTTPクライアントや非同期I/Oは対象外）。同点の候補では`abstain`、認識確信度が低い候補では`observe_more`で保留し、どちらも実行履歴が増えないことを確認する。既存のPython unit test CIで実行され、Model artifactは不要。GPU状態は検査しない。#161 Realtime Routerは未実装（P5）のため、Router経由のBaselineへのfallbackは未対応。
+- Issue #92: `main`ブランチ保護の正本として`.github/rulesets/main-protection.json`（Repository Ruleset `Mainguard`）と方針文書`doc/main保護方針.md`を追加する。必須7 workflowの全27 jobをGitHub Actions（integration_id 15368）からの必須status checkとし、PR必須・未解決threadの禁止・削除とforce pushの禁止・Copilot自動レビューを設定する。承認数0、最新化の要求なし、bypassなしとし、その理由と緊急時の手順、merge queueを導入しない評価を記載する。`tools/ruleset_check.py`は必須workflowのjob名（matrixのインラインリストと`include:`を展開）とrulesetの必須checkを比べ、差があれば`tests.yml`と`finish_task.bat`で失敗する。名前を予測できない形（`name:`のないmatrix job、`uses:`、job単位の`if:`、matrix以外の式、引用符のない数値・真偽値、`exclude:`など）と、workflow間で重複するjob名はエラーにする。rulesetファイルが有効・既定ブランチ対象・bypassなし・全checkのintegration_idが15368・削除/force push/PR規則ありであることも検査する。必須workflowの一覧は`tools/pr_workflow_evidence.py`の`REQUIRED_WORKFLOW_PATHS`を共有する。マージゲート`tools/finish_pr_merge.py`は、workflow欄が空文字のGitHub App check `CodeRabbit`・`Sourcery review`が`skipping`の場合に限り記録して停止しない（無料枠切れでPR #512のマージが止まったため）。失敗・保留・取消、workflow欄の欠落、同名のActions job、任意checkしか報告されない場合は従来どおり停止する。GitHub上のrulesetの有効化はリポジトリ所有者の許可後に行う。
+
+- Issue #614: 既存の資料リンク検査をRuntime境界・人向けガイドへ広げ、Markdownのタイトル付き・参照形式リンク、コード例の除外、バッククォート/チルダのフェンス、Mermaidの図形式・コメント・引用ラベル・括弧型ノードを扱う軽量検査を追加しました。生成物の鮮度検査と同じ既存CIへ接続し、偽陽性と見逃しの回帰テスト、資料更新・目視確認手順、PRの資料確認欄を追加しました。厳密な描画構文・呼出し順の意味・実機動作は保証しません。
+- Issue #318 / PR #346追加レビュー: クラスの状態キーを「フィールド」へ統一し、Issue #19の指定手法・本番接続・検証・延期成果物の対照表をレビュー基準へ反映します。Core / Runtime / Real-playの証拠と未確認・明示対象外を区別し、安全検査とプライバシー同意の迂回を差し戻します。自動ゲート実装はIssue #508で追跡します。
+
+- Issue #318: JSON-like Comment Outsを本体コードの宣言コメント規約として明確化し、レビュー基準・コーディング規約を追加。命名、責務分離、処理単位コメント、エラー・安全性・性能・CI/E2E、仕様書と日本語説明の差し戻し条件を定義。コメントは記法だけでなく対象・条件・理由・結果まで説明し、説明不足のレビュー指摘には欠けた意味と修正案を示す基準を追加。C/C++のstructと公開フィールドを対象に含め、C++公開契約のヘッダーをコメントの正本とする配置規則を定義。Python/C++例の宣言名・戻り値・例外を示した契約を一致させ、参照するDraft v0.9仕様とテンプレートのリンクを同一の不変コミットに固定。
+
+- Issue #487: 初回観測猶予の単体テストで制御可能な時計を共有し、実際のsleepなしで猶予内・期限ちょうど・期限切れと実観測前の入力拒否を検証します。本番の安全期限は変更しません。固定版Ruffによる対象指定の整形コマンドと、このテストのformat/checkをローカル・CIへ追加します。
+
+- Issue #490: Session Journalの旧reader互換履歴を返す際、全記録の`deepcopy`後に再び辞書・配列を複製していた処理を一度の走査へ変更します。Decimalからfloatへの変換、返却値と内部cacheの分離、SQLiteのcommit契約は維持します。JSON以外の可変値は引き続き`deepcopy`で分離します。Providerの候補検証と性能予算は変更しません。
+
+- Issue #459（browser起動・後処理の部分対応）: 専用2048 browser profileの一時的な削除アクセス拒否を0.1秒間隔・最大10回で待ち、恒久的失敗と別のI/Oエラーは隠さず報告します。起動失敗が後処理例外に置き換わらないよう主例外を保持し、失敗した後処理の所有者も保持します。起動検出失敗にはPID・終了コード・直近のタイトル付きウィンドウ件数を記録し、他アプリのタイトルは記録しません。対象PID・タイトル照合と停止条件は変更しません。CIの起動タイムアウトの根本原因を特定した変更ではありません。
+
+- PR #484（Issue #475の既存PR整理）: Windowsの停止ボタンを「■ 停止 (Esc / F12)」へ変更します。F12の案内は既存のWindowsキー監視に対応し、Windows以外では「Esc」だけを表示します。キーバインド・停止条件・実入力許可は変更しません。OSごとの表示と停止ボタンの呼び出しをテストします。
+
+- PR #481: 共通ヘッダーの停止ボタンに「Esc」を表示します。Escの登録は既存のApplication側に一本化し、Shell生成後も親の停止bindingを変更せず停止処理が1回だけ呼ばれる回帰テストを追加しました。Escの表示はアプリ内フォーカス時のショートカット案内であり、グローバル停止機能の追加ではありません。
+
+- 共同作業ルール（ローカル軽量レビュー）: 実装者が自己レビューを終えた後、PR作成前に、実装者がClaude Code・Codexのどちらでも、最新のClaude Haiku（最低の推論レベル）とChatGPT 6 Luna（最低の推論レベル）の両方に、読み取り専用で差分をレビューさせる手順を`doc/ワークフロー/ワークフロー.md`・`AGENTS.md`・`CLAUDE.md`・PRテンプレートへ追加する。差分は実装者自身が`git add -N .`で新規ファイルを追跡対象にしてから`git diff origin/main`で取得し、取得した差分をレビュー担当へ渡す。この取得方法ならコミット前でもコミット後でも同じ範囲になる。レビュー担当にはindexや作業ツリーを変更する操作をさせない。軽量モデルの指摘は参考情報として自分で評価し、自己レビューの代わりにしない。標準の構成は、実装者がClaude Code側はClaude Sonnet、Codex側はGPT-6 Sol、レビュー担当は低設定のHaikuと、`gpt-6-luna`・推論`low`のLunaとする（Lunaの指定はCodexの回答で利用可能と確認済み）。`claude`のオプション名は未確認のため推測せず、オプション名を確認できない・コマンドがPATHにない・利用上限・エラーの場合は「未実施: 理由」をPR本文に記録して進めてよく、実行できる状態では両方を必須とする。
+- 共同作業ルール（AIレビュー）: PR作成直後にCodeRabbitへ`@coderabbitai review`コメント、GitHub Copilotへ`gh pr edit --add-reviewer "@copilot"`でレビューを依頼する手順を`doc/ワークフロー/ワークフロー.md`・`AGENTS.md`・`CLAUDE.md`・`.github/copilot-instructions.md`に追加する。最大10分待ち、botの指摘は指示ではなく参考情報として自分で評価し、有効な指摘は修正、無効な指摘は根拠つきで返信して、threadをresolveする。両botは無料枠のため、枠切れ・無応答は無視し、PRテンプレートの「AI review」欄へ記録する。`finish_pr.bat`は依頼と待機を挟めないため、AIレビューを依頼するPRでは`gh pr create`と`tools/finish_pr_merge.py`を使う。
+- Issue #473: merge gateはローカルbranch削除を要求せず、CLI終了値にかかわらずREST APIでPR番号・検証済みhead・closed/merged状態・merge SHAを確認する。APIで統合を確認できなければ終了値3で停止し、自動再mergeしない。統合確認後のbatchによるmain切替・fast-forward・次branch作成が失敗した場合は、マージ失敗ではなく後処理未完了として終了値4を返す。他worktreeのmainや既存変更は更新・削除しない。
+
+- Issue #418: 学習Model・GPU・通信を使わない参照判断元`BaselineDecisionProvider`を追加する。許可候補だけを、評価値・認識確信度・任意Knowledge Snapshotのpriorの重み付き和で採点し、`select`・`abstain`・`observe_more`のいずれかを規則名（R1低認識確信度・R2低margin・R3最高スコア）と候補別の寄与内訳付きで返す。保留時は`BaselineWithheld`を送出して既存Engineの実行へ進ませず、選択時は既存`DecisionVerifier`を通る。壊れたSnapshotは無効化して静的policyへ戻し理由をprovenanceに残す。`BaselineProviderProfile`と`baseline_capability_matrix`で、判断能力ごとのModel不要fallbackの有無を機械可読に確認できる。#161 Realtime Routerとの接続、candidate choice以外の判断能力のBaselineは対象外で未実装。
+- Issue #459: push run 39409678110の実失敗画素で盤面分断を再現した。短い行欠落直後に現れる盤面内側の短い帯をgroup境界にせず、既存余白以内で端が一致する帯が戻る場合だけ橋渡しする。内部断片によって許容距離は延長しない。画素hash・16 cell・矩形・confidence・4候補と、長い欠落の拒否を回帰テストする。認識閾値・安全期限は変更しない。
+
+- Issue #459: 2048 campaignの操作失敗reportへ、最後の観測要求の経過時間と画面取得・観測通知・画像解析・盤面認識・証拠保持・再試行待機の累積msを追加する。処理区間の例外でも計測を保持し、元の停止分類と理由を変更しない。安全期限の延長や自動re-armは行わず、過去artifactから判別できなかった処理別遅延を次回の失敗で調査するための診断とする。
+
+- 共同作業ルール: Claude Code・Codex・ChatGPT・GitHub Copilot・人が同じ`main`へ変更を入れるための共通ルールを追加する。`doc/ワークフロー/ワークフロー.md`へ、毎回のpull、Issueの占有、1 Issue=1 worktree=1 branch=1 PR、PR前の再pullと`origin/main`取り込み、自己レビュー、CI全成功と未解決threadなしの場合だけのマージ、マージしてはいけない条件、引き継ぎ手順を記載する。`doc/コーディングルール.md`は、クラス・関数・コマンド指向の規則に加え、本番コードの構造化コメント、文章の書き方、自己レビュー7観点を含む正本とする。`AGENTS.md`、`CLAUDE.md`、`.github/copilot-instructions.md`を同じルールへの入口にし、PRテンプレートへSelf-review欄を追加し、`start_task.bat`は`git fetch origin main`に失敗すると開始しない。
+- Issue #465 追加レビュー: check一覧と別に、固定PR headのpush・pull_request Workflow RunをREST APIで照合する。必須7 workflow×2 eventについて作成時刻（同時刻はrun ID）で最新runを選び、現在attemptがcompleted/successの場合だけmergeへ進む。欠落・未成功・別head/event/repo/PR・重複ID・件数変動・不完全page・1000件上限到達・API/JSON異常は停止する。check・review・head固定の既存検証は維持する。
+- Issue #465 診断文: CI待機が失敗した場合、merge gateは対象PRのURLと`gh pr checks`の確認commandを表示する。長いwatch出力で失敗jobの行が省略されても、開発者が対象PRのcheck一覧を確認できるようにする。
+- Issue #465: `finish_pr.bat`はPR作成後にCI status checkの完了を待ち、GitHub CLIが返す全checkのbucketが`pass`であることを確認する。checkがない場合、pending、failed、cancelled、skipped、未知状態、認証・API・JSON解析エラーの場合はmergeしない。GitHub GraphQL APIからreview threadを全ページ確認し、未解決commentの場所・投稿者・本文を表示して停止する。checkとreview確認中にhead commitが変わった場合も停止し、確認済みhead SHAを`gh pr merge --match-head-commit`へ渡す。ゲート停止後は既存PRを再利用して確認を再開できる。11件の単体テストで成功、CI異常、空check、comment、認証失敗、head更新を検証する。
+- Issue #459 / PR #469追加レビュー: 保存証拠の全階層で重複JSONキーと非有限float（NaN・Infinity・1e999などの変換overflow）を拒否する。boardはnullまたは4×4、cellはnull・整数0・2以上の2冪整数、confidenceはbool/nullを除く0〜1の数値として比較前に検証する。比較元が不正なframeが一つでもあれば全frameの画素読込・認識を開始せず、CLI終了値2で理由を表示する。記録値の欠落は比較不能null、正当な認識結果の差は終了値1のままとする。
+- Issue #459: CIの実失敗画像で盤面未検出を再現し、盤面色の帯が2行欠落しただけで正方形候補を上下に分断していた処理を修正する。縦方向の短い欠落を固定版CSSの盤面余白3%以内で橋渡しし、従来の2 pixelを超える欠落では横端の一致も要求して近接score欄の混入を防ぐ。実失敗BGRAのhash・期待盤面を回帰fixtureへ残し、大きい欠落の拒否・score欄の分離・通常画面・終了画面を検査する。confidence閾値と安全期限は変更しない。WGC timeoutそのものや他の認識失敗をすべて解消したとは扱わない。
+- Issues #459 / #465: language-ciの任意言語jobが対象なしでskippedとなり、全check成功を要求する統合判定を満たせない状態を解消する。Lua・.NET・JavaScript/TypeScriptの各jobは検出値がtrue/falseであることを検証し、falseの場合は対象なしをログへ記録して成功する。trueの場合だけ既存のsetup・build・testを実行し、未定義や不正な検出値は失敗させる。PR #467で用意したworkflow変更を診断機能の統合に先行して適用する。
+- Issue #459: 保存済み2048失敗bundleを再解析する`python -m tools.replay_2048_recognition`を追加する。manifestとBGRAの寸法・SHA-256を検証し、OCRなしの現行Adapterへ同じ画素を渡して盤面・confidenceを記録値と比較する。bundle外の参照、破損、標準外JSON数値、過大入力を拒否し、元の資料は変更しない。比較元なしをnullとして、再解析成功とゲームの正常動作を区別する。
+- Issue #459: 固定版2048をheadlessブラウザで描画した、文字と再試行ボタンを含む終了画面の再生fixtureを追加する。0.75倍・1倍のBGRAとSHA-256、生成元commit、ブラウザ版を保存し、通常のunit testでOCRなしの盤面復元・終了判定・操作候補なしを確認する。生成ツールは任意依存Pillow・playwrightを使い、通常テストは追加依存なしで保存済み画素を検査する。HWND取得や過去のCI失敗の再現を証明するテストではない。
+- Issue #459: 固定版2048のCLIに既定OFFの`--save-failure-evidence`を追加する。認識失敗時だけ最後に受理した画面と最新取得画面をPNG・正確なBGRAで保存し、認識結果、寸法、取得時刻、frame ID、SHA-256、失敗診断をmanifestへ対応付ける。CIで保存を有効にし、artifactから認識失敗の原因を調べられるようにする。診断保存の失敗は元の認識失敗を置き換えず、保存先は新規directoryとして既存証拠を保持する。
+- Issue #459: 2048 campaignが新しいwindow frameを取得した直後、画像解析や操作候補の検証を待たずにFailSafeRuntimeへ観測時刻を記録する。最初のplayable boardでFailSafeをre-armする順序と5秒の安全期限は変えず、画面状態の取得・解析が続く間は実入力を開始しない。認識timeout reportには、盤面confidenceに加えて候補生成に必要な最低confidenceも記録する。raw frame取得後に観測更新callbackが動く順序と、episode初回・2回目の観測更新を回帰テストで確認する。
+- Issue #287: GitHub Actions workflow checkerでトップレベルtoken権限、write/all-scope grant、危険trigger、run scriptへのevent/input/output/secret直接展開、checkout credential永続化、workflow_run artifact、Reusable workflowのsecret継承を検査する。例外には規則ID、UTC有効期限、10文字以上の理由が必要で、期限切れ例外は抑止しない。7つのworkflowに`contents: read`が既に定義されていることを確認し、19個の読み取り用checkoutに`persist-credentials: false`を設定する。`finish_task.bat`と`.github/workflows/tests.yml`からcheckerを実行する。
+- Issue #341: ExecutionHistoryとKnowledgeStoreは共通のJSON配列writerで保存し、HistoryStoreは同じ原子保存基盤のstage APIで遅延確定する。共通保存基盤は同一ディレクトリの一時ファイルへ書き、ファイル内容をOSへ同期した後に置換する。ExecutionHistoryは不正JSONを上書きせず報告し、書込・置換失敗時に既存ファイルを保持する。
+- Issue #122: 現行実装と未実装の対策を区別したThreat Modelを追加する。ゲーム画面由来の間接Prompt Injection、UI偽装・誤対象、Provider / Remote data、Plugin、Artifact、path / archive、supply-chain、Resource exhaustion、反復入力を信頼境界ごとに記録し、各脅威のprevent / detect / contain / recover、残余リスク、関連test・CI・担当領域、更新条件を示す。Provider endpointはloopback既定だが画面から変更できること、Remote consent・Plugin隔離・外部Artifact intake・main required-check設定が未確認または未実装であることを明記する。
+- Issue #77: Contributor向けSubsystem Ownership Mapを追加し、9つのAreaについて現行コード、契約境界、関連Issue、作業スキル、レビュー感度、未指名の担当候補を整理する。READMEから地図へ移動できるようにし、未指名の領域別レビュアーを推測でCODEOWNERSへ割り当てない方針を記録する。現行リポジトリに存在しない`plugins/`の案内をruntime architectureから除き、MOD / Processing Hookの実装Issueを示す。
+- Issue #247: `CampaignRunner`に600秒PR/1800秒Releaseのprofile、対象ゲームごとに差し替える`CampaignEpisode`契約、deadlineまでのlive-input閉ループ、任意の`CampaignState` milestone callback、game-over後のepisode再起動、回数制限付きstall recoveryとstep上限を追加。callbackはaction後の状態を判定し、到達・判定失敗をstop reasonへ分ける。状態遷移をJSONLへ追記し、stop reason/failure category、milestone有効・到達状態、episode/restart/recovery数、last/peak score・score観測数・max tile、action-to-observation latency、Gitとpinned-game metadataをJSON reportへ保存する。2048のUP/DOWN/LEFT/RIGHT候補は対応するWindows仮想キーコードでNative SafetyGuardへ渡す。2048 episodeは画面状態を取得した後にFailSafeRuntimeの観測完了時刻を更新する。Windows CIで記録したaction-to-observationの最大値2,666msを超える猶予を設けるため、episodeの観測期限は5秒とする。5秒間観測時刻が更新されなければwatchdogが追加の実入力を拒否する。2048 CLIは専用browser HWNDへのwindow-message inputを使い、CIでPR profileを実行する。偽episodeの単体テストでduration、milestone、live-input条件、game-over restart、bounded recovery、hard failure分類、既存artifact保護を検証し、矢印キー変換、観測時刻の更新、FailSafe停止理由のartifact記録も単体テストする。
+- Issue #245: MIT版2048のソースを固定commitから取得するsource lockへGit tree SHAと全34ファイルのGit blob SHAを記録し、cacheに欠落・追加・変更されたファイルがあれば再利用を拒否する。検証済みsourceはloopback限定HTTP serverと専用Edge/Chrome profileでWindows上に起動し、launcherは起動したPIDと2048のwindow titleで対象を識別してdesktop内に最大1180×850で配置する。Windowsのforeground制限で前面化できない場合も起動を失敗させず、その状態をJSON出力へ記録する。終了時は起動したbrowser process tree・一時profile・HTTP serverを閉じ、検証済みsource cacheは再利用のため保持する。
+
+- Issue #634 / #96 / #475: 保留中の独立10種テストゲームだけを取り込み、GPL専用環境・テスト・license境界へ分離します。通常入力、pause/resume、同seed restart、メニューと終了を全10種のLinux/X11実入力で検証し、将棋の欠落glyphと失敗時cleanupを修正しました。SDL描画とOS入力・AI自律攻略を区別し、後者とWindows実機・長時間試験は#30/#96へ残します。python-shogi 1.1.1の実配布宣言GPL-3.0-onlyを記録します。
+- Issue #246: pinned 2048画面のCSS色と4x4配置からboardを復元し、同じcapture時点のOCR Observationから現在scoreとgame-over状態を得るScreen Adapterを追加する。状態にはboard矩形・cell/board confidence・再現可能なstate signatureを記録し、board confidenceが0.65以上かつgame-overでない場合だけUP/DOWN/LEFT/RIGHTのkeyboard候補を返す。CSS・grid・OCRデータから作る合成pixel fixtureでboard/score/terminal/action経路を検証し、Windows launcher integration testでは起動windowのcaptureからboardと4候補を検査する。launcherは小さいWindows desktopで盤面全体をcaptureするためChromium device scale factorを0.75にする。
+
+- Issue #479: 汎用の任意登録`TransitionModel`契約と、実入力を発行しない2048参照遷移を追加しました。移動・一手一合成と確率spawnを分離し、不変盤面、未認識score、勝利後継続、終了、seed付き仮想restartを扱います。未知ゲームのモデルは利用不可として返します。
+- Issue #479: hash検証済み固定版JavaScriptとslide/move/continue/restartを比較するOracle、CPU/heap測定、単体試験とCIの比較を追加しました。仮説更新・探索・本番Decisionへの接続は#478/#565-#567に残り、この追加だけでは実プレイの強化済みとは扱いません。[設計と検証手順](architecture/transition_simulation.md)を追加しました。
+- Issue #563（親 #478）: typed immutable WorldStateHypothesis / BeliefSnapshot と bounded Candidate Store を追加。校正確率と比較score、予測と観測仮説を区別し、同ID再送・相関証拠を再加算せず、Top-K / byte / TTLで除外した質量をunknownへ残します。Frame / turn / session / action epoch / source generation / clock originの混在、可変state・循環・NaN・timeoutを検査し、CPU測定と8/16曖昧2048・カード・位置fixtureを追加。本番Bayesian更新・Recognition接続は #564/#405/#407、実プレイは後続です。詳細は `doc/architecture/belief_snapshot.md`。
+- Issue #565（親 #480 / #478）: 複数Belief対応の汎用bounded Expectimax、反復深化、有限transposition cacheと制限workerを追加。部分観測では共通open-loop MPC、明示した完全将来観測時のみ状態別maxを使います。校正確率・score・品質支持区間・unknownを区別し、保守的trace圧縮、Stop/世代/expiry、遅いmodel・memory超過・不正IPCのfallbackを検証。CPU測定と不完全情報oracleを追加しました。実プレイで見つかったbin平均の1ULP支持区間逸脱は凸補間とFraction oracle・実盤面回帰で修正しました。本番Provider・実プレイ比較は#567、risk/VOIは#566です。[設計と制約](architecture/expectimax_planning.md)。
+- Issue #566: 探索の仮説別Q区間とbelief×chanceのinterval leafから、下側CVaR・破局質量・未知tailを評価する汎用Planning Policyを追加。risk-neutral EVPI/EVSIと実採択policyの情報利益を区別し、観測後mapping全体のriskを再検査します。新Frameで復活しないGoal episode予算と実行ack、hard allowed/veto、共通Outcomeを保持。[設計と検証](architecture/planning_risk_information.md)を参照してください。本番Provider/実プレイ比較は#567、Unknownness Policy本体は#206、gain/資源/観測校正producerは#409/#425/#405/#407に残ります。
+
+- Issue #566: 実Chromium smokeが検出した約5e-17の期待値区間逆転を補正し、元の点評価を含む外向き包絡を保持します。CVaR/破局率の混合演算は数値padding内の閾値を保留として追跡し、丸めによる有利な合格を避けます。実数確率の校正や統計CIとは区別します。
+- Issue #564（親 #478）: 型付きBeliefへPredict→Observe→Bayesian posterior更新を追加。排他的な遷移経路の確率合算、joint観測尤度、log空間、unknown尤度不明時の比較score、receipt/frame/相関の二重適用防止、旧prior版CAS、候補/byte/履歴/deadline上限を検証します。実Recognition校正と本番Planner接続は#405/#407/#565-#567に残します。詳細は `doc/architecture/belief_update.md`。
+- Issue #642: 実行受領記録・明示観測、Modeと実Sessionの軽量知識更新、Knowledgeの保存/集計/判断反映/検証、起動失敗診断と状態仮説の現在地へ、入口・判断・安全・記録資料を同期しました。安定識別の既定無効、一般の因果no_effect未達、#459原因未解決、Core/Runtime/Real-playの証拠範囲を明記し、過去の確認基準と統合後を区別します。 初回安全リースはStop解除・明示再開と区別し、現行ソース基準を更新して、過去の実画面測定headは保持します。
+- Issue #138: Play Workspaceの先頭へ「ゲーム / ウィンドウ」選択欄を配置する。ウィンドウ一覧の更新後も存在する選択対象は維持し、消えた選択対象は自動で別ウィンドウへ切り替えず再選択を求める。候補がない場合と一覧取得が失敗した場合は、利用者へ次の操作を表示する。
+- Issue #337: GUIの画面取得後、Observation内のOCR・画像候補と任意のAutomation候補をCandidateMergerで統合し、安全評価欄へ入力元と評価結果を表示する。Automation候補JSONは空配列のまま使える。画面previewは実行中Sessionの候補sourceを書き換えず、step開始時に評価した同じObservationと候補だけをSession sourceへ登録する。confidence `0.0` の画像候補は拒否する。
+- Issue #333: PythonとNative Runtimeのbright-region検出が明るさ・画素密度から実行信頼度を作らないようにする。両経路の明領域をUI要素として未確認のconfidence `0.0` で返し、画像候補だけの判断を候補評価器が拒否する。閉ループE2Eはsample gameのactive control情報と画面検出矩形を照合して実入力を検証する。
+- Issue #370: 同じタイトルのウィンドウをタイトルとHWNDで個別表示する処理に回帰テストを追加する。選んだウィンドウのHWNDが画面取得と実入力用Session runtimeの両方へ渡ることを確認する。
+- Issue #371: 連続実行が開始時に固定したdry-run／実入力modeを画面へ明示し、stepまたはloopの実行中は実入力許可checkboxを無効にする。Session modeとcheckbox表示が待機区間に食い違う状態を防ぐ。
+- Issue #369: window選択・入力・captureが使うuser32/gdi32関数にWindows ABIの引数・戻り値型を宣言し、HWND・HDC・HBITMAP・pointer値をx64で切り詰めず受け渡す。EnumWindows callback、CreateDIBSectionの構造体/pixel pointer、GDI handle戻り値、SendMessageTimeoutWの戻り値をABIに合わせ、64-bit相当HWNDを通すfake関数とWindows native DLLのprototype設定を検証する。
+- Issue #367: Windows入力APIが失敗した場合のエラーを具体化。SetCursorPosが失敗したクリックは押下を送らず、PostMessageWのキー・マウス送信失敗は対象操作と次の確認手順を日本語で表示する。API失敗時に成功結果を返さないことを実行境界のテストで確認し、偽Win32 APIの回帰テストでクリック抑止、Session停止の案内、押下状態の保持と解放再試行を検証する。
+- Issue #60: capture modeをdesktop全体・選択window全体・主画面上の固定pixel ROI・window内の正規化ROIから選択できるようにする。captureごとにwindow-relative領域を解決し、ROI外のpixelを画像/OCR解析へ渡さない。ROI内候補を選択windowまたはscreen座標へ変換し、逆変換とnormalized coordinates、mode・source・confidenceをObservation metadataへ保持する。capture regionを`data/config.json`へ保存し、旧configにはwindow全体を適用する。
+- Issue #39: `UnknownnessMonitor`へ認識・prototype距離・知識検索miss・評価器不一致・遷移曖昧さの正規化済み根拠を入力し、perceptual/semantic/action/transition/knowledgeの5scopeを別々に重み付き融合する。観測ごとの`instant_unknown`と、連続2回の閾値超過で開始し連続2回の回復で解除する`persistent_unknown`を分け、現在および保持中の根拠・確信度・出所を`unknownness/v1`で出力する。検出器入力を実行pipelineへ接続する処理とunknown時の行動選択は含まない。
+- Issue #43: Decision Provider出力を形式・型・許可候補・判断時の画面状態・理由と候補の矛盾で決定論的に検証し、4段階の状態と根拠・出所をDecision traceおよびAction Safety監査へ記録する。TRUSTは実施検査に通過した状態であり、正しさの保証ではない。REJECTはfail closed、非TRUSTはlive input前にverificationを要求する。レビュー対応で候補語境界・任意の後続修飾語・一文字候補・二重否定・クリック／押下の能動形と受動形、前置詞・冠詞・UI部品名を含む明示的な否定を検証し、英語・日本語とも候補一覧にある複合名の別候補を区別する。未実行判断だけを行動履歴から除外し、直前に実行した操作のOutcome結果はその操作のtraceと後続Decision Contextに保持する。終端結果でも変化・安定Evidenceを重み付けして `state_changed` を独立判定し、競合が強い場合は状態変化として扱わない。旧Ollama APIは省略された理由を空文字列へ補い、文字列以外の理由を拒否する。空候補の通信前拒否、schema失敗時のprovider provenance、Evaluator許可候補による独立groundingも追加検証し、Action SafetyとDecision Reliabilityの宣言コメントを責務・入力の意味・判断条件・結果まで説明する形へ改める。
+- Issue #259: 選択HWND専用のWindows Graphics Capture sessionをNative Runtime C ABI v1へ追加。寸法・packed BGRA・session内frame ID・monotonic時刻・lease中だけ有効なDirect3D texture handleを返し、caller-owned bufferへのcopyとtimeout付きframe取得を提供する。Pythonの`WindowsScreenCapture`は選択windowでsessionを再利用し、WGC非対応・取得失敗時は理由を保持してGDI fallbackを試す。Windows resize integration testとPython fake ABI・fallback・ObservationService lifecycle testを追加。
+
+- Issue #38: ゲーム固有presetに依存しないrolling SelfCheckMonitorを追加。scene/action/state cycle、連続no-progress、confidenceを考慮したexpected/actual outcomeの不一致、汎用Scene時間超過、confidenceとreliabilityに基づくevaluator disagreementをseverity・evidence付きeventとして報告する。判定保留Outcomeは停滞・不一致判定から除外し、継続中の不一致がWarningからCriticalへ上がった場合は再通知する。
+
+- Issue #32: `Application`が保持していた互換用Tkinter loop callbackと重複loop状態を削除し、開始・停止・step・連続実行を`GameSessionController`へ一本化。実行時責務境界の説明と、Application commandの委譲を検証する回帰テストを追加。
+
+- Issue #146: `LiveObservationService`がcaptureを直接実行する構造を、bounded latest queueを持つ`SharedFrameProducer`からObservation cadenceでsampleする構造へ変更。window変更時に未読の旧source frameを破棄し、freshness上限を超えたframeを拒否する。出力する`features.capture_metadata`にproducer-scoped frame ID、source世代、Event Journalと同じprocess-monotonic時計で表すcapture nanosecondsを含める。Application終了時にcapture producerを停止し、fake capture/analyzerによるstale・window変更・error・lifecycleのテストを追加。
+
+- Issue #142: Pythonのmodule/import/dependency/class/function/method/signature/data-model/source-locationを標準ASTから抽出するRepository Map Generatorとversion付きJSON Schemaを追加。include/exclude設定、出力先の上書き防止、platform-independent順序、PEP 263 encoding検出、decorator literal秘匿、atomic output、stale checkを提供し、本文・実行時挙動を推測せず`generated/repo_map.json`を生成する。
+
+- Issue #143: start_task.batが取得したIssue本文、Git statusの変更パス、Repository Mapを使い、関連module/symbolとtest候補を理由・ヒューリスティックconfidence付きで`.codex/next_issue.md`へ追加する。ファイル本文やdiff hunksは読まず、既存の文字数上限とIssue本文優先の切り詰め、必須`finish_task.bat`確認を維持する。
+
+- Issue #258: 1つのcapture backendから得た`ScreenFrame`を複数のconsumerへ配るShared Frame Producerを追加。`frame_id`とsource世代を付け、BGRA寸法・monotonic timestampを検証する。最新frame置換と順序維持のbounded queue、drop metrics、source切替、停止とcapture失敗通知をfake backendで検証する。
+
+- Issue #262: legacy History・DecisionTrace・Execution・Safety・RuntimeLogをSession Event Journalへ接続。旧JSON/JSONLを削除せず、recordをstable event ID付きで移行し、decision/execution/safetyの配列JSON全体を書き直さずにSession内Journalへ追記する。
+
+- Issue #613: Session記録、Experience／Knowledge、Artifact参照、Dataset生成とモデル学習・採用を分ける図解を追加しました。未実行と実入力、出所、保存とデータ保護の制約を区別します。
+
+- Issue #261: versioned Session Event EnvelopeとSQLite WAL Journalを追加。UTC/monotonic timestamp、session sequence、correlation IDs、compact payload/artifact referencesを定義し、complete record検証・未コミットtransactionの復旧・flush/checkpointを実装。SQLite本体とfsync付きJSONL参照の30分相当append benchmarkを追加。
+- Issue #204: Native Runtimeへ粗粒度FAST_CV frame-preprocess C ABIを追加。BGRAからRGB/brightness統計、dHash、4近傍bright-regionをNativeでまとめて計算し、caller-owned region buffer・buffer-too-small retry・timing/frame-payload/output/copy metricsを定義。NativeRuntime bindingはproviderが報告したinput-copy metricsを受け入れ、capacity retryを含む各ABI呼び出しの値を合算する。FrameAnalyzer注入点と同じPython参照実装へのfallbackを追加。C/C++ ABI testとWindows DLLを使ったPython/native parity testで検証。
+
+- Issue #610: 画面取得・画像特徴・任意OCR・候補統合の局所図と具体例を追加しました。古いフレームの再待機と期限切れ、OCR依存不足による省略と実行エラーを区別し、Native前処理の明示注入を説明します。
+- Issue #147: GUIからProvider・Pipeline・候補評価器の生成をRuntimeCompositionへ分離。GameSessionControllerが保持するPipelineとProviderをSession中に共有し、終了時はPipelineを先に閉じてProviderを解放する。部分初期化・終了失敗をFakeで検証し、失敗したresourceだけを再試行できるようにする。
+
+- Issue #145: start/stop/one-step/continuous-loopをTkinterからGUI-freeのGameSessionControllerへ移動。repeat/outcome stop policy、generation-guarded timer cancellation、error/terminal lifecycleとSession-scoped DecisionPipeline/Engineの再利用・一括shutdownを追加し、fake runtime/schedulerで検証。
+
+- Issue #145 review follow-up: 実入力許可の解除で即時停止し、各実行stepでも再検証。loop observer例外をFAILEDへ遷移させ、終了に失敗したruntimeを保持して再開を拒否。状態通知失敗を隔離し、各経路を回帰テスト。
+- Issue #331: 判断時に評価・許可された候補オブジェクトを実行まで引き継ぎ、操作IDから元候補を再検索しないようにする。操作IDが重複する候補はすべて拒否し、Providerが候補リストを同じIDの別候補へ置き換えても元の評価済み候補だけを実行する。Decision Contextには一括評価した重複拒否理由を記録し、既存の`GamePlayerEngine.step()`拡張も実行経路で呼び出す。
+
+- Issue #611: 判断・結果評価と処理選択の図解を追加しました。既定規則の目標意味評価、複数時点の追跡観測、未送信判断への結果帰属を保証済みとせず、現状と拡張要求を分けます。
+
+- Issue #332: Ollamaの画面評価・候補判断をUI thread外で実行し、推論中の停止を受理する。実行中のキー保持・待機もRunControllerの停止状態とstep開始世代を監視して中断し、保持キーを解除する。停止後・再開後に返った旧推論結果は判断履歴と実入力へ進めず、停止理由をログへ記録する。mouse方式の連続実行では、入力workerがSetCursorPosの開始・完了とクリック先をUIへ通知し、自動カーソル移動を手動移動による停止と誤認しない。未通知の手動カーソル移動による停止は維持する。
+
+- PR #345: 重複した画面評価workerは起動順IDで新旧を判定し、最新より古い結果を観測履歴・評価表示へ反映しない。停止中に完了した手動画面評価は実行世代に関係なく評価表示へ反映する。古い評価結果が現在有効な連続実行stepに属する場合は連続実行を停止する。「再開」操作で実行世代が更新された場合も旧連続実行状態と予約callbackを解除し、旧workerの結果を破棄した後に連続実行を再開できる状態に戻す。
+
+- PR #345: 判断履歴と判断traceを一時ファイルへ先に準備し、RunControllerが実行世代を検証してから両ファイルとエンジンの前回判断状態を公開する。Stopが一時ファイル準備中に届いた場合、workerは未公開データを破棄する。
+
+ - Issue #336: 実入力開始時に対象HWND/PIDの選択・有効性を検証し、HWND再利用による別プロセスへの入力を実行直前に拒否する。連続実行は対象未選択で開始せず、各ステップ失敗時に停止する。
+
+- Issue #612: 操作許可・安全検査・入力・停止の図解を追加しました。確認運転、Tk依存のGUI監視と背景監視、最終停止確認との競合、実行器依頼とOS送信開始の区別を説明します。
+
+- Issue #137: Tkinter UIを上部Command/Status + 左Navigator / 中央Workspace mount points / 右Inspector / 下部Bottom Panelへ分離。Play/Vision/Reasoning/Evaluation/History/Mods間を切り替え、Inspector/Bottom Panelをresize・開閉可能。Workspaceと表示状態を`data/shell_state.json`へ独立保存し、実行制御は既存Applicationから停止commandとして接続。
+
+- Issue #313: ai-context-reducerのTask Routing / Remote Delta Firstを開発入口へ適用。Issue一覧は本文なしのmetadataだけを全ページ取得し、P0-P5・親Issue除外・明示指定で対象1件の本文のみ取得。文字数上限・省略表示・原典ポインタ・失敗時の古いpack再利用禁止と回帰テストを追加。AST索引/Test Impactは別Issueのまま。
+
+- Issue #232: Native Runtime C ABI v1の薄いPython loader/binding、ABI versionとstruct検証、init/shutdown所有権、batch/status変換、明示的availability、Linux/Windows実共有ライブラリ結合テストを追加。capture/inputやbuffer実装・GUI自動切替は含まない。
+
+- Issue #148: C ABI v1へsize/version付き初期化options、opaque runtime handleのinit/shutdown lifecycle、安定status code、未実装のcoarse batch入口をfail closedする契約とC/C++ contract testを追加。Issue #86の段階導入方針に沿い、mypyは依存moduleの型推論を維持しつつ、指定root 6ファイルのstrict検査へ範囲を明示。
+
+- Issue #182: Learning Capabilityのversioned schemaに沿うExperience Dataset Builder、5種のtyped sample、provenance/label・sensitive artifact制御、dedup、再現可能split、JSON export/importとcontent digestを追加。
+
+- Issue #529: game/scene/profile/Player lineageで隔離した不変KnowledgeSnapshot v1と、既存Artifact Storeを使う保存・読取APIを追加しました。行動結果4分類、prior、数値hint、出所、uncertainty、期限、重複投入追跡用watermarkを検証し、欠落・破損・scope/版不整合でstatic defaultへ戻す結果を返します。Artifactの有界読込も追加し、metadata/payloadの過大入力をSHA検証付きで拒否します。[契約と検証範囲](architecture/knowledge_snapshot.md)を参照してください。Builder/判断反映/昇格は#530-#532に残ります。
+
+- Issue #530: 検証済みExperienceからcount・Beta推定・EWMA・遷移頻度と数値hintを増分集計し、昇格前Knowledge候補を生成するBuilderを追加しました。unknownとno-effect、実入力とdry-runを分け、source/操作世代のwatermarkで再投入・相関frameを排除します。元Snapshotを変更せず、scope・保持期限・資源上限・privacyの条件を保持します。[設計と計測](architecture/knowledge_builder.md)を追加しました。Runtime更新・判断反映・昇格は#422/#531/#532で扱います。
+
+- Issue #531: scope・期限を照合したKnowledgeをstep固定のsoft evidenceとしてBaseline/Engine/Pipelineへ接続します。候補許可・Safety・認識最低値を変えず、priorと重みhintで判断が変化します。unknownはno-effectに変換しません。モデル公開は明示opt-inの4KiB圧縮文脈、ローカルTraceは版・hash・出所を保持します。[設計・残件・検証](architecture/knowledge_feature_adapter.md)を追加しました。
+
+- Issue #532: 不変KnowledgeのChampion/Challengerを同じ根拠付きケースで実Provider・DecisionVerifierへ通して比較し、成果・回帰・Python時間/heapから昇格を判定するGateを追加しました。対象SHA・Policy・測定を保存し、世代CASと原子的pointer/監査更新、step固定、過去のvalid版へのrollbackを提供します。外部passedフラグを受け付けず、#171/#173の汎用engine・#422の自動学習配線・Windows実機検証とは区別します。[設計と検証](architecture/knowledge_promotion.md)を参照してください。
+
+- Issue #168: JSONL Experience Readerの任意Step/検索index、snapshot/delta再構築、schema v0移行、破損tail回復、checkpoint検証とArtifact参照検査を追加。
+
+- Issue #167: SHA-256 content-addressed Artifact Store、atomic publication、artifact type metadata schema、dedup/integrity/orphan検査とlocal benchmarkを追加。
+
+- Issue #166: Episode/Step/Event canonical Experience schema、source/model provenance、sensitive artifact referencesと論理Reader APIを追加。
+
+- Issue #181: Model learning capability、Dataset/Trainer compatibility、artifact provenanceおよびuntrainable状態を表すversioned contractとJSON Schemasを追加。
+
+- Issue #220: Capability Manifestを使うComposition Resolver、preferred/default選択、dependency/health検査、fallbackとdegraded reason、provider lifecycle cleanupを追加。
+
+- Issue #609: モデルと手法の配置図、標準・任意経路、設定／選択／読み込み／実呼出しを区別する証拠の案内を追加しました。GUI状態評価と条件付き意味評価、外部Ollama送信を区別し、実行証拠表示の残作業を#627へ接続します。
+
+- Issue #219: Optional feature capability manifestのJSON Schema、runtime検証、required/optional dependency・lifecycle・config namespace・fallback/degraded mode宣言と検証を追加。
+
+- Issue #475 / PR #177（#174・#96・#124の部分成果）: Provider API v1のJSON契約・例、モデル候補と4参照ゲームの固定ソース宣言、ソース取得とVRAM計測の補助ツール、契約CI、1.0配布・ライセンス方針を追加します。取得済みのゲームとlockを置く`build/ci-games/`はGit管理から除外します。v1 HTTP接続・認証・Adapter適合は#238-#240、bundled実推論は#241-#244/#280、全ゲーム・実GPU・配布受入れは#96/#248-#251、release用Player Asset差替えは#155へ残します。v2汎用Task契約の正本#447と区別し、現在のNoisy Provider・2048・Player Seat実装を保持します。
+
+- Issue #94: HWNDごとの選択・隠し内容取得を追加。可視で覆われていない対象だけ画面領域から取得し、隠れた／覆われた対象はタイムアウト付きWM_PRINTへ切り替える。WM_PRINT失敗時は明示的に失敗し、別ウィンドウ画素へ誤フォールバックしないことを検証。
+
+- Windows Capture integrationで最小化・非表示のテスト用HWNDでもフレーム寸法とBGRA契約が維持されることを確認し、内容取得は保証しない制約を明記する。
+
+- Windows CaptureのWin32/GDIハンドル取得失敗を明示し、途中まで確保したDC/Bitmapを解放する失敗経路をfake APIで検証する。
+
+- Windows Captureを連続実行してもプロセスのGDIオブジェクト数が増加しないことをCIで検証する。
+
+- ScreenFrameにプロセス内で比較可能なmonotonic取得時刻を追加し、Windows Capture連続取得で非減少を検証する。
+
+- Windows Capture CIでテスト用非表示HWNDのresize、破棄後の失効検知、新しいHWNDでの再取得を検証する。
+
+- Windows Captureは無効または失効したHWNDをフレーム化せず明示的に失敗することをCIで確認する。
+
+- Windows CIで実デスクトップを読み取り専用でキャプチャし、BGRAフレーム契約とCapturedObservationSourceへの接続を検証する。
+
+- Safety CIでビルドしたNative shared libraryをPython ctypesから実際にロードし、許可/拒否判定までWindows/Linux双方で結合検証する。
+
+- Native Safety Validatorのconfigured library loading、ctypes argtypes/restype、Action/Result structure転送と戻り値変換をfake native ABIで検証する。
+
+- global Windows keybd_event/mouse_eventのrelease失敗時もheld状態とTTL ledgerを保持し、release-all再試行で回復できることをfake APIで検証する。
+
+- window-message key/mouse-up失敗時にheld状態とTTL ledgerを維持し、release-allで対象windowへUPを再送して回復する。window-message modeからglobal OS inputへ漏れないよう修正。
+
+- Windows window-message APIがdownを拒否した場合に、key/buttonのheld状態とinput ledgerを残さず、OS実入力も発生しないことをfake User32で検証する。
+
+- Windows Safetyのrelease-allをfake User32とin-memory input ledgerで検証し、held key/buttonの解放APIとledger消去を確認する。
+
+- WindowsTargetProbeのHWND/PID、可視性/前景状態、window/client geometryをfake User32で検証する安全なintegration回帰を追加。
+
+- Windows Safety CIにUser32をfake化したwindow-to-screen/client座標変換回帰テストを追加し、OSへ実入力せず座標契約を検証する。
+
+- strict mypy対象をDecisionPipeline/CandidateMergerまで拡張し、入力候補の共変な読み取り型を明示した。
+
+- strict mypy対象にWindowsInputExecutorを追加し、ActionExecutorからWindows実入力までの実行境界を検査対象にした。
+
+- strict mypy対象をaction_executor.pyまで拡張し、注入executor契約と現在のtarget戻り値を明示した。
+
+- strict mypy対象を共有モデルからSafetyGuard境界へ段階拡張し、TargetProbe契約とNative ctypes動的境界を明示した。
+
+- Python unit testsのbranch coverageをCI/ローカルで計測し、HTML/XML artifactと70% baseline floorを追加。バグ修正の再現テスト記載ルールをPR templateとworkflowへ反映した。
+
+- Ubuntu Native CIにASan/UBSanとGCC静的解析経路を追加し、C++テストのassertをReleaseでも有効化してAPI null境界を検証する。
+
+- Ruffの基本lint・共有モデルのstrict mypy・Python構文検証をPR CIおよびfinish_task.batへ追加し、開発依存として固定した。
+
+- Fail-safe Runtime / OS Emergency Stopを追加し、startup SAFE_IDLE、explicit re-arm、short lease/heartbeat、Observation freshness、epoch/sequence/session/target binding、bounded command age/queue、held-input TTL、crash-consistent journal、LLM/GPU非依存のout-of-process watchdogでcrash/OOM/通信断/capture/target/storage異常をfail closedする。
+- Issue #421: 5 Mode / 8 Phase、既定 Light、Mode 由来の能力 flag と矛盾 config を拒否する Schema・default・operation 表を追加。共有 RunController の停止世代、安全境界での Mode 変更、Step の Artifact 版固定、held input がある学習移行の拒否、評価合格後の公開 gate を実装します。遅い probe / Journal IO を Stop lock から分離し、有界 metadata 記録、atomic checkpoint、失敗時の停止、crash 後の停止 IDLE 復元を提供します。通常の Outcome / Verifier / Safety 評価は学習 Artifact 評価の flag から独立して継続します。既存 Session / InputLedger / EventJournal 接続はテスト済みで、本番 Light Runner は #422、交互実行 #423、並行学習 #424、資源制御 #425、UI #188 は後続です。詳細は `doc/architecture/runtime_modes.md`。
+- Before Observation + Action + After ObservationをStateDelta / ScreenDiff / Temporal / Terminal textの独立Evidenceとして検出し、conflict / confidence / provenance / abstentionを保持するdeterministic Outcome Fusionを追加する。低信頼時だけSemantic Providerへfallbackし、OutcomeEventを評価プリミティブへ接続する。
+- UPD Commander Base Designを段階導入し、新規Quality ApplicationでCommander / Messenger / Processingの責務境界を適用する。外部UPD checkerはcommit SHA固定でCI実行し、通常ゲームruntimeへchecker依存や追加処理を持ち込まない。
+- FrameAnalyzer / CandidateMerger / DecisionContextBuilder / SafetyGuardのCPU hot pathをbudget監視するperformance-ciとローカルperformance checkerを追加する。
+- Python構文・mutable default・finally return・重複定義/辞書key・到達不能except・literal identity比較を高確度で検査するbug-ciとローカルbug checkerを追加する。
+- Windows上でNative RuntimeとPythonアプリを1つのPyInstaller bundleとして組み立て、生成された`Kadoka.exe --smoke-test`が実際に起動完了することをCIで継続検証する。正式ビルド入口として`tools/build_windows_bundle.ps1`を追加する。
+- 方針で採用・候補化した実装言語向けCIを追加し、Python 3.10/3.14、C++20 Native RuntimeのLinux/Windowsビルドを継続検証する。Lua / .NET / JavaScript・TypeScriptは対応ソースまたはmanifest追加時に自動で検査jobを有効化する。
+- 高水準言語とC++ Native Runtimeを分離するためのruntime capability contract、registry、C ABIスケルトン、architecture/profile配置を追加する。
+- 一般ユーザー向けはself-containedで最小操作、上級ユーザー向けはversioned provider/policy/profile等で拡張可能とする設計方針をAGENTS.mdへ反映する。
 - 明るい連結領域から、OCRに依存しない低信頼度の画像由来操作候補を生成・統合する。
 
-- 画面の64bit dHash・類似度・変化分類を追加し、LoopGuardがほぼ同じ画面の反復も検出できるようにする。
+- 操作候補に任意の矩形情報を保持し、CandidateMergerがIoUで重複候補を統合できるようにする。
+
+- 図表生成・整合性確認・テストを一括実行するfinish_task.batと、CI用の生成物チェックを追加する。
 
 - Codex向けの最小コンテキスト入口としてAGENTS.mdを追加し、Issue中心の参照ルールを定義する。
 
@@ -12,3 +495,45 @@
 - window_message方式の実入力前に対象ウィンドウ選択を検証する。
 - 対象ウィンドウのキャプチャに失敗した場合、連続実行を停止する。
 - RuleProviderの状態評価をローカルのOutcomeEvaluatorへ統一し、Rule経路でネットワークアクセスしないようにする。
+
+
+## 1.0.0 scope
+
+1.0.0 release boundary is defined in `doc/release_1_0.md` and Issue #19.
+
+Key acceptance:
+- Windows x64 / local-first
+- distribution-root executable as the normal user entrypoint
+- bundled/automatic Local Inference setup
+- Basic Game/Window Select -> Start/Stop path
+- default privacy: telemetry/remote/raw-frame persistence/replay persistence OFF
+- routine CI: smoke-tiny endurance, standard-small functional inference, Noisy Provider robustness
+- pre-release: #179 30-minute-class automated/reference and GTX 1080 real-game acceptance
+- first-party project code/docs use MIT; Kadoka/Maru character assets use Obake License
+- final Product/Engine name must be recorded in #154 before 1.0.0
+
+
+### 1.0.0 licensing boundary
+
+- 1.0.0 first-party shipped scope is MIT-only.
+- Wise Misk artwork is excluded from 1.0.0 while its license is undecided; the planned bundled player asset is MIT-licensed Super Icon.
+- The current development manifest records Tomiya Character License v1.0.1, but that declaration does not resolve the asset-rights acceptance still open under Issue #19/#124/#228. The earlier unresolved status and 1.0.0 exclusion are retained; release-specific replacement remains tracked by #155.
+- Obake License assets are deferred to 1.1+.
+- Kadoka/Maru Character Mode and related Obake-license UI work are not 1.0.0 blockers.
+- Issue #789: `ArtifactAdmissionCoordinator.admit`を追加。root直下の`.retention.lock`（OS advisory lock＋process内mutex、再入可、有界待ち）の中で「再計測 → entry_id/件数/hard limitをput前に判定 → put → 検証 → register」を行い、並行writerがhard limitを超えるのを防ぎます。既存digestは追加容量0。失敗時は新規作成したobjectだけを補償削除し（既存・索引登録済みは削除しない）、補償不能ならpending admission recordを残して`ArtifactAdmissionError`で報告します。`RetentionCollector.register/set_protected/collect`も同じlock内で実行し、`inspect_pending()`/`recover_pending()`、lock待ち・transaction時間・rollback数のTraceを追加。orphan全般の掃除は#790です。[設計](design/issue-789-artifact-admission.md)、[Retention Core](architecture/retention_core.md)。
+
+- Issue #791: 2048の空盤面・HTMLActuator欠落の原因カテゴリ診断を追加。`reference-startup-correlation/v1`（起動世代の相関IDと親process単調時計の相対msでserver・Frame・CDPを結ぶ）、純粋関数`classify_startup_failure`（境界順のcategory、証拠欠落は`evidence_incomplete`でfail-closed）、server接続counter・phase別失敗counter・resource別の最初の時刻（明示診断時のみ）、成功episodeにも出す`startup-summary.json`、cohort別にp50/p95と失敗率を出す`tools/summarize_2048_startup_runs.py`を追加。製品の挙動（待ち時間・入力・retry・Planner・score）は変更せず、根因が未確定のため修正も行わない。設計: `doc/design/issue-791-2048-empty-board-diagnosis.md`。
+- Issue #787: 長時間Session資源安定性Gateを追加。純粋core `runtime/resource_stability.py`（warmup分離・区間中央値とTheil-Sen傾きの一致判定・宣言ceiling・Session回収・反復baseline・欠測/unsupportedのfail-closed）、OS probe `runtime/resource_probes.py`（標準ライブラリのみ）、`tools/run_resource_stability.py`（run/evaluate/list-scenarios、緩和引数なし）、fake世界のpass scenarioとcanary、report/samples schema、`resource-stability-ci.yml`、`windows-e2e`のintegration観測（最初はobserve）。設計: `doc/design/issue-787-long-session-resource-stability-gate.md`、構成: `doc/architecture/resource_stability_gate.md`。実Registry結線・#250実機run・enforce切替は残件。
+- Issue #788: Runtime Retention Adapterを追加。Sessionごとのrootに保存するArtifactを、Event Journal（`artifact_refs_after`の増分読取）・Experience・保存途中のpinから集めた検証済み参照snapshotで守り、最短間隔・保存件数・推定使用量・周期のbounded triggerと1回256件の削除上限でGCします。snapshotの失敗・不完全・古さ・世代不一致では削除0件（fail-closed）。参照を書く側は`recording()`のgateと`EventJournal.set_reference_guard`で直列化し、`persist()`はadmit前にpinします。Session close時に最終GCを行い、結果は`retention.gc/v1`としてJournalへ記録します。[設計](design/issue-788-runtime-retention-adapter.md)、[Retention Core](architecture/retention_core.md)。
+- Issue #787 後続: `resource-stability-ci`を必須workflow（9件）に昇格し、必須checkを40件（`Resource stability fast gate`のubuntu/windows）にした。Copilotへのレビュー依頼停止に合わせ、ruleset定義から`copilot_code_review`を外した。fast gateは決定論的な約11秒の検査で、PR・pushの全てで実行される。deepは`resource-stability-deep.yml`（週次/dispatchのみ）。
+- Issue #850: `windows-long-comparison`にbuild-native jobを追加。native DLLを1回だけビルドしてartifact共有し、各blockはdownloadして使う（block別ビルドで`native_runtime_sha256`が揃わなかった問題の修正。fingerprintの厳格さは変えない）。設計書`issue-795-windows-long-comparison.md`とworkflow構造テストを更新。
+- Issue #908: ViZDoom 1.3.3の接続可否を実機で検証し、結果を`doc/design/issue-908-vizdoom-feasibility.md`にまとめた（ヘッドレス動作・同一シードで決定的・Python 3.10のwheel無し・約740〜2,000ステップ/秒・ラベル/深度が認識の正解として使える）。コードの変更は無し。
+- Issue #909: OSSゲーム候補のライセンスを公式LICENSE・READMEで一次確認し、`doc/design/issue-905-oss-game-candidates.md`の表と「ライセンスの一次確認の結果」を更新した（NLEはNetHack General Public License、GZDoomはGPL v3、Teeworldsはzlib風とCC-BY-SA 3.0、Craftiumの「コードはMIT」の記載は見つからず）。未確認はXonotic dataの素材、SPDの素材、Quakespasm、Craftium独自部分、リポジトリのメタデータ。
+- Issue #910: Shattered Pixel Dungeon v4.0.3をビルドしXvfbで起動して実機検証し、結果を`doc/design/issue-910-spd-screen-only-feasibility.md`にまとめた（ヘッドレスで動作・XTEST入力・セーブはgzip JSONで状態の正解の候補・カスタムシードはVICTORYバッジかINDEV版が要る・地形と敵の配置は同シードで一致）。後続は#914・#915。コードの変更は無し。
+- Issue #914: Shattered Pixel Dungeonへの画面のみ接続の設計書`doc/design/issue-914-spd-connection-design.md`を追加した（別processのホスト・画面は評価対象でセーブは読み取り専用の正解・INDEV版でシード固定・利用者側ビルド）。実装・調査は#917（死亡・勝利の記録）・#918（ホスト）・#919（画面と入力）・#920（セーブ読取）・#921（画面認識）。コードの変更は無し。
+- Issue #917: SPDのセーブの書き出しタイミングを実機で確認し、`doc/design/issue-917-spd-save-timing.md`にまとめた（ゲーム開始時とウィンドウを閉じたときに書かれ、移動・メニュー・SIGTERMでは書かれない）。死亡・勝利の記録は未確認で#923へ。#914の設計書を反映。コードの変更は無し。
+- Issue #923: SPDを餓死させ、死亡の記録を実機で確認し、`doc/design/issue-923-spd-death-record.md`にまとめた（`rankings.dat`が作られ、`game.dat`は1バイトに切り詰められ、`depth1.dat`が削除される。カスタムシードの対局は集計に入らない）。#917のキー入力の判断を訂正（チュートリアル中は空腹が進まない）。勝利は未確認。コードの変更は無し。
+- Issue #929: SPDのHUD数字（HP・経験値・階層）のグリフ照合の調査を`doc/design/issue-929-spd-hud-glyph-recognition.md`に追加した（コードの変更は無し）。実機14組の画面とセーブで、tesseractなしのテンプレート照合の交差検証は40項目すべて完全一致・誤読0（3・4・6〜9と階層2以降は未測定）。
+- Issue #932: SPDのHUD数字（HP・最大HP・経験値・階層）のグリフ照合の認識部を追加した（`spd_hud_*.py`、`tests/test_spd_hud.py`、設計書`doc/design/issue-932-spd-hud-recognizer.md`）。tesseract不要・Pillowは任意（`spd`）。実機14組の交差検証は56項目中、正解52・棄却4・誤読0。数字4・6〜9・階層2以降・レベルは未測定（#933）。
+- Issue #933: SPDのHUD認識を実機33組（階1・レベル1）でleave-one-out測定し、誤読0件・未学習字は棄却を確認した（設計書`doc/design/issue-933-spd-hud-measure.md`）。数字4・7・8・9、階2以降、レベル2以降は未測定で、#937で続ける。コードの変更なし。
+- Issue #940: SPDのセーブのfresh（いまの画面と同じ状態か）の判定規則を実装した（`spd_save_freshness.py`、`SpdSaveFailureKind.STALE`、`SpdHudRecognizer.learn_fresh`、`tests/test_spd_save_freshness.py`、設計書`doc/design/issue-940-spd-save-fresh.md`）。基準の後に操作が無く、更新時刻が基準と同じ間だけfreshとする。階段の直後の書き出しは未確認（#937）。

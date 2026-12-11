@@ -1,56 +1,520 @@
+from __future__ import annotations
+
 import ctypes
 import os
 import time
+from typing import Any, Callable, TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from ai_game_player.action_executor import ExecutionResult
+
+from ai_game_player.fail_safe_runtime import InputLedger
 from ai_game_player.models import ActionCandidate
+from ai_game_player.windows_abi import configure_user32_prototypes
 
 
-SPECIAL_KEYS = {"ENTER": 0x0D, "SPACE": 0x20, "ESC": 0x1B, "ESCAPE": 0x1B, "TAB": 0x09, "BACKSPACE": 0x08, "LEFT": 0x25, "UP": 0x26, "RIGHT": 0x27, "DOWN": 0x28, "SHIFT": 0x10, "CTRL": 0x11, "ALT": 0x12}
+SPECIAL_KEYS = {
+    "ENTER": 0x0D,
+    "SPACE": 0x20,
+    "ESC": 0x1B,
+    "ESCAPE": 0x1B,
+    "TAB": 0x09,
+    "BACKSPACE": 0x08,
+    "LEFT": 0x25,
+    "UP": 0x26,
+    "RIGHT": 0x27,
+    "DOWN": 0x28,
+    "SHIFT": 0x10,
+    "CTRL": 0x11,
+    "ALT": 0x12,
+    "F12": 0x7B,
+}
 
+WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE = (
+    "対象ウィンドウへのマウス解放送信に失敗しました。"
+    "ボタンが押されたままの可能性があります。Sessionを停止し、対象ウィンドウの状態を確認してください。"
+)
+
+
+# {
+#   責務: [_user32_with_prototypes: 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する]
+#   処理: [ctypes.windllからuser32を取得し、HWND・座標・message引数と戻り値のprototypeを宣言する]
+#   引数: []
+#   戻り値: [Any: prototype設定後のuser32ライブラリまたはtest double]
+# }
+def _user32_with_prototypes() -> Any:
+    user32 = getattr(ctypes, "windll").user32
+    configure_user32_prototypes(user32)
+    return user32
+
+
+# {
+#   責務: [
+#     WindowsInputExecutor: HWND・PIDが一致した対象へWindows入力を送る
+#   ]
+#   フィールド: [
+#     window_handle: 選択済みウィンドウハンドル
+#     window_process_id: ウィンドウ選択時の所有PID
+#     input_mode: window_messageまたはグローバルmouse方式
+#     automated_cursor_position_callback: 自動カーソル移動の進行状態を通知する関数
+#   ]
+#   処理: [
+#     1: 入力対象の現行PIDを実行直前に検証する
+#     2: 選択された入力方式に限定して操作する
+#     3: held状態をfail-safe ledgerと同期する
+#   ]
+# }
 class WindowsInputExecutor:
-    """Sends click and key input only when explicitly selected."""
+    """Executes already-guarded Windows input and mirrors held state to the fail-safe ledger."""
 
-    def __init__(self, window_handle: int | None = None, input_mode: str = "mouse") -> None:
+    # {
+    #   責務: [
+    #     __init__: 対象ウィンドウの識別情報と停止・ledger設定を保持する
+    #   ]
+    #   処理: [
+    #     1: HWND・入力方式・期待PIDを保存する
+    #     2: stop checker・ledger・カーソル移動通知関数を保持する
+    #     3: 不正な入力方式とhold TTLを拒否する
+    #   ]
+    #   引数: [
+    #     window_handle: 選択対象のHWND
+    #     input_mode: 入力方式
+    #     window_process_id: 選択時の対象プロセスID
+    #     stop_checker: 緊急停止状態を確認する関数,
+    #     input_admission: 実OS押下/カーソルAPI直前のI/O無し一手検査。解放APIは対象外
+    #     input_ledger: held入力状態の記録先
+    #     automated_cursor_position_callback: 自動クリックの開始・完了を停止監視へ通知する関数
+    #   ]
+    #   戻り値: []
+    #   エラー: [
+    #     未対応入力方式または非正数hold TTLでValueError
+    #   ]
+    # }
+    def __init__(
+        self,
+        window_handle: int | None = None,
+        input_mode: str = "mouse",
+        window_process_id: int | None = None,
+        *,
+        stop_checker: Callable[[], bool] | None = None,
+        input_admission: Callable[[], None] | None = None,
+        input_ledger: InputLedger | None = None,
+        hold_ttl_seconds: float | None = None,
+        automated_cursor_position_callback: Callable[
+            [tuple[int, int] | None, bool], None
+        ]
+        | None = None,
+    ) -> None:
         self.window_handle = window_handle
+        if input_mode not in {"mouse", "window_message"}:
+            raise ValueError(f"unsupported Windows input mode: {input_mode}")
         self.input_mode = input_mode
+        self.window_process_id = window_process_id
+        self.stop_checker = stop_checker or (lambda: False)
+        self.input_admission = input_admission
+        self.input_ledger = input_ledger
+        self.automated_cursor_position_callback = automated_cursor_position_callback
+        self.hold_ttl_seconds = (
+            1.0 if hold_ttl_seconds is None else float(hold_ttl_seconds)
+        )
+        if self.hold_ttl_seconds <= 0:
+            raise ValueError("hold TTL must be positive")
+        self.input_dispatch_started = False
+        self.input_dispatch_started_at_ns: int | None = None
+        self._held_keys: set[int] = set()
+        self._held_mouse: set[str] = set()
+        self._held_mouse_lparams: dict[str, int] = {}
 
-    def execute(self, candidate: ActionCandidate):
+    # {
+    #   責務: [_admit_input: 実OS押下/カーソルAPI直前に期限と停止を照合する]
+    #   処理: [前処理中の失効を拒否し、held解放APIは妨げない]
+    #   引数: [なし] 戻り値: [なし] エラー: [RuntimeError: 停止, Exception: 明示admission拒否]
+    # }
+    def _admit_input(self) -> None:
+        if self.stop_checker():
+            raise RuntimeError("input stopped before OS dispatch")
+        if self.input_admission is not None:
+            self.input_admission()
+
+    # {
+    #   責務: [_mark_dispatch_started: 最初の実OS API呼出し境界の時刻を監査用に保存する]
+    #   処理: [API成功・ゲーム処理完了の証明とはせず、既存dispatch flagの意味を維持する]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def _mark_dispatch_started(self) -> None:
+        if not self.input_dispatch_started:
+            self.input_dispatch_started_at_ns = time.monotonic_ns()
+        self.input_dispatch_started = True
+
+    # {
+    #   責務: [has_held_inputs: このExecutorが所有する押下状態をI/Oなしで確認する]
+    #   処理: [owned key/mouseの集合だけを調べ、実ユーザー入力やledger fileを読まない]
+    #   引数: [self: 所有状態を確認するExecutor]
+    #   戻り値: [bool: 未解放のowned入力がある場合True。実行中かどうかは別の境界で検査する]
+    # }
+    @property
+    def has_held_inputs(self) -> bool:
+        return bool(self._held_keys or self._held_mouse)
+
+    # {
+    #   責務: [
+    #     execute: 停止・対象同一性を確認して候補操作を実行する
+    #   ]
+    #   処理: [
+    #     1: dispatch状態を未送信へ戻し、Windows実行環境と停止状態を確認する
+    #     2: 入力操作ならHWNDとPIDが選択時のままか確認する
+    #     3: click/key/wait候補を処理し、前処理後の最初の入力API呼出しでdispatch境界到達を記録する
+    #   ]
+    #   引数: [
+    #     candidate: 安全評価済みの操作候補
+    #   ]
+    #   戻り値: [
+    #     ExecutionResult: 実行結果
+    #   ]
+    #   エラー: [
+    #     Windows以外・停止中・対象不一致・未対応候補でRuntimeErrorまたはValueError
+    #   ]
+    # }
+    def execute(self, candidate: ActionCandidate) -> ExecutionResult:
         from ai_game_player.action_executor import ExecutionResult
+
+        self.input_dispatch_started = False
+        self.input_dispatch_started_at_ns = None
         if os.name != "nt":
             raise RuntimeError("WindowsInputExecutor requires Windows")
-        user32 = ctypes.windll.user32
+        if self.stop_checker():
+            raise RuntimeError("emergency stop is active")
+        if candidate.kind in {"click", "double_click", "key"}:
+            self._verify_target_identity()
         if candidate.kind in {"click", "double_click"}:
-            if candidate.x is None or candidate.y is None:
-                raise ValueError("click action requires coordinates")
-            x, y = candidate.x, candidate.y
-            if self.window_handle is not None:
-                rect = (ctypes.c_long * 4)()
-                if not user32.GetWindowRect(self.window_handle, ctypes.byref(rect)):
-                    raise RuntimeError("GetWindowRect failed")
-                x, y = x + rect[0], y + rect[1]
-            user32.SetCursorPos(x, y)
-            user32.mouse_event(0x0002, 0, 0, 0, 0)
-            user32.mouse_event(0x0004, 0, 0, 0, 0)
-            if candidate.kind == "double_click":
-                time.sleep(0.05)
-                user32.mouse_event(0x0002, 0, 0, 0, 0)
-                user32.mouse_event(0x0004, 0, 0, 0, 0)
-            return ExecutionResult(candidate.action_id, True, "live", "Windows mouse input sent")
+            self._execute_click(candidate)
+            detail = (
+                "Windows target message sent"
+                if self.input_mode == "window_message"
+                else "Windows mouse input sent"
+            )
+            return ExecutionResult(candidate.action_id, True, "live", detail)
         if candidate.kind == "key":
-            key_name = candidate.label.strip().upper()
-            key_code = SPECIAL_KEYS.get(key_name, user32.VkKeyScanW(ord(candidate.label[0])) if candidate.label else -1)
-            if key_code < 0:
-                raise ValueError("key action requires a supported key label")
-            virtual_key = key_code & 0xFF
-            if self.input_mode == "window_message":
-                if self.window_handle is None: raise RuntimeError("window_message requires a selected window")
-                user32.PostMessageW(self.window_handle, 0x0100, virtual_key, 0)
-                user32.PostMessageW(self.window_handle, 0x0101, virtual_key, 0)
-            else:
-                user32.keybd_event(virtual_key, 0, 0, 0)
-                user32.keybd_event(virtual_key, 0, 2, 0)
-            return ExecutionResult(candidate.action_id, True, "live", "Windows key input sent")
+            self._execute_key(candidate)
+            return ExecutionResult(
+                candidate.action_id, True, "live", "Windows key input sent"
+            )
         if candidate.kind == "wait":
-            time.sleep(float(candidate.label or "0.5"))
+            try:
+                duration = float(candidate.label or "0.5")
+            except ValueError:
+                duration = 0.5
+            self._interruptible_sleep(duration)
             return ExecutionResult(candidate.action_id, True, "live", "Wait completed")
         raise ValueError(f"unsupported live action kind: {candidate.kind}")
+
+    # {
+    #   責務: [
+    #     _verify_target_identity: 入力直前にHWNDが列挙時のPIDの所有物か検証する
+    #   ]
+    #   処理: [
+    #     1: HWNDと期待PIDの存在を確認する
+    #     2: IsWindowでハンドルの有効性を確認する
+    #     3: GetWindowThreadProcessIdの結果を期待PIDと比較する
+    #   ]
+    #   引数: []
+    #   戻り値: []
+    #   エラー: [
+    #     対象未選択・失効・PID変更でRuntimeError
+    #   ]
+    # }
+    def _verify_target_identity(self) -> None:
+        if self.window_handle is None or not self.window_process_id:
+            raise RuntimeError(
+                "live Windows input requires a selected window and its process identity"
+            )
+
+        user32 = _user32_with_prototypes()
+        if not user32.IsWindow(self.window_handle):
+            raise RuntimeError("selected target window is no longer available")
+
+        process_id = ctypes.c_ulong()
+        if not user32.GetWindowThreadProcessId(
+            self.window_handle, ctypes.byref(process_id)
+        ):
+            raise RuntimeError("selected target process identity is unavailable")
+        if int(process_id.value) != self.window_process_id:
+            raise RuntimeError(
+                "selected target window now belongs to a different process"
+            )
+
+    def release_all(self) -> None:
+        if os.name != "nt":
+            self._held_keys.clear()
+            self._held_mouse.clear()
+            if self.input_ledger is not None:
+                try:
+                    self.input_ledger.clear()
+                except Exception:
+                    pass
+            return
+        for virtual_key in tuple(self._held_keys):
+            self._key_up(virtual_key)
+        for button in tuple(self._held_mouse):
+            self._mouse_up(button)
+
+    # {
+    #   責務: [_execute_click: 対象ウィンドウの座標を指定方式でクリックする]
+    #   処理: [window_message方式では対象へmessageを送る。mouse方式では移動先を停止監視へ通知し、SetCursorPos失敗時は押下を送らない]
+    #   引数: [candidate: 安全評価済みクリック候補とウィンドウ内座標]
+    #   戻り値: []
+    #   エラー: [座標欠落でValueError。Win32入力API失敗時は送信操作と利用者の次の確認手順を示すRuntimeError]
+    # }
+    def _execute_click(self, candidate: ActionCandidate) -> None:
+        if candidate.x is None or candidate.y is None:
+            raise ValueError("click action requires coordinates")
+        user32 = _user32_with_prototypes()
+        if self.input_mode == "window_message":
+            if self.window_handle is None:
+                raise RuntimeError("window_message requires a selected window")
+            rect = (ctypes.c_long * 4)()
+            if not user32.GetWindowRect(self.window_handle, ctypes.byref(rect)):
+                raise RuntimeError("GetWindowRect failed")
+            point = (ctypes.c_long * 2)(
+                int(rect[0]) + candidate.x, int(rect[1]) + candidate.y
+            )
+            if not user32.ScreenToClient(self.window_handle, ctypes.byref(point)):
+                raise RuntimeError("ScreenToClient failed")
+            lparam = (int(point[1]) << 16) | (int(point[0]) & 0xFFFF)
+            self._post_click(lparam)
+            if candidate.kind == "double_click":
+                self._interruptible_sleep(0.05)
+                self._post_click(lparam)
+            return
+
+        x, y = candidate.x, candidate.y
+        if self.window_handle is not None:
+            rect = (ctypes.c_long * 4)()
+            if not user32.GetWindowRect(self.window_handle, ctypes.byref(rect)):
+                raise RuntimeError("GetWindowRect failed")
+            x, y = x + int(rect[0]), y + int(rect[1])
+        if self.automated_cursor_position_callback is not None:
+            self.automated_cursor_position_callback((x, y), True)
+        try:
+            self._admit_input()
+            self._mark_dispatch_started()
+            if not user32.SetCursorPos(x, y):
+                raise RuntimeError(
+                    "SetCursorPos に失敗したためクリックを送信しませんでした。"
+                    "対象ウィンドウが有効か確認し、必要ならウィンドウを再選択してから再試行してください。"
+                )
+        except Exception:
+            if self.automated_cursor_position_callback is not None:
+                self.automated_cursor_position_callback(None, False)
+            raise
+        if self.automated_cursor_position_callback is not None:
+            self.automated_cursor_position_callback((x, y), False)
+        self._mouse_down("left")
+        try:
+            self._mouse_up("left")
+        except Exception:
+            self._mouse_up("left")
+            raise
+        if candidate.kind == "double_click":
+            self._interruptible_sleep(0.05)
+            self._mouse_down("left")
+            try:
+                self._mouse_up("left")
+            except Exception:
+                self._mouse_up("left")
+                raise
+
+    # {
+    #   責務: [_post_click: window_message方式で対象ウィンドウへマウス押下・解放messageを送る]
+    #   処理: [PostMessageWの戻り値を各送信で確認し、解放失敗時はheld状態を保持して再試行可能にする]
+    #   引数: [lparam: クリック位置を対象client座標としてpackした値]
+    #   戻り値: []
+    #   エラー: [HWND欠落または送信失敗でRuntimeError。失敗した操作と利用者の確認手順を示す]
+    # }
+    def _post_click(self, lparam: int) -> None:
+        user32 = _user32_with_prototypes()
+        if self.window_handle is None:
+            raise RuntimeError("window_message requires a selected window")
+        self._ledger_hold_mouse("left")
+        down_sent = False
+        up_sent = False
+        try:
+            self._admit_input()
+            self._mark_dispatch_started()
+            if not user32.PostMessageW(self.window_handle, 0x0201, 0x0001, lparam):
+                raise RuntimeError(
+                    "対象ウィンドウへのマウス押下送信に失敗しました。"
+                    "対象ウィンドウが応答しているか、window_message方式の入力を受け付けるか確認して再試行してください。"
+                )
+            down_sent = True
+            self._held_mouse.add("left")
+            self._held_mouse_lparams["left"] = lparam
+            if not user32.PostMessageW(self.window_handle, 0x0202, 0, lparam):
+                raise RuntimeError(WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE)
+            up_sent = True
+        finally:
+            if not down_sent or up_sent:
+                self._held_mouse.discard("left")
+                self._held_mouse_lparams.pop("left", None)
+                self._ledger_release_mouse("left")
+
+    # {
+    #   責務: [_execute_key: key Actionのlabelを仮想キーへ変換して選択中の入力方式で実行する]
+    #   処理: [定義済みkey名を優先し、それ以外は1文字のWCHARをVkKeyScanWへ渡す。hold中だけ押下しfinallyで解放する]
+    #   引数: [candidate: key labelとhold_secondsを持つ安全評価済みAction]
+    #   戻り値: []
+    #   エラー: [labelから仮想キーを解決できない場合ValueError。Win32入力失敗時は入力APIのRuntimeError]
+    # }
+    def _execute_key(self, candidate: ActionCandidate) -> None:
+        user32 = _user32_with_prototypes()
+        key_name = candidate.label.strip().upper()
+        key_code = SPECIAL_KEYS.get(key_name)
+        if key_code is None:
+            key_code = user32.VkKeyScanW(candidate.label[0]) if candidate.label else -1
+        if key_code < 0:
+            raise ValueError("key action requires a supported key label")
+        virtual_key = key_code & 0xFF
+        self._key_down(virtual_key)
+        try:
+            hold_seconds = float(candidate.hold_seconds or 0.0)
+            if hold_seconds:
+                self._interruptible_sleep(hold_seconds)
+        finally:
+            self._key_up(virtual_key)
+
+    # {
+    #   責務: [_key_down: 選択した入力方式でキー押下を送り、成功したheld状態を記録する]
+    #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はledgerを解放する]
+    #   引数: [virtual_key: Windowsが定義する押下対象の仮想キーコード]
+    #   戻り値: []
+    #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。対象の応答状態と入力方式の確認を促す]
+    # }
+    def _key_down(self, virtual_key: int) -> None:
+        user32 = _user32_with_prototypes()
+        self._ledger_hold_key(virtual_key)
+        try:
+            if self.input_mode == "window_message":
+                if self.window_handle is None:
+                    raise RuntimeError("window_message requires a selected window")
+                self._admit_input()
+                self._mark_dispatch_started()
+                if not user32.PostMessageW(self.window_handle, 0x0100, virtual_key, 0):
+                    raise RuntimeError(
+                        "対象ウィンドウへのキー押下送信に失敗しました。"
+                        "対象ウィンドウが応答しているか、window_message方式の入力を受け付けるか確認して再試行してください。"
+                    )
+            else:
+                self._admit_input()
+                self._mark_dispatch_started()
+                user32.keybd_event(virtual_key, 0, 0, 0)
+        except Exception:
+            self._ledger_release_key(virtual_key)
+            raise
+        self._held_keys.add(virtual_key)
+
+    # {
+    #   責務: [_key_up: 選択した入力方式でキー解放を送り、成功後にheld状態を消す]
+    #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する]
+    #   引数: [virtual_key: Windowsが定義する解放対象の仮想キーコード]
+    #   戻り値: []
+    #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。キー残留の可能性とSession停止を示す]
+    # }
+    def _key_up(self, virtual_key: int) -> None:
+        user32 = _user32_with_prototypes()
+        released = False
+        try:
+            if self.input_mode == "window_message":
+                if self.window_handle is None:
+                    raise RuntimeError("window_message requires a selected window")
+                if not user32.PostMessageW(self.window_handle, 0x0101, virtual_key, 0):
+                    raise RuntimeError(
+                        "対象ウィンドウへのキー解放送信に失敗しました。"
+                        "キーが押されたままの可能性があります。Sessionを停止し、対象ウィンドウの状態を確認してください。"
+                    )
+            else:
+                user32.keybd_event(virtual_key, 0, 2, 0)
+            released = True
+        finally:
+            if released:
+                self._held_keys.discard(virtual_key)
+                self._ledger_release_key(virtual_key)
+
+    # {
+    #   責務: [_mouse_down: owned ledgerを登録してからマウス押下APIを呼ぶ]
+    #   処理: [前処理後にdispatch信号を立て、API完了後にheld状態を保存する]
+    #   引数: [button: 押下対象。現在はleftのみ]
+    #   戻り値: [なし]
+    #   エラー: [ValueError: 非対応button, Exception: ledgerまたは入力APIの失敗]
+    # }
+    def _mouse_down(self, button: str) -> None:
+        if button != "left":
+            raise ValueError(f"unsupported mouse button: {button}")
+        self._ledger_hold_mouse(button)
+        try:
+            self._admit_input()
+            self._mark_dispatch_started()
+            _user32_with_prototypes().mouse_event(0x0002, 0, 0, 0, 0)
+        except Exception:
+            self._ledger_release_mouse(button)
+            raise
+        self._held_mouse.add(button)
+
+    # {
+    #   責務: [_mouse_up: 選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す]
+    #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する]
+    #   引数: [button: held状態に記録した解放対象のマウスボタン名]
+    #   戻り値: []
+    #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。解放失敗時はSession停止を促す]
+    # }
+    def _mouse_up(self, button: str) -> None:
+        released = False
+        try:
+            if self.input_mode == "window_message":
+                if self.window_handle is None:
+                    raise RuntimeError("window_message requires a selected window")
+                lparam = self._held_mouse_lparams.get(button, 0)
+                if not _user32_with_prototypes().PostMessageW(
+                    self.window_handle, 0x0202, 0, lparam
+                ):
+                    raise RuntimeError(WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE)
+            elif button == "left":
+                _user32_with_prototypes().mouse_event(0x0004, 0, 0, 0, 0)
+            released = True
+        finally:
+            if released:
+                self._held_mouse.discard(button)
+                self._held_mouse_lparams.pop(button, None)
+                self._ledger_release_mouse(button)
+
+    def _ledger_hold_key(self, virtual_key: int) -> None:
+        if self.input_ledger is not None:
+            self.input_ledger.hold_key(virtual_key, self.hold_ttl_seconds)
+
+    def _ledger_release_key(self, virtual_key: int) -> None:
+        if self.input_ledger is not None:
+            try:
+                self.input_ledger.release_key(virtual_key)
+            except Exception:
+                pass
+
+    def _ledger_hold_mouse(self, button: str) -> None:
+        if self.input_ledger is not None:
+            self.input_ledger.hold_mouse(button, self.hold_ttl_seconds)
+
+    def _ledger_release_mouse(self, button: str) -> None:
+        if self.input_ledger is not None:
+            try:
+                self.input_ledger.release_mouse(button)
+            except Exception:
+                pass
+
+    def _interruptible_sleep(self, duration: float) -> None:
+        deadline = time.monotonic() + duration
+        while True:
+            if self.stop_checker():
+                self.release_all()
+                raise RuntimeError("emergency stop interrupted Windows input")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            time.sleep(min(remaining, 0.02))

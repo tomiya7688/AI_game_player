@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|WebFetch|WebSearch|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_cloud.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_push_batch.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 150000,
+  "precomputeCompactionEnabled": true,
+  "bashOutputMaxChars": 12000
+}
