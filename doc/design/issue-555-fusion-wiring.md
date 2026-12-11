@@ -49,19 +49,21 @@ Depends-On: #553（PR #986、統合済み）、#554（PR #994、統合済み）�
   - `provider_states`: `OcrProviderStatus`の写し。
   - `ocr_fallback_used`: OCR側のフォールバックを使ったか。
   - `policy_version`、`table_version`。
-- `DecisionContext.method_contribution`: 報告または`None`。`to_dict`は`include_evaluation=True`（ローカル監査）の時だけ出力し、モデルへ送る辞書には含めません。モデルへの送信を増やさないためです。
+- `DecisionContext.method_contribution`: 報告または`None`。`to_dict`は`include_evaluation=True`（ローカル監査）の時だけ出力します。判断記録（`decision_context.py`のtrace作成の3か所）は常に`include_evaluation=True`で呼ぶため記録され、モデルへ送る呼出しは既定の`False`のため含まれません。モデルへの送信を増やしません。
 
 ### 変換の規則
 
 1. `features["ocr_results"]`の各要素を、提供元・モデル・前処理から`MethodKey`、`task=TEXT`の`MethodEvidence`にします。`evidence_id`は`ocr-<連番>`です。`score`は`confidence`、`roi`は`bbox`（正の幅と高さがあれば）です。校正版は付けません（OCRの`confidence`は校正されていないため）。
-2. 位置が重なる結果を1つの問いにまとめます。2つの`bbox`のIoU（重なりの割合）が0.5以上なら同じ問いです。連結成分で求め、順序に依存しないよう`bbox`と`evidence_id`で並べます。
+2. 位置が重なる結果を1つの問いにまとめます。問いは「画面上の1か所で何と読めるか」で、読んだ文字列が違えば、同じ問いの中で値が割れた（`conflict`）ことになります。2つの`bbox`のIoU（重なりの割合）が0.5以上なら同じ問いで、連結成分で求めます。A–BとB–Cが0.5以上ならAとCも同じ問いです（推移的に結合する）。意図した動作です。`OcrResult`が`bbox`の4要素と正の幅・高さを保証するため、欠落や不正な値はここへ来ません。離れた場所の同じ文字列は別の問いです。IoUがちょうど0.5なら同じ問いです。問いの`bbox`は含まれる結果の外接矩形で、順序に依存しないよう`bbox`と`evidence_id`で並べます。
 3. 問いごとに`fuse_evidence`を呼びます。`value`は`text`を空白で正規化した文字列です（空は除外）。
-4. `ocr_provider_status`の`state`が失敗系の手法は、`FusionFailure`にします。`error`は`error`、`timeout`は`timeout`、依存不足は`dependency_missing`、結果なしは`no_result`です。問いごとに全提供元の失敗を渡します。
-5. 上限（結果256件、問い64件）を超えたら、`fusion_unavailable`（`invalid_input`）で止め、独立した結果を使います。
+4. `ocr_provider_status`の`state`が失敗系の手法は、`FusionFailure`にします。`error`は`error`、`timeout`は`timeout`、依存不足は`dependency_missing`、実行して結果なしは`no_result`です（対応する`state`の語彙は実装時に`OcrProviderStatus`の実在値で確かめ、テストで固定します）。失敗は位置を持たず画面全体の失敗なので、すべての問いへ同じ失敗を渡します。#554では失敗は票にならず、次の手順の判断にだけ使うため、問いが複数あっても票は重複しません。失敗は`provider_states`にも1回だけ記録します。
+5. 上限（結果256件。#554の入力上限と同じ。問いは結果数以下なので別の上限は置かない）を超えたら、`fusion_unavailable`（`invalid_input`）で止めます。
+6. 空の場合の状態: `ocr_results`が無い、または正規化後に使える結果が0件なら`not_applicable`です。全提供元が失敗していても結果が0件なら`not_applicable`で、失敗は`provider_states`に残ります。
 
 ### 失敗時（フェイルクローズ）
 
-- 変換や統合で`ValueError`など、どんな例外が起きても、`fusion_unavailable`の報告を返します。判断の続行を妨げません。
+- 変換や統合で例外が起きたら、途中までの結果は捨て、`groups`が空の`fusion_unavailable`報告を返します。判断の続行を妨げません。例外は隠さず、`unavailable_reason`（`invalid_input`は`ValueError`、それ以外は`internal_error`）と例外の型名だけを`error_type`に残します。例外の文面は、画面の文字を含むおそれがあるため記録しません。
+- 「独立した結果を使う」とは、`observation.features`の`ocr_candidates`など既存の項目を、統合を通さずそのまま消費する、という意味です。アダプターは`observation`も候補も書き換えないため、統合の成否にかかわらず既存の経路は同じ入力を受け取ります。
 - 統合の結果は、候補・許可・選択を変えません。`dangerous`は#554のとおり出力に残すだけで、許可の判断には使いません。安全の判断は既存の経路が担います。
 
 ## 手順
@@ -85,7 +87,7 @@ flowchart LR
 ## 有効化
 
 - 既定では無効です。構成を作る側が`ContributionAdapter`を渡した時だけ動きます。理由は、実測した信頼度の表がまだ無く、宣言値だけで採用条件を決められないためです。
-- 構成側（`runtime/session_composition.py`）で、OCRの提供元設定の`weight`から宣言値の表を作る補助`declared_table_from_ocr_configs`を用意します。実際に有効にするのは、この補助で表を作れる構成に限ります。表を作れない構成は無効のままです。
+- 構成側（`runtime/session_composition.py`）で、OCRの提供元設定の`weight`から宣言値の表を作る補助`declared_table_from_ocr_configs`を用意します。表は`(name, model, preprocessing)`ごとに1つの宣言値（`weight`）を持ちます。`weight`が範囲外、または同じ組が重複している、有効な設定が0件の場合は表を作らず（`None`）、アダプターを有効にしません。この表は記録のための宣言値で、統合結果は候補・許可・選択に使いません。したがって、宣言値だけでも判断は変わらず、「観測と記録だけ」の保証と矛盾しません。
 
 ## 代替案と不採用理由
 
@@ -103,7 +105,10 @@ flowchart LR
 - 手法ごとの`contribution`、失敗理由（`timeout`・`error`）、OCR側のフォールバック使用が、報告から追える。
 - 上限超過、不正な入力、統合中の例外で、`fusion_unavailable`（`fallback`が真）になり、候補・許可・選択は変わらない。
 - 順序の入替えで結果が変わらない（決定性）。
-- 古い`frame_generation`の結果は`stale`として数えられる。
+- 問いの分け方: 同じ位置で別の文字列は1つの問いで`conflict`、離れた同じ文字列は別の問い、IoUがちょうど0.5は同じ問い、推移的な結合、`bbox`が不正なら`OcrResult`の時点で拒否される。
+- 空の場合: 結果なし、正規化後に空、全提供元が失敗のそれぞれで`not_applicable`になり、失敗が`provider_states`に残る。
+- 統合の入力は、現在の画面の結果なので、`frame_generation`は`FusionScope`の値と一致する（古い世代の扱いは#554のテストが担う）。
+- 統合中に例外が出ると`fusion_unavailable`と型名だけが残り、`observation`と候補が変わらない。
 - `to_dict()`（モデル向け）に寄与が出ず、`include_evaluation=True`だけに出る。
 - `engine.step`で、無効（既定）の時は従来の文脈と同一、有効の時は報告がtraceに残る。
 - 軽量環境の再現fixtureで、256件の統合時間を計測する（#554の記録と同じ方法。p50・p95を`doc/verification/issue-555-wiring-cost.md`へ残す）。
