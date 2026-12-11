@@ -153993,7 +153993,7 @@
       "module": "tests.test_evidence_fusion",
       "path": "tests/test_evidence_fusion.py",
       "source_location": {
-        "end_line": 495,
+        "end_line": 518,
         "start_line": 1
       },
       "symbols": [
@@ -154202,7 +154202,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 491,
+            "end_line": 514,
             "start_line": 119
           }
         },
@@ -154470,6 +154470,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_noisy_weak_inputs_do_not_flip_result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidenceFusionTest.test_noisy_weak_inputs_do_not_flip_result",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 361,
+            "start_line": 346
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_calibrated_support_requirement",
           "parameters": [
             {
@@ -154484,8 +154507,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 367,
-            "start_line": 346
+            "end_line": 390,
+            "start_line": 369
           }
         },
         {
@@ -154507,8 +154530,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 385,
-            "start_line": 375
+            "end_line": 408,
+            "start_line": 398
           }
         },
         {
@@ -154530,8 +154553,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 411,
-            "start_line": 393
+            "end_line": 434,
+            "start_line": 416
           }
         },
         {
@@ -154553,8 +154576,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 474,
-            "start_line": 419
+            "end_line": 497,
+            "start_line": 442
           }
         },
         {
@@ -154576,8 +154599,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 491,
-            "start_line": 482
+            "end_line": 514,
+            "start_line": 505
           }
         }
       ]

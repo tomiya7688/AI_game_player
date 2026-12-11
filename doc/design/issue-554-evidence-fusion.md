@@ -35,7 +35,7 @@ Depends-On: #553（PR #986）。
   - `dangerous: bool = False`
 - `FusionFailure`: `method: MethodKey`、`reason: FailureReason`。実行したが結果を返せなかった手法です。
 - `FailureReason`: `no_result` / `error` / `timeout` / `dependency_missing`。
-- `FusionPolicy`の項目は次のとおりです。既定値は測定で決めた値ではありません。
+- `FusionPolicy`の項目は次のとおりです。既定値は測定で決めた値ではありません。2つの閾値は0〜1だけを受け付けます。
   - `version`（識別子）
   - `accept_threshold: float = 0.7`
   - `conflict_margin: float = 0.2`

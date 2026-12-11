@@ -338,6 +338,29 @@ class EvidenceFusionTest(unittest.TestCase):
         self.assertTrue(low.conflict)
 
     # {
+    #   "責務": {"test_noisy_weak_inputs_do_not_flip_result": "強い入力1件に弱い雑音が3件混ざっても結果が変わらないことを確かめる"},
+    #   "処理": ["強い入力だけの統合結果を基準にし、弱い別値の3件を足して、値・点数・衝突・ranking を比べる"],
+    #   "引数": {"self": "試験"},
+    #   "戻り値": []
+    # }
+    def test_noisy_weak_inputs_do_not_flip_result(self):
+        strong = _input("e1", "a", "x", 0.9)
+        baseline = _fuse(strong)
+        noisy = _fuse(
+            strong,
+            _input("e2", "b", "y", 0.2),
+            _input("e3", "c", "z", 0.15),
+            _input("e4", "d", "w", 0.1),
+        )
+        self.assertEqual(noisy.status, FusionStatus.ACCEPTED)
+        self.assertEqual(noisy.value, "x")
+        self.assertEqual(noisy.score, baseline.score)
+        self.assertTrue(noisy.conflict)
+        self.assertEqual(
+            sorted(item.value for item in noisy.ranking), ["w", "x", "y", "z"]
+        )
+
+    # {
     #   "責務": {"test_calibrated_support_requirement": "校正の要求がuncalibratedとacceptedを分けることを確かめる"},
     #   "処理": ["未校正の混在と全件校正済みを、校正必須の方針で統合する"],
     #   "引数": {"self": "試験"},
