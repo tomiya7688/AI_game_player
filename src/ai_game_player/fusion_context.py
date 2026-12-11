@@ -4,6 +4,8 @@
 観測と記録だけを行い、候補・許可・選択は変えません。統合が使えない時は理由だけを記録します。
 """
 
+import copy
+import hashlib
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -54,27 +56,35 @@ _FAILURE_STATES = {
 _NOT_RUN_STATES = frozenset({"disabled", "skipped"})
 
 _INVALID_CHARS = re.compile(r"[^a-z0-9_.:-]")
+_VALID_IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9_.:-]{0,127}")
+_HASH_LENGTH = 12
+# 正規化した本体の最大長。"." と短縮ハッシュを付けて128文字以内にする
+_BODY_LENGTH = 128 - 1 - _HASH_LENGTH
 
 
 # {
-#   "責務": {"_identifier": "OCRの名前をMethodKeyで使える識別子へ決定的にそろえる"},
-#   "処理": ["前後の空白を除いて小文字にする", "使えない文字を_へ置き換える", "先頭が英数字でなければxを付け、128文字までにする", "validate_identifierで検査する"],
+#   "責務": {"_identifier": "OCRの名前をMethodKeyで使える識別子へ、異なる名前が衝突しないよう決定的にそろえる"},
+#   "処理": ["前後の空白を除いた名前がそのまま識別子として有効ならそのまま返す", "そうでなければ小文字化・不正文字の_置換・先頭のx付与で本体を作り115文字までに切る", "元の名前のSHA-256先頭12桁を.で付けて128文字以内にする", "validate_identifierで検査する"],
 #   "引数": {"raw": "提供元・モデル・前処理の名前"},
-#   "戻り値": {"str": "識別子"},
+#   "戻り値": {"str": "識別子（同じ名前は常に同じ、異なる名前は別の値）"},
 #   "エラー": {"ValueError": "文字列でない、空、または識別子として不正"}
 # }
 def _identifier(raw: object) -> str:
     if type(raw) is not str or not raw.strip():
         raise ValueError("OCR name must be a non-empty str")
-    value = _INVALID_CHARS.sub("_", raw.strip().lower())
-    if not value[0].isalnum():
-        value = "x" + value
-    return validate_identifier(value[:128], "ocr_name")
+    stripped = raw.strip()
+    if _VALID_IDENTIFIER.fullmatch(stripped):
+        return validate_identifier(stripped, "ocr_name")
+    body = _INVALID_CHARS.sub("_", stripped.lower())
+    if not body[0].isalnum():
+        body = "x" + body
+    digest = hashlib.sha256(stripped.encode("utf-8")).hexdigest()[:_HASH_LENGTH]
+    return validate_identifier(f"{body[:_BODY_LENGTH]}.{digest}", "ocr_name")
 
 
 # {
 #   "責務": {"ocr_method_key": "OCRの提供元・モデル・前処理から手法キーを作る"},
-#   "処理": ["名前を識別子へそろえ、method_idとsource_idに提供元を使う", "手法の版は固定値にする"],
+#   "処理": ["名前を識別子へそろえ、method_idとsource_idに提供元を使う", "method_idが128文字を超える時は末尾のハッシュを保つよう本体を切って短縮ハッシュを付ける", "手法の版は固定値にする"],
 #   "引数": {"source": "提供元名", "model": "モデル名", "preprocessing": "前処理名（任意）"},
 #   "戻り値": {"MethodKey": "手法キー"},
 #   "エラー": {"ValueError": "名前が識別子にできない"}
@@ -83,8 +93,13 @@ def ocr_method_key(
     source: str, model: str, preprocessing: str | None = None
 ) -> MethodKey:
     source_id = _identifier(source)
+    method_id = f"{OCR_METHOD_ID_PREFIX}.{source_id}"
+    if len(method_id) > 128:
+        # 単純に切るとsource_id末尾のハッシュが欠けて衝突するため、全体のハッシュで一意性を保つ
+        digest = hashlib.sha256(source_id.encode("utf-8")).hexdigest()[:_HASH_LENGTH]
+        method_id = f"{method_id[:_BODY_LENGTH]}.{digest}"
     return MethodKey(
-        method_id=f"{OCR_METHOD_ID_PREFIX}.{source_id}"[:128],
+        method_id=method_id,
         method_version=OCR_METHOD_VERSION,
         source_id=source_id,
         model_id=_identifier(model),
@@ -138,7 +153,7 @@ class MethodContributionReport:
 
     # {
     #   "責務": {"to_dict": "報告の全項目をJSON化できる辞書にする"},
-    #   "処理": ["schemaを先頭に入れ、列は独立したリストと辞書へ複製する"],
+    #   "処理": ["schemaを先頭に入れ、列は独立したリストと辞書へ複製し、統合結果もdeepcopyして元の報告と共有しない"],
     #   "引数": {"self": "報告"},
     #   "戻り値": {"dict": "全項目を含む辞書"}
     # }
@@ -150,7 +165,7 @@ class MethodContributionReport:
             "unavailable_reason": self.unavailable_reason,
             "error_type": self.error_type,
             "groups": [
-                {"bbox": list(group["bbox"]), "result": group["result"]}
+                {"bbox": list(group["bbox"]), "result": copy.deepcopy(group["result"])}
                 for group in self.groups
             ],
             "provider_states": [dict(state) for state in self.provider_states],
@@ -319,6 +334,19 @@ def _parse_statuses(
 
 
 # {
+#   "責務": {"_safe_fallback_used": "観測からOCR側のフォールバック使用の事実を、失敗しても例外なく読む"},
+#   "処理": ["featuresのocr_fallback_usedをboolで返し、取得に失敗したらFalseにする"],
+#   "引数": {"observation": "画面観測"},
+#   "戻り値": {"bool": "使用していれば真。読めなければ偽"}
+# }
+def _safe_fallback_used(observation: object) -> bool:
+    try:
+        return bool(observation.features.get("ocr_fallback_used", False))  # type: ignore[attr-defined]
+    except Exception:
+        return False
+
+
+# {
 #   "責務": {"ContributionAdapter": "OCR結果を手法ごとの証拠として統合し、寄与の報告を判断材料へ載せる"},
 #   "フィールド": {"table": "信頼度表", "policy": "採用条件", "scope_provider": "引数なしでFusionScopeを返す関数（画面ごとに呼ぶ）"}
 # }
@@ -359,7 +387,7 @@ class ContributionAdapter:
 
     # {
     #   "責務": {"report": "画面観測のOCR結果から寄与の報告を作る。例外は外へ出さず報告にする"},
-    #   "処理": ["範囲を取得し、結果を決定的な順に並べて問いに分ける", "問いごとにfuse_evidenceを呼び、失敗は全問いへ渡す", "例外時は途中結果を捨てfusion_unavailableを返す"],
+    #   "処理": ["範囲を取得し、結果を決定的な順に並べて問いに分ける", "問いごとにfuse_evidenceを呼び、失敗は全問いへ渡す", "例外時は途中結果を捨てfusion_unavailableを返し、OCR側のフォールバック使用の事実は安全に読んで保つ"],
     #   "引数": {"observation": "画面観測（書き換えない）"},
     #   "戻り値": {"MethodContributionReport": "ok / not_applicable / fusion_unavailable のいずれか"}
     # }
@@ -378,7 +406,7 @@ class ContributionAdapter:
                 error_type=type(error).__name__,
                 groups=(),
                 provider_states=(),
-                ocr_fallback_used=False,
+                ocr_fallback_used=_safe_fallback_used(observation),
                 policy_version=self.policy.version,
                 table_version=self.table.version,
             )

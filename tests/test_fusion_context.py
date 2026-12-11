@@ -356,9 +356,9 @@ class FusionContextTest(unittest.TestCase):
 
     def test_provider_names_are_normalized_to_identifiers(self):
         key = ocr_method_key("Easy OCR", "Model/V1", "Gray Scale")
-        self.assertEqual(key.source_id, "easy_ocr")
-        self.assertEqual(key.model_id, "model_v1")
-        self.assertEqual(key.preprocessing_id, "gray_scale")
+        self.assertRegex(key.source_id, r"^easy_ocr\.[0-9a-f]{12}$")
+        self.assertRegex(key.model_id, r"^model_v1\.[0-9a-f]{12}$")
+        self.assertRegex(key.preprocessing_id, r"^gray_scale\.[0-9a-f]{12}$")
         report = ContributionAdapter(
             MethodReliabilityTable(
                 "t",
@@ -380,6 +380,44 @@ class FusionContextTest(unittest.TestCase):
             )
         )
         self.assertEqual(report.groups[0]["result"]["status"], "accepted")
+
+    def test_distinct_names_never_collapse_to_one_key(self):
+        slash = ocr_method_key("a/b", "m").source_id
+        under = ocr_method_key("a_b", "m").source_id
+        self.assertNotEqual(slash, under)
+        self.assertEqual(under, "a_b")
+        self.assertEqual(slash, ocr_method_key("a/b", "m").source_id)
+        self.assertNotEqual(
+            ocr_method_key("A", "m").source_id, ocr_method_key("a", "m").source_id
+        )
+        long_a = ocr_method_key("x" * 200 + "a", "m")
+        long_b = ocr_method_key("x" * 200 + "b", "m")
+        self.assertNotEqual(long_a.source_id, long_b.source_id)
+        self.assertNotEqual(long_a.method_id, long_b.method_id)
+        self.assertLessEqual(len(long_a.method_id), 128)
+        valid_long_a = ocr_method_key("y" * 128, "m")
+        valid_long_b = ocr_method_key("y" * 127 + "z", "m")
+        self.assertNotEqual(valid_long_a.method_id, valid_long_b.method_id)
+
+    def test_to_dict_result_is_independent_of_report(self):
+        report = adapter("a").report(
+            observation([result("START", (10, 10, 50, 20), "a")])
+        )
+        before = copy.deepcopy(report.groups[0]["result"])
+        payload = report.to_dict()
+        payload["groups"][0]["result"]["status"] = "changed"
+        payload["groups"][0]["result"]["extra"] = 1
+        self.assertEqual(report.groups[0]["result"], before)
+
+    def test_failed_report_keeps_ocr_fallback_used(self):
+        many = [
+            result(f"T{index}", (index * 40, 0, 30, 20), "a") for index in range(257)
+        ]
+        report = adapter("a").report(observation(many, fallback_used=True))
+        self.assertEqual(report.status, "fusion_unavailable")
+        self.assertTrue(report.ocr_fallback_used)
+        plain = adapter("a").report(observation(many))
+        self.assertFalse(plain.ocr_fallback_used)
 
     def test_apply_returns_new_context_and_keeps_candidates(self):
         candidates = [ActionCandidate("go", "click", "Go", x=10, y=10, confidence=0.9)]
