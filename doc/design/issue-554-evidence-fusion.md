@@ -83,20 +83,23 @@ Depends-On: #553（PR #986）。
    - `score`が無ければ強さ0、理由`no_score`。
    - それ以外は`強さ = 信頼度 × score × (temporal_consistency、無ければ1)`。強さが0なら理由`zero_strength`。
 4. グループごとに、強さが0より大きい入力から、最大の強さを持つ値を1つ選びます。これがグループの1票です。
-   - 最大の強さが複数の値で同じなら、そのグループは投票しません（理由`group_tie`）。
+   - 選出、同点の判定、投票は、強さが正の入力だけで行います。強さ0の入力は値の違いに影響しません。
+   - 最大の強さが複数の値で同じなら、そのグループは投票しません。強さが正の全入力の理由は`group_tie`です。
    - 代表の入力は`counted`です。代表は、最大の強さの入力のうち`evidence_id`が最小のものです。強さが正の残りは`correlated`です。
 5. 値ごとの点数は、その値に投票したグループの強さ`s`から`1 - Π(1 - s)`で求めます。同じグループの件数は点数を増やしません。
 6. `ranking`は点数の降順、同点は値の昇順です。
 7. `conflict`は、staleでなく強さが正の入力に、2種類以上の値があれば真です。
-8. `calibrated_support`は、1位の値の`counted`の入力があり、そのすべてが校正済みなら真です。校正済みは、信頼度の由来が`calibrated`で、かつ入力が校正版を持つことです。
-9. 状態を、上から順に判定します。
+8. `calibrated_support`は、1位の値の`counted`の入力が1件以上あり、その全件が校正済みの時だけ真です。それ以外は偽です。
+   - 校正済みは、信頼度の由来が`calibrated`で、かつ`evidence.declares_calibration`が真のことです。
+9. 状態を、上から順に判定します。点差が`conflict_margin`と等しい場合は衝突にしません。点数が`accept_threshold`と等しい場合は閾値を満たします。
    - `ranking`が空: `no_evidence`、`fallback`。値と点数は`None`。
    - 2位があり、`1位の点数 - 2位の点数 < conflict_margin`: `conflict`、`reobserve`。
    - 1位の点数が`accept_threshold`未満: `low_evidence`、`reobserve`。
    - `require_calibrated_support`が真で`calibrated_support`が偽: `uncalibrated`、`reobserve`。
    - それ以外: `accepted`、`accept`。
-10. `value`と`score`は、`no_evidence`以外では1位を入れます。`accepted`以外の値は、採用してはいけない参考値です。
-11. `dangerous`は、staleや強さ0を含む全入力のどれかが危険なら真です。点数や多数決は影響しません。
+10. `conflict`の項目は、値が複数あった事実です。状態の`conflict`は、点差が小さく再観測が要ることです。両者は違うことがあります。
+11. `value`と`score`は、`no_evidence`以外では1位を入れます。`accepted`以外の値は、採用してはいけない参考値です。
+12. `dangerous`は、staleや強さ0を含む全入力のどれかが危険なら真です。点数や多数決は影響しません。
 
 結果は入力の順番に依存しません。`failures`は、手法のキーと理由で並べ替えて返します。
 
@@ -115,6 +118,7 @@ Depends-On: #553（PR #986）。
 | グループ内の同点 | `group_tie`で投票しません |
 | stale | 点数に入らず、理由`stale`で残ります |
 | 一貫性の低いFrame | `temporal_consistency`で強さが下がります |
+| 境界と2つの衝突 | 閾値と点差が等しい場合は`accepted`。`conflict`が真で状態が`low_evidence`の例 |
 | 校正の要求 | `uncalibrated`、全件校正済みなら`accepted` |
 | Safety | 強い多数が安全でも、弱い1件が危険なら`dangerous`が真 |
 | 入力順 | 順番を変えても同じ結果 |
