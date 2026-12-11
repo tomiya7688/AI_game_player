@@ -325,7 +325,7 @@ def finalize_report(report: dict[str, Any], stop_reason: str) -> dict[str, Any]:
 #   ]
 #   処理: [
 #     1: deadlineを決め、残りが最小未満なら新episodeを始めない
-#     2: run_episodeを呼び、episode記録を追加して途中経過を書く
+#     2: run_episodeを呼び（失敗証跡とheartbeat診断をON。失敗時のみ episode-NNN/episode-0001/failure-diagnostics.json に出力、成功時は診断行を標準出力のみ）、episode記録を追加して途中経過を書く
 #     3: 失敗はrecoveryを消費し、上限超過・致命失敗で停止する
 #     4: 終了時にfinalize_reportで状態値から成否を決める
 #   ]
@@ -378,6 +378,7 @@ def run_provider(
                 cache,
                 output / f"episode-{index:03d}",
                 save_failure_evidence=True,
+                save_heartbeat_diagnostics=True,
                 deadline_monotonic=deadline,
             )
         except Exception as error:  # 1 episodeの例外でrun全体の会計を失わない

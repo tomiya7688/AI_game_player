@@ -96,6 +96,12 @@ class FakeEpisode:
 
 
 class WindowsPlanningComparisonTests(unittest.TestCase):
+    # {
+    #   責務: [hold_episodeの判断期限を実時間から切り離し、準備時間の長さに左右されない決定的な時計で検査する]
+    #   処理: [comparisonのtime参照だけを偽時計へ差し替え、入力(select)は偽時計を進めるだけにして実時間の待ちをなくす]
+    #   引数: [outcomes: 判断結果の列, during_hold: 保留中に呼ぶ関数, capture_mode: 観測の種類, with_plan: 計画結果を持つか, deadline_seconds: 偽時計上の判断開始期限までの秒数, select_delay: 入力1回の偽時計上の所要秒数]
+    #   戻り値: [(comparison.run_episodeの結果辞書, 最後に作られたFakeEpisode)]
+    # }
     def hold_episode(
         self,
         outcomes,
@@ -108,6 +114,17 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
     ):
         episodes = []
         remaining = iter(outcomes)
+        # 偽時計: 準備に実時間がかかっても期限判定は変わらない。入力だけが時計を進める。
+        clock = [1000.0]
+
+        def advance(seconds):
+            clock[0] += seconds
+
+        fake_time = SimpleNamespace(
+            monotonic=lambda: clock[0],
+            monotonic_ns=lambda: round(clock[0] * 1e9),
+            sleep=advance,
+        )
 
         class Episode(FakeEpisode):
             def __init__(self, *args, **kwargs):
@@ -125,6 +142,11 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
             def observe(self, **kwargs):
                 old = self.source.latest_observation
                 state = super().observe(**kwargs)
+                # フレーム時刻も偽時計で刻む(実時計の起動後秒数に依存させない。
+                # Linux CIは起動直後で実時計が偽時計の開始値より小さく、保留後の新フレーム検査が落ちる)。
+                advance(0.001)
+                metadata = self.source.latest_observation.features["capture_metadata"]
+                metadata["monotonic_ns"] = round(clock[0] * 1e9)
                 if self.frame_count > 2 and capture_mode == "cached":
                     self.source.latest_observation = old
                 if self.frame_count > 2 and capture_mode == "target_lost":
@@ -134,7 +156,7 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
         def run(orchestrator, **kwargs):
             choice = next(remaining)
             if choice == "select":
-                time.sleep(select_delay)
+                advance(select_delay)
                 return episodes[0].execute()
             if during_hold is not None:
                 during_hold(episodes[0])
@@ -147,6 +169,7 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
             patch.object(comparison, "PlanningResourceMonitor", FakeMonitor),
             patch.object(comparison, "ReferenceGame2048Episode", Episode),
             patch.object(comparison.DecisionOrchestrator, "run", run),
+            patch.object(comparison, "time", fake_time),
             patch.object(
                 comparison.TesseractOcrRecognizer, "optional", return_value=object()
             ),
@@ -158,7 +181,7 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
         ):
             extra = {}
             if deadline_seconds is not None:
-                extra["deadline_monotonic"] = time.monotonic() + deadline_seconds
+                extra["deadline_monotonic"] = clock[0] + deadline_seconds
             result = comparison.run_episode(
                 "planner", 480, 12, Path(directory), Path(directory), **extra
             )
@@ -324,6 +347,12 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
         self.assertEqual(episode.records, [])
         self.assertFalse(result["success"])
 
+    # {
+    #   責務: [test_terminal_reached_by_the_last_input_reports_terminal: 最後の入力での終局を停止理由と得点評価へ伝える]
+    #   処理: [12回目の入力後に終局する偽episodeを実行し、stop_reasonと評価引数を確認する]
+    #   引数: [なし]
+    #   戻り値: []
+    # }
     def test_terminal_reached_by_the_last_input_reports_terminal(self):
         class LastInputTerminal(FakeEpisode):
             def observe(self, **kwargs):
@@ -346,13 +375,15 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
                 comparison,
                 "evaluate_visible_score",
                 return_value={"value": 0, "confidence": 0.9},
-            ),
+            ) as evaluate,
         ):
             result = comparison.run_episode(
                 "cycling", 480, 12, Path(directory), Path(directory)
             )
         self.assertEqual(result["attempts"], 12)
         self.assertEqual(result["stop_reason"], "terminal")
+        # 終局したepisodeだけ、得点評価へfade後のframeを要求する。
+        self.assertIs(evaluate.call_args.kwargs["terminal"], True)
 
     def test_deadline_stop_needs_only_one_input_but_keeps_the_other_gates(self):
         result, _ = self.hold_episode(
