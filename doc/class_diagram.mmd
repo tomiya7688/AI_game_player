@@ -1386,6 +1386,39 @@ classDiagram
         +observe()
         +reset()
     }
+    str <|-- TaskCategory
+    Enum <|-- TaskCategory
+    class TaskCategory {
+    }
+    str <|-- ReliabilityKind
+    Enum <|-- ReliabilityKind
+    class ReliabilityKind {
+    }
+    class MethodKey {
+        +__post_init__()
+    }
+    class MethodReliabilityProfile {
+        +__post_init__()
+        +to_dict()
+    }
+    class ResolvedReliability {
+        +__post_init__()
+    }
+    class MethodReliabilityTable {
+        +__post_init__()
+        +resolve()
+    }
+    class MethodEvidence {
+        +__post_init__()
+        +declares_calibration()
+        +to_dict()
+    }
+    class CorrelationGroup {
+        +__post_init__()
+    }
+    class CorrelationResult {
+        +__post_init__()
+    }
     class ExecutionMetrics {
     }
     class MetricsCalculator {
