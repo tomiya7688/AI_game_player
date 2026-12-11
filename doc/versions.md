@@ -538,3 +538,4 @@ Key acceptance:
 - Issue #933: SPDのHUD認識を実機33組（階1・レベル1）でleave-one-out測定し、誤読0件・未学習字は棄却を確認した（設計書`doc/design/issue-933-spd-hud-measure.md`）。数字4・7・8・9、階2以降、レベル2以降は未測定で、#937で続ける。コードの変更なし。
 - Issue #940: SPDのセーブのfresh（いまの画面と同じ状態か）の判定規則を実装した（`spd_save_freshness.py`、`SpdSaveFailureKind.STALE`、`SpdHudRecognizer.learn_fresh`、`tests/test_spd_save_freshness.py`、設計書`doc/design/issue-940-spd-save-fresh.md`）。基準の後に操作が無く、更新時刻が基準と同じ間だけfreshとする。階段の直後の書き出しは未確認（#937）。
 - Windowsのローカル検証で失敗する20件を直した。`.claude/hooks/guard_cloud.py`が標準入力をOSの既定文字コード(cp932)で読み、日本語の遮断文字列を見逃していた不具合を含む(UTF-8の厳密読みにし、読めなければ拒否)。
+- テスト修正: `tests/test_artifact_admission.py` の2プロセス並行テストの子プロセスに `lock_timeout_seconds=60.0` を渡した。全テスト実行時の負荷で既定の5秒を超え、`RetentionLockTimeoutError` で exit 1 になっていたため。製品コードと検証内容は変えていない。
