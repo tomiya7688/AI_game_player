@@ -324,6 +324,12 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
         self.assertEqual(episode.records, [])
         self.assertFalse(result["success"])
 
+    # {
+    #   責務: [test_terminal_reached_by_the_last_input_reports_terminal: 最後の入力での終局を停止理由と得点評価へ伝える]
+    #   処理: [12回目の入力後に終局する偽episodeを実行し、stop_reasonと評価引数を確認する]
+    #   引数: [なし]
+    #   戻り値: []
+    # }
     def test_terminal_reached_by_the_last_input_reports_terminal(self):
         class LastInputTerminal(FakeEpisode):
             def observe(self, **kwargs):
@@ -346,13 +352,15 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
                 comparison,
                 "evaluate_visible_score",
                 return_value={"value": 0, "confidence": 0.9},
-            ),
+            ) as evaluate,
         ):
             result = comparison.run_episode(
                 "cycling", 480, 12, Path(directory), Path(directory)
             )
         self.assertEqual(result["attempts"], 12)
         self.assertEqual(result["stop_reason"], "terminal")
+        # 終局したepisodeだけ、得点評価へfade後のframeを要求する。
+        self.assertIs(evaluate.call_args.kwargs["terminal"], True)
 
     def test_deadline_stop_needs_only_one_input_but_keeps_the_other_gates(self):
         result, _ = self.hold_episode(
