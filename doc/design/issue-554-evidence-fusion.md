@@ -87,6 +87,7 @@ Depends-On: #553（PR #986）。
    - 最大の強さが複数の値で同じなら、そのグループは投票しません。強さが正の全入力の理由は`group_tie`です。
    - 代表の入力は`counted`です。代表は、最大の強さの入力のうち`evidence_id`が最小のものです。強さが正の残りは`correlated`です。
 5. 値ごとの点数は、その値に投票したグループの強さ`s`から`1 - Π(1 - s)`で求めます。同じグループの件数は点数を増やしません。
+   - 強さと点数は、小数6桁へ丸めた値を、保存と比較の両方に使います。点差も6桁へ丸めてから比べます。
 6. `ranking`は点数の降順、同点は値の昇順です。
 7. `conflict`は、staleでなく強さが正の入力に、2種類以上の値があれば真です。
 8. `calibrated_support`は、1位の値の`counted`の入力が1件以上あり、その全件が校正済みの時だけ真です。それ以外は偽です。
@@ -97,7 +98,7 @@ Depends-On: #553（PR #986）。
    - 1位の点数が`accept_threshold`未満: `low_evidence`、`reobserve`。
    - `require_calibrated_support`が真で`calibrated_support`が偽: `uncalibrated`、`reobserve`。
    - それ以外: `accepted`、`accept`。
-10. `conflict`の項目は、値が複数あった事実です。状態の`conflict`は、点差が小さく再観測が要ることです。両者は違うことがあります。
+10. 項目の`conflict`は、複数の値を観測した事実を表します。状態の`conflict`は、点差が小さいため再観測する状態です。両者は違うことがあります。
 11. `value`と`score`は、`no_evidence`以外では1位を入れます。`accepted`以外の値は、採用してはいけない参考値です。
 12. `dangerous`は、staleや強さ0を含む全入力のどれかが危険なら真です。点数や多数決は影響しません。
 
