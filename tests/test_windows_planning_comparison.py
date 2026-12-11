@@ -96,6 +96,12 @@ class FakeEpisode:
 
 
 class WindowsPlanningComparisonTests(unittest.TestCase):
+    # {
+    #   責務: [hold_episodeの判断期限を実時間から切り離し、準備時間の長さに左右されない決定的な時計で検査する]
+    #   処理: [comparisonのtime参照だけを偽時計へ差し替え、入力(select)は偽時計を進めるだけにして実時間の待ちをなくす]
+    #   引数: [outcomes: 判断結果の列, during_hold: 保留中に呼ぶ関数, capture_mode: 観測の種類, with_plan: 計画結果を持つか, deadline_seconds: 偽時計上の判断開始期限までの秒数, select_delay: 入力1回の偽時計上の所要秒数]
+    #   戻り値: [(comparison.run_episodeの結果辞書, 最後に作られたFakeEpisode)]
+    # }
     def hold_episode(
         self,
         outcomes,
@@ -108,6 +114,17 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
     ):
         episodes = []
         remaining = iter(outcomes)
+        # 偽時計: 準備に実時間がかかっても期限判定は変わらない。入力だけが時計を進める。
+        clock = [1000.0]
+
+        def advance(seconds):
+            clock[0] += seconds
+
+        fake_time = SimpleNamespace(
+            monotonic=lambda: clock[0],
+            monotonic_ns=lambda: round(clock[0] * 1e9),
+            sleep=advance,
+        )
 
         class Episode(FakeEpisode):
             def __init__(self, *args, **kwargs):
@@ -134,7 +151,7 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
         def run(orchestrator, **kwargs):
             choice = next(remaining)
             if choice == "select":
-                time.sleep(select_delay)
+                advance(select_delay)
                 return episodes[0].execute()
             if during_hold is not None:
                 during_hold(episodes[0])
@@ -147,6 +164,7 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
             patch.object(comparison, "PlanningResourceMonitor", FakeMonitor),
             patch.object(comparison, "ReferenceGame2048Episode", Episode),
             patch.object(comparison.DecisionOrchestrator, "run", run),
+            patch.object(comparison, "time", fake_time),
             patch.object(
                 comparison.TesseractOcrRecognizer, "optional", return_value=object()
             ),
@@ -158,7 +176,7 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
         ):
             extra = {}
             if deadline_seconds is not None:
-                extra["deadline_monotonic"] = time.monotonic() + deadline_seconds
+                extra["deadline_monotonic"] = clock[0] + deadline_seconds
             result = comparison.run_episode(
                 "planner", 480, 12, Path(directory), Path(directory), **extra
             )
