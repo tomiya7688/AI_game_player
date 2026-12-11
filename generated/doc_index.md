@@ -148,6 +148,8 @@
 | [`doc/release_1_0.md`](../doc/release_1_0.md) | 1.0.0 Release Scope and Acceptance | Issue 19 is the priority/source-of-truth. | - | - |
 | [`doc/security/python_security_profile.md`](../doc/security/python_security_profile.md) | Python Security Profile | この文書は、Python層のセキュリティ静的解析（Issue 114）の判定規則、抑制の管理方法、CIでの実行方法を説明します。 | - | - |
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
+| [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
+| [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |
 | [`doc/キャプチャ観測Source機能説明書.md`](../doc/キャプチャ観測Source機能説明書.md) | キャプチャ観測Source | CapturedObservationSource はFrameCaptureとFrameAnalyzerを接続し、実画面のBGRAフレームを ScreenObservation へ変換する。 | - | - |
 | [`doc/コア判断ループ機能説明書.md`](../doc/コア判断ループ機能説明書.md) | (題名なし) | - | - | - |
