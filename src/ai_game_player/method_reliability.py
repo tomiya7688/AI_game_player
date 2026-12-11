@@ -589,6 +589,8 @@ def group_evidence(
     for index in range(len(current)):
         members_by_root.setdefault(_find_root(parent, index), []).append(index)
 
+    # 申告された相関ID。自動生成のIDが同じ値になると、別の出所が一つに見える
+    declared = {item.correlation_id for item in evidence if item.correlation_id}
     groups: list[CorrelationGroup] = []
     for members in members_by_root.values():
         ids = sorted(current[index].evidence_id for index in members)
@@ -603,6 +605,9 @@ def group_evidence(
         else:
             digest = sha256("\n".join(ids).encode("utf-8")).hexdigest()
             group_id = "corr-" + digest[:32]
+            # 以前の結果のIDが別の証拠に申告されていたら、決定的に別のIDへ進める
+            while group_id in declared:
+                group_id = "corr-" + sha256(group_id.encode("utf-8")).hexdigest()[:32]
         groups.append(CorrelationGroup(group_id, tuple(ids)))
     groups.sort(key=lambda group: group.evidence_ids[0])
     return CorrelationResult(tuple(groups), stale_ids)

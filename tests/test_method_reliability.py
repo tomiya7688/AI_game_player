@@ -321,6 +321,24 @@ class MethodReliabilityTest(unittest.TestCase):
             self.assertIsNone(resolved.profile)
 
     # {
+    #   "責務": {"test_generated_group_id_avoids_declared_ids": "自動生成のグループIDが申告済みの相関IDと重ならないことを確かめる"},
+    #   "処理": ["単独の証拠の生成IDを、別の画面の証拠に申告して束ね直す", "2グループのIDが異なり、申告IDが変わらず、入力順に依らないことを比べる"],
+    #   "引数": {"self": "テストケース"},
+    #   "戻り値": []
+    # }
+    def test_generated_group_id_avoids_declared_ids(self) -> None:
+        plain = _evidence("ev-a", _key("ocr"))
+        first = group_evidence((plain,), current_frame_generation=1)
+        reused = first.groups[0].correlation_id
+        other = _evidence("ev-b", _key("ui"), frame_id="f2", correlation_id=reused)
+        result = group_evidence((plain, other), current_frame_generation=1)
+        self.assertEqual(
+            result, group_evidence((other, plain), current_frame_generation=1)
+        )
+        self.assertEqual(result.groups[1].correlation_id, reused)
+        self.assertNotEqual(result.groups[0].correlation_id, reused)
+
+    # {
     #   "責務": {"test_rejects_contradicting_resolved_reliability": "由来・値・プロファイルが矛盾する検索結果を作れないことを確かめる"},
     #   "処理": ["不明なのに値あり、値の違い、由来の違いを作り、ValueErrorを比べる"],
     #   "引数": {"self": "テストケース"},

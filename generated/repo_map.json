@@ -56648,7 +56648,7 @@
       "module": "ai_game_player.method_reliability",
       "path": "src/ai_game_player/method_reliability.py",
       "source_location": {
-        "end_line": 608,
+        "end_line": 613,
         "start_line": 1
       },
       "symbols": [
@@ -57411,7 +57411,7 @@
           "signature": "(evidence: tuple[MethodEvidence, ...], *, current_frame_generation: int) -> CorrelationResult",
           "source_location": {
             "column": 0,
-            "end_line": 608,
+            "end_line": 613,
             "start_line": 551
           }
         }
@@ -182605,7 +182605,7 @@
       "module": "tests.test_method_reliability",
       "path": "tests/test_method_reliability.py",
       "source_location": {
-        "end_line": 490,
+        "end_line": 508,
         "start_line": 1
       },
       "symbols": [
@@ -182727,7 +182727,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 461,
+            "end_line": 479,
             "start_line": 67
           }
         },
@@ -183012,6 +183012,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_generated_group_id_avoids_declared_ids",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodReliabilityTest.test_generated_group_id_avoids_declared_ids",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 339,
+            "start_line": 329
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_rejects_contradicting_resolved_reliability",
           "parameters": [
             {
@@ -183026,8 +183049,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 339,
-            "start_line": 329
+            "end_line": 357,
+            "start_line": 347
           }
         },
         {
@@ -183049,8 +183072,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 353,
-            "start_line": 347
+            "end_line": 371,
+            "start_line": 365
           }
         },
         {
@@ -183072,8 +183095,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 394,
-            "start_line": 361
+            "end_line": 412,
+            "start_line": 379
           }
         },
         {
@@ -183095,8 +183118,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 421,
-            "start_line": 402
+            "end_line": 439,
+            "start_line": 420
           }
         },
         {
@@ -183118,8 +183141,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 461,
-            "start_line": 429
+            "end_line": 479,
+            "start_line": 447
           }
         },
         {
@@ -183141,8 +183164,8 @@
           "signature": "(evidence: MethodEvidence) -> dict[str, object]",
           "source_location": {
             "column": 0,
-            "end_line": 486,
-            "start_line": 470
+            "end_line": 504,
+            "start_line": 488
           }
         }
       ]
