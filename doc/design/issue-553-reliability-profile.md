@@ -1,10 +1,10 @@
-Spec-Status: READY
-Depends-On: #187（校正器）、#409（Utility推定）、#441（Method登録）はいずれも未実装。値は呼出し側が渡し、無い値は「不明」「未校正」のまま扱います
-Decision-Gaps: なし
-Parent: #407
-Last-Checked: 2026-12-11
-
 # Issue #553 手法の信頼度プロファイルと、証拠の相関グループ
+
+- Spec-Status: READY
+- Depends-On: #187（校正器）、#409（Utility推定）、#441（Method登録）はいずれも未実装。値は呼出し側が渡し、無い値は「不明」「未校正」のまま扱います
+- Decision-Gaps: なし
+- Parent: #407
+- Last-Checked: 2026-12-11
 
 ## 要約
 
@@ -116,20 +116,20 @@ Last-Checked: 2026-12-11
 関数は`group_evidence(evidence, *, current_frame_generation) -> CorrelationResult`です。
 
 1. 入力が256件を超える、`MethodEvidence`以外がある、`evidence_id`が重複する場合は`ValueError`です。
-2. `current_frame_generation`と違う世代の証拠は、グループに入れず`stale_ids`に入れます。
+2. `current_frame_generation`と違う世代の証拠はグループから除き、`stale_ids`へ並べます。
 3. 次のどれかに当たる2件は同じグループです。推移的にまとめます。
    - 両方の`correlation_id`があり、同じ値。
    - 両方の`frame_id`が同じ値で、次のどちらか。`model_id`が両方あって同じ値。`method_id`が同じ値。
    - 両方の`frame_id`が`None`で、`turn`が同じで、`method`の5項目がすべて同じ。
 4. `frame_id`の一致を比べる時は、`game_id`と`scene_id`も一致していることを条件にします。
-5. グループの`correlation_id`は、仲間が持つ`correlation_id`があればその最小値です。無ければ`corr-`と、`evidence_ids`を改行でつないだ文字列のSHA-256の先頭32文字です。
+5. グループの`correlation_id`には、仲間が持つ`correlation_id`の最小値を使います。どの仲間も持たない場合は、`corr-`と、`evidence_ids`を改行でつないだ文字列のSHA-256の先頭32文字です。
 6. 1件だけの証拠も、1件のグループにします。元の証拠は削りません。
 
 迷う場合はまとめる側に倒します。まとめすぎると自信が下がるだけで、実行の許可は増えないためです。
 
 ### 失敗時
 
-入力の違反は`ValueError`です。この部品は画面もOS入力も扱わず、安全検査を上書きする値を持ちません。
+入力の違反は`ValueError`です。この部品は画面とOS入力を扱いません。安全検査を上書きする値もありません。
 
 ## テスト
 
