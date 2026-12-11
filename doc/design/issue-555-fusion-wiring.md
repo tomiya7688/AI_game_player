@@ -23,7 +23,7 @@ Depends-On: #553（PR #986、統合済み）、#554（PR #994、統合済み）�
 ## 現状調査
 
 - OCRは`OcrBatch`（`ocr_provider.py`）が、手法ごとの結果`results`、提供元の状態`statuses`、フォールバック使用の有無を持ちます。`frame_analyzer.analyze`がこれを`features`の`ocr_results`・`ocr_provider_status`・`ocr_fallback_used`へ入れます。したがって、判断側は`ScreenObservation.features`から読めます。
-- `OcrResult`は`source`・`model`・`preprocessing`・`confidence`・`bbox`・`text`・`frame_id`・`dangerous`を持ちます。`MethodKey`の`source_id`・`model_id`・`preprocessing_id`にそのまま対応します。`method_version`は持たないため、固定の`"1"`とします（手法の版を持つ項目が増えたら置き換えます）。
+- `OcrResult`は`source`・`model`・`preprocessing`・`confidence`・`bbox`・`text`・`frame_id`・`dangerous`を持ちます。`MethodKey`の`source_id`・`model_id`・`preprocessing_id`にそのまま対応します。`method_version`は持たないため、固定の`"1"`とします。`MethodKey`の識別子は小文字英数字などに限られるため、提供元名・モデル名・前処理名は小文字にし、使えない文字を`_`に置き換えて決定的に正規化します（`ocr_method_key`）。`method_id`は`ocr.<提供元>`です。`frame_id`は証拠へ渡しません（渡すと同じ画面の別手法が1つの出所として束ねられるため）。同じ手法キー（提供元・モデル・前処理が同一）の重複だけが1票になります。`provider_states`には`error`の文面を写しません（手法の版を持つ項目が増えたら置き換えます）。
 - `MethodEvidence`が必要とする`game_id`・`scene_id`・`frame_generation`・`turn`・`captured_at_ns`は、画面観測にありません。呼出し側が`FusionScope`として渡します。
 - `engine.step`は、`context_builder.build`の後に`evaluation_adapter.apply`と`knowledge_adapter.apply`で判断材料へ項目を足します。同じ形の`contribution_adapter`を足せば、構築処理を変えずに済みます。
 - 判断記録は`context.to_dict(include_knowledge=True, include_evaluation=True)`をJournal（`decision.trace`）へ入れます。新しい項目をこの出力に含めれば、Journalのスキーマ変更なしで記録されます。`EVENT_ENVELOPE_SCHEMA_VERSION`は変えません。
@@ -56,7 +56,7 @@ Depends-On: #553（PR #986、統合済み）、#554（PR #994、統合済み）�
 1. `features["ocr_results"]`の各要素を、提供元・モデル・前処理から`MethodKey`、`task=TEXT`の`MethodEvidence`にします。`evidence_id`は`ocr-<連番>`です。`score`は`confidence`、`roi`は`bbox`（正の幅と高さがあれば）です。校正版は付けません（OCRの`confidence`は校正されていないため）。
 2. 位置が重なる結果を1つの問いにまとめます。問いは「画面上の1か所で何と読めるか」で、読んだ文字列が違えば、同じ問いの中で値が割れた（`conflict`）ことになります。2つの`bbox`のIoU（重なりの割合）が0.5以上なら同じ問いで、連結成分で求めます。A–BとB–Cが0.5以上ならAとCも同じ問いです（推移的に結合する）。意図した動作です。`OcrResult`が`bbox`の4要素と正の幅・高さを保証するため、欠落や不正な値はここへ来ません。離れた場所の同じ文字列は別の問いです。IoUがちょうど0.5なら同じ問いです。問いの`bbox`は含まれる結果の外接矩形で、順序に依存しないよう`bbox`と`evidence_id`で並べます。
 3. 問いごとに`fuse_evidence`を呼びます。`value`は`text`を空白で正規化した文字列です（空は除外）。
-4. `ocr_provider_status`の`state`が失敗系の手法は、`FusionFailure`にします。`error`は`error`、`timeout`は`timeout`、依存不足は`dependency_missing`、実行して結果なしは`no_result`です（対応する`state`の語彙は実装時に`OcrProviderStatus`の実在値で確かめ、テストで固定します）。失敗は位置を持たず画面全体の失敗なので、すべての問いへ同じ失敗を渡します。#554では失敗は票にならず、次の手順の判断にだけ使うため、問いが複数あっても票は重複しません。失敗は`provider_states`にも1回だけ記録します。
+4. `ocr_provider_status`の`state`が失敗系の手法は、`FusionFailure`にします。`error`は`error`、`timeout`は`timeout`、依存不足は`dependency_missing`、実行して結果なしは`no_result`です。`OcrProviderStatus.state`の実在値は`success`・`error`・`disabled`・`skipped`の4つです。`error`は`error`、`success`で結果が0件なら`no_result`にし、`disabled`と`skipped`は失敗にしません。`timeout`と`dependency_missing`は、今の提供元が出さないため、同名の値が来た時だけ同名の失敗にします。未知の値は`invalid_input`で`fusion_unavailable`にします。この対応表はテストで固定しています。失敗は位置を持たず画面全体の失敗なので、すべての問いへ同じ失敗を渡します。#554では失敗は票にならず、次の手順の判断にだけ使うため、問いが複数あっても票は重複しません。失敗は`provider_states`にも1回だけ記録します。
 5. 上限（結果256件。#554の入力上限と同じ。問いは結果数以下なので別の上限は置かない）を超えたら、`fusion_unavailable`（`invalid_input`）で止めます。
 6. 空の場合の状態: `ocr_results`が無い、または正規化後に使える結果が0件なら`not_applicable`です。全提供元が失敗していても結果が0件なら`not_applicable`で、失敗は`provider_states`に残ります。
 
@@ -126,7 +126,7 @@ flowchart LR
 - 繰り返し判断の一致度（#404）。
 - 統合結果を使った再観測・追加計算の実行制御（#406）。
 - 実測の信頼度と校正（`MethodReliabilityTable.resolve`の索引化を含む。#554の測定では統合時間の約7割が順次比較です）。
-- 宣言値の表が作れない構成での有効化。
+- セッション構成からの有効化。現在、`OcrFusionPipeline`と`OcrProviderConfig`は`src`の他の場所から使われず、`SessionRuntimeConfiguration`にOCR設定が無いため、今回は補助関数`declared_table_from_ocr_configs`とテストまでです。OCR構成が実行経路に入る時に有効化します。
 - 親Issue #407と、#492・#493の完了条件は、残った範囲を各Issueに書いて維持します。
 
 ## 元Issue#407との対応（Method Fidelity）
@@ -135,5 +135,5 @@ flowchart LR
 | --- | --- |
 | OCR複数手法の寄与の記録 | 実装（観測と記録のみ） |
 | UI・複数Frameの寄与 | 未実装（つなぐ先が未接続のため、上の残件に記載） |
-| 実行経路への接続 | `engine.step`にフック。既定は無効で、表を作れる構成だけ有効 |
+| 実行経路への接続 | `engine.step`にフック（実装・テスト済み）。既定は無効。セッション構成からの有効化は、OCR構成が実行経路に未接続のため未実装 |
 | 実測の信頼度 | 未実装（宣言値のみ） |
