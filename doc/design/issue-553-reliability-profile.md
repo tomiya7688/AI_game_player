@@ -1,10 +1,12 @@
-# Issue #553 手法の信頼度プロファイルと、証拠の相関グループ
+<!-- textlint-disable -->
+Spec-Status: DONE
+Depends-On: #187（校正器）、#409（Utility推定）、#441（Method登録）はいずれも未実装。値は呼出し側が渡し、無い値は「不明」「未校正」のまま扱います
+Decision-Gaps: なし
+Parent: #407
+Last-Checked: 2026-12-11
+<!-- textlint-enable -->
 
-- Spec-Status: READY
-- Depends-On: #187（校正器）、#409（Utility推定）、#441（Method登録）はいずれも未実装。値は呼出し側が渡し、無い値は「不明」「未校正」のまま扱います
-- Decision-Gaps: なし
-- Parent: #407
-- Last-Checked: 2026-12-11
+# Issue #553 手法の信頼度プロファイルと、証拠の相関グループ
 
 ## 要約
 
