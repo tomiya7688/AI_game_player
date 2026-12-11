@@ -15,6 +15,10 @@ from ai_game_player.event_journal import EventJournal
 from ai_game_player.decision_orchestrator import DecisionOrchestrator
 from ai_game_player.decision_withheld import DecisionDisposition
 from ai_game_player.frame_analyzer import FrameAnalyzer
+from ai_game_player.game_2048_board import (
+    MINIMUM_BOARD_CONFIDENCE,
+    Game2048BoardRecognizer,
+)
 from ai_game_player.game_2048_adapter import ReferenceGame2048Adapter
 from ai_game_player.ocr_recognizer import TesseractOcrRecognizer
 from ai_game_player.observation_freshness import ObservationFreshness
@@ -39,6 +43,8 @@ from tools.run_2048_campaign import (
 # Explicit startup budget for the planner worker round trip. It is separate from (and does
 # not consume) SCREEN_READY_TIMEOUT_SECONDS; the per-decision SearchBudget is never relaxed.
 PLANNER_READY_TIMEOUT_SECONDS = 30.0
+# 固定版2048の終了表示はdelay 1200msの後に800msかけて濃くなる。この時間を待てば描画は終わる。
+GAME_OVER_FADE_SETTLE_SECONDS = 2.0
 
 
 def planner_search_budget(episode):
@@ -71,9 +77,41 @@ def preflight_failure_bbox(frame):
     return [(frame.width - width) // 2, 0, width, min(640, frame.height)]
 
 
-def evaluate_visible_score(episode, ocr, *, failure_header=None):
+# {
+#   責務: [capture_score_frame: 得点評価に使うframeを、終了表示のfade途中を避けて取得する]
+#   処理: [終了episodeで盤面の確信度が下限未満なら、fadeの全長だけ待って新しい評価frameを1回だけ取り直す。
+#     取り直しの条件は盤面画素だけで、OCR結果では選び直さない。確信度の下限は変えない]
+#   引数: [episode: 比較episode, terminal: 画面で終局を確認済みならTrue]
+#   戻り値: [tuple: (frameまたはNone, 取得診断。取り直した場合は最初のframeの確信度とhashを含む)]
+# }
+def capture_score_frame(episode, *, terminal=False):
+    frame, diagnostic = episode.source.capture_evaluation_frame()
+    if not terminal or frame is None:
+        return frame, diagnostic
+    board = Game2048BoardRecognizer().recognize(frame)
+    confidence = board.confidence if board is not None else 0.0
+    if confidence >= MINIMUM_BOARD_CONFIDENCE:
+        return frame, diagnostic
+    rejected = {
+        "board_confidence": confidence,
+        "frame_sha256": sha256(frame.bgra).hexdigest(),
+        "settle_seconds": GAME_OVER_FADE_SETTLE_SECONDS,
+    }
+    time.sleep(GAME_OVER_FADE_SETTLE_SECONDS)
+    frame, diagnostic = episode.source.capture_evaluation_frame()
+    return frame, {**diagnostic, "unsettled_terminal_frame": rejected}
+
+
+# {
+#   責務: [evaluate_visible_score: 判断終了後の別captureから、SCOREラベル下の表示得点だけを読む]
+#   処理: [終了episodeはfade後のframeを使う。文書OCR、ラベル下の数字行、必要時だけ盤面基準のラベル探索を順に行う。
+#     読めなければ値をNoneのまま返し、推定しない。frameはSource/Plannerへ戻さない]
+#   引数: [episode: 比較episode, ocr: 比較用OCR, failure_header: 失敗時の診断出力, terminal: 画面で終局を確認済みならTrue]
+#   戻り値: [dict: 得点・確信度・試行診断]
+# }
+def evaluate_visible_score(episode, ocr, *, failure_header=None, terminal=False):
     """Post-decision evaluation only. Never write this OCR frame back to Source/Planner."""
-    frame, capture_diagnostic = episode.source.capture_evaluation_frame()
+    frame, capture_diagnostic = capture_score_frame(episode, terminal=terminal)
     if frame is None:
         return {
             "value": None,
@@ -163,7 +201,7 @@ def observed_board(episode):
 #   処理: [
 #     1: 起動・前処理parity・初期観測を確認する
 #     2: 判断loopをmax_steps回まで回す。deadline_monotonic到達後は新しい判断を始めずwall_budget_reachedで止める(#795)
-#     3: 全判断後に別captureでscore OCRとStop/旧世代probeを行う
+#     3: 全判断後に別captureでscore OCR(終局時は終了表示のfade後のframe)とStop/旧世代probeを行う
 #   ]
 #   引数: [
 #     provider: cycling/baseline/planner
@@ -482,7 +520,7 @@ def run_episode(
                 "score evaluation requires the explicit comparison OCR dependency"
             )
         result["score_evaluation"] = evaluate_visible_score(
-            episode, ocr, failure_header=failure_header
+            episode, ocr, failure_header=failure_header, terminal=state.terminal
         )
         score_confidence = result["score_evaluation"].get("confidence")
         if (

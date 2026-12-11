@@ -1,3 +1,8 @@
+## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
+
+- 終局episodeの得点評価が終了表示のfade途中を撮ると、盤面確信度が下がりSCOREラベル探索が省略されていた。確信度が0.65未満の場合だけ2.0秒後の新しいframeを1回取り直す。閾値・OCRの受入条件・Safety・leaseは変更なし。取り直しても読めなければ失敗のまま。
+- 描画済みのfade途中・完了画素（`tests/fixtures/2048/terminal-fade/`）と偽OCRの回帰テストを追加。[設計](design/issue-795-windows-long-comparison.md)。
+
 ## 2026-11-07 Orphan Reconciliation（Issue #790）
 
 - `artifact_trash.py`の`ArtifactTrash`（intent record→rename→掃除→ack、使用量への残存byte加算）と、`orphan_reconciler.py`の`OrphanReconciler`（状態分類・dry-run・再検査付きapply・audit・`reclaim_budget`）を追加。`LocalRetentionFileSystem.remove_object`をtrash経由にし、`collect`・#789補償・`recover_pending`の削除途中停止でも半壊objectを残さない。`StoreUsage.trash_bytes`を追加。
