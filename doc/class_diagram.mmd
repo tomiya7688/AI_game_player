@@ -802,6 +802,39 @@ classDiagram
         +_rollback_open_transaction()
         +_discard_connection()
     }
+    str <|-- FailureReason
+    Enum <|-- FailureReason
+    class FailureReason {
+    }
+    str <|-- FusionStatus
+    Enum <|-- FusionStatus
+    class FusionStatus {
+    }
+    str <|-- NextStep
+    Enum <|-- NextStep
+    class NextStep {
+    }
+    str <|-- ContributionReason
+    Enum <|-- ContributionReason
+    class ContributionReason {
+    }
+    class FusionInput {
+        +__post_init__()
+    }
+    class FusionFailure {
+        +__post_init__()
+    }
+    class FusionPolicy {
+        +__post_init__()
+    }
+    class Contribution {
+        +to_dict()
+    }
+    class ValueScore {
+    }
+    class FusionResult {
+        +to_dict()
+    }
     class ExecutionHistory {
         +__init__()
         +load()
@@ -1385,6 +1418,39 @@ classDiagram
         +__init__()
         +observe()
         +reset()
+    }
+    str <|-- TaskCategory
+    Enum <|-- TaskCategory
+    class TaskCategory {
+    }
+    str <|-- ReliabilityKind
+    Enum <|-- ReliabilityKind
+    class ReliabilityKind {
+    }
+    class MethodKey {
+        +__post_init__()
+    }
+    class MethodReliabilityProfile {
+        +__post_init__()
+        +to_dict()
+    }
+    class ResolvedReliability {
+        +__post_init__()
+    }
+    class MethodReliabilityTable {
+        +__post_init__()
+        +resolve()
+    }
+    class MethodEvidence {
+        +__post_init__()
+        +declares_calibration()
+        +to_dict()
+    }
+    class CorrelationGroup {
+        +__post_init__()
+    }
+    class CorrelationResult {
+        +__post_init__()
     }
     class ExecutionMetrics {
     }

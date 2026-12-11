@@ -30,7 +30,22 @@ UNIT_SECONDS = {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}
 # 改行を表す印トークン(通常のシェル入力には現れない)。
 NEWLINE = "\x00NL\x00"
 # コマンド位置のまま次へ進める予約語・ラッパー。
-COMMAND_PREFIXES = {"then", "do", "else", "elif", "if", "while", "until", "!", "time", "nohup", "exec", "command", "builtin", "sudo"}
+COMMAND_PREFIXES = {
+    "then",
+    "do",
+    "else",
+    "elif",
+    "if",
+    "while",
+    "until",
+    "!",
+    "time",
+    "nohup",
+    "exec",
+    "command",
+    "builtin",
+    "sudo",
+}
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
 
 
@@ -52,7 +67,9 @@ def tokenize(cmd):
     text = cmd.replace("\\\n", " ").replace("\n", " " + NEWLINE + " ")
     lexer = shlex.shlex(text, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
-    lexer.commenters = ""  # bashは語頭の#だけがコメント。語の途中の#(例: $#)は呼び出し側で扱う
+    lexer.commenters = (
+        ""  # bashは語頭の#だけがコメント。語の途中の#(例: $#)は呼び出し側で扱う
+    )
     try:
         return list(lexer)
     except ValueError:
@@ -81,7 +98,11 @@ def parse_seconds(name, args):
                 break
             option, colon, inline = token.lower().partition(":")
             value = inline if colon else (args[i + 1] if i + 1 < len(args) else "")
-            if len(option) > 1 and "milliseconds".startswith(option[1:]) and option[1:] != "":
+            if (
+                len(option) > 1
+                and "milliseconds".startswith(option[1:])
+                and option[1:] != ""
+            ):
                 return _number(value) / 1000
             if len(option) > 1 and "seconds".startswith(option[1:]):
                 return _number(value)
@@ -89,7 +110,9 @@ def parse_seconds(name, args):
         return _number(first) if first not in SEPARATORS and first != NEWLINE else 0
     total = 0
     for token in args:
-        match = re.fullmatch(r"(\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+)([smhd]?)", token.lower())
+        match = re.fullmatch(
+            r"(\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+)([smhd]?)", token.lower()
+        )
         if not match:
             break
         total += float(match.group(1)) * UNIT_SECONDS[match.group(2)]
@@ -103,7 +126,9 @@ def parse_seconds(name, args):
 def total_sleep(cmd):
     tokens = tokenize(cmd)
     if tokens is None:
-        found = re.findall(r"(?:Start-Sleep(?:\s+-(?:Seconds|s))?|\bsleep)\s+(\d+)", cmd, re.I)
+        found = re.findall(
+            r"(?:Start-Sleep(?:\s+-(?:Seconds|s))?|\bsleep)\s+(\d+)", cmd, re.I
+        )
         return sum(int(x) for x in found)
     total = 0
     at_command = True
@@ -183,8 +208,14 @@ def check(data):
     tool = data.get("tool_name", "")
     inp = data.get("tool_input") or {}
     cmd = inp.get("command", "") if isinstance(inp, dict) else ""
-    if tool in ("Bash", "PowerShell") and total_sleep(cmd) > 5 and not inp.get("run_in_background"):
-        deny("5秒超のsleep待ちは禁止です。長い処理は run_in_background=true で実行し、終了通知を待ってください。")
+    if (
+        tool in ("Bash", "PowerShell")
+        and total_sleep(cmd) > 5
+        and not inp.get("run_in_background")
+    ):
+        deny(
+            "5秒超のsleep待ちは禁止です。長い処理は run_in_background=true で実行し、終了通知を待ってください。"
+        )
     block = [
         t.strip().lower()
         for t in os.environ.get("CLOUD_GUARD_BLOCK_TEXT", "").split(",")
@@ -197,14 +228,16 @@ def check(data):
 
 
 # {"責務":{"main":"標準入力のツール呼び出しを検査し、検査を完了できなければ拒否する"},
-#  "処理":["入力JSONを読む","検査する","予期しない例外は理由を出して拒否する"],
+#  "処理":["拒否理由の出力をUTF-8にする","入力JSONをOSの既定文字コードに依らずUTF-8で読む","検査する","予期しない例外は理由を出して拒否する"],
 #  "引数":[],
 #  "戻り値":[],
 #  "副作用":{"exit":"違反時と検査不能時は終了コード2"},
-#  "エラー":{"JSON解析失敗":"拒否して理由をstderrへ出す","予期しない例外":"拒否して理由をstderrへ出す"}}
+#  "エラー":{"UTF-8・JSON解析失敗":"拒否して理由をstderrへ出す","予期しない例外":"拒否して理由をstderrへ出す"}}
 def main():
     try:
-        data = json.load(sys.stdin)
+        # Windowsの既定(cp932)では日本語の遮断文字列が化けて素通りするため、UTF-8を明示する。
+        sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
         if not isinstance(data, dict):
             raise ValueError("入力がJSONオブジェクトではありません")
         check(data)
