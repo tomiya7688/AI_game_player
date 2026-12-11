@@ -142,6 +142,11 @@ class WindowsPlanningComparisonTests(unittest.TestCase):
             def observe(self, **kwargs):
                 old = self.source.latest_observation
                 state = super().observe(**kwargs)
+                # フレーム時刻も偽時計で刻む(実時計の起動後秒数に依存させない。
+                # Linux CIは起動直後で実時計が偽時計の開始値より小さく、保留後の新フレーム検査が落ちる)。
+                advance(0.001)
+                metadata = self.source.latest_observation.features["capture_metadata"]
+                metadata["monotonic_ns"] = round(clock[0] * 1e9)
                 if self.frame_count > 2 and capture_mode == "cached":
                     self.source.latest_observation = old
                 if self.frame_count > 2 and capture_mode == "target_lost":
