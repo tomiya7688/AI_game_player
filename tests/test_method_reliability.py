@@ -11,6 +11,7 @@ from ai_game_player.method_reliability import (
     MethodReliabilityProfile,
     MethodReliabilityTable,
     ReliabilityKind,
+    ResolvedReliability,
     TaskCategory,
     group_evidence,
 )
@@ -318,6 +319,24 @@ class MethodReliabilityTest(unittest.TestCase):
             self.assertEqual(resolved.kind, ReliabilityKind.UNKNOWN)
             self.assertIsNone(resolved.value)
             self.assertIsNone(resolved.profile)
+
+    # {
+    #   "責務": {"test_rejects_contradicting_resolved_reliability": "由来・値・プロファイルが矛盾する検索結果を作れないことを確かめる"},
+    #   "処理": ["不明なのに値あり、値の違い、由来の違いを作り、ValueErrorを比べる"],
+    #   "引数": {"self": "テストケース"},
+    #   "戻り値": []
+    # }
+    def test_rejects_contradicting_resolved_reliability(self) -> None:
+        profile = MethodReliabilityProfile(_key(), TaskCategory.TEXT, 0.6)
+        ResolvedReliability(ReliabilityKind.DECLARED, 0.6, profile)
+        for kind, value, source in (
+            (ReliabilityKind.UNKNOWN, 0.9, None),
+            (ReliabilityKind.DECLARED, None, None),
+            (ReliabilityKind.CALIBRATED, 0.6, profile),
+            (ReliabilityKind.DECLARED, 0.7, profile),
+        ):
+            with self.assertRaises(ValueError):
+                ResolvedReliability(kind, value, source)
 
     # {
     #   "責務": {"test_stale_generation_is_listed_not_grouped": "古い世代の証拠がグループに入らず除外一覧に出ることを確かめる"},

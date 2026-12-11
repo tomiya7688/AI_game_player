@@ -236,21 +236,44 @@ class ResolvedReliability:
     profile: MethodReliabilityProfile | None
 
     # {
-    #   "責務": {"__post_init__": "検索結果の型と値の範囲を検査する"},
-    #   "処理": ["kindとprofileの型を確かめ、valueは0以上1以下かNoneだけ許す"],
+    #   "責務": {"__post_init__": "由来・値・プロファイルが矛盾する検索結果を作らせない"},
+    #   "処理": ["プロファイルが無ければ不明かつ値なしだけを許す", "プロファイルがあれば、そこから導いた由来と値に一致することを確かめる"],
     #   "引数": {"self": "構築中の検索結果"},
     #   "戻り値": [],
-    #   "エラー": {"ValueError": "型または範囲が不正"}
+    #   "エラー": {"ValueError": "型が不正、または由来・値・プロファイルが対応しない"}
     # }
     def __post_init__(self) -> None:
         if not isinstance(self.kind, ReliabilityKind):
             raise ValueError("kind must be a ReliabilityKind")
+        if self.profile is None:
+            expected = (ReliabilityKind.UNKNOWN, None)
+        elif isinstance(self.profile, MethodReliabilityProfile):
+            expected = _profile_reliability(self.profile)
+        else:
+            raise ValueError("profile must be a MethodReliabilityProfile or None")
         if self.value is not None:
             _require_unit(self.value, "value")
-        if self.profile is not None and not isinstance(
-            self.profile, MethodReliabilityProfile
-        ):
-            raise ValueError("profile must be a MethodReliabilityProfile or None")
+        if (self.kind, self.value) != expected:
+            raise ValueError("kind and value must match the profile")
+
+
+# {
+#   "責務": {"_profile_reliability": "プロファイルから信頼度の由来と値を決める"},
+#   "処理": ["実測が無ければ宣言値を返す", "実測があれば校正版の有無で由来を分ける"],
+#   "引数": {"profile": "信頼度プロファイル"},
+#   "戻り値": {"tuple": "由来と値"}
+# }
+def _profile_reliability(
+    profile: MethodReliabilityProfile,
+) -> tuple[ReliabilityKind, float]:
+    if profile.measured_reliability is None:
+        return ReliabilityKind.DECLARED, profile.base_reliability
+    kind = (
+        ReliabilityKind.CALIBRATED
+        if profile.calibration_id is not None
+        else ReliabilityKind.MEASURED
+    )
+    return kind, profile.measured_reliability
 
 
 # {
@@ -318,19 +341,7 @@ class MethodReliabilityTable:
                     and profile.task == task
                     and (profile.game_id, profile.scene_id) == scope
                 ):
-                    # 実測と校正版の有無で由来を分ける。宣言値だけは測っていない値
-                    if profile.measured_reliability is None:
-                        return ResolvedReliability(
-                            ReliabilityKind.DECLARED, profile.base_reliability, profile
-                        )
-                    kind = (
-                        ReliabilityKind.CALIBRATED
-                        if profile.calibration_id is not None
-                        else ReliabilityKind.MEASURED
-                    )
-                    return ResolvedReliability(
-                        kind, profile.measured_reliability, profile
-                    )
+                    return ResolvedReliability(*_profile_reliability(profile), profile)
         # 該当なしは0や0.5で埋めず、不明として返す
         return ResolvedReliability(ReliabilityKind.UNKNOWN, None, None)
 

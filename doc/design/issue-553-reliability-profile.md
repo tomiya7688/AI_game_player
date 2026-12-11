@@ -67,7 +67,7 @@
 
 ### `ResolvedReliability`（frozen dataclass）
 
-`kind: ReliabilityKind`、`value: float | None`、`profile: MethodReliabilityProfile | None`。
+`kind: ReliabilityKind`、`value: float | None`、`profile: MethodReliabilityProfile | None`。プロファイルが無ければ`unknown`と値なしだけを許します。プロファイルがあれば、そこから導いた由来と値に一致しない組み合わせは`ValueError`です。
 
 ### `MethodReliabilityTable`（frozen dataclass）
 
