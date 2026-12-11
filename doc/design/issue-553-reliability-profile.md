@@ -94,7 +94,7 @@
 | `correlation_id` | str または None | `BeliefEvidenceRef.correlation_id`と同じ意味 |
 | `cost_ms` | float または None | 0以上 |
 
-`score`は自己申告の値で、`MethodReliabilityProfile`の信頼度とは別の欄です。`score_is_probability`は`calibration_id`がある時だけ真です。`schema`は`method-evidence/v1`で、`to_dict()`を持ちます。
+`score`は自己申告の値で、`MethodReliabilityProfile`の信頼度とは別の欄です。`declares_calibration`は`calibration_id`がある時だけ真です。これは呼出し側の申告で、この部品は校正の真偽を確かめません。確率として使う側（#554）は、信頼する校正器（#187）の版と照合してから使います。`schema`は`method-evidence/v1`で、`to_dict()`を持ちます。
 
 ### `CorrelationGroup` と `CorrelationResult`（frozen dataclass）
 
@@ -125,7 +125,11 @@
 5. グループの`correlation_id`には、仲間が持つ`correlation_id`の最小値を使います。どの仲間も持たない場合は、`corr-`と、`evidence_ids`を改行でつないだ文字列のSHA-256の先頭32文字です。
 6. 1件だけの証拠も、1件のグループにします。元の証拠は削りません。
 
-迷う場合はまとめる側に倒します。まとめすぎると自信が下がるだけで、実行の許可は増えないためです。
+迷う場合はまとめる側に倒します。分けすぎると同じ出所を別々に数え、自信が上がるためです。
+
+グループは「同じ出所」を表すだけで、同じ対象を述べているとは限りません。`task`や`roi`が違う証拠も同じグループに入ります。割り引きは、同じ対象への票の中で行います（#554）。違う`correlation_id`を持つ仲間が推移的にまとまる場合も、各証拠の元のIDは残ります。
+
+限界があります。`model_id`と`correlation_id`を持たない別々の手法は、同じ画面を読んでいても別の出所とみなします。呼出し側は、共通の出所がある証拠にどちらかを渡します。
 
 ### 失敗時
 
@@ -139,7 +143,7 @@
 | --- | --- |
 | task/sceneで異なるProfileを選べる | `test_resolves_different_profiles_by_task_and_scene`、`test_falls_back_from_scene_to_game_to_global` |
 | 同じFrame/Modelの証拠を束ねる | `test_groups_same_frame_and_model`、`test_groups_same_frame_and_method`、`test_grouping_is_transitive`、`test_groups_by_explicit_correlation_id`、`test_does_not_group_different_frames` |
-| 自己申告と実測を区別する | `test_declared_measured_calibrated_are_distinct`、`test_score_is_probability_only_with_calibration` |
+| 自己申告と実測を区別する | `test_declared_measured_calibrated_are_distinct`、`test_calibration_is_declared_only_with_calibration_id` |
 | 否定例（未知・雑音・誤り・古い画面） | `test_unknown_method_or_version_stays_unknown`、`test_stale_generation_is_listed_not_grouped`、`test_rejects_invalid_values`、`test_rejects_duplicates_and_over_capacity` |
 | p50/p95と資源 | `test_lookup_and_grouping_stay_within_budget`（256件で各100回。p95が検索50ms未満、グループ化500ms未満） |
 
