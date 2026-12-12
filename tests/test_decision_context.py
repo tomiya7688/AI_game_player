@@ -562,14 +562,15 @@ class DecisionContextTest(unittest.TestCase):
 
 
 # {
-#   責務: [JournalTraceScanTest: Journal版traceの新しい順走査が全件読込と同じ結果で、複製を打ち切れることを検証する]
-#   フィールド: [なし]
+#   "責務": "JournalTraceScanTest: Journal版traceの新しい順走査が全件読込と同じ結果で、複製を打ち切れることを検証する",
+#   "フィールド": []
 # }
 class JournalTraceScanTest(unittest.TestCase):
     # {
-    #   責務: [_store: 一時Journalに接続したtrace storeを作る]
-    #   処理: [Session JournalとLegacyEventAdapterを作り、DecisionTraceStoreへ渡す]
-    #   引数: [root: 一時directory] 戻り値: [tuple: (store, adapter)]
+    #   "責務": {"_store": "一時Journalに接続したtrace storeを作る"},
+    #   "処理": ["Session JournalとLegacyEventAdapterを作り、DecisionTraceStoreへ渡す"],
+    #   "引数": {"root": "一時directory"},
+    #   "戻り値": ["tuple: (store, adapter)"]
     # }
     def _store(self, root):
         journal = EventJournal(root / "session.sqlite3", session_id="trace-scan")

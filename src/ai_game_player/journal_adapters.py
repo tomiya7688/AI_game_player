@@ -98,10 +98,10 @@ class LegacyEventAdapter:
         return [_legacy_compatible_record(record) for record in self._records]
 
     # {
-    #   責務: [iter_records_reversed: 互換recordを新しい順に、読まれた分だけ複製して返す]
-    #   処理: [recordsと同じ複製規則を1件ずつ適用する。呼出側が先頭の数件で打ち切ると、複製費用は全件数に比例しない]
-    #   引数: [self: 互換recordを保持するadapter]
-    #   戻り値: [Iterator[dict[str, Any]]: 新しい順の旧形式event record。各recordは呼出側が変更できる独立した複製]
+    #   "責務": {"iter_records_reversed": "互換recordを新しい順に、読まれた分だけ複製して返す"},
+    #   "処理": ["recordsと同じ複製規則を1件ずつ適用する", "呼出側が先頭の数件で打ち切ると、複製費用は全件数に比例しない"],
+    #   "引数": {"self": "互換recordを保持するadapter"},
+    #   "戻り値": ["Iterator[dict[str, Any]]: 新しい順の旧形式event record。各recordは呼出側が変更できる独立した複製"]
     # }
     def iter_records_reversed(self) -> Iterator[dict[str, Any]]:
         # 走査中にappendされても結果が変わらないよう、開始時点の件数で固定する

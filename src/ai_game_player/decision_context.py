@@ -845,12 +845,11 @@ class DecisionTraceStore:
         return list(islice(action_entries, limit))[::-1]
 
     # {
-    #   責務: [_scan_newest_first: patch適用済みtraceを新しい順に、読んだ分だけ複製して走査させる]
-    #   処理: [Journalでは新しい順にrecordを1件ずつ複製し、trace_updateを直前の同一snapshot/actionのtraceへ
-    #     古い順に適用してから返す。旧JSONでは従来の全件読込を使う。判断ごとの費用が履歴件数に比例しないようにする]
-    #   引数: [self: trace store]
-    #   戻り値: [tuple: (旧JSONの書戻し用全件list。Journalでは空list, 新しい順のpatch適用済みtrace iterator)]
-    #   エラー: [ValueError: 旧JSONの形式が不正な場合]
+    #   "責務": {"_scan_newest_first": "patch適用済みtraceを新しい順に、読んだ分だけ複製して走査させる"},
+    #   "処理": ["Journalでは新しい順にrecordを1件ずつ複製し、trace_updateを直前の同一snapshot/actionのtraceへ古い順に適用してから返す", "旧JSONでは従来の全件読込を使う", "判断ごとの費用が履歴件数に比例しないようにする"],
+    #   "引数": {"self": "trace store"},
+    #   "戻り値": ["tuple: (旧JSONの書戻し用全件list。Journalでは空list, 新しい順のpatch適用済みtrace iterator)"],
+    #   "エラー": ["ValueError: 旧JSONの形式が不正な場合"]
     # }
     def _scan_newest_first(
         self,

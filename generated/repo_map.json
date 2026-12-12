@@ -25882,7 +25882,7 @@
       "module": "ai_game_player.decision_context",
       "path": "src/ai_game_player/decision_context.py",
       "source_location": {
-        "end_line": 1065,
+        "end_line": 1064,
         "start_line": 1
       },
       "symbols": [
@@ -26765,7 +26765,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 932,
+            "end_line": 931,
             "start_line": 497
           }
         },
@@ -27279,8 +27279,8 @@
           "signature": "(self) -> tuple[list[dict[str, Any]], Iterator[dict[str, Any]]]",
           "source_location": {
             "column": 4,
-            "end_line": 879,
-            "start_line": 855
+            "end_line": 878,
+            "start_line": 854
           }
         },
         {
@@ -27295,8 +27295,8 @@
           "signature": "() -> Iterator[dict[str, Any]]",
           "source_location": {
             "column": 8,
-            "end_line": 877,
-            "start_line": 863
+            "end_line": 876,
+            "start_line": 862
           }
         },
         {
@@ -27318,8 +27318,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 918,
-            "start_line": 892
+            "end_line": 917,
+            "start_line": 891
           }
         },
         {
@@ -27347,8 +27347,8 @@
           "signature": "(self, entries: list[dict[str, Any]]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 932,
-            "start_line": 927
+            "end_line": 931,
+            "start_line": 926
           }
         },
         {
@@ -27370,8 +27370,8 @@
           "signature": "(observation: ScreenObservation) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 955,
-            "start_line": 935
+            "end_line": 954,
+            "start_line": 934
           }
         },
         {
@@ -27393,8 +27393,8 @@
           "signature": "(entry: dict[str, Any]) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 983,
-            "start_line": 964
+            "end_line": 982,
+            "start_line": 963
           }
         },
         {
@@ -27416,8 +27416,8 @@
           "signature": "(entry: dict[str, Any]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1005,
-            "start_line": 992
+            "end_line": 1004,
+            "start_line": 991
           }
         },
         {
@@ -27439,8 +27439,8 @@
           "signature": "(entry: dict[str, Any]) -> ExecutionReceipt | None",
           "source_location": {
             "column": 0,
-            "end_line": 1034,
-            "start_line": 1014
+            "end_line": 1033,
+            "start_line": 1013
           }
         },
         {
@@ -27468,8 +27468,8 @@
           "signature": "(observation: ScreenObservation, previous: dict[str, Any] | None) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1058,
-            "start_line": 1037
+            "end_line": 1057,
+            "start_line": 1036
           }
         },
         {
@@ -27491,8 +27491,8 @@
           "signature": "(value: object) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 1065,
-            "start_line": 1061
+            "end_line": 1064,
+            "start_line": 1060
           }
         }
       ]
@@ -148789,7 +148789,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 614,
+          "line": 618,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.journal_adapters"
@@ -148806,7 +148806,7 @@
       "module": "tests.test_decision_context",
       "path": "tests/test_decision_context.py",
       "source_location": {
-        "end_line": 644,
+        "end_line": 651,
         "start_line": 1
       },
       "symbols": [
@@ -149596,7 +149596,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 640,
+            "end_line": 647,
             "start_line": 568
           }
         },
@@ -149625,8 +149625,8 @@
           "signature": "(self, root)",
           "source_location": {
             "column": 4,
-            "end_line": 582,
-            "start_line": 574
+            "end_line": 583,
+            "start_line": 575
           }
         },
         {
@@ -149648,8 +149648,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 606,
-            "start_line": 589
+            "end_line": 610,
+            "start_line": 590
           }
         },
         {
@@ -149671,8 +149671,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 640,
-            "start_line": 613
+            "end_line": 647,
+            "start_line": 617
           }
         },
         {
@@ -149694,8 +149694,8 @@
           "signature": "(total)",
           "source_location": {
             "column": 8,
-            "end_line": 637,
-            "start_line": 616
+            "end_line": 644,
+            "start_line": 620
           }
         },
         {
@@ -149717,8 +149717,8 @@
           "signature": "(value)",
           "source_location": {
             "column": 12,
-            "end_line": 629,
-            "start_line": 627
+            "end_line": 636,
+            "start_line": 634
           }
         }
       ]
