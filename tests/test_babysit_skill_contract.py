@@ -1,3 +1,4 @@
+import os
 import re
 import subprocess
 import sys
@@ -21,12 +22,18 @@ class BabysitSkillContractTest(unittest.TestCase):
     def skill_text(self):
         return SKILL.read_text(encoding="utf-8")
 
+    # 責務: pr_digest.py --help の出力から、usage行にあるオプション名を集める。
+    # 処理: 子プロセスの入出力をUTF-8に固定して実行し、"PRの状態"より前の部分からオプション名を抽出する。
+    # 引数: なし。
+    # 戻り値: set[str]。オプション名(例: "--repo")の集合。
+    # 補足: 環境によって子プロセスの標準出力がcp932になるため、PYTHONUTF8/PYTHONIOENCODINGを子に渡す。
     def digest_flags(self):
         result = subprocess.run(
             [sys.executable, str(DIGEST), "--help"],
             capture_output=True,
             text=True,
             encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
             timeout=60,
             check=True,
         )
