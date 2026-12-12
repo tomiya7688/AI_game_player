@@ -123,11 +123,11 @@ fake CLIは、`sys.executable` で動くPythonスクリプトです。引数の1
 
 ## 完了条件
 
-- [ ] 上の試験が、Windowsで通る（POSIX特有の分岐は、試験から読み取れる範囲で `skipif` を使う）。
-- [ ] fake CLIが、期限・取消・不正JSON・巨大出力のどれでも、確実に止まる。
-- [ ] 孫プロセスが残らない（Job Objectによる）。
-- [ ] `RunnerResult.cleanup` が `failed` のときの呼び出し側の扱い（降格）を、このPRの試験で例示する。
-- [ ] 計測（p50・p95）を、この設計書へ記録する。
+- [x] 上の試験が、Windowsで通る（16件。POSIXの分岐は、この環境では実行していません）。
+- [x] fake CLIが、期限・取消・不正JSON・巨大出力のどれでも、確実に止まる。
+- [x] 孫プロセスが残らない（Job Objectによる）。
+- [x] `RunnerResult.cleanup` が `failed` のときの呼び出し側の扱い（降格）を、このPRの試験で例示する。
+- [x] 計測（p50・p95）を、この設計書へ記録する。
 
 ## 現状調査（2026-12-12に確認）
 
@@ -155,7 +155,23 @@ fake CLIは、`sys.executable` で動くPythonスクリプトです。引数の1
 
 ## 計測
 
-実装のPRで、fake CLIの起動1回あたりの時間（p50・p95）と、子プロセスの残りがないことを記録します。
+fake CLI（Pythonスクリプト）を、Windowsで20回続けて起動した結果です（2026-12-12、1回目の計測）。
+
+| 指標 | 値 |
+|---|---|
+| p50 | 356ms |
+| p95 | 460ms |
+| 結果 | 20回すべて `ok`、`cleanup` は `clean` |
+
+時間の大半はPythonの起動です。子の終了後、Jobの生存数が0になるまでは約20msでした。実在のCLIでの値は、ログイン後の実測（[issue-443-claude-cli-judge.md](issue-443-claude-cli-judge.md)）で確認します。
+
+## 実装時に決めた補足
+
+- `request_id` の不正も、構築時に `ValueError` です。`run` は例外を投げません。
+- Jobへの割当てに失敗したときは、子を終了して `spawn_failed` を返します。
+- 親の終了直後はJobの生存数の集計が遅れるため、子孫の残りを判断する前に最大0.3秒待ちます。待たないと、連続実行で `killed` と誤判定しました。
+- Windowsでは、穏やかな停止（CTRL_BREAK_EVENT）が届かないことがあります。その場合は猶予を使い切ってからJobを終了し、`cleanup` は `killed` になります。
+- `cleanup` が `failed` のときの降格は、試験の `adopt()` で例示しました。`status` が `ok` でも、`failed` なら結果を採用しません。
 
 ## 賢者ミスクへの寄与
 
