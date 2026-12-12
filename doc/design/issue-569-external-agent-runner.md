@@ -170,7 +170,7 @@ fake CLI（Pythonスクリプト）を、Windowsで20回続けて起動した結
 - `request_id` の不正も、構築時に `ValueError` です。`run` は例外を投げません。
 - Jobへの割当てに失敗したときは、子を終了して `spawn_failed` を返します。
 - 親の終了直後はJobの生存数の集計が遅れるため、子孫の残りを判断する前に最大0.3秒待ちます。待たないと、連続実行で `killed` と誤判定しました。
-- Windowsでは、穏やかな停止（CTRL_BREAK_EVENT）が届かないことがあります。その場合は猶予を使い切ってからJobを終了し、`cleanup` は `killed` になります。
+- Windowsでは、穏やかな停止（CTRL_BREAK_EVENT）が子に届かない場合があります。そのときは猶予を使い切ってからJobを終了し、`cleanup` は `killed` になります。
 - `cleanup` が `failed` のときの降格は、試験の `adopt()` で例示しました。`status` が `ok` でも、`failed` なら結果を採用しません。
 
 ## 賢者ミスクへの寄与
