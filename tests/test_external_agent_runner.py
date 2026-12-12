@@ -119,14 +119,14 @@ def pid_alive(pid: int) -> bool:
         k32.CloseHandle.argtypes = [wintypes.HANDLE]
         handle = k32.OpenProcess(
             0x1000, False, pid
-        )  # PROCESS_QUERY_LIMITED_INFORMATION
+        )  # 照会だけの権限（PROCESS_QUERY_LIMITED_INFORMATION）
         if not handle:
             return False
         try:
             code = wintypes.DWORD()
             if not k32.GetExitCodeProcess(handle, ctypes.byref(code)):
                 return True
-            return code.value == 259  # STILL_ACTIVE
+            return code.value == 259  # 実行中を表す値（STILL_ACTIVE）
         finally:
             k32.CloseHandle(handle)
     try:
@@ -138,6 +138,10 @@ def pid_alive(pid: int) -> bool:
     return True
 
 
+# {
+#   "責務": "RunnerPolicyとRunnerRequestの不正値がValueErrorになることを確かめる",
+#   "フィールド": {}
+# }
 class RunnerPolicyValidationTest(FakeCliTestCase):
     def test_invalid_policies_raise_value_error(self) -> None:
         exe = sys.executable
@@ -164,6 +168,10 @@ class RunnerPolicyValidationTest(FakeCliTestCase):
             RunnerRequest(request_id="bad id!")
 
 
+# {
+#   "責務": "fake CLIで起動・停止・出力検査の振る舞いを確かめる",
+#   "フィールド": {}
+# }
 class RunnerBehaviourTest(FakeCliTestCase):
     def test_ok(self) -> None:
         result = self.runner.run(self.policy("ok"), RunnerRequest("r-1", "hello"))

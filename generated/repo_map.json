@@ -162853,7 +162853,7 @@
       "module": "tests.test_external_agent_runner",
       "path": "tests/test_external_agent_runner.py",
       "source_location": {
-        "end_line": 324,
+        "end_line": 332,
         "start_line": 1
       },
       "symbols": [
@@ -162984,8 +162984,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 164,
-            "start_line": 141
+            "end_line": 168,
+            "start_line": 145
           }
         },
         {
@@ -163007,8 +163007,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 142
+            "end_line": 164,
+            "start_line": 146
           }
         },
         {
@@ -163030,8 +163030,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 164,
-            "start_line": 162
+            "end_line": 168,
+            "start_line": 166
           }
         },
         {
@@ -163052,8 +163052,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 320,
-            "start_line": 167
+            "end_line": 328,
+            "start_line": 175
           }
         },
         {
@@ -163075,8 +163075,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 175,
-            "start_line": 168
+            "end_line": 183,
+            "start_line": 176
           }
         },
         {
@@ -163098,8 +163098,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 182,
-            "start_line": 177
+            "end_line": 190,
+            "start_line": 185
           }
         },
         {
@@ -163121,8 +163121,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 184
+            "end_line": 197,
+            "start_line": 192
           }
         },
         {
@@ -163144,8 +163144,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 195,
-            "start_line": 191
+            "end_line": 203,
+            "start_line": 199
           }
         },
         {
@@ -163167,8 +163167,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 203,
-            "start_line": 197
+            "end_line": 211,
+            "start_line": 205
           }
         },
         {
@@ -163190,8 +163190,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 205
+            "end_line": 219,
+            "start_line": 213
           }
         },
         {
@@ -163213,8 +163213,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 213
+            "end_line": 231,
+            "start_line": 221
           }
         },
         {
@@ -163236,8 +163236,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 225
+            "end_line": 238,
+            "start_line": 233
           }
         },
         {
@@ -163259,8 +163259,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 236,
-            "start_line": 232
+            "end_line": 244,
+            "start_line": 240
           }
         },
         {
@@ -163282,8 +163282,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 243,
-            "start_line": 238
+            "end_line": 251,
+            "start_line": 246
           }
         },
         {
@@ -163305,8 +163305,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 274,
-            "start_line": 245
+            "end_line": 282,
+            "start_line": 253
           }
         },
         {
@@ -163328,8 +163328,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 283,
-            "start_line": 276
+            "end_line": 291,
+            "start_line": 284
           }
         },
         {
@@ -163351,8 +163351,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 305,
-            "start_line": 285
+            "end_line": 313,
+            "start_line": 293
           }
         },
         {
@@ -163374,8 +163374,8 @@
           "signature": "(res: RunnerResult) -> dict | None",
           "source_location": {
             "column": 8,
-            "end_line": 290,
-            "start_line": 287
+            "end_line": 298,
+            "start_line": 295
           }
         },
         {
@@ -163397,8 +163397,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 320,
-            "start_line": 307
+            "end_line": 328,
+            "start_line": 315
           }
         }
       ]

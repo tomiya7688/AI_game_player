@@ -369,7 +369,7 @@ class _WindowsJob:
             raise OSError(api.ctypes.get_last_error(), "CreateJobObjectW failed")
         info = api.ExtendedLimit()
         info.BasicLimitInformation.LimitFlags = (
-            0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            0x2000  # 閉じたら全員終了する制限（KILL_ON_JOB_CLOSE）
         )
         ok = api.k32.SetInformationJobObject(
             self.handle, 9, api.ctypes.byref(info), api.ctypes.sizeof(info)
