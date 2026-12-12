@@ -1,0 +1,25 @@
+name: japanese-comments
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  japanese-comments:
+    name: Japanese JSON-like comments (PR diff only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Check added declarations have Japanese JSON-like comments
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/ci/check_japanese_comments.py --base "$BASE_SHA" --head "$HEAD_SHA"
