@@ -587,7 +587,10 @@ class JournalTraceScanTest(unittest.TestCase):
     #   引数: [なし] 戻り値: [なし]
     # }
     def test_newest_first_matches_full_projection(self):
-        directory = self.enterContext(tempfile.TemporaryDirectory())
+        # Python 3.10 で動く __enter__ と addCleanup で、後始末を行う
+        temp_directory = tempfile.TemporaryDirectory()
+        directory = temp_directory.__enter__()
+        self.addCleanup(temp_directory.__exit__, None, None, None)
         store, adapter = self._store(Path(directory))
         self.addCleanup(adapter.journal.close)
         for entry in (
@@ -614,7 +617,10 @@ class JournalTraceScanTest(unittest.TestCase):
         import ai_game_player.journal_adapters as adapters
 
         def copies_for_recent(total):
-            directory = self.enterContext(tempfile.TemporaryDirectory())
+            # Python 3.10 で動く __enter__ と addCleanup で、後始末を行う
+            temp_directory = tempfile.TemporaryDirectory()
+            directory = temp_directory.__enter__()
+            self.addCleanup(temp_directory.__exit__, None, None, None)
             store, adapter = self._store(Path(directory))
             self.addCleanup(adapter.journal.close)
             for index in range(total):
