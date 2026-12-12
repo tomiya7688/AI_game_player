@@ -243,6 +243,16 @@ class _BoundedReader(threading.Thread):
 
 
 # {
+#   "責務": "JSONのNaN・Infinity・-Infinityを不正として弾く",
+#   "処理": ["ValueErrorを投げてinvalid_jsonの経路へ送る"],
+#   "引数": {"name": "検出した定数名"},
+#   "戻り値": []
+# }
+def _reject_constant(name: str) -> None:
+    raise ValueError(f"非有限数は使えません: {name}")
+
+
+# {
 #   "責務": "標準入力へ書き込んで閉じる（別スレッドで呼ぶ）",
 #   "処理": ["全体を書く", "例外は握りつぶして必ず閉じる"],
 #   "引数": {"stream": "子の標準入力パイプ", "payload": "書き込むバイト列"},
@@ -514,6 +524,7 @@ class ExternalAgentRunner:
         writer: threading.Thread | None = None
         cleanup = "clean"
         status = "ok"
+        started_threads: list[threading.Thread] = []  # start()に成功したものだけ
         try:
             try:
                 process, job = self._spawn(policy)
@@ -531,12 +542,15 @@ class ExternalAgentRunner:
             writer = threading.Thread(
                 target=_write_stdin, args=(process.stdin, payload), daemon=True
             )
-            out_reader.start()
-            err_reader.start()
-            writer.start()
+            try:
+                for thread in (out_reader, err_reader, writer):
+                    thread.start()
+                    started_threads.append(thread)
+            except Exception:  # noqa: BLE001 資源不足などでスレッドを開始できない
+                status = "spawn_failed"
 
             deadline = started + policy.timeout_s
-            while True:
+            while status != "spawn_failed":
                 if process.poll() is not None:
                     break
                 if out_reader.exceeded.is_set():
@@ -554,11 +568,21 @@ class ExternalAgentRunner:
                 cleanup = _stop_tree(process, job, policy.grace_s)
             if job is not None:
                 job.close()
-            for thread in (writer, out_reader, err_reader):
-                if thread is not None:
-                    thread.join(JOIN_TIMEOUT_S)
+            for thread in started_threads:
+                thread.join(JOIN_TIMEOUT_S)
+            # 生きている読み書きスレッドのパイプは、閉じるとロック待ちで戻れないので閉じない
+            stuck = {id(t) for t in started_threads if t.is_alive()}
+            if stuck:
+                cleanup = "failed"
             if process is not None:
-                for stream in (process.stdin, process.stdout, process.stderr):
+                owners = (
+                    (process.stdin, writer),
+                    (process.stdout, out_reader),
+                    (process.stderr, err_reader),
+                )
+                for stream, owner in owners:
+                    if owner is not None and id(owner) in stuck:
+                        continue
                     try:
                         if stream is not None:
                             stream.close()
@@ -566,6 +590,14 @@ class ExternalAgentRunner:
                         pass
 
         assert process is not None and out_reader is not None and err_reader is not None
+        if status == "spawn_failed":
+            return self._result(
+                request,
+                "spawn_failed",
+                started,
+                error="thread_start_failed",
+                cleanup=cleanup,
+            )
         stdout = bytes(out_reader.data)
         stderr = bytes(err_reader.data)
         exit_code = process.returncode if status == "ok" else None
@@ -666,7 +698,7 @@ class ExternalAgentRunner:
         if not text.strip():
             return None, "empty_output"
         try:
-            data = json.loads(text)
+            data = json.loads(text, parse_constant=_reject_constant)
         except (ValueError, RecursionError):
             return None, "invalid_json"
         if not isinstance(data, dict):

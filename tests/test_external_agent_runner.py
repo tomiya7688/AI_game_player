@@ -29,6 +29,10 @@ elif mode == "list":
     print("[1, 2]")
 elif mode == "badjson":
     print("{not json")
+elif mode == "nan":
+    print('{"n": NaN}')
+elif mode == "inf":
+    print('{"n": Infinity}')
 elif mode == "empty":
     pass
 elif mode == "exit1":
@@ -99,7 +103,7 @@ class FakeCliTestCase(unittest.TestCase):
 
 # {
 #   "責務": "指定pidのプロセスが生きているかを返す（WindowsはOpenProcess、POSIXはkill 0）",
-#   "処理": ["Windowsは終了コードがSTILL_ACTIVEか調べる", "POSIXはシグナル0を送る"],
+#   "処理": ["Windowsは終了コードがSTILL_ACTIVEか調べる", "POSIXはシグナル0を送り、/procでZ・Xなら停止済みとする"],
 #   "引数": {"pid": "調べるプロセスID"},
 #   "戻り値": {"alive": "生きていればTrue"}
 # }
@@ -135,7 +139,17 @@ def pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
-    return True
+    # 回収前のゾンビ(Z)と終了(X)は停止済みとして扱う。/procが無ければkill 0の結果のまま
+    try:
+        fields = (
+            Path(f"/proc/{pid}/stat")
+            .read_text(encoding="utf-8")
+            .rsplit(")", 1)[1]
+            .split()
+        )
+    except (OSError, IndexError):
+        return True
+    return not (fields and fields[0] in ("Z", "X"))
 
 
 # {
@@ -195,6 +209,50 @@ class RunnerBehaviourTest(FakeCliTestCase):
                 result = self.runner.run(self.policy(mode), RunnerRequest("r-3"))
                 self.assertEqual(result.status, "invalid_output")
                 self.assertIsNone(result.value)
+
+    # {
+    #   "責務": "NaN・Infinityを含む出力がinvalid_outputになることを確かめる",
+    #   "処理": ["非有限数を出すfake CLIを走らせる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_non_finite_numbers_are_invalid(self) -> None:
+        for mode in ("nan", "inf"):
+            with self.subTest(mode=mode):
+                result = self.runner.run(self.policy(mode), RunnerRequest("r-nan"))
+                self.assertEqual(result.status, "invalid_output")
+                self.assertEqual(result.error_code, "invalid_json")
+
+    # {
+    #   "責務": "スレッド開始の失敗がspawn_failedになり、子が残らないことを確かめる",
+    #   "処理": ["Thread.startをRuntimeErrorにして実行する", "結果と子プロセスの停止を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_thread_start_failure_returns_spawn_failed(self) -> None:
+        pid_file = self.tmp / "thread_fail_pid.txt"
+        policy = self.policy("sleep", str(pid_file), timeout_s=5.0)
+        with mock.patch.object(
+            threading.Thread, "start", side_effect=RuntimeError("no threads")
+        ):
+            result = self.runner.run(policy, RunnerRequest("r-ts"))
+        self.assertEqual(result.status, "spawn_failed")
+        self.assertEqual(result.error_code, "thread_start_failed")
+        self.assertIn(result.cleanup, ("clean", "killed"))
+        self.assertLess(result.elapsed_ms, 4000)
+
+    # {
+    #   "責務": "読み取りスレッドが終わらないとき、パイプを閉じずcleanup=failedで戻ることを確かめる",
+    #   "処理": ["is_aliveを常にTrueにして実行する", "期限内に戻り、cleanupがfailedか調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_stuck_reader_is_not_closed_and_cleanup_failed(self) -> None:
+        policy = self.policy("ok", timeout_s=5.0)
+        with mock.patch.object(threading.Thread, "is_alive", return_value=True):
+            result = self.runner.run(policy, RunnerRequest("r-stuck", "x"))
+        self.assertEqual(result.cleanup, "failed")
+        self.assertLess(result.elapsed_ms, 4000)
 
     def test_nonzero_exit(self) -> None:
         result = self.runner.run(self.policy("exit1"), RunnerRequest("r-4"))
