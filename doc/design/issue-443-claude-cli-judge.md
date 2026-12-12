@@ -34,7 +34,7 @@
 
 ### 実測（この開発環境、Claude Code 2.1.341）
 
-- `claude auth status` は `loggedIn: false`、`authMethod: none` でした。デスクトップアプリのログインは、単独のCLIには共有されていません。
+- デスクトップアプリのセッションの子プロセスから実行した `claude auth status` は、`loggedIn: false`、`authMethod: none` でした。Claude関連の環境変数を外して実行しても同じでした。一方で、`~/.claude/.credentials.json` は存在します（中身は読んでいません）。利用者の通常のターミナルでの結果は未確認です。
 - `claude -p --model haiku --effort low ...` を実行すると、認証エラー（`OAuth session expired and could not be refreshed`）で失敗しました。起動から失敗までの経過は約21〜26秒でした。成功時の遅延は、ログインできていないため未検証です。
 - 使えるオプションは、`claude --help` で確認しました。
   - 基本: `-p`、`--model`、`--effort`（low、medium、high、xhigh、max）。
@@ -45,7 +45,8 @@
 
 ## 前提条件（利用者の操作が必要）
 
-- 利用者は、このPCのターミナルで一度だけ `claude auth login` を実行します。認証情報の入力は、エージェントが代行しません。Adapterの起動前検査は、`claude auth status` の `loggedIn: true` を確認する内容にします。
+- 利用者の通常のターミナルで `claude auth status` が `loggedIn: true` になることが前提です。ならない場合は、利用者が `claude auth login` を実行します。認証情報の入力は、エージェントが代行しません。
+- 通常のターミナルでは `loggedIn: true` なのに、アプリのセッションの子プロセスでは `false` になる場合は、原因（認証トークンの更新をアプリが管理している等）を調べます。Adapterの起動前検査は、Adapterを動かす実行環境で `claude auth status` の `loggedIn: true` を確認する内容にします。
 - APIキー（`ANTHROPIC_API_KEY`）による従量課金の経路は採用しません（課金・秘密の保管が生じるため）。
 
 ## 入出力
