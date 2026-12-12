@@ -946,6 +946,50 @@ classDiagram
         +_validate_checkpoint()
         +_validate_artifacts()
     }
+    str <|-- TransportKind
+    Enum <|-- TransportKind
+    class TransportKind {
+    }
+    str <|-- AuthKind
+    Enum <|-- AuthKind
+    class AuthKind {
+    }
+    class ExternalAgentPermissionProfile {
+        +__post_init__()
+        +from_dict()
+        +to_dict()
+    }
+    class ExternalAgentRegistration {
+        +__post_init__()
+        +_check_transport_fields()
+        +from_dict()
+        +to_dict()
+    }
+    class _RejectedNode {
+    }
+    class ExternalAgentRequest {
+        +__post_init__()
+    }
+    class RunnerPolicyArgs {
+    }
+    class AdmissionDecision {
+    }
+    class AgentCapabilities {
+    }
+    class ExternalAgentRegistry {
+        +__init__()
+        +register()
+        +unregister()
+        +registration_revision()
+        +set_enabled()
+        +record_precheck()
+        +_precheck_problem()
+        +_purge()
+        +_privacy_problem()
+        +admit()
+        +release()
+        +capabilities()
+    }
     class RunnerPolicy {
         +__post_init__()
     }

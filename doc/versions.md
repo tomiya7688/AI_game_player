@@ -1,3 +1,8 @@
+## 2026-12-13 外部Agentの登録・Permission・Request契約と検問（Issue #568）
+
+- 外部Agent（Claude CLI、Codex CLIなど）を共通の形で登録し、実行前に検問する `ExternalAgentRegistry` を追加した。型は全transport分を持ち、実行できるのは `cli_exec` だけ。同意・事前確認・同時実行数・呼出し回数のどれかが確認できない時は、呼ばずに拒否コードを返す（fail-closed）。起動は #569 の部品が行い、この部品は `RunnerPolicy` を作る値を渡すだけ。[設計](design/issue-568-external-agent-registration.md)。
+- #569 の秘密名の判定を `is_secret_name` として公開し、登録側と共有した。検問1回は p50 約25マイクロ秒・p95 約41マイクロ秒（fake登録、1000回）。
+
 ## 2026-12-12 判断機をClaude haiku（low）へ切り替える設計（Issue #443）
 
 - 開発環境の計算資源が逼迫しているため、判断機をOllamaからClaude haiku（`--effort low`）へ切り替える設計を追加した。接続はClaude CLI（`claude -p`）で、#443のExternal Agent Bridge上の薄いAdapterとし、非同期のMacroProvider（#879）として使う。実装は子Issueへ分割する。
