@@ -658,6 +658,8 @@ classDiagram
         +recent()
         +recent_actions()
         +_read()
+        +_read_view()
+        +_project_record()
         +_write()
     }
     class DecisionOrchestrator {
@@ -1222,6 +1224,8 @@ classDiagram
     class LegacyEventAdapter {
         +__init__()
         +records()
+        +record_count()
+        +records_from()
         +prepare_append()
         +_append_record()
         +_read_legacy_records()

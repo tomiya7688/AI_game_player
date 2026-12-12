@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 from hashlib import sha256
 from dataclasses import dataclass
 from math import isfinite
@@ -503,6 +504,10 @@ class DecisionTraceStore:
     ) -> None:
         self.path = path
         self.event_adapter = event_adapter
+        # Journal adapter使用時の増分投影cache（consumed件のadapter recordを反映済み）
+        self._projected_cache: list[dict[str, Any]] = []
+        self._projected_index: dict[tuple[str, str], dict[str, Any]] = {}
+        self._projected_consumed = 0
 
     # {
     #   責務: [append: 判断と任意の信頼性検査結果をtraceへ確定する]
@@ -575,7 +580,7 @@ class DecisionTraceStore:
     def mark_action_not_executed(
         self, snapshot_id: str, action_id: str, reason: str
     ) -> bool:
-        entries = self._read()
+        entries = self._read_view()
         for entry in reversed(entries):
             if (
                 entry.get("snapshot_id") == snapshot_id
@@ -737,7 +742,7 @@ class DecisionTraceStore:
         *,
         action_generation: int | None = None,
     ) -> bool:
-        entries = self._read()
+        entries = self._read_view()
         for entry in reversed(entries):
             receipt = _execution_receipt_for_entry(entry)
             if receipt is None:
@@ -765,7 +770,7 @@ class DecisionTraceStore:
     #   戻り値: [True: 新規記録, None: 同内容で記録済み, False: 対象なし/不一致]
     # }
     def record_execution_receipt(self, receipt: ExecutionReceipt) -> bool | None:
-        entries = self._read()
+        entries = self._read_view()
         for entry in reversed(entries):
             if (
                 not isinstance(entry.get("decision"), dict)
@@ -801,7 +806,7 @@ class DecisionTraceStore:
     # {
     #   責務: [次の判断に渡すため、保存順を保った直近の判断記録を返す]
     #   処理: [
-    #     1: 保存済み履歴を読み込む
+    #     1: 保存済み履歴の投影cacheを新規record分だけ更新して読む
     #     2: 指定件数を超える古い項目を除き、残りを古い順で返す
     #   ]
     #   引数: [limit: 返す記録の最大件数。0なら空の一覧を返す]
@@ -811,11 +816,13 @@ class DecisionTraceStore:
     def recent(self, limit: int = 5) -> list[dict[str, Any]]:
         if limit < 0:
             raise ValueError("history limit must not be negative")
-        return self._read()[-limit:] if limit else []
+        if not limit:
+            return []
+        return deepcopy(self._read_view()[-limit:])
 
     # {
     #   責務: [recent_actions: 完全な実行receiptで送信を確認し、学習対象となる直近実操作だけを返す]
-    #   処理: [planned/legacy/blocked/dry-run/不明送信を除外し、指定時は世代も照合してから件数を制限する]
+    #   処理: [新しい順に走査し、planned/legacy/blocked/dry-run/不明送信を除外、指定時は世代も照合して件数が揃った時点で止め、複製を古い順で返す]
     #   引数: [limit: 最大件数。0は空, action_generation: 任意の対象実行世代]
     #   戻り値: [list: 確認済み実操作traceを古い順に並べた一覧]
     #   エラー: [ValueError: limitが負]
@@ -827,20 +834,26 @@ class DecisionTraceStore:
             raise ValueError("history limit must not be negative")
         if limit == 0:
             return []
-        action_entries = [
-            entry
-            for entry in self._read()
-            if _is_action_history_entry(entry)
-            and (
-                action_generation is None
-                or entry.get("action_generation") == action_generation
-            )
-        ]
-        return action_entries[-limit:]
+        # 新しい順に走査し、limit件が揃った時点で止める（履歴全体を走査しない）
+        selected: list[dict[str, Any]] = []
+        for entry in reversed(self._read_view()):
+            if not _is_action_history_entry(entry):
+                continue
+            if (
+                action_generation is not None
+                and entry.get("action_generation") != action_generation
+            ):
+                continue
+            selected.append(entry)
+            if len(selected) >= limit:
+                break
+        selected.reverse()
+        return deepcopy(selected)
 
     # {
     #   責務: [保存ファイルを読み、履歴として扱える辞書項目だけを呼び出し元へ渡す]
     #   処理: [
+    #     0: Journal adapter使用時は投影cacheの複製を返す
     #     1: ファイルがなければ、まだ履歴がないものとして空の一覧を返す
     #     2: JSON配列を読み込み、配列以外なら履歴形式の誤りとして拒否する
     #     3: 配列内から辞書ではない値を除き、履歴項目だけを返す
@@ -851,31 +864,59 @@ class DecisionTraceStore:
     # }
     def _read(self) -> list[dict[str, Any]]:
         if self.event_adapter is not None:
-            records = self.event_adapter.records
-        elif not self.path.exists():
+            return deepcopy(self._read_view())
+        if not self.path.exists():
             return []
-        else:
-            value = json.loads(self.path.read_text(encoding="utf-8"))
-            if not isinstance(value, list):
-                raise ValueError("decision trace must contain an array")
-            records = [entry for entry in value if isinstance(entry, dict)]
+        value = json.loads(self.path.read_text(encoding="utf-8"))
+        if not isinstance(value, list):
+            raise ValueError("decision trace must contain an array")
+        records = [entry for entry in value if isinstance(entry, dict)]
         projected: list[dict[str, Any]] = []
         indexed_entries: dict[tuple[str, str], dict[str, Any]] = {}
         for record in records:
-            patch = record.get("trace_update")
-            if isinstance(patch, dict):
-                key = (
-                    str(record.get("snapshot_id", "")),
-                    str(record.get("action_id", "")),
-                )
-                target = indexed_entries.get(key)
-                if target is not None:
-                    target.update(patch)
-                continue
-            projected.append(record)
-            key = (str(record.get("snapshot_id", "")), str(record.get("action_id", "")))
-            indexed_entries[key] = record
+            self._project_record(record, projected, indexed_entries)
         return projected
+
+    # {
+    #   責務: [_read_view: 読取専用の投影済みtrace一覧を、履歴全体の再複製なしで返す]
+    #   処理: [Journal adapterでは前回以降の新規recordだけを投影cacheへ反映する。adapterなしは_readと同じ全件読込みを返す]
+    #   引数: []
+    #   戻り値: [list[dict[str, Any]]: 保存順の投影済みtrace。呼出側は変更してはならない]
+    #   エラー: [ValueError: 旧JSONが配列でない場合]
+    # }
+    def _read_view(self) -> list[dict[str, Any]]:
+        if self.event_adapter is None:
+            return self._read()
+        count = self.event_adapter.record_count
+        if count > self._projected_consumed:
+            for record in self.event_adapter.records_from(self._projected_consumed):
+                self._project_record(
+                    record, self._projected_cache, self._projected_index
+                )
+            self._projected_consumed = count
+        return self._projected_cache
+
+    # {
+    #   責務: [_project_record: 1件のrecordをtrace投影へ反映する]
+    #   処理: [trace_update patchは同じsnapshot・actionの既存traceへ上書きし、通常recordは一覧と索引へ追加する]
+    #   引数: [record: 保存順に1件のtrace record, projected: 投影済み一覧, indexed_entries: (snapshot_id, action_id)から最新traceへの索引]
+    #   戻り値: [None: projectedとindexed_entriesを更新する]
+    # }
+    @staticmethod
+    def _project_record(
+        record: dict[str, Any],
+        projected: list[dict[str, Any]],
+        indexed_entries: dict[tuple[str, str], dict[str, Any]],
+    ) -> None:
+        patch = record.get("trace_update")
+        key = (str(record.get("snapshot_id", "")), str(record.get("action_id", "")))
+        if isinstance(patch, dict):
+            target = indexed_entries.get(key)
+            if target is not None:
+                target.update(patch)
+            return
+        projected.append(record)
+        indexed_entries[key] = record
 
     # {
     #   責務: [_write: trace全体を一時JSONへ書いてから保存先へ原子的に置き換える]
