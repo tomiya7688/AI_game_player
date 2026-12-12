@@ -108,11 +108,22 @@ class LegacyEventAdapter:
         return len(self._records)
 
     # {
-    #   責務: [records_from: 指定位置以降のrecordだけを旧reader互換の形で返す]
-    #   処理: [start以降の新規recordだけを再帰走査で複製し、Decimalをfloatへ変換する。呼出側が所有できる新しいobjectを返す]
-    #   引数: [start: 読み始める0-based位置（0以上）]
-    #   戻り値: [list[dict[str, Any]]: start以降の旧形式event record列]
-    #   エラー: [ValueError: startが負の場合]
+    #   "責務": {
+    #     "records_from": "指定位置以降のrecordだけを旧reader互換の形で返す"
+    #   },
+    #   "処理": [
+    #     "start以降の新規recordだけを再帰走査で複製し、Decimalをfloatへ変換する",
+    #     "呼出側が所有できる新しいobjectを返す"
+    #   ],
+    #   "引数": {
+    #     "start": "読み始める0-based位置（0以上）"
+    #   },
+    #   "戻り値": {
+    #     "result": "start以降の旧形式event record列"
+    #   },
+    #   "エラー": {
+    #     "ValueError": "startが負の場合"
+    #   }
     # }
     def records_from(self, start: int) -> list[dict[str, Any]]:
         if start < 0:

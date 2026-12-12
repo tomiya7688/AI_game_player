@@ -603,10 +603,19 @@ class DecisionTraceStore:
         return False
 
     # {
-    #   責務: [_mark_action_not_executed_in: 指定した投影済みtrace一覧だけを対象にmark_action_not_executedの探索と更新を行う]
-    #   処理: [新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す]
-    #   引数: [entries: 探索対象のtrace一覧（窓内または全件）, その他は公開メソッドと同じ]
-    #   戻り値: [Any: 公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS]
+    #   "責務": {
+    #     "_mark_action_not_executed_in": "指定した投影済みtrace一覧だけを対象にmark_action_not_executedの探索と更新を行う"
+    #   },
+    #   "処理": [
+    #     "新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す"
+    #   ],
+    #   "引数": {
+    #     "entries": "探索対象のtrace一覧（窓内または全件）",
+    #     "その他の引数": "公開メソッドと同じ"
+    #   },
+    #   "戻り値": {
+    #     "result": "公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS"
+    #   }
     # }
     def _mark_action_not_executed_in(
         self,
@@ -789,10 +798,19 @@ class DecisionTraceStore:
         return False
 
     # {
-    #   責務: [_record_action_outcome_in: 指定した投影済みtrace一覧だけを対象にrecord_action_outcomeの探索と更新を行う]
-    #   処理: [新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す]
-    #   引数: [entries: 探索対象のtrace一覧（窓内または全件）, その他は公開メソッドと同じ]
-    #   戻り値: [Any: 公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS]
+    #   "責務": {
+    #     "_record_action_outcome_in": "指定した投影済みtrace一覧だけを対象にrecord_action_outcomeの探索と更新を行う"
+    #   },
+    #   "処理": [
+    #     "新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す"
+    #   ],
+    #   "引数": {
+    #     "entries": "探索対象のtrace一覧（窓内または全件）",
+    #     "その他の引数": "公開メソッドと同じ"
+    #   },
+    #   "戻り値": {
+    #     "result": "公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS"
+    #   }
     # }
     def _record_action_outcome_in(
         self,
@@ -837,10 +855,19 @@ class DecisionTraceStore:
         return False
 
     # {
-    #   責務: [_record_execution_receipt_in: 指定した投影済みtrace一覧だけを対象にrecord_execution_receiptの探索と更新を行う]
-    #   処理: [新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す]
-    #   引数: [entries: 探索対象のtrace一覧（窓内または全件）, その他は公開メソッドと同じ]
-    #   戻り値: [Any: 公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS]
+    #   "責務": {
+    #     "_record_execution_receipt_in": "指定した投影済みtrace一覧だけを対象にrecord_execution_receiptの探索と更新を行う"
+    #   },
+    #   "処理": [
+    #     "新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す"
+    #   ],
+    #   "引数": {
+    #     "entries": "探索対象のtrace一覧（窓内または全件）",
+    #     "その他の引数": "公開メソッドと同じ"
+    #   },
+    #   "戻り値": {
+    #     "result": "公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS"
+    #   }
     # }
     def _record_execution_receipt_in(
         self, entries: list[dict[str, Any]], receipt: ExecutionReceipt
@@ -919,10 +946,20 @@ class DecisionTraceStore:
         return deepcopy(selected)
 
     # {
-    #   責務: [_select_actions: 指定した一覧から確認済み実操作traceを新しい順に探し、古い順で返す]
-    #   処理: [receipt検証と世代照合を満たすtraceをlimit件まで集めて止める]
-    #   引数: [entries: 探索対象のtrace一覧, limit: 最大件数, action_generation: 任意の実行世代]
-    #   戻り値: [list[dict[str, Any]]: 古い順の該当trace（複製しない）]
+    #   "責務": {
+    #     "_select_actions": "指定した一覧から確認済み実操作traceを新しい順に探索し、古い順で返す"
+    #   },
+    #   "処理": [
+    #     "receipt検証と世代照合を満たすtraceをlimit件まで集めて止める"
+    #   ],
+    #   "引数": {
+    #     "entries": "探索対象のtrace一覧",
+    #     "limit": "最大件数",
+    #     "action_generation": "任意の実行世代"
+    #   },
+    #   "戻り値": {
+    #     "result": "古い順の該当trace（複製しない）"
+    #   }
     # }
     @staticmethod
     def _select_actions(
@@ -971,11 +1008,20 @@ class DecisionTraceStore:
         return projected
 
     # {
-    #   責務: [_read_view: 読取専用の直近trace一覧を、履歴全体の再複製なしで返す]
-    #   処理: [Journal adapterでは前回以降の新規recordだけを窓cacheへ反映し、古い分を窓から落とす。adapterなしは_readと同じ全件読込みを返す]
-    #   引数: []
-    #   戻り値: [list[dict[str, Any]]: 保存順の直近trace（最大TRACE_VIEW_WINDOW件）。呼出側は変更してはならない]
-    #   エラー: [ValueError: 旧JSONが配列でない場合]
+    #   "責務": {
+    #     "_read_view": "読取専用の直近trace一覧を、履歴全体の再複製なしで返す"
+    #   },
+    #   "処理": [
+    #     "Journal adapterでは前回以降の新規recordだけを窓cacheへ反映し、古い分を窓から落とす",
+    #     "adapterなしは_readと同じ全件読込みを返す"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": {
+    #     "result": "保存順の直近trace（最大TRACE_VIEW_WINDOW件）。呼出側は変更してはならない"
+    #   },
+    #   "エラー": {
+    #     "ValueError": "旧JSONが配列でない場合"
+    #   }
     # }
     def _read_view(self) -> list[dict[str, Any]]:
         if self.event_adapter is None:
@@ -991,10 +1037,20 @@ class DecisionTraceStore:
         return self._projected_cache
 
     # {
-    #   責務: [_trim_window: 窓の上限を超えた古いtraceをcacheと索引から解放する]
-    #   処理: [先頭を落とし、索引が同じtraceを指す場合だけそのキーも消して古いdictの保持を防ぐ]
-    #   引数: []
-    #   戻り値: [None: 窓cacheと索引を更新し、落とした場合は_trace_evictedを立てる]
+    #   "責務": {
+    #     "_trim_window": "窓の上限を超えた古いtraceをcacheと索引から解放する"
+    #   },
+    #   "処理": [
+    #     "先頭を落とす",
+    #     "索引が同じtraceを指す場合だけそのキーも消して古いdictの保持を防ぐ"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "副作用": {
+    #     "_projected_cache": "上限を超えた先頭を落とす",
+    #     "_projected_index": "落としたtraceを指すキーを消す",
+    #     "_trace_evicted": "落とした場合にTrueを立てる"
+    #   }
     # }
     def _trim_window(self) -> None:
         while len(self._projected_cache) > TRACE_VIEW_WINDOW:
@@ -1005,10 +1061,16 @@ class DecisionTraceStore:
             self._trace_evicted = True
 
     # {
-    #   責務: [_read_full: Journal全件を投影し直した全trace一覧を返す（cacheは更新しない）]
-    #   処理: [互換recordを全件複製し、patchを全件へ適用する従来の経路]
-    #   引数: []
-    #   戻り値: [list[dict[str, Any]]: 保存順の全trace。呼出側が所有する新しい複製]
+    #   "責務": {
+    #     "_read_full": "Journal全件を投影し直した全trace一覧を返す（cacheは更新しない）"
+    #   },
+    #   "処理": [
+    #     "互換recordを全件複製し、patchを全件へ適用する従来の経路"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": {
+    #     "result": "保存順の全trace。呼出側が所有する新しい複製"
+    #   }
     # }
     def _read_full(self) -> list[dict[str, Any]]:
         projected: list[dict[str, Any]] = []
@@ -1018,10 +1080,17 @@ class DecisionTraceStore:
         return projected
 
     # {
-    #   責務: [_trace_views: 探索対象のtrace一覧を、窓内、必要なら全件の順に返す]
-    #   処理: [adapterなしは全件読込みを1回だけ返す。adapterありは窓内を返し、窓から落とした分がある場合だけ全件投影を続けて返す]
-    #   引数: []
-    #   戻り値: [Iterator[list[dict[str, Any]]]: 探索対象の一覧]
+    #   "責務": {
+    #     "_trace_views": "探索対象のtrace一覧を、窓内、必要なら全件の順に返す"
+    #   },
+    #   "処理": [
+    #     "adapterなしは全件読込みを1回だけ返す",
+    #     "adapterありは窓内を返し、窓から落とした分がある場合だけ全件投影を続けて返す"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": {
+    #     "result": "探索対象の一覧を順に返すIterator"
+    #   }
     # }
     def _trace_views(self) -> Iterator[list[dict[str, Any]]]:
         if self.event_adapter is None:
@@ -1032,10 +1101,22 @@ class DecisionTraceStore:
             yield self._read_full()
 
     # {
-    #   責務: [_project_record: 1件のrecordをtrace投影へ反映する]
-    #   処理: [trace_update patchは同じsnapshot・actionの既存traceへ上書きし、通常recordは一覧と索引へ追加する]
-    #   引数: [record: 保存順に1件のtrace record, projected: 投影済み一覧, indexed_entries: (snapshot_id, action_id)から最新traceへの索引]
-    #   戻り値: [None: projectedとindexed_entriesを更新する]
+    #   "責務": {
+    #     "_project_record": "1件のrecordをtrace投影へ反映する"
+    #   },
+    #   "処理": [
+    #     "trace_update patchは同じsnapshot・actionの既存traceへ上書きし、通常recordは一覧と索引へ追加する"
+    #   ],
+    #   "引数": {
+    #     "record": "保存順に1件のtrace record",
+    #     "projected": "投影済み一覧",
+    #     "indexed_entries": "(snapshot_id, action_id)から最新traceへの索引"
+    #   },
+    #   "戻り値": [],
+    #   "副作用": {
+    #     "projected": "一覧を更新する",
+    #     "indexed_entries": "索引を更新する"
+    #   }
     # }
     @staticmethod
     def _project_record(

@@ -11,10 +11,18 @@ from ai_game_player.journal_adapters import LegacyEventAdapter
 
 
 # {
-#   責務: [_entry: テスト用の計画済みtrace recordを作る]
-#   処理: [snapshot・actionごとに一意な小さなrecordを返す]
-#   引数: [index: 手番号]
-#   戻り値: [dict: trace record]
+#   "責務": {
+#     "_entry": "テスト用の計画済みtrace recordを作る"
+#   },
+#   "処理": [
+#     "snapshot・actionごとに一意な小さなrecordを返す"
+#   ],
+#   "引数": {
+#     "index": "手番号"
+#   },
+#   "戻り値": {
+#     "result": "trace record"
+#   }
 # }
 def _entry(index: int) -> dict:
     return {
@@ -27,8 +35,13 @@ def _entry(index: int) -> dict:
 
 
 # {
-#   責務: [DecisionTraceIncrementalTest: 判断1回あたりのtrace読取り量が手数に依存しないことを検証する]
-#   処理: [記録の複製回数を数え、壁時計に依存せず決定論的に検査する]
+#   "責務": {
+#     "DecisionTraceIncrementalTest": "判断1回あたりのtrace読取り量が手数に依存しないことを検証する"
+#   },
+#   "フィールド": {},
+#   "処理": [
+#     "記録の複製回数を数え、壁時計に依存せず決定論的に検査する"
+#   ]
 # }
 class DecisionTraceIncrementalTest(unittest.TestCase):
     # {
@@ -92,18 +105,35 @@ class DecisionTraceIncrementalTest(unittest.TestCase):
 
 
 # {
-#   責務: [DecisionTraceWindowTest: 直近K件だけ保持し、窓外は全件投影へ戻っても結果が変わらないことを検証する]
-#   処理: [窓サイズを小さく差し替え、保持件数と窓外操作の結果を全件投影と比較する]
+#   "責務": {
+#     "DecisionTraceWindowTest": "直近K件だけ保持し、窓外は全件投影へ戻っても結果が変わらないことを検証する"
+#   },
+#   "フィールド": {
+#     "WINDOW": "保持する窓の件数（テストで小さく差し替える値）",
+#     "STEPS": "1回の検証で記録する手数"
+#   },
+#   "処理": [
+#     "窓サイズを小さく差し替え、保持件数と窓外操作の結果を全件投影と比較する"
+#   ]
 # }
 class DecisionTraceWindowTest(unittest.TestCase):
     WINDOW = 8
     STEPS = 30
 
     # {
-    #   責務: [_open: 窓を小さくしたstoreを作り、STEPS件のtraceを毎手読みながら記録する]
-    #   処理: [窓定数を差し替えたcontext内で履歴を作り、storeとadapterを返す]
-    #   引数: [directory: 一時directory, journal: 開いたEventJournal]
-    #   戻り値: [tuple: (store, adapter)]
+    #   "責務": {
+    #     "_open": "窓を小さくしたstoreを作り、STEPS件のtraceを毎手読みながら記録する"
+    #   },
+    #   "処理": [
+    #     "窓定数を差し替えたcontext内で履歴を作り、storeとadapterを返す"
+    #   ],
+    #   "引数": {
+    #     "directory": "一時directory",
+    #     "journal": "開いたEventJournal"
+    #   },
+    #   "戻り値": {
+    #     "result": "(store, adapter)のtuple"
+    #   }
     # }
     def _open(self, directory: str, journal: EventJournal):
         path = Path(directory) / "trace.json"
