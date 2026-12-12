@@ -1,0 +1,390 @@
+"""外部CLI起動部品（Issue #569）の試験。fake CLIはsys.executableで動く一時のPythonスクリプト。"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest import mock
+
+from ai_game_player.external_agent_runner import (
+    ExternalAgentRunner,
+    RunnerPolicy,
+    RunnerRequest,
+    RunnerResult,
+)
+
+# argv[1] で振る舞いを切り替えるfake CLI
+FAKE_CLI = r"""
+import json, os, subprocess, sys, time
+mode = sys.argv[1]
+if mode == "ok":
+    sys.stdin.read()
+    print(json.dumps({"answer": 42}))
+elif mode == "list":
+    print("[1, 2]")
+elif mode == "badjson":
+    print("{not json")
+elif mode == "nan":
+    print('{"n": NaN}')
+elif mode == "inf":
+    print('{"n": Infinity}')
+elif mode == "empty":
+    pass
+elif mode == "exit1":
+    sys.stderr.write("boom-error")
+    sys.exit(1)
+elif mode == "sleep":
+    time.sleep(60)
+elif mode == "bigout":
+    sys.stdout.write("x" * 5_000_000)
+    sys.stdout.flush()
+    time.sleep(30)
+elif mode == "bigerr":
+    sys.stderr.write("e" * 1_000_000)
+    sys.stderr.flush()
+    print(json.dumps({"ok": True}))
+elif mode == "grandchild":
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    with open(sys.argv[2], "w") as f:
+        f.write(str(child.pid))
+    time.sleep(60)
+elif mode == "env":
+    names = sys.argv[2:]
+    print(json.dumps({n: os.environ.get(n) for n in names}))
+elif mode == "marker":
+    open(sys.argv[2], "w").write("started")
+    print("{}")
+"""
+
+
+# {
+#   "責務": "試験用のfake CLIを置く一時ディレクトリを管理する共通基底",
+#   "フィールド": {"tmp": "一時ディレクトリ", "script": "fake CLIのパス", "cwd": "子の作業ディレクトリ"}
+# }
+class FakeCliTestCase(unittest.TestCase):
+    # {
+    #   "責務": "一時ディレクトリとfake CLIを用意する",
+    #   "処理": ["一時ディレクトリを作る", "スクリプトを書く", "作業ディレクトリを作る"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name)
+        self.script = self.tmp / "fake_cli.py"
+        self.script.write_text(FAKE_CLI, encoding="utf-8")
+        self.cwd = self.tmp / "work"
+        self.cwd.mkdir()
+        self.runner = ExternalAgentRunner()
+
+    # {
+    #   "責務": "fake CLIを起動するRunnerPolicyを作る",
+    #   "処理": ["Pythonとスクリプトとモードをargvにする", "既定の短い期限を設定する"],
+    #   "引数": {"mode": "fake CLIの振る舞い", "args": "モードへ渡す追加引数", "kwargs": "RunnerPolicyの上書き項目"},
+    #   "戻り値": {"policy": "RunnerPolicy"}
+    # }
+    def policy(self, mode: str, *args: str, **kwargs) -> RunnerPolicy:
+        params = {
+            "argv": (sys.executable, str(self.script), mode, *args),
+            "cwd": self.cwd,
+            "env_allowlist": ("SYSTEMROOT", "PATH"),
+            "timeout_s": 5.0,
+            "grace_s": 0.3,
+        }
+        params.update(kwargs)
+        return RunnerPolicy(**params)
+
+
+# {
+#   "責務": "指定pidのプロセスが生きているかを返す（WindowsはOpenProcess、POSIXはkill 0）",
+#   "処理": ["Windowsは終了コードがSTILL_ACTIVEか調べる", "POSIXはシグナル0を送り、/procでZ・Xなら停止済みとする"],
+#   "引数": {"pid": "調べるプロセスID"},
+#   "戻り値": {"alive": "生きていればTrue"}
+# }
+def pid_alive(pid: int) -> bool:
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.GetExitCodeProcess.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.DWORD),
+        ]
+        k32.GetExitCodeProcess.restype = wintypes.BOOL
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = k32.OpenProcess(
+            0x1000, False, pid
+        )  # 照会だけの権限（PROCESS_QUERY_LIMITED_INFORMATION）
+        if not handle:
+            return False
+        try:
+            code = wintypes.DWORD()
+            if not k32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return True
+            return code.value == 259  # 実行中を表す値（STILL_ACTIVE）
+        finally:
+            k32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    # 回収前のゾンビ(Z)と終了(X)は停止済みとして扱う。/procが無ければkill 0の結果のまま
+    try:
+        fields = (
+            Path(f"/proc/{pid}/stat")
+            .read_text(encoding="utf-8")
+            .rsplit(")", 1)[1]
+            .split()
+        )
+    except (OSError, IndexError):
+        return True
+    return not (fields and fields[0] in ("Z", "X"))
+
+
+# {
+#   "責務": "RunnerPolicyとRunnerRequestの不正値がValueErrorになることを確かめる",
+#   "フィールド": {}
+# }
+class RunnerPolicyValidationTest(FakeCliTestCase):
+    def test_invalid_policies_raise_value_error(self) -> None:
+        exe = sys.executable
+        cases = [
+            {"argv": ("python", "x")},  # 相対パス
+            {"argv": ()},  # 空のargv
+            {"argv": (exe, "")},  # 空文字
+            {"argv": (str(self.tmp / "none.exe"),)},  # 実在しない
+            {"cwd": self.tmp / "no-such-dir"},
+            {"env_allowlist": ("ANTHROPIC_API_KEY",)},
+            {"env_allowlist": ("claude_code_user_email",)},
+            {"timeout_s": 0},
+            {"timeout_s": 601},
+            {"grace_s": 6},
+            {"grace_s": -1},
+        ]
+        for override in cases:
+            with self.subTest(override=override):
+                with self.assertRaises(ValueError):
+                    self.policy("ok", **override)
+
+    def test_invalid_request_id_raises(self) -> None:
+        with self.assertRaises(ValueError):
+            RunnerRequest(request_id="bad id!")
+
+
+# {
+#   "責務": "fake CLIで起動・停止・出力検査の振る舞いを確かめる",
+#   "フィールド": {}
+# }
+class RunnerBehaviourTest(FakeCliTestCase):
+    def test_ok(self) -> None:
+        result = self.runner.run(self.policy("ok"), RunnerRequest("r-1", "hello"))
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.value, {"answer": 42})
+        self.assertEqual(result.request_id, "r-1")
+        self.assertEqual(result.cleanup, "clean")
+        self.assertEqual(result.exit_code, 0)
+        self.assertIsNone(result.error_code)
+
+    def test_validator_rejection(self) -> None:
+        request = RunnerRequest("r-2", "", validator=lambda _v: "bad_schema")
+        result = self.runner.run(self.policy("ok"), request)
+        self.assertEqual(result.status, "invalid_output")
+        self.assertEqual(result.error_code, "bad_schema")
+        self.assertIsNone(result.value)
+
+    def test_invalid_outputs(self) -> None:
+        for mode in ("badjson", "list", "empty"):
+            with self.subTest(mode=mode):
+                result = self.runner.run(self.policy(mode), RunnerRequest("r-3"))
+                self.assertEqual(result.status, "invalid_output")
+                self.assertIsNone(result.value)
+
+    # {
+    #   "責務": "NaN・Infinityを含む出力がinvalid_outputになることを確かめる",
+    #   "処理": ["非有限数を出すfake CLIを走らせる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_non_finite_numbers_are_invalid(self) -> None:
+        for mode in ("nan", "inf"):
+            with self.subTest(mode=mode):
+                result = self.runner.run(self.policy(mode), RunnerRequest("r-nan"))
+                self.assertEqual(result.status, "invalid_output")
+                self.assertEqual(result.error_code, "invalid_json")
+
+    # {
+    #   "責務": "スレッド開始の失敗がspawn_failedになり、子が残らないことを確かめる",
+    #   "処理": ["Thread.startをRuntimeErrorにして実行する", "結果と子プロセスの停止を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_thread_start_failure_returns_spawn_failed(self) -> None:
+        pid_file = self.tmp / "thread_fail_pid.txt"
+        policy = self.policy("sleep", str(pid_file), timeout_s=5.0)
+        with mock.patch.object(
+            threading.Thread, "start", side_effect=RuntimeError("no threads")
+        ):
+            result = self.runner.run(policy, RunnerRequest("r-ts"))
+        self.assertEqual(result.status, "spawn_failed")
+        self.assertEqual(result.error_code, "thread_start_failed")
+        self.assertIn(result.cleanup, ("clean", "killed"))
+        self.assertLess(result.elapsed_ms, 4000)
+
+    # {
+    #   "責務": "読み取りスレッドが終わらないとき、パイプを閉じずcleanup=failedで戻ることを確かめる",
+    #   "処理": ["is_aliveを常にTrueにして実行する", "期限内に戻り、cleanupがfailedか調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_stuck_reader_is_not_closed_and_cleanup_failed(self) -> None:
+        policy = self.policy("ok", timeout_s=5.0)
+        with mock.patch.object(threading.Thread, "is_alive", return_value=True):
+            result = self.runner.run(policy, RunnerRequest("r-stuck", "x"))
+        self.assertEqual(result.cleanup, "failed")
+        self.assertLess(result.elapsed_ms, 4000)
+
+    def test_nonzero_exit(self) -> None:
+        result = self.runner.run(self.policy("exit1"), RunnerRequest("r-4"))
+        self.assertEqual(result.status, "nonzero_exit")
+        self.assertEqual(result.exit_code, 1)
+        self.assertIn("boom-error", result.stderr_excerpt)
+
+    def test_timeout(self) -> None:
+        policy = self.policy("sleep", timeout_s=0.5, grace_s=0.3)
+        result = self.runner.run(policy, RunnerRequest("r-5"))
+        self.assertEqual(result.status, "timeout")
+        self.assertIsNone(result.exit_code)
+        self.assertIn(result.cleanup, ("clean", "killed"))
+        self.assertLess(result.elapsed_ms, 500 + 300 + 1500)
+
+    def test_cancel(self) -> None:
+        event = threading.Event()
+        threading.Timer(0.3, event.set).start()
+        result = self.runner.run(self.policy("sleep"), RunnerRequest("r-6"), event)
+        self.assertEqual(result.status, "cancelled")
+        self.assertLess(result.elapsed_ms, 2500)
+        self.assertIn(result.cleanup, ("clean", "killed"))
+
+    def test_grandchild_is_not_left_behind(self) -> None:
+        pid_file = self.tmp / "grandchild.pid"
+        policy = self.policy("grandchild", str(pid_file), timeout_s=1.5, grace_s=0.3)
+        result = self.runner.run(policy, RunnerRequest("r-7"))
+        self.assertEqual(result.status, "timeout")
+        self.assertIn(result.cleanup, ("clean", "killed"))
+        pid = int(pid_file.read_text())
+        deadline = time.monotonic() + 2.0
+        while pid_alive(pid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertFalse(pid_alive(pid), "孫プロセスが残っています")
+
+    def test_stdout_limit(self) -> None:
+        policy = self.policy("bigout", max_stdout_bytes=100_000, timeout_s=5.0)
+        result = self.runner.run(policy, RunnerRequest("r-8"))
+        self.assertEqual(result.status, "output_too_large")
+        self.assertLessEqual(len(result.stdout_excerpt), 2000)
+        self.assertLess(result.elapsed_ms, 4000)
+
+    def test_stderr_limit_does_not_stop(self) -> None:
+        policy = self.policy("bigerr", max_stderr_bytes=1000)
+        result = self.runner.run(policy, RunnerRequest("r-9"))
+        self.assertEqual(result.status, "ok")
+        self.assertLessEqual(len(result.stderr_excerpt), 1000)
+
+    def test_stdin_limit_does_not_spawn(self) -> None:
+        marker = self.tmp / "marker.txt"
+        policy = self.policy("marker", str(marker), max_stdin_bytes=10)
+        result = self.runner.run(policy, RunnerRequest("r-10", "x" * 11))
+        self.assertEqual(result.status, "stdin_too_large")
+        self.assertFalse(marker.exists())
+
+    def test_env_secrets_are_hidden_and_allowlist_works(self) -> None:
+        names = (
+            "ANTHROPIC_API_KEY",
+            "CLAUDE_CODE_USER_EMAIL",
+            "AGP_TEST_ALLOWED",
+            "AGP_TEST_ABSENT",
+        )
+        policy = self.policy(
+            "env",
+            *names,
+            env_allowlist=("SYSTEMROOT", "PATH", "AGP_TEST_ALLOWED", "AGP_TEST_ABSENT"),
+        )
+        patched = {
+            "ANTHROPIC_API_KEY": "secret-1",
+            "CLAUDE_CODE_USER_EMAIL": "a@example.invalid",
+            "AGP_TEST_ALLOWED": "visible",
+        }
+        with mock.patch.dict(os.environ, patched):
+            os.environ.pop("AGP_TEST_ABSENT", None)
+            result = self.runner.run(policy, RunnerRequest("r-11"))
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(
+            result.value,
+            {
+                "ANTHROPIC_API_KEY": None,
+                "CLAUDE_CODE_USER_EMAIL": None,
+                "AGP_TEST_ALLOWED": "visible",
+                "AGP_TEST_ABSENT": None,
+            },
+        )
+
+    def test_spawn_failed(self) -> None:
+        # 実在するが実行できないファイルを指す
+        text_file = self.tmp / "not_executable.txt"
+        text_file.write_text("x", encoding="utf-8")
+        policy = RunnerPolicy(argv=(str(text_file),), cwd=self.cwd, timeout_s=2.0)
+        result = self.runner.run(policy, RunnerRequest("r-12"))
+        self.assertEqual(result.status, "spawn_failed")
+        self.assertIsNone(result.value)
+
+    def test_cleanup_failed_is_demoted_by_caller(self) -> None:
+        # 呼び出し側の降格の例。okでもcleanupがfailedなら結果を採用しない
+        def adopt(res: RunnerResult) -> dict | None:
+            if res.status != "ok" or res.cleanup == "failed":
+                return None
+            return res.value
+
+        good = self.runner.run(self.policy("ok"), RunnerRequest("r-13"))
+        self.assertEqual(adopt(good), {"answer": 42})
+        bad = RunnerResult(
+            request_id="r-13",
+            status="ok",
+            exit_code=0,
+            value={"answer": 42},
+            error_code=None,
+            stdout_excerpt="",
+            stderr_excerpt="",
+            elapsed_ms=1.0,
+            cleanup="failed",
+        )
+        self.assertIsNone(adopt(bad))
+
+    def test_twenty_consecutive_runs(self) -> None:
+        durations: list[float] = []
+        for index in range(20):
+            result = self.runner.run(
+                self.policy("ok"), RunnerRequest(f"loop-{index}", "x")
+            )
+            self.assertEqual(result.status, "ok")
+            self.assertEqual(result.cleanup, "clean")
+            durations.append(result.elapsed_ms)
+        durations.sort()
+        p50 = durations[len(durations) // 2]
+        p95 = durations[min(len(durations) - 1, int(len(durations) * 0.95))]
+        print(f"\n[measure] 20 runs p50={p50:.0f}ms p95={p95:.0f}ms", file=sys.stderr)
+        self.assertLess(p95, 5000)
+
+
+if __name__ == "__main__":
+    unittest.main()
