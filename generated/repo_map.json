@@ -38094,9 +38094,22 @@
           ]
         },
         {
-          "kind": "from",
+          "kind": "import",
           "level": 0,
           "line": 13,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -38109,7 +38122,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [],
           "module": "re",
           "names": [
@@ -38122,7 +38135,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 15,
+          "line": 16,
           "local_dependencies": [],
           "module": "threading",
           "names": [
@@ -38135,7 +38148,33 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "MappingProxyType"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [],
+          "module": "uuid",
+          "names": [
+            {
+              "alias": null,
+              "name": "uuid"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
           "local_dependencies": [],
           "module": "urllib.parse",
           "names": [
@@ -38148,7 +38187,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 21,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.data_class_policy"
@@ -38164,7 +38203,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 22,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.external_agent_runner"
@@ -38185,7 +38224,7 @@
       "module": "ai_game_player.external_agent_registration",
       "path": "src/ai_game_player/external_agent_registration.py",
       "source_location": {
-        "end_line": 805,
+        "end_line": 960,
         "start_line": 1
       },
       "symbols": [
@@ -38208,8 +38247,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 68,
-            "start_line": 62
+            "end_line": 75,
+            "start_line": 69
           }
         },
         {
@@ -38231,8 +38270,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 75
+            "end_line": 84,
+            "start_line": 82
           }
         },
         {
@@ -38254,8 +38293,8 @@
           "signature": "(value: object) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 87,
-            "start_line": 86
+            "end_line": 94,
+            "start_line": 93
           }
         },
         {
@@ -38289,8 +38328,8 @@
           "signature": "(value: object, label: str, allow_empty: bool = …) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 105,
-            "start_line": 96
+            "end_line": 112,
+            "start_line": 103
           }
         },
         {
@@ -38318,8 +38357,8 @@
           "signature": "(value: object, label: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 116,
-            "start_line": 114
+            "end_line": 123,
+            "start_line": 121
           }
         },
         {
@@ -38359,8 +38398,8 @@
           "signature": "(data: object, required: frozenset[str], optional: frozenset[str], label: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 149,
-            "start_line": 125
+            "end_line": 156,
+            "start_line": 132
           }
         },
         {
@@ -38381,8 +38420,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 237,
-            "start_line": 165
+            "end_line": 244,
+            "start_line": 172
           }
         },
         {
@@ -38404,8 +38443,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 200,
-            "start_line": 180
+            "end_line": 207,
+            "start_line": 187
           }
         },
         {
@@ -38435,8 +38474,8 @@
           "signature": "(cls, data: Mapping[str, object]) -> ExternalAgentPermissionProfile",
           "source_location": {
             "column": 4,
-            "end_line": 220,
-            "start_line": 209
+            "end_line": 227,
+            "start_line": 216
           }
         },
         {
@@ -38458,8 +38497,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 237,
-            "start_line": 228
+            "end_line": 244,
+            "start_line": 235
           }
         },
         {
@@ -38480,8 +38519,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 450,
-            "start_line": 260
+            "end_line": 459,
+            "start_line": 267
           }
         },
         {
@@ -38503,8 +38542,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 340,
-            "start_line": 282
+            "end_line": 343,
+            "start_line": 289
           }
         },
         {
@@ -38526,8 +38565,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 377,
-            "start_line": 348
+            "end_line": 383,
+            "start_line": 351
           }
         },
         {
@@ -38557,8 +38596,8 @@
           "signature": "(cls, data: Mapping[str, object]) -> ExternalAgentRegistration",
           "source_location": {
             "column": 4,
-            "end_line": 426,
-            "start_line": 386
+            "end_line": 435,
+            "start_line": 392
           }
         },
         {
@@ -38580,8 +38619,63 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 450,
-            "start_line": 434
+            "end_line": 459,
+            "start_line": 443
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_RejectedNode",
+          "parameters": [],
+          "qualified_name": "_RejectedNode",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 467,
+            "start_line": 466
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_freeze_payload",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "depth"
+            },
+            {
+              "annotation": "list[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "budget"
+            }
+          ],
+          "qualified_name": "_freeze_payload",
+          "return_annotation": "object",
+          "signature": "(value: object, depth: int, budget: list[int]) -> object",
+          "source_location": {
+            "column": 0,
+            "end_line": 507,
+            "start_line": 479
           }
         },
         {
@@ -38602,8 +38696,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 488,
-            "start_line": 464
+            "end_line": 547,
+            "start_line": 521
           }
         },
         {
@@ -38625,8 +38719,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 488,
-            "start_line": 477
+            "end_line": 547,
+            "start_line": 534
           }
         },
         {
@@ -38647,8 +38741,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 499,
-            "start_line": 496
+            "end_line": 558,
+            "start_line": 555
           }
         },
         {
@@ -38669,8 +38763,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 514,
-            "start_line": 511
+            "end_line": 575,
+            "start_line": 571
           }
         },
         {
@@ -38691,8 +38785,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 524,
-            "start_line": 522
+            "end_line": 585,
+            "start_line": 583
           }
         },
         {
@@ -38714,8 +38808,31 @@
           "signature": "(code: str) -> AdmissionDecision",
           "source_location": {
             "column": 0,
-            "end_line": 534,
-            "start_line": 533
+            "end_line": 595,
+            "start_line": 594
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_looks_like_email",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "_looks_like_email",
+          "return_annotation": "bool",
+          "signature": "(text: str) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 613,
+            "start_line": 604
           }
         },
         {
@@ -38743,8 +38860,8 @@
           "signature": "(payload: Mapping[str, object], allow_image: bool) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 570,
-            "start_line": 543
+            "end_line": 654,
+            "start_line": 622
           }
         },
         {
@@ -38763,8 +38880,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 805,
-            "start_line": 586
+            "end_line": 960,
+            "start_line": 671
           }
         },
         {
@@ -38804,8 +38921,8 @@
           "signature": "(self, consent_lookup: Callable[[str], bool], policy_lookup: Callable[[str], DataClassPolicy | None], precheck_ttl_ms: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 609,
-            "start_line": 593
+            "end_line": 696,
+            "start_line": 678
           }
         },
         {
@@ -38833,8 +38950,8 @@
           "signature": "(self, registration: ExternalAgentRegistration) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 625,
-            "start_line": 617
+            "end_line": 714,
+            "start_line": 704
           }
         },
         {
@@ -38862,8 +38979,37 @@
           "signature": "(self, registration_id: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 643,
-            "start_line": 633
+            "end_line": 733,
+            "start_line": 722
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "registration_revision",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "registration_id"
+            }
+          ],
+          "qualified_name": "ExternalAgentRegistry.registration_revision",
+          "return_annotation": "int | None",
+          "signature": "(self, registration_id: str) -> int | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 743,
+            "start_line": 741
           }
         },
         {
@@ -38897,8 +39043,8 @@
           "signature": "(self, registration_id: str, enabled: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 658,
-            "start_line": 651
+            "end_line": 758,
+            "start_line": 751
           }
         },
         {
@@ -38937,15 +39083,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "detail"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "revision"
             }
           ],
           "qualified_name": "ExternalAgentRegistry.record_precheck",
-          "return_annotation": "None",
-          "signature": "(self, registration_id: str, ok: bool, checked_at_ms: float, detail: str = …) -> None",
+          "return_annotation": "bool",
+          "signature": "(self, registration_id: str, ok: bool, checked_at_ms: float, detail: str = …, revision: int | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 677,
-            "start_line": 666
+            "end_line": 792,
+            "start_line": 766
           }
         },
         {
@@ -38979,8 +39131,8 @@
           "signature": "(self, registration_id: str, now_ms: float) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 692,
-            "start_line": 685
+            "end_line": 809,
+            "start_line": 800
           }
         },
         {
@@ -39008,8 +39160,8 @@
           "signature": "(self, now_ms: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 705,
-            "start_line": 700
+            "end_line": 829,
+            "start_line": 817
           }
         },
         {
@@ -39037,8 +39189,8 @@
           "signature": "(self, data_classes: tuple[str, ...]) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 724,
-            "start_line": 713
+            "end_line": 857,
+            "start_line": 837
           }
         },
         {
@@ -39072,8 +39224,8 @@
           "signature": "(self, request: ExternalAgentRequest, now_ms: float) -> AdmissionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 778,
-            "start_line": 732
+            "end_line": 928,
+            "start_line": 865
           }
         },
         {
@@ -39094,15 +39246,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "request_id"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "lease_id"
             }
           ],
           "qualified_name": "ExternalAgentRegistry.release",
           "return_annotation": "None",
-          "signature": "(self, request_id: str) -> None",
+          "signature": "(self, request_id: str, lease_id: str | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 788,
-            "start_line": 786
+            "end_line": 943,
+            "start_line": 936
           }
         },
         {
@@ -39136,8 +39294,8 @@
           "signature": "(self, registration_id: str, now_ms: float) -> AgentCapabilities",
           "source_location": {
             "column": 4,
-            "end_line": 805,
-            "start_line": 796
+            "end_line": 960,
+            "start_line": 951
           }
         }
       ]
@@ -163876,6 +164034,19 @@
           "level": 0,
           "line": 6,
           "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
           "module": "unittest",
           "names": [
             {
@@ -163887,7 +164058,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 7,
+          "line": 8,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -163901,6 +164072,19 @@
           "kind": "from",
           "level": 0,
           "line": 9,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.data_class_policy"
@@ -163916,7 +164100,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 12,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.external_agent_registration"
@@ -163946,13 +164130,17 @@
             {
               "alias": null,
               "name": "TransportKind"
+            },
+            {
+              "alias": null,
+              "name": "_looks_like_email"
             }
           ]
         },
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 21,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.external_agent_runner"
@@ -163964,12 +164152,28 @@
               "name": "RunnerPolicy"
             }
           ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 588,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.external_agent_registration"
+          ],
+          "module": "ai_game_player.external_agent_registration",
+          "names": [
+            {
+              "alias": "module",
+              "name": "ai_game_player.external_agent_registration"
+            }
+          ]
         }
       ],
       "module": "tests.test_external_agent_registration",
       "path": "tests/test_external_agent_registration.py",
       "source_location": {
-        "end_line": 423,
+        "end_line": 810,
         "start_line": 1
       },
       "symbols": [
@@ -164004,8 +164208,8 @@
           "signature": "(data_class: str, remote: str = …, sensitivity: str = …) -> DataClassPolicy",
           "source_location": {
             "column": 0,
-            "end_line": 43,
-            "start_line": 30
+            "end_line": 46,
+            "start_line": 33
           }
         },
         {
@@ -164027,8 +164231,8 @@
           "signature": "(**overrides) -> ExternalAgentRegistration",
           "source_location": {
             "column": 0,
-            "end_line": 76,
-            "start_line": 52
+            "end_line": 79,
+            "start_line": 55
           }
         },
         {
@@ -164056,8 +164260,8 @@
           "signature": "(request_id: str = …, **overrides) -> ExternalAgentRequest",
           "source_location": {
             "column": 0,
-            "end_line": 94,
-            "start_line": 85
+            "end_line": 97,
+            "start_line": 88
           }
         },
         {
@@ -164078,8 +164282,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 134,
-            "start_line": 101
+            "end_line": 137,
+            "start_line": 104
           }
         },
         {
@@ -164101,8 +164305,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 122,
-            "start_line": 108
+            "end_line": 125,
+            "start_line": 111
           }
         },
         {
@@ -164142,8 +164346,8 @@
           "signature": "(self, request, code: str, now: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 134,
-            "start_line": 130
+            "end_line": 137,
+            "start_line": 133
           }
         },
         {
@@ -164164,8 +164368,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 294,
-            "start_line": 141
+            "end_line": 330,
+            "start_line": 144
           }
         },
         {
@@ -164187,8 +164391,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 149,
-            "start_line": 142
+            "end_line": 152,
+            "start_line": 145
           }
         },
         {
@@ -164210,8 +164414,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 151
+            "end_line": 157,
+            "start_line": 154
           }
         },
         {
@@ -164233,8 +164437,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 156
+            "end_line": 162,
+            "start_line": 159
           }
         },
         {
@@ -164256,8 +164460,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 174,
-            "start_line": 161
+            "end_line": 177,
+            "start_line": 164
           }
         },
         {
@@ -164279,8 +164483,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 179,
-            "start_line": 176
+            "end_line": 182,
+            "start_line": 179
           }
         },
         {
@@ -164302,8 +164506,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 198,
-            "start_line": 181
+            "end_line": 201,
+            "start_line": 184
           }
         },
         {
@@ -164325,8 +164529,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 202,
-            "start_line": 200
+            "end_line": 222,
+            "start_line": 209
           }
         },
         {
@@ -164348,8 +164552,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 212,
-            "start_line": 204
+            "end_line": 232,
+            "start_line": 224
           }
         },
         {
@@ -164371,8 +164575,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 216,
-            "start_line": 214
+            "end_line": 252,
+            "start_line": 240
           }
         },
         {
@@ -164394,8 +164598,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 218
+            "end_line": 259,
+            "start_line": 254
           }
         },
         {
@@ -164417,8 +164621,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 233,
-            "start_line": 225
+            "end_line": 269,
+            "start_line": 261
           }
         },
         {
@@ -164440,8 +164644,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 235
+            "end_line": 275,
+            "start_line": 271
           }
         },
         {
@@ -164463,8 +164667,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 249,
-            "start_line": 241
+            "end_line": 285,
+            "start_line": 277
           }
         },
         {
@@ -164486,8 +164690,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 255,
-            "start_line": 251
+            "end_line": 291,
+            "start_line": 287
           }
         },
         {
@@ -164509,8 +164713,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 282,
-            "start_line": 257
+            "end_line": 318,
+            "start_line": 293
           }
         },
         {
@@ -164532,8 +164736,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 288,
-            "start_line": 284
+            "end_line": 324,
+            "start_line": 320
           }
         },
         {
@@ -164555,8 +164759,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 294,
-            "start_line": 290
+            "end_line": 330,
+            "start_line": 326
           }
         },
         {
@@ -164577,8 +164781,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 316,
-            "start_line": 301
+            "end_line": 352,
+            "start_line": 337
           }
         },
         {
@@ -164600,8 +164804,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 316,
-            "start_line": 308
+            "end_line": 352,
+            "start_line": 344
           }
         },
         {
@@ -164622,8 +164826,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 392,
-            "start_line": 323
+            "end_line": 500,
+            "start_line": 359
           }
         },
         {
@@ -164645,8 +164849,123 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 351,
-            "start_line": 324
+            "end_line": 385,
+            "start_line": 360
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_14a_fixed_json_argv",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ContractValidationTest.test_14a_fixed_json_argv",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 405,
+            "start_line": 393
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_14d_provenance_not_string",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ContractValidationTest.test_14d_provenance_not_string",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 420,
+            "start_line": 413
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_14e_endpoint_port",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ContractValidationTest.test_14e_endpoint_port",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 446,
+            "start_line": 428
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "build",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "endpoint"
+            }
+          ],
+          "qualified_name": "ContractValidationTest.test_14e_endpoint_port.build",
+          "return_annotation": "ExternalAgentRegistration",
+          "signature": "(endpoint: str) -> ExternalAgentRegistration",
+          "source_location": {
+            "column": 8,
+            "end_line": 435,
+            "start_line": 429
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_15b_from_dict_non_string_items",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ContractValidationTest.test_15b_from_dict_non_string_items",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 459,
+            "start_line": 454
           }
         },
         {
@@ -164668,8 +164987,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 362,
-            "start_line": 359
+            "end_line": 470,
+            "start_line": 467
           }
         },
         {
@@ -164691,8 +165010,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 372,
-            "start_line": 370
+            "end_line": 480,
+            "start_line": 478
           }
         },
         {
@@ -164714,8 +165033,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 386,
-            "start_line": 374
+            "end_line": 494,
+            "start_line": 482
           }
         },
         {
@@ -164737,8 +165056,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 392,
-            "start_line": 388
+            "end_line": 500,
+            "start_line": 496
           }
         },
         {
@@ -164759,8 +165078,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 419,
-            "start_line": 399
+            "end_line": 527,
+            "start_line": 507
           }
         },
         {
@@ -164782,8 +165101,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 408,
-            "start_line": 400
+            "end_line": 516,
+            "start_line": 508
           }
         },
         {
@@ -164805,8 +165124,380 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 419,
-            "start_line": 410
+            "end_line": 527,
+            "start_line": 518
+          }
+        },
+        {
+          "bases": [
+            "RegistryTestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReviewHardeningTest",
+          "parameters": [],
+          "qualified_name": "ReviewHardeningTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 806,
+            "start_line": 534
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_20_payload_snapshot",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_20_payload_snapshot",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 554,
+            "start_line": 541
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_21_payload_limits",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_21_payload_limits",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 579,
+            "start_line": 562
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_22_queue_not_grown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_22_queue_not_grown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 599,
+            "start_line": 587
+          }
+        },
+        {
+          "bases": [
+            "module.deque"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TrackingDeque",
+          "parameters": [],
+          "qualified_name": "ReviewHardeningTest.test_22_queue_not_grown.TrackingDeque",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 595,
+            "start_line": 592
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "extend",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "items"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_22_queue_not_grown.TrackingDeque.extend",
+          "return_annotation": "None",
+          "signature": "(self, items) -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 595,
+            "start_line": 593
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_23_email_detection_linear",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_23_email_detection_linear",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 616,
+            "start_line": 607
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_24_precheck_revision",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_24_precheck_revision",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 644,
+            "start_line": 624
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_25_non_finite_clock",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_25_non_finite_clock",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 661,
+            "start_line": 652
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_26_window_purge_reverse_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_26_window_purge_reverse_order",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 683,
+            "start_line": 669
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_27_lookup_exceptions",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_27_lookup_exceptions",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 708,
+            "start_line": 691
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "broken",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_class_id"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_27_lookup_exceptions.broken",
+          "return_annotation": null,
+          "signature": "(_class_id: str)",
+          "source_location": {
+            "column": 8,
+            "end_line": 693,
+            "start_line": 692
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_28_image_key_needs_request_declaration",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_28_image_key_needs_request_declaration",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 750,
+            "start_line": 716
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_29_executable_missing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_29_executable_missing",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 774,
+            "start_line": 758
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_30_lease_binding",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_30_lease_binding",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 794,
+            "start_line": 782
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_31_release_keeps_rate_window",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewHardeningTest.test_31_release_keeps_rate_window",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 806,
+            "start_line": 802
           }
         }
       ]

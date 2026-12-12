@@ -965,6 +965,8 @@ classDiagram
         +from_dict()
         +to_dict()
     }
+    class _RejectedNode {
+    }
     class ExternalAgentRequest {
         +__post_init__()
     }
@@ -978,6 +980,7 @@ classDiagram
         +__init__()
         +register()
         +unregister()
+        +registration_revision()
         +set_enabled()
         +record_precheck()
         +_precheck_problem()

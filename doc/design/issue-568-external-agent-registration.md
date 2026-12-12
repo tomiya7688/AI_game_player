@@ -39,16 +39,16 @@
 | `registration_id` | `str` | 小文字英字で始まる識別子（英小文字・数字・`_`・`-`）、64文字以下 |
 | `transport_kind` | 列挙 | `cli_exec`（v1で実行可能）/ `local_ipc` / `app_server` / `sdk` / `local_http` / `desktop_workflow`（型のみ。v1は検問で `transport_unsupported`） |
 | `executable` | `str` | `cli_exec` では絶対パス。ほかのtransportでは `None` |
-| `endpoint` | `str` | `local_http` では `127.0.0.1` / `localhost` / `[::1]` のURLだけ。ほかでは `None` |
+| `endpoint` | `str` | `local_http` では `127.0.0.1` / `localhost` / `[::1]` のURLだけ。ポートは省略か1〜65535。ほかでは `None` |
 | `app_id` | `str` | `desktop_workflow` / `app_server` の識別子。ほかでは `None` |
 | `auth_kind` | 列挙 | `none` / `app_account`（そのCLIの利用者ログインに任せる）。**キーやトークンの参照は、v1では拒否** |
-| `capabilities` | `frozenset[str]` | 識別子。1件以上 |
+| `capabilities` | `frozenset[str]` | 識別子。1件以上。各要素が文字列でなければ `ValueError` |
 | `modalities` | `frozenset[str]` | `text` / `json`。`image` は、画像を送るprivacy区分を宣言した時だけ許可 |
 | `stdin_format` / `stdout_format` | `str` | v1は `json` のみ |
-| `argv_template` | `tuple[str, ...]` | `cli_exec` の引数。`executable` を除いた並び。`{` を含む文字列は拒否（利用者入力を引数へ混ぜない） |
+| `argv_template` | `tuple[str, ...]` | `cli_exec` の引数。`executable` を除いた並び。登録時に固定します。依頼の値は引数へ展開しません（`--json-schema` へ固定のJSONを渡せます） |
 | `env_allowlist` | `tuple[str, ...]` | 環境変数名の形式 `^[A-Za-z_][A-Za-z0-9_]*$` に合うものだけ。重複は拒否。#569 と同じ規則（秘密に当たる名前は拒否） |
 | `permission` | `ExternalAgentPermissionProfile` | 上記 |
-| `provenance` | `str` | `user_installed` / `bundled`。実行ファイルの出所の宣言 |
+| `provenance` | `str` | `user_installed` / `bundled`。実行ファイルの出所の宣言。文字列以外は `ValueError` |
 
 どの項目にも、秘密の値を持たせません。値が `sk-` で始まる、または秘密に当たる名前のキーは、読込み時（`from_dict`）に拒否します。
 
@@ -60,7 +60,7 @@
 | `registration_id` | `str` | 登録済みであること |
 | `capability` | `str` | 登録の `capabilities` に含まれること |
 | `data_classes` | `tuple[str, ...]` | この依頼で実際に送るprivacy区分。登録の `permission.data_classes` の部分集合 |
-| `payload` | `Mapping[str, object]` | 送る要約。画像バイト列・メールアドレス様の文字列を含むと `payload_rejected` |
+| `payload` | `Mapping[str, object]` | 送る要約。生成時に入れ子ごと不変のスナップショット（dictは読み取り専用、listはtuple）へ固め、検問と送信の内容を同じにします。画像バイト列・メールアドレス様の文字列を含むと `payload_rejected`。深さは8まで、ノード数はルートを含めて10000までで、超えても `payload_rejected` です |
 
 ### AdmissionDecision（検問の結果。例外にしません）
 
@@ -69,10 +69,11 @@
 | `allowed` | 実行してよいなら `True` |
 | `reason_code` | 許可は `ok`。拒否は下の固定コード |
 | `runner_policy_args` | 許可時だけ。#569 の `RunnerPolicy` を作る値（argv・env_allowlist・timeout_s）。拒否時は `None` |
+| `lease_id` | 許可時だけ発行する不透明な文字列。`release` で枠を結びつけます。拒否時は `None` |
 
-拒否コード（固定）は、次の13個です。
+拒否コード（固定）は、次の14個です。
 
-- 登録まわり: `unknown_registration`、`registration_disabled`、`capability_not_registered`、`transport_unsupported`
+- 登録まわり: `unknown_registration`、`registration_disabled`、`capability_not_registered`、`transport_unsupported`、`executable_missing`
 - privacyまわり: `data_class_not_declared`、`data_class_forbidden`、`remote_not_allowed`、`consent_missing`、`payload_rejected`
 - 事前確認・上限まわり: `precheck_unconfirmed`、`precheck_stale`、`concurrency_exceeded`、`rate_limited`
 
@@ -91,29 +92,36 @@
 - `policy_lookup(data_class_id) -> DataClassPolicy | None`: 区分の方針です。
 - `policy_lookup` が `None`（未知の区分）なら `data_class_not_declared`。区分の `sensitivity` が `forbidden` なら `data_class_forbidden`。区分の `remote` が `never` なら `remote_not_allowed`（同意があっても送りません）。
 - 同意の保存と画面は #226 の担当です。本番の配線は、#226 と #1005 で行います。この部品は、関数が `False` を返す間は実行しません（未確認はfail-closed）。
+- 2つの関数が例外（`OSError` など）を投げた時も、呼び出し側へ出さず拒否します。`consent_lookup` の失敗は `consent_missing`、`policy_lookup` の失敗は `data_class_not_declared` です。
 
 ### 3. 事前確認（precheck）
 
-- `record_precheck(registration_id, ok, checked_at_ms, detail)` で、呼び出し側が結果を登録します。Claude CLIなら、ログイン確認の結果です。
-- 事前確認が1度も無い、または `ok=False` なら、`precheck_unconfirmed`。確認から `precheck_ttl_ms`（既定600000ms）を過ぎたら `precheck_stale`。時計は注入します（テストで固定するため）。
+- `record_precheck(registration_id, ok, checked_at_ms, detail, revision=None)` で、呼び出し側が結果を登録します。Claude CLIなら、ログイン確認の結果です。
+- 確認の開始時に `registration_revision(registration_id)` で登録の世代番号を控え、`revision` へ渡します。世代が今と違う時は、記録せず `False` を返します。確認中に `unregister` して再登録しても、古い確認が新しい登録を有効にしません。`revision=None` は、今の登録へ記録します。
+- `checked_at_ms` が `NaN` か無限大なら `ValueError` です。
+- 事前確認が1度も無い、または `ok=False` なら、`precheck_unconfirmed`。確認から `precheck_ttl_ms`（既定600000ms）を過ぎたら `precheck_stale`。時計は注入します（テストで固定するため）。`admit` と `capabilities` の `now_ms` が `NaN` か無限大の時は、時計が不正なので `precheck_stale`（`capabilities` は空）で拒否します。
 - この部品は、precheckの実行そのものはしません。実行は、registrationごとの Issue（Claudeは #1005）が担います。
 
 ### 4. 検問（`admit(request, now_ms)`）
 
 次の順に調べ、最初に当たった拒否コードで止めます。
 
-1. 登録の有無 → 無効化の有無 → capability → transport（`cli_exec` 以外は拒否）。
+1. 登録の有無 → 無効化の有無 → capability → transport（`cli_exec` 以外は拒否）→ 実行ファイル。
+   - `executable` が通常のファイルとして存在しなければ `executable_missing` です。
+   - 窓と同時実行は記録しません。Runnerの検査も残します。
 2. 依頼の `data_classes` が、登録の宣言の部分集合か。
 3. 各区分について、手順2の判定（未知・forbidden・remote never・同意なし）。
-4. `payload` の検査（画像バイト列、メールアドレス様の文字列。`image` が許されていない時は、画像キーも拒否）。
+4. `payload` の検査（画像バイト列、メールアドレス様の文字列。画像キーは、登録が `image` を持ち、かつ依頼の `data_classes` に画像区分が宣言され、手順3を通った時だけ許可）。子要素は、積む前にノード数の上限を確認します。
 5. 事前確認の有無と鮮度（手順3）。
 6. 同時実行数と、直近1時間の呼出し回数（スライディング窓。窓の記録は、最大 `max_calls_per_hour` 件で有界）。
 
-すべて通れば、同時実行数を1つ増やし、呼出しを記録し、`allowed=True` と `runner_policy_args` を返します。
+すべて通れば、同時実行数を1つ増やし、呼出しを記録し、`allowed=True`・`runner_policy_args`・`lease_id` を返します。
 
-### 5. 解放（`release(request_id)`）
+### 5. 解放（`release(request_id, lease_id=None)`）
 
-実行が終わったら必ず呼びます。呼ばれない場合に備え、各依頼は `timeout_s` の2倍で、自動的に解放されます（時計は注入）。二重解放は、何もしません。
+実行が終わったら必ず呼びます。呼ばれない場合に備え、各依頼は `timeout_s` の2倍に5秒を足した時間で、自動的に解放されます（時計は注入）。5秒は、Runnerが停止後に子プロセスの終了を待つ最大時間で、終了確認の前に枠を空けないための余裕です。二重解放は、何もしません。
+
+`lease_id` を渡した時は、今の枠の `lease_id` と一致する時だけ解放します。自動解放の後に同じ `request_id` が再び許可された時、遅れた `release` が新しい枠を消さないためです。`None` は `request_id` だけで解放します。1時間の呼出し回数の窓は、`release` しても戻しません。
 
 ### 6. 能力の問合せ（`capabilities(registration_id, now_ms)`）
 
@@ -128,6 +136,8 @@
 - `set_enabled(registration_id, enabled)` で無効化できます（`registration_disabled` の元）。
 - `runner_policy_args` は `RunnerPolicyArgs`（`argv`・`env_allowlist`・`timeout_s`）、`capabilities()` は `AgentCapabilities` を返します。
 - 実行中の `request_id` を再度 `admit` すると `concurrency_exceeded` です。依頼の `data_classes` は1件以上です。
+- メールアドレス様の判定は、`@` を探してから前後を調べる線形時間の方法です。`@` の無い長い文字列で、正規表現を使いません。
+- 1時間の窓の掃除は、先頭だけでなく全件を見ます。窓は最大 `max_calls_per_hour` 件で有界です。
 - 画像を送るprivacy区分は、IDに `image`・`screenshot`・`screen_capture` を含むものとみなします。
 - 秘密名の判定は、#569 の `is_secret_name`（公開名）を共有します。
 
@@ -147,12 +157,22 @@
 | 10 | 同時実行が上限 | `concurrency_exceeded`。`release` 後は通る |
 | 11 | 1時間の呼出し回数が上限 | `rate_limited`。窓を過ぎると通る |
 | 12 | `payload` にメールアドレス様・画像バイト列 | `payload_rejected` |
-| 13 | 自動解放（`timeout_s` の2倍） | 解放されて通る |
-| 14 | 登録の拒否（`read_only=False`、秘密の値、キー参照のauth、`{` を含む引数、秘密名のenv） | `ValueError` |
+| 13 | 自動解放（`timeout_s` の2倍 + 5秒） | 直前は埋まり、その時刻に解放されて通る |
+| 14 | 登録の拒否（`read_only=False`、秘密の値、キー参照のauth、秘密名のenv、不正なポート、文字列でない `provenance`・要素） | `ValueError`。固定JSONを含む引数は登録できる |
 | 15 | `from_dict` の未知キー・不足キー | `ValueError` |
 | 16 | `capabilities()` | 有効な事前確認がある時だけ値を返す |
 | 17 | 検問の順序 | 複数の違反が重なる時は、上の順で最初のコード |
 | 18 | `runner_policy_args` から `RunnerPolicy` を作れる | 例外なし（fakeの実行ファイルで） |
+| 20 | 依頼の生成後に元のpayloadを変える | 依頼の中身は変わらない |
+| 21〜22 | 深さ・ノード数の上限超過、巨大配列 | `payload_rejected`。大きなキューを作らない |
+| 23 | `@` の無い2万文字のメール様判定 | 線形時間で終わる |
+| 24 | 確認中に登録が差し替わる | 古い世代の確認は記録されず、新登録は `precheck_unconfirmed` |
+| 25 | `NaN`・無限大の時刻 | 記録は `ValueError`、検問は `precheck_stale`、能力問合せは空 |
+| 26 | 時刻が逆順の窓 | 期限切れが残らない |
+| 27 | 判定関数が例外 | `consent_missing` / `data_class_not_declared` |
+| 28 | 画像キー | 依頼が画像区分を宣言し検査を通った時だけ許可 |
+| 29 | 実行ファイルが無い | `executable_missing`。窓・同時実行は記録しない |
+| 30〜31 | 遅れた `release`、`release` 後の窓 | 新しい枠を消さない。窓は戻らない |
 
 ## 完了条件
 
@@ -201,14 +221,14 @@
 
 ## 計測
 
-fake登録で `admit` を1000回続けた時間（2026-12-13、このPC、`time.perf_counter`）です。
+fake登録で `admit` を1000回続けた時間（2026-12-13、このPC、`time.perf_counter`）です。実行ファイルの存在確認（`stat`）を含みます。
 
 | 指標 | 値 |
 |---|---|
-| p50 | 約24.6マイクロ秒 |
-| p95 | 約41.0マイクロ秒 |
+| p50 | 約480マイクロ秒 |
+| p95 | 約740マイクロ秒 |
 
-各回で `record_precheck`（事前確認の更新）を含めて測っているため、検問だけならこれ以下です。1000回で最大 `max_calls_per_hour` 件の窓を保つよう、1回ごとに40秒進めた時計を注入しました。
+測ったのは `admit` だけです（事前確認の更新は含みません）。検問へ実行ファイルの存在確認が加わったため、以前の約25マイクロ秒から増えています。時計は1回ごとに130秒進めて注入し、窓が上限へ達しないようにしました。
 
 ## 賢者ミスクへの寄与
 

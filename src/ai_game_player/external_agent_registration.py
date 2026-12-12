@@ -10,9 +10,12 @@ from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
+import math
 from pathlib import Path
 import re
 import threading
+from types import MappingProxyType
+import uuid
 from urllib.parse import urlsplit
 
 from ai_game_player.data_class_policy import DataClassPolicy
@@ -22,11 +25,14 @@ from ai_game_player.external_agent_runner import REQUEST_ID_PATTERN, is_secret_n
 IDENTIFIER_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 # privacy区分IDの形（data_class_policy と同じ）
 DATA_CLASS_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]*")
-EMAIL_LIKE_PATTERN = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+# メール様判定で、@の直後からドメイン部（空白と@以外の連続）を線形時間で切り出す
+EMAIL_DOMAIN_PATTERN = re.compile(r"[^\s@]*")
 # 環境変数名の形式（先頭は英字かアンダースコア、以降は英数字とアンダースコア）
 ENV_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 HOUR_MS = 3_600_000
 DEFAULT_PRECHECK_TTL_MS = 600_000
+# Runnerが停止後に子プロセスの終了を待つ最大秒数。自動解放の余裕に足す
+RUNNER_STOP_GRACE_S = 5.0
 # payloadの走査を有界にするための上限
 MAX_PAYLOAD_DEPTH = 8
 MAX_PAYLOAD_NODES = 10_000
@@ -43,6 +49,7 @@ REASON_CODES = (
     "registration_disabled",
     "capability_not_registered",
     "transport_unsupported",
+    "executable_missing",
     "data_class_not_declared",
     "data_class_forbidden",
     "remote_not_allowed",
@@ -250,7 +257,7 @@ class ExternalAgentPermissionProfile:
 #     "modalities": "text / json / image",
 #     "stdin_format": "jsonのみ",
 #     "stdout_format": "jsonのみ",
-#     "argv_template": "cli_execの引数（executableを除く）",
+#     "argv_template": "cli_execの引数（executableを除く）。登録時に固定し、依頼の値は展開しない",
 #     "env_allowlist": "子へ渡す環境変数名",
 #     "permission": "Permission宣言",
 #     "provenance": "user_installed / bundled"
@@ -275,7 +282,7 @@ class ExternalAgentRegistration:
 
     # {
     #   "責務": "登録の各値を検査し、契約外ならValueErrorにする",
-    #   "処理": ["識別子と列挙を調べる", "transportごとの必須・禁止項目を調べる", "引数・環境変数名の形式・重複・秘密を調べる", "modalitiesと画像宣言を調べる"],
+    #   "処理": ["識別子と列挙とprovenanceを調べる", "transportごとの必須・禁止項目とendpointのポートを調べる", "引数の秘密と環境変数名の形式・重複・秘密を調べる", "modalitiesと画像宣言を調べる"],
     #   "引数": [],
     #   "戻り値": []
     # }
@@ -312,7 +319,7 @@ class ExternalAgentRegistration:
             raise ValueError("imageは画像を送るprivacy区分を宣言した時だけ使えます")
         if self.stdin_format != "json" or self.stdout_format != "json":
             raise ValueError("stdin_format・stdout_formatはv1ではjsonのみです")
-        if self.provenance not in PROVENANCES:
+        if not isinstance(self.provenance, str) or self.provenance not in PROVENANCES:
             raise ValueError("provenanceが不正です")
         self._check_transport_fields()
         if not isinstance(self.argv_template, tuple):
@@ -320,10 +327,6 @@ class ExternalAgentRegistration:
         for arg in self.argv_template:
             if not isinstance(arg, str) or arg == "":
                 raise ValueError("argv_templateは空でない文字列にしてください")
-            if "{" in arg:
-                raise ValueError(
-                    "argv_templateに{を含められません（利用者入力を混ぜない）"
-                )
             _reject_secret_value(arg, "argv_template")
         if not isinstance(self.env_allowlist, tuple):
             raise ValueError("env_allowlistはtupleにしてください")
@@ -360,6 +363,7 @@ class ExternalAgentRegistration:
             try:
                 parts = urlsplit(self.endpoint)
                 host = parts.hostname
+                port = parts.port
             except ValueError as exc:
                 raise ValueError("endpointのURLが不正です") from exc
             if parts.scheme not in ("http", "https") or host not in LOOPBACK_HOSTS:
@@ -368,6 +372,8 @@ class ExternalAgentRegistration:
                 )
             if parts.username or parts.password:
                 raise ValueError("endpointに認証情報は入れられません")
+            if port is not None and not 1 <= port <= 65535:
+                raise ValueError("endpointのポートは1〜65535にしてください")
         elif self.endpoint is not None:
             raise ValueError("endpointはlocal_httpだけで使えます")
         if kind in (TransportKind.APP_SERVER, TransportKind.DESKTOP_WORKFLOW):
@@ -413,6 +419,9 @@ class ExternalAgentRegistration:
             if key in values:
                 if not isinstance(values[key], (list, tuple, set, frozenset)):
                     raise ValueError(f"{key}は配列にしてください")
+                # frozensetへ変える前に、各要素が文字列か調べる（TypeErrorを出さない）
+                if not all(isinstance(item, str) for item in values[key]):  # type: ignore[attr-defined]
+                    raise ValueError(f"{key}の要素は文字列にしてください")
                 values[key] = frozenset(values[key])  # type: ignore[arg-type]
         for key in ("argv_template", "env_allowlist"):
             if key in values:
@@ -451,13 +460,61 @@ class ExternalAgentRegistration:
 
 
 # {
+#   "責務": "固めたpayloadの中で、上限超過・固められない値を表す目印。検問で必ず拒否される",
+#   "フィールド": {}
+# }
+class _RejectedNode:
+    pass
+
+
+_REJECTED_NODE = _RejectedNode()
+
+
+# {
+#   "責務": "payloadを入れ子ごと不変のスナップショットへ固める（dict→読み取り専用Mapping、list→tuple、set→frozenset、bytearray→bytes）",
+#   "処理": ["ノード数を数え、深さ・ノード数の上限を超えたら目印に置き換える", "Mapping・配列・集合を再帰的に固める", "それ以外の値はそのまま返す（検問が型を調べる）"],
+#   "引数": {"value": "固める値", "depth": "現在の深さ（ルートは0）", "budget": "走査したノード数を数える1要素のリスト"},
+#   "戻り値": {"frozen": "不変にした値。上限超過は_REJECTED_NODE"}
+# }
+def _freeze_payload(value: object, depth: int, budget: list[int]) -> object:
+    budget[0] += 1
+    if budget[0] > MAX_PAYLOAD_NODES or depth > MAX_PAYLOAD_DEPTH:
+        return _REJECTED_NODE
+    if isinstance(value, Mapping):
+        frozen_map: dict[object, object] = {}
+        for key, item in value.items():
+            if budget[0] > MAX_PAYLOAD_NODES:
+                frozen_map[key] = _REJECTED_NODE
+                break
+            frozen_map[key] = _freeze_payload(item, depth + 1, budget)
+        return MappingProxyType(frozen_map)
+    if isinstance(value, (list, tuple, set, frozenset)):
+        items: list[object] = []
+        for item in value:
+            if budget[0] > MAX_PAYLOAD_NODES:
+                items.append(_REJECTED_NODE)
+                break
+            items.append(_freeze_payload(item, depth + 1, budget))
+        if isinstance(value, (set, frozenset)):
+            try:
+                return frozenset(items)
+            except TypeError:
+                # 固めた結果がhashできない要素は、集合に入れられないので拒否対象にする
+                return _REJECTED_NODE
+        return tuple(items)
+    if isinstance(value, (bytearray, memoryview)):
+        return bytes(value)
+    return value
+
+
+# {
 #   "責務": "1回の依頼（不変）。何を送るかを宣言する",
 #   "フィールド": {
 #     "request_id": "RunnerRequestと同じ規則",
 #     "registration_id": "登録ID",
 #     "capability": "呼ぶ能力",
 #     "data_classes": "実際に送るprivacy区分（1件以上）",
-#     "payload": "送る要約"
+#     "payload": "送る要約。生成時に入れ子ごと不変のスナップショットへ固める"
 #   }
 # }
 @dataclass(frozen=True)
@@ -470,7 +527,7 @@ class ExternalAgentRequest:
 
     # {
     #   "責務": "依頼の形を検査する（登録済みかはadmitが判定する）",
-    #   "処理": ["request_idの形", "区分IDの形", "payloadがMappingか"],
+    #   "処理": ["request_idの形", "区分IDの形", "payloadがMappingか", "payloadを不変のスナップショットへ固める"],
     #   "引数": [],
     #   "戻り値": []
     # }
@@ -486,6 +543,8 @@ class ExternalAgentRequest:
         _check_data_class_ids(self.data_classes, "data_classes")
         if not isinstance(self.payload, Mapping):
             raise ValueError("payloadは辞書にしてください")
+        # 呼び出し側が後から元のオブジェクトを変えても、検問と送信の内容が同じになるよう固める
+        object.__setattr__(self, "payload", _freeze_payload(self.payload, 0, [0]))
 
 
 # {
@@ -504,7 +563,8 @@ class RunnerPolicyArgs:
 #   "フィールド": {
 #     "allowed": "実行してよいか",
 #     "reason_code": "許可はok。拒否は固定コード",
-#     "runner_policy_args": "許可時だけ。拒否時はNone"
+#     "runner_policy_args": "許可時だけ。拒否時はNone",
+#     "lease_id": "許可時だけ発行する不透明な文字列。releaseで枠を結びつける。拒否時はNone"
 #   }
 # }
 @dataclass(frozen=True)
@@ -512,6 +572,7 @@ class AdmissionDecision:
     allowed: bool
     reason_code: str
     runner_policy_args: RunnerPolicyArgs | None = None
+    lease_id: str | None = None
 
 
 # {
@@ -535,8 +596,26 @@ def _deny(code: str) -> AdmissionDecision:
 
 
 # {
+#   "責務": "文字列がメールアドレス様（local@domain.tld）か、線形時間で判定する",
+#   "処理": ["@が無ければ即False", "各@について直前が空白・@でないか調べる", "直後のドメイン部に、前後に1文字以上ある.があるか調べる"],
+#   "引数": {"text": "調べる文字列"},
+#   "戻り値": {"found": "メール様ならTrue"}
+# }
+def _looks_like_email(text: str) -> bool:
+    at = text.find("@")
+    while at != -1:
+        if at > 0 and not text[at - 1].isspace() and text[at - 1] != "@":
+            domain = EMAIL_DOMAIN_PATTERN.match(text, at + 1).group()  # type: ignore[union-attr]
+            dot = domain.find(".", 1)
+            if dot != -1 and dot <= len(domain) - 2:
+                return True
+        at = text.find("@", at + 1)
+    return False
+
+
+# {
 #   "責務": "payloadに送ってはいけないもの（画像バイト列・メール様文字列・許可外の画像キー）が無いか調べる",
-#   "処理": ["幅優先で走査し、深さとノード数で打ち切る", "bytes系・メール様文字列・画像キーを検出する"],
+#   "処理": ["幅優先で走査し、深さとノード数で打ち切る", "子要素をキューへ積む前に、全体のノード数が上限を超えないか確認する", "bytes系・メール様文字列・画像キーを検出する"],
 #   "引数": {"payload": "送る要約", "allow_image": "画像を許すか"},
 #   "戻り値": {"ok": "問題がなければTrue"}
 # }
@@ -551,19 +630,24 @@ def _payload_is_clean(payload: Mapping[str, object], allow_image: bool) -> bool:
         if isinstance(node, (bytes, bytearray, memoryview)):
             return False
         if isinstance(node, str):
-            if EMAIL_LIKE_PATTERN.search(node):
+            if _looks_like_email(node):
                 return False
         elif isinstance(node, Mapping):
+            # 処理済み + キュー内 + これから積む数が上限を超えるなら、積まずに拒否する
+            if visited + len(queue) + len(node) > MAX_PAYLOAD_NODES:
+                return False
             for key, value in node.items():
                 if not isinstance(key, str):
                     return False
                 lowered = key.lower()
-                if EMAIL_LIKE_PATTERN.search(key):
+                if _looks_like_email(key):
                     return False
                 if not allow_image and any(m in lowered for m in IMAGE_KEY_MARKERS):
                     return False
                 queue.append((value, depth + 1))
         elif isinstance(node, (list, tuple, set, frozenset)):
+            if visited + len(queue) + len(node) > MAX_PAYLOAD_NODES:
+                return False
             queue.extend((item, depth + 1) for item in node)
         elif node is not None and not isinstance(node, (bool, int, float)):
             return False
@@ -574,9 +658,10 @@ def _payload_is_clean(payload: Mapping[str, object], allow_image: bool) -> bool:
 #   "責務": "外部Agentの登録と、実行前の検問（fail-closed）を持つ。起動はしない",
 #   "フィールド": {
 #     "_registrations": "登録ID→登録",
+#     "_revisions": "登録ID→登録ごとの世代番号（登録のたびに増える）",
 #     "_disabled": "無効化した登録ID",
 #     "_prechecks": "登録ID→(ok, 確認時刻ms, detail)",
-#     "_active": "request_id→(登録ID, 自動解放時刻ms)",
+#     "_active": "request_id→(登録ID, 自動解放時刻ms, lease_id)",
 #     "_calls": "登録ID→直近1時間の呼出し時刻（最大max_calls_per_hour件）",
 #     "_consent_lookup": "区分IDの同意の有無を返す関数",
 #     "_policy_lookup": "区分IDのDataClassPolicyを返す関数（未知はNone）",
@@ -602,15 +687,17 @@ class ExternalAgentRegistry:
         self._policy_lookup = policy_lookup
         self._precheck_ttl_ms = precheck_ttl_ms
         self._registrations: dict[str, ExternalAgentRegistration] = {}
+        self._revisions: dict[str, int] = {}
+        self._revision_counter = 0
         self._disabled: set[str] = set()
         self._prechecks: dict[str, tuple[bool, float, str]] = {}
-        self._active: dict[str, tuple[str, float]] = {}
+        self._active: dict[str, tuple[str, float, str]] = {}
         self._calls: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
 
     # {
     #   "責務": "登録を追加する。重複は上書きせずValueError。登録しただけでは実行を許さない",
-    #   "処理": ["型を調べる", "重複を調べる", "保持する"],
+    #   "処理": ["型を調べる", "重複を調べる", "保持して新しい世代番号を振る"],
     #   "引数": {"registration": "登録"},
     #   "戻り値": []
     # }
@@ -623,24 +710,37 @@ class ExternalAgentRegistry:
                     "registration_idが重複しています（先にunregisterしてください）"
                 )
             self._registrations[registration.registration_id] = registration
+            self._revision_counter += 1
+            self._revisions[registration.registration_id] = self._revision_counter
 
     # {
     #   "責務": "登録と、その事前確認・呼出し記録・実行中の記録を消す",
-    #   "処理": ["各辞書から取り除く"],
+    #   "処理": ["各辞書から取り除く（世代番号も消す）"],
     #   "引数": {"registration_id": "登録ID"},
     #   "戻り値": {"removed": "登録があって消したらTrue"}
     # }
     def unregister(self, registration_id: str) -> bool:
         with self._lock:
             existed = self._registrations.pop(registration_id, None) is not None
+            self._revisions.pop(registration_id, None)
             self._disabled.discard(registration_id)
             self._prechecks.pop(registration_id, None)
             self._calls.pop(registration_id, None)
             for rid in [
-                r for r, (reg, _) in self._active.items() if reg == registration_id
+                r for r, (reg, _, _) in self._active.items() if reg == registration_id
             ]:
                 del self._active[rid]
             return existed
+
+    # {
+    #   "責務": "登録の今の世代番号を返す。事前確認の開始時に控え、record_precheckへ渡すために使う",
+    #   "処理": ["世代番号を引く"],
+    #   "引数": {"registration_id": "登録ID"},
+    #   "戻り値": {"revision": "世代番号。未登録はNone"}
+    # }
+    def registration_revision(self, registration_id: str) -> int | None:
+        with self._lock:
+            return self._revisions.get(registration_id)
 
     # {
     #   "責務": "登録を無効化・再有効化する（無効中はregistration_disabled）",
@@ -659,33 +759,50 @@ class ExternalAgentRegistry:
 
     # {
     #   "責務": "呼び出し側が行った事前確認（ログイン確認など）の結果を記録する",
-    #   "処理": ["登録の有無を調べる", "結果・時刻・詳細を保持する"],
-    #   "引数": {"registration_id": "登録ID", "ok": "確認が成功したか", "checked_at_ms": "確認時刻ms", "detail": "診断用の短い文字列（秘密を入れない）"},
-    #   "戻り値": []
+    #   "処理": ["時刻が有限か調べる", "世代番号が指定されていれば現在の登録と一致するか調べる", "結果・時刻・詳細を保持する"],
+    #   "引数": {"registration_id": "登録ID", "ok": "確認が成功したか", "checked_at_ms": "確認時刻ms（NaN・infはValueError）", "detail": "診断用の短い文字列（秘密を入れない）", "revision": "確認を始めた時のregistration_revision。Noneなら現在の登録へ記録"},
+    #   "戻り値": {"recorded": "記録したらTrue。世代が違う（確認中に登録が差し替わった）・登録が無いのに世代を指定した時はFalse"}
     # }
     def record_precheck(
-        self, registration_id: str, ok: bool, checked_at_ms: float, detail: str = ""
-    ) -> None:
+        self,
+        registration_id: str,
+        ok: bool,
+        checked_at_ms: float,
+        detail: str = "",
+        revision: int | None = None,
+    ) -> bool:
+        checked_at = float(checked_at_ms)
+        if not math.isfinite(checked_at):
+            raise ValueError("checked_at_msは有限の数値にしてください")
         with self._lock:
             if registration_id not in self._registrations:
+                if revision is not None:
+                    return False
                 raise ValueError("未登録のregistration_idです")
+            if revision is not None and revision != self._revisions.get(
+                registration_id
+            ):
+                return False
             # 文字列以外（int・None等）も例外にせず、文字列化してから切り詰める
             self._prechecks[registration_id] = (
                 bool(ok),
-                float(checked_at_ms),
+                checked_at,
                 str(detail)[:200],
             )
+            return True
 
     # {
     #   "責務": "事前確認が有効（okかつ鮮度内）か判定する。ロック内で呼ぶ",
-    #   "処理": ["記録の有無とokを調べる", "経過時間をttlと比べる"],
+    #   "処理": ["現在時刻が有限か調べる（不正な時計はfail-closed）", "記録の有無とokを調べる", "経過時間をttlと比べる"],
     #   "引数": {"registration_id": "登録ID", "now_ms": "現在時刻ms"},
-    #   "戻り値": {"code": "有効ならNone。無ければprecheck_unconfirmed、古ければprecheck_stale"}
+    #   "戻り値": {"code": "有効ならNone。無ければprecheck_unconfirmed、古い・時計が不正ならprecheck_stale"}
     # }
     def _precheck_problem(self, registration_id: str, now_ms: float) -> str | None:
         record = self._prechecks.get(registration_id)
         if record is None or not record[0]:
             return "precheck_unconfirmed"
+        if not math.isfinite(now_ms):
+            return "precheck_stale"
         age = now_ms - record[1]
         if age < 0 or age > self._precheck_ttl_ms:
             return "precheck_stale"
@@ -693,41 +810,57 @@ class ExternalAgentRegistry:
 
     # {
     #   "責務": "期限切れの自動解放と、1時間を過ぎた呼出し記録の掃除をする。ロック内で呼ぶ",
-    #   "処理": ["解放時刻を過ぎた実行中記録を消す", "窓の外の呼出し時刻を捨てる"],
+    #   "処理": ["時計が有限でなければ何も消さない", "解放時刻を過ぎた実行中記録を消す", "窓の記録を全件走査して期限切れを除く（窓は最大max_calls_per_hour件）"],
     #   "引数": {"now_ms": "現在時刻ms"},
     #   "戻り値": []
     # }
     def _purge(self, now_ms: float) -> None:
-        for rid in [r for r, (_, expires) in self._active.items() if now_ms >= expires]:
+        if not math.isfinite(now_ms):
+            return
+        for rid in [
+            r for r, (_, expires, _) in self._active.items() if now_ms >= expires
+        ]:
             del self._active[rid]
         for window in self._calls.values():
-            while window and now_ms - window[0] >= HOUR_MS:
-                window.popleft()
+            # 時刻が逆順に記録されても取りこぼさないよう、先頭だけでなく全件を見る
+            alive = [t for t in window if now_ms - t < HOUR_MS]
+            if len(alive) != len(window):
+                window.clear()
+                window.extend(alive)
 
     # {
     #   "責務": "区分ごとに方針と同意を調べ、最初に当たった拒否コードを返す",
-    #   "処理": ["policy_lookupで未知・forbidden・remote neverを判定", "consent_lookupで同意を判定"],
+    #   "処理": ["policy_lookupで未知・forbidden・remote neverを判定（例外は未宣言扱い）", "consent_lookupで同意を判定（例外は同意なし扱い）"],
     #   "引数": {"data_classes": "依頼の区分ID"},
     #   "戻り値": {"code": "問題なければNone。あれば拒否コード"}
     # }
     def _privacy_problem(self, data_classes: tuple[str, ...]) -> str | None:
         for class_id in data_classes:
-            policy = self._policy_lookup(class_id)
+            try:
+                policy = self._policy_lookup(class_id)
+            except Exception:
+                # 方針を確認できない区分は送らない（fail-closed）
+                return "data_class_not_declared"
             if policy is None:
                 return "data_class_not_declared"
             if policy.sensitivity == "forbidden":
                 return "data_class_forbidden"
             if policy.remote == "never":
                 return "remote_not_allowed"
-            if self._consent_lookup(class_id) is not True:
+            try:
+                consented = self._consent_lookup(class_id) is True
+            except Exception:
+                # 同意を確認できないものは実行しない（fail-closed）
+                return "consent_missing"
+            if not consented:
                 return "consent_missing"
         return None
 
     # {
     #   "責務": "依頼を検問する。設計書の順に調べ、最初の拒否コードで止める。例外にしない",
-    #   "処理": ["登録・無効化・capability・transport", "区分の部分集合", "方針と同意", "payload", "事前確認", "同時実行と呼出し回数", "許可なら記録して制限値を返す"],
+    #   "処理": ["登録・無効化・capability・transport", "実行ファイルの存在", "区分の部分集合", "方針と同意", "payload（画像キーは依頼が画像区分を宣言した時だけ許可）", "事前確認", "同時実行と呼出し回数", "許可ならlease_idを発行し、記録して制限値を返す"],
     #   "引数": {"request": "依頼", "now_ms": "現在時刻ms（注入）"},
-    #   "戻り値": {"decision": "AdmissionDecision"}
+    #   "戻り値": {"decision": "AdmissionDecision。許可時はlease_idを持つ"}
     # }
     def admit(self, request: ExternalAgentRequest, now_ms: float) -> AdmissionDecision:
         with self._lock:
@@ -741,21 +874,34 @@ class ExternalAgentRegistry:
                 return _deny("capability_not_registered")
             if registration.transport_kind is not TransportKind.CLI_EXEC:
                 return _deny("transport_unsupported")
+            try:
+                executable_ok = Path(registration.executable or "").is_file()
+            except OSError:
+                executable_ok = False
+            if not executable_ok:
+                return _deny("executable_missing")
             permission = registration.permission
             if not set(request.data_classes) <= set(permission.data_classes):
                 return _deny("data_class_not_declared")
             problem = self._privacy_problem(request.data_classes)
             if problem is not None:
                 return _deny(problem)
-            if not _payload_is_clean(
-                request.payload, "image" in registration.modalities
-            ):
+            # 画像キーは、登録がimageを持ち、かつ依頼が画像区分を宣言した時だけ許す
+            # （宣言した区分は、ここまでの方針・同意の検査を通っている）
+            allow_image = "image" in registration.modalities and any(
+                marker in class_id
+                for class_id in request.data_classes
+                for marker in IMAGE_DATA_CLASS_MARKERS
+            )
+            if not _payload_is_clean(request.payload, allow_image):
                 return _deny("payload_rejected")
             problem = self._precheck_problem(request.registration_id, now_ms)
             if problem is not None:
                 return _deny(problem)
             running = sum(
-                1 for reg, _ in self._active.values() if reg == request.registration_id
+                1
+                for reg, _, _ in self._active.values()
+                if reg == request.registration_id
             )
             if (
                 request.request_id in self._active
@@ -766,30 +912,39 @@ class ExternalAgentRegistry:
             if len(window) >= permission.max_calls_per_hour:
                 return _deny("rate_limited")
             window.append(now_ms)
+            lease_id = uuid.uuid4().hex
+            # Runnerは停止後に最大RUNNER_STOP_GRACE_S秒待つので、その分を足して枠を空ける
+            expires = now_ms + (permission.timeout_s * 2 + RUNNER_STOP_GRACE_S) * 1000.0
             self._active[request.request_id] = (
                 request.registration_id,
-                now_ms + permission.timeout_s * 2000.0,
+                expires,
+                lease_id,
             )
             args = RunnerPolicyArgs(
                 argv=(registration.executable or "", *registration.argv_template),
                 env_allowlist=registration.env_allowlist,
                 timeout_s=float(permission.timeout_s),
             )
-            return AdmissionDecision(True, "ok", args)
+            return AdmissionDecision(True, "ok", args, lease_id)
 
     # {
-    #   "責務": "実行が終わった依頼の同時実行枠を解放する（二重解放は何もしない）",
-    #   "処理": ["実行中の記録から取り除く"],
-    #   "引数": {"request_id": "依頼ID"},
+    #   "責務": "実行が終わった依頼の同時実行枠を解放する（二重解放は何もしない）。呼出し回数の窓は戻さない",
+    #   "処理": ["lease_idが渡されたら、現在の枠のlease_idと一致する時だけ取り除く", "lease_idがNoneならrequest_idだけで取り除く"],
+    #   "引数": {"request_id": "依頼ID", "lease_id": "admitが発行したlease_id。遅れたreleaseが同じrequest_idの新しい枠を消さないために使う"},
     #   "戻り値": []
     # }
-    def release(self, request_id: str) -> None:
+    def release(self, request_id: str, lease_id: str | None = None) -> None:
         with self._lock:
-            self._active.pop(request_id, None)
+            entry = self._active.get(request_id)
+            if entry is None:
+                return
+            if lease_id is not None and entry[2] != lease_id:
+                return
+            del self._active[request_id]
 
     # {
     #   "責務": "事前確認が有効な登録だけ、能力と入力の種類を返す",
-    #   "処理": ["登録の有無・無効化・事前確認の鮮度を調べる", "有効なら集合を返す"],
+    #   "処理": ["登録の有無・無効化・事前確認の鮮度（時計が不正なら無効）を調べる", "有効なら集合を返す"],
     #   "引数": {"registration_id": "登録ID", "now_ms": "現在時刻ms（注入）"},
     #   "戻り値": {"result": "AgentCapabilities。無効なら空の集合"}
     # }
