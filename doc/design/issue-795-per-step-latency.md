@@ -16,6 +16,7 @@
 - `LegacyEventAdapter` に `record_count` と `records_from(start)` を追加し、新規分だけを複製できるようにします。
 - `DecisionTraceStore` は投影結果とconsume位置をcacheし、新規recordだけ反映します（`_read_view`）。
 - `recent_actions` は新しい順に走査し、件数が揃った時点で止めます。結果は呼出側へ複製して返し、cacheを守ります。
+- メモリ: 直近K件（`TRACE_VIEW_WINDOW = 256`）だけ保持し、古い分は永続済みのJournalから必要時だけ読みます。窓から落としたtraceは索引からも消します。窓内で対象が見つからない・件数が足りない場合（`recent` のlimitが窓を超える場合、`recent_actions` が窓内で足りない場合、receipt・outcome・停止記録の対象が窓外の場合）だけ、cacheを更新せずJournal全件を従来どおり投影して同じ結果を返します。窓外へのpatchは全件投影で反映されます。
 - イベントの内容・順序・Journalの検証・起動時の全件復旧は変えません。旧JSON（adapterなし）の経路も従来どおりです。
 
 ## 代替案

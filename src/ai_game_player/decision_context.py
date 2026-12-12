@@ -4,6 +4,7 @@ from hashlib import sha256
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, Protocol
 from uuid import uuid4
 
@@ -21,6 +22,15 @@ from ai_game_player.outcome import OutcomeAssessment
 
 if TYPE_CHECKING:
     from ai_game_player.fusion_context import MethodContributionReport
+
+
+# {
+#   責務: [TRACE_VIEW_WINDOW: DecisionTraceStoreがメモリに保持する直近trace件数の上限]
+#   補足: [履歴はSession Journal(events.db)へ永続済みのため、手元には直近だけ持つ。判断が参照するのは直近5件と実行直後のtraceで、256件はその数十倍の余裕を持ち、窓外へ届く操作だけ全件読込みへ戻る]
+# }
+TRACE_VIEW_WINDOW = 256
+# 窓内に対象がない場合を、公開メソッドの結果(True/None/False)と区別する印
+_TRACE_MISS = object()
 
 
 @dataclass(frozen=True)
@@ -505,9 +515,13 @@ class DecisionTraceStore:
         self.path = path
         self.event_adapter = event_adapter
         # Journal adapter使用時の増分投影cache（consumed件のadapter recordを反映済み）
+        # 直近TRACE_VIEW_WINDOW件だけを保持する。古い分は永続済みJournalから必要時だけ読む
         self._projected_cache: list[dict[str, Any]] = []
         self._projected_index: dict[tuple[str, str], dict[str, Any]] = {}
+        # Journal上で消費済みのrecord件数（窓の大きさとは別）
         self._projected_consumed = 0
+        # 窓から落としたtraceがあるか（Trueなら窓は全履歴の一部）
+        self._trace_evicted = False
 
     # {
     #   責務: [append: 判断と任意の信頼性検査結果をtraceへ確定する]
@@ -580,7 +594,27 @@ class DecisionTraceStore:
     def mark_action_not_executed(
         self, snapshot_id: str, action_id: str, reason: str
     ) -> bool:
-        entries = self._read_view()
+        for entries in self._trace_views():
+            result = self._mark_action_not_executed_in(
+                entries, snapshot_id, action_id, reason
+            )
+            if result is not _TRACE_MISS:
+                return result
+        return False
+
+    # {
+    #   責務: [_mark_action_not_executed_in: 指定した投影済みtrace一覧だけを対象にmark_action_not_executedの探索と更新を行う]
+    #   処理: [新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す]
+    #   引数: [entries: 探索対象のtrace一覧（窓内または全件）, その他は公開メソッドと同じ]
+    #   戻り値: [Any: 公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS]
+    # }
+    def _mark_action_not_executed_in(
+        self,
+        entries: list[dict[str, Any]],
+        snapshot_id: str,
+        action_id: str,
+        reason: str,
+    ) -> Any:
         for entry in reversed(entries):
             if (
                 entry.get("snapshot_id") == snapshot_id
@@ -599,7 +633,7 @@ class DecisionTraceStore:
                     {"execution_status": "blocked", "execution_block_reason": reason},
                 )
                 return True
-        return False
+        return _TRACE_MISS
 
     # {
     #   責務: [append_rejection: 拒否したprovider判断を実行可能な選択と区別して監査履歴へ保存する]
@@ -742,7 +776,33 @@ class DecisionTraceStore:
         *,
         action_generation: int | None = None,
     ) -> bool:
-        entries = self._read_view()
+        for entries in self._trace_views():
+            result = self._record_action_outcome_in(
+                entries,
+                snapshot_id,
+                action_id,
+                outcome,
+                action_generation=action_generation,
+            )
+            if result is not _TRACE_MISS:
+                return result
+        return False
+
+    # {
+    #   責務: [_record_action_outcome_in: 指定した投影済みtrace一覧だけを対象にrecord_action_outcomeの探索と更新を行う]
+    #   処理: [新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す]
+    #   引数: [entries: 探索対象のtrace一覧（窓内または全件）, その他は公開メソッドと同じ]
+    #   戻り値: [Any: 公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS]
+    # }
+    def _record_action_outcome_in(
+        self,
+        entries: list[dict[str, Any]],
+        snapshot_id: str,
+        action_id: str,
+        outcome: dict[str, Any],
+        *,
+        action_generation: int | None = None,
+    ) -> Any:
         for entry in reversed(entries):
             receipt = _execution_receipt_for_entry(entry)
             if receipt is None:
@@ -761,7 +821,7 @@ class DecisionTraceStore:
             ):
                 self._update_entry(entries, entry, {"action_outcome": outcome})
                 return True
-        return False
+        return _TRACE_MISS
 
     # {
     #   責務: [record_execution_receipt: planned traceへ同じsnapshot・操作・世代の実行事実を関連付ける]
@@ -770,7 +830,21 @@ class DecisionTraceStore:
     #   戻り値: [True: 新規記録, None: 同内容で記録済み, False: 対象なし/不一致]
     # }
     def record_execution_receipt(self, receipt: ExecutionReceipt) -> bool | None:
-        entries = self._read_view()
+        for entries in self._trace_views():
+            result = self._record_execution_receipt_in(entries, receipt)
+            if result is not _TRACE_MISS:
+                return result
+        return False
+
+    # {
+    #   責務: [_record_execution_receipt_in: 指定した投影済みtrace一覧だけを対象にrecord_execution_receiptの探索と更新を行う]
+    #   処理: [新しい順に探索し、該当または矛盾を見つけたらその結果を返す。見つからなければ_TRACE_MISSを返す]
+    #   引数: [entries: 探索対象のtrace一覧（窓内または全件）, その他は公開メソッドと同じ]
+    #   戻り値: [Any: 公開メソッドと同じ結果、または対象なしを表す_TRACE_MISS]
+    # }
+    def _record_execution_receipt_in(
+        self, entries: list[dict[str, Any]], receipt: ExecutionReceipt
+    ) -> Any:
         for entry in reversed(entries):
             if (
                 not isinstance(entry.get("decision"), dict)
@@ -801,7 +875,7 @@ class DecisionTraceStore:
                 },
             )
             return True
-        return False
+        return _TRACE_MISS
 
     # {
     #   責務: [次の判断に渡すため、保存順を保った直近の判断記録を返す]
@@ -818,7 +892,11 @@ class DecisionTraceStore:
             raise ValueError("history limit must not be negative")
         if not limit:
             return []
-        return deepcopy(self._read_view()[-limit:])
+        view = self._read_view()
+        if limit > len(view) and self._trace_evicted:
+            # 窓より古い分が必要なため、全件投影へ戻る（cacheは更新しない）
+            return self._read_full()[-limit:]
+        return deepcopy(view[-limit:])
 
     # {
     #   責務: [recent_actions: 完全な実行receiptで送信を確認し、学習対象となる直近実操作だけを返す]
@@ -834,9 +912,24 @@ class DecisionTraceStore:
             raise ValueError("history limit must not be negative")
         if limit == 0:
             return []
-        # 新しい順に走査し、limit件が揃った時点で止める（履歴全体を走査しない）
+        selected = self._select_actions(self._read_view(), limit, action_generation)
+        if len(selected) < limit and self._trace_evicted:
+            # 窓内だけでは足りないため、全件投影で選び直す（cacheは更新しない）
+            return self._select_actions(self._read_full(), limit, action_generation)
+        return deepcopy(selected)
+
+    # {
+    #   責務: [_select_actions: 指定した一覧から確認済み実操作traceを新しい順に探し、古い順で返す]
+    #   処理: [receipt検証と世代照合を満たすtraceをlimit件まで集めて止める]
+    #   引数: [entries: 探索対象のtrace一覧, limit: 最大件数, action_generation: 任意の実行世代]
+    #   戻り値: [list[dict[str, Any]]: 古い順の該当trace（複製しない）]
+    # }
+    @staticmethod
+    def _select_actions(
+        entries: list[dict[str, Any]], limit: int, action_generation: int | None
+    ) -> list[dict[str, Any]]:
         selected: list[dict[str, Any]] = []
-        for entry in reversed(self._read_view()):
+        for entry in reversed(entries):
             if not _is_action_history_entry(entry):
                 continue
             if (
@@ -848,7 +941,7 @@ class DecisionTraceStore:
             if len(selected) >= limit:
                 break
         selected.reverse()
-        return deepcopy(selected)
+        return selected
 
     # {
     #   責務: [保存ファイルを読み、履歴として扱える辞書項目だけを呼び出し元へ渡す]
@@ -864,7 +957,7 @@ class DecisionTraceStore:
     # }
     def _read(self) -> list[dict[str, Any]]:
         if self.event_adapter is not None:
-            return deepcopy(self._read_view())
+            return self._read_full()
         if not self.path.exists():
             return []
         value = json.loads(self.path.read_text(encoding="utf-8"))
@@ -878,10 +971,10 @@ class DecisionTraceStore:
         return projected
 
     # {
-    #   責務: [_read_view: 読取専用の投影済みtrace一覧を、履歴全体の再複製なしで返す]
-    #   処理: [Journal adapterでは前回以降の新規recordだけを投影cacheへ反映する。adapterなしは_readと同じ全件読込みを返す]
+    #   責務: [_read_view: 読取専用の直近trace一覧を、履歴全体の再複製なしで返す]
+    #   処理: [Journal adapterでは前回以降の新規recordだけを窓cacheへ反映し、古い分を窓から落とす。adapterなしは_readと同じ全件読込みを返す]
     #   引数: []
-    #   戻り値: [list[dict[str, Any]]: 保存順の投影済みtrace。呼出側は変更してはならない]
+    #   戻り値: [list[dict[str, Any]]: 保存順の直近trace（最大TRACE_VIEW_WINDOW件）。呼出側は変更してはならない]
     #   エラー: [ValueError: 旧JSONが配列でない場合]
     # }
     def _read_view(self) -> list[dict[str, Any]]:
@@ -893,8 +986,50 @@ class DecisionTraceStore:
                 self._project_record(
                     record, self._projected_cache, self._projected_index
                 )
+                self._trim_window()
             self._projected_consumed = count
         return self._projected_cache
+
+    # {
+    #   責務: [_trim_window: 窓の上限を超えた古いtraceをcacheと索引から解放する]
+    #   処理: [先頭を落とし、索引が同じtraceを指す場合だけそのキーも消して古いdictの保持を防ぐ]
+    #   引数: []
+    #   戻り値: [None: 窓cacheと索引を更新し、落とした場合は_trace_evictedを立てる]
+    # }
+    def _trim_window(self) -> None:
+        while len(self._projected_cache) > TRACE_VIEW_WINDOW:
+            old = self._projected_cache.pop(0)
+            key = (str(old.get("snapshot_id", "")), str(old.get("action_id", "")))
+            if self._projected_index.get(key) is old:
+                del self._projected_index[key]
+            self._trace_evicted = True
+
+    # {
+    #   責務: [_read_full: Journal全件を投影し直した全trace一覧を返す（cacheは更新しない）]
+    #   処理: [互換recordを全件複製し、patchを全件へ適用する従来の経路]
+    #   引数: []
+    #   戻り値: [list[dict[str, Any]]: 保存順の全trace。呼出側が所有する新しい複製]
+    # }
+    def _read_full(self) -> list[dict[str, Any]]:
+        projected: list[dict[str, Any]] = []
+        indexed_entries: dict[tuple[str, str], dict[str, Any]] = {}
+        for record in self.event_adapter.records:
+            self._project_record(record, projected, indexed_entries)
+        return projected
+
+    # {
+    #   責務: [_trace_views: 探索対象のtrace一覧を、窓内、必要なら全件の順に返す]
+    #   処理: [adapterなしは全件読込みを1回だけ返す。adapterありは窓内を返し、窓から落とした分がある場合だけ全件投影を続けて返す]
+    #   引数: []
+    #   戻り値: [Iterator[list[dict[str, Any]]]: 探索対象の一覧]
+    # }
+    def _trace_views(self) -> Iterator[list[dict[str, Any]]]:
+        if self.event_adapter is None:
+            yield self._read()
+            return
+        yield self._read_view()
+        if self._trace_evicted:
+            yield self._read_full()
 
     # {
     #   責務: [_project_record: 1件のrecordをtrace投影へ反映する]
