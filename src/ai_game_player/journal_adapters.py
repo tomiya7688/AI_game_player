@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from copy import deepcopy
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable
@@ -98,16 +98,37 @@ class LegacyEventAdapter:
         return [_legacy_compatible_record(record) for record in self._records]
 
     # {
-    #   "責務": {"iter_records_reversed": "互換recordを新しい順に、読まれた分だけ複製して返す"},
-    #   "処理": ["recordsと同じ複製規則を1件ずつ適用する", "呼出側が先頭の数件で打ち切ると、複製費用は全件数に比例しない"],
-    #   "引数": {"self": "互換recordを保持するadapter"},
-    #   "戻り値": ["Iterator[dict[str, Any]]: 新しい順の旧形式event record。各recordは呼出側が変更できる独立した複製"]
+    #   責務: [record_count: 互換cacheが保持するrecord件数を返し、全件複製なしで増分読取の起点にする]
+    #   処理: [内部のrecord列の長さを返す]
+    #   引数: [self: 互換recordを保持するadapter]
+    #   戻り値: [int: 旧・現Sessionのrecord件数]
     # }
-    def iter_records_reversed(self) -> Iterator[dict[str, Any]]:
-        # 走査中にappendされても結果が変わらないよう、開始時点の件数で固定する
-        count = len(self._records)
-        for index in range(count - 1, -1, -1):
-            yield _legacy_compatible_record(self._records[index])
+    @property
+    def record_count(self) -> int:
+        return len(self._records)
+
+    # {
+    #   "責務": {
+    #     "records_from": "指定位置以降のrecordだけを旧reader互換の形で返す"
+    #   },
+    #   "処理": [
+    #     "start以降の新規recordだけを再帰走査で複製し、Decimalをfloatへ変換する",
+    #     "呼出側が所有できる新しいobjectを返す"
+    #   ],
+    #   "引数": {
+    #     "start": "読み始める0-based位置（0以上）"
+    #   },
+    #   "戻り値": {
+    #     "result": "start以降の旧形式event record列"
+    #   },
+    #   "エラー": {
+    #     "ValueError": "startが負の場合"
+    #   }
+    # }
+    def records_from(self, start: int) -> list[dict[str, Any]]:
+        if start < 0:
+            raise ValueError("start must not be negative")
+        return [_legacy_compatible_record(record) for record in self._records[start:]]
 
     # {
     #   責務: [prepare_append: legacy API用recordをcommit時まで保留したJournal appendへ変換する]

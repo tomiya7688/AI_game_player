@@ -25567,11 +25567,11 @@
           "level": 0,
           "line": 2,
           "local_dependencies": [],
-          "module": "collections.abc",
+          "module": "copy",
           "names": [
             {
               "alias": null,
-              "name": "Iterator"
+              "name": "deepcopy"
             }
           ]
         },
@@ -25606,19 +25606,6 @@
           "level": 0,
           "line": 5,
           "local_dependencies": [],
-          "module": "itertools",
-          "names": [
-            {
-              "alias": null,
-              "name": "islice"
-            }
-          ]
-        },
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 6,
-          "local_dependencies": [],
           "module": "math",
           "names": [
             {
@@ -25630,13 +25617,26 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 7,
+          "line": 6,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
             {
               "alias": null,
               "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Iterator"
             }
           ]
         },
@@ -25882,7 +25882,7 @@
       "module": "ai_game_player.decision_context",
       "path": "src/ai_game_player/decision_context.py",
       "source_location": {
-        "end_line": 1064,
+        "end_line": 1282,
         "start_line": 1
       },
       "symbols": [
@@ -25904,8 +25904,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 50,
-            "start_line": 32
+            "end_line": 59,
+            "start_line": 41
           }
         },
         {
@@ -25927,8 +25927,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 47,
-            "start_line": 39
+            "end_line": 56,
+            "start_line": 48
           }
         },
         {
@@ -25950,8 +25950,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 50,
-            "start_line": 49
+            "end_line": 59,
+            "start_line": 58
           }
         },
         {
@@ -25972,8 +25972,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 58
+            "end_line": 86,
+            "start_line": 67
           }
         },
         {
@@ -25995,8 +25995,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 74,
-            "start_line": 66
+            "end_line": 83,
+            "start_line": 75
           }
         },
         {
@@ -26018,8 +26018,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 77,
-            "start_line": 76
+            "end_line": 86,
+            "start_line": 85
           }
         },
         {
@@ -26040,8 +26040,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 113,
-            "start_line": 85
+            "end_line": 122,
+            "start_line": 94
           }
         },
         {
@@ -26063,8 +26063,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 98
+            "end_line": 122,
+            "start_line": 107
           }
         },
         {
@@ -26085,8 +26085,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 173,
-            "start_line": 121
+            "end_line": 182,
+            "start_line": 130
           }
         },
         {
@@ -26120,8 +26120,8 @@
           "signature": "(self, *, include_knowledge: bool = …, include_evaluation: bool = …) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 173,
-            "start_line": 140
+            "end_line": 182,
+            "start_line": 149
           }
         },
         {
@@ -26142,8 +26142,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 186,
-            "start_line": 176
+            "end_line": 195,
+            "start_line": 185
           }
         },
         {
@@ -26189,8 +26189,8 @@
           "signature": "(self, observation: ScreenObservation, candidate: ActionCandidate, recent_history: list[dict[str, Any]], previous_outcome: OutcomeAssessment) -> EvaluatorEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 186,
-            "start_line": 180
+            "end_line": 195,
+            "start_line": 189
           }
         },
         {
@@ -26209,8 +26209,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 239,
-            "start_line": 189
+            "end_line": 248,
+            "start_line": 198
           }
         },
         {
@@ -26238,8 +26238,8 @@
           "signature": "(self, evaluator: ActionEvaluator | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 193
+            "end_line": 203,
+            "start_line": 202
           }
         },
         {
@@ -26285,8 +26285,8 @@
           "signature": "(self, observation: ScreenObservation, candidate: ActionCandidate, recent_history: list[dict[str, Any]], previous_outcome: OutcomeAssessment) -> EvaluatorEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 209,
-            "start_line": 201
+            "end_line": 218,
+            "start_line": 210
           }
         },
         {
@@ -26320,8 +26320,8 @@
           "signature": "(self, observation: ScreenObservation, candidates: list[ActionCandidate]) -> list[EvaluatorEvidence]",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 217
+            "end_line": 232,
+            "start_line": 226
           }
         },
         {
@@ -26349,8 +26349,8 @@
           "signature": "(self, report: dict[str, object]) -> EvaluatorEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 231
+            "end_line": 248,
+            "start_line": 240
           }
         },
         {
@@ -26369,8 +26369,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 292,
-            "start_line": 242
+            "end_line": 301,
+            "start_line": 251
           }
         },
         {
@@ -26398,8 +26398,8 @@
           "signature": "(self, window: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 249,
-            "start_line": 246
+            "end_line": 258,
+            "start_line": 255
           }
         },
         {
@@ -26445,8 +26445,8 @@
           "signature": "(self, observation: ScreenObservation, candidate: ActionCandidate, recent_history: list[dict[str, Any]], previous_outcome: OutcomeAssessment) -> EvaluatorEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 292,
-            "start_line": 256
+            "end_line": 301,
+            "start_line": 265
           }
         },
         {
@@ -26465,8 +26465,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 324,
-            "start_line": 295
+            "end_line": 333,
+            "start_line": 304
           }
         },
         {
@@ -26494,8 +26494,8 @@
           "signature": "(self, conflict_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 299,
-            "start_line": 296
+            "end_line": 308,
+            "start_line": 305
           }
         },
         {
@@ -26523,8 +26523,8 @@
           "signature": "(self, evaluations: list[EvaluatorEvidence]) -> tuple[float, float, bool]",
           "source_location": {
             "column": 4,
-            "end_line": 324,
-            "start_line": 301
+            "end_line": 333,
+            "start_line": 310
           }
         },
         {
@@ -26543,8 +26543,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 364,
-            "start_line": 327
+            "end_line": 373,
+            "start_line": 336
           }
         },
         {
@@ -26578,8 +26578,8 @@
           "signature": "(self, store: KnowledgeStore | None = …, limit: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 332,
-            "start_line": 328
+            "end_line": 341,
+            "start_line": 337
           }
         },
         {
@@ -26607,8 +26607,8 @@
           "signature": "(self, candidate: ActionCandidate) -> list[KnowledgeEvidence]",
           "source_location": {
             "column": 4,
-            "end_line": 364,
-            "start_line": 334
+            "end_line": 373,
+            "start_line": 343
           }
         },
         {
@@ -26627,8 +26627,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 489,
-            "start_line": 372
+            "end_line": 498,
+            "start_line": 381
           }
         },
         {
@@ -26680,8 +26680,8 @@
           "signature": "(self, knowledge_store: KnowledgeStore | None = …, evaluators: list[CandidateContextEvaluator] | None = …, fusion: EvaluationFusion | None = …, history_limit: int = …, knowledge_limit: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 397,
-            "start_line": 380
+            "end_line": 406,
+            "start_line": 389
           }
         },
         {
@@ -26745,8 +26745,8 @@
           "signature": "(self, observation: ScreenObservation, candidates: list[ActionCandidate], allowed_candidates: list[ActionCandidate], *, recent_history: list[dict[str, Any]] | None = …, previous_outcome: OutcomeAssessment | None = …, current_goal: str = …, short_term_goal: str = …) -> DecisionContext",
           "source_location": {
             "column": 4,
-            "end_line": 489,
-            "start_line": 405
+            "end_line": 498,
+            "start_line": 414
           }
         },
         {
@@ -26765,8 +26765,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 931,
-            "start_line": 497
+            "end_line": 1149,
+            "start_line": 506
           }
         },
         {
@@ -26800,8 +26800,8 @@
           "signature": "(self, path: Path, event_adapter: LegacyEventAdapter | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 507,
-            "start_line": 503
+            "end_line": 524,
+            "start_line": 512
           }
         },
         {
@@ -26841,8 +26841,8 @@
           "signature": "(self, context: DecisionContext, decision: ActionDecision, *, reliability: dict[str, Any] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 526,
-            "start_line": 515
+            "end_line": 543,
+            "start_line": 532
           }
         },
         {
@@ -26894,8 +26894,8 @@
           "signature": "(self, context: DecisionContext, decision: ActionDecision, *, reliability: dict[str, Any] | None = …, action_generation: int | None = …, planning_audit: dict[str, Any] | None = …) -> DeferredTraceAppend | StagedJournalAppend",
           "source_location": {
             "column": 4,
-            "end_line": 569,
-            "start_line": 535
+            "end_line": 586,
+            "start_line": 552
           }
         },
         {
@@ -26935,8 +26935,55 @@
           "signature": "(self, snapshot_id: str, action_id: str, reason: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 599,
-            "start_line": 577
+            "end_line": 603,
+            "start_line": 594
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_mark_action_not_executed_in",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[dict[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entries"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snapshot_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._mark_action_not_executed_in",
+          "return_annotation": "Any",
+          "signature": "(self, entries: list[dict[str, Any]], snapshot_id: str, action_id: str, reason: str) -> Any",
+          "source_location": {
+            "column": 4,
+            "end_line": 645,
+            "start_line": 620
           }
         },
         {
@@ -26970,8 +27017,8 @@
           "signature": "(self, context: DecisionContext, reliability: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 619,
-            "start_line": 607
+            "end_line": 665,
+            "start_line": 653
           }
         },
         {
@@ -27011,8 +27058,8 @@
           "signature": "(self, context: DecisionContext, disposition: DecisionDisposition, planning_audit: dict[str, Any] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 644,
-            "start_line": 626
+            "end_line": 690,
+            "start_line": 672
           }
         },
         {
@@ -27046,8 +27093,8 @@
           "signature": "(self, context: DecisionContext, audit: dict[str, Any]) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 683,
-            "start_line": 652
+            "end_line": 729,
+            "start_line": 698
           }
         },
         {
@@ -27075,8 +27122,8 @@
           "signature": "(self, entry: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 701,
-            "start_line": 691
+            "end_line": 747,
+            "start_line": 737
           }
         },
         {
@@ -27116,8 +27163,8 @@
           "signature": "(self, entries: list[dict[str, Any]], target: dict[str, Any], fields: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 725,
-            "start_line": 709
+            "end_line": 771,
+            "start_line": 755
           }
         },
         {
@@ -27163,8 +27210,61 @@
           "signature": "(self, snapshot_id: str, action_id: str, outcome: dict[str, Any], *, action_generation: int | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 761,
-            "start_line": 734
+            "end_line": 798,
+            "start_line": 780
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_record_action_outcome_in",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[dict[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entries"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snapshot_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action_id"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outcome"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "action_generation"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._record_action_outcome_in",
+          "return_annotation": "Any",
+          "signature": "(self, entries: list[dict[str, Any]], snapshot_id: str, action_id: str, outcome: dict[str, Any], *, action_generation: int | None = …) -> Any",
+          "source_location": {
+            "column": 4,
+            "end_line": 842,
+            "start_line": 815
           }
         },
         {
@@ -27192,8 +27292,43 @@
           "signature": "(self, receipt: ExecutionReceipt) -> bool | None",
           "source_location": {
             "column": 4,
-            "end_line": 801,
-            "start_line": 769
+            "end_line": 855,
+            "start_line": 850
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_record_execution_receipt_in",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[dict[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entries"
+            },
+            {
+              "annotation": "ExecutionReceipt",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "receipt"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._record_execution_receipt_in",
+          "return_annotation": "Any",
+          "signature": "(self, entries: list[dict[str, Any]], receipt: ExecutionReceipt) -> Any",
+          "source_location": {
+            "column": 4,
+            "end_line": 905,
+            "start_line": 872
           }
         },
         {
@@ -27221,8 +27356,8 @@
           "signature": "(self, limit: int = …) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 819,
-            "start_line": 813
+            "end_line": 926,
+            "start_line": 917
           }
         },
         {
@@ -27256,47 +27391,45 @@
           "signature": "(self, limit: int = …, *, action_generation: int | None = …) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 845,
-            "start_line": 828
+            "end_line": 946,
+            "start_line": 935
           }
         },
         {
           "bases": [],
           "data_model": null,
-          "decorators": [],
+          "decorators": [
+            "staticmethod"
+          ],
           "kind": "method",
-          "name": "_scan_newest_first",
+          "name": "_select_actions",
           "parameters": [
             {
-              "annotation": null,
+              "annotation": "list[dict[str, Any]]",
               "has_default": false,
               "kind": "positional_or_keyword",
-              "name": "self"
+              "name": "entries"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action_generation"
             }
           ],
-          "qualified_name": "DecisionTraceStore._scan_newest_first",
-          "return_annotation": "tuple[list[dict[str, Any]], Iterator[dict[str, Any]]]",
-          "signature": "(self) -> tuple[list[dict[str, Any]], Iterator[dict[str, Any]]]",
+          "qualified_name": "DecisionTraceStore._select_actions",
+          "return_annotation": "list[dict[str, Any]]",
+          "signature": "(entries: list[dict[str, Any]], limit: int, action_generation: int | None) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 878,
-            "start_line": 854
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "newest_first",
-          "parameters": [],
-          "qualified_name": "DecisionTraceStore._scan_newest_first.newest_first",
-          "return_annotation": "Iterator[dict[str, Any]]",
-          "signature": "() -> Iterator[dict[str, Any]]",
-          "source_location": {
-            "column": 8,
-            "end_line": 876,
-            "start_line": 862
+            "end_line": 981,
+            "start_line": 965
           }
         },
         {
@@ -27318,8 +27451,137 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 917,
-            "start_line": 891
+            "end_line": 1008,
+            "start_line": 995
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_view",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._read_view",
+          "return_annotation": "list[dict[str, Any]]",
+          "signature": "(self) -> list[dict[str, Any]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 1037,
+            "start_line": 1026
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_trim_window",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._trim_window",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 1061,
+            "start_line": 1055
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_full",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._read_full",
+          "return_annotation": "list[dict[str, Any]]",
+          "signature": "(self) -> list[dict[str, Any]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 1080,
+            "start_line": 1075
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_trace_views",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._trace_views",
+          "return_annotation": "Iterator[list[dict[str, Any]]]",
+          "signature": "(self) -> Iterator[list[dict[str, Any]]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 1101,
+            "start_line": 1095
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "staticmethod"
+          ],
+          "kind": "method",
+          "name": "_project_record",
+          "parameters": [
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            },
+            {
+              "annotation": "list[dict[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "projected"
+            },
+            {
+              "annotation": "dict[tuple[str, str], dict[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "indexed_entries"
+            }
+          ],
+          "qualified_name": "DecisionTraceStore._project_record",
+          "return_annotation": "None",
+          "signature": "(record: dict[str, Any], projected: list[dict[str, Any]], indexed_entries: dict[tuple[str, str], dict[str, Any]]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 1135,
+            "start_line": 1122
           }
         },
         {
@@ -27347,8 +27609,8 @@
           "signature": "(self, entries: list[dict[str, Any]]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 931,
-            "start_line": 926
+            "end_line": 1149,
+            "start_line": 1144
           }
         },
         {
@@ -27370,8 +27632,8 @@
           "signature": "(observation: ScreenObservation) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 954,
-            "start_line": 934
+            "end_line": 1172,
+            "start_line": 1152
           }
         },
         {
@@ -27393,8 +27655,8 @@
           "signature": "(entry: dict[str, Any]) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 982,
-            "start_line": 963
+            "end_line": 1200,
+            "start_line": 1181
           }
         },
         {
@@ -27416,8 +27678,8 @@
           "signature": "(entry: dict[str, Any]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1004,
-            "start_line": 991
+            "end_line": 1222,
+            "start_line": 1209
           }
         },
         {
@@ -27439,8 +27701,8 @@
           "signature": "(entry: dict[str, Any]) -> ExecutionReceipt | None",
           "source_location": {
             "column": 0,
-            "end_line": 1033,
-            "start_line": 1013
+            "end_line": 1251,
+            "start_line": 1231
           }
         },
         {
@@ -27468,8 +27730,8 @@
           "signature": "(observation: ScreenObservation, previous: dict[str, Any] | None) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1057,
-            "start_line": 1036
+            "end_line": 1275,
+            "start_line": 1254
           }
         },
         {
@@ -27491,8 +27753,8 @@
           "signature": "(value: object) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 1064,
-            "start_line": 1060
+            "end_line": 1282,
+            "start_line": 1278
           }
         }
       ]
@@ -47646,10 +47908,6 @@
           "names": [
             {
               "alias": null,
-              "name": "Iterator"
-            },
-            {
-              "alias": null,
               "name": "Mapping"
             }
           ]
@@ -47721,7 +47979,7 @@
       "module": "ai_game_player.journal_adapters",
       "path": "src/ai_game_player/journal_adapters.py",
       "source_location": {
-        "end_line": 243,
+        "end_line": 264,
         "start_line": 1
       },
       "symbols": [
@@ -47836,7 +48094,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 199,
+            "end_line": 220,
             "start_line": 57
           }
         },
@@ -47927,9 +48185,11 @@
         {
           "bases": [],
           "data_model": null,
-          "decorators": [],
+          "decorators": [
+            "property"
+          ],
           "kind": "method",
-          "name": "iter_records_reversed",
+          "name": "record_count",
           "parameters": [
             {
               "annotation": null,
@@ -47938,13 +48198,42 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LegacyEventAdapter.iter_records_reversed",
-          "return_annotation": "Iterator[dict[str, Any]]",
-          "signature": "(self) -> Iterator[dict[str, Any]]",
+          "qualified_name": "LegacyEventAdapter.record_count",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 110,
-            "start_line": 106
+            "end_line": 108,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "records_from",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "start"
+            }
+          ],
+          "qualified_name": "LegacyEventAdapter.records_from",
+          "return_annotation": "list[dict[str, Any]]",
+          "signature": "(self, start: int) -> list[dict[str, Any]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 131,
+            "start_line": 128
           }
         },
         {
@@ -47972,8 +48261,8 @@
           "signature": "(self, record: Mapping[str, Any]) -> StagedJournalAppend",
           "source_location": {
             "column": 4,
-            "end_line": 130,
-            "start_line": 119
+            "end_line": 151,
+            "start_line": 140
           }
         },
         {
@@ -47988,8 +48277,8 @@
           "signature": "() -> EventEnvelope",
           "source_location": {
             "column": 8,
-            "end_line": 128,
-            "start_line": 124
+            "end_line": 149,
+            "start_line": 145
           }
         },
         {
@@ -48023,8 +48312,8 @@
           "signature": "(self, record: Mapping[str, Any], event_id: str | None = …) -> EventEnvelope",
           "source_location": {
             "column": 4,
-            "end_line": 153,
-            "start_line": 138
+            "end_line": 174,
+            "start_line": 159
           }
         },
         {
@@ -48046,8 +48335,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 180,
-            "start_line": 162
+            "end_line": 201,
+            "start_line": 183
           }
         },
         {
@@ -48081,8 +48370,8 @@
           "signature": "(self, index: int, record: Mapping[str, Any]) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 199,
-            "start_line": 188
+            "end_line": 220,
+            "start_line": 209
           }
         },
         {
@@ -48104,8 +48393,8 @@
           "signature": "(value: object) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 209,
-            "start_line": 208
+            "end_line": 230,
+            "start_line": 229
           }
         },
         {
@@ -48127,8 +48416,8 @@
           "signature": "(value: Any) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 222,
-            "start_line": 219
+            "end_line": 243,
+            "start_line": 240
           }
         },
         {
@@ -48150,8 +48439,8 @@
           "signature": "(value: Any) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 243,
-            "start_line": 231
+            "end_line": 264,
+            "start_line": 252
           }
         }
       ]
@@ -144944,6 +145233,225 @@
       ]
     },
     {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "check_japanese_comments",
+          "names": [
+            {
+              "alias": "cjc",
+              "name": "check_japanese_comments"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_check_japanese_comments",
+      "path": "tests/test_check_japanese_comments.py",
+      "source_location": {
+        "end_line": 83,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_all",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "src"
+            }
+          ],
+          "qualified_name": "_all",
+          "return_annotation": null,
+          "signature": "(src)",
+          "source_location": {
+            "column": 0,
+            "end_line": 29,
+            "start_line": 28
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_diff_parse",
+          "parameters": [],
+          "qualified_name": "test_diff_parse",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 32
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_good_passes",
+          "parameters": [],
+          "qualified_name": "test_good_passes",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 38,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_missing_comment",
+          "parameters": [],
+          "qualified_name": "test_missing_comment",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_english_comment_and_missing_key",
+          "parameters": [],
+          "qualified_name": "test_english_comment_and_missing_key",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 50,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_invalid_json",
+          "parameters": [],
+          "qualified_name": "test_invalid_json",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 55,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_class_needs_fields",
+          "parameters": [],
+          "qualified_name": "test_class_needs_fields",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 60,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_exclusions",
+          "parameters": [],
+          "qualified_name": "test_exclusions",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 63
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_unchanged_declaration_ignored",
+          "parameters": [],
+          "qualified_name": "test_unchanged_declaration_ignored",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_plain_comment_must_be_japanese",
+          "parameters": [],
+          "qualified_name": "test_plain_comment_must_be_japanese",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 83,
+            "start_line": 79
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [
         "tools",
         "tools.generate_class_diagram"
@@ -148785,28 +149293,12 @@
               "name": "OutcomeAssessment"
             }
           ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 618,
-          "local_dependencies": [
-            "ai_game_player",
-            "ai_game_player.journal_adapters"
-          ],
-          "module": "ai_game_player.journal_adapters",
-          "names": [
-            {
-              "alias": "adapters",
-              "name": "ai_game_player.journal_adapters"
-            }
-          ]
         }
       ],
       "module": "tests.test_decision_context",
       "path": "tests/test_decision_context.py",
       "source_location": {
-        "end_line": 651,
+        "end_line": 565,
         "start_line": 1
       },
       "symbols": [
@@ -149577,149 +150069,6 @@
             "end_line": 561,
             "start_line": 540
           }
-        },
-        {
-          "bases": [
-            "unittest.TestCase"
-          ],
-          "data_model": {
-            "dataclass": false,
-            "enum": false,
-            "protocol": false
-          },
-          "decorators": [],
-          "kind": "class",
-          "name": "JournalTraceScanTest",
-          "parameters": [],
-          "qualified_name": "JournalTraceScanTest",
-          "return_annotation": null,
-          "signature": null,
-          "source_location": {
-            "column": 0,
-            "end_line": 647,
-            "start_line": 568
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "method",
-          "name": "_store",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "self"
-            },
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "root"
-            }
-          ],
-          "qualified_name": "JournalTraceScanTest._store",
-          "return_annotation": null,
-          "signature": "(self, root)",
-          "source_location": {
-            "column": 4,
-            "end_line": 583,
-            "start_line": 575
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "method",
-          "name": "test_newest_first_matches_full_projection",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "self"
-            }
-          ],
-          "qualified_name": "JournalTraceScanTest.test_newest_first_matches_full_projection",
-          "return_annotation": null,
-          "signature": "(self)",
-          "source_location": {
-            "column": 4,
-            "end_line": 610,
-            "start_line": 590
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "method",
-          "name": "test_recent_copies_only_requested_records",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "self"
-            }
-          ],
-          "qualified_name": "JournalTraceScanTest.test_recent_copies_only_requested_records",
-          "return_annotation": null,
-          "signature": "(self)",
-          "source_location": {
-            "column": 4,
-            "end_line": 647,
-            "start_line": 617
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "copies_for_recent",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "total"
-            }
-          ],
-          "qualified_name": "JournalTraceScanTest.test_recent_copies_only_requested_records.copies_for_recent",
-          "return_annotation": null,
-          "signature": "(total)",
-          "source_location": {
-            "column": 8,
-            "end_line": 644,
-            "start_line": 620
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "counting",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "value"
-            }
-          ],
-          "qualified_name": "JournalTraceScanTest.test_recent_copies_only_requested_records.copies_for_recent.counting",
-          "return_annotation": null,
-          "signature": "(value)",
-          "source_location": {
-            "column": 12,
-            "end_line": 636,
-            "start_line": 634
-          }
         }
       ]
     },
@@ -150441,6 +150790,379 @@
             "column": 4,
             "end_line": 233,
             "start_line": 217
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_context",
+        "ai_game_player.event_journal",
+        "ai_game_player.execution_receipt",
+        "ai_game_player.journal_adapters"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context",
+            "ai_game_player.journal_adapters"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": null,
+              "name": "decision_context"
+            },
+            {
+              "alias": null,
+              "name": "journal_adapters"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context"
+          ],
+          "module": "ai_game_player.decision_context",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionTraceStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.event_journal"
+          ],
+          "module": "ai_game_player.event_journal",
+          "names": [
+            {
+              "alias": null,
+              "name": "EventJournal"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.execution_receipt"
+          ],
+          "module": "ai_game_player.execution_receipt",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionReceipt"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.journal_adapters"
+          ],
+          "module": "ai_game_player.journal_adapters",
+          "names": [
+            {
+              "alias": null,
+              "name": "LegacyEventAdapter"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_decision_trace_incremental",
+      "path": "tests/test_decision_trace_incremental.py",
+      "source_location": {
+        "end_line": 230,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_entry",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index"
+            }
+          ],
+          "qualified_name": "_entry",
+          "return_annotation": "dict",
+          "signature": "(index: int) -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 27
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DecisionTraceIncrementalTest",
+          "parameters": [],
+          "qualified_name": "DecisionTraceIncrementalTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 104,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_per_step_conversion_count_is_constant",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceIncrementalTest.test_per_step_conversion_count_is_constant",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 72,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_projection_matches_full_replay",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceIncrementalTest.test_projection_matches_full_replay",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 104,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DecisionTraceWindowTest",
+          "parameters": [],
+          "qualified_name": "DecisionTraceWindowTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 226,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_open",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            },
+            {
+              "annotation": "EventJournal",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "journal"
+            }
+          ],
+          "qualified_name": "DecisionTraceWindowTest._open",
+          "return_annotation": null,
+          "signature": "(self, directory: str, journal: EventJournal)",
+          "source_location": {
+            "column": 4,
+            "end_line": 145,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_window_never_exceeds_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceWindowTest.test_window_never_exceeds_limit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 163,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_old_trace_operations_still_succeed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceWindowTest.test_old_trace_operations_still_succeed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 196,
+            "start_line": 170
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_large_limit_and_old_patch_match_full_projection",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionTraceWindowTest.test_large_limit_and_old_patch_match_full_projection",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 226,
+            "start_line": 203
           }
         }
       ]
@@ -285158,6 +285880,466 @@
       ]
     },
     {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [],
+          "module": "ast",
+          "names": [
+            {
+              "alias": null,
+              "name": "ast"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 23,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 24,
+          "local_dependencies": [],
+          "module": "subprocess",
+          "names": [
+            {
+              "alias": null,
+              "name": "subprocess"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 25,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [],
+          "module": "tokenize",
+          "names": [
+            {
+              "alias": null,
+              "name": "tokenize"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 27,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        }
+      ],
+      "module": "tools.ci.check_japanese_comments",
+      "path": "tools/ci/check_japanese_comments.py",
+      "source_location": {
+        "end_line": 321,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "Violation",
+          "parameters": [],
+          "qualified_name": "Violation",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 52,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__str__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Violation.__str__",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 52,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_added_lines",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "diff_text"
+            }
+          ],
+          "qualified_name": "parse_added_lines",
+          "return_annotation": "dict[str, set[int]]",
+          "signature": "(diff_text: str) -> dict[str, set[int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "is_test_file",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "is_test_file",
+          "return_annotation": "bool",
+          "signature": "(path: str) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 94,
+            "start_line": 85
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_comment_block",
+          "parameters": [
+            {
+              "annotation": "list[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "lines"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "start"
+            }
+          ],
+          "qualified_name": "_comment_block",
+          "return_annotation": "list[tuple[int, str]]",
+          "signature": "(lines: list[str], start: int) -> list[tuple[int, str]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 110,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_block",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "decl_line"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "is_class"
+            },
+            {
+              "annotation": "list[tuple[int, str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "block"
+            }
+          ],
+          "qualified_name": "_check_block",
+          "return_annotation": "list[Violation]",
+          "signature": "(path: str, decl_line: int, name: str, is_class: bool, block: list[tuple[int, str]]) -> list[Violation]",
+          "source_location": {
+            "column": 0,
+            "end_line": 175,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_trivial_property",
+          "parameters": [
+            {
+              "annotation": "ast.AST",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "node"
+            }
+          ],
+          "qualified_name": "_is_trivial_property",
+          "return_annotation": "bool",
+          "signature": "(node: ast.AST) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 190,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_declarations",
+          "parameters": [
+            {
+              "annotation": "ast.AST",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "tree"
+            }
+          ],
+          "qualified_name": "_declarations",
+          "return_annotation": "list[ast.AST]",
+          "signature": "(tree: ast.AST) -> list[ast.AST]",
+          "source_location": {
+            "column": 0,
+            "end_line": 213,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "visit",
+          "parameters": [
+            {
+              "annotation": "ast.AST",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "parent"
+            }
+          ],
+          "qualified_name": "_declarations.visit",
+          "return_annotation": "None",
+          "signature": "(parent: ast.AST) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 210,
+            "start_line": 202
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_source",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "set[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "added"
+            }
+          ],
+          "qualified_name": "check_source",
+          "return_annotation": "list[Violation]",
+          "signature": "(path: str, source: str, added: set[int]) -> list[Violation]",
+          "source_location": {
+            "column": 0,
+            "end_line": 265,
+            "start_line": 227
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_git",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            }
+          ],
+          "qualified_name": "_git",
+          "return_annotation": "str",
+          "signature": "(*args: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 281,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "list[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: list[str] | None = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 317,
+            "start_line": 290
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [
         "ai_game_player",
         "ai_game_player.action_executor",
@@ -296824,7 +298006,7 @@
       "module": "tools.pr_workflow_evidence",
       "path": "tools/pr_workflow_evidence.py",
       "source_location": {
-        "end_line": 200,
+        "end_line": 201,
         "start_line": 1
       },
       "symbols": [
@@ -296846,8 +298028,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 27,
-            "start_line": 26
+            "end_line": 28,
+            "start_line": 27
           }
         },
         {
@@ -296866,8 +298048,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 200,
-            "start_line": 30
+            "end_line": 201,
+            "start_line": 31
           }
         },
         {
@@ -296919,8 +298101,8 @@
           "signature": "(self, repository: str, pr_number: int, head_sha: str, head_ref: str, read_json: Callable[[str], object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 53,
-            "start_line": 33
+            "end_line": 54,
+            "start_line": 34
           }
         },
         {
@@ -296942,8 +298124,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 89,
-            "start_line": 55
+            "end_line": 90,
+            "start_line": 56
           }
         },
         {
@@ -296971,8 +298153,8 @@
           "signature": "(self, event: str) -> list[dict]",
           "source_location": {
             "column": 4,
-            "end_line": 130,
-            "start_line": 91
+            "end_line": 131,
+            "start_line": 92
           }
         },
         {
@@ -297012,8 +298194,8 @@
           "signature": "(self, run: dict, event: str, seen_ids: set[int]) -> datetime",
           "source_location": {
             "column": 4,
-            "end_line": 200,
-            "start_line": 132
+            "end_line": 201,
+            "start_line": 133
           }
         }
       ]

@@ -1,3 +1,11 @@
+## 2026-12-12 判断機をClaude haiku（low）へ切り替える設計（Issue #443）
+
+- 開発環境の計算資源が逼迫しているため、判断機をOllamaからClaude haiku（`--effort low`）へ切り替える設計を追加した。接続はClaude CLI（`claude -p`）で、#443のExternal Agent Bridge上の薄いAdapterとし、非同期のMacroProvider（#879）として使う。実装は子Issueへ分割する。
+- 実測で、このPCの単独CLIが未ログインであること、入れ子の `claude -p` が認証エラーで失敗することを確認した。ログイン（利用者の操作）後に、成功時の遅延などを確認する。[設計](design/issue-443-claude-cli-judge.md)。
+## 2026-12-12 日本語コメント検査をブランチのpushでも動かす（CI修正）
+
+- `japanese-comments.yml` がmainへのpushでしか動かず、マージ前検査（`tools/pr_workflow_evidence.py`）が要求する「PRのhead branchのpush run」が作られないため、全PRのマージが `required workflow runs for head branch ... are missing` で止まっていた。`push` の `branches: [main]` を外し、全ブランチのpushで動かす。検査の内容・必須workflowの一覧は変更なし。
+
 ## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
 
 - 終局episodeの得点評価が終了表示のfade途中を撮ると、盤面確信度が下がりSCOREラベル探索が省略されていた。確信度が0.65未満の場合だけ2.0秒後の新しいframeを1回取り直す。閾値・OCRの受入条件・Safety・leaseは変更なし。取り直しても読めなければ失敗のまま。
@@ -547,3 +555,4 @@ Key acceptance:
 - Issue #940: SPDのセーブのfresh（いまの画面と同じ状態か）の判定規則を実装した（`spd_save_freshness.py`、`SpdSaveFailureKind.STALE`、`SpdHudRecognizer.learn_fresh`、`tests/test_spd_save_freshness.py`、設計書`doc/design/issue-940-spd-save-fresh.md`）。基準の後に操作が無く、更新時刻が基準と同じ間だけfreshとする。階段の直後の書き出しは未確認（#937）。
 - Windowsのローカル検証で失敗する20件を直した。`.claude/hooks/guard_cloud.py`が標準入力をOSの既定文字コード(cp932)で読み、日本語の遮断文字列を見逃していた不具合を含む(UTF-8の厳密読みにし、読めなければ拒否)。
 - テスト修正: `tests/test_artifact_admission.py` の2プロセス並行テストの子プロセスに `lock_timeout_seconds=60.0` を渡した。全テスト実行時の負荷で既定の5秒を超え、`RetentionLockTimeoutError` で exit 1 になっていたため。製品コードと検証内容は変えていない。
+- Issue #795: 判断1回あたりの処理時間が手数に比例して伸びる問題を直した。判断traceの互換cacheを全件複製・全件再投影していたため、増分投影に変更し、メモリは直近256件だけ保持する形にした（`decision_context.py`、`journal_adapters.py`、`tests/test_decision_trace_incremental.py`、設計書`doc/design/issue-795-per-step-latency.md`）。
