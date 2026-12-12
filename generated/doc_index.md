@@ -160,6 +160,7 @@
 | [`doc/コーディング規約.md`](../doc/コーディング規約.md) | コーディング規約 | AI Game Playerは複数の処理領域と言語を持ち、コードの生成・変更も継続します。 | - | - |
 | [`doc/レビュー基準.md`](../doc/レビュー基準.md) | レビュー基準 | AI Game Playerは、画面認識・判断・入力・評価をつなぐアプリケーションです。 | - | - |
 | [`doc/ワークフロー/ワークフロー.md`](../doc/ワークフロー/ワークフロー.md) | 開発者と評価者が使うGitHub Issue・Pull Request手順 | この文書は、AI Game Playerの開発者がGitHub Issueから変更を作り、Pull Request（PR）で確認を受ける手順を説明します。 | - | - |
+| [`doc/ワークフロー/設計担当ループ.md`](../doc/ワークフロー/設計担当ループ.md) | 設計担当の自律レビューループ | この文書は、設計担当（以下「担当」）がAI Game Playerのコードベースを少しずつ見直し、新機能の提案、既存コードの改善、より良い手法の検討、設計の漏れとバグの洗い出しを、追加の指示なしで繰… | - | - |
 | [`doc/候補統合機能説明書.md`](../doc/候補統合機能説明書.md) | 操作候補統合 | この説明書は、画面取得後にGUIがAutomation・OCR・画像候補を統合し、候補の入力元と安全評価を表示する仕組みを実装者へ説明する。 | - | - |
 | [`doc/判断パイプライン機能説明書.md`](../doc/判断パイプライン機能説明書.md) | 判断パイプライン | DecisionPipeline は観測Sourceから読み込んだ画面とAutomation候補へOCR候補を加え、CandidateMerger、GamePlayerEngine の順に接続する。 | - | - |
 | [`doc/学習データセット生成機能説明書.md`](../doc/学習データセット生成機能説明書.md) | Experience Training Dataset Builder | ExperienceDatasetBuilder は、Learning Capabilityが宣言するDataset schema/versionに従い、保存済みExperienceのEpisode… | - | - |
@@ -173,5 +174,6 @@
 | [`doc/知識ベース機能説明書.md`](../doc/知識ベース機能説明書.md) | 知識ベース | KnowledgeStore はゲーム単位の knowledge.json を管理する。 | - | - |
 | [`doc/観測入力機能説明書.md`](../doc/観測入力機能説明書.md) | 観測入力 | ObservationSource はゲーム画面の取得方法を抽象化する。 | - | - |
 | [`doc/設定永続化機能説明書.md`](../doc/設定永続化機能説明書.md) | 設定と履歴の永続化 | ConfigStore はProvider、モデル、Endpoint、人格、目的を config.json に保存する。 | - | - |
+| [`doc/設計担当/台帳.md`](../doc/設計担当/台帳.md) | 設計担当の台帳 | 手順は設計担当の自律レビューループに従う。 | - | - |
 | [`doc/評価指標機能説明書.md`](../doc/評価指標機能説明書.md) | 評価指標 | MetricsCalculator は実行履歴から総数、dry-run数、実行成功数、失敗数、操作別回数を集計する。 | - | - |
 | [`doc/開発予定.md`](../doc/開発予定.md) | この文書について | AI_GamePlayerにて開発予定のものをまとめる AIは設計を軽く書いても良いが深い設計については各自機能説明書.mdを作成して記入すること 表はmdの表機能を利用し、図はmermaidを使用… | - | - |
