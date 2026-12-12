@@ -1,3 +1,8 @@
+## 2026-12-12 判断機をClaude haiku（low）へ切り替える設計（Issue #443）
+
+- 開発環境の計算資源が逼迫しているため、判断機をOllamaからClaude haiku（`--effort low`）へ切り替える設計を追加した。接続はClaude CLI（`claude -p`）で、#443のExternal Agent Bridge上の薄いAdapterとし、非同期のMacroProvider（#879）として使う。実装は子Issueへ分割する。
+- 実測で、このPCの単独CLIが未ログインであること、入れ子の `claude -p` が認証エラーで失敗することを確認した。ログイン（利用者の操作）後に、成功時の遅延などを確認する。[設計](design/issue-443-claude-cli-judge.md)。
+
 ## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
 
 - 終局episodeの得点評価が終了表示のfade途中を撮ると、盤面確信度が下がりSCOREラベル探索が省略されていた。確信度が0.65未満の場合だけ2.0秒後の新しいframeを1回取り直す。閾値・OCRの受入条件・Safety・leaseは変更なし。取り直しても読めなければ失敗のまま。
