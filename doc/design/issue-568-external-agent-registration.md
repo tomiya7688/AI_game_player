@@ -46,7 +46,7 @@
 | `modalities` | `frozenset[str]` | `text` / `json`。`image` は、画像を送るprivacy区分を宣言した時だけ許可 |
 | `stdin_format` / `stdout_format` | `str` | v1は `json` のみ |
 | `argv_template` | `tuple[str, ...]` | `cli_exec` の引数。`executable` を除いた並び。`{` を含む文字列は拒否（利用者入力を引数へ混ぜない） |
-| `env_allowlist` | `tuple[str, ...]` | #569 と同じ規則（秘密に当たる名前は拒否） |
+| `env_allowlist` | `tuple[str, ...]` | 環境変数名の形式 `^[A-Za-z_][A-Za-z0-9_]*$` に合うものだけ。重複は拒否。#569 と同じ規則（秘密に当たる名前は拒否） |
 | `permission` | `ExternalAgentPermissionProfile` | 上記 |
 | `provenance` | `str` | `user_installed` / `bundled`。実行ファイルの出所の宣言 |
 
@@ -185,6 +185,7 @@
 - `local_http`・`local_ipc`・`app_server`・`sdk`の実行: #1006。`desktop_workflow` は #444。
 - #441 への取込み: #441。
 - Router（Reasoner/Decisionへの接続）とMethod Fidelity Matrixの全体: #569 / #443。
+- 実行ファイルの改ざん対策（ハッシュ・署名の固定。`provenance` は宣言のみ）と、登録内容の版に紐づく precheck: #1005。今回は、`unregister` で precheck を消すことで、差し替え後に古い確認が残らないようにしています。
 
 ## Method Fidelity Matrix
 

@@ -23,6 +23,8 @@ IDENTIFIER_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 # privacy区分IDの形（data_class_policy と同じ）
 DATA_CLASS_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]*")
 EMAIL_LIKE_PATTERN = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+# 環境変数名の形式（先頭は英字かアンダースコア、以降は英数字とアンダースコア）
+ENV_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 HOUR_MS = 3_600_000
 DEFAULT_PRECHECK_TTL_MS = 600_000
 # payloadの走査を有界にするための上限
@@ -273,7 +275,7 @@ class ExternalAgentRegistration:
 
     # {
     #   "責務": "登録の各値を検査し、契約外ならValueErrorにする",
-    #   "処理": ["識別子と列挙を調べる", "transportごとの必須・禁止項目を調べる", "引数・環境変数名の秘密を調べる", "modalitiesと画像宣言を調べる"],
+    #   "処理": ["識別子と列挙を調べる", "transportごとの必須・禁止項目を調べる", "引数・環境変数名の形式・重複・秘密を調べる", "modalitiesと画像宣言を調べる"],
     #   "引数": [],
     #   "戻り値": []
     # }
@@ -325,9 +327,15 @@ class ExternalAgentRegistration:
             _reject_secret_value(arg, "argv_template")
         if not isinstance(self.env_allowlist, tuple):
             raise ValueError("env_allowlistはtupleにしてください")
+        seen_env_names: set[str] = set()
         for name in self.env_allowlist:
             if not isinstance(name, str) or name == "":
                 raise ValueError("env_allowlistに空の名前があります")
+            if ENV_NAME_PATTERN.fullmatch(name) is None:
+                raise ValueError("env_allowlistの名前は環境変数名の形式にしてください")
+            if name in seen_env_names:
+                raise ValueError("env_allowlistに重複した名前があります")
+            seen_env_names.add(name)
             if is_secret_name(name):
                 raise ValueError("秘密に当たる環境変数名は許可リストに入れられません")
 
@@ -661,10 +669,11 @@ class ExternalAgentRegistry:
         with self._lock:
             if registration_id not in self._registrations:
                 raise ValueError("未登録のregistration_idです")
+            # 文字列以外（int・None等）も例外にせず、文字列化してから切り詰める
             self._prechecks[registration_id] = (
                 bool(ok),
                 float(checked_at_ms),
-                detail[:200],
+                str(detail)[:200],
             )
 
     # {

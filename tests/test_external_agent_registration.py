@@ -298,6 +298,24 @@ class AdmissionTest(RegistryTestCase):
 #   "責務": "登録とリクエストの契約違反（不正な値）が拒否されることを試験する",
 #   "フィールド": {}
 # }
+class PrecheckDetailTest(RegistryTestCase):
+    # {
+    #   "責務": "事前確認のdetailが文字列以外でも例外にならず、ok判定が変わらないことを確かめる",
+    #   "処理": ["int・Noneのdetailを記録する", "記録で例外が出ないことを確かめる", "admitの判定がokのままか確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_19_non_string_detail(self) -> None:
+        for i, detail in enumerate((12345, None)):
+            self.registry.record_precheck("fake_agent", True, T0, detail)
+            request_id = f"d{i}"
+            decision = self.registry.admit(make_request(request_id), T0 + i)
+            self.assertTrue(decision.allowed)
+            self.assertEqual(decision.reason_code, "ok")
+            # 同時実行枠を戻す（次の判定が concurrency_exceeded にならないように）
+            self.registry.release(request_id)
+
+
 class ContractValidationTest(unittest.TestCase):
     def test_14_registration_rejections(self) -> None:
         with self.assertRaises(ValueError):
@@ -327,6 +345,27 @@ class ContractValidationTest(unittest.TestCase):
                 argv_template=(),
                 endpoint="http://example.com/x",
             )
+
+    # {
+    #   "責務": "env_allowlistの名前が環境変数名の形式に合わない時、ValueErrorになることを確かめる",
+    #   "処理": ["数字始まり・記号入りの名前を渡す", "ValueErrorになることを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_14b_env_allowlist_format(self) -> None:
+        for name in ("1PATH", "BAD-NAME", "PATH=x", "A B"):
+            with self.assertRaises(ValueError):
+                make_registration(env_allowlist=(name,))
+
+    # {
+    #   "責務": "env_allowlistに重複した名前があると、ValueErrorになることを確かめる",
+    #   "処理": ["同じ名前を2回含む許可リストを渡す", "ValueErrorになることを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_14c_env_allowlist_duplicate(self) -> None:
+        with self.assertRaises(ValueError):
+            make_registration(env_allowlist=("PATH", "PATH"))
 
     def test_15_from_dict_keys(self) -> None:
         data = make_registration().to_dict()
