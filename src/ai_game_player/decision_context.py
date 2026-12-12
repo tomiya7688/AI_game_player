@@ -1,6 +1,8 @@
 import json
+from collections.abc import Iterator
 from hashlib import sha256
 from dataclasses import dataclass
+from itertools import islice
 from math import isfinite
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
@@ -575,8 +577,8 @@ class DecisionTraceStore:
     def mark_action_not_executed(
         self, snapshot_id: str, action_id: str, reason: str
     ) -> bool:
-        entries = self._read()
-        for entry in reversed(entries):
+        entries, newest_first = self._scan_newest_first()
+        for entry in newest_first:
             if (
                 entry.get("snapshot_id") == snapshot_id
                 and entry.get("action_id") == action_id
@@ -737,8 +739,8 @@ class DecisionTraceStore:
         *,
         action_generation: int | None = None,
     ) -> bool:
-        entries = self._read()
-        for entry in reversed(entries):
+        entries, newest_first = self._scan_newest_first()
+        for entry in newest_first:
             receipt = _execution_receipt_for_entry(entry)
             if receipt is None:
                 continue
@@ -765,8 +767,8 @@ class DecisionTraceStore:
     #   戻り値: [True: 新規記録, None: 同内容で記録済み, False: 対象なし/不一致]
     # }
     def record_execution_receipt(self, receipt: ExecutionReceipt) -> bool | None:
-        entries = self._read()
-        for entry in reversed(entries):
+        entries, newest_first = self._scan_newest_first()
+        for entry in newest_first:
             if (
                 not isinstance(entry.get("decision"), dict)
                 or entry.get("snapshot_id") != receipt.snapshot_id
@@ -811,7 +813,10 @@ class DecisionTraceStore:
     def recent(self, limit: int = 5) -> list[dict[str, Any]]:
         if limit < 0:
             raise ValueError("history limit must not be negative")
-        return self._read()[-limit:] if limit else []
+        if not limit:
+            return []
+        _, newest_first = self._scan_newest_first()
+        return list(islice(newest_first, limit))[::-1]
 
     # {
     #   責務: [recent_actions: 完全な実行receiptで送信を確認し、学習対象となる直近実操作だけを返す]
@@ -827,16 +832,51 @@ class DecisionTraceStore:
             raise ValueError("history limit must not be negative")
         if limit == 0:
             return []
-        action_entries = [
+        _, newest_first = self._scan_newest_first()
+        action_entries = (
             entry
-            for entry in self._read()
+            for entry in newest_first
             if _is_action_history_entry(entry)
             and (
                 action_generation is None
                 or entry.get("action_generation") == action_generation
             )
-        ]
-        return action_entries[-limit:]
+        )
+        return list(islice(action_entries, limit))[::-1]
+
+    # {
+    #   責務: [_scan_newest_first: patch適用済みtraceを新しい順に、読んだ分だけ複製して走査させる]
+    #   処理: [Journalでは新しい順にrecordを1件ずつ複製し、trace_updateを直前の同一snapshot/actionのtraceへ
+    #     古い順に適用してから返す。旧JSONでは従来の全件読込を使う。判断ごとの費用が履歴件数に比例しないようにする]
+    #   引数: [self: trace store]
+    #   戻り値: [tuple: (旧JSONの書戻し用全件list。Journalでは空list, 新しい順のpatch適用済みtrace iterator)]
+    #   エラー: [ValueError: 旧JSONの形式が不正な場合]
+    # }
+    def _scan_newest_first(
+        self,
+    ) -> tuple[list[dict[str, Any]], Iterator[dict[str, Any]]]:
+        if self.event_adapter is None:
+            entries = self._read()
+            return entries, iter(reversed(entries))
+        adapter = self.event_adapter
+
+        def newest_first() -> Iterator[dict[str, Any]]:
+            # 新しい側から先に見つかったpatchは、同じ(snapshot, action)の直前traceが現れるまで保留する
+            pending: dict[tuple[str, str], list[dict[str, Any]]] = {}
+            for record in adapter.iter_records_reversed():
+                key = (
+                    str(record.get("snapshot_id", "")),
+                    str(record.get("action_id", "")),
+                )
+                patch = record.get("trace_update")
+                if isinstance(patch, dict):
+                    pending.setdefault(key, []).append(patch)
+                    continue
+                for held in reversed(pending.pop(key, ())):
+                    record.update(held)
+                yield record
+
+        return [], newest_first()
 
     # {
     #   責務: [保存ファイルを読み、履歴として扱える辞書項目だけを呼び出し元へ渡す]

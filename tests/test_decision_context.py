@@ -561,5 +561,84 @@ class DecisionContextTest(unittest.TestCase):
         self.assertNotIn("method_contribution", context.to_dict())
 
 
+# {
+#   責務: [JournalTraceScanTest: Journal版traceの新しい順走査が全件読込と同じ結果で、複製を打ち切れることを検証する]
+#   フィールド: [なし]
+# }
+class JournalTraceScanTest(unittest.TestCase):
+    # {
+    #   責務: [_store: 一時Journalに接続したtrace storeを作る]
+    #   処理: [Session JournalとLegacyEventAdapterを作り、DecisionTraceStoreへ渡す]
+    #   引数: [root: 一時directory] 戻り値: [tuple: (store, adapter)]
+    # }
+    def _store(self, root):
+        journal = EventJournal(root / "session.sqlite3", session_id="trace-scan")
+        adapter = LegacyEventAdapter(
+            journal,
+            root / "decision_trace.json",
+            "decision.trace",
+            migrate_legacy=False,
+        )
+        return DecisionTraceStore(root / "decision_trace.json", adapter), adapter
+
+    # {
+    #   責務: [test_newest_first_matches_full_projection: patch適用後の内容が全件読込と一致する]
+    #   処理: [同じ(snapshot, action)の複数trace・後続patch・対象なしpatchを追記し、新しい順の結果を全件読込の逆順と比べる]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def test_newest_first_matches_full_projection(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        store, adapter = self._store(Path(directory))
+        self.addCleanup(adapter.journal.close)
+        for entry in (
+            {"snapshot_id": "s1", "action_id": "a", "decision": {"n": 1}},
+            {"snapshot_id": "s1", "action_id": "a", "trace_update": {"x": 1}},
+            {"snapshot_id": "s1", "action_id": "a", "decision": {"n": 2}},
+            {"snapshot_id": "s2", "action_id": "b", "decision": {"n": 3}},
+            {"snapshot_id": "s1", "action_id": "a", "trace_update": {"x": 2}},
+            {"snapshot_id": "s1", "action_id": "a", "trace_update": {"y": 3}},
+            {"snapshot_id": "zz", "action_id": "q", "trace_update": {"z": 9}},
+        ):
+            adapter.prepare_append(entry).publish()
+        _, newest_first = store._scan_newest_first()
+        self.assertEqual(list(newest_first), list(reversed(store._read())))
+        self.assertEqual(store.recent(2), store._read()[-2:])
+        self.assertEqual(store.recent(99), store._read())
+
+    # {
+    #   責務: [test_recent_copies_only_requested_records: 直近の少数だけを読むとき、全履歴を複製しない]
+    #   処理: [多数のtraceを追記して最新1件を読み、adapterが複製したrecord数を数える]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def test_recent_copies_only_requested_records(self):
+        import ai_game_player.journal_adapters as adapters
+
+        def copies_for_recent(total):
+            directory = self.enterContext(tempfile.TemporaryDirectory())
+            store, adapter = self._store(Path(directory))
+            self.addCleanup(adapter.journal.close)
+            for index in range(total):
+                adapter.prepare_append(
+                    {"snapshot_id": f"s{index}", "action_id": "a", "decision": {}}
+                ).publish()
+            copied = []
+            original = adapters._legacy_compatible_record
+
+            def counting(value):
+                copied.append(1)
+                return original(value)
+
+            adapters._legacy_compatible_record = counting
+            try:
+                recent = store.recent(1)
+            finally:
+                adapters._legacy_compatible_record = original
+            self.assertEqual(recent[0]["snapshot_id"], f"s{total - 1}")
+            return len(copied)
+
+        # 履歴が10倍でも、最新1件を読む複製回数は変わらない
+        self.assertEqual(copies_for_recent(5), copies_for_recent(50))
+
+
 if __name__ == "__main__":
     unittest.main()

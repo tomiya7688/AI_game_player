@@ -657,6 +657,7 @@ classDiagram
         +record_execution_receipt()
         +recent()
         +recent_actions()
+        +_scan_newest_first()
         +_read()
         +_write()
     }
@@ -1222,6 +1223,7 @@ classDiagram
     class LegacyEventAdapter {
         +__init__()
         +records()
+        +iter_records_reversed()
         +prepare_append()
         +_append_record()
         +_read_legacy_records()
