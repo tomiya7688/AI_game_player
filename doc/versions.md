@@ -2,6 +2,9 @@
 
 - 開発環境の計算資源が逼迫しているため、判断機をOllamaからClaude haiku（`--effort low`）へ切り替える設計を追加した。接続はClaude CLI（`claude -p`）で、#443のExternal Agent Bridge上の薄いAdapterとし、非同期のMacroProvider（#879）として使う。実装は子Issueへ分割する。
 - 実測で、このPCの単独CLIが未ログインであること、入れ子の `claude -p` が認証エラーで失敗することを確認した。ログイン（利用者の操作）後に、成功時の遅延などを確認する。[設計](design/issue-443-claude-cli-judge.md)。
+## 2026-12-12 日本語コメント検査をブランチのpushでも動かす（CI修正）
+
+- `japanese-comments.yml` がmainへのpushでしか動かず、マージ前検査（`tools/pr_workflow_evidence.py`）が要求する「PRのhead branchのpush run」が作られないため、全PRのマージが `required workflow runs for head branch ... are missing` で止まっていた。`push` の `branches: [main]` を外し、全ブランチのpushで動かす。検査の内容・必須workflowの一覧は変更なし。
 
 ## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
 
