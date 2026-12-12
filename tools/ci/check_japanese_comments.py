@@ -38,6 +38,10 @@ CLASS_KEYS = ("責務", "フィールド")
 FUNC_KEYS = ("責務", "処理", "引数", "戻り値")
 
 
+# {
+#   "責務": {"Violation": "検査違反1件の場所と理由を保持する"},
+#   "フィールド": {"path": "ファイルパス", "line": "行番号", "reason": "違反理由"}
+# }
 @dataclass(frozen=True)
 class Violation:
     path: str
@@ -261,6 +265,13 @@ def check_source(path: str, source: str, added: set[int]) -> list[Violation]:
     return out
 
 
+# {
+#   "責務": {"_git": "gitコマンドを実行して標準出力を返す"},
+#   "処理": ["gitを起動する", "失敗なら例外にする"],
+#   "引数": {"args": "gitへ渡す引数"},
+#   "戻り値": {"stdout": "標準出力の文字列"},
+#   "エラー": {"RuntimeError": "gitが非0で終了した"}
+# }
 def _git(*args: str) -> str:
     result = subprocess.run(
         ["git", *args], capture_output=True, text=True, encoding="utf-8", check=False
