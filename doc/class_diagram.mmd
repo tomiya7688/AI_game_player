@@ -946,6 +946,33 @@ classDiagram
         +_validate_checkpoint()
         +_validate_artifacts()
     }
+    class RunnerPolicy {
+        +__post_init__()
+    }
+    class RunnerRequest {
+        +__post_init__()
+    }
+    class RunnerResult {
+    }
+    threading.Thread <|-- _BoundedReader
+    class _BoundedReader {
+        +__init__()
+        +run()
+    }
+    class _WindowsJob {
+        +api()
+        +__init__()
+        +assign()
+        +active_count()
+        +terminate()
+        +close()
+    }
+    class ExternalAgentRunner {
+        +run()
+        +_spawn()
+        +_parse()
+        +_result()
+    }
     str <|-- FailSafeState
     Enum <|-- FailSafeState
     class FailSafeState {
