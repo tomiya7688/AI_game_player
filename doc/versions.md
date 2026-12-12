@@ -1,3 +1,7 @@
+## 2026-12-12 日本語コメント検査をブランチのpushでも動かす（CI修正）
+
+- `japanese-comments.yml` がmainへのpushでしか動かず、マージ前検査（`tools/pr_workflow_evidence.py`）が要求する「PRのhead branchのpush run」が作られないため、全PRのマージが `required workflow runs for head branch ... are missing` で止まっていた。`push` の `branches: [main]` を外し、全ブランチのpushで動かす。検査の内容・必須workflowの一覧は変更なし。
+
 ## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
 
 - 終局episodeの得点評価が終了表示のfade途中を撮ると、盤面確信度が下がりSCOREラベル探索が省略されていた。確信度が0.65未満の場合だけ2.0秒後の新しいframeを1回取り直す。閾値・OCRの受入条件・Safety・leaseは変更なし。取り直しても読めなければ失敗のまま。
