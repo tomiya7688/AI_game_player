@@ -11,6 +11,17 @@ from ai_game_player.decision_context import (
     RepetitionContextEvaluator,
 )
 from ai_game_player.engine import GamePlayerEngine
+from ai_game_player.evidence_fusion import FusionPolicy
+from ai_game_player.fusion_context import (
+    ContributionAdapter,
+    FusionScope,
+    ocr_method_key,
+)
+from ai_game_player.method_reliability import (
+    MethodReliabilityProfile,
+    MethodReliabilityTable,
+    TaskCategory,
+)
 from ai_game_player.execution_receipt import ExecutionReceipt
 from ai_game_player.event_journal import EventJournal
 from ai_game_player.journal_adapters import LegacyEventAdapter
@@ -485,6 +496,69 @@ class DecisionContextTest(unittest.TestCase):
         self.assertGreater(score, 0.7)
         self.assertGreater(confidence, 0.7)
         self.assertTrue(conflict)
+
+    def ocr_observation(self):
+        observation = self.observation()
+        observation.features["ocr_results"] = [
+            {
+                "text": "START",
+                "bbox": (10, 10, 50, 20),
+                "confidence": 0.9,
+                "source": "ocr-a",
+                "model": "model",
+                "preprocessing": "default",
+                "frame_id": "f1",
+                "dangerous": False,
+            }
+        ]
+        return observation
+
+    def contribution_adapter(self):
+        key = ocr_method_key("ocr-a", "model", "default")
+        table = MethodReliabilityTable(
+            "table-1",
+            (MethodReliabilityProfile(key, TaskCategory.TEXT, 0.8),),
+        )
+        return ContributionAdapter(
+            table,
+            FusionPolicy("policy-1"),
+            lambda: FusionScope("game-a", "scene-a", 0, 0, 1),
+        )
+
+    def test_engine_without_contribution_adapter_keeps_context_unchanged(self):
+        candidates = [self.candidate()]
+        with tempfile.TemporaryDirectory() as directory:
+            engine = GamePlayerEngine(Path(directory))
+            engine.step(self.ocr_observation(), candidates)
+            context = engine.last_decision_context
+            trace = json.loads(
+                (Path(directory) / "decision_trace.json").read_text(encoding="utf-8")
+            )
+        self.assertIsNone(context.method_contribution)
+        self.assertNotIn("method_contribution", trace[0]["context"])
+
+    def test_engine_with_contribution_adapter_records_report_in_trace_only(self):
+        candidates = [self.candidate()]
+        with tempfile.TemporaryDirectory() as plain_directory:
+            plain = GamePlayerEngine(Path(plain_directory)).step(
+                self.ocr_observation(), candidates
+            )
+        with tempfile.TemporaryDirectory() as directory:
+            engine = GamePlayerEngine(
+                Path(directory), contribution_adapter=self.contribution_adapter()
+            )
+            decision = engine.step(self.ocr_observation(), candidates)
+            context = engine.last_decision_context
+            trace = json.loads(
+                (Path(directory) / "decision_trace.json").read_text(encoding="utf-8")
+            )
+        # 観測と記録だけで、選択は変わらない
+        self.assertEqual(decision.action_id, plain.action_id)
+        self.assertEqual(context.method_contribution.status, "ok")
+        recorded = trace[0]["context"]["method_contribution"]
+        self.assertEqual(recorded["schema"], "method-contribution/v1")
+        self.assertEqual(recorded["groups"][0]["result"]["value"], "START")
+        self.assertNotIn("method_contribution", context.to_dict())
 
 
 if __name__ == "__main__":

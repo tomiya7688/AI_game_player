@@ -16,6 +16,7 @@ REQUIRED_WORKFLOW_PATHS = frozenset(
         "upd-architecture-ci",
         "python-security-ci",
         "resource-stability-ci",
+        "japanese-comments",
     )
 )
 WORKFLOW_EVENTS = ("push", "pull_request")

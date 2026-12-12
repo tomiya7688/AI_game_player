@@ -1,3 +1,8 @@
+## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
+
+- 終局episodeの得点評価が終了表示のfade途中を撮ると、盤面確信度が下がりSCOREラベル探索が省略されていた。確信度が0.65未満の場合だけ2.0秒後の新しいframeを1回取り直す。閾値・OCRの受入条件・Safety・leaseは変更なし。取り直しても読めなければ失敗のまま。
+- 描画済みのfade途中・完了画素（`tests/fixtures/2048/terminal-fade/`）と偽OCRの回帰テストを追加。[設計](design/issue-795-windows-long-comparison.md)。
+
 ## 2026-11-07 Orphan Reconciliation（Issue #790）
 
 - `artifact_trash.py`の`ArtifactTrash`（intent record→rename→掃除→ack、使用量への残存byte加算）と、`orphan_reconciler.py`の`OrphanReconciler`（状態分類・dry-run・再検査付きapply・audit・`reclaim_budget`）を追加。`LocalRetentionFileSystem.remove_object`をtrash経由にし、`collect`・#789補償・`recover_pending`の削除途中停止でも半壊objectを残さない。`StoreUsage.trash_bytes`を追加。
@@ -207,6 +212,9 @@ plugin_manifest_schema          1
 - Issue #853（接続）: `merge_context_from_features`で観測のcapture情報から`MergeContext`を作り、`application_workflow`と`pipeline`の統合呼出しへ渡す（外部指定のOCRには付けない）。Trace・候補UIの理由表示とautomation候補の出所文脈は残件。[仕様](design/issue-495-candidate-identity.md)
 - Issue #853（理由表示）: 統合で外した候補（衝突・曖昧・不正な矩形・候補数超過）の理由を、画面の評価欄に表示する。表示専用で操作候補にはしない。Trace記録とautomation候補の出所文脈は残件。[仕様](design/issue-495-candidate-identity.md)
 - Issue #967: GUIの画面準備で外した候補（ID衝突・候補数超過）が、`DecisionPipeline`の再統合で許可候補に戻る不具合を修正。統合済みの候補を返すsource（`MemorySource`）は再統合せず、追加のOCR結果は拒否する。[仕様](design/issue-495-candidate-identity.md)
+- Issue #553: 認識手法の信頼度プロファイル（宣言・実測・校正を区別し、該当なしは不明）と、同じ出所の証拠をまとめる相関グループを`method_reliability`に追加。実行経路への接続は#555、重みを使う統合は#554。[仕様](design/issue-553-reliability-profile.md)
+- Issue #554: 同じ出所の結果を1票にして値を統合し、衝突・低い点数・信頼度不明では再観測かフォールバックを返す`evidence_fusion`を追加。点数は確率ではなく、危険の印は多数決で消えない。実行経路への配線は#555。
+- Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ`fusion_context`を追加。`ContributionAdapter`が`ocr_results`を位置（IoU 0.5以上の連結成分）ごとの問いにまとめ、#554の統合結果を`method-contribution/v1`として`DecisionContext.method_contribution`に載せる。`include_evaluation=True`（trace）だけに出し、モデルへは送らない。候補・許可・選択は変えず、統合が使えない時は`fusion_unavailable`と例外の型名だけを残す。`GamePlayerEngine(contribution_adapter=...)`で有効化（既定は無効）、`declared_table_from_ocr_configs`が宣言値の表を作る。session構成への配線と実測の信頼度は残件。[設計](design/issue-555-fusion-wiring.md)、[測定](verification/issue-555-wiring-cost.md)。
 - Issue #845（設計のみ）: 賢者ミスク本人がPlayer、GUI発言は友達の提案、ホスト制御は別という権限分離の正本（[根本目標](根本目標.md)・[権限分離](architecture/autonomous_player_goal_authority.md)）を追加。現行の`目的`欄を旧来の直接Goal経路と明記し、脅威モデルと旧契約が残るIssueを整合。実装はなし。
 - Issue #787（設計のみ）: Long-session Resource Stability Gateの設計書を追加。warmup分離・区間中央値とTheil-Senの傾き・Session終了後の回収・複数Session反復のbaseline driftで資源の非有界増加を判定し、測定不能を成功扱いしない（unsupported語彙・`no_judged_metrics`）。fast（fake資源世界とcanary）・integration（既存campaignを外部から観測）・real_hardware（#250へ同一schema）の3層、report/sample schema、CI組込み方針（required checksは設計のみ）を定める。実装は後続PR。[設計](design/issue-787-long-session-resource-stability-gate.md)
 - Issue #791（設計のみ）: 2048の空盤面・HTMLActuator欠落を、Frame・HTTP・JS・DOMの証拠を起動世代の相関IDと親processの単調時計で結び、境界順の原因カテゴリへ分類する診断（`reference-startup-correlation/v1`、`classify_startup_failure`、証拠欠落時は`evidence_incomplete`でfail-closed）と、起動時間p50/p95・失敗率のcohort別集計の実装Packetを追加。根因未確定のため製品の挙動修正は行わず、修正の条件を定めました。実装は後続PRです。[設計](design/issue-791-2048-empty-board-diagnosis.md)
@@ -538,3 +546,5 @@ Key acceptance:
 - Issue #933: SPDのHUD認識を実機33組（階1・レベル1）でleave-one-out測定し、誤読0件・未学習字は棄却を確認した（設計書`doc/design/issue-933-spd-hud-measure.md`）。数字4・7・8・9、階2以降、レベル2以降は未測定で、#937で続ける。コードの変更なし。
 - Issue #940: SPDのセーブのfresh（いまの画面と同じ状態か）の判定規則を実装した（`spd_save_freshness.py`、`SpdSaveFailureKind.STALE`、`SpdHudRecognizer.learn_fresh`、`tests/test_spd_save_freshness.py`、設計書`doc/design/issue-940-spd-save-fresh.md`）。基準の後に操作が無く、更新時刻が基準と同じ間だけfreshとする。階段の直後の書き出しは未確認（#937）。
 - 設計担当の自律レビューループを追加。毎サイクル最新のmainからブランチを切り、単位ごとに精読して指摘をIssue（#988、#989、#990）にし、PRでレビュー・マージまで進める。運用はIssue #987。手順は`doc/ワークフロー/設計担当ループ.md`、台帳は`doc/設計担当/台帳.md`、スキルは`.claude/skills/design-owner-loop/`。コードの変更は無し。
+- Windowsのローカル検証で失敗する20件を直した。`.claude/hooks/guard_cloud.py`が標準入力をOSの既定文字コード(cp932)で読み、日本語の遮断文字列を見逃していた不具合を含む(UTF-8の厳密読みにし、読めなければ拒否)。
+- テスト修正: `tests/test_artifact_admission.py` の2プロセス並行テストの子プロセスに `lock_timeout_seconds=60.0` を渡した。全テスト実行時の負荷で既定の5秒を超え、`RetentionLockTimeoutError` で exit 1 になっていたため。製品コードと検証内容は変えていない。

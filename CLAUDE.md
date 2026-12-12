@@ -28,6 +28,7 @@
 - **個人情報**: メールアドレス・氏名・認証情報を、URL・コミット・PR・Issue・外部サービスへ含めない。`.claude/hooks/guard_cloud.py` は利便性ガードで、Privacy・remote-consent の強制境界ではない（遮断文字列は任意で、未知の送信手段は検出できない）。通信先・Data Class・同意の検証は別のfail-closedな境界で行う。
 - **使用量**: 検索対象と出力を絞り、同じファイルの再読込・巨大出力の貼り込みをしない。文脈が約150kを超えたら、目的・現状・証拠・未完了を短くまとめて新セッションへ引き継ぐ。
 - **除外（クラウドでは適用しない）**: Eドライブのworktree規則、共通キュー、学習キュー、Codex経由のWeb調査、複数AIレビューの起動手順（これらはローカルの `E:/projects` 環境の仕組み）。
+- **実装はサブエージェント**: ソースコードの作成・変更は1行でも、`implementer`（haiku、基本）、`implementer-sonnet`（複数ファイル・込み入った不具合）、`implementer-opus`（設計をまたぐ難所。指定を許可済み）に、対象ファイル・変更内容・検証コマンドを渡して行う。主担当は調査・設計・依頼文・結果の確認・commit/PR を受け持ち、文書・データは直接編集してよい。汎用エージェントは `model` を指定する（基本 haiku）。`.claude/hooks/delegate_impl.py` が違反を拒否する。シェル等でソースを書いて回り込まない。
 <!-- /tomiya-common-rules -->
 
 ## Compact Instructions

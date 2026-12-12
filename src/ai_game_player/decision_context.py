@@ -3,7 +3,7 @@ from hashlib import sha256
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 from uuid import uuid4
 
 from ai_game_player.atomic_json import stage_json_write
@@ -17,6 +17,9 @@ from ai_game_player.runtime_evaluation_projection import RuntimeEvaluationProjec
 from ai_game_player.execution_receipt import ExecutionReceipt
 from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObservation
 from ai_game_player.outcome import OutcomeAssessment
+
+if TYPE_CHECKING:
+    from ai_game_player.fusion_context import MethodContributionReport
 
 
 @dataclass(frozen=True)
@@ -111,7 +114,7 @@ class CandidateDecisionContext:
 @dataclass(frozen=True)
 # {
 #   責務: [DecisionContext: 1回の選択に使った画面・許可候補・過去の結果を同じ観測IDに結び付ける]
-#   フィールド: [snapshot_id: 判断対象の画面観測ID, state: 画面状態の要約, candidates: 検出した候補と評価根拠, allowed_action_ids: 実行可能と評価された候補ID, previous_outcome: 直前に実行した候補の結果, recent_history: 過去の判断履歴, goal: 最終目標と短期目標, uncertainty: 判断材料に残る不確実性, knowledge_projection: このstepだけの任意soft evidence, evaluation_projection: 前実操作と候補仮説を分けた6軸と価値基準]
+#   フィールド: [snapshot_id: 判断対象の画面観測ID, state: 画面状態の要約, candidates: 検出した候補と評価根拠, allowed_action_ids: 実行可能と評価された候補ID, previous_outcome: 直前に実行した候補の結果, recent_history: 過去の判断履歴, goal: 最終目標と短期目標, uncertainty: 判断材料に残る不確実性, knowledge_projection: このstepだけの任意soft evidence, evaluation_projection: 前実操作と候補仮説を分けた6軸と価値基準, method_contribution: OCR手法ごとの寄与の観測記録（#555。local監査だけに出し、モデルへは送らない）]
 # }
 class DecisionContext:
     snapshot_id: str
@@ -124,10 +127,11 @@ class DecisionContext:
     uncertainty: tuple[str, ...]
     knowledge_projection: KnowledgeProjection | None = None
     evaluation_projection: RuntimeEvaluationProjection | None = None
+    method_contribution: "MethodContributionReport | None" = None
 
     # {
     #   責務: [to_dict: 判断材料をモデル要求またはローカルTrace向けの独立辞書に変換する]
-    #   処理: [Knowledge/6軸projectionは各公開opt-in時またはlocal監査の明示要求時だけ含める]
+    #   処理: [Knowledge/6軸projectionは各公開opt-in時またはlocal監査の明示要求時だけ含める。手法寄与はinclude_evaluation=Trueの時だけ含める]
     #   引数: [include_knowledge/include_evaluation: Trueはlocal監査用。モデル送信では既定False]
     #   戻り値: [dict: 観測とKnowledgeの出所を分離したJSON化可能な判断材料]
     # }
@@ -161,6 +165,9 @@ class DecisionContext:
                 if include_evaluation
                 else self.evaluation_projection.to_model_dict()
             )
+        # 手法寄与は観測と記録だけで、モデルへの送信を増やさないためlocal監査の時だけ出す
+        if self.method_contribution is not None and include_evaluation:
+            value["method_contribution"] = self.method_contribution.to_dict()
         return value
 
 
