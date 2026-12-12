@@ -2,8 +2,9 @@ name: japanese-comments
 
 on:
   pull_request:
+  # 全ブランチのpushで動かす。マージ前検査（tools/pr_workflow_evidence.py）が
+  # PRのhead branchのpush runを必須workflowごとに要求するため、mainだけでは足りない。
   push:
-    branches: [main]
 
 permissions:
   contents: read
