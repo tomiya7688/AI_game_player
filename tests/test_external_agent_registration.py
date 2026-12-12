@@ -94,6 +94,10 @@ def make_request(request_id: str = "r1", **overrides) -> ExternalAgentRequest:
     return ExternalAgentRequest(**values)
 
 
+# {
+#   "責務": "同意・方針ありのレジストリと事前確認済みの登録を用意する基底試験クラス",
+#   "フィールド": {}
+# }
 class RegistryTestCase(unittest.TestCase):
     # {
     #   "責務": "同意あり・方針ありのレジストリと、事前確認済みの登録を用意する",
@@ -130,6 +134,10 @@ class RegistryTestCase(unittest.TestCase):
         self.assertIsNone(decision.runner_policy_args)
 
 
+# {
+#   "責務": "外部Agentの検問（admit）の判定結果が期待どおりになることを試験する",
+#   "フィールド": {}
+# }
 class AdmissionTest(RegistryTestCase):
     def test_01_normal_admit(self) -> None:
         decision = self.registry.admit(make_request(), T0)
@@ -286,6 +294,10 @@ class AdmissionTest(RegistryTestCase):
         self.registry.register(make_registration())
 
 
+# {
+#   "責務": "登録とリクエストの契約違反（不正な値）が拒否されることを試験する",
+#   "フィールド": {}
+# }
 class ContractValidationTest(unittest.TestCase):
     def test_14_registration_rejections(self) -> None:
         with self.assertRaises(ValueError):
@@ -337,6 +349,10 @@ class ContractValidationTest(unittest.TestCase):
             make_request(data_classes=())
 
 
+# {
+#   "責務": "capabilitiesの応答と、データ区分方針に基づく扱いが正しいことを試験する",
+#   "フィールド": {}
+# }
 class CapabilitiesAndPolicyTest(RegistryTestCase):
     def test_16_capabilities(self) -> None:
         got = self.registry.capabilities("fake_agent", T0)
