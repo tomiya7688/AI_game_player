@@ -133703,6 +133703,19 @@
           "level": 0,
           "line": 1,
           "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
           "module": "re",
           "names": [
             {
@@ -133714,7 +133727,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 2,
+          "line": 3,
           "local_dependencies": [],
           "module": "subprocess",
           "names": [
@@ -133727,7 +133740,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 3,
+          "line": 4,
           "local_dependencies": [],
           "module": "sys",
           "names": [
@@ -133740,7 +133753,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 4,
+          "line": 5,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -133753,7 +133766,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 5,
+          "line": 6,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -133767,7 +133780,7 @@
       "module": "tests.test_babysit_skill_contract",
       "path": "tests/test_babysit_skill_contract.py",
       "source_location": {
-        "end_line": 52,
+        "end_line": 59,
         "start_line": 1
       },
       "symbols": [
@@ -133791,8 +133804,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 48,
-            "start_line": 18
+            "end_line": 55,
+            "start_line": 19
           }
         },
         {
@@ -133814,8 +133827,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 22,
-            "start_line": 21
+            "end_line": 23,
+            "start_line": 22
           }
         },
         {
@@ -133837,8 +133850,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 34,
-            "start_line": 24
+            "end_line": 41,
+            "start_line": 30
           }
         },
         {
@@ -133860,8 +133873,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 43,
-            "start_line": 36
+            "end_line": 50,
+            "start_line": 43
           }
         },
         {
@@ -133883,8 +133896,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 48,
-            "start_line": 45
+            "end_line": 55,
+            "start_line": 52
           }
         }
       ]
