@@ -295,7 +295,7 @@ class AdmissionTest(RegistryTestCase):
 
 
 # {
-#   "責務": "登録とリクエストの契約違反（不正な値）が拒否されることを試験する",
+#   "責務": "事前確認のdetailが文字列以外でも例外にならないことを試験する",
 #   "フィールド": {}
 # }
 class PrecheckDetailTest(RegistryTestCase):
@@ -316,6 +316,10 @@ class PrecheckDetailTest(RegistryTestCase):
             self.registry.release(request_id)
 
 
+# {
+#   "責務": "登録とリクエストの契約違反（不正な値）が拒否されることを試験する",
+#   "フィールド": {}
+# }
 class ContractValidationTest(unittest.TestCase):
     def test_14_registration_rejections(self) -> None:
         with self.assertRaises(ValueError):
