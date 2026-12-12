@@ -8,9 +8,9 @@
 ## 要約
 
 - 目的: 外部のAgent（Claude CLI、Codex CLIなど）を、同じ形で登録し、実行を許可するかを決める契約を作ります。許可が確認できない時は、呼ばずに止めます。
-- 状態: 設計済み。実装は、この設計書と同じPRで行います（最終確認日 2026-12-13）。
+- 状態: 実装済み。実装は、この設計書と同じPRで行います（最終確認日 2026-12-13）。
 - 範囲: 登録・Permission・Requestの型と、実行前の検問（admission）です。実際の起動は #569 の部品が行い、この部品は #569 へ渡す制限値を作るだけです。
-- 範囲外: Claude CLI固有の登録値（子Issue）、同意の保存と画面（#226）、結果を使う側（#879）です。
+- 範囲外: Claude CLI固有の登録値（#1005）、同意の保存と画面（#226）、結果を使う側（#879）です。
 
 ## 成果物
 
@@ -90,13 +90,13 @@
 - `consent_lookup(data_class_id) -> bool`: 同意の有無です。
 - `policy_lookup(data_class_id) -> DataClassPolicy | None`: 区分の方針です。
 - `policy_lookup` が `None`（未知の区分）なら `data_class_not_declared`。区分の `sensitivity` が `forbidden` なら `data_class_forbidden`。区分の `remote` が `never` なら `remote_not_allowed`（同意があっても送りません）。
-- 同意の保存と画面は #226 の担当です。本番の配線は、子Issueで行います。この部品は、関数が `False` を返す間は実行しません（未確認はfail-closed）。
+- 同意の保存と画面は #226 の担当です。本番の配線は、#226 と #1005 で行います。この部品は、関数が `False` を返す間は実行しません（未確認はfail-closed）。
 
 ### 3. 事前確認（precheck）
 
 - `record_precheck(registration_id, ok, checked_at_ms, detail)` で、呼び出し側が結果を登録します。Claude CLIなら、ログイン確認の結果です。
 - 事前確認が1度も無い、または `ok=False` なら、`precheck_unconfirmed`。確認から `precheck_ttl_ms`（既定600000ms）を過ぎたら `precheck_stale`。時計は注入します（テストで固定するため）。
-- この部品は、precheckの実行そのものはしません。実行は、registrationごとの子Issueが担います。
+- この部品は、precheckの実行そのものはしません。実行は、registrationごとの Issue（Claudeは #1005）が担います。
 
 ### 4. 検問（`admit(request, now_ms)`）
 
@@ -123,6 +123,14 @@
 
 `runner_policy_args` は、`argv`（`executable` + `argv_template`）・`env_allowlist`・`timeout_s` を持ちます。`cwd`・上限バイト数・`request_id`・`validator` は、呼び出し側が足します。
 
+### 実装で補った点
+
+- `set_enabled(registration_id, enabled)` で無効化できます（`registration_disabled` の元）。
+- `runner_policy_args` は `RunnerPolicyArgs`（`argv`・`env_allowlist`・`timeout_s`）、`capabilities()` は `AgentCapabilities` を返します。
+- 実行中の `request_id` を再度 `admit` すると `concurrency_exceeded` です。依頼の `data_classes` は1件以上です。
+- 画像を送るprivacy区分は、IDに `image`・`screenshot`・`screen_capture` を含むものとみなします。
+- 秘密名の判定は、#569 の `is_secret_name`（公開名）を共有します。
+
 ## テスト
 
 | # | 内容 | 期待 |
@@ -148,11 +156,11 @@
 
 ## 完了条件
 
-- [ ] 外部CLI/IPC/local serviceを共通契約で表現（型は全transport、実行はcli_execのみ）
-- [ ] Privacy/Permission/Read-onlyの確認が無い時は、実行しない（テスト7・8・9）
-- [ ] fake登録で、能力を問い合わせられる（テスト16）
-- [ ] 失敗・古い確認・時間切れの負例と、検問のp50・p95を記録
-- [ ] Method Fidelity Matrixを記録し、残件のIssue番号を書く
+- [x] 外部CLI/IPC/local serviceを共通契約で表現（型は全transport、実行はcli_execのみ）
+- [x] Privacy/Permission/Read-onlyの確認が無い時は、実行しない（テスト7・8・9）
+- [x] fake登録で、能力を問い合わせられる（テスト16）
+- [x] 失敗・古い確認・時間切れの負例と、検問のp50・p95を記録
+- [x] Method Fidelity Matrixを記録し、残件のIssue番号を書く
 
 ## 現状調査（2026-12-13に確認）
 
@@ -172,9 +180,9 @@
 
 ## 範囲外・残件
 
-- Claude CLIの登録値と、ログイン確認のprecheck: #443の子Issue1。
+- Claude CLIの登録値と、ログイン確認のprecheck: #1005。
 - 同意の保存・画面・本番の `consent_lookup` 配線: #226。
-- `local_http`・`local_ipc`・`app_server`・`sdk`・`desktop_workflow`（#444）の実行: 各transportの子Issue。
+- `local_http`・`local_ipc`・`app_server`・`sdk`の実行: #1006。`desktop_workflow` は #444。
 - #441 への取込み: #441。
 - Router（Reasoner/Decisionへの接続）とMethod Fidelity Matrixの全体: #569 / #443。
 
@@ -182,17 +190,24 @@
 
 | 元Issueの方法 | この実装での扱い | 残件 |
 |---|---|---|
-| supported local IPC/app-server/SDK優先 | 型のみ（`transport_unsupported` で拒否） | 各transportの子Issue |
-| structured CLI | 登録・検問・#569への受け渡しまで実装 | Claude/Codexの登録値 |
-| local_http | 型と、ループバックのendpoint検査のみ | 実行は子Issue |
+| supported local IPC/app-server/SDK優先 | 型のみ（`transport_unsupported` で拒否） | #1006 |
+| structured CLI | 登録・検問・#569への受け渡しまで実装 | Claude: #1005、Codex: #445 |
+| local_http | 型と、ループバックのendpoint検査のみ | #1006 |
 | desktop_workflow（#444） | 型のみ | #444 |
-| secretを平文へ含めない | 秘密名・`sk-`値を拒否。キー参照はv1拒否 | キー参照の設計 |
-| Terms/Quotaを回避しない | `max_calls_per_hour`・`max_concurrency` を必須化 | 実測の利用枠 |
+| secretを平文へ含めない | 秘密名・`sk-`値を拒否。キー参照はv1拒否 | #1006（キー参照は別設計。起票は必要になった時） |
+| Terms/Quotaを回避しない | `max_calls_per_hour`・`max_concurrency` を必須化 | #1005（実機の計測） |
 | #441 Registryを拡張し二重Registryを作らない | #441が未実装のため、供給元として取り込まれる形にする | #441 |
 
 ## 計測
 
-実装後に、fake登録で検問を1000回続けた時間（p50・p95）を、ここへ書きます。
+fake登録で `admit` を1000回続けた時間（2026-12-13、このPC、`time.perf_counter`）です。
+
+| 指標 | 値 |
+|---|---|
+| p50 | 約24.6マイクロ秒 |
+| p95 | 約41.0マイクロ秒 |
+
+各回で `record_precheck`（事前確認の更新）を含めて測っているため、検問だけならこれ以下です。1000回で最大 `max_calls_per_hour` 件の窓を保つよう、1回ごとに40秒進めた時計を注入しました。
 
 ## 賢者ミスクへの寄与
 

@@ -53,12 +53,12 @@ Validator = Callable[[object], "str | None"]
 
 
 # {
-#   "責務": "秘密に当たる名前かを判定する（大文字小文字を区別しない）",
+#   "責務": "秘密に当たる名前かを判定する（大文字小文字を区別しない）。登録側（external_agent_registration）とも共有する",
 #   "処理": ["名前を大文字にする", "秘密を示す語を含むか調べる"],
 #   "引数": {"name": "環境変数の名前"},
 #   "戻り値": {"secret": "秘密に当たるならTrue"}
 # }
-def _is_secret_name(name: str) -> bool:
+def is_secret_name(name: str) -> bool:
     upper = name.upper()
     return any(marker in upper for marker in SECRET_MARKERS)
 
@@ -104,7 +104,7 @@ class RunnerPolicy:
         for name in self.env_allowlist:
             if not isinstance(name, str) or name == "":
                 raise ValueError("env_allowlistに空の名前があります")
-            if _is_secret_name(name):
+            if is_secret_name(name):
                 raise ValueError("秘密に当たる環境変数名は許可リストに入れられません")
         if not 0 < self.timeout_s <= 600:
             raise ValueError("timeout_sは0より大きく600以下にしてください")
