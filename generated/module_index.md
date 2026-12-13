@@ -29,7 +29,7 @@
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 25 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 93 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 94 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -74,7 +74,7 @@ flowchart LR
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_spd["spd_* (25)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (93)"]
+    group_misc_top["(その他の直下) (94)"]
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|14| group_pfx_decision
     group_misc_top -->|1| group_pfx_evaluation
@@ -437,6 +437,7 @@ flowchart LR
 | [`capture_geometry`](../src/ai_game_player/capture_geometry.py) | `CaptureGeometry` | packed BGRA frameの1pixelを構成するbyte数を定義する | 1: `capture_region` | 4: `capture_region`, `frame_analyzer`, `observation_service`, `screen_capture` |
 | [`capture_region`](../src/ai_game_player/capture_region.py) | `CaptureRegionMode`, `PixelRect`, `NormalizedRect` | 利用者が明示した矩形の解決成功を記録するconfidence値を定義する | 1: `capture_geometry` | 8: `app`, `application_workflow`, `capture_geometry`, `config`, `frame_analyzer` 他3 |
 | [`captured_source`](../src/ai_game_player/captured_source.py) | `CapturedObservationSource` | 一つの実capture sourceから認識結果と新Frame参照を生成する | 3: `frame_analyzer`, `frame_stream`, `models` | - |
+| [`claude_cli_registration`](../src/ai_game_player/claude_cli_registration.py) | `ClaudeAuthResult`, `ClaudeAuthChecker` | Claude CLI（haiku・effort low）の登録値と、ログイン事前確認（precheck）。 | 2: `external_agent_registration`, `external_agent_runner` | - |
 | [`config`](../src/ai_game_player/config.py) | `AppConfig`, `ConfigStore` | 判断・実行設定と永続化可能なcapture regionを保持する | 1: `capture_region` | 2: `app`, `application_workflow` |
 | [`cross_process_lock`](../src/ai_game_player/cross_process_lock.py) | - | (責務コメントなし) | - | 6: `challenger_promotion`, `fail_safe_runtime`, `knowledge_promotion`, `knowledge_snapshot_store`, `light_pending_store` 他1 |
 | [`data_class_policy`](../src/ai_game_player/data_class_policy.py) | `DataClassPolicyError`, `DataClassPolicy` | data class policyが契約外で、保存・送信判断に使えないことを通知する | - | 2: `data_inventory`, `external_agent_registration` |
@@ -453,8 +454,8 @@ flowchart LR
 | [`expectimax_search`](../src/ai_game_player/expectimax_search.py) | `SearchFailure`, `SearchCutoff`, `SequenceInfeasible` | 不正な登録model/quality結果を固定codeで拒否する | 7: `belief_contract`, `belief_validation`, `evaluation_quality`, `planning_contract`, `planning_result` 他2 | 1: `planning_worker` |
 | [`experience`](../src/ai_game_player/experience.py) | `ArtifactReference`, `ExperienceProvenance`, `ExperienceEvent` | (責務コメントなし) | - | 18: `artifact_admission`, `artifact_store`, `event_journal`, `experience_reader`, `knowledge_builder` 他13 |
 | [`experience_reader`](../src/ai_game_player/experience_reader.py) | `RecoveryNotice`, `ExperienceRecoveryError`, `JsonlExperienceReader` | (責務コメントなし) | 2: `artifact_store`, `experience` | 1: `runtime.retention_adapter` |
-| [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `AuthKind`, `ExternalAgentPermissionProfile` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | - |
-| [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 1: `external_agent_registration` |
+| [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `AuthKind`, `ExternalAgentPermissionProfile` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 1: `claude_cli_registration` |
+| [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 2: `claude_cli_registration`, `external_agent_registration` |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 2: `cross_process_lock`, `heartbeat_diagnostic` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
 | [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 6: `decision_context`, `evidence_fusion`, `knowledge_scope`, `method_reliability`, `models` 他1 | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の同一process内monotonic nsを取得する | - | 1: `fail_safe_runtime` |

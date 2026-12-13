@@ -1,3 +1,8 @@
+## 2026-12-13 Claude CLIの登録値とログイン事前確認（Issue #1005）
+
+- Claude CLI（haiku・effort low）を #568 の登録契約へ載せる登録値 `build_claude_cli_registration` と、`claude auth status` で確かめる `ClaudeAuthChecker` を追加した。標準出力の本文は残さず、`loggedIn` の真偽だけを読み、固定コードで記録する。未ログイン通知は状態が変わった時だけ1回。実在の `claude` は試験で呼ばない。[設計](design/issue-1005-claude-cli-registration.md)。
+- 引数の空文字列は登録契約が拒否するため、`--tools ""` は `--tools=` で表した。
+
 ## 2026-12-13 外部Agentの登録・Permission・Request契約と検問（Issue #568）
 
 - 外部Agent（Claude CLI、Codex CLIなど）を共通の形で登録し、実行前に検問する `ExternalAgentRegistry` を追加した。型は全transport分を持ち、実行できるのは `cli_exec` だけ。同意・事前確認・同時実行数・呼出し回数のどれかが確認できない時は、呼ばずに拒否コードを返す（fail-closed）。起動は #569 の部品が行い、この部品は `RunnerPolicy` を作る値を渡すだけ。[設計](design/issue-568-external-agent-registration.md)。

@@ -39,11 +39,12 @@
 固定引数（`argv_template`）は、次の順です。登録時に固定し、依頼の値は展開しません。
 
 ```text
--p --model haiku --effort low --tools "" --disable-slash-commands
+-p --model haiku --effort low --tools= --disable-slash-commands
 --no-session-persistence --strict-mcp-config --output-format json
 --json-schema <固定スキーマのJSON文字列>
 ```
 
+- 登録契約（#568）と起動部品（#569）は空文字列の引数を拒否します。このため `--tools` の空は、`=` つきの1要素 `--tools=` で表します。実在の `claude` で、`--tools=` と `--tools ""` はどちらもツールなしになることを確認しました（2026-12-13、下の「実機での確認結果」）。
 - JSON Schema は [issue-443-claude-cli-judge.md](issue-443-claude-cli-judge.md) の「出力」と同一で、定数 `CLAUDE_JUDGE_SCHEMA` として持ちます。文字列は `json.dumps(..., separators=(",", ":"), ensure_ascii=True)` で作り、引数配列の1要素として渡します（連結しません）。
 - `data_classes` に `image`・`screenshot`・`screen_capture` を含む値を渡したら `ValueError` にします。Claude CLI へ画像は送らない方針だからです。
 - 環境変数名は #569 の `is_secret_name` で拒否されない名前だけです。`CLAUDE_CODE_USER_EMAIL` や `ANTHROPIC_*` は許可リストに入れません。
@@ -60,8 +61,8 @@
 
 | 項目 | 規則 |
 |---|---|
-| 引数 | `registry`、`registration_id`、`runner`（注入）、`now_ms`、`workdir`（空の専用ディレクトリ） |
-| 起動 | `RunnerPolicy(argv=(executable, "auth", "status"), cwd=workdir, env_allowlist=登録と同じ, timeout_s=20)` |
+| 引数 | `registry`、`registration_id`、`runner`（注入）、`now_ms`、`workdir`（空の専用ディレクトリ）。任意で `status_argv`（既定 `("auth", "status")`）と `timeout_s`（既定20秒）を注入できます（試験でfake CLIへ差し替えるため） |
+| 起動 | `RunnerPolicy(argv=(executable, *status_argv), cwd=workdir, env_allowlist=登録と同じ, timeout_s=20)` |
 | 成功の判定 | 起動が `status=ok` で、標準出力JSONの `loggedIn` が `True`（真偽値そのもの）の時だけ |
 | 記録 | `registry.record_precheck(id, ok, now_ms, detail, revision=開始時の世代)`。世代が変わっていたら記録しません |
 | `detail` | 固定コードだけ。`ok`、`claude_not_authenticated`、`claude_precheck_failed` のどれか |
@@ -73,6 +74,8 @@
   - 読むのは `loggedIn` の真偽だけです。
 - 例外にしません。Runnerが `ValueError` を投げる場合（実行ファイルが消えた等）も、`failed` を返し、`record_precheck` に `ok=False` を記録します。
 - `loggedIn` が `False`、または真偽値でない（欠落・文字列）場合は `not_authenticated` ではなく、真偽値の `False` だけを `not_authenticated` とします。それ以外の不正な形は `failed` です。
+
+- 登録簿に登録の取得口が無いため、実行ファイルと環境変数名は登録簿の内部辞書から読みます（#568のファイルは変更しません）。
 
 ### 未ログイン通知（`ClaudeAuthChecker` の状態）
 
@@ -108,7 +111,7 @@ sequenceDiagram
 実際の `claude` を呼ばない、決定的な試験です。
 
 1. 登録値: `build_claude_cli_registration` の結果が `ExternalAgentRegistry.register` を通る。
-   `argv_template` は上の固定引数と一致する（`--tools` の次は空文字列、`--json-schema` の次はスキーマのJSON）。
+   `argv_template` は上の固定引数と一致する（`--tools=` は1要素、`--json-schema` の次はスキーマのJSON）。
 2. スキーマ: 引数のJSONが `CLAUDE_JUDGE_SCHEMA` と同じ内容へ戻せる。
 3. 環境変数: `CLAUDE_CODE_USER_EMAIL`・`ANTHROPIC_API_KEY` を許可リストへ入れようとすると `ValueError`。既定の許可リストにも含まれない。
 4. 画像区分: `data_classes` に画像区分を渡すと `ValueError`。
@@ -124,8 +127,24 @@ sequenceDiagram
 ## 実機で確認する項目（利用者のログイン後・手動・CI対象外）
 
 1. 利用者の通常のターミナルで `claude auth status` が `loggedIn: true` になること。
-2. アプリのセッションの子プロセスでも `loggedIn: true` になること。ならない場合は、原因（トークンの更新をアプリが管理している等）を調べます。
+2. アプリのセッションの子プロセスでも `loggedIn: true` になること（2026-12-13 に確認済み）。ならない場合は、原因（トークンの更新をアプリが管理している等）を調べます。
 3. `ClaudeAuthChecker` を実在の `claude` で1回呼び、`logged_in` になること、遅延（ms）を記録すること。
+
+## 実機での確認結果（2026-12-13）
+
+アプリのセッションの子プロセスから、ログイン済みの実在の `claude`（2.1.341）を使って確かめました。個人情報は読まず、記録していません。
+
+| 項目 | 結果 |
+|---|---|
+| `claude auth status` | 終了コード 0、`loggedIn: true`。出力のJSONには、アカウント名・メールアドレス・組織名を含む項目があるため、`loggedIn` の真偽だけを読む設計が必要です |
+| `claude -p`（haiku・effort low・固定スキーマ） | 終了コード 0、`is_error: false`。標準出力のJSONの `structured_output` に、スキーマどおりの結果が入ります。`result` にも文字列が入ります |
+| 遅延 | 壁時間 約23秒、`duration_ms` 約10秒（起動に約13秒）。同期の1手ごとの呼出しには使えません。非同期の設計が正しいことの裏付けです |
+| 使用量 | 入力のうちキャッシュ作成が約34,000トークン、出力約140トークン、`total_cost_usd` 約0.0069。CLI自体のシステム文脈が大きいため、呼出し回数の上限が重要です |
+| ツール無効 | `--tools=` と `--tools ""` のどちらでも、Bashの実行を頼んでも実行されず（`NOTOOL`、`permission_denials` 0件）、同等でした |
+| 標準入力 | 標準入力が無いと、3秒待つ警告が標準エラーに出ます。起動部品は標準入力を明示して渡す（または閉じる）ことで避けます |
+
+- ログインの前提は満たされていました。通常のターミナルとアプリの子プロセスの差は、この確認では見えませんでした。
+- 1回あたり約23秒の遅延と約34,000トークンの入力は、#879 の呼出し間隔と回数上限の根拠にします。`--bare` や `--system-prompt` で文脈を減らせるかは、別の実測で決めます（未実施）。
 
 ## 完了条件
 

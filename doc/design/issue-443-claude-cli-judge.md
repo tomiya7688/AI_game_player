@@ -166,8 +166,8 @@ Claude CLIが使えない時（未ログイン、利用枠の上限）の代替�
 
 次を満たすまで、子Issueの3以降（Worker・組込み）には着手しません。1と2は、前提条件の確認と並行して進められます。
 
-1. 利用者が `claude auth login` を済ませ、`claude auth status` が `loggedIn: true` になっている。
-2. ログイン済みの環境で、`claude -p` の成功応答（構造化結果のフィールド名、`usage`、遅延）を1回確認し、本書の「出力」を確定する。
+1. 利用者が `claude auth login` を済ませ、`claude auth status` が `loggedIn: true` になっている。**確認済み（2026-12-13）**: アプリのセッションの子プロセスでも `loggedIn: true` でした。
+2. ログイン済みの環境で、`claude -p` の成功応答（構造化結果のフィールド名、`usage`、遅延）を1回確認し、本書の「出力」を確定する。**確認済み（2026-12-13）**: 結果は `structured_output` に入り、遅延は約23秒（`duration_ms` 約10秒）、キャッシュ作成の入力は約34,000トークンです。詳細は [issue-1005-claude-cli-registration.md](issue-1005-claude-cli-registration.md) の「実機での確認結果」です。
 3. Windowsでの実行ファイル解決と、timeout・cancel時の子プロセス終了を、fake CLIと実機で確認する。
 
 ## 代替案と不採用理由
