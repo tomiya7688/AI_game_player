@@ -61,7 +61,7 @@
 
 | 項目 | 規則 |
 |---|---|
-| 引数 | `registry`、`registration_id`、`runner`（注入）、`now_ms`、`workdir`（空の専用ディレクトリ）。任意で `status_argv`（既定 `("auth", "status")`）と `timeout_s`（既定20秒）を注入できます（試験でfake CLIへ差し替えるため） |
+| 引数 | `registry`、`registration_id`、`runner`（注入）、`now_ms`、`workdir`（空の専用ディレクトリ）。任意で `timeout_s`（既定20秒）を渡せます。`status_argv`（既定 `("auth", "status")`）は、`allow_custom_status_argv=True` を明示した時だけ既定と異なる値にできます（試験でfake CLIへ差し替えるため。本番では使いません） |
 | 起動 | `RunnerPolicy(argv=(executable, *status_argv), cwd=workdir, env_allowlist=登録と同じ, timeout_s=20)` |
 | 成功の判定 | 起動が `status=ok` で、標準出力JSONの `loggedIn` が `True`（真偽値そのもの）の時だけ |
 | 記録 | `registry.record_precheck(id, ok, now_ms, detail, revision=開始時の世代)`。世代が変わっていたら記録しません |
@@ -80,6 +80,7 @@
 ### 未ログイン通知（`ClaudeAuthChecker` の状態）
 
 - 状態は `unknown`、`logged_in`、`not_authenticated`、`failed` です。初期は `unknown` です。
+- 「1回だけ」の範囲は、`ClaudeAuthChecker` のインスタンスが存続している間です。プロセスの再起動やインスタンスの再生成をまたぐ抑止は、v1では行いません（通知の保存は #879 の範囲）。
 - `notify` は、状態が `not_authenticated` へ**変わった時だけ** `True` です。同じ状態が続く間は `False` です。
 - `logged_in` を確認したら通知を解除します（次に `not_authenticated` になれば、再び1回だけ通知します）。
 - `failed` では通知しません。環境の一時的な不調と、未ログインを区別するためです。
@@ -101,7 +102,7 @@ sequenceDiagram
     K-->>W: ClaudeAuthResult(status, recorded, notify)
 ```
 
-1. 呼び出し側（後続の #879）が、判断の呼出しの前に `check` を呼びます。有効な事前確認が残っている間（TTL内）は、呼ばなくても構いません。
+1. 呼び出し側（後続の #879）が、判断の呼出しの前に `check` を呼びます。有効な事前確認が残っている間は、呼ばなくても構いません。有効とみなす長さは、登録簿の `precheck_ttl_ms`（既定10分）です。期限が切れたら `admit` が `precheck_stale` で拒否します。
 2. `check` は世代を控え、`auth status` を1回だけ起動し、結果を登録簿へ記録します。
 3. 呼出しの許可は、これまでどおり `admit` が決めます。precheck が無い・古い・`ok=False` なら `admit` が拒否します。
 4. 失敗は降格です。`admit` が拒否したら、呼び出し側は Baseline で続けます（停止しません）。

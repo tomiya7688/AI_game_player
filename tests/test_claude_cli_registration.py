@@ -12,6 +12,7 @@ from pathlib import Path
 from ai_game_player.claude_cli_registration import (
     CLAUDE_JUDGE_SCHEMA,
     CLAUDE_REGISTRATION_ID,
+    AUTH_STATUS_ARGV,
     ClaudeAuthChecker,
     build_claude_cli_registration,
     resolve_claude_executable,
@@ -109,6 +110,7 @@ class CheckerTestBase(unittest.TestCase):
             self.workdir,
             status_argv=(str(script),),
             timeout_s=timeout_s,
+            allow_custom_status_argv=True,
         )
 
     # {
@@ -409,6 +411,46 @@ class CheckerTests(CheckerTestBase):
         self.assertEqual(result.status, "failed")
         self.assertTrue(result.recorded)
         self.assertFalse(self.registry._prechecks[CLAUDE_REGISTRATION_ID][0])
+
+
+# {
+#   "責務": "status_argvの許可制（既定のauth statusだけを本番で通し、差し替えは試験用フラグが必要）を試験する",
+#   "フィールド": {}
+# }
+class StatusArgvGuardTests(CheckerTestBase):
+    # {
+    #   "責務": "試験1: 既定と違うstatus_argvを試験用フラグ無しで渡すとValueErrorになる",
+    #   "処理": ["既定と違う引数でコンストラクタを呼ぶ", "ValueErrorと文言を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_custom_status_argv_requires_flag(self) -> None:
+        with self.assertRaises(ValueError) as ctx:
+            ClaudeAuthChecker(
+                self.registry,
+                CLAUDE_REGISTRATION_ID,
+                ExternalAgentRunner(),
+                self.workdir,
+                status_argv=("--version",),
+            )
+        self.assertIn("allow_custom_status_argv=True", str(ctx.exception))
+
+    # {
+    #   "責務": "試験2: 既定値のauth statusを明示的に渡すのは許可される",
+    #   "処理": ["既定値の引数を明示してコンストラクタを呼ぶ", "例外が出ないことを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_explicit_default_status_argv_is_allowed(self) -> None:
+        checker = ClaudeAuthChecker(
+            self.registry,
+            CLAUDE_REGISTRATION_ID,
+            ExternalAgentRunner(),
+            self.workdir,
+            status_argv=("auth", "status"),
+        )
+        self.assertIsNotNone(checker)
+        self.assertEqual(AUTH_STATUS_ARGV, ("auth", "status"))
 
 
 if __name__ == "__main__":

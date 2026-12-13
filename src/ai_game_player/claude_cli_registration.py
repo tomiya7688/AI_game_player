@@ -191,8 +191,9 @@ class ClaudeAuthChecker:
     # {
     #   "責務": "確認に必要な部品を保持する",
     #   "処理": ["引数を保持する", "通知状態をunknownにする"],
-    #   "引数": {"registry": "登録簿", "registration_id": "登録ID", "runner": "起動部品", "workdir": "空の専用作業ディレクトリ", "status_argv": "状態確認の引数", "timeout_s": "期限秒"},
-    #   "戻り値": []
+    #   "引数": {"registry": "登録簿", "registration_id": "登録ID", "runner": "起動部品", "workdir": "空の専用作業ディレクトリ", "status_argv": "状態確認の引数（既定はauth statusのみ）", "timeout_s": "期限秒", "allow_custom_status_argv": "既定と違うstatus_argvを試験用に許すか（キーワード専用・既定False）"},
+    #   "戻り値": [],
+    #   "エラー": "status_argvが既定と違い、allow_custom_status_argvがFalseならValueError"
     # }
     def __init__(
         self,
@@ -202,7 +203,14 @@ class ClaudeAuthChecker:
         workdir: Path,
         status_argv: tuple[str, ...] = AUTH_STATUS_ARGV,
         timeout_s: float = AUTH_TIMEOUT_S,
+        *,
+        allow_custom_status_argv: bool = False,
     ) -> None:
+        # 本番で auth status 以外の引数を渡せないよう、既定と違う引数は試験用の明示フラグがある時だけ許す
+        if tuple(status_argv) != AUTH_STATUS_ARGV and not allow_custom_status_argv:
+            raise ValueError(
+                "status_argvは既定のauth statusのみです（試験用はallow_custom_status_argv=True）"
+            )
         self._registry = registry
         self._registration_id = registration_id
         self._runner = runner
