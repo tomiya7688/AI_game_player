@@ -148602,7 +148602,7 @@
       "module": "tests.test_claude_cli_registration",
       "path": "tests/test_claude_cli_registration.py",
       "source_location": {
-        "end_line": 407,
+        "end_line": 415,
         "start_line": 1
       },
       "symbols": [
@@ -148790,8 +148790,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 230,
-            "start_line": 125
+            "end_line": 234,
+            "start_line": 129
           }
         },
         {
@@ -148813,8 +148813,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 157,
-            "start_line": 132
+            "end_line": 161,
+            "start_line": 136
           }
         },
         {
@@ -148836,8 +148836,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 165
+            "end_line": 172,
+            "start_line": 169
           }
         },
         {
@@ -148859,8 +148859,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 176
+            "end_line": 188,
+            "start_line": 180
           }
         },
         {
@@ -148882,8 +148882,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 195,
-            "start_line": 192
+            "end_line": 199,
+            "start_line": 196
           }
         },
         {
@@ -148905,8 +148905,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 203
+            "end_line": 234,
+            "start_line": 207
           }
         },
         {
@@ -148928,8 +148928,8 @@
           "signature": "(name: str)",
           "source_location": {
             "column": 8,
-            "end_line": 227,
-            "start_line": 225
+            "end_line": 231,
+            "start_line": 229
           }
         },
         {
@@ -148950,8 +148950,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 403,
-            "start_line": 233
+            "end_line": 411,
+            "start_line": 241
           }
         },
         {
@@ -148973,8 +148973,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 250,
-            "start_line": 240
+            "end_line": 258,
+            "start_line": 248
           }
         },
         {
@@ -148996,8 +148996,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 258
+            "end_line": 276,
+            "start_line": 266
           }
         },
         {
@@ -149019,8 +149019,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 276
+            "end_line": 303,
+            "start_line": 284
           }
         },
         {
@@ -149042,8 +149042,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 316,
-            "start_line": 303
+            "end_line": 324,
+            "start_line": 311
           }
         },
         {
@@ -149065,8 +149065,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 339,
-            "start_line": 324
+            "end_line": 347,
+            "start_line": 332
           }
         },
         {
@@ -149100,8 +149100,8 @@
           "signature": "(self, checker: ClaudeAuthChecker, body: str) -> ClaudeAuthChecker",
           "source_location": {
             "column": 4,
-            "end_line": 349,
-            "start_line": 347
+            "end_line": 357,
+            "start_line": 355
           }
         },
         {
@@ -149123,8 +149123,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 378,
-            "start_line": 357
+            "end_line": 386,
+            "start_line": 365
           }
         },
         {
@@ -149145,8 +149145,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 370,
-            "start_line": 360
+            "end_line": 378,
+            "start_line": 368
           }
         },
         {
@@ -149186,8 +149186,8 @@
           "signature": "(self, policy, request, cancel_event = …)",
           "source_location": {
             "column": 12,
-            "end_line": 370,
-            "start_line": 367
+            "end_line": 378,
+            "start_line": 375
           }
         },
         {
@@ -149209,8 +149209,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 403,
-            "start_line": 386
+            "end_line": 411,
+            "start_line": 394
           }
         },
         {
@@ -149229,8 +149229,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 395,
-            "start_line": 387
+            "end_line": 403,
+            "start_line": 395
           }
         },
         {
@@ -149270,8 +149270,8 @@
           "signature": "(self, policy, request, cancel_event = …)",
           "source_location": {
             "column": 12,
-            "end_line": 395,
-            "start_line": 394
+            "end_line": 403,
+            "start_line": 402
           }
         }
       ]

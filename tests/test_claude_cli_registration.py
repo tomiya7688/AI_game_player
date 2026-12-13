@@ -122,6 +122,10 @@ class CheckerTestBase(unittest.TestCase):
         return f"import json\nprint(json.dumps({payload!r}))\n"
 
 
+# {
+#   "責務": "Claude CLIの登録（登録契約・引数の固定化・JSON Schemaの往復・環境変数の許可リスト・データ区分の拒否・実行ファイルの解決）を試験する",
+#   "フィールド": {}
+# }
 class RegistrationTests(unittest.TestCase):
     # {
     #   "責務": "試験1: 登録値が登録契約を通り、固定引数が設計と一致する",
@@ -230,6 +234,10 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(names, ["claude.exe", "claude"])
 
 
+# {
+#   "責務": "ClaudeAuthCheckerの認証状態の判定（ログイン・未ログイン・失敗・個人情報の非保持・通知の回数・登録の差し替え・例外時の失敗扱い）を試験する",
+#   "フィールド": {}
+# }
 class CheckerTests(CheckerTestBase):
     # {
     #   "責務": "試験6: loggedIn=trueでlogged_in・ok記録・admit許可になる",
