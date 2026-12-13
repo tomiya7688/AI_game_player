@@ -24159,6 +24159,443 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.external_agent_registration",
+        "ai_game_player.external_agent_runner"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "shutil",
+          "names": [
+            {
+              "alias": null,
+              "name": "shutil"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "threading",
+          "names": [
+            {
+              "alias": null,
+              "name": "threading"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.external_agent_registration"
+          ],
+          "module": "ai_game_player.external_agent_registration",
+          "names": [
+            {
+              "alias": null,
+              "name": "IMAGE_DATA_CLASS_MARKERS"
+            },
+            {
+              "alias": null,
+              "name": "AuthKind"
+            },
+            {
+              "alias": null,
+              "name": "ExternalAgentPermissionProfile"
+            },
+            {
+              "alias": null,
+              "name": "ExternalAgentRegistration"
+            },
+            {
+              "alias": null,
+              "name": "ExternalAgentRegistry"
+            },
+            {
+              "alias": null,
+              "name": "TransportKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.external_agent_runner"
+          ],
+          "module": "ai_game_player.external_agent_runner",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExternalAgentRunner"
+            },
+            {
+              "alias": null,
+              "name": "RunnerPolicy"
+            },
+            {
+              "alias": null,
+              "name": "RunnerRequest"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.claude_cli_registration",
+      "path": "src/ai_game_player/claude_cli_registration.py",
+      "source_location": {
+        "end_line": 289,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "build_claude_cli_registration",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "executable"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "data_classes"
+            }
+          ],
+          "qualified_name": "build_claude_cli_registration",
+          "return_annotation": "ExternalAgentRegistration",
+          "signature": "(executable: str, data_classes: tuple[str, ...] = …) -> ExternalAgentRegistration",
+          "source_location": {
+            "column": 0,
+            "end_line": 122,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "resolve_claude_executable",
+          "parameters": [
+            {
+              "annotation": "Callable[[str], str | None]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "which"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "names"
+            }
+          ],
+          "qualified_name": "resolve_claude_executable",
+          "return_annotation": "str | None",
+          "signature": "(which: Callable[[str], str | None] = …, names: tuple[str, ...] = …) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 147,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ClaudeAuthResult",
+          "parameters": [],
+          "qualified_name": "ClaudeAuthResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 162,
+            "start_line": 159
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_validate_auth_output",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "_validate_auth_output",
+          "return_annotation": "str | None",
+          "signature": "(data: object) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 174,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ClaudeAuthChecker",
+          "parameters": [],
+          "qualified_name": "ClaudeAuthChecker",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 289,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ExternalAgentRegistry",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "registry"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "registration_id"
+            },
+            {
+              "annotation": "ExternalAgentRunner",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "runner"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "workdir"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "status_argv"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timeout_s"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "allow_custom_status_argv"
+            }
+          ],
+          "qualified_name": "ClaudeAuthChecker.__init__",
+          "return_annotation": "None",
+          "signature": "(self, registry: ExternalAgentRegistry, registration_id: str, runner: ExternalAgentRunner, workdir: Path, status_argv: tuple[str, ...] = …, timeout_s: float = …, *, allow_custom_status_argv: bool = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 221,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "check",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now_ms"
+            }
+          ],
+          "qualified_name": "ClaudeAuthChecker.check",
+          "return_annotation": "ClaudeAuthResult",
+          "signature": "(self, now_ms: float) -> ClaudeAuthResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 248,
+            "start_line": 229
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_probe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "revision"
+            }
+          ],
+          "qualified_name": "ClaudeAuthChecker._probe",
+          "return_annotation": "str",
+          "signature": "(self, revision: int | None) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 280,
+            "start_line": 256
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_lookup_registration",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClaudeAuthChecker._lookup_registration",
+          "return_annotation": "ExternalAgentRegistration | None",
+          "signature": "(self) -> ExternalAgentRegistration | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 289,
+            "start_line": 288
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.capture_region"
       ],
       "imports": [
@@ -38224,7 +38661,7 @@
       "module": "ai_game_player.external_agent_registration",
       "path": "src/ai_game_player/external_agent_registration.py",
       "source_location": {
-        "end_line": 960,
+        "end_line": 972,
         "start_line": 1
       },
       "symbols": [
@@ -38880,7 +39317,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 960,
+            "end_line": 972,
             "start_line": 671
           }
         },
@@ -38988,6 +39425,35 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "get_registration",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "registration_id"
+            }
+          ],
+          "qualified_name": "ExternalAgentRegistry.get_registration",
+          "return_annotation": "ExternalAgentRegistration | None",
+          "signature": "(self, registration_id: str) -> ExternalAgentRegistration | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 745,
+            "start_line": 741
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "registration_revision",
           "parameters": [
             {
@@ -39008,8 +39474,8 @@
           "signature": "(self, registration_id: str) -> int | None",
           "source_location": {
             "column": 4,
-            "end_line": 743,
-            "start_line": 741
+            "end_line": 755,
+            "start_line": 753
           }
         },
         {
@@ -39043,8 +39509,8 @@
           "signature": "(self, registration_id: str, enabled: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 758,
-            "start_line": 751
+            "end_line": 770,
+            "start_line": 763
           }
         },
         {
@@ -39096,8 +39562,8 @@
           "signature": "(self, registration_id: str, ok: bool, checked_at_ms: float, detail: str = …, revision: int | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 792,
-            "start_line": 766
+            "end_line": 804,
+            "start_line": 778
           }
         },
         {
@@ -39131,8 +39597,8 @@
           "signature": "(self, registration_id: str, now_ms: float) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 809,
-            "start_line": 800
+            "end_line": 821,
+            "start_line": 812
           }
         },
         {
@@ -39160,8 +39626,8 @@
           "signature": "(self, now_ms: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 829,
-            "start_line": 817
+            "end_line": 841,
+            "start_line": 829
           }
         },
         {
@@ -39189,8 +39655,8 @@
           "signature": "(self, data_classes: tuple[str, ...]) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 857,
-            "start_line": 837
+            "end_line": 869,
+            "start_line": 849
           }
         },
         {
@@ -39224,8 +39690,8 @@
           "signature": "(self, request: ExternalAgentRequest, now_ms: float) -> AdmissionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 928,
-            "start_line": 865
+            "end_line": 940,
+            "start_line": 877
           }
         },
         {
@@ -39259,8 +39725,8 @@
           "signature": "(self, request_id: str, lease_id: str | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 943,
-            "start_line": 936
+            "end_line": 955,
+            "start_line": 948
           }
         },
         {
@@ -39294,8 +39760,8 @@
           "signature": "(self, registration_id: str, now_ms: float) -> AgentCapabilities",
           "source_location": {
             "column": 4,
-            "end_line": 960,
-            "start_line": 951
+            "end_line": 972,
+            "start_line": 963
           }
         }
       ]
@@ -147953,6 +148419,944 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.claude_cli_registration",
+        "ai_game_player.data_class_policy",
+        "ai_game_player.external_agent_registration",
+        "ai_game_player.external_agent_runner"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.claude_cli_registration"
+          ],
+          "module": "ai_game_player.claude_cli_registration",
+          "names": [
+            {
+              "alias": null,
+              "name": "CLAUDE_JUDGE_SCHEMA"
+            },
+            {
+              "alias": null,
+              "name": "CLAUDE_REGISTRATION_ID"
+            },
+            {
+              "alias": null,
+              "name": "AUTH_STATUS_ARGV"
+            },
+            {
+              "alias": null,
+              "name": "ClaudeAuthChecker"
+            },
+            {
+              "alias": null,
+              "name": "build_claude_cli_registration"
+            },
+            {
+              "alias": null,
+              "name": "resolve_claude_executable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.data_class_policy"
+          ],
+          "module": "ai_game_player.data_class_policy",
+          "names": [
+            {
+              "alias": null,
+              "name": "DataClassPolicy"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.external_agent_registration"
+          ],
+          "module": "ai_game_player.external_agent_registration",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExternalAgentRegistration"
+            },
+            {
+              "alias": null,
+              "name": "ExternalAgentRegistry"
+            },
+            {
+              "alias": null,
+              "name": "ExternalAgentRequest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.external_agent_runner"
+          ],
+          "module": "ai_game_player.external_agent_runner",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExternalAgentRunner"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_claude_cli_registration",
+      "path": "tests/test_claude_cli_registration.py",
+      "source_location": {
+        "end_line": 457,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_policy",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data_class"
+            }
+          ],
+          "qualified_name": "make_policy",
+          "return_annotation": "DataClassPolicy",
+          "signature": "(data_class: str) -> DataClassPolicy",
+          "source_location": {
+            "column": 0,
+            "end_line": 50,
+            "start_line": 39
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_registry",
+          "parameters": [],
+          "qualified_name": "make_registry",
+          "return_annotation": "ExternalAgentRegistry",
+          "signature": "() -> ExternalAgentRegistry",
+          "source_location": {
+            "column": 0,
+            "end_line": 60,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_fake_registration",
+          "parameters": [],
+          "qualified_name": "make_fake_registration",
+          "return_annotation": "ExternalAgentRegistration",
+          "signature": "() -> ExternalAgentRegistration",
+          "source_location": {
+            "column": 0,
+            "end_line": 70,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CheckerTestBase",
+          "parameters": [],
+          "qualified_name": "CheckerTestBase",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 124,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTestBase.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 84
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "make_checker",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "body"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "runner"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timeout_s"
+            }
+          ],
+          "qualified_name": "CheckerTestBase.make_checker",
+          "return_annotation": "ClaudeAuthChecker",
+          "signature": "(self, body: str, runner = …, timeout_s: float = …) -> ClaudeAuthChecker",
+          "source_location": {
+            "column": 4,
+            "end_line": 114,
+            "start_line": 101
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "staticmethod"
+          ],
+          "kind": "method",
+          "name": "print_json",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "CheckerTestBase.print_json",
+          "return_annotation": "str",
+          "signature": "(payload: object) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 123
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RegistrationTests",
+          "parameters": [],
+          "qualified_name": "RegistrationTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 236,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_registration_passes_and_argv_matches",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RegistrationTests.test_registration_passes_and_argv_matches",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 163,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_schema_round_trips",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RegistrationTests.test_schema_round_trips",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 174,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_env_allowlist_rejects_secret_names",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RegistrationTests.test_env_allowlist_rejects_secret_names",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 190,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_image_data_class_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RegistrationTests.test_image_data_class_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 201,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_resolve_executable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RegistrationTests.test_resolve_executable",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 236,
+            "start_line": 209
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "which",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "RegistrationTests.test_resolve_executable.which",
+          "return_annotation": null,
+          "signature": "(name: str)",
+          "source_location": {
+            "column": 8,
+            "end_line": 233,
+            "start_line": 231
+          }
+        },
+        {
+          "bases": [
+            "CheckerTestBase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CheckerTests",
+          "parameters": [],
+          "qualified_name": "CheckerTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 413,
+            "start_line": 243
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_logged_in",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_logged_in",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 250
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_not_authenticated",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_not_authenticated",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 268
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failures",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_failures",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 305,
+            "start_line": 286
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_personal_information_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_no_personal_information_kept",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 326,
+            "start_line": 313
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_notify_only_on_change",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_notify_only_on_change",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 349,
+            "start_line": 334
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "rewrite",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ClaudeAuthChecker",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "checker"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "body"
+            }
+          ],
+          "qualified_name": "CheckerTests.rewrite",
+          "return_annotation": "ClaudeAuthChecker",
+          "signature": "(self, checker: ClaudeAuthChecker, body: str) -> ClaudeAuthChecker",
+          "source_location": {
+            "column": 4,
+            "end_line": 359,
+            "start_line": 357
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stale_revision_not_recorded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_stale_revision_not_recorded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 388,
+            "start_line": 367
+          }
+        },
+        {
+          "bases": [
+            "ExternalAgentRunner"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReplacingRunner",
+          "parameters": [],
+          "qualified_name": "CheckerTests.test_stale_revision_not_recorded.ReplacingRunner",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 380,
+            "start_line": 370
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "cancel_event"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_stale_revision_not_recorded.ReplacingRunner.run",
+          "return_annotation": null,
+          "signature": "(self, policy, request, cancel_event = …)",
+          "source_location": {
+            "column": 12,
+            "end_line": 380,
+            "start_line": 377
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_runner_value_error_is_failed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_runner_value_error_is_failed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 413,
+            "start_line": 396
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RaisingRunner",
+          "parameters": [],
+          "qualified_name": "CheckerTests.test_runner_value_error_is_failed.RaisingRunner",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 405,
+            "start_line": 397
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "cancel_event"
+            }
+          ],
+          "qualified_name": "CheckerTests.test_runner_value_error_is_failed.RaisingRunner.run",
+          "return_annotation": null,
+          "signature": "(self, policy, request, cancel_event = …)",
+          "source_location": {
+            "column": 12,
+            "end_line": 405,
+            "start_line": 404
+          }
+        },
+        {
+          "bases": [
+            "CheckerTestBase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StatusArgvGuardTests",
+          "parameters": [],
+          "qualified_name": "StatusArgvGuardTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 453,
+            "start_line": 420
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_custom_status_argv_requires_flag",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusArgvGuardTests.test_custom_status_argv_requires_flag",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 436,
+            "start_line": 427
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_explicit_default_status_argv_is_allowed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusArgvGuardTests.test_explicit_default_status_argv_is_allowed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 453,
+            "start_line": 444
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.fail_safe_runtime",
         "ai_game_player.frame_analyzer",
         "ai_game_player.game_2048_adapter",
@@ -164156,7 +165560,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 588,
+          "line": 608,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.external_agent_registration"
@@ -164173,7 +165577,7 @@
       "module": "tests.test_external_agent_registration",
       "path": "tests/test_external_agent_registration.py",
       "source_location": {
-        "end_line": 810,
+        "end_line": 830,
         "start_line": 1
       },
       "symbols": [
@@ -164774,6 +166178,51 @@
           },
           "decorators": [],
           "kind": "class",
+          "name": "GetRegistrationTest",
+          "parameters": [],
+          "qualified_name": "GetRegistrationTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 350,
+            "start_line": 337
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_get_registration",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GetRegistrationTest.test_get_registration",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 350,
+            "start_line": 344
+          }
+        },
+        {
+          "bases": [
+            "RegistryTestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
           "name": "PrecheckDetailTest",
           "parameters": [],
           "qualified_name": "PrecheckDetailTest",
@@ -164781,8 +166230,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 352,
-            "start_line": 337
+            "end_line": 372,
+            "start_line": 357
           }
         },
         {
@@ -164804,8 +166253,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 352,
-            "start_line": 344
+            "end_line": 372,
+            "start_line": 364
           }
         },
         {
@@ -164826,8 +166275,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 500,
-            "start_line": 359
+            "end_line": 520,
+            "start_line": 379
           }
         },
         {
@@ -164849,8 +166298,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 385,
-            "start_line": 360
+            "end_line": 405,
+            "start_line": 380
           }
         },
         {
@@ -164872,8 +166321,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 405,
-            "start_line": 393
+            "end_line": 425,
+            "start_line": 413
           }
         },
         {
@@ -164895,8 +166344,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 420,
-            "start_line": 413
+            "end_line": 440,
+            "start_line": 433
           }
         },
         {
@@ -164918,8 +166367,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 446,
-            "start_line": 428
+            "end_line": 466,
+            "start_line": 448
           }
         },
         {
@@ -164941,8 +166390,8 @@
           "signature": "(endpoint: str) -> ExternalAgentRegistration",
           "source_location": {
             "column": 8,
-            "end_line": 435,
-            "start_line": 429
+            "end_line": 455,
+            "start_line": 449
           }
         },
         {
@@ -164964,8 +166413,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 459,
-            "start_line": 454
+            "end_line": 479,
+            "start_line": 474
           }
         },
         {
@@ -164987,8 +166436,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 470,
-            "start_line": 467
+            "end_line": 490,
+            "start_line": 487
           }
         },
         {
@@ -165010,8 +166459,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 480,
-            "start_line": 478
+            "end_line": 500,
+            "start_line": 498
           }
         },
         {
@@ -165033,8 +166482,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 494,
-            "start_line": 482
+            "end_line": 514,
+            "start_line": 502
           }
         },
         {
@@ -165056,8 +166505,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 500,
-            "start_line": 496
+            "end_line": 520,
+            "start_line": 516
           }
         },
         {
@@ -165078,8 +166527,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 527,
-            "start_line": 507
+            "end_line": 547,
+            "start_line": 527
           }
         },
         {
@@ -165101,8 +166550,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 516,
-            "start_line": 508
+            "end_line": 536,
+            "start_line": 528
           }
         },
         {
@@ -165124,8 +166573,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 527,
-            "start_line": 518
+            "end_line": 547,
+            "start_line": 538
           }
         },
         {
@@ -165146,8 +166595,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 806,
-            "start_line": 534
+            "end_line": 826,
+            "start_line": 554
           }
         },
         {
@@ -165169,8 +166618,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 554,
-            "start_line": 541
+            "end_line": 574,
+            "start_line": 561
           }
         },
         {
@@ -165192,8 +166641,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 579,
-            "start_line": 562
+            "end_line": 599,
+            "start_line": 582
           }
         },
         {
@@ -165215,8 +166664,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 599,
-            "start_line": 587
+            "end_line": 619,
+            "start_line": 607
           }
         },
         {
@@ -165237,8 +166686,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 595,
-            "start_line": 592
+            "end_line": 615,
+            "start_line": 612
           }
         },
         {
@@ -165266,8 +166715,8 @@
           "signature": "(self, items) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 595,
-            "start_line": 593
+            "end_line": 615,
+            "start_line": 613
           }
         },
         {
@@ -165289,8 +166738,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 616,
-            "start_line": 607
+            "end_line": 636,
+            "start_line": 627
           }
         },
         {
@@ -165312,8 +166761,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 644,
-            "start_line": 624
+            "end_line": 664,
+            "start_line": 644
           }
         },
         {
@@ -165335,8 +166784,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 661,
-            "start_line": 652
+            "end_line": 681,
+            "start_line": 672
           }
         },
         {
@@ -165358,8 +166807,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 683,
-            "start_line": 669
+            "end_line": 703,
+            "start_line": 689
           }
         },
         {
@@ -165381,8 +166830,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 708,
-            "start_line": 691
+            "end_line": 728,
+            "start_line": 711
           }
         },
         {
@@ -165404,8 +166853,8 @@
           "signature": "(_class_id: str)",
           "source_location": {
             "column": 8,
-            "end_line": 693,
-            "start_line": 692
+            "end_line": 713,
+            "start_line": 712
           }
         },
         {
@@ -165427,8 +166876,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 750,
-            "start_line": 716
+            "end_line": 770,
+            "start_line": 736
           }
         },
         {
@@ -165450,8 +166899,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 774,
-            "start_line": 758
+            "end_line": 794,
+            "start_line": 778
           }
         },
         {
@@ -165473,8 +166922,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 794,
-            "start_line": 782
+            "end_line": 814,
+            "start_line": 802
           }
         },
         {
@@ -165496,8 +166945,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 806,
-            "start_line": 802
+            "end_line": 826,
+            "start_line": 822
           }
         }
       ]

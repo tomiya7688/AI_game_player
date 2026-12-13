@@ -574,6 +574,14 @@ classDiagram
         +max_step()
         +fingerprint()
     }
+    class ClaudeAuthResult {
+    }
+    class ClaudeAuthChecker {
+        +__init__()
+        +check()
+        +_probe()
+        +_lookup_registration()
+    }
     class AppConfig {
     }
     class ConfigStore {
@@ -980,6 +988,7 @@ classDiagram
         +__init__()
         +register()
         +unregister()
+        +get_registration()
         +registration_revision()
         +set_enabled()
         +record_precheck()

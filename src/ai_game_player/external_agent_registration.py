@@ -733,6 +733,18 @@ class ExternalAgentRegistry:
             return existed
 
     # {
+    #   "責務": "登録IDから登録を取り出す（読み取り専用の公開取得口）",
+    #   "処理": ["ロックを取る", "登録IDで引く"],
+    #   "引数": {"registration_id": "登録ID"},
+    #   "戻り値": {"registration": "登録。未登録はNone"}
+    # }
+    def get_registration(
+        self, registration_id: str
+    ) -> ExternalAgentRegistration | None:
+        with self._lock:
+            return self._registrations.get(registration_id)
+
+    # {
     #   "責務": "登録の今の世代番号を返す。事前確認の開始時に控え、record_precheckへ渡すために使う",
     #   "処理": ["世代番号を引く"],
     #   "引数": {"registration_id": "登録ID"},

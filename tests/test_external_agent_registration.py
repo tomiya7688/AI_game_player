@@ -331,6 +331,26 @@ class AdmissionTest(RegistryTestCase):
 
 
 # {
+#   "責務": "get_registrationが未登録・登録済み・解除後で正しく返すことを試験する",
+#   "フィールド": {}
+# }
+class GetRegistrationTest(RegistryTestCase):
+    # {
+    #   "責務": "未登録はNone、登録済みは同じ登録、unregister後はNoneを確かめる",
+    #   "処理": ["未登録IDを引く", "登録済みIDを引く", "解除して引く"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_get_registration(self) -> None:
+        self.assertIsNone(self.registry.get_registration("unknown"))
+        found = self.registry.get_registration("fake_agent")
+        self.assertIsNotNone(found)
+        self.assertEqual(found.registration_id, "fake_agent")
+        self.assertTrue(self.registry.unregister("fake_agent"))
+        self.assertIsNone(self.registry.get_registration("fake_agent"))
+
+
+# {
 #   "責務": "事前確認のdetailが文字列以外でも例外にならないことを試験する",
 #   "フィールド": {}
 # }
