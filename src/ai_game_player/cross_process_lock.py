@@ -14,7 +14,7 @@ from typing import Iterator
 #   "戻り値": [],
 #   "副作用": "ロックファイルの作成と、NTでの番兵1バイト書込み",
 #   "エラー": "期限超過でTimeoutError、タイミング不正でValueError",
-#   "補足": "NTで他ハンドルがロック中の番兵書込み失敗は無視し、ロック再試行に任せる"
+#   "補足": "NTで別ハンドルがロック中の番兵書込みPermissionErrorは無視し、ロック再試行に任せる。それ以外のOSErrorは再送出する"
 # }
 @contextmanager
 def cross_process_file_lock(
@@ -39,11 +39,12 @@ def cross_process_file_lock(
         if os.name == "nt":
             # 番兵は空ファイルの時だけ書く。別ハンドルが先頭バイトをロック済みだと
             # 書込みがPermissionErrorになるが、その場合は他者が書込み済みなので無視する。
+            # PermissionError以外のOSErrorは想定外の障害なので再送出する。
             # Pythonのバッファに残すとclose時に再失敗するため、os.writeで直接書く。
             if os.fstat(stream.fileno()).st_size == 0:
                 try:
                     os.write(stream.fileno(), b"\0")
-                except OSError:
+                except PermissionError:
                     pass
         deadline = time.monotonic() + timeout_seconds
         while True:
