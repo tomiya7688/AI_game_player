@@ -1318,6 +1318,23 @@ classDiagram
         +_read_legacy_records()
         +_legacy_event_id()
     }
+    Enum <|-- JudgeLayer
+    class JudgeLayer {
+    }
+    Enum <|-- SyncMode
+    class SyncMode {
+    }
+    Enum <|-- GameProfile
+    class GameProfile {
+    }
+    class JudgeDeclaration {
+    }
+    class JudgeRegistry {
+        +__init__()
+        +register()
+        +require()
+        +declared_names()
+    }
     class KnowledgeStore {
         +__init__()
         +add()
