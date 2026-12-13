@@ -94,7 +94,8 @@ class FakeCliTestCase(unittest.TestCase):
             "argv": (sys.executable, str(self.script), mode, *args),
             "cwd": self.cwd,
             "env_allowlist": ("SYSTEMROOT", "PATH"),
-            "timeout_s": 5.0,
+            # 結果を見るテストは負荷時の子プロセス起動遅れで落ちないよう長めにする。時間切れを見るテストは個別に5.0を指定する。
+            "timeout_s": 30.0,
             "grace_s": 0.3,
         }
         params.update(kwargs)
@@ -248,7 +249,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
     #   "戻り値": []
     # }
     def test_stuck_reader_is_not_closed_and_cleanup_failed(self) -> None:
-        policy = self.policy("ok", timeout_s=5.0)
+        policy = self.policy("ok", timeout_s=30.0)
         with mock.patch.object(threading.Thread, "is_alive", return_value=True):
             result = self.runner.run(policy, RunnerRequest("r-stuck", "x"))
         self.assertEqual(result.cleanup, "failed")
@@ -271,7 +272,9 @@ class RunnerBehaviourTest(FakeCliTestCase):
     def test_cancel(self) -> None:
         event = threading.Event()
         threading.Timer(0.3, event.set).start()
-        result = self.runner.run(self.policy("sleep"), RunnerRequest("r-6"), event)
+        result = self.runner.run(
+            self.policy("sleep", timeout_s=5.0), RunnerRequest("r-6"), event
+        )
         self.assertEqual(result.status, "cancelled")
         self.assertLess(result.elapsed_ms, 2500)
         self.assertIn(result.cleanup, ("clean", "killed"))
@@ -289,7 +292,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertFalse(pid_alive(pid), "孫プロセスが残っています")
 
     def test_stdout_limit(self) -> None:
-        policy = self.policy("bigout", max_stdout_bytes=100_000, timeout_s=5.0)
+        policy = self.policy("bigout", max_stdout_bytes=100_000, timeout_s=30.0)
         result = self.runner.run(policy, RunnerRequest("r-8"))
         self.assertEqual(result.status, "output_too_large")
         self.assertLessEqual(len(result.stdout_excerpt), 2000)
