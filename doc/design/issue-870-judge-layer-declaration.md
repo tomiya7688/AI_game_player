@@ -70,6 +70,7 @@
 
 - `name` が空。
 - `deadline_ms` が 1 未満。
+- `expected_latency_ms` が 0 未満（全ての層で違反）。
 - `sync_mode` が `sync` かつ `expected_latency_ms > deadline_ms`（全ての層で違反）。同期は期限内に終わる見込みが必要です。
 - `layer` が `actuation` のとき、`sync_mode` が `sync` 以外、または `uses_model` が真。実操作はモデルを使わず、同期・決定的です。
 - `layer` が `macro` のとき、`sync_mode` が `async` 以外。マクロは非同期です。
@@ -132,7 +133,7 @@
 10. `GameProfile` は、`turn_based` と `realtime` を解決する。未定義・不明な値は `realtime` になる。
 11. 依存の検査は、`actuation` から `uses_model` の判断機への辺だけを返す。
 12. 既存の Baseline・Planner・実操作の宣言が、検証を通る（テスト5の既存部品の確認）。
-13. 実操作モジュールが、モデルを使うモジュールを import しない（テスト6）。
+13. 実操作モジュールが、モデルを使うモジュールを import しない。検査は ast で import 文全体（複数行を含む）を読み、最後の語が provider・planner・ocr・ollama・llm・vlm を含むものを違反とする（models は許可）。検出器自体も、合成ソースでテストする（テスト14）。
 
 ## 完了条件
 
