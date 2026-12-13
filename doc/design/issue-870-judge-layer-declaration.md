@@ -101,22 +101,22 @@
 
 | 不足・未接続（#864） | 所有 Issue |
 |---|---|
-| 段階3 判断可能性の抽出（不足） | 作成（下の「新規の所有Issue」） |
+| 段階3 判断可能性の抽出（不足） | #1012 |
 | マクロ判断（不足） | #877（トリガーとstate class）、#878（StrategicPrior）、#879（呼出し契約）、#881（数値の確定） |
 | 候補の意味カテゴリ（不足） | #877 |
-| 段階1・2 高度な認識（未接続） | 作成（下の「新規の所有Issue」） |
+| 段階1・2 高度な認識（未接続） | #1013 |
 | 状態仮説（未接続） | #478（Belief State Parent） |
-| 未知の検出 unknownness（未接続） | 作成（下の「新規の所有Issue」） |
-| 回復 recovery_session_adapter（未接続） | 作成（下の「新規の所有Issue」） |
+| 未知の検出 unknownness（未接続） | #1014 |
+| 回復 recovery_session_adapter（未接続） | #1014 |
 | Planner の GUI 経路（未接続） | #767、#781、#480 |
-| 改善の主経路への接続（未接続） | 作成（下の「新規の所有Issue」） |
+| 改善の主経路への接続（未接続） | #1015 |
 
-### 新規の所有Issue
+### 新規の所有Issue（2026-12-13 に作成）
 
-- 段階3 判断可能性の抽出: 状況から「何ができるか」を導く部品を作る。親は #864・#866。
-- 高度な認識の接続: `ui_recognition`、`ui_embedding`、`ocr_provider` を主経路へ接続する。親は #864。
-- 未知の検出と回復の接続: `unknownness` と `recovery_session_adapter` を主経路へ接続する。親は #864。
-- 改善の主経路への接続: `training_diagnosis`、`challenger_update`、Gate を主経路へ接続する。親は #866。
+- #1012 段階3 判断可能性の抽出: 状況から「何ができるか」を導く部品を作る。親は #864・#866。
+- #1013 高度な認識の接続: `ui_recognition`、`ui_embedding`、`ocr_provider` を主経路へ接続する。親は #864。
+- #1014 未知の検出と回復の接続: `unknownness` と `recovery_session_adapter` を主経路へ接続する。親は #864。
+- #1015 改善の主経路への接続: `training_diagnosis`、`challenger_update`、Gate を主経路へ接続する。親は #866。
 
 ## テスト
 
