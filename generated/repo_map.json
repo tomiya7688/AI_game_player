@@ -24879,7 +24879,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 56,
+          "line": 69,
           "local_dependencies": [],
           "module": "msvcrt",
           "names": [
@@ -24892,7 +24892,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 61,
+          "line": 74,
           "local_dependencies": [],
           "module": "fcntl",
           "names": [
@@ -24905,7 +24905,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 68,
+          "line": 81,
           "local_dependencies": [],
           "module": "msvcrt",
           "names": [
@@ -24918,7 +24918,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 73,
+          "line": 86,
           "local_dependencies": [],
           "module": "fcntl",
           "names": [
@@ -24932,7 +24932,7 @@
       "module": "ai_game_player.cross_process_lock",
       "path": "src/ai_game_player/cross_process_lock.py",
       "source_location": {
-        "end_line": 75,
+        "end_line": 88,
         "start_line": 1
       },
       "symbols": [
@@ -24969,8 +24969,8 @@
           "signature": "(path: Path, *, timeout_seconds: float = …, poll_seconds: float = …) -> Iterator[None]",
           "source_location": {
             "column": 0,
-            "end_line": 51,
-            "start_line": 11
+            "end_line": 64,
+            "start_line": 20
           }
         },
         {
@@ -24992,8 +24992,8 @@
           "signature": "(stream) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 63,
-            "start_line": 54
+            "end_line": 76,
+            "start_line": 67
           }
         },
         {
@@ -25015,8 +25015,8 @@
           "signature": "(stream) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 75,
-            "start_line": 66
+            "end_line": 88,
+            "start_line": 79
           }
         }
       ]

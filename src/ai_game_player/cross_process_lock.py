@@ -7,6 +7,15 @@ from pathlib import Path
 from typing import Iterator
 
 
+# {
+#   "責務": "プロセス間で排他するadvisoryファイルロックを提供するコンテキストマネージャ",
+#   "処理": "ファイルを開き、NTでは空ならロック用番兵1バイトを書き、deadlineまで非ブロッキングロックを再試行する",
+#   "引数": ["path: ロックファイル", "timeout_seconds: 取得期限(秒)", "poll_seconds: 再試行間隔(秒)"],
+#   "戻り値": [],
+#   "副作用": "ロックファイルの作成と、NTでの番兵1バイト書込み",
+#   "エラー": "期限超過でTimeoutError、タイミング不正でValueError",
+#   "補足": "NTで他ハンドルがロック中の番兵書込み失敗は無視し、ロック再試行に任せる"
+# }
 @contextmanager
 def cross_process_file_lock(
     path: Path,
@@ -28,10 +37,14 @@ def cross_process_file_lock(
     locked = False
     try:
         if os.name == "nt":
-            stream.seek(0, 2)
-            if stream.tell() == 0:
-                stream.write(b"\0")
-                stream.flush()
+            # 番兵は空ファイルの時だけ書く。別ハンドルが先頭バイトをロック済みだと
+            # 書込みがPermissionErrorになるが、その場合は他者が書込み済みなので無視する。
+            # Pythonのバッファに残すとclose時に再失敗するため、os.writeで直接書く。
+            if os.fstat(stream.fileno()).st_size == 0:
+                try:
+                    os.write(stream.fileno(), b"\0")
+                except OSError:
+                    pass
         deadline = time.monotonic() + timeout_seconds
         while True:
             try:
