@@ -6,8 +6,21 @@ from enum import Enum
 
 
 # 判断機の層（JudgeLayer）。段階1〜12（#864）を層の名前で表す。段階5はmacroとmicroに分かれる。
+
+
 # {
 #   "責務": {"JudgeLayer": "判断機が属する層の値を定義する。"},
+#   "フィールド": {
+#     "RECOGNITION": "認識の層（recognition）",
+#     "FEASIBILITY": "実行可能性の層（feasibility）",
+#     "SEMANTICS": "意味の層（semantics）",
+#     "MACRO": "マクロ判断の層（macro）",
+#     "MICRO": "ミクロ判断の層（micro）",
+#     "ACTUATION": "実操作の層（actuation）",
+#     "EVALUATION": "評価の層（evaluation）",
+#     "IMPROVEMENT": "改善の層（improvement）",
+#     "KNOWLEDGE": "知識の層（knowledge）"
+#   },
 #   "補足": ["値は判断機の宣言・検証・依存の検査で使う。", "段階番号ではなく層の名前で表す（設計書の代替案を参照）。"]
 # }
 class JudgeLayer(Enum):
@@ -23,8 +36,15 @@ class JudgeLayer(Enum):
 
 
 # 同期方式（SyncMode）。sync はhot pathで同期に呼ぶ。async は非同期に呼び、snapshotに結び付けて取り込む。anytime は途中結果を期限内に採用する。
+
+
 # {
 #   "責務": {"SyncMode": "判断機の呼出し方式の値を定義する。"},
+#   "フィールド": {
+#     "SYNC": "同期に呼ぶ（sync）",
+#     "ASYNC": "非同期に呼び、snapshotに結び付けて取り込む（async）",
+#     "ANYTIME": "途中結果を期限内に採用する（anytime）"
+#   },
 #   "補足": ["sync は期限内に終わる見込みが必要。", "macro は async のみ、actuation は sync のみ（検証で確認する）。"]
 # }
 class SyncMode(Enum):
@@ -34,8 +54,14 @@ class SyncMode(Enum):
 
 
 # ゲームの種類（GameProfile）。手番制（turn_based）とリアルタイム（realtime）を表す。
+
+
 # {
 #   "責務": {"GameProfile": "ゲームの種類の値を定義する。未定義・不明な値は realtime に解決する。"},
+#   "フィールド": {
+#     "TURN_BASED": "手番制（turn_based）",
+#     "REALTIME": "リアルタイム（realtime）"
+#   },
 #   "補足": ["resolve_game_profile で解決する。"]
 # }
 class GameProfile(Enum):
@@ -53,6 +79,8 @@ _GAME_PROFILE_BY_VALUE = {profile.value: profile for profile in GameProfile}
 
 
 # 判断機の宣言（JudgeDeclaration）。判断機の名前・層・同期方式・期限・想定の所要時間・モデル使用の有無を保持する。
+
+
 # {
 #   "責務": {"JudgeDeclaration": "判断機1件の宣言を不変の値として保持する。検証は validate_declaration が行う。"},
 #   "フィールド": {
@@ -76,6 +104,8 @@ class JudgeDeclaration:
 
 
 # 関数 resolve_game_profile で宣言値を解決し、Game Profileを返す。
+
+
 # {
 #   "責務": "宣言されたゲームの種類を GameProfile に解決する。",
 #   "処理": ["GameProfile の列挙子ならそのまま返す", "文字列の値が turn_based / realtime なら対応を返す", "None・不明な値は realtime を返す"],
@@ -96,9 +126,11 @@ def resolve_game_profile(declared: object) -> GameProfile:
 
 
 # 関数 validate_declaration で宣言の違反を集め、説明文の一覧を返す。
+
+
 # {
 #   "責務": "判断機の宣言が設計の規則に反していないかを検査する。",
-#   "処理": ["name の空を検査する", "deadline_ms が1未満を検査する", "sync かつ想定時間が期限を超えるものを検査する", "actuation の sync 以外・モデル使用を検査する", "macro の async 以外を検査する"],
+#   "処理": ["name の空を検査する", "deadline_ms が1未満を検査する", "expected_latency_ms が0未満を検査する", "sync かつ想定時間が期限を超えるものを検査する", "actuation の sync 以外・モデル使用を検査する", "macro の async 以外を検査する"],
 #   "引数": {"decl": "検査する判断機の宣言（JudgeDeclaration）"},
 #   "戻り値": {"違反の説明": "違反の日本語の説明文の一覧。違反が無ければ []"},
 #   "副作用": [],
@@ -113,6 +145,11 @@ def validate_declaration(decl: JudgeDeclaration) -> list[str]:
     # 期限の目安は1ミリ秒以上である必要がある。
     if decl.deadline_ms < 1:
         violations.append(f"deadline_ms が 1 未満です（{decl.deadline_ms}）。")
+    # 想定の所要時間は、層・同期方式に関係なく0ミリ秒以上である必要がある。
+    if decl.expected_latency_ms < 0:
+        violations.append(
+            f"expected_latency_ms が 0 未満です（{decl.expected_latency_ms}）。"
+        )
     # 同期呼出しは、想定の所要時間が期限内に収まる必要がある。
     if decl.sync_mode is SyncMode.SYNC and decl.expected_latency_ms > decl.deadline_ms:
         violations.append(
@@ -131,6 +168,8 @@ def validate_declaration(decl: JudgeDeclaration) -> list[str]:
 
 
 # クラス JudgeRegistry は、宣言済みの判断機を名前で登録し、未宣言の判断機を拒否する登録簿。
+
+
 # {
 #   "責務": {"JudgeRegistry": "判断機の宣言を登録し、未宣言の名前を拒否する。"},
 #   "フィールド": {
@@ -144,6 +183,7 @@ class JudgeRegistry:
         self._declarations: dict[str, JudgeDeclaration] = {}
 
     # メソッド register は、検証に通った宣言を登録する。
+
     # {
     #   "責務": "判断機の宣言を検証したうえで登録簿へ追加する。",
     #   "処理": ["validate_declaration で違反を集める", "違反があれば ValueError", "同じ名前が登録済みなら ValueError", "登録簿へ追加する"],
@@ -164,6 +204,7 @@ class JudgeRegistry:
         self._declarations[decl.name] = decl
 
     # メソッド require は、宣言済みの判断機を名前で取得する。
+
     # {
     #   "責務": "宣言の無い判断機を拒否し、宣言済みの判断機だけを返す。",
     #   "処理": ["名前で登録簿を引く", "未登録なら KeyError"],
@@ -180,6 +221,7 @@ class JudgeRegistry:
         return self._declarations[name]
 
     # メソッド declared_names は、登録済みの判断機の名前を名前順に返す。
+
     # {
     #   "責務": "登録済みの判断機の名前の一覧を安定した順序で返す。",
     #   "処理": ["登録済みの名前を集める", "名前順に並べて返す"],
@@ -194,6 +236,8 @@ class JudgeRegistry:
 
 
 # 関数 find_model_calls_from_actuation は、実操作の層からモデルを使う判断機への呼出しの辺を返す。
+
+
 # {
 #   "責務": "実操作から、モデルを使う判断機への依存を見つける。",
 #   "処理": ["各辺の両端を登録簿で引く（未登録は KeyError）", "呼出元が actuation かつ呼出先が uses_model の辺を集める"],

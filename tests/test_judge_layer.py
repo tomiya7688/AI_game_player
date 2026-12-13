@@ -1,4 +1,4 @@
-import re
+import ast
 import unittest
 from pathlib import Path
 
@@ -13,15 +13,71 @@ from ai_game_player.judge_layer import (
     validate_declaration,
 )
 
+# モデル系を示す語。import 先の候補名の最後の語にこの語を含むものを、モデル系の import とみなす。
+# models は データ型のみのモジュールなので、ここには含めない。
+_MODEL_WORDS = ("provider", "planner", "ocr", "ollama", "llm", "vlm")
+
+
+# 関数 _import_candidates は、ソースの import 文から import 先の候補名を集める。
+
+
+# {
+#   "責務": "ソースの import 文から、モデル系の判定に使う候補名を集める。",
+#   "処理": ["ast.parse で構文木を作る", "ast.Import の alias.name を集める", "ast.ImportFrom の module（None は除外）を集める", "from pkg import name の pkg.name を集める"],
+#   "引数": {"source": "検査するPythonソースの文字列"},
+#   "戻り値": {"候補名": "import 先の名前の集合（モジュール名と pkg.name）"},
+#   "副作用": [],
+#   "エラー": {"SyntaxError": "ソースが構文として不正"},
+#   "補足": ["括弧で複数行にまたがる import も ast が解析するため集められる。"]
+# }
+def _import_candidates(source: str) -> set[str]:
+    candidates: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            candidates.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            # 相対 import（module が None）の場合は、名前だけを候補にする。
+            if node.module is not None:
+                candidates.add(node.module)
+            for alias in node.names:
+                candidates.add(
+                    f"{node.module}.{alias.name}" if node.module else alias.name
+                )
+    return candidates
+
+
+# 関数 _model_import_violations は、ソースがモデル系の import を含む候補名の一覧を返す。
+
+
+# {
+#   "責務": "ソースがモデル系モジュールを import しているかを判定する。",
+#   "処理": ["_import_candidates で候補名を集める", "候補名の最後の語を小文字にする", "モデル系の語を部分文字列として含む候補を集める"],
+#   "引数": {"source": "検査するPythonソースの文字列"},
+#   "戻り値": {"違反の候補名": "モデル系として検出した候補名の一覧（名前順）。無ければ []"},
+#   "副作用": [],
+#   "エラー": {"SyntaxError": "ソースが構文として不正"},
+#   "補足": ["禁止語は _MODEL_WORDS を参照する。"]
+# }
+def _model_import_violations(source: str) -> list[str]:
+    found: list[str] = []
+    for candidate in _import_candidates(source):
+        last = candidate.rsplit(".", 1)[-1].lower()
+        if any(word in last for word in _MODEL_WORDS):
+            found.append(candidate)
+    return sorted(found)
+
 
 # クラス JudgeLayerTest は、判断機の宣言・登録簿・Game Profile・依存の検査を確かめるテストを束ねる。
+
+
 # {
-#   "責務": {"JudgeLayerTest": "判断機の宣言の検証（テスト1〜13）を確かめる。"},
+#   "責務": {"JudgeLayerTest": "判断機の宣言の検証（テスト1〜15）を確かめる。"},
 #   "フィールド": {},
 #   "補足": ["実機や外部モデルは呼ばない。"]
 # }
 class JudgeLayerTest(unittest.TestCase):
     # メソッド _decl は、テスト用の判断機の宣言を作る。
+
     # {
     #   "責務": "テストで使う宣言を既定値つきで作る。",
     #   "処理": ["既定値を与えて JudgeDeclaration を作る"],
@@ -287,17 +343,15 @@ class JudgeLayerTest(unittest.TestCase):
 
     # {
     #   "責務": "実操作モジュールが、モデル系モジュールを import しないことを確かめる。",
-    #   "処理": ["実操作の3ファイルの import 行にモデル系の語が無いことを確かめる。"],
+    #   "処理": ["実操作の3ファイルを ast で解析し、モデル系の import が無いことを確かめる。"],
     #   "引数": {},
     #   "戻り値": [],
     #   "副作用": [],
     #   "エラー": {"AssertionError": "期待と異なる結果"},
-    #   "補足": []
+    #   "補足": ["複数行の import も検出する。"]
     # }
     def test_13_action_modules_do_not_import_model_modules(self) -> None:
         src = Path(__file__).resolve().parents[1] / "src" / "ai_game_player"
-        import_line = re.compile(r"^\s*(from|import)\s")
-        model_word = re.compile(r"ollama|provider|planner|llm|vlm", re.IGNORECASE)
         for module_name in ("action_executor", "windows_input", "execution_receipt"):
             path = src / f"{module_name}.py"
             with self.subTest(module=module_name):
@@ -305,11 +359,42 @@ class JudgeLayerTest(unittest.TestCase):
                 self.assertTrue(
                     path.is_file(), f"ファイルがありません: {module_name}.py"
                 )
-                for line in path.read_text(encoding="utf-8").splitlines():
-                    if import_line.match(line):
-                        self.assertIsNone(
-                            model_word.search(line), f"モデル系の import: {line}"
-                        )
+                violations = _model_import_violations(path.read_text(encoding="utf-8"))
+                self.assertEqual(
+                    violations, [], f"モデル系の import: {module_name}.py {violations}"
+                )
+
+    # {
+    #   "責務": "モデル系 import の検出器が、複数行の import と ocr 系の import を検出し、models は検出しないことを確かめる。",
+    #   "処理": ["複数行の provider の import を検出する", "ocr_recognizer の import を検出する", "models の import は検出しないことを確かめる"],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "副作用": [],
+    #   "エラー": {"AssertionError": "期待と異なる結果"},
+    #   "補足": ["検出器の試験用の合成ソースを使う。"]
+    # }
+    def test_14_import_detector_finds_model_imports_only(self) -> None:
+        multiline = "from ai_game_player import (\n    provider,\n)\n"
+        ocr = "from ai_game_player.ocr_recognizer import TesseractOcrRecognizer\n"
+        models = "from ai_game_player.models import ActionCandidate\n"
+        self.assertNotEqual(_model_import_violations(multiline), [])
+        self.assertNotEqual(_model_import_violations(ocr), [])
+        self.assertEqual(_model_import_violations(models), [])
+
+    # {
+    #   "責務": "想定の所要時間が負の宣言が違反になり、0 は違反にならないことを確かめる。",
+    #   "処理": ["expected_latency_ms=-1 を検証し、違反になることを確かめる", "expected_latency_ms=0 を検証し、違反が無いことを確かめる"],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "副作用": [],
+    #   "エラー": {"AssertionError": "期待と異なる結果"},
+    #   "補足": ["SYNC と deadline_ms=1000 の条件で確かめる。"]
+    # }
+    def test_15_negative_expected_latency_is_violation(self) -> None:
+        self.assertNotEqual(
+            validate_declaration(self._decl(expected_latency_ms=-1)), []
+        )
+        self.assertEqual(validate_declaration(self._decl(expected_latency_ms=0)), [])
 
 
 if __name__ == "__main__":
