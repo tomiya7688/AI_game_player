@@ -8,7 +8,7 @@
 ## 要約
 
 - 目的: seed 479 の Windows 計画比較で、先頭 episode（cycling）が冷えたブラウザの初回観測で 45 秒の期限を使い切って失敗する問題を直す。
-- 状態: 設計確定。実装は未着手。
+- 状態: 実装済み（PR #1020）。冷えた Windows runner での効果は未確認（CI の実測で確認する）。
 - 最終確認日: 2026-12-14
 - 関連: #1019（本件）、#1018（PR で再発）、#795、#808
 
@@ -54,6 +54,18 @@ CI ログの数値は、同じ cycling の初回観測です。
 - 観測ループの `retry_wait` だけを延ばす: 観測の意味（盤面が実行可能になったこと）を変えるため不採用。
 - 採用: 入力を送らない描画準備待ちを、全プロバイダ共通で、初回観測の期限より前に置く。上限は新しい定数で持ち、期限切れは専用の例外で報告する。planner の起動待ちと同じ型。
 
+## 成果物
+
+- `tools/reference_game_2048_launcher.py`:
+  - `classify_page_frame(frame)`（描画済み・空白の判定）。
+  - `probe_page_render(capture=None)`（所有 window の生 frame を 1 枚取る。失敗は `capture_unavailable`）。
+- `tools/compare_2048_windows_planning.py`:
+  - `page_probe_for(episode)` と `wait_for_comparison_page_ready(probe, deadline_monotonic, ...)`。
+  - 定数 `PAGE_READY_TIMEOUT_SECONDS` ほか。
+  - `run_episode` の `phase = "page_readiness"` への接続。
+- `tests/test_compare_2048_page_readiness.py`: 上記の単体試験。
+- 結果ファイル: episode の `page_ready`（`status`・`wait_ms`・`probe`）。
+
 ## 入出力
 
 - 新しい定数: `PAGE_READY_TIMEOUT_SECONDS = 60.0`（描画準備の上限。`SCREEN_READY_TIMEOUT_SECONDS` とは別）。
@@ -70,7 +82,7 @@ CI ログの数値は、同じ cycling の初回観測です。
    - 関数は `ReferenceGame2048Launcher.probe_page_render` と `classify_page_frame` です。
    - 盤面の認識はしない（それは観測の仕事）。
    - 既存の CDP 診断（`reference_browser_diagnostics.inspect_failed_browser`）は使わない。失敗後に 1 回だけ呼ぶ設計で、デバッグポートを既定経路に持たないため。
-   - 描画済みが 2 フレーム連続したら ready とする。
+   - 描画済みが 2 フレーム連続したら ready とする。ただし、判定の後に上限を過ぎていた場合は ready にせず timeout とする（上限内に 2 フレーム揃った場合だけ ready）。
    - capture_unavailable（キャプチャ取得失敗）が 8 回連続したら capture_unavailable として失敗する（期限を待たない）。
 3. 待ちが `ready` になってから、`ready_deadline` を設定して `initial_observation` へ進む。ここで設定する期限は従来の 45 秒のまま。
 4. 待ちが `timeout` または `capture_unavailable` なら、例外で止める。観測予算は使わず、失敗段階は `page_readiness` と記録する。

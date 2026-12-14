@@ -149,6 +149,45 @@ class WaitForPageReadyTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "ready")
 
+    # {
+    #   "責務": {"test_two_rendered_frames_inside_deadline_are_ready": "期限内に2連続rendered揃えばreadyになることを確かめる"},
+    #   "処理": ["期限1.0秒、確認間隔0.5秒で待つ", "両方のprobeが期限より前に完了する", "readyで戻ることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_two_rendered_frames_inside_deadline_are_ready(self):
+        clock = FakeClock()
+        probe = ScriptedProbe(["rendered", "rendered"])
+        result = compare.wait_for_comparison_page_ready(
+            probe, 1.0, clock=clock, sleep=clock.sleep, poll_seconds=0.5
+        )
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(probe.calls, 2)
+
+    # {
+    #   "責務": {"test_rendered_pair_completed_after_deadline_is_timeout": "期限後に得た2連続renderedがreadyにならずtimeoutになることを確かめる"},
+    #   "処理": ["期限1.0秒、確認間隔0.5秒で待つ", "1回目のprobeは期限直前(0.9秒)に完了し、rendered", "sleep後の2回目のprobeは期限後(1.4秒)に完了し、rendered", "statusがtimeoutでprobeが2回であることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_rendered_pair_completed_after_deadline_is_timeout(self):
+        clock = FakeClock()
+        completion_times = [0.9, 1.4]
+
+        # 呼出ごとに完了時刻を設定してから rendered を返す。期限後の完了を再現する。
+        def probe():
+            clock.now = completion_times[min(probe.calls, len(completion_times) - 1)]
+            probe.calls += 1
+            return {"state": "rendered"}
+
+        probe.calls = 0
+        result = compare.wait_for_comparison_page_ready(
+            probe, 1.0, clock=clock, sleep=clock.sleep, poll_seconds=0.5
+        )
+        self.assertEqual(result["status"], "timeout")
+        self.assertEqual(probe.calls, 2)
+        self.assertEqual(result["probe"]["state"], "rendered")
+
     def test_launcher_probe_classifies_frames_with_capture_only(self):
         for frame, expected in ((BLANK, "blank"), (RENDERED, "rendered")):
             capture_calls = []

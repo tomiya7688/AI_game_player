@@ -69,9 +69,11 @@ def page_probe_for(episode):
 # {
 #   "責務": {"wait_for_comparison_page_ready": "初回観測の前に、描画準備を入力なしで待つ"},
 #   "処理": [
-#     "probeを一定間隔で呼び、描画済みがPAGE_READY_CONSECUTIVE_FRAMES回連続したらreadyで戻る",
+#     "probeを一定間隔で呼び、probe直後の時刻を取る",
 #     "capture_unavailableがPAGE_READY_CAPTURE_FAILURE_LIMIT回連続したらcapture_unavailableで戻る(期限を待たない)",
-#     "deadlineを超えたらtimeoutで戻る。観測の期限は消費せず、例外は出さない"
+#     "描画済みがPAGE_READY_CONSECUTIVE_FRAMES回連続し、かつprobe直後の時刻が期限より前ならreadyで戻る",
+#     "期限以上ならtimeoutで戻る(期限後に得た連続成功もtimeout)。観測の期限は消費せず、例外は出さない",
+#     "それ以外は次のprobeまでpoll_seconds待つ"
 #   ],
 #   "引数": {
 #     "probe": "引数なしで状態dictを返す関数",
@@ -97,16 +99,18 @@ def wait_for_comparison_page_ready(
     last = {"state": "not_probed"}
     while True:
         last = probe()
+        # probe完了後の時刻。期限後に得た成功をreadyにしないための判定基準。
+        now = clock()
         state = last.get("state")
         streak = streak + 1 if state == "rendered" else 0
         capture_failures = capture_failures + 1 if state == "capture_unavailable" else 0
-        if streak >= PAGE_READY_CONSECUTIVE_FRAMES:
-            status = "ready"
-            break
         if capture_failures >= PAGE_READY_CAPTURE_FAILURE_LIMIT:
             status = "capture_unavailable"
             break
-        if clock() >= deadline_monotonic:
+        if streak >= PAGE_READY_CONSECUTIVE_FRAMES and now < deadline_monotonic:
+            status = "ready"
+            break
+        if now >= deadline_monotonic:
             status = "timeout"
             break
         sleep(poll_seconds)
