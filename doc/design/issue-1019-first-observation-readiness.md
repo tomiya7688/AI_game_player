@@ -64,7 +64,13 @@ CI ログの数値は、同じ cycling の初回観測です。
 ## 手順
 
 1. `run_episode` で、`ReferenceGame2048Episode` を作った直後、`phase = "page_readiness"` として描画準備を待つ（全プロバイダ共通。planner の起動待ちは従来どおり）。
-2. 待ちは入力を送らない。描画状態の確認だけを行う（ready_state、表示、フォーカス、GameManager 構築）。盤面の認識はしない（それは観測の仕事）。
+2. 待ちは入力を送らない。描画状態の確認だけを行う。
+   - 実装では、所有 window の生 frame を 1 枚取る。
+   - 標本画素の異なる色数で「描画済み（4色以上）」か「空白（1色）」かを判定する。
+   - 関数は `ReferenceGame2048Launcher.probe_page_render` と `classify_page_frame` です。
+   - 盤面の認識はしない（それは観測の仕事）。
+   - 既存の CDP 診断（`reference_browser_diagnostics.inspect_failed_browser`）は使わない。失敗後に 1 回だけ呼ぶ設計で、デバッグポートを既定経路に持たないため。
+   - 描画済みが 2 フレーム連続したら ready とする。
 3. 待ちが `ready` になってから、`ready_deadline` を設定して `initial_observation` へ進む。ここで設定する期限は従来の 45 秒のまま。
 4. 待ちが `timeout` なら、例外で止める。観測予算は使わず、失敗段階は `page_readiness` と記録する。
 5. episode の結果へ `page_ready` を記録する（成功・失敗のどちらでも）。
@@ -72,6 +78,7 @@ CI ログの数値は、同じ cycling の初回観測です。
 ## テスト
 
 - 単体（決定論的）: 描画状態が `ready` になるまで待ち、`ready` で戻る。`timeout` で専用の例外になる。
+- 単体: 空白 frame（1色）は描画済みと判定しない。
 - 単体: 待ちの間、入力経路（`send_input` 相当）が呼ばれないこと。
 - 単体: 全プロバイダ（cycling・baseline・planner）が同じ順序（描画準備 → `initial_observation`）で進むこと。
 - 既存: `tests/test_comparison_preflight.py`・`tests/test_preflight_failure_debug.py` が無変更で通ること（期限の意味論を変えていないことの確認）。

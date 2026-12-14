@@ -45,6 +45,58 @@ from tools.run_2048_campaign import (
 PLANNER_READY_TIMEOUT_SECONDS = 30.0
 # 固定版2048の終了表示はdelay 1200msの後に800msかけて濃くなる。この時間を待てば描画は終わる。
 GAME_OVER_FADE_SETTLE_SECONDS = 2.0
+# 描画準備待ちの上限。初回観測の期限SCREEN_READY_TIMEOUT_SECONDSとは別枠で、それを消費しない。
+PAGE_READY_TIMEOUT_SECONDS = 60.0
+PAGE_READY_POLL_SECONDS = 0.25
+# 連続してこの回数、描画済みと判定されたらreadyとする。
+PAGE_READY_CONSECUTIVE_FRAMES = 2
+
+
+# {
+#   責務: [page_probe_for: episodeのlauncherが持つ入力なしの描画probeを返す]
+#   処理: [launcher.probe_page_render（所有windowの生frame標本だけを見る）を探す。無ければNone]
+#   引数: [episode: 比較episode]
+#   戻り値: [callable | None: 引数なしで状態dictを返す関数。使えない環境ではNone]
+# }
+def page_probe_for(episode):
+    probe = getattr(getattr(episode, "launcher", None), "probe_page_render", None)
+    return probe if callable(probe) else None
+
+
+# {
+#   責務: [wait_for_comparison_page_ready: 初回観測の前に、描画準備を入力なしで待つ]
+#   処理: [probeを一定間隔で呼び、描画済みが連続PAGE_READY_CONSECUTIVE_FRAMES回続いたらreadyで戻る。
+#     deadlineを超えたらtimeoutで戻る。観測の期限は消費せず、例外は出さない]
+#   引数: [probe: 引数なしで状態dictを返す関数, deadline_monotonic: 待ちの期限(monotonic秒),
+#     clock/sleep: 時計と待ち関数(テスト用に差し替え可能), poll_seconds: 確認間隔]
+#   戻り値: [dict: status(ready/timeout)、wait_ms、probe(直近の描画状態)]
+# }
+def wait_for_comparison_page_ready(
+    probe,
+    deadline_monotonic,
+    *,
+    clock=time.monotonic,
+    sleep=time.sleep,
+    poll_seconds=PAGE_READY_POLL_SECONDS,
+):
+    started = clock()
+    streak = 0
+    last = {"state": "not_probed"}
+    while True:
+        last = probe()
+        streak = streak + 1 if last.get("state") == "rendered" else 0
+        if streak >= PAGE_READY_CONSECUTIVE_FRAMES:
+            status = "ready"
+            break
+        if clock() >= deadline_monotonic:
+            status = "timeout"
+            break
+        sleep(poll_seconds)
+    return {
+        "status": status,
+        "wait_ms": round((clock() - started) * 1000, 3),
+        "probe": last,
+    }
 
 
 def planner_search_budget(episode):
@@ -199,6 +251,7 @@ def observed_board(episode):
 #     run_episode: 1 providerの所有window実入力episodeを実行し、判断・入力・score OCR・Stop/旧世代probeの結果を返す
 #   ]
 #   処理: [
+#     0: 初期観測の前に、入力なしの描画準備待ち(PAGE_READY_TIMEOUT_SECONDS)を全providerで行い、page_readyを記録する
 #     1: 起動・前処理parity・初期観測を確認する
 #     2: 判断loopをmax_steps回まで回す。deadline_monotonic到達後は新しい判断を始めずwall_budget_reachedで止める(#795)
 #     3: 全判断後に別captureでscore OCR(終局時は終了表示のfade後のframe)とStop/旧世代probeを行う
@@ -283,6 +336,19 @@ def run_episode(
             episode.source, "frame_preprocessing_profile", "unknown"
         )
         result["seed_fixture"] = episode.launcher.server.test_seed_metadata
+        # 描画準備は全providerで同じ位置に置く。初回観測の期限(45秒)を消費させない。
+        phase = "page_readiness"
+        result["page_ready"] = {"status": "pending"}
+        page_probe = page_probe_for(episode)
+        result["page_ready"] = (
+            wait_for_comparison_page_ready(
+                page_probe, time.monotonic() + PAGE_READY_TIMEOUT_SECONDS
+            )
+            if page_probe is not None
+            else {"status": "not_applicable", "wait_ms": 0.0}
+        )
+        if result["page_ready"]["status"] == "timeout":
+            raise RuntimeError("comparison page readiness deadline expired")
         phase = "planner_readiness"
         budget = planner_search_budget(episode) if provider == "planner" else None
         if budget is None:

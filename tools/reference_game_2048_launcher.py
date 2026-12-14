@@ -28,6 +28,9 @@ WINDOW_TOP = 60
 WINDOW_WAIT_SECONDS = 25.0
 PROFILE_CLEANUP_MAX_ATTEMPTS = 10
 PROFILE_CLEANUP_RETRY_SECONDS = 0.1
+# 描画済みと見なす、標本画素の異なる色数の下限。空白ページは1色になる。
+PAGE_RENDERED_MIN_DISTINCT_COLORS = 4
+PAGE_PROBE_SAMPLE_PIXELS = 4096
 HWND_TOP = 0
 SWP_NOSIZE = 0x0001
 SWP_NOMOVE = 0x0002
@@ -683,6 +686,30 @@ class BrowserWindowSession:
             process.wait(timeout=5.0)
 
 
+# {
+#   責務: [classify_page_frame: 生frameの標本画素から、空白か描画済みかを判定する]
+#   処理: [全体へ均等に最大約4096画素を取り、BGRA4バイトの異なる色数を数える。盤面認識・OCRはしない]
+#   引数: [frame: width/height/bgraを持つ画面frame]
+#   戻り値: [dict: state(rendered/blank)、distinct_colors、frame_size]
+# }
+def classify_page_frame(frame) -> dict[str, object]:
+    pixel_count = len(frame.bgra) // 4
+    if frame.width <= 0 or frame.height <= 0 or pixel_count <= 0:
+        return {"state": "blank", "distinct_colors": 0, "frame_size": [0, 0]}
+    stride = max(1, pixel_count // PAGE_PROBE_SAMPLE_PIXELS)
+    colors = {
+        bytes(frame.bgra[offset * 4 : offset * 4 + 4])
+        for offset in range(0, pixel_count, stride)
+    }
+    return {
+        "state": "rendered"
+        if len(colors) >= PAGE_RENDERED_MIN_DISTINCT_COLORS
+        else "blank",
+        "distinct_colors": len(colors),
+        "frame_size": [frame.width, frame.height],
+    }
+
+
 class ReferenceGame2048Launcher:
     """Compose source verification, local serving, and browser-window lifecycle for 2048."""
 
@@ -703,10 +730,36 @@ class ReferenceGame2048Launcher:
         self.browser: BrowserWindowSession | None = None
         self.failure_evidence = failure_evidence
         self.post_failure_render_diagnostics = post_failure_render_diagnostics
+        self._page_capture = None
 
     @property
     def url(self) -> str:
         return self.server.url
+
+    # {
+    #   責務: [probe_page_render: 所有windowが描画済みかを、入力を送らず1回だけ判定する]
+    #   処理: [launcher専用のWindowsScreenCaptureで生frameを1枚取り、classify_page_frameで判定する。
+    #     観測source・lease・cacheとは共有せず、入力経路・盤面認識・OCRは呼ばない。取得例外は状態に変換する]
+    #   引数: [capture: テスト用のcapture差し替え。省略時はlauncher専用のWindowsScreenCapture]
+    #   戻り値: [dict: state(rendered/blank/capture_unavailable)、distinct_colors、frame_size、failure_type]
+    # }
+    def probe_page_render(self, capture=None) -> dict[str, object]:
+        window = self.window_info
+        if window is None or not window.handle:
+            return {"state": "capture_unavailable", "failure_type": "no_window"}
+        try:
+            if capture is None:
+                if getattr(self, "_page_capture", None) is None:
+                    from ai_game_player.screen_capture import WindowsScreenCapture
+
+                    self._page_capture = WindowsScreenCapture(wgc_timeout_ms=250)
+                capture = self._page_capture
+            return classify_page_frame(capture.capture(window.handle))
+        except Exception as error:
+            return {
+                "state": "capture_unavailable",
+                "failure_type": type(error).__name__,
+            }
 
     @property
     def window_info(self):
@@ -816,7 +869,13 @@ class ReferenceGame2048Launcher:
                 self.browser.close()
                 self.browser = None
         finally:
-            self.server.close()
+            page_capture = getattr(self, "_page_capture", None)
+            self._page_capture = None
+            try:
+                if page_capture is not None:
+                    page_capture.close()
+            finally:
+                self.server.close()
 
     def __enter__(self) -> ReferenceGame2048Launcher:
         return self
