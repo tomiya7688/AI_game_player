@@ -13,10 +13,10 @@ from tools.reference_game_2048_launcher import (
 
 
 # {
-#   責務: [fake_frame: 指定した色の並びを持つ小さなBGRA frameを作る]
-#   処理: [色ごとに1画素ずつ並べ、残りは最初の色で埋める]
-#   引数: [colors: BGRA4バイトのbytesのlist]
-#   戻り値: [ScreenFrame: 8x8の合成frame]
+#   "責務": {"fake_frame": "指定した色の並びを持つ小さなBGRA frameを作る"},
+#   "処理": ["色ごとに1画素ずつ並べる", "残りは最初の色で埋める"],
+#   "引数": {"colors": "BGRA4バイトのbytesのlist"},
+#   "戻り値": {"frame": "8x8の合成ScreenFrame"}
 # }
 def fake_frame(colors):
     pixels = [
@@ -32,35 +32,69 @@ RENDERED = fake_frame(
 
 
 # {
-#   責務: [FakeClock: 時計とsleepを決定論的に進める]
-#   フィールド: [now: 現在の擬似秒]
+#   "責務": {"FakeClock": "時計とsleepを決定論的に進める"},
+#   "フィールド": {"now": "現在の擬似秒"}
 # }
 class FakeClock:
+    # {
+    #   "責務": {"__init__": "擬似時刻を0秒で初期化する"},
+    #   "処理": ["nowを0.0にする"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def __init__(self):
         self.now = 0.0
 
+    # {
+    #   "責務": {"__call__": "現在の擬似秒を返す"},
+    #   "処理": ["nowを返す"],
+    #   "引数": {},
+    #   "戻り値": {"now": "現在の擬似秒"}
+    # }
     def __call__(self):
         return self.now
 
+    # {
+    #   "責務": {"sleep": "擬似時刻を指定秒だけ進める。実時間は待たない"},
+    #   "処理": ["nowへsecondsを加算する"],
+    #   "引数": {"seconds": "進める秒数"},
+    #   "戻り値": []
+    # }
     def sleep(self, seconds):
         self.now += seconds
 
 
 # {
-#   責務: [ScriptedProbe: 呼ばれるたびに用意した状態を順に返す。尽きたら最後の状態を返す]
-#   フィールド: [states: 状態の列, calls: 呼出回数]
+#   "責務": {"ScriptedProbe": "呼ばれるたびに用意した状態を順に返す。尽きたら最後の状態を返す"},
+#   "フィールド": {"states": "状態の列", "calls": "呼出回数"}
 # }
 class ScriptedProbe:
+    # {
+    #   "責務": {"__init__": "用意した状態の列を保持し、呼出回数を0にする"},
+    #   "処理": ["状態の列をlistにコピーする", "callsを0にする"],
+    #   "引数": {"states": "順に返す状態の列"},
+    #   "戻り値": []
+    # }
     def __init__(self, states):
         self.states = list(states)
         self.calls = 0
 
+    # {
+    #   "責務": {"__call__": "次の状態を {'state': 状態} の形で返す"},
+    #   "処理": ["呼出回数に対応する状態を選ぶ", "尽きていれば最後の状態を使う", "呼出回数を1増やす"],
+    #   "引数": {},
+    #   "戻り値": {"probe_result": "stateを持つdict"}
+    # }
     def __call__(self):
         state = self.states[min(self.calls, len(self.states) - 1)]
         self.calls += 1
         return {"state": state}
 
 
+# {
+#   "責務": {"WaitForPageReadyTests": "wait_for_comparison_page_ready の待機・打切り条件を検証する"},
+#   "フィールド": {}
+# }
 class WaitForPageReadyTests(unittest.TestCase):
     def test_waits_until_rendered_frames_are_consecutive(self):
         clock = FakeClock()
@@ -144,8 +178,8 @@ class WaitForPageReadyTests(unittest.TestCase):
 
 
 # {
-#   責務: [FakeEpisode: run_episodeが触る面だけを持ち、呼出順と入力経路の呼出を記録する]
-#   フィールド: [events: 呼出順の記録, input_calls: 入力経路の呼出回数]
+#   "責務": {"FakeEpisode": "run_episodeが触る面だけを持ち、呼出順と入力経路の呼出を記録する"},
+#   "フィールド": {"events": "呼出順の記録", "input_calls": "入力経路の呼出回数"}
 # }
 class FakeEpisode:
     def __init__(self, events, frames):
@@ -164,23 +198,58 @@ class FakeEpisode:
             controller=SimpleNamespace(rearm_token=1), engine=None
         )
 
+    # {
+    #   "責務": {"_probe": "次のフレームを判定し、probe_page_renderの結果として返す"},
+    #   "処理": ["page_probeの呼出を記録する", "残りフレームを1つ取り出す（最後の1枚は繰り返す）", "classify_page_frameで判定する"],
+    #   "引数": {},
+    #   "戻り値": {"probe_result": "classify_page_frameの結果dict"}
+    # }
     def _probe(self):
         self.events.append("page_probe")
         frame = self.frames.pop(0) if len(self.frames) > 1 else self.frames[0]
         return classify_page_frame(frame)
 
+    # {
+    #   "責務": {"capture_preflight": "初回観測の呼出を記録し、テスト用に例外で打ち切る"},
+    #   "処理": ["initial_observationを記録する", "RuntimeErrorを送出する"],
+    #   "引数": {"kwargs": "呼出元が渡す任意の引数（未使用）"},
+    #   "戻り値": [],
+    #   "エラー": {"RuntimeError": "常に送出する（初回観測の後で止めるため）"}
+    # }
     def capture_preflight(self, **kwargs):
         self.events.append("initial_observation")
         raise RuntimeError("stop after initial observation")
 
+    # {
+    #   "責務": {"act": "入力経路の呼出回数を1増やす。入力は送らない"},
+    #   "処理": ["input_callsを1増やす"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def act(self):
         self.input_calls += 1
 
+    # {
+    #   "責務": {"close": "closeの呼出順を記録する"},
+    #   "処理": ["eventsへcloseを追加する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def close(self):
         self.events.append("close")
 
 
+# {
+#   "責務": {"RunEpisodeOrderTests": "run_episodeで描画準備と初回観測の順序・エラー経路を検証する"},
+#   "フィールド": {}
+# }
 class RunEpisodeOrderTests(unittest.TestCase):
+    # {
+    #   "責務": {"run_fake": "FakeEpisodeでcompare.run_episodeを実行し、呼出順の記録を返す"},
+    #   "処理": ["FakeEpisodeを作る生成関数を差し替える", "計測系の部品を差し替える", "run_episodeを呼ぶ", "記録した呼出順を返す"],
+    #   "引数": {"provider": "比較対象のprovider", "frames": "page_probeが順に返すframe列", "timeout": "観測期限（省略可）"},
+    #   "戻り値": {"events": "呼出順の記録のlist"}
+    # }
     def run_fake(self, provider, frames, *, timeout=None):
         events = []
         episodes = []

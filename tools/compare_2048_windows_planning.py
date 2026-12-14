@@ -56,10 +56,10 @@ PAGE_READY_CAPTURE_FAILURE_LIMIT = 8
 
 
 # {
-#   責務: [page_probe_for: episodeのlauncherが持つ入力なしの描画probeを返す]
-#   処理: [launcher.probe_page_render（所有windowの生frame標本だけを見る）を探す。無ければNone]
-#   引数: [episode: 比較episode]
-#   戻り値: [callable | None: 引数なしで状態dictを返す関数。使えない環境ではNone]
+#   "責務": {"page_probe_for": "episodeのlauncherが持つ入力なしの描画probeを返す"},
+#   "処理": ["launcher.probe_page_render（所有windowの生frame標本だけを見る）を探す", "無ければNoneを返す"],
+#   "引数": {"episode": "比較episode"},
+#   "戻り値": {"probe": "引数なしで状態dictを返す関数。使えない環境ではNone"}
 # }
 def page_probe_for(episode):
     probe = getattr(getattr(episode, "launcher", None), "probe_page_render", None)
@@ -67,13 +67,20 @@ def page_probe_for(episode):
 
 
 # {
-#   責務: [wait_for_comparison_page_ready: 初回観測の前に、描画準備を入力なしで待つ]
-#   処理: [probeを一定間隔で呼び、描画済みが連続PAGE_READY_CONSECUTIVE_FRAMES回続いたらreadyで戻る。
-#     capture_unavailableが連続PAGE_READY_CAPTURE_FAILURE_LIMIT回続いたらcapture_unavailableで戻る(期限を待たない)。
-#     deadlineを超えたらtimeoutで戻る。観測の期限は消費せず、例外は出さない]
-#   引数: [probe: 引数なしで状態dictを返す関数, deadline_monotonic: 待ちの期限(monotonic秒),
-#     clock/sleep: 時計と待ち関数(テスト用に差し替え可能), poll_seconds: 確認間隔]
-#   戻り値: [dict: status(ready/timeout/capture_unavailable)、wait_ms、probe(直近の描画状態。failure_typeを含む)]
+#   "責務": {"wait_for_comparison_page_ready": "初回観測の前に、描画準備を入力なしで待つ"},
+#   "処理": [
+#     "probeを一定間隔で呼び、描画済みがPAGE_READY_CONSECUTIVE_FRAMES回連続したらreadyで戻る",
+#     "capture_unavailableがPAGE_READY_CAPTURE_FAILURE_LIMIT回連続したらcapture_unavailableで戻る(期限を待たない)",
+#     "deadlineを超えたらtimeoutで戻る。観測の期限は消費せず、例外は出さない"
+#   ],
+#   "引数": {
+#     "probe": "引数なしで状態dictを返す関数",
+#     "deadline_monotonic": "待ちの期限(monotonic秒)",
+#     "clock": "時計関数(テスト用に差し替え可能)",
+#     "sleep": "待ち関数(テスト用に差し替え可能)",
+#     "poll_seconds": "確認間隔"
+#   },
+#   "戻り値": {"result": "status(ready/timeout/capture_unavailable)、wait_ms、probe(直近の描画状態。failure_typeを含む)を持つdict"}
 # }
 def wait_for_comparison_page_ready(
     probe,

@@ -687,10 +687,10 @@ class BrowserWindowSession:
 
 
 # {
-#   責務: [classify_page_frame: 生frameの標本画素から、空白か描画済みかを判定する]
-#   処理: [全体へ均等に最大約4096画素を取り、BGRA4バイトの異なる色数を数える。盤面認識・OCRはしない]
-#   引数: [frame: width/height/bgraを持つ画面frame]
-#   戻り値: [dict: state(rendered/blank)、distinct_colors、frame_size]
+#   "責務": {"classify_page_frame": "生frameの標本画素から、空白か描画済みかを判定する"},
+#   "処理": ["全体へ均等に最大約4096画素を取り、BGRA4バイトの異なる色数を数える", "盤面認識・OCRはしない"],
+#   "引数": {"frame": "width/height/bgraを持つ画面frame"},
+#   "戻り値": {"state": "rendered または blank", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]"}
 # }
 def classify_page_frame(frame) -> dict[str, object]:
     pixel_count = len(frame.bgra) // 4
@@ -737,11 +737,12 @@ class ReferenceGame2048Launcher:
         return self.server.url
 
     # {
-    #   責務: [probe_page_render: 所有windowが描画済みかを、入力を送らず1回だけ判定する]
-    #   処理: [launcher専用のWindowsScreenCaptureで生frameを1枚取り、classify_page_frameで判定する。
-    #     観測source・lease・cacheとは共有せず、入力経路・盤面認識・OCRは呼ばない。取得例外は状態に変換する]
-    #   引数: [capture: テスト用のcapture差し替え。省略時はlauncher専用のWindowsScreenCapture]
-    #   戻り値: [dict: state(rendered/blank/capture_unavailable)、distinct_colors、frame_size、failure_type]
+    #   "責務": {"probe_page_render": "所有windowが描画済みかを、入力を送らず1回だけ判定する"},
+    #   "処理": ["launcher専用のWindowsScreenCaptureで生frameを1枚取り、classify_page_frameで判定する",
+    #     "観測source・lease・cacheとは共有せず、入力経路・盤面認識・OCRは呼ばない",
+    #     "取得例外は状態に変換する"],
+    #   "引数": {"capture": "テスト用のcapture差し替え。省略時はlauncher専用のWindowsScreenCapture"},
+    #   "戻り値": {"state": "rendered、blank、capture_unavailableのいずれか", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]", "failure_type": "取得失敗時の例外種別"}
     # }
     def probe_page_render(self, capture=None) -> dict[str, object]:
         window = self.window_info
