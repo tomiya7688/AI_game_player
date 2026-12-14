@@ -71,8 +71,10 @@ CI ログの数値は、同じ cycling の初回観測です。
    - 盤面の認識はしない（それは観測の仕事）。
    - 既存の CDP 診断（`reference_browser_diagnostics.inspect_failed_browser`）は使わない。失敗後に 1 回だけ呼ぶ設計で、デバッグポートを既定経路に持たないため。
    - 描画済みが 2 フレーム連続したら ready とする。
+   - capture_unavailable（キャプチャ取得失敗）が 8 回連続したら capture_unavailable として失敗する（期限を待たない）。
 3. 待ちが `ready` になってから、`ready_deadline` を設定して `initial_observation` へ進む。ここで設定する期限は従来の 45 秒のまま。
-4. 待ちが `timeout` なら、例外で止める。観測予算は使わず、失敗段階は `page_readiness` と記録する。
+4. 待ちが `timeout` または `capture_unavailable` なら、例外で止める。観測予算は使わず、失敗段階は `page_readiness` と記録する。
+   - `capture_unavailable` の文言は `comparison page readiness capture unavailable` とし、timeout の文言とは分ける。
 5. episode の結果へ `page_ready` を記録する（成功・失敗のどちらでも）。
 
 ## テスト

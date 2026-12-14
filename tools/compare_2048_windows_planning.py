@@ -50,6 +50,9 @@ PAGE_READY_TIMEOUT_SECONDS = 60.0
 PAGE_READY_POLL_SECONDS = 0.25
 # 連続してこの回数、描画済みと判定されたらreadyとする。
 PAGE_READY_CONSECUTIVE_FRAMES = 2
+# キャプチャ取得の失敗(capture_unavailable)が連続してこの回数続いたら、期限を待たずに打ち切る。
+# 値8は poll 0.25秒で約2秒。WGCの起動直後の一時的な取得失敗は許容する。
+PAGE_READY_CAPTURE_FAILURE_LIMIT = 8
 
 
 # {
@@ -66,10 +69,11 @@ def page_probe_for(episode):
 # {
 #   責務: [wait_for_comparison_page_ready: 初回観測の前に、描画準備を入力なしで待つ]
 #   処理: [probeを一定間隔で呼び、描画済みが連続PAGE_READY_CONSECUTIVE_FRAMES回続いたらreadyで戻る。
+#     capture_unavailableが連続PAGE_READY_CAPTURE_FAILURE_LIMIT回続いたらcapture_unavailableで戻る(期限を待たない)。
 #     deadlineを超えたらtimeoutで戻る。観測の期限は消費せず、例外は出さない]
 #   引数: [probe: 引数なしで状態dictを返す関数, deadline_monotonic: 待ちの期限(monotonic秒),
 #     clock/sleep: 時計と待ち関数(テスト用に差し替え可能), poll_seconds: 確認間隔]
-#   戻り値: [dict: status(ready/timeout)、wait_ms、probe(直近の描画状態)]
+#   戻り値: [dict: status(ready/timeout/capture_unavailable)、wait_ms、probe(直近の描画状態。failure_typeを含む)]
 # }
 def wait_for_comparison_page_ready(
     probe,
@@ -81,12 +85,19 @@ def wait_for_comparison_page_ready(
 ):
     started = clock()
     streak = 0
+    # capture_unavailableが連続した回数。別の状態を観測したら0に戻し、一時的な失敗だけを許容する。
+    capture_failures = 0
     last = {"state": "not_probed"}
     while True:
         last = probe()
-        streak = streak + 1 if last.get("state") == "rendered" else 0
+        state = last.get("state")
+        streak = streak + 1 if state == "rendered" else 0
+        capture_failures = capture_failures + 1 if state == "capture_unavailable" else 0
         if streak >= PAGE_READY_CONSECUTIVE_FRAMES:
             status = "ready"
+            break
+        if capture_failures >= PAGE_READY_CAPTURE_FAILURE_LIMIT:
+            status = "capture_unavailable"
             break
         if clock() >= deadline_monotonic:
             status = "timeout"
@@ -349,6 +360,9 @@ def run_episode(
         )
         if result["page_ready"]["status"] == "timeout":
             raise RuntimeError("comparison page readiness deadline expired")
+        if result["page_ready"]["status"] == "capture_unavailable":
+            # キャプチャ取得の連続失敗。timeout(描画が来ない)とは文言を分けて原因を残す。
+            raise RuntimeError("comparison page readiness capture unavailable")
         phase = "planner_readiness"
         budget = planner_search_budget(episode) if provider == "planner" else None
         if budget is None:

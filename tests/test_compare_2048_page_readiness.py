@@ -82,6 +82,39 @@ class WaitForPageReadyTests(unittest.TestCase):
         self.assertEqual(result["probe"]["state"], "blank")
         self.assertGreaterEqual(result["wait_ms"], 5000.0)
 
+    def test_capture_unavailable_repeated_stops_before_deadline(self):
+        clock = FakeClock()
+        limit = compare.PAGE_READY_CAPTURE_FAILURE_LIMIT
+        probe = ScriptedProbe(["capture_unavailable"])
+        result = compare.wait_for_comparison_page_ready(
+            probe, 60.0, clock=clock, sleep=clock.sleep, poll_seconds=0.25
+        )
+        self.assertEqual(result["status"], "capture_unavailable")
+        self.assertEqual(probe.calls, limit)
+        self.assertLess(result["wait_ms"], 60.0 * 1000)
+
+    def test_capture_failure_below_limit_then_rendered_is_ready(self):
+        clock = FakeClock()
+        limit = compare.PAGE_READY_CAPTURE_FAILURE_LIMIT
+        states = ["capture_unavailable"] * (limit - 1) + ["rendered", "rendered"]
+        probe = ScriptedProbe(states)
+        result = compare.wait_for_comparison_page_ready(
+            probe, 60.0, clock=clock, sleep=clock.sleep, poll_seconds=0.25
+        )
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(probe.calls, limit + 1)
+
+    def test_capture_failure_streak_resets_on_other_state(self):
+        clock = FakeClock()
+        limit = compare.PAGE_READY_CAPTURE_FAILURE_LIMIT
+        states = ["capture_unavailable"] * (limit - 1) + ["blank"]
+        states += ["capture_unavailable"] * (limit - 1) + ["rendered", "rendered"]
+        probe = ScriptedProbe(states)
+        result = compare.wait_for_comparison_page_ready(
+            probe, 60.0, clock=clock, sleep=clock.sleep, poll_seconds=0.25
+        )
+        self.assertEqual(result["status"], "ready")
+
     def test_launcher_probe_classifies_frames_with_capture_only(self):
         for frame, expected in ((BLANK, "blank"), (RENDERED, "rendered")):
             capture_calls = []
@@ -223,6 +256,22 @@ class RunEpisodeOrderTests(unittest.TestCase):
             result["failure"]["message"], "comparison page readiness deadline expired"
         )
         self.assertEqual(result["page_ready"]["status"], "timeout")
+        self.assertNotIn("initial_observation", events)
+        self.assertEqual(episode.input_calls, 0)
+
+    def test_capture_unavailable_uses_dedicated_error_and_stage(self):
+        def failing_probe(episode):
+            return lambda: {"state": "capture_unavailable", "failure_type": "OSError"}
+
+        with patch.object(compare, "page_probe_for", failing_probe):
+            result, events, episode = self.run_fake("cycling", [BLANK])
+        self.assertEqual(result["failure_stage"], "page_readiness")
+        self.assertEqual(result["page_ready"]["status"], "capture_unavailable")
+        self.assertEqual(result["page_ready"]["probe"]["failure_type"], "OSError")
+        self.assertEqual(
+            result["failure"]["message"],
+            "comparison page readiness capture unavailable",
+        )
         self.assertNotIn("initial_observation", events)
         self.assertEqual(episode.input_calls, 0)
 
