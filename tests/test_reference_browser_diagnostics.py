@@ -36,6 +36,24 @@ def render_value():
     }
 
 
+# {
+#   "責務": "launcher モジュールの os だけ name を nt に見せ、共有の os モジュールは変えない",
+#   "フィールド": {"name": "常に nt を返す"},
+#   "補足": "__getattr__ は他の属性を実の os モジュールへ転送する"
+# }
+class _NtOsView:
+    # {
+    #   "責務": "os 以外の属性参照を実の os モジュールへ転送する",
+    #   "処理": "name 以外の属性名を os モジュールから取得して返す",
+    #   "引数": {"attribute": "参照された属性名 (str)"},
+    #   "戻り値": "os モジュールの同名属性 (object)"
+    # }
+    name = "nt"
+
+    def __getattr__(self, attribute):
+        return getattr(os, attribute)
+
+
 class DiagnosticBoundaryTests(unittest.TestCase):
     def test_fixed_expression_has_no_values_storage_input_or_callbacks(self):
         for forbidden in (
@@ -248,38 +266,40 @@ class DiagnosticBoundaryTests(unittest.TestCase):
                 session = BrowserWindowSession(
                     executable, Path(folder), post_failure_render_diagnostics=enabled
                 )
-                process = Mock(pid=100)
-                with (
-                    patch("tools.reference_game_2048_launcher.os.name", "nt"),
-                    patch(
-                        "tools.reference_game_2048_launcher.subprocess.Popen",
-                        return_value=process,
-                    ) as spawn,
-                    patch.object(
-                        session,
-                        "_wait_for_window",
-                        return_value=SimpleNamespace(handle=123),
-                    ),
-                    patch(
-                        "tools.reference_game_2048_launcher.focus_resize_browser_window",
-                        return_value=True,
-                    ),
-                ):
-                    session.start("http://127.0.0.1:123/")
-                arguments = spawn.call_args.args[0]
-                debugging = [
-                    arg for arg in arguments if arg.startswith("--remote-debugging")
-                ]
-                self.assertEqual(
-                    [
-                        "--remote-debugging-address=127.0.0.1",
-                        "--remote-debugging-port=0",
+                try:
+                    process = Mock(pid=100)
+                    with (
+                        patch("tools.reference_game_2048_launcher.os", _NtOsView()),
+                        patch(
+                            "tools.reference_game_2048_launcher.subprocess.Popen",
+                            return_value=process,
+                        ) as spawn,
+                        patch.object(
+                            session,
+                            "_wait_for_window",
+                            return_value=SimpleNamespace(handle=123),
+                        ),
+                        patch(
+                            "tools.reference_game_2048_launcher.focus_resize_browser_window",
+                            return_value=True,
+                        ),
+                    ):
+                        session.start("http://127.0.0.1:123/")
+                    arguments = spawn.call_args.args[0]
+                    debugging = [
+                        arg for arg in arguments if arg.startswith("--remote-debugging")
                     ]
-                    if enabled
-                    else [],
-                    debugging,
-                )
-                session._profile.cleanup()
+                    self.assertEqual(
+                        [
+                            "--remote-debugging-address=127.0.0.1",
+                            "--remote-debugging-port=0",
+                        ]
+                        if enabled
+                        else [],
+                        debugging,
+                    )
+                finally:
+                    session.close()
 
     def test_deadline_and_fixed_error_no_endpoint_or_console(self):
         async def slow(*args):
