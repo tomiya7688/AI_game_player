@@ -139228,6 +139228,520 @@
           "level": 0,
           "line": 3,
           "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mock"
+            },
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.window_selector"
+          ],
+          "module": "ai_game_player.window_selector",
+          "names": [
+            {
+              "alias": null,
+              "name": "WindowInfo"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "tools",
+            "tools.reference_game_2048_launcher"
+          ],
+          "module": "tools",
+          "names": [
+            {
+              "alias": "launcher_module",
+              "name": "reference_game_2048_launcher"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "tools",
+            "tools.reference_game_2048_launcher"
+          ],
+          "module": "tools.reference_game_2048_launcher",
+          "names": [
+            {
+              "alias": null,
+              "name": "BrowserWindowSession"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_browser_startup_logs",
+      "path": "tests/test_browser_startup_logs.py",
+      "source_location": {
+        "end_line": 290,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeEvidence",
+          "parameters": [],
+          "qualified_name": "FakeEvidence",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 50,
+            "start_line": 17
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            }
+          ],
+          "qualified_name": "FakeEvidence.__init__",
+          "return_annotation": "None",
+          "signature": "(self, directory: Path) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 26,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "save",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pid"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "phase_durations_ms"
+            }
+          ],
+          "qualified_name": "FakeEvidence.save",
+          "return_annotation": null,
+          "signature": "(self, pid, phase_durations_ms)",
+          "source_location": {
+            "column": 4,
+            "end_line": 50,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "BrowserLogStartupTests",
+          "parameters": [],
+          "qualified_name": "BrowserLogStartupTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 286,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 72,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "tearDown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.tearDown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 81,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_run_start",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "diagnostics"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "window_error"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "evidence"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "write_logs"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests._run_start",
+          "return_annotation": null,
+          "signature": "(self, *, diagnostics, window_error = …, evidence = …, write_logs = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 145,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fake_popen",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "arguments"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests._run_start.fake_popen",
+          "return_annotation": null,
+          "signature": "(arguments, **kwargs)",
+          "source_location": {
+            "column": 8,
+            "end_line": 120,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disabled_diagnostics_keeps_default_arguments",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_disabled_diagnostics_keeps_default_arguments",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 159,
+            "start_line": 154
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_enabled_diagnostics_adds_log_arguments_and_file_stderr",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_enabled_diagnostics_adds_log_arguments_and_file_stderr",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 181,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_startup_failure_copies_logs_next_to_manifest",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_startup_failure_copies_logs_next_to_manifest",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 208,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_copy_is_bounded_and_records_truncation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_copy_is_bounded_and_records_truncation",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_copy_failure_keeps_original_startup_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_copy_failure_keeps_original_startup_error",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 272,
+            "start_line": 254
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_success_saves_no_browser_logs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_success_saves_no_browser_logs",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 286,
+            "start_line": 281
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.window_selector",
+        "tools",
+        "tools.reference_game_2048_launcher"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "SimpleNamespace"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
           "module": "unittest",
           "names": [
             {
@@ -312109,6 +312623,7 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.atomic_json",
         "ai_game_player.screen_capture",
         "ai_game_player.window_selector",
         "tools",
@@ -312176,6 +312691,32 @@
           "level": 0,
           "line": 8,
           "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "logging",
+          "names": [
+            {
+              "alias": null,
+              "name": "logging"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
           "module": "os",
           "names": [
             {
@@ -312187,7 +312728,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 9,
+          "line": 11,
           "local_dependencies": [],
           "module": "secrets",
           "names": [
@@ -312200,7 +312741,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 10,
+          "line": 12,
           "local_dependencies": [],
           "module": "shutil",
           "names": [
@@ -312213,7 +312754,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 11,
+          "line": 13,
           "local_dependencies": [],
           "module": "subprocess",
           "names": [
@@ -312226,7 +312767,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 12,
+          "line": 14,
           "local_dependencies": [],
           "module": "tempfile",
           "names": [
@@ -312239,7 +312780,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 13,
+          "line": 15,
           "local_dependencies": [],
           "module": "threading",
           "names": [
@@ -312252,7 +312793,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 14,
+          "line": 16,
           "local_dependencies": [],
           "module": "time",
           "names": [
@@ -312265,7 +312806,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 17,
           "local_dependencies": [],
           "module": "http.server",
           "names": [
@@ -312282,7 +312823,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 18,
           "local_dependencies": [
             "tools",
             "tools.reference_game_seed"
@@ -312298,7 +312839,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 17,
+          "line": 19,
           "local_dependencies": [
             "tools",
             "tools.reference_game_http_server"
@@ -312314,7 +312855,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 20,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -312326,8 +312867,24 @@
         },
         {
           "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.atomic_json"
+          ],
+          "module": "ai_game_player.atomic_json",
+          "names": [
+            {
+              "alias": null,
+              "name": "stage_json_write"
+            }
+          ]
+        },
+        {
+          "kind": "from",
           "level": 1,
-          "line": 19,
+          "line": 22,
           "local_dependencies": [
             "tools",
             "tools.reference_game_2048_source"
@@ -312343,7 +312900,7 @@
         {
           "kind": "from",
           "level": 1,
-          "line": 20,
+          "line": 23,
           "local_dependencies": [
             "tools",
             "tools.startup_failure_evidence"
@@ -312359,7 +312916,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 96,
+          "line": 107,
           "local_dependencies": [
             "tools",
             "tools.reference_browser_diagnostics"
@@ -312375,7 +312932,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 128,
+          "line": 139,
           "local_dependencies": [],
           "module": "ctypes",
           "names": [
@@ -312388,7 +312945,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 263,
+          "line": 274,
           "local_dependencies": [
             "tools",
             "tools.reference_browser_diagnostics"
@@ -312408,7 +312965,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 588,
+          "line": 696,
           "local_dependencies": [
             "tools",
             "tools.reference_browser_diagnostics"
@@ -312424,7 +312981,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 633,
+          "line": 801,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.window_selector"
@@ -312440,7 +312997,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 754,
+          "line": 922,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.screen_capture"
@@ -312456,7 +313013,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 918,
+          "line": 1086,
           "local_dependencies": [],
           "module": "ctypes",
           "names": [
@@ -312470,7 +313027,7 @@
       "module": "tools.reference_game_2048_launcher",
       "path": "tools/reference_game_2048_launcher.py",
       "source_location": {
-        "end_line": 991,
+        "end_line": 1159,
         "start_line": 1
       },
       "symbols": [
@@ -312490,8 +313047,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 84,
-            "start_line": 49
+            "end_line": 95,
+            "start_line": 60
           }
         },
         {
@@ -312513,8 +313070,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 61,
-            "start_line": 58
+            "end_line": 72,
+            "start_line": 69
           }
         },
         {
@@ -312542,8 +313099,8 @@
           "signature": "(self, status_code: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 74,
-            "start_line": 69
+            "end_line": 85,
+            "start_line": 80
           }
         },
         {
@@ -312565,8 +313122,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 84,
-            "start_line": 82
+            "end_line": 95,
+            "start_line": 93
           }
         },
         {
@@ -312594,8 +313151,8 @@
           "signature": "(source_path: Path, seeded_response: bytes | None) -> dict[str, str]",
           "source_location": {
             "column": 0,
-            "end_line": 115,
-            "start_line": 93
+            "end_line": 126,
+            "start_line": 104
           }
         },
         {
@@ -312617,8 +313174,8 @@
           "signature": "(path: Path) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 171,
-            "start_line": 124
+            "end_line": 182,
+            "start_line": 135
           }
         },
         {
@@ -312637,8 +313194,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 464,
-            "start_line": 174
+            "end_line": 475,
+            "start_line": 185
           }
         },
         {
@@ -312660,8 +313217,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 188,
-            "start_line": 177
+            "end_line": 199,
+            "start_line": 188
           }
         },
         {
@@ -312683,8 +313240,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 190
+            "end_line": 205,
+            "start_line": 201
           }
         },
         {
@@ -312706,8 +313263,8 @@
           "signature": "(self) -> dict[str, object] | None",
           "source_location": {
             "column": 4,
-            "end_line": 214,
-            "start_line": 202
+            "end_line": 225,
+            "start_line": 213
           }
         },
         {
@@ -312735,8 +313292,8 @@
           "signature": "(self, monotonic_ns: int) -> float | None",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 221
+            "end_line": 237,
+            "start_line": 232
           }
         },
         {
@@ -312758,8 +313315,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 235,
-            "start_line": 228
+            "end_line": 246,
+            "start_line": 239
           }
         },
         {
@@ -312783,8 +313340,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 241,
-            "start_line": 238
+            "end_line": 252,
+            "start_line": 249
           }
         },
         {
@@ -312812,8 +313369,8 @@
           "signature": "(self, source_path: Path) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 246,
-            "start_line": 243
+            "end_line": 257,
+            "start_line": 254
           }
         },
         {
@@ -312841,8 +313398,8 @@
           "signature": "(self, source_path: Path) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 444,
-            "start_line": 248
+            "end_line": 455,
+            "start_line": 259
           }
         },
         {
@@ -312863,8 +313420,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 410,
-            "start_line": 271
+            "end_line": 421,
+            "start_line": 282
           }
         },
         {
@@ -312886,8 +313443,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 295,
-            "start_line": 279
+            "end_line": 306,
+            "start_line": 290
           }
         },
         {
@@ -312909,8 +313466,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 12,
-            "end_line": 305,
-            "start_line": 297
+            "end_line": 316,
+            "start_line": 308
           }
         },
         {
@@ -312932,8 +313489,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 352,
-            "start_line": 307
+            "end_line": 363,
+            "start_line": 318
           }
         },
         {
@@ -312955,8 +313512,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 359,
-            "start_line": 354
+            "end_line": 370,
+            "start_line": 365
           }
         },
         {
@@ -312990,8 +313547,8 @@
           "signature": "(self, source, outputfile) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 382,
-            "start_line": 361
+            "end_line": 393,
+            "start_line": 372
           }
         },
         {
@@ -313025,8 +313582,8 @@
           "signature": "(self, format: str, *args: object) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 385,
-            "start_line": 384
+            "end_line": 396,
+            "start_line": 395
           }
         },
         {
@@ -313060,8 +313617,8 @@
           "signature": "(self, code: int, message: str | None = …) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 410,
-            "start_line": 387
+            "end_line": 421,
+            "start_line": 398
           }
         },
         {
@@ -313089,8 +313646,8 @@
           "signature": "(request, client_address) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 420,
-            "start_line": 418
+            "end_line": 431,
+            "start_line": 429
           }
         },
         {
@@ -313112,8 +313669,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 448,
-            "start_line": 446
+            "end_line": 459,
+            "start_line": 457
           }
         },
         {
@@ -313135,8 +313692,78 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 464,
-            "start_line": 450
+            "end_line": 475,
+            "start_line": 461
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_copy_limited_file",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "keep_tail"
+            }
+          ],
+          "qualified_name": "_copy_limited_file",
+          "return_annotation": "dict",
+          "signature": "(source: Path, destination: Path, limit: int, keep_tail: bool) -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 510,
+            "start_line": 489
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_publish_browser_logs",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "manifest"
+            },
+            {
+              "annotation": "dict",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "logs"
+            }
+          ],
+          "qualified_name": "_publish_browser_logs",
+          "return_annotation": "None",
+          "signature": "(manifest: Path, logs: dict) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 531,
+            "start_line": 519
           }
         },
         {
@@ -313155,8 +313782,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 686,
-            "start_line": 467
+            "end_line": 854,
+            "start_line": 534
           }
         },
         {
@@ -313202,8 +313829,8 @@
           "signature": "(self, browser_path: Path, source_path: Path, *, failure_evidence: StartupFailureEvidence | None = …, post_failure_render_diagnostics: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 490,
-            "start_line": 470
+            "end_line": 570,
+            "start_line": 548
           }
         },
         {
@@ -313237,8 +313864,8 @@
           "signature": "(self, url: str, timeout_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 567,
-            "start_line": 492
+            "end_line": 675,
+            "start_line": 581
           }
         },
         {
@@ -313272,8 +313899,8 @@
           "signature": "(self, *, failure_confirmed: bool, frame_preserved: bool) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 595,
-            "start_line": 569
+            "end_line": 703,
+            "start_line": 677
           }
         },
         {
@@ -313301,8 +313928,8 @@
           "signature": "(self, poll_seconds: float = …) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 602,
-            "start_line": 597
+            "end_line": 710,
+            "start_line": 705
           }
         },
         {
@@ -313324,8 +313951,60 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 612,
-            "start_line": 604
+            "end_line": 730,
+            "start_line": 718
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_close_stderr_handle",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserWindowSession._close_stderr_handle",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 742,
+            "start_line": 738
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_copy_browser_logs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "manifest"
+            }
+          ],
+          "qualified_name": "BrowserWindowSession._copy_browser_logs",
+          "return_annotation": "None",
+          "signature": "(self, manifest: Path) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 780,
+            "start_line": 750
           }
         },
         {
@@ -313347,8 +314026,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 628,
-            "start_line": 614
+            "end_line": 796,
+            "start_line": 782
           }
         },
         {
@@ -313376,8 +314055,8 @@
           "signature": "(self, timeout_seconds: float)",
           "source_location": {
             "column": 4,
-            "end_line": 664,
-            "start_line": 630
+            "end_line": 832,
+            "start_line": 798
           }
         },
         {
@@ -313399,8 +314078,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 686,
-            "start_line": 666
+            "end_line": 854,
+            "start_line": 834
           }
         },
         {
@@ -313422,8 +314101,8 @@
           "signature": "(frame) -> dict[str, object]",
           "source_location": {
             "column": 0,
-            "end_line": 710,
-            "start_line": 695
+            "end_line": 878,
+            "start_line": 863
           }
         },
         {
@@ -313442,8 +314121,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 885,
-            "start_line": 713
+            "end_line": 1053,
+            "start_line": 881
           }
         },
         {
@@ -313489,8 +314168,8 @@
           "signature": "(self, cache_root: Path, browser_path: Path | None = …, *, failure_evidence: StartupFailureEvidence | None = …, post_failure_render_diagnostics: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 733,
-            "start_line": 716
+            "end_line": 901,
+            "start_line": 884
           }
         },
         {
@@ -313514,8 +314193,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 737,
-            "start_line": 736
+            "end_line": 905,
+            "start_line": 904
           }
         },
         {
@@ -313543,8 +314222,8 @@
           "signature": "(self, capture = …) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 763,
-            "start_line": 747
+            "end_line": 931,
+            "start_line": 915
           }
         },
         {
@@ -313568,8 +314247,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 767,
-            "start_line": 766
+            "end_line": 935,
+            "start_line": 934
           }
         },
         {
@@ -313593,8 +314272,8 @@
           "signature": "(self) -> subprocess.Popen[bytes] | None",
           "source_location": {
             "column": 4,
-            "end_line": 771,
-            "start_line": 770
+            "end_line": 939,
+            "start_line": 938
           }
         },
         {
@@ -313618,8 +314297,8 @@
           "signature": "(self) -> bool | None",
           "source_location": {
             "column": 4,
-            "end_line": 775,
-            "start_line": 774
+            "end_line": 943,
+            "start_line": 942
           }
         },
         {
@@ -313647,8 +314326,8 @@
           "signature": "(self, window_wait_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 815,
-            "start_line": 777
+            "end_line": 983,
+            "start_line": 945
           }
         },
         {
@@ -313682,8 +314361,8 @@
           "signature": "(self, *, failure_confirmed: bool, frame_preserved: bool) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 859,
-            "start_line": 817
+            "end_line": 1027,
+            "start_line": 985
           }
         },
         {
@@ -313705,8 +314384,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 864,
-            "start_line": 861
+            "end_line": 1032,
+            "start_line": 1029
           }
         },
         {
@@ -313728,8 +314407,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 879,
-            "start_line": 866
+            "end_line": 1047,
+            "start_line": 1034
           }
         },
         {
@@ -313751,8 +314430,8 @@
           "signature": "(self) -> ReferenceGame2048Launcher",
           "source_location": {
             "column": 4,
-            "end_line": 882,
-            "start_line": 881
+            "end_line": 1050,
+            "start_line": 1049
           }
         },
         {
@@ -313792,8 +314471,8 @@
           "signature": "(self, exc_type, exc_value, traceback) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 885,
-            "start_line": 884
+            "end_line": 1053,
+            "start_line": 1052
           }
         },
         {
@@ -313808,8 +314487,8 @@
           "signature": "() -> Path",
           "source_location": {
             "column": 0,
-            "end_line": 911,
-            "start_line": 888
+            "end_line": 1079,
+            "start_line": 1056
           }
         },
         {
@@ -313837,8 +314516,8 @@
           "signature": "(window_handle: int, expected_process_id: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 991,
-            "start_line": 914
+            "end_line": 1159,
+            "start_line": 1082
           }
         }
       ]
