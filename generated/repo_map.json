@@ -17578,7 +17578,7 @@
       "module": "ai_game_player.candidate_identity",
       "path": "src/ai_game_player/candidate_identity.py",
       "source_location": {
-        "end_line": 309,
+        "end_line": 323,
         "start_line": 1
       },
       "symbols": [
@@ -17718,7 +17718,7 @@
           "signature": "(bbox: tuple[int, int, int, int]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 142,
+            "end_line": 145,
             "start_line": 132
           }
         },
@@ -17747,8 +17747,8 @@
           "signature": "(left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 161,
-            "start_line": 151
+            "end_line": 164,
+            "start_line": 154
           }
         },
         {
@@ -17788,8 +17788,8 @@
           "signature": "(left: CandidateIdentity, right: CandidateIdentity, proximity: int = …, iou_threshold: float = …) -> Grounding",
           "source_location": {
             "column": 0,
-            "end_line": 233,
-            "start_line": 188
+            "end_line": 247,
+            "start_line": 194
           }
         },
         {
@@ -17811,8 +17811,8 @@
           "signature": "(report: CandidateMergeReport) -> list[dict[str, object]]",
           "source_location": {
             "column": 0,
-            "end_line": 276,
-            "start_line": 256
+            "end_line": 290,
+            "start_line": 270
           }
         },
         {
@@ -17852,8 +17852,8 @@
           "signature": "(action_id: str | None, label: str | None, reason: str, sources: tuple[str, ...]) -> dict[str, object]",
           "source_location": {
             "column": 0,
-            "end_line": 309,
-            "start_line": 296
+            "end_line": 323,
+            "start_line": 310
           }
         }
       ]
@@ -17975,7 +17975,7 @@
       "module": "ai_game_player.candidate_merger",
       "path": "src/ai_game_player/candidate_merger.py",
       "source_location": {
-        "end_line": 294,
+        "end_line": 310,
         "start_line": 1
       },
       "symbols": [
@@ -17995,7 +17995,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 294,
+            "end_line": 310,
             "start_line": 26
           }
         },
@@ -18231,8 +18231,8 @@
           "signature": "(self, candidate: ActionCandidate) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 241,
-            "start_line": 232
+            "end_line": 257,
+            "start_line": 248
           }
         },
         {
@@ -18266,8 +18266,8 @@
           "signature": "(self, view: CandidateView, context: MergeContext) -> CandidateIdentity",
           "source_location": {
             "column": 4,
-            "end_line": 262,
-            "start_line": 243
+            "end_line": 278,
+            "start_line": 259
           }
         },
         {
@@ -18301,8 +18301,8 @@
           "signature": "(self, value: CandidateInput, group: str) -> CandidateView",
           "source_location": {
             "column": 4,
-            "end_line": 279,
-            "start_line": 264
+            "end_line": 295,
+            "start_line": 280
           }
         },
         {
@@ -18336,8 +18336,8 @@
           "signature": "(self, incoming: CandidateView, existing: CandidateView) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 288,
-            "start_line": 281
+            "end_line": 304,
+            "start_line": 297
           }
         },
         {
@@ -18365,8 +18365,8 @@
           "signature": "(self, group: str) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 291,
-            "start_line": 290
+            "end_line": 307,
+            "start_line": 306
           }
         },
         {
@@ -18394,8 +18394,8 @@
           "signature": "(self, text: str | None) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 294,
-            "start_line": 293
+            "end_line": 310,
+            "start_line": 309
           }
         }
       ]
@@ -142587,12 +142587,48 @@
               "name": "describe_withheld"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 415,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "CandidateIdentity"
+            },
+            {
+              "alias": null,
+              "name": "ground_pair"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 440,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "valid_bbox"
+            }
+          ]
         }
       ],
       "module": "tests.test_candidate_identity",
       "path": "tests/test_candidate_identity.py",
       "source_location": {
-        "end_line": 404,
+        "end_line": 492,
         "start_line": 1
       },
       "symbols": [
@@ -142667,7 +142703,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 400,
+            "end_line": 488,
             "start_line": 23
           }
         },
@@ -143244,6 +143280,75 @@
             "column": 4,
             "end_line": 400,
             "start_line": 390
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ground_pair_rejects_invalid_thresholds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CandidateIdentityTest.test_ground_pair_rejects_invalid_thresholds",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 426,
+            "start_line": 414
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_bbox_types_are_rejected_as_invalid_geometry",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CandidateIdentityTest.test_invalid_bbox_types_are_rejected_as_invalid_geometry",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 466,
+            "start_line": 439
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_incoming_matching_multiple_groups_merges_into_first_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CandidateIdentityTest.test_incoming_matching_multiple_groups_merges_into_first_only",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 488,
+            "start_line": 479
           }
         }
       ]
