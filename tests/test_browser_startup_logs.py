@@ -51,6 +51,36 @@ class FakeEvidence:
 
 
 # {
+#   "責務": {"FlushFailingHandle": "flushだけをOSErrorにし、他の操作は本物のファイルへ委譲する包み"},
+#   "フィールド": {"_inner": "包まれた本物のファイルハンドル"},
+#   "処理": ["flushで例外を出す", "それ以外の属性は本物へ委譲する"],
+#   "引数": {"inner": "包む本物のファイルハンドル"},
+#   "戻り値": []
+# }
+class FlushFailingHandle:
+    def __init__(self, inner) -> None:
+        self._inner = inner
+
+    # {
+    #   "責務": {"flush": "書込み反映を失敗させる"},
+    #   "処理": ["OSErrorを送出する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def flush(self) -> None:
+        raise OSError("flush failed")
+
+    # {
+    #   "責務": {"__getattr__": "flush以外の操作を本物のハンドルへ委譲する"},
+    #   "処理": ["属性名を本物のハンドルへ渡す"],
+    #   "引数": {"name": "取得する属性名"},
+    #   "戻り値": ["本物のハンドルの属性"]
+    # }
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+
+# {
 #   "責務": {"BrowserLogStartupTests": "ブラウザ起動時の診断ログの引数・保存・失敗時の挙動を決定論的に試験する"},
 #   "処理": ["Popenと証跡保存を偽物に置き換える", "一時フォルダだけを使う"],
 #   "引数": {},
@@ -271,6 +301,61 @@ class BrowserLogStartupTests(unittest.TestCase):
         self.assertIsInstance(result["raised"], TimeoutError)
         self.assertEqual(str(result["raised"]), "owned window not found")
         self.assertIsNotNone(result["session"].failure_evidence_manifest)
+
+    # {
+    #   "責務": {"test_stderr_flush_failure_still_copies_netlog": "stderrのflushが失敗しても、netlog.jsonが複製されmanifestに載ることを試験する"},
+    #   "処理": ["flushだけ失敗するハンドルへ差し替えて窓待ちを失敗させる", "元の起動例外が上がることを確かめる", "netlog.jsonの複製とmanifestの記録を確かめる"],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "期待": "flush失敗は警告だけで、netlog.jsonがmanifestのbrowser_logsに入る"
+    # }
+    def test_stderr_flush_failure_still_copies_netlog(self):
+        evidence = FakeEvidence(self.root / "evidence")
+        session = BrowserWindowSession(
+            self.browser,
+            self.source,
+            failure_evidence=evidence,
+            post_failure_render_diagnostics=True,
+        )
+
+        def fake_popen(arguments, **kwargs):
+            # 偽のブラウザ: 両方のログを書く。
+            profile = next(
+                Path(argument.split("=", 1)[1])
+                for argument in arguments
+                if argument.startswith("--user-data-dir=")
+            )
+            (profile / "browser-stderr.log").write_bytes(b"stderr-line\n")
+            (profile / "netlog.json").write_bytes(b'{"events":[]}')
+            return Mock(pid=7)
+
+        def fail_window(*_args):
+            # stderrハンドルは起動時に開かれているため、そのflushだけを失敗させる。
+            session._stderr_handle = FlushFailingHandle(session._stderr_handle)
+            raise TimeoutError("owned window not found")
+
+        with (
+            patch.object(launcher_module, "os", SimpleNamespace(name="nt")),
+            patch.object(launcher_module.subprocess, "Popen", side_effect=fake_popen),
+            patch.object(launcher_module.subprocess, "run", return_value=Mock()),
+            patch.object(session, "_wait_for_window", side_effect=fail_window),
+            self.assertLogs(launcher_module._LOGGER.name, level="WARNING") as logs,
+        ):
+            with self.assertRaises(TimeoutError) as raised:
+                session.start("http://127.0.0.1:1/")
+        self.assertEqual(str(raised.exception), "owned window not found")
+        self.assertTrue(any("flush" in line for line in logs.output))
+        manifest = session.failure_evidence_manifest
+        self.assertIsNotNone(manifest)
+        self.assertEqual(
+            (manifest.parent / "netlog.json").read_bytes(), b'{"events":[]}'
+        )
+        value = json.loads(manifest.read_text(encoding="utf-8"))
+        self.assertIn("netlog.json", value["browser_logs"])
+        self.assertEqual(
+            value["browser_logs"]["netlog.json"],
+            {"bytes": 13, "original_bytes": 13, "truncated": False},
+        )
 
     # {
     #   "責務": {"test_success_saves_no_browser_logs": "成功時は証跡フォルダへ何も保存しないことを試験する"},

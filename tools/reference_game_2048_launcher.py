@@ -751,14 +751,21 @@ class BrowserWindowSession:
         try:
             if self._profile is None:
                 return
-            if self._stderr_handle is not None:
-                self._stderr_handle.flush()
             profile_directory = Path(self._profile.name)
             logs: dict[str, dict] = {}
             for name, limit, keep_tail in (
                 (BROWSER_STDERR_FILE_NAME, BROWSER_STDERR_TAIL_BYTES, True),
                 (NETLOG_FILE_NAME, NETLOG_HEAD_BYTES, False),
             ):
+                if name == BROWSER_STDERR_FILE_NAME and self._stderr_handle is not None:
+                    try:
+                        # 複製前にstderrの書込みを反映する。失敗しても複製は続ける。
+                        self._stderr_handle.flush()
+                    except Exception as flush_error:
+                        _LOGGER.warning(
+                            "startup browser stderr flush failed: %s",
+                            type(flush_error).__name__,
+                        )
                 try:
                     logs[name] = _copy_limited_file(
                         profile_directory / name,

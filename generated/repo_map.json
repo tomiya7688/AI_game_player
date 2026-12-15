@@ -139331,7 +139331,7 @@
       "module": "tests.test_browser_startup_logs",
       "path": "tests/test_browser_startup_logs.py",
       "source_location": {
-        "end_line": 290,
+        "end_line": 376,
         "start_line": 1
       },
       "symbols": [
@@ -139420,6 +139420,107 @@
           }
         },
         {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlushFailingHandle",
+          "parameters": [],
+          "qualified_name": "FlushFailingHandle",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 80,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "inner"
+            }
+          ],
+          "qualified_name": "FlushFailingHandle.__init__",
+          "return_annotation": "None",
+          "signature": "(self, inner) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 62,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "flush",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlushFailingHandle.flush",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 71,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__getattr__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "FlushFailingHandle.__getattr__",
+          "return_annotation": null,
+          "signature": "(self, name: str)",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 79
+          }
+        },
+        {
           "bases": [
             "unittest.TestCase"
           ],
@@ -139437,8 +139538,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 286,
-            "start_line": 59
+            "end_line": 372,
+            "start_line": 90
           }
         },
         {
@@ -139460,8 +139561,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 72,
-            "start_line": 66
+            "end_line": 103,
+            "start_line": 97
           }
         },
         {
@@ -139483,8 +139584,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 80
+            "end_line": 112,
+            "start_line": 111
           }
         },
         {
@@ -139530,8 +139631,8 @@
           "signature": "(self, *, diagnostics, window_error = …, evidence = …, write_logs = …)",
           "source_location": {
             "column": 4,
-            "end_line": 145,
-            "start_line": 98
+            "end_line": 176,
+            "start_line": 129
           }
         },
         {
@@ -139559,8 +139660,8 @@
           "signature": "(arguments, **kwargs)",
           "source_location": {
             "column": 8,
-            "end_line": 120,
-            "start_line": 109
+            "end_line": 151,
+            "start_line": 140
           }
         },
         {
@@ -139582,8 +139683,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 154
+            "end_line": 190,
+            "start_line": 185
           }
         },
         {
@@ -139605,8 +139706,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 168
+            "end_line": 212,
+            "start_line": 199
           }
         },
         {
@@ -139628,8 +139729,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 208,
-            "start_line": 190
+            "end_line": 239,
+            "start_line": 221
           }
         },
         {
@@ -139651,8 +139752,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 245,
-            "start_line": 217
+            "end_line": 276,
+            "start_line": 248
           }
         },
         {
@@ -139674,8 +139775,83 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 272,
-            "start_line": 254
+            "end_line": 303,
+            "start_line": 285
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stderr_flush_failure_still_copies_netlog",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_stderr_flush_failure_still_copies_netlog",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 358,
+            "start_line": 312
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fake_popen",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "arguments"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_stderr_flush_failure_still_copies_netlog.fake_popen",
+          "return_annotation": null,
+          "signature": "(arguments, **kwargs)",
+          "source_location": {
+            "column": 8,
+            "end_line": 330,
+            "start_line": 321
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fail_window",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "_args"
+            }
+          ],
+          "qualified_name": "BrowserLogStartupTests.test_stderr_flush_failure_still_copies_netlog.fail_window",
+          "return_annotation": null,
+          "signature": "(*_args)",
+          "source_location": {
+            "column": 8,
+            "end_line": 335,
+            "start_line": 332
           }
         },
         {
@@ -139697,8 +139873,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 286,
-            "start_line": 281
+            "end_line": 372,
+            "start_line": 367
           }
         }
       ]
@@ -312981,7 +313157,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 801,
+          "line": 808,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.window_selector"
@@ -312997,7 +313173,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 922,
+          "line": 929,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.screen_capture"
@@ -313013,7 +313189,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 1086,
+          "line": 1093,
           "local_dependencies": [],
           "module": "ctypes",
           "names": [
@@ -313027,7 +313203,7 @@
       "module": "tools.reference_game_2048_launcher",
       "path": "tools/reference_game_2048_launcher.py",
       "source_location": {
-        "end_line": 1159,
+        "end_line": 1166,
         "start_line": 1
       },
       "symbols": [
@@ -313782,7 +313958,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 854,
+            "end_line": 861,
             "start_line": 534
           }
         },
@@ -314003,7 +314179,7 @@
           "signature": "(self, manifest: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 780,
+            "end_line": 787,
             "start_line": 750
           }
         },
@@ -314026,8 +314202,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 796,
-            "start_line": 782
+            "end_line": 803,
+            "start_line": 789
           }
         },
         {
@@ -314055,8 +314231,8 @@
           "signature": "(self, timeout_seconds: float)",
           "source_location": {
             "column": 4,
-            "end_line": 832,
-            "start_line": 798
+            "end_line": 839,
+            "start_line": 805
           }
         },
         {
@@ -314078,8 +314254,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 854,
-            "start_line": 834
+            "end_line": 861,
+            "start_line": 841
           }
         },
         {
@@ -314101,8 +314277,8 @@
           "signature": "(frame) -> dict[str, object]",
           "source_location": {
             "column": 0,
-            "end_line": 878,
-            "start_line": 863
+            "end_line": 885,
+            "start_line": 870
           }
         },
         {
@@ -314121,8 +314297,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1053,
-            "start_line": 881
+            "end_line": 1060,
+            "start_line": 888
           }
         },
         {
@@ -314168,8 +314344,8 @@
           "signature": "(self, cache_root: Path, browser_path: Path | None = …, *, failure_evidence: StartupFailureEvidence | None = …, post_failure_render_diagnostics: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 901,
-            "start_line": 884
+            "end_line": 908,
+            "start_line": 891
           }
         },
         {
@@ -314193,8 +314369,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 905,
-            "start_line": 904
+            "end_line": 912,
+            "start_line": 911
           }
         },
         {
@@ -314222,8 +314398,8 @@
           "signature": "(self, capture = …) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 931,
-            "start_line": 915
+            "end_line": 938,
+            "start_line": 922
           }
         },
         {
@@ -314247,8 +314423,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 935,
-            "start_line": 934
+            "end_line": 942,
+            "start_line": 941
           }
         },
         {
@@ -314272,8 +314448,8 @@
           "signature": "(self) -> subprocess.Popen[bytes] | None",
           "source_location": {
             "column": 4,
-            "end_line": 939,
-            "start_line": 938
+            "end_line": 946,
+            "start_line": 945
           }
         },
         {
@@ -314297,8 +314473,8 @@
           "signature": "(self) -> bool | None",
           "source_location": {
             "column": 4,
-            "end_line": 943,
-            "start_line": 942
+            "end_line": 950,
+            "start_line": 949
           }
         },
         {
@@ -314326,8 +314502,8 @@
           "signature": "(self, window_wait_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 983,
-            "start_line": 945
+            "end_line": 990,
+            "start_line": 952
           }
         },
         {
@@ -314361,8 +314537,8 @@
           "signature": "(self, *, failure_confirmed: bool, frame_preserved: bool) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 1027,
-            "start_line": 985
+            "end_line": 1034,
+            "start_line": 992
           }
         },
         {
@@ -314384,8 +314560,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 1032,
-            "start_line": 1029
+            "end_line": 1039,
+            "start_line": 1036
           }
         },
         {
@@ -314407,8 +314583,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1047,
-            "start_line": 1034
+            "end_line": 1054,
+            "start_line": 1041
           }
         },
         {
@@ -314430,8 +314606,8 @@
           "signature": "(self) -> ReferenceGame2048Launcher",
           "source_location": {
             "column": 4,
-            "end_line": 1050,
-            "start_line": 1049
+            "end_line": 1057,
+            "start_line": 1056
           }
         },
         {
@@ -314471,8 +314647,8 @@
           "signature": "(self, exc_type, exc_value, traceback) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1053,
-            "start_line": 1052
+            "end_line": 1060,
+            "start_line": 1059
           }
         },
         {
@@ -314487,8 +314663,8 @@
           "signature": "() -> Path",
           "source_location": {
             "column": 0,
-            "end_line": 1079,
-            "start_line": 1056
+            "end_line": 1086,
+            "start_line": 1063
           }
         },
         {
@@ -314516,8 +314692,8 @@
           "signature": "(window_handle: int, expected_process_id: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1159,
-            "start_line": 1082
+            "end_line": 1166,
+            "start_line": 1089
           }
         }
       ]
