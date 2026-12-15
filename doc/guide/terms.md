@@ -16,7 +16,7 @@
 | ホスト制御 | OSへの入力、停止、プライバシー、費用の管理です。ミスクの同意は不要で、Playerとは分けています。 | [Playerの権限](../architecture/autonomous_player_goal_authority.md) | `src/ai_game_player/action_safety.py`、`src/ai_game_player/fail_safe_runtime.py` |
 | 開発用のClaude（AI） | リポジトリを作る・直す作業者です。製品の登場人物ではありません。作業の規則は[AGENTS.md](../../AGENTS.md)が正本です。 | [AGENTS.md](../../AGENTS.md)、[ワークフロー](../ワークフロー/ワークフロー.md) | （製品のコードではありません） |
 
-## 賢者ミスクはどうやって遊びを覚えるの？（設計と現状）
+## 賢者ミスクはどうやって遊びを覚えるのか（設計と現状）
 
 ミスクは、ゲームの遊び方を**人に教わらず、自分で試して覚える**ことを目指しています。やり方は2つあり、組み合わせて使う設計です。
 
@@ -40,8 +40,8 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | HUD | 画面の左上などに出るHP・経験値・階の数字の表示です。 | [HUD数字の認識の方針](../design/issue-929-spd-hud-glyph-recognition.md) | `src/ai_game_player/spd_hud_recognizer.py` ほか`spd_hud_*.py` |
 | 数字の型（テンプレート） | 数字1文字の形の見本です。実行中に「画面とセーブの組」から覚えます。見本の画像はリポジトリに入れません。tesseractなど別の道具をユーザーに入れさせません。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_templates.py`、`spd_hud_glyphs.py` |
 | fresh（新しい） | セーブが、いまの画面と同じ状態を表していること。セーブを書いた後に操作を送ると、画面だけ進んでセーブは古くなります。古いセーブで学習しないために、基準の後に操作が無く、ファイルの更新時刻が変わっていない間だけfreshとします。 | [fresh判定（#940）](../design/issue-940-spd-save-fresh.md) | `spd_save_freshness.py`、`spd_hud_recognizer.py`の`learn_fresh` |
-| 一時的な失敗（retryable） | 少し待ってもう一度やれば直るかもしれない失敗です。画面取得の時間切れ・途切れたPNGなどです。道具が無い・画面の大きさ違いは恒久的な失敗で、再試行しません。 | [再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter_failure.py`の`retryable`、`spd_adapter.py`の`observe` |
-| 確信度 | 型と一致した画素（画面を作る点一つ一つ）の割合です。0.99未満は「読めない」として捨てます。最も近い型が複数あって決められない（同点）場合も捨てます。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_recognizer.py`（0.99の判定）、`spd_hud_templates.py`（同点の判定） |
+| 一時的な失敗（retryable） | 少し待ってもう一度やれば直ることがある失敗です。画面取得の時間切れ・途切れたPNGなどです。道具が無い・画面の大きさ違いは恒久的な失敗で、再試行しません。 | [再試行とWindows方針](../design/issue-941-spd-recovery.md) | `src/ai_game_player/spd_adapter_failure.py`の`retryable`、`spd_adapter.py`の`observe` |
+| 確信度 | 型と一致した画素（画面を作る点それぞれ）の割合です。0.99未満は「読めない」として捨てます。最も近い型が複数あって決められない（同点）場合も捨てます。 | [HUD認識部](../design/issue-932-spd-hud-recognizer.md) | `spd_hud_recognizer.py`（0.99の判定）、`spd_hud_templates.py`（同点の判定） |
 | 計測（#933） | 実機33組（階1・レベル1）で、HUDの数字が読めるかを調べた作業です。誤読は0件で、学習していない字は「読めない」として捨てました。数字4・7・8・9、2桁の階、レベル2以降は未測定で、[#937](https://github.com/tomiya7688/AI_game_player/issues/937)で続けます。 | [実機測定（#933）](../design/issue-933-spd-hud-measure.md) | 収集用の一時スクリプトは`/tmp/spd/g929/`（リポジトリ外・永続しない） |
 | 合成HUD画面 | 実機の素材を使わず、架空の字形（七セグ風）で描いた1280×720のHUDの画面です。CIで、座標・切り出し・桁変化（9→10）が壊れていないかを確かめるのに使います。実機の見た目で読めることは保証しません。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tests/spd_synthetic_hud.py`、`tests/test_spd_hud_synthetic.py` |
 | 実機スモーク | 実機で撮った画面と正解の組を1組除き評価し、結果をJSONで出す道具です。CIでは回さず、手元で実行します。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tools/spd_hud_smoke.py` |
@@ -60,6 +60,8 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 確信度 | 処理がどれくらい強い根拠を得たかを表す値。必ずしも「正しい確率」ではありません。 |
 | 判断材料 | 現在の画面、許可候補、目的、前回の操作結果など、次の操作を選ぶためにまとめた情報。 |
 | プロバイダー | 判断の依頼を受け、規則や外部サービスなどの仕組みで回答する接続用の部品。 |
+| 起動失敗時のブラウザ診断ログ | 2048の窓が見つからずに起動が失敗した時だけ、ブラウザの stderr（末尾256 KiB）と NetLog（先頭8 MiB）を証跡フォルダへ複製する仕組みです。--save-browser-diagnostics と --save-failure-evidence の両方を付けた時だけ働きます。詳しくは[設計書](../design/issue-1023-browser-startup-logs.md)、ソースは`tools/reference_game_2048_launcher.py`です。 |
+| NetLog | Chromeが記録するネットワーク通信の詳細ログです。ローカル server 以外への通信も記録され得ます。 |
 | ローカル規則 | あらかじめ決めた計算や条件で操作を選ぶ方法。判断用の学習済みモデルは不要です。 |
 | 学習済みモデル | 学習によって作られた推論用データ。モデル名が設定欄にあるだけでは実行された証拠になりません。 |
 | Ollama | モデルを動かすためのサービス。Ollama自身はモデル名ではありません。 |
@@ -74,11 +76,11 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 学習用データ | 将来モデルを学習・評価するために整えた材料。データを作っただけでモデルが自動更新されるわけではありません。 |
 | ネイティブ処理 | この資料では主にC++側の処理。使える部品があっても標準経路で使われるとは限りません。 |
 
-**実装状態の言い分け**
+### 実装状態の言い分け
 
 - **部品がある**：コードを確認。
 - **つながっている**：通常の実行経路から呼ぶことを確認。
 - **実機で確かめた**：実際の環境で試し、記録を確認。
-- **設計上の予定**：これから作る・調べるもの。上の三つへ読み替えません。
+- **設計上の予定**：これから作る・調べるもの。上の3つへ読み替えません。
 
 言葉の意味はページを開いたときにも説明します。用語集を読まないと入口を理解できない書き方は避けます。
