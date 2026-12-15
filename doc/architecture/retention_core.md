@@ -59,7 +59,7 @@ Protected記録はどの段階でも外しません。Protectedと外部参照�
 ## 非対象と残り
 
 - near-duplicate、prioritized replay、clustering/prototype、value-aware compactionは #165。
-- orphan回収のruntime配線（startup・session close・periodicからの呼出し、auditの永続化）は#225のPrivacy lifecycleで行います。Experience/Event Journalからの`live_references`収集と、どのSessionがいつ`collect`を呼ぶかは、Issue #788の[Runtime接続](#runtime-retention-adapterissue-788)で実装しました。
+- orphan回収のruntime配線（startup・session close・periodicからの呼出し）、auditの永続化、corrupt未索引objectの隔離は#840で追跡します。#225はPrivacy側のdelete/export/data class policyと、このruntime機能の利用を担当します。Experience/Event Journalからの`live_references`収集と、どのSessionがいつ`collect`を呼ぶかは、Issue #788の[Runtime接続](#runtime-retention-adapterissue-788)で実装しました。
 
 ## Artifact Admission Transaction（Issue #789）
 
@@ -93,4 +93,4 @@ Protected記録はどの段階でも外しません。Protectedと外部参照�
 - **安全**: live sourceの取得とpayloadのSHA-256検証はroot lock外、lock内は読取りと削除のみ（`max_lock_hold_ms`で有界）。`apply`は索引・pending・liveを取り直し、fingerprint（inode・size・mtime・ctime）とgraceを再確認し、計画外の対象は追加しません。不明（索引/pending/trash不正・live不完全・時計の巻き戻し）は削除0です。
 - **crash安全**: `ArtifactTrash.discard`は`pending` intent→`os.rename`→`renamed`（論理削除の完了点）→`rmtree`→`swept`の順で、各停止点から`sweep`が再開します。`LocalRetentionFileSystem.remove_object`もこの経路を使うので、`collect`・#789の補償・`recover_pending`の途中停止でもshardに半壊objectが残らず、`measure`を止めません。
 - **audit**: 削除ごとにintentから`OrphanDeleteAudit`（digest・artifact_type・data class・byte・理由・契機。pathとpayloadなし）を再生成でき、呼出元が永続化して`acknowledge`するまで残ります。
-- **配線は未実装**: startup/session close/periodicからの呼出しと`LiveReferenceSource`の実装（#788のLiveReferenceProviderをそのまま渡せる）は#225で行います。壊れた未索引objectは引き続き`measure`を止め、隔離（quarantine）は後続です。
+- **配線は未実装**: startup/session close/periodicからの呼出し、`LiveReferenceSource`のruntime配線（#788のLiveReferenceProviderを利用）、audit永続化、壊れた未索引objectの隔離（quarantine）は#840で追跡します。#225はPrivacy lifecycleからその機能を利用します。
