@@ -52,12 +52,16 @@ main の seed 481（run 49345223256）で、cycling は成功しましたが、b
   - `browser-stderr.log`: 末尾 256 KiB まで。
   - `netlog.json`: 先頭 8 MiB まで。
 - 上限を超えた場合は、切り詰めを示す行を manifest に残す（`browser_logs` キーに、各ファイルのバイト数と切り詰めの有無を記録する）。
-- ログはブラウザが出力したものを加工せず保存する。対象はローカル server への通信で、外部へは送らない。CI artifact の範囲は既存の比較の出力と同じです。
+- ログはブラウザが出力したものを加工せず保存する。
+  - 対象はローカル server への通信だけです。
+  - 外部へは送りません。
+  - CI artifact の範囲は、既存の比較の出力と同じです。
 
 ## 手順
 
 1. `BrowserWindowSession.start` の起動前に、`self._profile` 配下のパスを決める。
-2. 診断 opt-in（`post_failure_render_diagnostics` が真）のときだけ、起動引数に `--enable-logging=stderr`、`--v=1`、`--log-net-log=<netlog.json>` を追加する。
+2. 診断 opt-in（`post_failure_render_diagnostics` が真）のときだけ、起動引数を追加する。
+   - 追加する引数: `--enable-logging=stderr`、`--v=1`、`--log-net-log=<netlog.json>`。
 3. stderr を `DEVNULL` から `browser-stderr.log` のファイルへ変える。ハンドルは子プロセスの終了後に閉じる。
 4. 起動失敗時、`failure_evidence.save` の後に、2 つのファイルを manifest と同じディレクトリへ上限つきでコピーする。コピーの失敗は元の起動失敗を置き換えない（既存の方針と同じ）。
 5. 成功時は何も保存しない。プロファイルは従来どおり削除する。
