@@ -54,6 +54,7 @@ class FakeEvidence:
 #   "責務": {"BrowserLogStartupTests": "ブラウザ起動時の診断ログの引数・保存・失敗時の挙動を決定論的に試験する"},
 #   "処理": ["Popenと証跡保存を偽物に置き換える", "一時フォルダだけを使う"],
 #   "引数": {},
+#   "フィールド": {"なし": "試験ごとに一時フォルダを作り、状態を共有しない"},
 #   "戻り値": []
 # }
 class BrowserLogStartupTests(unittest.TestCase):
