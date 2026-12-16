@@ -9,7 +9,7 @@
 
 - 目的: Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkへ接続できる口を用意する。
 - 状態: 設計のみ。実装は本設計の承認後に、サブエージェントで行う。
-- 最終確認日: 2026-12-14
+- 最終確認日: 2026-12-16
 - 関連: [判断機の設計 #443](issue-443-claude-cli-judge.md)、[Inference Provider API v1](../architecture/inference_provider_api.md)、[Privacy Data Inventory](../architecture/privacy_data_inventory.md)
 
 ## 背景と目的
@@ -30,7 +30,15 @@ Claude CLI（haiku, low）が判断機の第一候補です。CLIが未ログイ
   - 選択制の無料モデルには毎分（RPM）と1日の上限があります。上限後に有料へ切り替わる場合があります。無料運用では有料フォールバックを無効にする設定が必要です。
   - 有料モデルは公式価格相当ですが、チャージ時に手数料がかかります。
   - 入力は上流のモデル提供者へ送られます。成功した通常のリクエストは製品データとして保存しないとされていますが、失敗時や安全確認では入力の一部または全部を保持する場合があります。上流提供者ごとの利用条件は別です。
-- 未確認: 接続先のベースURL、無料モデルの正確なID、有料切替の設定名。これらは実装着手時に公式ドキュメントで確認し、確認日付きで設定ファイルへ記録します（推測で入れません）。
+- 実装着手前の確認（2026-12-16、Codex CLI gpt-6-luna medium、read-only。根拠は公式ドキュメント）:
+  - ベースURL: `https://api.bazaarlink.ai/v1`。Chat Completionsは `POST /chat/completions`（[公式APIドキュメント](https://bazaarlink.ai/en/docs)）。
+  - 認証: `Authorization: Bearer <APIキー>`。
+  - 無料モデルID（[無料モデル一覧](https://bazaarlink.ai/free)）は次の6件です。一覧は変わりうるため、許可リストとして設定ファイルで管理します。
+    - `deepseek/deepseek-flash-free`、`qwen/qwen3.7-flash`、`stealth/glyph-cluster`
+    - `reflection/beam-contributor`、`nvidia/nemotron-3.5-lightning-free`、`deepseek/deepseek-v4-flash-0731free`
+  - 無料枠の上限: 無クレジット10 RPM・1日60 units、クレジットあり20 RPM・1日120 units（無料モデル一覧）。
+  - 公式ドキュメントの別箇所には50/100 unitsの記載があり、食い違いが未解決です。そのため、保守的に低い方（10 RPM・1日50 units）を既定にします。
+  - 有料への自動切替: 無料枠超過後、残高があれば有料で継続する仕組みがあります。無効化はリクエストヘッダ `X-Free-Fallback: false` です（[無料枠ルール](https://bazaarlink.ai/en/docs)）。APIキー側の設定名は未確認のため、ヘッダを毎回付けることで対応します。
 - 既存の関連:
   - `src/ai_game_player/provider.py`、`ocr_provider.py` などの判断・OCRのプロバイダ実装。
   - [外部エージェント登録 #568](issue-443-claude-cli-judge.md)、`src/ai_game_player/external_agent_registration.py`、`external_agent_runner.py`（登録契約と実行部）。
@@ -58,7 +66,7 @@ Claude CLI（haiku, low）が判断機の第一候補です。CLIが未ログイ
 1. 既定無効: 有効フラグが無い、または `false` の時は、ネットワークを呼ばず「無効」を返します。
 2. 同意の確認: 送信前に、要求の `privacy.remote_transmission_allowed` が `true` であることを確認します（#226）。`false` または未指定なら呼びません。
 3. 秘密の確認: `BAZAARLINK_API_KEY` が無ければ無効扱いにします。値は、呼出し直前にだけ読み、例外メッセージやログへ出しません。
-4. 無料枠の確認: 要求するモデルは、許可リストにあり無料と確認済みのものだけにします。有料切替を無効にする設定は、リクエストごとに付けます。許可リスト外は拒否します。
+4. 無料枠の確認: 要求するモデルは、許可リストにあり無料と確認済みのものだけにします。有料切替を無効にするヘッダ `X-Free-Fallback: false` は、リクエストごとに必ず付けます。許可リスト外は拒否します。
 5. 上限の管理: 毎分と1日の回数を、プロセス内で数えます。上限に近づいたら呼ばず降格します。HTTP 429 などの上限超過応答では、再試行せず降格します。
 6. 期限: 判断の期限（deadline）内に応答が無ければ、打ち切って降格します。遅れて届いた応答は採用しません（#568・#569の契約に従う）。
 7. 降格: 無効・同意なし・秘密なし・上限・期限超過・検証失敗のいずれでも、判断機は既定の安全側（何もしない、またはlease期限切れの回復）へ落ちます。判断機の上位（#870）の宣言に従います。

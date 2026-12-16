@@ -271,6 +271,23 @@ classDiagram
         +_read_snapshot()
         +_step_weights()
     }
+    class BazaarLinkConfig {
+        +from_dict()
+    }
+    class BazaarLinkResult {
+    }
+    HTTPRedirectHandler <|-- _NoRedirect
+    class _NoRedirect {
+        +redirect_request()
+    }
+    class BazaarLinkProvider {
+        +__init__()
+        +_default_log()
+        +_record()
+        +_take_quota()
+        +_parse_decision()
+        +choose()
+    }
     ValueError <|-- BeliefStoreError
     class BeliefStoreError {
     }
