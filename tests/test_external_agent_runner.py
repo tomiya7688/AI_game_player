@@ -373,6 +373,13 @@ class RunnerBehaviourTest(FakeCliTestCase):
         )
         self.assertIsNone(adopt(bad))
 
+    # {
+    #   "責務": "20回連続実行の結果と遅延のばらつきを検査する",
+    #   "処理": "20回実行し p50/p95 を出力し、ばらつきと固まりを検査する",
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": "絶対5000msは負荷で変わるため(#1029)廃止。負荷が一様なら p95/p50 は保たれ、単発の遅い外れ値だけ検出できる。固まりは30秒の絶対上限で検出する"
+    # }
     def test_twenty_consecutive_runs(self) -> None:
         durations: list[float] = []
         for index in range(20):
@@ -386,7 +393,10 @@ class RunnerBehaviourTest(FakeCliTestCase):
         p50 = durations[len(durations) // 2]
         p95 = durations[min(len(durations) - 1, int(len(durations) * 0.95))]
         print(f"\n[measure] 20 runs p50={p50:.0f}ms p95={p95:.0f}ms", file=sys.stderr)
-        self.assertLess(p95, 5000)
+        # ばらつき: 典型的な実行に対する外れ値の比率(負荷に依存しない)
+        self.assertLessEqual(p95, 4 * p50)
+        # 固まり防止: 全実行が既定タイムアウト30秒未満
+        self.assertLess(durations[-1], 30000)
 
 
 if __name__ == "__main__":
