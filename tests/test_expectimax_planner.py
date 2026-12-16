@@ -764,9 +764,10 @@ class ExpectimaxPlannerTests(unittest.TestCase):
             created = []
 
             def launch(*args, **kwargs):
-                # A finite sleeper models the interval before worker guard/ready initialization.
+                # 長い sleeper は、ワーカーの guard/ready 初期化前の時間を模す。
+                # 親が子の寿命まで待てば60秒ブロックされる。
                 command = (
-                    [sys.executable, "-c", "import time; time.sleep(2)"]
+                    [sys.executable, "-c", "import time; time.sleep(60)"]
                     if bootstrap_wait
                     else args[0]
                 )
@@ -788,11 +789,17 @@ class ExpectimaxPlannerTests(unittest.TestCase):
                     belief,
                     ("left", "right"),
                     registration_id=registration.registration_id,
-                    budget=SearchBudget(max_depth=1, wall_time_ms=250),
+                    # plan() 内の一時dir作成・request書込みもこの予算に入る。
+                    # 負荷で250msを超えると子を起動せず戻るため、前処理の余裕を持たせる。
+                    # 遅いコールバックは2秒なので、1.5秒でも必ず打切り側になる。
+                    budget=SearchBudget(max_depth=1, wall_time_ms=1500),
                 )
-                self.assertLess(time.monotonic() - started, 1.5)
+                # 子の寿命60秒よりずっと短い。親は子の終了を待っていない。
+                self.assertLess(time.monotonic() - started, 30)
                 self.assertTrue(created)
                 self.assertTrue(all(process.poll() is not None for process in created))
+                # 強制終了された子は、正常終了の終了コード0では終わらない。
+                self.assertTrue(all(process.returncode != 0 for process in created))
                 classification = self.assert_empty_worker_cutoff(
                     result, planner.last_worker_diagnostic
                 )
