@@ -170675,7 +170675,7 @@
       "module": "tests.test_external_agent_runner",
       "path": "tests/test_external_agent_runner.py",
       "source_location": {
-        "end_line": 393,
+        "end_line": 403,
         "start_line": 1
       },
       "symbols": [
@@ -170874,7 +170874,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 389,
+            "end_line": 399,
             "start_line": 190
           }
         },
@@ -171288,8 +171288,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 389,
-            "start_line": 376
+            "end_line": 399,
+            "start_line": 383
           }
         }
       ]
