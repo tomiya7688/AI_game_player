@@ -27,6 +27,11 @@ EXCERPT_CHARS = 2000
 READ_CHUNK = 65536
 JOIN_TIMEOUT_S = 2.0
 KILL_CONFIRM_S = 3.0
+# 親が終了した後、WindowsのJob内の生存数が0になるまで待つ上限秒。
+# Jobの集計は親の終了より遅れることがあり、負荷時は0.3秒を超えた（#1029で計測: 6並行負荷でp95 283ms、最大318ms）。
+# 遅れを「生き残り」と誤判定して強制終了し cleanup=killed にしないよう、余裕を持たせる。
+# 本当に残った子孫は、この上限の後に強制終了して killed になる。
+JOB_SETTLE_S = 2.0
 SECRET_MARKERS = (
     "KEY",
     "TOKEN",
@@ -442,7 +447,7 @@ class _WindowsJob:
 
 # {
 #   "責務": "プロセスと子孫を止めて、後始末の結果（clean/killed/failed）を決める",
-#   "処理": ["走っていれば穏やかな停止を送り猶予を待つ", "子孫が残れば強制終了する", "消えたことを確認する"],
+#   "処理": ["走っていれば穏やかな停止を送り猶予を待つ", "親が終わってもJobの生存数が0になるまでJOB_SETTLE_S秒まで待つ（遅れを生存と誤認しない）", "子孫が残れば強制終了する", "消えたことを確認する"],
 #   "引数": {"process": "子のPopen", "job": "WindowsのJob。POSIXではNone", "grace_s": "猶予秒"},
 #   "戻り値": {"cleanup": "clean / killed / failed"}
 # }
@@ -464,9 +469,9 @@ def _stop_tree(
     # 親が終わっても孫が残りうるので、Job内の生存数で判断する
     if not forced:
         # 親の終了直後は集計が遅れることがあるので、短く待ってから残りを判断する
-        settle = time.monotonic() + 0.3
+        settle = time.monotonic() + JOB_SETTLE_S
         while job.active_count() != 0 and time.monotonic() < settle:
-            time.sleep(0.01)
+            time.sleep(POLL_INTERVAL_S)
     if forced or job.active_count() != 0:
         forced = True
         job.terminate()
