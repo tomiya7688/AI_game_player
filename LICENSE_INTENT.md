@@ -6,6 +6,22 @@ profiles. It is written for humans and does not replace any license text.
 If this explanation and an applicable license ever disagree, the actual license
 text for that code, model, or asset controls.
 
+## Current license (changed 2026-12-16)
+
+The project's `LICENSE` is now a personal-use license:
+
+- **Personal use is allowed**: running, studying, testing, and modifying the
+  software for one person's own private, non-commercial use.
+- **Redistribution (including modified versions) and commercial use require
+  the copyright holder's prior written permission.** Ask the copyright holder
+  for permission; conditions may apply.
+- Copies of earlier versions released under MIT remain under MIT for those
+  copies. The sections below describe the earlier MIT-era policy and are kept
+  as history.
+
+The rest of this document explains that earlier policy, which is no longer the
+project license for new releases.
+
 ## Default Allow / Explicit Exceptions
 
 This project's licensing policy is designed for **both people who use the AI
@@ -40,8 +56,9 @@ not because prohibition is easier for the author to administer.
 Version 1.0.0 is intended to be the easiest release to download, inspect,
 modify, redistribute, and use as a base for experimentation.
 
-For that reason, the project-owned 1.0.0 payload is intentionally kept close to
-a single MIT-licensed core.
+For that reason, the project-owned 1.0.0 payload was released as a single
+MIT-licensed core. (Historical: the current license is the one described in
+the next section.)
 
 The 1.0.0 release uses the MIT-licensed Super Icon / すーぱーあいこん player
 asset instead of forcing the licensing decisions for later character assets

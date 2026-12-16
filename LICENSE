@@ -1,21 +1,69 @@
-MIT License
+AI Game Player License (Personal Use Only)
 
 Copyright (c) 2026 Tomiya7688
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Definitions
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"Software" means the source code, documentation, and other files of the AI
+Game Player project in this repository, and any copy or part of them.
+
+"Personal Use" means use by one individual for private, non-commercial
+purposes: running, studying, testing, and modifying the Software for that
+individual's own use, where the results are not offered to, or used for, any
+other person or organization.
+
+"Redistribute" means to copy, publish, distribute, sublicense, sell, host for
+others, or otherwise make the Software or any modified version of it available
+to any other person or organization, in source or binary form.
+
+2. Grant
+
+Subject to this License, the copyright holder grants you a non-exclusive,
+non-transferable, revocable license to use, copy, and modify the Software for
+Personal Use.
+
+3. Restrictions
+
+You may not, without prior written permission from the copyright holder:
+
+a) Redistribute the Software or any modified version of it;
+b) use the Software or any part of it for commercial purposes, including as
+   part of a product or service that is sold, licensed, or offered for a fee,
+   or used to provide services to others;
+c) remove or alter this license or the copyright notice.
+
+Requests for permission to redistribute or to use the Software commercially
+should be made to the copyright holder. Permission may be granted with
+conditions.
+
+4. Contributions
+
+Any contribution you submit to the project is licensed to the copyright holder
+under the same terms as the Software, unless you agree otherwise in writing.
+
+5. Termination
+
+This License ends automatically if you breach it. On termination you must stop
+using, copying, and modifying the Software and destroy any copies you hold.
+
+6. No Warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+7. Relation to Earlier Releases
+
+Copies of earlier versions of the Software that were released under the MIT
+License remain under the MIT License for those copies. This License applies to
+the Software as published under it, from the date of this change.
+
+---
+
+日本語の要約（説明のみ。法的な効力は英語の本文が優先します）:
+個人利用（ご自身が私的に、非商用で実行・検証・改変すること）は許可します。
+再配布（改変版を含む）と商用利用は、著作権者の事前の書面による許可が必要です。
+許可の相談は著作権者へ連絡してください。
