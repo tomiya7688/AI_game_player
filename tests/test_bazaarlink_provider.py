@@ -72,6 +72,10 @@ def _make(http, enabled=True, env=None, clock=None, logs=None, **config):
     )
 
 
+# {
+#   "責務": "BazaarLinkProviderの無効化・同意・通信・降格の挙動をfake部品で検証する",
+#   "フィールド": []
+# }
 class BazaarLinkProviderTest(unittest.TestCase):
     def test_disabled_by_default_makes_no_network_call(self):
         http = FakeHttp()
