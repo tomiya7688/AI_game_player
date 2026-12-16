@@ -441,12 +441,12 @@ class FakeJob:
         self.terminated = True
 
 
+# {
+#   "責務": "_stop_treeがJOB_SETTLE_S待ちを行い、親終了後のJob集計の遅れを生存と誤認しないことを、FakeJobで決定論的に検査する",
+#   "フィールド": {},
+#   "補足": ["FakeJobを使うテストであり、実プロセスのJob集計には依存しない", "テストは2件: 0になるまで待つ場合と、生存が続く場合"]
+# }
 class StopTreeSettleTest(unittest.TestCase):
-    # {
-    #   "責務": "親が終了済みのとき、Job集計の遅れを生存と誤認せず停止結果を決めることを検査する",
-    #   "フィールド": {}
-    # }
-
     # {
     #   "責務": "親終了後にJob集計が遅れても、0になれば clean で terminate しないことを確かめる",
     #   "処理": ["親が終了済みのPopenを作る", "生存数が0.5秒後に0になる偽Jobで _stop_tree を呼ぶ", "結果とterminate回数を確かめる"],
