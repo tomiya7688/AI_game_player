@@ -764,9 +764,10 @@ class ExpectimaxPlannerTests(unittest.TestCase):
             created = []
 
             def launch(*args, **kwargs):
-                # A finite sleeper models the interval before worker guard/ready initialization.
+                # A long sleeper models the interval before worker guard/ready initialization;
+                # a parent that waited for the child's lifetime would block for 60 seconds.
                 command = (
-                    [sys.executable, "-c", "import time; time.sleep(2)"]
+                    [sys.executable, "-c", "import time; time.sleep(60)"]
                     if bootstrap_wait
                     else args[0]
                 )
@@ -790,9 +791,12 @@ class ExpectimaxPlannerTests(unittest.TestCase):
                     registration_id=registration.registration_id,
                     budget=SearchBudget(max_depth=1, wall_time_ms=250),
                 )
-                self.assertLess(time.monotonic() - started, 1.5)
+                # Far below the 60 second child lifetime: the parent did not wait for the child.
+                self.assertLess(time.monotonic() - started, 30)
                 self.assertTrue(created)
                 self.assertTrue(all(process.poll() is not None for process in created))
+                # A forcibly terminated child never exits normally with code 0.
+                self.assertTrue(all(process.returncode != 0 for process in created))
                 classification = self.assert_empty_worker_cutoff(
                     result, planner.last_worker_diagnostic
                 )
