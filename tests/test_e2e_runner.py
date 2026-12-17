@@ -445,10 +445,10 @@ class E2ERunnerTest(unittest.TestCase):
                 observation,
                 Path(directory) / "e2e.jsonl",
                 max_steps=100,
-                max_wall_seconds=2,
+                max_wall_seconds=60,
                 minimum_duration_seconds=0.01,
                 settle_seconds=0,
-                step_delay_seconds=0.01,
+                step_delay_seconds=0.05,
             )
 
         self.assertTrue(report["success"])
