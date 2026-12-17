@@ -63,7 +63,7 @@ the next section.)
 
 The 1.0.0 release uses the MIT-licensed Super Icon / すーぱーあいこん player
 asset. It does not force the licensing decisions for later character assets
-into the first release.
+into the first release。
 
 This is not a statement that every future project asset should use MIT.
 
