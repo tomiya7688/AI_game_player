@@ -100,8 +100,7 @@ development package therefore does not establish the planned 1.0.0 asset boundar
 
 The manifest records a license declaration; it does not establish that rights
 and redistribution conditions have been independently verified. Issue #19
-retains the unresolved development asset-license acceptance, tracked under
-#124/#228. Any future character-license design is a separate decision, and the
+retains the unresolved development asset-license acceptance, tracked under #124/#228. Any future character-license design is a separate decision, and the
 1.0.0 exclusion remains in force.
 
 ## Super Icon / すーぱーあいこん
