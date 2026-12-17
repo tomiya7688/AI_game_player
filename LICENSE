@@ -19,8 +19,8 @@ to any other person or organization, in source or binary form.
 2. Grant
 
 Subject to this License, the copyright holder grants you a non-exclusive,
-non-transferable, revocable license to use, copy, and modify the Software for
-Personal Use.
+non-transferable license to use, copy, and modify the Software for Personal Use.
+The license ends only as stated in Section 5.
 
 3. Restrictions
 
@@ -30,7 +30,9 @@ a) Redistribute the Software or any modified version of it;
 b) use the Software or any part of it for commercial purposes, including as
    part of a product or service that is sold, licensed, or offered for a fee,
    or used to provide services to others;
-c) remove or alter this license or the copyright notice.
+c) remove or alter this license or the copyright notice; or
+d) use the Software, or any result of it, for or on behalf of any person or
+   organization other than yourself, including non-commercial shared use.
 
 Requests for permission to redistribute or to use the Software commercially
 should be made to the copyright holder. Permission may be granted with
@@ -38,8 +40,11 @@ conditions.
 
 4. Contributions
 
-Any contribution you submit to the project is licensed to the copyright holder
-under the same terms as the Software, unless you agree otherwise in writing.
+By submitting a contribution to the project, you grant the copyright holder a
+non-exclusive, worldwide, perpetual, irrevocable license to use, copy, modify,
+distribute, sublicense, and commercially exploit the contribution as part of the
+Software, under any license the copyright holder chooses. Unless you agree
+otherwise in writing, you keep the copyright in your contribution.
 
 5. Termination
 
