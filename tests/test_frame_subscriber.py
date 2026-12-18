@@ -10,6 +10,12 @@ from ai_game_player.frame_subscriber import FrameSubscriber
 from ai_game_player.screen_capture import ScreenFrame
 
 
+# {
+#   "責務": "テスト用のFramePacketを作る",
+#   "処理": "1x1の黒い画面を持つScreenFrameを包んで返す",
+#   "引数": ["frame_id: packetに付与するframe ID"],
+#   "戻り値": ["FramePacket: テスト用のpacket"]
+# }
 def packet(frame_id):
     return FramePacket(frame_id, 1, ScreenFrame(1, 1, bytes(4), captured_at=1.0))
 

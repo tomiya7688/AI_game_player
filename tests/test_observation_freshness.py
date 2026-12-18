@@ -5,6 +5,12 @@ from ai_game_player.models import ScreenObservation
 from ai_game_player.observation_freshness import ObservationFreshness
 
 
+# {
+#   "責務": "capture_metadataを持つテスト用の画面観測を作る",
+#   "処理": "指定metadataを特徴量へ入れたScreenObservationを返す",
+#   "引数": ["metadata: capture_metadataの辞書"],
+#   "戻り値": ["ScreenObservation: テスト用の観測"]
+# }
 def capture_observation(metadata):
     return ScreenObservation("screen", 10, 10, features={"capture_metadata": metadata})
 

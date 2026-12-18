@@ -9,6 +9,12 @@ from ai_game_player.planning_outcome import PlanningOutcome
 from ai_game_player.planning_selection_guard import PlanningSelectionGuard
 
 
+# {
+#   "責務": "有効な元計画を束縛したPlanningSelectionGuardを作る",
+#   "処理": "Run世代1・失効時刻1000・候補a1・画面s1の固定値でguardを組み立てる",
+#   "引数": [],
+#   "戻り値": ["PlanningSelectionGuard: テスト用のguard"]
+# }
 def make_guard():
     context = BeliefContext(
         "cards",
@@ -36,6 +42,12 @@ def make_guard():
     )
 
 
+# {
+#   "責務": "新取得の実画面を表すテスト用観測を作る",
+#   "処理": "capture_metadataと署名を持つScreenObservationを返す",
+#   "引数": ["frame_id: 新Frame ID", "monotonic_ns: 取得時刻", "signature: 画面署名"],
+#   "戻り値": ["ScreenObservation: テスト用の観測"]
+# }
 def make_observation(frame_id="capture:1:2", monotonic_ns=200, signature="sig"):
     metadata = {
         "frame_id": frame_id,
@@ -51,6 +63,12 @@ def make_observation(frame_id="capture:1:2", monotonic_ns=200, signature="sig"):
     )
 
 
+# {
+#   "責務": "semantic_stateの結果を固定したadapterの代役を作る",
+#   "処理": "Mockのsemantic_stateが指定の状態を返すようにする",
+#   "引数": ["state: semantic_stateが返す(digest, turn)"],
+#   "戻り値": ["unittest.mock.Mock: adapterの代役"]
+# }
 def make_adapter(state=("digest", 1)):
     adapter = mock.Mock()
     adapter.semantic_state.return_value = state
@@ -58,6 +76,12 @@ def make_adapter(state=("digest", 1)):
 
 
 class TestPlanningSelectionGuard(unittest.TestCase):
+    # {
+    #   "責務": "callableがDecisionWithheldを出し、結果の型と理由を検査する",
+    #   "処理": "例外を捕捉し、outcome・reason・provider・snapshotを照合する",
+    #   "引数": ["callable_: 検査対象の呼出し", "outcome: 期待するPlanningOutcome", "reason: 期待する唯一の理由code"],
+    #   "戻り値": []
+    # }
     def assertWithheld(self, callable_, outcome, reason):
         with self.assertRaises(DecisionWithheld) as raised:
             callable_()

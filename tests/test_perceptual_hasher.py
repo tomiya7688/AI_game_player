@@ -4,6 +4,12 @@ from ai_game_player.perceptual_hasher import PerceptualHasher
 from ai_game_player.screen_capture import ScreenFrame
 
 
+# {
+#   "責務": "輝度の関数で決まる灰色のテスト用画面を作る",
+#   "処理": "各画素の輝度を関数で求め、BGRA byte列のScreenFrameを組み立てる",
+#   "引数": ["width: 幅", "height: 高さ", "brightness_at: (x, y)から輝度0〜255を返す関数"],
+#   "戻り値": ["ScreenFrame: テスト用の画面"]
+# }
 def gray_frame(width, height, brightness_at):
     pixels = bytearray(width * height * 4)
     for y in range(height):

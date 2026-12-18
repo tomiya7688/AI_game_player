@@ -38,6 +38,12 @@ def fake_pipeline(dry_run=True, live_executor=None):
 
 
 class TestSessionLightAdaptation(unittest.TestCase):
+    # {
+    #   "責務": "一時ディレクトリに接続した本番相当のSessionLightAdaptationを作る",
+    #   "処理": "テスト用Pipelineと一時rootで生成し、終了時のcloseをaddCleanupへ登録する",
+    #   "引数": ["pipeline: 使用するPipelineの代役（省略時は既定）"],
+    #   "戻り値": ["tuple[SessionLightAdaptation, Mock]: Sessionとpipeline"]
+    # }
     def make_session(self, pipeline=None):
         tmp = make_temp_dir(self)
         pipeline = pipeline or fake_pipeline()
