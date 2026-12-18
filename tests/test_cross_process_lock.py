@@ -138,7 +138,9 @@ class TestCrossProcessFileLock(unittest.TestCase):
         with cross_process_file_lock(path, timeout_seconds=10):
             pass
 
-    @unittest.skipUnless(os.name == "nt", "番兵1バイトの書込みはNTだけの分岐")
+    @unittest.skipUnless(
+        os.name == "nt", "Windows only: the sentinel 1-byte write is the NT-only branch"
+    )
     def test_nt_writes_one_byte_sentinel_into_empty_lock_file(self):
         tmp = make_temp_dir(self)
         path = Path(tmp) / "a.lock"
@@ -146,7 +148,9 @@ class TestCrossProcessFileLock(unittest.TestCase):
         with cross_process_file_lock(path):
             self.assertEqual(path.stat().st_size, 1)
 
-    @unittest.skipUnless(os.name == "nt", "番兵1バイトの書込みはNTだけの分岐")
+    @unittest.skipUnless(
+        os.name == "nt", "Windows only: the sentinel 1-byte write is the NT-only branch"
+    )
     def test_nt_keeps_non_empty_lock_file_unchanged(self):
         tmp = make_temp_dir(self)
         path = Path(tmp) / "a.lock"
@@ -155,7 +159,9 @@ class TestCrossProcessFileLock(unittest.TestCase):
         with cross_process_file_lock(path):
             self.assertEqual(path.stat().st_size, 3)
 
-    @unittest.skipUnless(os.name == "nt", "番兵1バイトの書込みはNTだけの分岐")
+    @unittest.skipUnless(
+        os.name == "nt", "Windows only: the sentinel 1-byte write is the NT-only branch"
+    )
     def test_nt_sentinel_permission_error_is_ignored(self):
         tmp = make_temp_dir(self)
         path = Path(tmp) / "a.lock"
@@ -166,7 +172,9 @@ class TestCrossProcessFileLock(unittest.TestCase):
             with cross_process_file_lock(path):
                 pass
 
-    @unittest.skipUnless(os.name == "nt", "番兵1バイトの書込みはNTだけの分岐")
+    @unittest.skipUnless(
+        os.name == "nt", "Windows only: the sentinel 1-byte write is the NT-only branch"
+    )
     def test_nt_other_os_error_on_sentinel_is_reraised(self):
         tmp = make_temp_dir(self)
         path = Path(tmp) / "a.lock"
