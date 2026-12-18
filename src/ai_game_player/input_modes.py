@@ -18,7 +18,7 @@ SUPPORTED_INPUT_MODES: frozenset[str] = frozenset({"mouse", "window_message"})
 #     input_mode: 検査を通った入力方式
 #   ]
 #   エラー: [
-#     ValueError: 許可値以外のとき。メッセージは "unsupported Windows input mode: <値>"
+#     ValueError: 許可値以外のとき。メッセージは unsupported Windows input mode: <値>
 #   ]
 # }
 def validate_input_mode(input_mode: str) -> str:
