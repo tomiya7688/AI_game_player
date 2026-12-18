@@ -29,6 +29,8 @@ DATA_CLASS_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]*")
 EMAIL_DOMAIN_PATTERN = re.compile(r"[^\s@]*")
 # 環境変数名の形式（先頭は英字かアンダースコア、以降は英数字とアンダースコア）
 ENV_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# auth_env_name（キーの値ではなく環境変数の名前）の形式。大文字・数字・アンダースコアだけ
+AUTH_ENV_NAME_PATTERN = re.compile(r"[A-Z_][A-Z0-9_]{0,63}")
 HOUR_MS = 3_600_000
 DEFAULT_PRECHECK_TTL_MS = 600_000
 # Runnerが停止後に子プロセスの終了を待つ最大秒数。自動解放の余裕に足す
@@ -63,8 +65,8 @@ REASON_CODES = (
 
 
 # {
-#   "責務": "通信方式の種類。v1で実行できるのはcli_execだけ",
-#   "フィールド": {"値": "cli_exec / local_ipc / app_server / sdk / local_http / desktop_workflow"}
+#   "責務": "通信方式の種類。実行できるのはcli_execと、provider_api（remote_directのみ）",
+#   "フィールド": {"値": "cli_exec / local_ipc / app_server / sdk / local_http / desktop_workflow / provider_api"}
 # }
 class TransportKind(str, Enum):
     CLI_EXEC = "cli_exec"
@@ -73,15 +75,26 @@ class TransportKind(str, Enum):
     SDK = "sdk"
     LOCAL_HTTP = "local_http"
     DESKTOP_WORKFLOW = "desktop_workflow"
+    PROVIDER_API = "provider_api"
 
 
 # {
-#   "責務": "認証の種類。キーやトークンの参照はv1では持たない",
-#   "フィールド": {"値": "none / app_account（そのCLIの利用者ログインに任せる）"}
+#   "責務": "配備の種類。localは端末内、remote_directは本アプリが外部のAPIを直接呼ぶ",
+#   "フィールド": {"値": "local / remote_direct"}
+# }
+class DeploymentKind(str, Enum):
+    LOCAL = "local"
+    REMOTE_DIRECT = "remote_direct"
+
+
+# {
+#   "責務": "認証の種類。キーの値は持たず、環境変数の名前だけを持てる",
+#   "フィールド": {"値": "none / app_account（そのCLIの利用者ログインに任せる） / env_var（auth_env_nameの環境変数に任せる）"}
 # }
 class AuthKind(str, Enum):
     NONE = "none"
     APP_ACCOUNT = "app_account"
+    ENV_VAR = "env_var"
 
 
 # {
@@ -260,7 +273,9 @@ class ExternalAgentPermissionProfile:
 #     "argv_template": "cli_execの引数（executableを除く）。登録時に固定し、依頼の値は展開しない",
 #     "env_allowlist": "子へ渡す環境変数名",
 #     "permission": "Permission宣言",
-#     "provenance": "user_installed / bundled"
+#     "provenance": "user_installed / bundled",
+#     "deployment_kind": "local / remote_direct（provider_apiは必ずremote_direct）",
+#     "auth_env_name": "env_varの時だけ、APIキーを入れる環境変数の名前（値は持たない）"
 #   }
 # }
 @dataclass(frozen=True)
@@ -279,6 +294,8 @@ class ExternalAgentRegistration:
     argv_template: tuple[str, ...] = ()
     env_allowlist: tuple[str, ...] = ()
     provenance: str = "user_installed"
+    deployment_kind: DeploymentKind = DeploymentKind.LOCAL
+    auth_env_name: str | None = None
 
     # {
     #   "責務": "登録の各値を検査し、契約外ならValueErrorにする",
@@ -294,9 +311,9 @@ class ExternalAgentRegistration:
         if not isinstance(self.transport_kind, TransportKind):
             raise ValueError("transport_kindが不正です")
         if not isinstance(self.auth_kind, AuthKind):
-            raise ValueError(
-                "auth_kindはnoneかapp_accountのみです（キー参照はv1では拒否）"
-            )
+            raise ValueError("auth_kindはnone・app_account・env_varのいずれかです")
+        if not isinstance(self.deployment_kind, DeploymentKind):
+            raise ValueError("deployment_kindはlocalかremote_directです")
         if not isinstance(self.permission, ExternalAgentPermissionProfile):
             raise ValueError("permissionが不正です")
         if (
@@ -322,6 +339,7 @@ class ExternalAgentRegistration:
         if not isinstance(self.provenance, str) or self.provenance not in PROVENANCES:
             raise ValueError("provenanceが不正です")
         self._check_transport_fields()
+        self._check_auth_fields()
         if not isinstance(self.argv_template, tuple):
             raise ValueError("argv_templateはtupleにしてください")
         for arg in self.argv_template:
@@ -383,6 +401,30 @@ class ExternalAgentRegistration:
             raise ValueError("app_idはapp_server/desktop_workflowだけで使えます")
 
     # {
+    #   "責務": "認証とdeployment_kindの組合せを検査する（キーの値は持たない）",
+    #   "処理": ["provider_apiはremote_directとenv_varが必須", "provider_api以外はlocalだけ", "env_varだけがauth_env_nameを持ち、大文字の環境変数名の形式であること"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def _check_auth_fields(self) -> None:
+        is_api = self.transport_kind is TransportKind.PROVIDER_API
+        if is_api != (self.deployment_kind is DeploymentKind.REMOTE_DIRECT):
+            raise ValueError("provider_apiとremote_directは必ず対で使ってください")
+        if is_api and self.auth_kind is not AuthKind.ENV_VAR:
+            raise ValueError("provider_apiの認証はenv_varにしてください")
+        if self.auth_kind is AuthKind.ENV_VAR:
+            name = self.auth_env_name
+            if (
+                not isinstance(name, str)
+                or AUTH_ENV_NAME_PATTERN.fullmatch(name) is None
+            ):
+                raise ValueError(
+                    "auth_env_nameは大文字の環境変数名（キーの値ではなく名前）にしてください"
+                )
+        elif self.auth_env_name is not None:
+            raise ValueError("auth_env_nameはenv_varの時だけ使えます")
+
+    # {
     #   "責務": "辞書から復元する。未知キー・不足キー・秘密名キー・sk-値はValueError",
     #   "処理": ["キーを検査する", "列挙・集合・tupleへ変換する", "permissionを復元して構築する"],
     #   "引数": {"data": "to_dictと同じ形の辞書"},
@@ -405,6 +447,8 @@ class ExternalAgentRegistration:
                 "argv_template",
                 "env_allowlist",
                 "provenance",
+                "deployment_kind",
+                "auth_env_name",
             }
         )
         _check_dict_keys(data, required, optional, "registration")
@@ -413,8 +457,12 @@ class ExternalAgentRegistration:
             values["transport_kind"] = TransportKind(values["transport_kind"])
             if "auth_kind" in values:
                 values["auth_kind"] = AuthKind(values["auth_kind"])
+            if "deployment_kind" in values:
+                values["deployment_kind"] = DeploymentKind(values["deployment_kind"])
         except ValueError as exc:
-            raise ValueError("transport_kind・auth_kindが契約外です") from exc
+            raise ValueError(
+                "transport_kind・auth_kind・deployment_kindが契約外です"
+            ) from exc
         for key in ("capabilities", "modalities"):
             if key in values:
                 if not isinstance(values[key], (list, tuple, set, frozenset)):
@@ -456,6 +504,8 @@ class ExternalAgentRegistration:
             "env_allowlist": list(self.env_allowlist),
             "permission": self.permission.to_dict(),
             "provenance": self.provenance,
+            "deployment_kind": self.deployment_kind.value,
+            "auth_env_name": self.auth_env_name,
         }
 
 
@@ -884,14 +934,19 @@ class ExternalAgentRegistry:
                 return _deny("registration_disabled")
             if request.capability not in registration.capabilities:
                 return _deny("capability_not_registered")
-            if registration.transport_kind is not TransportKind.CLI_EXEC:
+            is_api = (
+                registration.transport_kind is TransportKind.PROVIDER_API
+                and registration.deployment_kind is DeploymentKind.REMOTE_DIRECT
+            )
+            if registration.transport_kind is not TransportKind.CLI_EXEC and not is_api:
                 return _deny("transport_unsupported")
-            try:
-                executable_ok = Path(registration.executable or "").is_file()
-            except OSError:
-                executable_ok = False
-            if not executable_ok:
-                return _deny("executable_missing")
+            if not is_api:
+                try:
+                    executable_ok = Path(registration.executable or "").is_file()
+                except OSError:
+                    executable_ok = False
+                if not executable_ok:
+                    return _deny("executable_missing")
             permission = registration.permission
             if not set(request.data_classes) <= set(permission.data_classes):
                 return _deny("data_class_not_declared")
@@ -907,7 +962,12 @@ class ExternalAgentRegistry:
             )
             if not _payload_is_clean(request.payload, allow_image):
                 return _deny("payload_rejected")
-            problem = self._precheck_problem(request.registration_id, now_ms)
+            # provider_apiにはログイン確認が無い（有効フラグ・キー・上限は接続口が検査する）
+            problem = (
+                None
+                if is_api
+                else self._precheck_problem(request.registration_id, now_ms)
+            )
             if problem is not None:
                 return _deny(problem)
             running = sum(
@@ -933,7 +993,11 @@ class ExternalAgentRegistry:
                 lease_id,
             )
             args = RunnerPolicyArgs(
-                argv=(registration.executable or "", *registration.argv_template),
+                argv=(
+                    ()
+                    if is_api
+                    else (registration.executable or "", *registration.argv_template)
+                ),
                 env_allowlist=registration.env_allowlist,
                 timeout_s=float(permission.timeout_s),
             )
