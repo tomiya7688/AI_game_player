@@ -261792,7 +261792,7 @@
       "module": "tests.test_skip_gate",
       "path": "tests/test_skip_gate.py",
       "source_location": {
-        "end_line": 189,
+        "end_line": 191,
         "start_line": 1
       },
       "symbols": [
@@ -261808,8 +261808,8 @@
           "signature": "() -> type[unittest.TestCase]",
           "source_location": {
             "column": 0,
-            "end_line": 47,
-            "start_line": 20
+            "end_line": 48,
+            "start_line": 21
           }
         },
         {
@@ -261830,8 +261830,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 45,
-            "start_line": 32
+            "end_line": 46,
+            "start_line": 33
           }
         },
         {
@@ -261853,8 +261853,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 37,
-            "start_line": 35
+            "end_line": 38,
+            "start_line": 36
           }
         },
         {
@@ -261876,8 +261876,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 41,
-            "start_line": 39
+            "end_line": 42,
+            "start_line": 40
           }
         },
         {
@@ -261899,8 +261899,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 45,
-            "start_line": 43
+            "end_line": 46,
+            "start_line": 44
           }
         },
         {
@@ -261914,15 +261914,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "ClassifyReasonTests",
+          "name": "TestClassifyReason",
           "parameters": [],
-          "qualified_name": "ClassifyReasonTests",
+          "qualified_name": "TestClassifyReason",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 50
+            "end_line": 78,
+            "start_line": 51
           }
         },
         {
@@ -261939,13 +261939,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ClassifyReasonTests.test_each_environment_category",
+          "qualified_name": "TestClassifyReason.test_each_environment_category",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 53
+            "end_line": 69,
+            "start_line": 54
           }
         },
         {
@@ -261962,13 +261962,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ClassifyReasonTests.test_windows_takes_priority_over_native",
+          "qualified_name": "TestClassifyReason.test_windows_takes_priority_over_native",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 77,
-            "start_line": 70
+            "end_line": 78,
+            "start_line": 71
           }
         },
         {
@@ -261982,15 +261982,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "CompareWithBaselineTests",
+          "name": "TestCompareWithBaseline",
           "parameters": [],
-          "qualified_name": "CompareWithBaselineTests",
+          "qualified_name": "TestCompareWithBaseline",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 110,
-            "start_line": 80
+            "end_line": 112,
+            "start_line": 81
           }
         },
         {
@@ -262007,13 +262007,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CompareWithBaselineTests.setUp",
+          "qualified_name": "TestCompareWithBaseline.setUp",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 86,
-            "start_line": 83
+            "end_line": 88,
+            "start_line": 85
           }
         },
         {
@@ -262030,13 +262030,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CompareWithBaselineTests.test_equal_counts_have_no_problem",
+          "qualified_name": "TestCompareWithBaseline.test_equal_counts_have_no_problem",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 91,
-            "start_line": 88
+            "end_line": 93,
+            "start_line": 90
           }
         },
         {
@@ -262053,13 +262053,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CompareWithBaselineTests.test_total_increase_is_reported",
+          "qualified_name": "TestCompareWithBaseline.test_total_increase_is_reported",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 93
+            "end_line": 99,
+            "start_line": 95
           }
         },
         {
@@ -262076,13 +262076,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CompareWithBaselineTests.test_category_increase_is_reported_even_if_total_is_equal",
+          "qualified_name": "TestCompareWithBaseline.test_category_increase_is_reported_even_if_total_is_equal",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 104,
-            "start_line": 99
+            "end_line": 106,
+            "start_line": 101
           }
         },
         {
@@ -262099,13 +262099,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CompareWithBaselineTests.test_decrease_is_only_a_note",
+          "qualified_name": "TestCompareWithBaseline.test_decrease_is_only_a_note",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 110,
-            "start_line": 106
+            "end_line": 112,
+            "start_line": 108
           }
         },
         {
@@ -262119,15 +262119,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "SummarizeTests",
+          "name": "TestSummarize",
           "parameters": [],
-          "qualified_name": "SummarizeTests",
+          "qualified_name": "TestSummarize",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 128,
-            "start_line": 113
+            "end_line": 130,
+            "start_line": 115
           }
         },
         {
@@ -262144,13 +262144,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "SummarizeTests.test_all_categories_are_present_and_counted",
+          "qualified_name": "TestSummarize.test_all_categories_are_present_and_counted",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 128,
-            "start_line": 116
+            "end_line": 130,
+            "start_line": 118
           }
         },
         {
@@ -262164,15 +262164,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "RunSuiteTests",
+          "name": "TestRunSuite",
           "parameters": [],
-          "qualified_name": "RunSuiteTests",
+          "qualified_name": "TestRunSuite",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 142,
-            "start_line": 131
+            "end_line": 144,
+            "start_line": 133
           }
         },
         {
@@ -262189,13 +262189,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RunSuiteTests.test_skips_are_recorded_with_category",
+          "qualified_name": "TestRunSuite.test_skips_are_recorded_with_category",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 142,
-            "start_line": 134
+            "end_line": 144,
+            "start_line": 136
           }
         },
         {
@@ -262209,15 +262209,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "LoadBaselineTests",
+          "name": "TestLoadBaseline",
           "parameters": [],
-          "qualified_name": "LoadBaselineTests",
+          "qualified_name": "TestLoadBaseline",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 166,
-            "start_line": 145
+            "end_line": 168,
+            "start_line": 147
           }
         },
         {
@@ -262234,13 +262234,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoadBaselineTests.test_committed_baseline_has_both_ci_labels",
+          "qualified_name": "TestLoadBaseline.test_committed_baseline_has_both_ci_labels",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 148
+            "end_line": 156,
+            "start_line": 150
           }
         },
         {
@@ -262257,13 +262257,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoadBaselineTests.test_unknown_label_is_a_config_error",
+          "qualified_name": "TestLoadBaseline.test_unknown_label_is_a_config_error",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 156
+            "end_line": 162,
+            "start_line": 158
           }
         },
         {
@@ -262280,13 +262280,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoadBaselineTests.test_missing_file_is_a_config_error",
+          "qualified_name": "TestLoadBaseline.test_missing_file_is_a_config_error",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 166,
-            "start_line": 162
+            "end_line": 168,
+            "start_line": 164
           }
         },
         {
@@ -262300,15 +262300,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "BuildReportTests",
+          "name": "TestBuildReport",
           "parameters": [],
-          "qualified_name": "BuildReportTests",
+          "qualified_name": "TestBuildReport",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 185,
-            "start_line": 169
+            "end_line": 187,
+            "start_line": 171
           }
         },
         {
@@ -262325,13 +262325,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "BuildReportTests.test_report_is_json_serializable_and_markdown_lists_skips",
+          "qualified_name": "TestBuildReport.test_report_is_json_serializable_and_markdown_lists_skips",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 185,
-            "start_line": 172
+            "end_line": 187,
+            "start_line": 174
           }
         }
       ]
