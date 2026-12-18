@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,39 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "ci"))
 
 import skip_gate  # noqa: E402
+
+LABEL = "ubuntu-python3.14"
+
+
+# {"責務": "基準値 JSON をテスト用の一時ディレクトリへ書き出す。", "処理": "バイト列をそのまま基準値ファイルとして書き、パスを返す。", "引数": {"directory": "書き出し先の一時ディレクトリ", "data": "書き出すバイト列"}, "戻り値": "書き出した基準値ファイルのパス"}
+def write_baseline(directory: Path, data: bytes) -> Path:
+    """基準値 JSON をテスト用の一時ディレクトリへ書き出す。
+
+    責務: 形式の誤った基準値を load_baseline に渡せるよう、ファイルを用意する。
+    処理: バイト列をそのまま baseline.json として書き、そのパスを返す。
+    引数:
+      directory: 書き出し先の一時ディレクトリ。
+      data: 書き出すバイト列（UTF-8 以外の列も渡せるようバイト列で受ける）。
+    戻り値:
+      書き出した基準値ファイルのパス。
+    """
+    path = directory / "baseline.json"
+    path.write_bytes(data)
+    return path
+
+
+# {"責務": "1ラベルぶんの基準値 JSON を組み立て、テスト用のバイト列にする。", "処理": "labels に label を1件だけ入れ、UTF-8 の JSON 文字列にする。", "引数": {"entry": "ラベルの値（任意の JSON 化できる値）"}, "戻り値": "UTF-8 の JSON バイト列"}
+def baseline_bytes(entry: object) -> bytes:
+    """1ラベルぶんの基準値 JSON を UTF-8 のバイト列にする。
+
+    責務: 欄の一部だけ壊した基準値を、テストごとに簡潔に作る。
+    処理: {"labels": {LABEL: entry}} を JSON にし、UTF-8 で符号化する。
+    引数:
+      entry: ラベルに入れる値。
+    戻り値:
+      UTF-8 の JSON バイト列。
+    """
+    return json.dumps({"labels": {LABEL: entry}}, ensure_ascii=False).encode("utf-8")
 
 
 # {"責務": "実行中のスイートに skip を混ぜないよう、skip 用テストケースを関数内で定義して返す。", "処理": "関数内に TestCase のサブクラスを作って返す。モジュール直下だと discover が拾い CI の skip 件数を増やす。", "引数": [], "戻り値": "skip を発生させる TestCase のサブクラス"}
@@ -166,6 +200,95 @@ class TestLoadBaseline(unittest.TestCase):
         missing = ROOT / "tools" / "ci" / "does-not-exist.json"
         with self.assertRaises(skip_gate.ConfigError):
             skip_gate.load_baseline(missing, "ubuntu-python3.14")
+
+    # {"責務": "形式の誤った基準値を書き出し、load_baseline が ConfigError を出すことを確かめる。", "処理": "一時ディレクトリに data を書き、load_baseline を呼んで ConfigError の発生を確認する。", "引数": {"data": "書き出すバイト列", "expected_in_message": "エラー文に含まれるべき語（欄名など）。空なら検査しない"}, "戻り値": []}
+    def _assert_config_error(self, data: bytes, expected_in_message: str = "") -> None:
+        """形式の誤った基準値で ConfigError が出ることを確かめる。
+
+        責務: 不正な基準値が終了コード1（テスト失敗）ではなく設定エラーとして扱われることを保証する。
+        処理: 一時ディレクトリに data を書き、load_baseline が ConfigError を送出することを確認する。
+              expected_in_message が空でなければ、エラー文にその語が含まれることも確認する。
+        引数:
+          data: 書き出す基準値のバイト列。
+          expected_in_message: エラー文に含まれるべき語。空なら検査しない。
+        戻り値:
+          なし。
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_baseline(Path(tmp), data)
+            with self.assertRaises(skip_gate.ConfigError) as ctx:
+                skip_gate.load_baseline(path, LABEL)
+        if expected_in_message:
+            self.assertIn(expected_in_message, str(ctx.exception))
+
+    def test_malformed_json_is_config_error(self) -> None:
+        """JSON として壊れた基準値は ConfigError になり、エラー文にファイル名が出る。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_baseline(Path(tmp), b"{not json")
+            with self.assertRaises(skip_gate.ConfigError) as ctx:
+                skip_gate.load_baseline(path, LABEL)
+            self.assertIn(str(path), str(ctx.exception))
+
+    def test_non_utf8_file_is_config_error(self) -> None:
+        """UTF-8 として読めない基準値は ConfigError になる。"""
+        self._assert_config_error(b"\xff\xfe\x00\x01")
+
+    def test_top_level_list_is_config_error(self) -> None:
+        """最上位がオブジェクトでない基準値は ConfigError になる。"""
+        self._assert_config_error(b"[]")
+
+    def test_labels_not_dict_is_config_error(self) -> None:
+        """labels がオブジェクトでなければ ConfigError になる。"""
+        self._assert_config_error(b'{"labels": []}', "labels")
+
+    def test_entry_not_dict_is_config_error(self) -> None:
+        """ラベルの値がオブジェクトでなければ ConfigError になり、ラベル名が出る。"""
+        self._assert_config_error(baseline_bytes(3), LABEL)
+
+    def test_missing_total_is_config_error(self) -> None:
+        """total が無いと ConfigError になり、欄名が出る。"""
+        self._assert_config_error(baseline_bytes({"by_category": {"tk": 0}}), "total")
+
+    def test_missing_by_category_is_config_error(self) -> None:
+        """by_category が無いと ConfigError になり、欄名が出る。"""
+        self._assert_config_error(baseline_bytes({"total": 0}), "by_category")
+
+    def test_negative_total_is_config_error(self) -> None:
+        """total が負の数なら ConfigError になり、欄名が出る。"""
+        self._assert_config_error(
+            baseline_bytes({"total": -1, "by_category": {}}), "total"
+        )
+
+    def test_bool_total_is_config_error(self) -> None:
+        """total が true なら ConfigError になる（bool は整数扱いしない）。"""
+        self._assert_config_error(
+            baseline_bytes({"total": True, "by_category": {}}), "total"
+        )
+
+    def test_non_int_category_count_is_config_error(self) -> None:
+        """by_category の値が文字列なら ConfigError になり、分類名が出る。"""
+        self._assert_config_error(
+            baseline_bytes({"total": 1, "by_category": {"tk": "1"}}), "tk"
+        )
+
+    def test_bool_category_count_is_config_error(self) -> None:
+        """by_category の値が true なら ConfigError になる。"""
+        self._assert_config_error(
+            baseline_bytes({"total": 1, "by_category": {"tk": True}}), "tk"
+        )
+
+    def test_negative_category_count_is_config_error(self) -> None:
+        """by_category の値が負の数なら ConfigError になる。"""
+        self._assert_config_error(
+            baseline_bytes({"total": 1, "by_category": {"tk": -1}}), "tk"
+        )
+
+    def test_valid_baseline_returns_label_entry(self) -> None:
+        """形式が正しい基準値は、指定ラベルの値をそのまま返す。"""
+        entry = {"total": 2, "by_category": {"tk": 1, "other": 1}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_baseline(Path(tmp), baseline_bytes(entry))
+            self.assertEqual(skip_gate.load_baseline(path, LABEL), entry)
 
 
 class TestBuildReport(unittest.TestCase):

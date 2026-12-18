@@ -11,7 +11,7 @@
   0: テストが全て成功し、skip 件数が基準値以内
   1: テストに失敗またはエラーがある
   2: skip 件数（総数または分類ごと）が基準値より増えた
-  3: 設定エラー（基準値ファイルやラベルが無い）
+  3: 設定エラー（基準値ファイルやラベルが無い、または基準値の形式が不正）
 """
 
 from __future__ import annotations
@@ -193,12 +193,35 @@ def summarize(records: Iterable[SkipRecord]) -> dict[str, Any]:
     return {"total": total, "by_category": by_category}
 
 
-# {"責務": "基準値ファイルから指定ラベルの基準値を読む。", "処理": "JSON の labels[label] を返す。ファイルかラベルが無ければ ConfigError を送出する。", "引数": {"path": "基準値 JSON のパス", "label": "実行環境のラベル"}, "戻り値": "{total, by_category} を含む基準値の辞書"}
-def load_baseline(path: Path, label: str) -> dict[str, Any]:
-    """基準値ファイルから指定ラベルの基準値を読む。
+# {"責務": "件数が0以上の整数（bool を除く）であることを確かめ、違えば設定エラーにする。", "処理": "値が int かつ bool でなく、0以上なら何もしない。違えば ConfigError を送出する。", "引数": {"value": "検査する値", "where": "エラー文に出す項目名（ラベルと欄名）", "path": "基準値ファイルのパス"}, "戻り値": []}
+def _require_count(value: Any, where: str, path: Path) -> None:
+    """件数が0以上の整数（bool を除く）であることを確かめる。
 
-    責務: CI 実行環境（ラベル）に対応する基準値を取り出す。
-    処理: JSON を読み、labels[label] を返す。ファイルかラベルが無ければ ConfigError にする。
+    責務: 基準値の件数が比較に使える値かを、比較の前に判定する。
+    処理: 値が int かつ bool でなく、0以上なら何もしない。違えば ConfigError を送出する。
+    引数:
+      value: 検査する値。
+      where: エラー文に出す項目名（例: ubuntu-python3.14 の total）。
+      path: 基準値ファイルのパス（エラー文に出す）。
+    戻り値:
+      なし。
+    """
+    # bool は int の部分型なので、先に除外しないと true が 1 として通ってしまう。
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ConfigError(
+            f"基準値の {where} は0以上の整数である必要があります（実際: {value!r}）: {path}"
+        )
+
+
+# {"責務": "基準値ファイルから指定ラベルの基準値を読み、形式を検査する。", "処理": "JSON を UTF-8 で読む。読めない・形式が不正なら ConfigError にする。最上位が dict、labels が dict、対象ラベルが dict で total と by_category があり、件数が0以上の整数であることを確かめて labels[label] を返す。", "引数": {"path": "基準値 JSON のパス", "label": "実行環境のラベル"}, "戻り値": "{total, by_category} を含む基準値の辞書"}
+def load_baseline(path: Path, label: str) -> dict[str, Any]:
+    """基準値ファイルから指定ラベルの基準値を読み、形式を検査する。
+
+    責務: CI 実行環境（ラベル）に対応する基準値を取り出し、設定誤りを終了コード3の対象にする。
+    処理: JSON を UTF-8 で読む。読めない・形式が不正なら ConfigError にする。
+          最上位が dict、labels が dict、対象ラベルが dict で total と by_category があり、
+          件数が0以上の整数であることを確かめてから labels[label] を返す。
+          JSON のオブジェクトキーは常に文字列なので、キーの型は検査しない。
     引数:
       path: 基準値 JSON のパス。
       label: 実行環境のラベル（例: ubuntu-python3.14）。
@@ -207,13 +230,39 @@ def load_baseline(path: Path, label: str) -> dict[str, Any]:
     """
     if not path.is_file():
         raise ConfigError(f"基準値ファイルがありません: {path}")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ConfigError(
+            f"基準値ファイルを JSON（UTF-8）として読めません: {path}（{error}）"
+        ) from error
+    if not isinstance(data, dict):
+        raise ConfigError(
+            f"基準値ファイルの最上位はオブジェクトである必要があります: {path}"
+        )
     labels = data.get("labels", {})
+    if not isinstance(labels, dict):
+        raise ConfigError(f"基準値の labels はオブジェクトである必要があります: {path}")
     if label not in labels:
         raise ConfigError(
             f"基準値にラベルがありません: {label}（登録済み: {sorted(labels)}）"
         )
-    return labels[label]
+    entry = labels[label]
+    if not isinstance(entry, dict):
+        raise ConfigError(f"基準値 {label} はオブジェクトである必要があります: {path}")
+    if "total" not in entry:
+        raise ConfigError(f"基準値 {label} に total がありません: {path}")
+    _require_count(entry["total"], f"{label} の total", path)
+    if "by_category" not in entry:
+        raise ConfigError(f"基準値 {label} に by_category がありません: {path}")
+    by_category = entry["by_category"]
+    if not isinstance(by_category, dict):
+        raise ConfigError(
+            f"基準値 {label} の by_category はオブジェクトである必要があります: {path}"
+        )
+    for category, count in by_category.items():
+        _require_count(count, f"{label} の by_category.{category}", path)
+    return entry
 
 
 # {"責務": "現在の件数を基準値と比べ、増えた項目の説明を返す。", "処理": "総数と各分類を基準値と比べ、現在の方が多い項目だけ文にする。減少は含めない。", "引数": {"current": "summarize の戻り値", "baseline": "load_baseline の戻り値"}, "戻り値": "増加した項目の説明文の一覧。無ければ空リスト"}
