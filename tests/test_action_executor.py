@@ -17,10 +17,8 @@ class ActionExecutorTest(unittest.TestCase):
 
 
 # {
-#   責務: [
-#     ActionExecutorInputModeTest: ActionExecutorの構築時input_mode検査を検証する
-#   ]
-#   フィールド: []
+#   "責務": {"ActionExecutorInputModeTest": "ActionExecutorの構築時input_mode検査を検証する"},
+#   "フィールド": {}
 # }
 class ActionExecutorInputModeTest(unittest.TestCase):
     def test_invalid_input_mode_is_rejected_at_construction(self):

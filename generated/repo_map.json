@@ -51379,7 +51379,7 @@
       "module": "ai_game_player.input_modes",
       "path": "src/ai_game_player/input_modes.py",
       "source_location": {
-        "end_line": 27,
+        "end_line": 17,
         "start_line": 1
       },
       "symbols": [
@@ -51402,8 +51402,8 @@
           "signature": "(input_mode: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 27,
-            "start_line": 24
+            "end_line": 17,
+            "start_line": 14
           }
         }
       ]
@@ -127935,7 +127935,7 @@
       "module": "tests.test_action_executor",
       "path": "tests/test_action_executor.py",
       "source_location": {
-        "end_line": 31,
+        "end_line": 35,
         "start_line": 1
       },
       "symbols": [
@@ -128025,8 +128025,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 31,
-            "start_line": 19
+            "end_line": 35,
+            "start_line": 23
           }
         },
         {
@@ -128048,8 +128048,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 25,
-            "start_line": 20
+            "end_line": 29,
+            "start_line": 24
           }
         },
         {
@@ -128071,8 +128071,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 31,
-            "start_line": 27
+            "end_line": 35,
+            "start_line": 31
           }
         }
       ]
