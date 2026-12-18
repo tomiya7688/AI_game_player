@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "description": "unit-tests ジョブ（python -m unittest discover -s tests）の skip 基準値。増えたら tools/ci/skip_gate.py が失敗させる。減った場合は基準値を下げる。正本の説明は doc/design/issue-951-skip-count.md。",
+  "labels": {
+    "ubuntu-python3.14": {
+      "source": "tomiya7688/AI_game_player の tests.yml run 49998623681（headSha 5b59afd、main）、job 154119231416 の OK (skipped=85)",
+      "tests_run": 2921,
+      "total": 85,
+      "by_category": {
+        "tk": 32,
+        "windows": 17,
+        "native": 5,
+        "optional_dependency": 31,
+        "linux_only": 0,
+        "other": 0
+      }
+    },
+    "ubuntu-python3.10": {
+      "source": "tomiya7688/AI_game_player の tests.yml run 49998623681（headSha 5b59afd、main）、job 154119231449 の OK (skipped=85)",
+      "tests_run": 2921,
+      "total": 85,
+      "by_category": {
+        "tk": 32,
+        "windows": 17,
+        "native": 5,
+        "optional_dependency": 31,
+        "linux_only": 0,
+        "other": 0
+      }
+    }
+  }
+}
