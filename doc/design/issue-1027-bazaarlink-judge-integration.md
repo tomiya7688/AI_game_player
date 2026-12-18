@@ -237,6 +237,8 @@ flowchart TD
   - 手順の本文は利用者向けに `doc/` の該当節へ書きます。設定雛形 `config/bazaarlink.example.json` には、各項目の意味と既定値をコメント付きで入れます。
   - 上限値の食い違い（50 か 60 units など）が残るため、既定は低い値のままです。
 
-実装の範囲: (a) `TransportKind.PROVIDER_API`・`deployment_kind`・`AuthKind.ENV_VAR` の契約拡張、(b) 設定の読込口、(c) `ConsentStore`（#226 の最小実装。今は実体が無いため、本 Issue で作ります）、(d) `JudgeFallbackChain`。Claude 段は #1005 で登録済みの Claude CLI 判断を呼ぶ既存の経路を使い、Claude 側の判断機そのものは #443 の範囲に残します。
+実装の範囲は次のとおりです。(a) `TransportKind.PROVIDER_API`・`deployment_kind`・`AuthKind.ENV_VAR` の契約拡張。(b) 設定の読込口。(c) `ConsentStore`（#226 の最小実装。実体が無いため、本 Issue で作ります）。(d) `JudgeFallbackChain`。
+
+Claude 段は、#1005 で登録済みの Claude CLI 判断を呼ぶ既存の経路を使います。Claude 側の判断機そのものは #443 の範囲に残します。
 
 未確認（検証手段が現時点で無いもの）: 公式の無料枠の上限値の食い違いの解消、APIキー側の無料専用設定の有無。いずれも利用者のアカウント操作を伴うため、実装前に止めて報告します。
