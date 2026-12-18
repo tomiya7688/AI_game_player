@@ -156226,7 +156226,7 @@
       "module": "tests.test_cross_process_lock",
       "path": "tests/test_cross_process_lock.py",
       "source_location": {
-        "end_line": 180,
+        "end_line": 188,
         "start_line": 1
       },
       "symbols": [
@@ -156294,7 +156294,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 180,
+            "end_line": 188,
             "start_line": 59
           }
         },
@@ -156480,8 +156480,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 147,
-            "start_line": 142
+            "end_line": 149,
+            "start_line": 144
           }
         },
         {
@@ -156505,8 +156505,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 156,
-            "start_line": 150
+            "end_line": 160,
+            "start_line": 154
           }
         },
         {
@@ -156530,8 +156530,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 167,
-            "start_line": 159
+            "end_line": 173,
+            "start_line": 165
           }
         },
         {
@@ -156555,8 +156555,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 180,
-            "start_line": 170
+            "end_line": 188,
+            "start_line": 178
           }
         }
       ]
