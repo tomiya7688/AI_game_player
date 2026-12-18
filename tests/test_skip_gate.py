@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tools" / "ci"))
 import skip_gate  # noqa: E402
 
 
+# {"責務": "実行中のスイートに skip を混ぜないよう、skip 用テストケースを関数内で定義して返す。", "処理": "関数内に TestCase のサブクラスを作って返す。モジュール直下だと discover が拾い CI の skip 件数を増やす。", "引数": [], "戻り値": "skip を発生させる TestCase のサブクラス"}
 def make_skip_sample_case() -> type[unittest.TestCase]:
     """skip と通常成功を1件ずつ持つ、ゲート動作確認用のテストケース型を作る。
 
@@ -47,7 +48,7 @@ def make_skip_sample_case() -> type[unittest.TestCase]:
     return SkipSample
 
 
-class ClassifyReasonTests(unittest.TestCase):
+class TestClassifyReason(unittest.TestCase):
     """classify_reason の分類規則を確認する。"""
 
     def test_each_environment_category(self) -> None:
@@ -77,9 +78,10 @@ class ClassifyReasonTests(unittest.TestCase):
         )
 
 
-class CompareWithBaselineTests(unittest.TestCase):
+class TestCompareWithBaseline(unittest.TestCase):
     """基準値との比較と、増加・減少の判定を確認する。"""
 
+    # {"責務": "比較用の基準値と同じ件数の現在値を用意する。", "処理": "self.baseline と self.same を作る。", "引数": [], "戻り値": []}
     def setUp(self) -> None:
         """比較用の基準値と、同じ件数の現在値を用意する。"""
         self.baseline = {"total": 3, "by_category": {"tk": 2, "windows": 1, "other": 0}}
@@ -110,7 +112,7 @@ class CompareWithBaselineTests(unittest.TestCase):
         self.assertTrue(skip_gate.compare_decreases(current, self.baseline))
 
 
-class SummarizeTests(unittest.TestCase):
+class TestSummarize(unittest.TestCase):
     """summarize が全分類を含む件数を返すことを確認する。"""
 
     def test_all_categories_are_present_and_counted(self) -> None:
@@ -128,7 +130,7 @@ class SummarizeTests(unittest.TestCase):
         self.assertEqual(set(summary["by_category"]), set(skip_gate.CATEGORIES))
 
 
-class RunSuiteTests(unittest.TestCase):
+class TestRunSuite(unittest.TestCase):
     """SkipRecordingResult が実際の skip を記録することを確認する。"""
 
     def test_skips_are_recorded_with_category(self) -> None:
@@ -142,7 +144,7 @@ class RunSuiteTests(unittest.TestCase):
         self.assertTrue(all("SkipSample." in record.test_id for record in records))
 
 
-class LoadBaselineTests(unittest.TestCase):
+class TestLoadBaseline(unittest.TestCase):
     """基準値ファイルの読み込みと、設定誤りの扱いを確認する。"""
 
     def test_committed_baseline_has_both_ci_labels(self) -> None:
@@ -166,7 +168,7 @@ class LoadBaselineTests(unittest.TestCase):
             skip_gate.load_baseline(missing, "ubuntu-python3.14")
 
 
-class BuildReportTests(unittest.TestCase):
+class TestBuildReport(unittest.TestCase):
     """レポートの内容と Markdown の表示を確認する。"""
 
     def test_report_is_json_serializable_and_markdown_lists_skips(self) -> None:

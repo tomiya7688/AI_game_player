@@ -61,8 +61,8 @@ class ConfigError(Exception):
     """基準値ファイルの欠落やラベルの未登録など、ゲートを判定できない設定の誤りを表す。"""
 
 
-@dataclass(frozen=True)
 # {"責務": "1件の skip の対象テスト・理由・分類を保持する。", "フィールド": {"test_id": "テストの完全名", "reason": "skip の理由文", "category": "classify_reason が返す分類名"}}
+@dataclass(frozen=True)
 class SkipRecord:
     """1件の skip を表す。
 
