@@ -8,7 +8,7 @@
 ## 要約
 
 - 目的: #1017 で作った BazaarLink 接続口を、判断機のフォールバック順（Claude CLI、BazaarLink、降格）へ実際に配線します。既定は無効のままで、無料モデルだけを使い、課金は発生させません。
-- 状態: 設計のみです。実装は DG の判断後に、サブエージェントで行います。
+- 状態: 設計のみです。DG-1〜DG-3 は決定済みです。この設計の承認後に、サブエージェントで実装します。
 - 最終確認日: 2026-12-19
 - 関連: [#1017 接続口の設計](issue-1017-bazaarlink-openai-compatible-fallback.md)、[#443 判断機の設計](issue-443-claude-cli-judge.md)、[#1005 Claude CLI 登録](issue-1005-claude-cli-registration.md)、[#568 外部エージェント登録](issue-568-external-agent-registration.md)、[Privacy Data Inventory](../architecture/privacy_data_inventory.md)、[#806 送信データ区分](issue-806-provider-wire-data-classes.md)
 
@@ -19,7 +19,7 @@
 3. `judge_fallback.py` の `JudgeFallbackChain`。フォールバック順（`FALLBACK_ORDER`）を実際に実行する唯一の場所です。
 4. `bazaarlink_settings.py` の設定読込口。有効フラグ、ベースURL、モデルの許可リスト、上限を読みます。既定は無効です。
 5. 同意の実体 `ConsentStore`（#226 の最小実装）。`consent_lookup` と、要求の `privacy.remote_transmission_allowed` の両方へ値を供給します。
-6. `privacy.data_classes` の実区分の列挙（DG-2 の判断後に確定します）。
+6. `privacy.data_classes` の列挙。DG-1・DG-2 の決定どおり、利用者が同意した「区分 × 宛先」の組だけを列挙します。
 
 ## 入出力
 
@@ -237,6 +237,6 @@ flowchart TD
   - 手順の本文は利用者向けに `doc/` の該当節へ書きます。設定雛形 `config/bazaarlink.example.json` には、各項目の意味と既定値をコメント付きで入れます。
   - 上限値の食い違い（50 か 60 units など）が残るため、既定は低い値のままです。
 
-実装に着手できる部分（判断に依存しない）: (a) `TransportKind.PROVIDER_API`・`deployment_kind`・`AuthKind.ENV_VAR` の契約拡張、(b) 設定の読込口。連鎖と `ConsentStore` は DG-1 で組ごとの同意に決まったため、これも実装できます。
+実装の範囲: (a) `TransportKind.PROVIDER_API`・`deployment_kind`・`AuthKind.ENV_VAR` の契約拡張、(b) 設定の読込口、(c) `ConsentStore`（#226 の最小実装。今は実体が無いため、本 Issue で作ります）、(d) `JudgeFallbackChain`。Claude 段は #1005 で登録済みの Claude CLI 判断を呼ぶ既存の経路を使い、Claude 側の判断機そのものは #443 の範囲に残します。
 
 未確認（検証手段が現時点で無いもの）: 公式の無料枠の上限値の食い違いの解消、APIキー側の無料専用設定の有無。いずれも利用者のアカウント操作を伴うため、実装前に止めて報告します。
