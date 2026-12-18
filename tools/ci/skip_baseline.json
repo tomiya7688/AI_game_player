@@ -3,12 +3,12 @@
   "description": "unit-tests ジョブ（python -m unittest discover -s tests）の skip 基準値。増えたら tools/ci/skip_gate.py が失敗させる。減った場合は基準値を下げる。正本の説明は doc/design/issue-951-skip-count.md。",
   "labels": {
     "ubuntu-python3.14": {
-      "source": "tomiya7688/AI_game_player の tests.yml run 49998623681（headSha 5b59afd、main）、job 154119231416 の OK (skipped=85)",
-      "tests_run": 2921,
-      "total": 85,
+      "source": "tomiya7688/AI_game_player の tests.yml run 50329613764（headSha 4752b00、PR #1034 の #950 試験追加後）の skip_gate 集計。元の基準は run 49998623681（headSha 5b59afd）の OK (skipped=85)。増加 4 件は #950 が追加した Windows 専用の番兵試験（tests/test_cross_process_lock.py の os.name == \"nt\" 条件）",
+      "tests_run": 3082,
+      "total": 89,
       "by_category": {
         "tk": 32,
-        "windows": 17,
+        "windows": 21,
         "native": 5,
         "optional_dependency": 31,
         "linux_only": 0,
@@ -16,12 +16,12 @@
       }
     },
     "ubuntu-python3.10": {
-      "source": "tomiya7688/AI_game_player の tests.yml run 49998623681（headSha 5b59afd、main）、job 154119231449 の OK (skipped=85)",
-      "tests_run": 2921,
-      "total": 85,
+      "source": "tomiya7688/AI_game_player の tests.yml run 50329613764（headSha 4752b00、PR #1034 の #950 試験追加後）の skip_gate 集計。元の基準は run 49998623681（headSha 5b59afd）の OK (skipped=85)。増加 4 件は #950 が追加した Windows 専用の番兵試験（tests/test_cross_process_lock.py の os.name == \"nt\" 条件）",
+      "tests_run": 3082,
+      "total": 89,
       "by_category": {
         "tk": 32,
-        "windows": 17,
+        "windows": 21,
         "native": 5,
         "optional_dependency": 31,
         "linux_only": 0,
