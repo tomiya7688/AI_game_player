@@ -68,6 +68,12 @@ class FakeNet:
         self.time = 100.0
         self.advance = advance
 
+    # {
+    #   "責務": "現在の時計の値を返す",
+    #   "処理": ["保持している値を返す"],
+    #   "引数": [],
+    #   "戻り値": {"time": "秒"}
+    # }
     def clock(self):
         return self.time
 
