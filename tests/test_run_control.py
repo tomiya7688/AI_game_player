@@ -35,47 +35,74 @@ class RunControllerTest(unittest.TestCase):
         with self.assertRaisesRegex(ExecutionCancelled, "停止理由: F12"):
             controller.ensure_running(old_token)
 
-    def test_stop_waits_for_generation_guarded_commit(self):
+    # {
+    #   責務: [test_stop_returns_while_guarded_commit_is_blocked_in_io: commitのI/O待ち中でもstopが即座に戻ることを検証する]
+    #   処理: [commitを待機させたままstopを呼び、停止が反映済みで、実入力前確認がcommit完了後に停止を観測することを確認する]
+    #   引数: []
+    #   戻り値: []
+    # }
+    def test_stop_returns_while_guarded_commit_is_blocked_in_io(self):
         controller = RunController()
         run_token = controller.rearm_token
         commit_started = threading.Event()
         allow_commit_to_finish = threading.Event()
-        stop_started = threading.Event()
         stop_finished = threading.Event()
-        commit_finished = threading.Event()
+        gate_result: list[BaseException | None] = []
 
         def commit():
             commit_started.set()
             if not allow_commit_to_finish.wait(timeout=2):
                 raise TimeoutError("test did not release guarded commit")
-            commit_finished.set()
 
         def stop():
-            stop_started.set()
             controller.stop("Stop during commit")
             stop_finished.set()
+
+        def input_gate():
+            # 実入力直前の確認は、commit完了後に停止を必ず観測する
+            try:
+                controller.ensure_running(run_token)
+                gate_result.append(None)
+            except ExecutionCancelled as error:
+                gate_result.append(error)
 
         commit_worker = threading.Thread(
             target=lambda: controller.run_if_current(run_token, commit), daemon=True
         )
-        stop_worker = threading.Thread(target=stop, daemon=True)
         commit_worker.start()
         self.assertTrue(commit_started.wait(timeout=2))
-        lock_available = controller._lock.acquire(blocking=False)
-        if lock_available:
-            controller._lock.release()
-        self.assertFalse(lock_available)
+        stop_worker = threading.Thread(target=stop, daemon=True)
         stop_worker.start()
-        self.assertTrue(stop_started.wait(timeout=2))
-        self.assertFalse(stop_finished.wait(timeout=0.05))
+        # commitが未完了のまま、stopが即座に戻る
+        self.assertTrue(stop_finished.wait(timeout=0.5))
+        self.assertFalse(controller.is_running)
+        self.assertEqual(gate_result, [])
+        gate_worker = threading.Thread(target=input_gate, daemon=True)
+        gate_worker.start()
+        gate_worker.join(timeout=0.5)
+        # 停止済みなら入力前確認もI/O完了を待たず拒否される
+        self.assertEqual(len(gate_result), 1)
+        self.assertIsInstance(gate_result[0], ExecutionCancelled)
 
         allow_commit_to_finish.set()
         commit_worker.join(timeout=2)
         stop_worker.join(timeout=2)
-
         self.assertFalse(commit_worker.is_alive())
         self.assertFalse(stop_worker.is_alive())
-        self.assertTrue(commit_finished.is_set())
-        self.assertTrue(stop_finished.is_set())
         with self.assertRaisesRegex(ExecutionCancelled, "Stop during commit"):
             controller.ensure_running(run_token)
+
+    # {
+    #   責務: [test_stop_before_commit_blocks_commit: 停止済みならcommitが実行されないことを検証する]
+    #   処理: [stop後にrun_if_currentを呼び、commit callbackが呼ばれずキャンセルされることを確認する]
+    #   引数: []
+    #   戻り値: []
+    # }
+    def test_stop_before_commit_blocks_commit(self):
+        controller = RunController()
+        token = controller.rearm_token
+        controller.stop("early")
+        called: list[int] = []
+        with self.assertRaisesRegex(ExecutionCancelled, "early"):
+            controller.run_if_current(token, lambda: called.append(1))
+        self.assertEqual(called, [])
