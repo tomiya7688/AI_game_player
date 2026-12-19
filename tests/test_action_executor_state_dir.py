@@ -8,12 +8,8 @@ from ai_game_player.action_executor import ActionExecutor
 
 
 # {
-#   責務: [
-#     _FakeRuntime: 実FailSafeRuntimeを作らず、渡された保存先だけを記録する
-#   ]
-#   フィールド: [
-#     directory: 渡された保存先
-#   ]
+#   "責務": ["_FakeRuntime: 実FailSafeRuntimeを作らず渡された保存先だけを記録する"],
+#   "フィールド": ["directory: 渡された保存先"]
 # }
 class _FakeRuntime:
     def __init__(self, directory, *args, **kwargs):
@@ -22,25 +18,15 @@ class _FakeRuntime:
 
 
 # {
-#   責務: [
-#     ActionExecutorStateDirTest: 実入力の状態保存先がcwdに依存しないことを検証する
-#   ]
-#   フィールド: []
+#   "責務": ["ActionExecutorStateDirTest: 実入力の状態保存先がcwdに依存しないことを検証する"],
+#   "フィールド": []
 # }
 class ActionExecutorStateDirTest(unittest.TestCase):
     # {
-    #   責務: [
-    #     _build: 実入力の構築を、OS副作用なしで行う
-    #   ]
-    #   処理: [
-    #     1: FailSafeRuntimeと緊急停止監視を差し替えて構築する
-    #   ]
-    #   引数: [
-    #     kwargs: ActionExecutorへ渡す追加引数
-    #   ]
-    #   戻り値: [
-    #     ActionExecutor: 構築した実行境界
-    #   ]
+    #   "責務": ["_build: 実入力の構築をOS副作用なしで行う"],
+    #   "処理": ["FailSafeRuntimeと緊急停止監視を差し替えて構築する"],
+    #   "引数": ["kwargs: ActionExecutorへ渡す追加引数"],
+    #   "戻り値": ["ActionExecutor: 構築した実行境界"]
     # }
     def _build(self, **kwargs):
         with (
