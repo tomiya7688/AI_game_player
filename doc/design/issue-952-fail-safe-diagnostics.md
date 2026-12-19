@@ -13,9 +13,9 @@
 
 ## 現状調査
 
-`grep -n "except" src/ai_game_player/fail_safe_runtime.py` と `grep -n -B1 "pass$"` の結果、握りつぶしは次の8箇所だった。
+`grep -n "except" src/ai_game_player/fail_safe_runtime.py` と `grep -n -B1 "pass$"` の結果、握りつぶしは次の9箇所である。
 
-- 値の握りつぶしではなく、戻り値や終了コードで結果を返す箇所（`except ... return` など）は別に扱う。
+- 戻り値や終了コードで結果を返す箇所（`except ... return` など）も、失敗を痕跡なしに消すものは診断記録の対象とする（`_release_ledger` の台帳読取が該当）。
 
 ## 箇所の一覧と扱い
 
@@ -28,12 +28,12 @@
 | 5 | `FailSafeRuntime._write_lease_or_fail` | lease保存失敗時のjournal保存 | 診断記録 `lease_failure_journal` | 停止の証拠が失われる |
 | 6 | `run_external_watchdog`（lease_unreadable） | journal保存 | 行内コメント | 終了コード2で結果を返す |
 | 7 | `run_external_watchdog`（期限切れ等） | lease・journal保存 | 行内コメント | 下記「未解決事項」 |
-| 8 | `_release_ledger`（台帳保存） | 台帳保存 | 行内コメント | 次周期で再試行される |
+| 8 | `_release_ledger`（台帳読取） | 台帳読取 | 診断記録 `release_ledger_read` | 解放対象を特定できないため、この周期は何もしない。痕跡を残す |
+| 9 | `_release_ledger`（台帳保存） | 台帳保存 | 診断記録 `release_ledger_save` | 次周期で再試行される。保存失敗の痕跡を残す |
 
-加えて、握りつぶしに当たる次の2箇所に理由コメントを足した。
+加えて、握りつぶしに当たる次の箇所に理由コメントを足した。
 
 - `configure_heartbeat_diagnostics`: 診断recorder確保の失敗を診断OFFへ戻す（停止処理に影響させない）。
-- `_release_ledger`: 台帳読取失敗時は何もしない（解放対象を特定できない）。
 
 値の変換の fallback（`except ValueError` で既定値へ戻す箇所など）と、`OSError` を `False` で返す箇所は、握りつぶしではないため変更しない。
 
@@ -48,6 +48,7 @@
 
 新規 `tests/test_fail_safe_suppressed_diagnostics.py`（既存テストは変更しない）。
 
+- 台帳保存失敗（`release_ledger_save`）で、WARNINGに `site=release_ledger_save` が1行出て、`_release_ledger` が例外を出さない。
 - `release_callback` の失敗で `_note_suppressed("release_callback", RuntimeError)` が1回呼ばれ、`safe_idle` が例外を出さず `SAFE_IDLE` になる。
 - 読取不能leaseと失敗journalで `_note_suppressed("adopt_lease_unreadable_journal", ...)` が呼ばれ、戻り値 `False` と `RECOVERY_REQUIRED` が従来どおり。
 - `_note_suppressed` が実logへ `site=` と例外型を1行出す。

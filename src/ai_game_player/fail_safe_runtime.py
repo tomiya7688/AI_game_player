@@ -1315,8 +1315,9 @@ def run_external_watchdog(
 def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> None:
     try:
         snapshot = ledger.snapshot()
-    except Exception:
+    except Exception as error:
         # 理由: 台帳が読めない場合は解放対象を特定できないため、この周期は何もしない。
+        _note_suppressed("release_ledger_read", error)
         return
     mode = str(snapshot.get("input_mode", "mouse"))
     target_handle = int(snapshot.get("target_handle", 0))
@@ -1363,9 +1364,9 @@ def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> No
                     "updated_at": now,
                 }
             )
-        except Exception:
+        except Exception as error:
             # 理由: 保存失敗でも、release_all=Falseの次周期で期限判定から解放が再試行される。
-            pass
+            _note_suppressed("release_ledger_save", error)
 
 
 def _process_alive(pid: int) -> bool:

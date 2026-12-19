@@ -42421,7 +42421,7 @@
       "module": "ai_game_player.fail_safe_runtime",
       "path": "src/ai_game_player/fail_safe_runtime.py",
       "source_location": {
-        "end_line": 1433,
+        "end_line": 1434,
         "start_line": 1
       },
       "symbols": [
@@ -44642,7 +44642,7 @@
           "signature": "(ledger: InputLedger, *, release_all: bool, now: float) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1368,
+            "end_line": 1369,
             "start_line": 1315
           }
         },
@@ -44665,8 +44665,8 @@
           "signature": "(pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1394,
-            "start_line": 1371
+            "end_line": 1395,
+            "start_line": 1372
           }
         },
         {
@@ -44694,8 +44694,8 @@
           "signature": "(handle: int, pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1405,
-            "start_line": 1397
+            "end_line": 1406,
+            "start_line": 1398
           }
         },
         {
@@ -44729,8 +44729,8 @@
           "signature": "(virtual_key: int, input_mode: str, target_handle: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1419,
-            "start_line": 1408
+            "end_line": 1420,
+            "start_line": 1409
           }
         },
         {
@@ -44764,8 +44764,8 @@
           "signature": "(button: str, input_mode: str, target_handle: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1433,
-            "start_line": 1422
+            "end_line": 1434,
+            "start_line": 1423
           }
         }
       ]
@@ -179242,6 +179242,10 @@
           "names": [
             {
               "alias": null,
+              "name": "AtomicJsonStore"
+            },
+            {
+              "alias": null,
               "name": "FailSafeJournal"
             },
             {
@@ -179254,7 +179258,15 @@
             },
             {
               "alias": null,
+              "name": "InputLedger"
+            },
+            {
+              "alias": null,
               "name": "_note_suppressed"
+            },
+            {
+              "alias": null,
+              "name": "_release_ledger"
             }
           ]
         }
@@ -179262,10 +179274,61 @@
       "module": "tests.test_fail_safe_suppressed_diagnostics",
       "path": "tests/test_fail_safe_suppressed_diagnostics.py",
       "source_location": {
-        "end_line": 114,
+        "end_line": 162,
         "start_line": 1
       },
       "symbols": [
+        {
+          "bases": [
+            "AtomicJsonStore"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FailingWriteStore",
+          "parameters": [],
+          "qualified_name": "FailingWriteStore",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 30,
+            "start_line": 21
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "write",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "FailingWriteStore.write",
+          "return_annotation": "None",
+          "signature": "(self, value) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 30,
+            "start_line": 29
+          }
+        },
         {
           "bases": [
             "FailSafeJournal"
@@ -179284,8 +179347,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 33,
-            "start_line": 18
+            "end_line": 52,
+            "start_line": 37
           }
         },
         {
@@ -179313,8 +179376,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 21,
-            "start_line": 19
+            "end_line": 40,
+            "start_line": 38
           }
         },
         {
@@ -179360,8 +179423,8 @@
           "signature": "(self, state, reason, epoch, **kwargs) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 33,
-            "start_line": 30
+            "end_line": 52,
+            "start_line": 49
           }
         },
         {
@@ -179382,8 +179445,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 110,
-            "start_line": 40
+            "end_line": 158,
+            "start_line": 59
           }
         },
         {
@@ -179405,8 +179468,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 63,
-            "start_line": 47
+            "end_line": 82,
+            "start_line": 66
           }
         },
         {
@@ -179421,8 +179484,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 12,
-            "end_line": 51,
-            "start_line": 50
+            "end_line": 70,
+            "start_line": 69
           }
         },
         {
@@ -179444,8 +179507,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 84,
-            "start_line": 71
+            "end_line": 103,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ledger_save_failure_is_recorded_without_raising",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest.test_ledger_save_failure_is_recorded_without_raising",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 132,
+            "start_line": 111
           }
         },
         {
@@ -179467,8 +179553,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 92
+            "end_line": 145,
+            "start_line": 140
           }
         },
         {
@@ -179490,8 +179576,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 110,
-            "start_line": 105
+            "end_line": 158,
+            "start_line": 153
           }
         }
       ]
