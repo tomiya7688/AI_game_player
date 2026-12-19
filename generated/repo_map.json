@@ -89487,7 +89487,7 @@
       "module": "ai_game_player.run_control",
       "path": "src/ai_game_player/run_control.py",
       "source_location": {
-        "end_line": 155,
+        "end_line": 157,
         "start_line": 1
       },
       "symbols": [
@@ -89558,7 +89558,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 155,
+            "end_line": 157,
             "start_line": 26
           }
         },
@@ -89709,7 +89709,7 @@
           "source_location": {
             "column": 4,
             "end_line": 98,
-            "start_line": 95
+            "start_line": 96
           }
         },
         {
@@ -89830,7 +89830,7 @@
           "signature": "(self, expected_rearm_token: int | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 155,
+            "end_line": 157,
             "start_line": 153
           }
         }
@@ -253634,7 +253634,7 @@
       "module": "tests.test_run_control",
       "path": "tests/test_run_control.py",
       "source_location": {
-        "end_line": 81,
+        "end_line": 108,
         "start_line": 1
       },
       "symbols": [
@@ -253656,7 +253656,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 81,
+            "end_line": 108,
             "start_line": 7
           }
         },
@@ -253711,7 +253711,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_stop_waits_for_generation_guarded_commit",
+          "name": "test_stop_returns_while_guarded_commit_is_blocked_in_io",
           "parameters": [
             {
               "annotation": null,
@@ -253720,13 +253720,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RunControllerTest.test_stop_waits_for_generation_guarded_commit",
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 38
+            "end_line": 93,
+            "start_line": 44
           }
         },
         {
@@ -253736,13 +253736,13 @@
           "kind": "function",
           "name": "commit",
           "parameters": [],
-          "qualified_name": "RunControllerTest.test_stop_waits_for_generation_guarded_commit.commit",
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io.commit",
           "return_annotation": null,
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 51,
-            "start_line": 47
+            "end_line": 55,
+            "start_line": 52
           }
         },
         {
@@ -253752,13 +253752,52 @@
           "kind": "function",
           "name": "stop",
           "parameters": [],
-          "qualified_name": "RunControllerTest.test_stop_waits_for_generation_guarded_commit.stop",
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io.stop",
           "return_annotation": null,
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 56,
-            "start_line": 53
+            "end_line": 59,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "input_gate",
+          "parameters": [],
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io.input_gate",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 67,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_before_commit_blocks_commit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RunControllerTest.test_stop_before_commit_blocks_commit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 108,
+            "start_line": 101
           }
         }
       ]
