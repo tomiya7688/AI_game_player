@@ -68533,7 +68533,7 @@
       "module": "ai_game_player.orphan_reconciler",
       "path": "src/ai_game_player/orphan_reconciler.py",
       "source_location": {
-        "end_line": 1411,
+        "end_line": 1434,
         "start_line": 1
       },
       "symbols": [
@@ -68864,7 +68864,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1239,
+            "end_line": 1262,
             "start_line": 314
           }
         },
@@ -69854,7 +69854,7 @@
               "name": "trash"
             },
             {
-              "annotation": "str",
+              "annotation": "str | None",
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "last"
@@ -69862,7 +69862,7 @@
           ],
           "qualified_name": "OrphanReconciler._write_cursor",
           "return_annotation": "None",
-          "signature": "(self, trash: ArtifactTrash, last: str) -> None",
+          "signature": "(self, trash: ArtifactTrash, last: str | None) -> None",
           "source_location": {
             "column": 4,
             "end_line": 1075,
@@ -69933,6 +69933,41 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "_next_cursor",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "OrphanReconcilePlan",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plan"
+            },
+            {
+              "annotation": "_Applied",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "applied"
+            }
+          ],
+          "qualified_name": "OrphanReconciler._next_cursor",
+          "return_annotation": "str | None",
+          "signature": "(self, plan: OrphanReconcilePlan, applied: _Applied) -> str | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 1149,
+            "start_line": 1135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "_recheck",
           "parameters": [
             {
@@ -69977,8 +70012,8 @@
           "signature": "(self, target: OrphanCandidate, indexed: frozenset[str], pending_digests: frozenset[str], live_digests: frozenset[str], now: int) -> tuple[str | None, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 1168,
-            "start_line": 1134
+            "end_line": 1191,
+            "start_line": 1157
           }
         },
         {
@@ -70024,8 +70059,8 @@
           "signature": "(self, target: OrphanCandidate, trigger: str, trash: ArtifactTrash, applied: _Applied) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1210,
-            "start_line": 1176
+            "end_line": 1233,
+            "start_line": 1199
           }
         },
         {
@@ -70053,8 +70088,8 @@
           "signature": "(self, artifact_type: str | None) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1223,
-            "start_line": 1218
+            "end_line": 1246,
+            "start_line": 1241
           }
         },
         {
@@ -70084,8 +70119,8 @@
           "signature": "(trash: ArtifactTrash, created: set[str]) -> tuple[OrphanDeleteAudit, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1239,
-            "start_line": 1233
+            "end_line": 1262,
+            "start_line": 1256
           }
         },
         {
@@ -70106,8 +70141,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1254,
-            "start_line": 1248
+            "end_line": 1277,
+            "start_line": 1271
           }
         },
         {
@@ -70135,8 +70170,8 @@
           "signature": "(intent: TrashIntent, *, recovered: bool) -> OrphanDeleteAudit",
           "source_location": {
             "column": 0,
-            "end_line": 1276,
-            "start_line": 1263
+            "end_line": 1299,
+            "start_line": 1286
           }
         },
         {
@@ -70158,8 +70193,8 @@
           "signature": "(path: Path) -> tuple[frozenset[str], dict[str, tuple[Any, ...]], list[int]] | str",
           "source_location": {
             "column": 0,
-            "end_line": 1307,
-            "start_line": 1285
+            "end_line": 1330,
+            "start_line": 1308
           }
         },
         {
@@ -70181,8 +70216,8 @@
           "signature": "(info: os.stat_result) -> tuple[Any, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 1317,
-            "start_line": 1316
+            "end_line": 1340,
+            "start_line": 1339
           }
         },
         {
@@ -70210,8 +70245,8 @@
           "signature": "(source: LiveReferenceSource, timeout_seconds: float) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 1339,
-            "start_line": 1327
+            "end_line": 1362,
+            "start_line": 1350
           }
         },
         {
@@ -70226,8 +70261,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1334,
-            "start_line": 1330
+            "end_line": 1357,
+            "start_line": 1353
           }
         },
         {
@@ -70255,8 +70290,8 @@
           "signature": "(reconciler: OrphanReconciler, *, extra_live: Iterable[ArtifactReference] = …) -> BudgetReclaimReport",
           "source_location": {
             "column": 0,
-            "end_line": 1411,
-            "start_line": 1351
+            "end_line": 1434,
+            "start_line": 1374
           }
         }
       ]
@@ -211892,7 +211927,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 784,
+          "line": 815,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_collector"
@@ -211909,7 +211944,7 @@
       "module": "tests.test_orphan_reconciler",
       "path": "tests/test_orphan_reconciler.py",
       "source_location": {
-        "end_line": 860,
+        "end_line": 891,
         "start_line": 1
       },
       "symbols": [
@@ -213337,7 +213372,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 789,
+            "end_line": 820,
             "start_line": 591
           }
         },
@@ -213628,6 +213663,68 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_t13_cursor_does_not_skip_candidates_cut_by_lock_budget",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BoundaryTest.test_t13_cursor_does_not_skip_candidates_cut_by_lock_budget",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 733,
+            "start_line": 713
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "timer",
+          "parameters": [],
+          "qualified_name": "BoundaryTest.test_t13_cursor_does_not_skip_candidates_cut_by_lock_budget.timer",
+          "return_annotation": "float",
+          "signature": "() -> float",
+          "source_location": {
+            "column": 8,
+            "end_line": 723,
+            "start_line": 720
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_t13_cursor_does_not_skip_candidates_cut_by_max_delete_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BoundaryTest.test_t13_cursor_does_not_skip_candidates_cut_by_max_delete_count",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 742,
+            "start_line": 735
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_t13_verification_budget_defers_but_first_item_is_always_verified",
           "parameters": [
             {
@@ -213642,8 +213739,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 725,
-            "start_line": 713
+            "end_line": 756,
+            "start_line": 744
           }
         },
         {
@@ -213665,8 +213762,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 744,
-            "start_line": 727
+            "end_line": 775,
+            "start_line": 758
           }
         },
         {
@@ -213688,8 +213785,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 757,
-            "start_line": 746
+            "end_line": 788,
+            "start_line": 777
           }
         },
         {
@@ -213711,8 +213808,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 764,
-            "start_line": 759
+            "end_line": 795,
+            "start_line": 790
           }
         },
         {
@@ -213734,8 +213831,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 789,
-            "start_line": 766
+            "end_line": 820,
+            "start_line": 797
           }
         },
         {
@@ -213756,8 +213853,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 856,
-            "start_line": 792
+            "end_line": 887,
+            "start_line": 823
           }
         },
         {
@@ -213779,8 +213876,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 836,
-            "start_line": 793
+            "end_line": 867,
+            "start_line": 824
           }
         },
         {
@@ -213795,8 +213892,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 824,
-            "start_line": 804
+            "end_line": 855,
+            "start_line": 835
           }
         },
         {
@@ -213818,8 +213915,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 856,
-            "start_line": 838
+            "end_line": 887,
+            "start_line": 869
           }
         },
         {
@@ -213834,8 +213931,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 846,
-            "start_line": 844
+            "end_line": 877,
+            "start_line": 875
           }
         }
       ]
