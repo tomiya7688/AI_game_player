@@ -27,3 +27,7 @@ build/knowledge-builder/
 
 /build/planning-comparison/
 /build/expectimax/
+
+# BazaarLink / 送信同意の利用者ローカル設定（雛形は config/*.example.json）
+config/bazaarlink.json
+config/consent.json

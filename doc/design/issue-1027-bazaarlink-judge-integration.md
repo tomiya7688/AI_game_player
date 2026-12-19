@@ -1,6 +1,6 @@
 # Issue #1027 BazaarLink 接続口を判断機（#443）のフォールバックへ組み込む
 
-- Spec-Status: READY（DG-1・DG-2 は本文で確定しました。DG-3 の課金ゼロ確認だけは利用者のアカウント操作です）
+- Spec-Status: IMPLEMENTED（DG-1・DG-2 は本文で確定しました。DG-3 の課金ゼロ確認だけは利用者のアカウント操作です）
 - Depends-On: #1017（接続口。マージ済み）、#568（登録契約。マージ済み）、#1005（Claude CLI 登録。マージ済み）、#226（同意の強制。実体は未実装）、#806（送信データ区分）、#443（判断機の全体設計）
 - Decision-Gaps: DG-1（同意の粒度）、DG-2（送ってよいデータ区分）、DG-3（課金ゼロの担保）。2026-12-19 に「残件と判断事項」で決定し、DG-3 の実キー確認だけを利用者へ残しました。
 - Parent: #443、#1017
@@ -8,7 +8,7 @@
 ## 要約
 
 - 目的: #1017 で作った BazaarLink 接続口を、判断機のフォールバック順（Claude CLI、BazaarLink、降格）へ実際に配線します。既定は無効のままで、無料モデルだけを使い、課金は発生させません。
-- 状態: 設計のみです。DG-1〜DG-3 は決定済みです。この設計の承認後に、サブエージェントで実装します。
+- 状態: 実装済みです（`judge_fallback.py`・`bazaarlink_settings.py`・`consent_store.py`・登録契約の拡張）。DG-1〜DG-3 は決定済みで、実キーでの接続確認は利用者の手動操作です。
 - 最終確認日: 2026-12-19
 - 関連: [#1017 接続口の設計](issue-1017-bazaarlink-openai-compatible-fallback.md)、[#443 判断機の設計](issue-443-claude-cli-judge.md)、[#1005 Claude CLI 登録](issue-1005-claude-cli-registration.md)、[#568 外部エージェント登録](issue-568-external-agent-registration.md)、[Privacy Data Inventory](../architecture/privacy_data_inventory.md)、[#806 送信データ区分](issue-806-provider-wire-data-classes.md)
 
@@ -29,7 +29,9 @@
 |---|---|
 | `JudgeStageResult` | 1段の結果。`stage`（`claude_cli` / `bazaarlink` / `demote`）、`status`（固定コード）、`decision`（`ok` の時だけ `ActionDecision`）。 |
 | `JudgeFallbackOutcome` | 連鎖の最終結果。`decision`（または `None`）、`final_stage`、`trail`（通った段と各 `status` の並び）。本文・キーは持ちません。 |
-| `ConsentStore` | `is_granted(class_id, destination) -> bool`。保存先は利用者設定ファイルです。未設定は `False` です。 |
+| `ConsentStore` | `is_granted(data_class, destination) -> bool`（組ごと）と `is_granted_for_any_destination(data_class)`（登録検問の第一層用）。保存先は利用者の同意ファイル `config/consent.json`（`{"grants": [{"data_class": ..., "destination": ...}]}`。Git へは入れません）です。未設定・読込失敗・形式不正（1件でも不正なら全体）は `False` です。書込口は持ちません。 |
+| `JudgeFallbackRequest` | 判断依頼。`wanted_data_classes`（判断機が送りたい区分）、`summary`（区分→要約）、`allowed_action_ids`、`deadline`。 |
+| `JudgeStage` | 連鎖が呼ぶ段の契約（`name`・`destination`・`registration_id`・`capability`・`advance_statuses`・`is_enabled`・`denial_status`・`run`）。`ClaudeCliStage`（判断本体は注入。#443 の子Issueが差し込みます）と `BazaarLinkStage` があります。 |
 
 ### 設定ファイル（非秘密）
 
@@ -53,10 +55,13 @@
 - BazaarLink 段の `status` は、#1017 の `RESULT_CODES` をそのまま使います。
   - `ok` / `disabled` / `no_consent` / `no_key` / `model_rejected`
   - `rate_limited` / `deadline_exceeded` / `invalid_response` / `transport_error` / `no_candidates`
+  - 連鎖が足す `admission_denied`（登録検問の拒否。同意なしは `no_consent`、回数は `rate_limited`）
+- 連鎖の trail には、段が未設定の時の `not_configured` も入ります。`disabled`（段が無効で呼ばなかった）の段は、失敗ではなく飛ばして次へ進みます。
 - Claude 段の `status` は、次の固定コードです。
   - `claude_not_authenticated` / `claude_precheck_failed` / `claude_usage_limit`
   - `claude_timeout` / `claude_invalid_response` / `claude_admission_denied`
-- 入場拒否は #568 の `REASON_CODES` をそのまま使います。ここへ `provider_api` 用の新コードは足しません（`transport_unsupported` の条件を緩めるだけです）。
+- 入場拒否は #568 の `REASON_CODES` をそのまま使います。ここへ `provider_api` 用の新コードは足しません（`transport_unsupported` の条件を緩めるだけです）。Claude 段では、可用性の拒否（未登録・無効・実行ファイル無し・事前確認なし／期限切れ）を `claude_precheck_failed`、回数・同時実行を `claude_usage_limit`、それ以外（同意・方針・payload）を `claude_admission_denied` へ直します。
+- `provider_api` の登録は、ログイン確認（事前確認）を持たないため `admit` の事前確認を免除します（有効フラグ・キー・上限は接続口が検査します）。`argv` は空、`auth_env_name` は大文字の環境変数名の形だけを許します。
 
 ### 上限
 
@@ -129,6 +134,7 @@ flowchart TD
 ### 同意（#226）の扱い
 
 - 同意は「データ区分」と「宛先」の組に対して取ります。Claude CLI（利用者のアプリアカウント経由）と BazaarLink（上流の複数提供者へ転送されうる）は、露出する相手が異なるためです。この粒度は DG-1 で確定します。判断が出るまでの既定は、安全側の「宛先ごとに別の同意」です。
+- 同意の宛先は、Claude 段が `claude_cli`、BazaarLink 段が `base_url` のホスト名（小文字）です。登録検問（`admit`）の `consent_lookup` には区分単位の第一層として `is_granted_for_any_destination` を渡し、組ごとの検査は連鎖が段へ入る前に行います（両方を満たした時だけ送ります）。
 - `ConsentStore` は利用者設定ファイルから同意を読む最小実装です。未設定、読込失敗、形式不正はすべて「同意なし」です。例外は呼出し元へ出さず、`False` を返します（`admit` の既存の fail-closed と一致します）。
 - 同意の付与は利用者の明示操作だけで行います。エージェントやCIが書き込む経路は作りません。
 - 要求の `privacy.remote_transmission_allowed` は、`ConsentStore` が有効な同意を持つ時にだけ、判断機が `True` にして渡します。呼出し側が任意に `True` を入れる経路を作りません（同意の実体が単一の入口になります）。
@@ -234,7 +240,7 @@ flowchart TD
   2. `config/bazaarlink.json` の `billing_free_confirmed` を `true` に変えます（既定は `false`）。
   3. `false` の間は、キーを入れていても BazaarLink へ通信しません（降格します）。
   - この切替は保証ではなく、利用者が確認したことの記録です。課金の発生は BazaarLink 側のアカウント状態と無料専用設定に依存し、コードでは検証できません。そのため、既定は `false` のままです。
-  - 手順の本文は利用者向けに `doc/` の該当節へ書きます。設定雛形 `config/bazaarlink.example.json` には、各項目の意味と既定値をコメント付きで入れます。
+  - 設定雛形 `config/bazaarlink.example.json` は、設定の読込口が未知キーを拒否するため JSON のコメントを持たず、各項目の意味と既定値は上の「設定ファイル」の表が正本です。利用者は雛形を `config/bazaarlink.json` にコピーして編集します（`config/bazaarlink.json` と `config/consent.json` は Git 管理外です）。
   - 上限値の食い違い（50 か 60 units など）が残るため、既定は低い値のままです。
 
 実装の範囲は次のとおりです。(a) `TransportKind.PROVIDER_API`・`deployment_kind`・`AuthKind.ENV_VAR` の契約拡張。(b) 設定の読込口。(c) `ConsentStore`（#226 の最小実装。実体が無いため、本 Issue で作ります）。(d) `JudgeFallbackChain`。

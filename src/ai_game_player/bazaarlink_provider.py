@@ -17,11 +17,21 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from ai_game_player.external_agent_registration import (
+    AuthKind,
+    DeploymentKind,
+    ExternalAgentPermissionProfile,
+    ExternalAgentRegistration,
+    TransportKind,
+)
 from ai_game_player.models import ActionDecision
 
 # 公式で確認した値（2026-12-16）。上限は公式の食い違いのため低い方を採用する
 DEFAULT_BASE_URL = "https://api.bazaarlink.ai/v1"
 API_KEY_ENV_NAME = "BAZAARLINK_API_KEY"
+BAZAARLINK_REGISTRATION_ID = "bazaarlink"
+# 登録が宣言する送信区分の推奨値（利用者が同意した範囲で絞られる。画像・knowledgeは含めない）
+BAZAARLINK_DEFAULT_DATA_CLASSES = ("decision_context",)
 FREE_MODEL_ALLOWLIST = (
     "deepseek/deepseek-flash-free",
     "qwen/qwen3.7-flash",
@@ -178,7 +188,7 @@ def _base_url_is_safe(base_url: str) -> bool:
 # }
 def registration_descriptor(data_classes: tuple[str, ...]) -> dict[str, object]:
     return {
-        "registration_id": "bazaarlink",
+        "registration_id": BAZAARLINK_REGISTRATION_ID,
         "transport_kind": "provider_api",
         "deployment_kind": "remote_direct",
         "capabilities": ["decision"],
@@ -186,8 +196,40 @@ def registration_descriptor(data_classes: tuple[str, ...]) -> dict[str, object]:
             "may_transmit_off_device": True,
             "data_classes": list(data_classes),
         },
-        "auth": {"kind": "env", "env_name": API_KEY_ENV_NAME},
+        "auth": {"kind": "env_var", "auth_env_name": API_KEY_ENV_NAME},
     }
+
+
+# {
+#   "責務": "BazaarLink接続口の登録値（#568の契約）を作る。provider_api・remote_direct・env_varで、キーの値は持たない",
+#   "処理": ["読取専用・副作用なしのPermissionを作る", "回数の上限は1日の上限（DEFAULT_DAILY_UNITS）以内にする", "環境変数名だけを持つ登録を組み立てる"],
+#   "引数": {"data_classes": "送るprivacy区分ID（利用者が同意した範囲の内側。1件以上）", "timeout_s": "1回の最大秒数"},
+#   "戻り値": {"registration": "ExternalAgentRegistration"}
+# }
+def build_bazaarlink_registration(
+    data_classes: tuple[str, ...],
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+) -> ExternalAgentRegistration:
+    permission = ExternalAgentPermissionProfile(
+        read_only=True,
+        side_effects="none",
+        data_classes=data_classes,
+        session_policy="ephemeral",
+        max_concurrency=1,
+        max_calls_per_hour=DEFAULT_DAILY_UNITS,
+        timeout_s=timeout_s,
+    )
+    return ExternalAgentRegistration(
+        registration_id=BAZAARLINK_REGISTRATION_ID,
+        transport_kind=TransportKind.PROVIDER_API,
+        capabilities=frozenset({"decision"}),
+        permission=permission,
+        auth_kind=AuthKind.ENV_VAR,
+        modalities=frozenset({"text", "json"}),
+        provenance="bundled",
+        deployment_kind=DeploymentKind.REMOTE_DIRECT,
+        auth_env_name=API_KEY_ENV_NAME,
+    )
 
 
 # {

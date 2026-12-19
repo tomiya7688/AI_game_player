@@ -324,7 +324,9 @@
     "shattered-pixel-dungeon": "第三者ゲームの保存先ディレクトリ名。このアプリのuser dataではない",
     "settings.xml": "ホストが第三者ゲームのために書く設定ファイル名（custom_seedとintroだけ）。このアプリのuser dataではない",
     "logs": "SPDホストの子プロセスのログ置き場の名前。このアプリのuser dataではない",
-    "gradlew": "利用者が用意した第三者ゲームのビルド起動スクリプト名。読み取り・実行するだけで、書かない"
+    "gradlew": "利用者が用意した第三者ゲームのビルド起動スクリプト名。読み取り・実行するだけで、書かない",
+    "config": "利用者が編集するローカル設定ディレクトリの名前。アプリは読むだけで、user dataを書かない",
+    "bazaarlink.json": "BazaarLink接続の非秘密設定（有効フラグ・モデル・上限）。アプリは読むだけで書かず、APIキーは含まない"
   },
   "forbidden_field_names": [
     "access_token",

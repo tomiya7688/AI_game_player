@@ -288,6 +288,10 @@ classDiagram
         +_parse_decision()
         +choose()
     }
+    class BazaarLinkSettings {
+        +is_active()
+        +provider_config()
+    }
     ValueError <|-- BeliefStoreError
     class BeliefStoreError {
     }
@@ -605,6 +609,12 @@ classDiagram
         +__init__()
         +load()
         +save()
+    }
+    class ConsentStore {
+        +from_file()
+        +_grants()
+        +is_granted()
+        +is_granted_for_any_destination()
     }
     ValueError <|-- DataClassPolicyError
     class DataClassPolicyError {
@@ -975,6 +985,10 @@ classDiagram
     Enum <|-- TransportKind
     class TransportKind {
     }
+    str <|-- DeploymentKind
+    Enum <|-- DeploymentKind
+    class DeploymentKind {
+    }
     str <|-- AuthKind
     Enum <|-- AuthKind
     class AuthKind {
@@ -987,6 +1001,7 @@ classDiagram
     class ExternalAgentRegistration {
         +__post_init__()
         +_check_transport_fields()
+        +_check_auth_fields()
         +from_dict()
         +to_dict()
     }
@@ -1334,6 +1349,38 @@ classDiagram
         +_append_record()
         +_read_legacy_records()
         +_legacy_event_id()
+    }
+    class StageCall {
+    }
+    class JudgeStageResult {
+    }
+    class JudgeFallbackRequest {
+    }
+    class JudgeFallbackOutcome {
+    }
+    class JudgeStage {
+        +is_enabled()
+        +denial_status()
+        +run()
+    }
+    JudgeStage <|-- ClaudeCliStage
+    class ClaudeCliStage {
+        +__init__()
+        +is_enabled()
+        +denial_status()
+        +run()
+    }
+    JudgeStage <|-- BazaarLinkStage
+    class BazaarLinkStage {
+        +__init__()
+        +is_enabled()
+        +denial_status()
+        +run()
+    }
+    class JudgeFallbackChain {
+        +__init__()
+        +run()
+        +_run_stage()
     }
     Enum <|-- JudgeLayer
     class JudgeLayer {
