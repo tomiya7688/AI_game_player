@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ctypes
 import json
+import logging
 import math
 import os
 import subprocess
@@ -19,6 +20,34 @@ from ai_game_player.heartbeat_diagnostic import HeartbeatDiagnostics
 
 # heartbeat周期の予定専用。lease期限の判定はauthority時計（FailSafeRuntime.clock）だけを使う。
 _schedule_clock: Callable[[], float] = time.monotonic
+_LOGGER = logging.getLogger(__name__)
+
+
+# {
+#   "責務": "停止・復旧処理で握りつぶした失敗の痕跡をWARNING logへ1行残す",
+#   "処理": "例外型名を必ず記録し、文言の先頭200文字は別のtryで取得する。文言の取得に失敗したら固定文言『<メッセージ取得失敗>』を使う。記録自体が失敗しても呼出元へ例外を返さない",
+#   "引数": "site: 握りつぶし箇所の識別名, error: 握りつぶした例外",
+#   "戻り値": "なし",
+#   "副作用": "loggingへ1行出力。file I/Oとcross-process lockは使わない"
+# }
+def _note_suppressed(site: str, error: BaseException) -> None:
+    """停止処理を失敗させず、握りつぶした例外を診断logに残す。"""
+    # 理由: __str__が例外を投げる例外型があるため、型名と文言の取得を分けて保護する。
+    error_type = type(error).__name__
+    try:
+        message = str(error)[:200]
+    except Exception:
+        message = "<メッセージ取得失敗>"
+    try:
+        _LOGGER.warning(
+            "fail-safe suppressed failure site=%s error=%s message=%s",
+            site,
+            error_type,
+            message,
+        )
+    except Exception:
+        # 理由: 診断記録の失敗で停止・入力解放の処理を中断させないため、ここでは何もしない。
+        return
 
 
 # {
@@ -218,7 +247,7 @@ class AtomicJsonStore:
                 try:
                     temporary.unlink(missing_ok=True)
                 except OSError:
-                    pass
+                    pass  # 一意名の残骸で、元の保存例外を優先する
 
 
 class FailSafeJournal:
@@ -602,6 +631,7 @@ class FailSafeRuntime:
         try:
             self._heartbeat_diagnostics = HeartbeatDiagnostics() if enabled else None
         except Exception:
+            # 理由: 診断用recorderの確保失敗は診断だけOFFにし、停止・lease処理へ影響させない。
             self._heartbeat_diagnostics = None
 
     # {
@@ -972,8 +1002,8 @@ class FailSafeRuntime:
                 self.journal.record(
                     self._state, self._reason, self._epoch, timestamp=self.clock()
                 )
-            except Exception:
-                pass
+            except Exception as error:
+                _note_suppressed("adopt_lease_unreadable_journal", error)
             return False
         if str(persisted.get("epoch", "")) != self._epoch:
             return True
@@ -1016,12 +1046,19 @@ class FailSafeRuntime:
         self._release_inputs()
         self._persist_or_fail(reason, allow_state_change=False, details=details)
 
+    # {
+    #   "責務": "保持中の入力を解放callbackで戻す",
+    #   "処理": "callbackがあれば実行する。失敗は診断logへ残し、停止処理そのものは続行する",
+    #   "引数": "なし",
+    #   "戻り値": "なし",
+    #   "エラー": "callbackの例外は再送出しない（停止処理を失敗させないため）"
+    # }
     def _release_inputs(self) -> None:
         if self.release_callback is not None:
             try:
                 self.release_callback()
-            except Exception:
-                pass
+            except Exception as error:
+                _note_suppressed("release_callback", error)
 
     def _persist_or_fail(
         self,
@@ -1073,12 +1110,11 @@ class FailSafeRuntime:
         expired: list[float] = []
 
         def notify(event: str, renewed: float | None = None) -> None:
-            # 診断callbackの失敗でlease処理の結果を変えない。
             if observer is not None:
                 try:
                     observer(event, renewed)
                 except Exception:
-                    pass
+                    pass  # 診断callbackの失敗でlease処理の結果を変えない（observer自体が診断）
 
         def reject(persisted: dict[str, object], exists: bool) -> bool:
             notify("read")
@@ -1112,8 +1148,8 @@ class FailSafeRuntime:
                 self.journal.record(
                     self._state, reason, self._epoch, timestamp=self.clock()
                 )
-            except Exception:
-                pass
+            except Exception as error:
+                _note_suppressed("lease_failure_journal", error)
             return False
         if blocked is None:
             return True
@@ -1153,6 +1189,14 @@ class FailSafeRuntime:
 #   引数: [state_directory: 所有状態directory, max_runtime_seconds: 開発時の実行上限]
 #   戻り値: [int: 監視の終了code。通常期限・既存Stopの意味を変更しない]
 # }
+# {
+#   "責務": "別プロセスでleaseを監視し、期限切れや異常時に入力を解放して停止状態を残す",
+#   "処理": "leaseを周期的に読み、失効・不正・読取不能なら台帳の入力を解放してleaseとjournalをRecoveryへ更新する",
+#   "引数": "state_directory: 状態ディレクトリ, max_runtime_seconds: テスト用の最大実行秒（Noneは無期限）",
+#   "戻り値": "int: 0は通常終了または停止処理済み、2は読取不能lease由来のRecovery",
+#   "副作用": "lease.json・journal.json・input_ledger.jsonを更新し、OS入力を解放する",
+#   "エラー": "journalとleaseの保存失敗は握りつぶし、終了コードで結果を返す（痕跡は未解決事項）"
+# }
 def run_external_watchdog(
     state_directory: Path, *, max_runtime_seconds: float | None = None
 ) -> int:
@@ -1184,6 +1228,7 @@ def run_external_watchdog(
                         FailSafeState.RECOVERY_REQUIRED, "lease_unreadable", ""
                     )
                 except Exception:
+                    # 理由: 終了コード2で結果を返すため、journal失敗で監視結果を変えない。痕跡はstderrがDEVNULLのため残らない（設計書の未解決事項）。
                     pass
                 return 2
             if (
@@ -1255,6 +1300,7 @@ def run_external_watchdog(
                     timestamp=now,
                 )
             except Exception:
+                # 理由: 独立プロセスには診断の送り先が無く、stderrもDEVNULLのため痕跡は残らない（設計書の未解決事項）。終了コード0で従来どおり返す。
                 pass
             return 0
 
@@ -1265,10 +1311,19 @@ def run_external_watchdog(
         time.sleep(max(0.01, min(poll, 0.25)))
 
 
+# {
+#   "責務": "台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する",
+#   "処理": "台帳を読み、release_allまたは期限切れの入力をOS側で解放して、変更があれば台帳を書き直す",
+#   "引数": "ledger: 入力台帳, release_all: 全件解放するか, now: 判定時刻",
+#   "戻り値": "なし",
+#   "エラー": "台帳の読取失敗は解放せず戻る。台帳の保存失敗は握りつぶす（次周期で再試行）"
+# }
 def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> None:
     try:
         snapshot = ledger.snapshot()
-    except Exception:
+    except Exception as error:
+        # 理由: 台帳が読めない場合は解放対象を特定できないため、この周期は何もしない。
+        _note_suppressed("release_ledger_read", error)
         return
     mode = str(snapshot.get("input_mode", "mouse"))
     target_handle = int(snapshot.get("target_handle", 0))
@@ -1315,8 +1370,9 @@ def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> No
                     "updated_at": now,
                 }
             )
-        except Exception:
-            pass
+        except Exception as error:
+            # 理由: 保存失敗でも、release_all=Falseの次周期で期限判定から解放が再試行される。
+            _note_suppressed("release_ledger_save", error)
 
 
 def _process_alive(pid: int) -> bool:
