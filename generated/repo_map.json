@@ -42230,6 +42230,19 @@
           "level": 0,
           "line": 5,
           "local_dependencies": [],
+          "module": "logging",
+          "names": [
+            {
+              "alias": null,
+              "name": "logging"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
           "module": "math",
           "names": [
             {
@@ -42241,7 +42254,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 6,
+          "line": 7,
           "local_dependencies": [],
           "module": "os",
           "names": [
@@ -42254,7 +42267,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 7,
+          "line": 8,
           "local_dependencies": [],
           "module": "subprocess",
           "names": [
@@ -42267,7 +42280,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "sys",
           "names": [
@@ -42280,7 +42293,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [],
           "module": "threading",
           "names": [
@@ -42293,7 +42306,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "time",
           "names": [
@@ -42306,7 +42319,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -42319,7 +42332,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [],
           "module": "enum",
           "names": [
@@ -42332,7 +42345,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -42345,7 +42358,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -42362,7 +42375,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 16,
           "local_dependencies": [],
           "module": "uuid",
           "names": [
@@ -42375,7 +42388,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 17,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.cross_process_lock"
@@ -42391,7 +42404,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.heartbeat_diagnostic"
@@ -42408,10 +42421,39 @@
       "module": "ai_game_player.fail_safe_runtime",
       "path": "src/ai_game_player/fail_safe_runtime.py",
       "source_location": {
-        "end_line": 1384,
+        "end_line": 1430,
         "start_line": 1
       },
       "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_note_suppressed",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "site"
+            },
+            {
+              "annotation": "BaseException",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "_note_suppressed",
+          "return_annotation": "None",
+          "signature": "(site: str, error: BaseException) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 32
+          }
+        },
         {
           "bases": [],
           "data_model": null,
@@ -42431,8 +42473,8 @@
           "signature": "(value: object) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 39,
-            "start_line": 30
+            "end_line": 61,
+            "start_line": 52
           }
         },
         {
@@ -42454,8 +42496,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 46,
-            "start_line": 42
+            "end_line": 68,
+            "start_line": 64
           }
         },
         {
@@ -42476,8 +42518,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 78,
-            "start_line": 50
+            "end_line": 100,
+            "start_line": 72
           }
         },
         {
@@ -42499,8 +42541,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 78,
-            "start_line": 63
+            "end_line": 100,
+            "start_line": 85
           }
         },
         {
@@ -42521,8 +42563,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 112,
-            "start_line": 82
+            "end_line": 134,
+            "start_line": 104
           }
         },
         {
@@ -42544,8 +42586,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 93,
-            "start_line": 92
+            "end_line": 115,
+            "start_line": 114
           }
         },
         {
@@ -42575,8 +42617,8 @@
           "signature": "(cls, value: dict[str, object]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 112,
-            "start_line": 102
+            "end_line": 134,
+            "start_line": 124
           }
         },
         {
@@ -42597,8 +42639,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 120,
-            "start_line": 116
+            "end_line": 142,
+            "start_line": 138
           }
         },
         {
@@ -42617,8 +42659,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 221,
-            "start_line": 123
+            "end_line": 243,
+            "start_line": 145
           }
         },
         {
@@ -42646,8 +42688,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 128,
-            "start_line": 126
+            "end_line": 150,
+            "start_line": 148
           }
         },
         {
@@ -42669,8 +42711,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 132,
-            "start_line": 130
+            "end_line": 154,
+            "start_line": 152
           }
         },
         {
@@ -42692,8 +42734,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 144,
-            "start_line": 139
+            "end_line": 166,
+            "start_line": 161
           }
         },
         {
@@ -42721,8 +42763,8 @@
           "signature": "(self, value: dict[str, object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 148,
-            "start_line": 146
+            "end_line": 170,
+            "start_line": 168
           }
         },
         {
@@ -42756,8 +42798,8 @@
           "signature": "(self, value: dict[str, object] | Callable[[], dict[str, object] | None], reject: Callable[[dict[str, object], bool], bool]) -> dict[str, object] | None",
           "source_location": {
             "column": 4,
-            "end_line": 173,
-            "start_line": 158
+            "end_line": 195,
+            "start_line": 180
           }
         },
         {
@@ -42785,8 +42827,8 @@
           "signature": "(self, value: dict[str, object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 221,
-            "start_line": 181
+            "end_line": 243,
+            "start_line": 203
           }
         },
         {
@@ -42805,8 +42847,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 250,
-            "start_line": 224
+            "end_line": 272,
+            "start_line": 246
           }
         },
         {
@@ -42840,8 +42882,8 @@
           "signature": "(self, path: Path, store: AtomicJsonStore | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 227,
-            "start_line": 225
+            "end_line": 249,
+            "start_line": 247
           }
         },
         {
@@ -42863,8 +42905,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 229
+            "end_line": 252,
+            "start_line": 251
           }
         },
         {
@@ -42916,8 +42958,8 @@
           "signature": "(self, state: FailSafeState, reason: str, epoch: str, *, details: dict[str, object] | None = …, timestamp: float | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 250,
-            "start_line": 232
+            "end_line": 272,
+            "start_line": 254
           }
         },
         {
@@ -42936,8 +42978,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 348,
-            "start_line": 253
+            "end_line": 370,
+            "start_line": 275
           }
         },
         {
@@ -42977,8 +43019,8 @@
           "signature": "(self, path: Path, store: AtomicJsonStore | None = …, clock: Callable[[], float] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 265,
-            "start_line": 256
+            "end_line": 287,
+            "start_line": 278
           }
         },
         {
@@ -43012,8 +43054,8 @@
           "signature": "(self, *, target_handle: int, input_mode: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 267
+            "end_line": 295,
+            "start_line": 289
           }
         },
         {
@@ -43047,8 +43089,8 @@
           "signature": "(self, virtual_key: int, ttl_seconds: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 282,
-            "start_line": 275
+            "end_line": 304,
+            "start_line": 297
           }
         },
         {
@@ -43076,8 +43118,8 @@
           "signature": "(self, virtual_key: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 291,
-            "start_line": 284
+            "end_line": 313,
+            "start_line": 306
           }
         },
         {
@@ -43111,8 +43153,8 @@
           "signature": "(self, button: str, ttl_seconds: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 300,
-            "start_line": 293
+            "end_line": 322,
+            "start_line": 315
           }
         },
         {
@@ -43140,8 +43182,8 @@
           "signature": "(self, button: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 309,
-            "start_line": 302
+            "end_line": 331,
+            "start_line": 324
           }
         },
         {
@@ -43163,8 +43205,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 313,
-            "start_line": 311
+            "end_line": 335,
+            "start_line": 333
           }
         },
         {
@@ -43186,8 +43228,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 321,
-            "start_line": 315
+            "end_line": 343,
+            "start_line": 337
           }
         },
         {
@@ -43209,8 +43251,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 332,
-            "start_line": 323
+            "end_line": 354,
+            "start_line": 345
           }
         },
         {
@@ -43246,8 +43288,8 @@
           "signature": "(value: dict[str, object], name: str, *, integer_keys: bool) -> dict[str, float]",
           "source_location": {
             "column": 4,
-            "end_line": 348,
-            "start_line": 335
+            "end_line": 370,
+            "start_line": 357
           }
         },
         {
@@ -43266,8 +43308,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 393,
-            "start_line": 351
+            "end_line": 415,
+            "start_line": 373
           }
         },
         {
@@ -43295,8 +43337,8 @@
           "signature": "(self, state_directory: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 354
+            "end_line": 378,
+            "start_line": 376
           }
         },
         {
@@ -43318,8 +43360,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 381,
-            "start_line": 358
+            "end_line": 403,
+            "start_line": 380
           }
         },
         {
@@ -43341,8 +43383,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 393,
-            "start_line": 383
+            "end_line": 415,
+            "start_line": 405
           }
         },
         {
@@ -43361,8 +43403,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1147,
-            "start_line": 405
+            "end_line": 1175,
+            "start_line": 427
           }
         },
         {
@@ -43432,8 +43474,8 @@
           "signature": "(self, state_directory: Path, config: FailSafeConfig | None = …, *, clock: Callable[[], float] = …, journal: FailSafeJournal | None = …, lease_store: AtomicJsonStore | None = …, ledger: InputLedger | None = …, release_callback: Callable[[], None] | None = …, external_watchdog: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 468,
-            "start_line": 414
+            "end_line": 490,
+            "start_line": 436
           }
         },
         {
@@ -43457,8 +43499,8 @@
           "signature": "(self) -> FailSafeState",
           "source_location": {
             "column": 4,
-            "end_line": 473,
-            "start_line": 471
+            "end_line": 495,
+            "start_line": 493
           }
         },
         {
@@ -43482,8 +43524,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 478,
-            "start_line": 476
+            "end_line": 500,
+            "start_line": 498
           }
         },
         {
@@ -43507,8 +43549,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 483,
-            "start_line": 481
+            "end_line": 505,
+            "start_line": 503
           }
         },
         {
@@ -43532,8 +43574,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 488,
-            "start_line": 486
+            "end_line": 510,
+            "start_line": 508
           }
         },
         {
@@ -43573,8 +43615,8 @@
           "signature": "(self, *, target_pid: int, target_handle: int, session_id: str | None = …) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 504,
-            "start_line": 497
+            "end_line": 526,
+            "start_line": 519
           }
         },
         {
@@ -43614,8 +43656,8 @@
           "signature": "(self, *, target_pid: int, target_handle: int, session_id: str | None = …) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 519,
-            "start_line": 513
+            "end_line": 541,
+            "start_line": 535
           }
         },
         {
@@ -43637,8 +43679,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 538,
-            "start_line": 527
+            "end_line": 560,
+            "start_line": 549
           }
         },
         {
@@ -43684,8 +43726,8 @@
           "signature": "(self, target_pid: int, target_handle: int, session_id: str | None, *, initial_only: bool) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 591,
-            "start_line": 547
+            "end_line": 613,
+            "start_line": 569
           }
         },
         {
@@ -43713,8 +43755,8 @@
           "signature": "(self, *, enabled: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 605,
-            "start_line": 598
+            "end_line": 628,
+            "start_line": 620
           }
         },
         {
@@ -43736,8 +43778,8 @@
           "signature": "(self) -> dict[str, object] | None",
           "source_location": {
             "column": 4,
-            "end_line": 622,
-            "start_line": 612
+            "end_line": 645,
+            "start_line": 635
           }
         },
         {
@@ -43759,8 +43801,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 639,
-            "start_line": 630
+            "end_line": 662,
+            "start_line": 653
           }
         },
         {
@@ -43788,8 +43830,8 @@
           "signature": "(self, recorder: HeartbeatDiagnostics) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 689,
-            "start_line": 647
+            "end_line": 712,
+            "start_line": 670
           }
         },
         {
@@ -43817,8 +43859,8 @@
           "signature": "(event: str, renewed: float | None) -> None",
           "source_location": {
             "column": 16,
-            "end_line": 666,
-            "start_line": 658
+            "end_line": 689,
+            "start_line": 681
           }
         },
         {
@@ -43846,8 +43888,8 @@
           "signature": "(self, observed_at: float | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 723,
-            "start_line": 697
+            "end_line": 746,
+            "start_line": 720
           }
         },
         {
@@ -43893,8 +43935,8 @@
           "signature": "(self, action_id: str, *, target_pid: int, target_handle: int, session_id: str | None = …) -> FailSafeCommand",
           "source_location": {
             "column": 4,
-            "end_line": 744,
-            "start_line": 725
+            "end_line": 767,
+            "start_line": 748
           }
         },
         {
@@ -43922,8 +43964,8 @@
           "signature": "(self, command: FailSafeCommand) -> FailSafeDecision",
           "source_location": {
             "column": 4,
-            "end_line": 830,
-            "start_line": 751
+            "end_line": 853,
+            "start_line": 774
           }
         },
         {
@@ -43951,8 +43993,8 @@
           "signature": "(self, command: FailSafeCommand) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 846,
-            "start_line": 837
+            "end_line": 869,
+            "start_line": 860
           }
         },
         {
@@ -43980,8 +44022,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 850,
-            "start_line": 848
+            "end_line": 873,
+            "start_line": 871
           }
         },
         {
@@ -44009,8 +44051,8 @@
           "signature": "(self, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 854,
-            "start_line": 852
+            "end_line": 877,
+            "start_line": 875
           }
         },
         {
@@ -44038,8 +44080,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 858,
-            "start_line": 856
+            "end_line": 881,
+            "start_line": 879
           }
         },
         {
@@ -44061,8 +44103,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 882,
-            "start_line": 865
+            "end_line": 905,
+            "start_line": 888
           }
         },
         {
@@ -44084,8 +44126,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 895,
-            "start_line": 884
+            "end_line": 918,
+            "start_line": 907
           }
         },
         {
@@ -44113,8 +44155,8 @@
           "signature": "(self, interval: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 910,
-            "start_line": 904
+            "end_line": 933,
+            "start_line": 927
           }
         },
         {
@@ -44136,8 +44178,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 920,
-            "start_line": 917
+            "end_line": 943,
+            "start_line": 940
           }
         },
         {
@@ -44165,8 +44207,8 @@
           "signature": "(self, now: float) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 933,
-            "start_line": 928
+            "end_line": 956,
+            "start_line": 951
           }
         },
         {
@@ -44200,8 +44242,8 @@
           "signature": "(self, persisted: dict[str, object], exists: bool) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 948,
-            "start_line": 940
+            "end_line": 971,
+            "start_line": 963
           }
         },
         {
@@ -44223,8 +44265,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 953,
-            "start_line": 950
+            "end_line": 976,
+            "start_line": 973
           }
         },
         {
@@ -44258,8 +44300,8 @@
           "signature": "(self, persisted: dict[str, object], exists: bool) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 995,
-            "start_line": 961
+            "end_line": 1018,
+            "start_line": 984
           }
         },
         {
@@ -44299,8 +44341,8 @@
           "signature": "(self, state: FailSafeState, reason: str, *, details: dict[str, object] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1017,
-            "start_line": 1003
+            "end_line": 1040,
+            "start_line": 1026
           }
         },
         {
@@ -44322,8 +44364,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1024,
-            "start_line": 1019
+            "end_line": 1053,
+            "start_line": 1048
           }
         },
         {
@@ -44363,8 +44405,8 @@
           "signature": "(self, reason: str, *, allow_state_change: bool = …, details: dict[str, object] | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1055,
-            "start_line": 1026
+            "end_line": 1084,
+            "start_line": 1055
           }
         },
         {
@@ -44404,8 +44446,8 @@
           "signature": "(self, reason: str, *, extend_at_commit: bool = …, observer: Callable[[str, float | None], None] | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1123,
-            "start_line": 1066
+            "end_line": 1151,
+            "start_line": 1095
           }
         },
         {
@@ -44433,8 +44475,8 @@
           "signature": "(event: str, renewed: float | None = …) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 1081,
-            "start_line": 1075
+            "end_line": 1109,
+            "start_line": 1104
           }
         },
         {
@@ -44462,8 +44504,8 @@
           "signature": "(persisted: dict[str, object], exists: bool) -> bool",
           "source_location": {
             "column": 8,
-            "end_line": 1088,
-            "start_line": 1083
+            "end_line": 1116,
+            "start_line": 1111
           }
         },
         {
@@ -44478,8 +44520,8 @@
           "signature": "() -> dict[str, object] | None",
           "source_location": {
             "column": 8,
-            "end_line": 1102,
-            "start_line": 1090
+            "end_line": 1130,
+            "start_line": 1118
           }
         },
         {
@@ -44501,8 +44543,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 1144,
-            "start_line": 1125
+            "end_line": 1172,
+            "start_line": 1153
           }
         },
         {
@@ -44536,8 +44578,8 @@
           "signature": "(self, code: str, reason: str) -> FailSafeDecision",
           "source_location": {
             "column": 4,
-            "end_line": 1147,
-            "start_line": 1146
+            "end_line": 1175,
+            "start_line": 1174
           }
         },
         {
@@ -44565,8 +44607,8 @@
           "signature": "(state_directory: Path, *, max_runtime_seconds: float | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 1265,
-            "start_line": 1156
+            "end_line": 1303,
+            "start_line": 1192
           }
         },
         {
@@ -44600,8 +44642,8 @@
           "signature": "(ledger: InputLedger, *, release_all: bool, now: float) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1319,
-            "start_line": 1268
+            "end_line": 1365,
+            "start_line": 1312
           }
         },
         {
@@ -44623,8 +44665,8 @@
           "signature": "(pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1345,
-            "start_line": 1322
+            "end_line": 1391,
+            "start_line": 1368
           }
         },
         {
@@ -44652,8 +44694,8 @@
           "signature": "(handle: int, pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1356,
-            "start_line": 1348
+            "end_line": 1402,
+            "start_line": 1394
           }
         },
         {
@@ -44687,8 +44729,8 @@
           "signature": "(virtual_key: int, input_mode: str, target_handle: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1370,
-            "start_line": 1359
+            "end_line": 1416,
+            "start_line": 1405
           }
         },
         {
@@ -44722,8 +44764,8 @@
           "signature": "(button: str, input_mode: str, target_handle: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1384,
-            "start_line": 1373
+            "end_line": 1430,
+            "start_line": 1419
           }
         }
       ]
@@ -179122,6 +179164,334 @@
             "column": 4,
             "end_line": 480,
             "start_line": 447
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.fail_safe_runtime"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "ANY"
+            },
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.fail_safe_runtime"
+          ],
+          "module": "ai_game_player.fail_safe_runtime",
+          "names": [
+            {
+              "alias": null,
+              "name": "FailSafeJournal"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeRuntime"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeState"
+            },
+            {
+              "alias": null,
+              "name": "_note_suppressed"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_fail_safe_suppressed_diagnostics",
+      "path": "tests/test_fail_safe_suppressed_diagnostics.py",
+      "source_location": {
+        "end_line": 109,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "FailSafeJournal"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RaisingJournal",
+          "parameters": [],
+          "qualified_name": "RaisingJournal",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 32,
+            "start_line": 18
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "RaisingJournal.__init__",
+          "return_annotation": "None",
+          "signature": "(self, path: Path) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 21,
+            "start_line": 19
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "epoch"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "RaisingJournal.record",
+          "return_annotation": "None",
+          "signature": "(self, state, reason, epoch, **kwargs) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 32,
+            "start_line": 29
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FailSafeSuppressedDiagnosticsTest",
+          "parameters": [],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 105,
+            "start_line": 39
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_release_callback_failure_is_recorded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest.test_release_callback_failure_is_recorded",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 61,
+            "start_line": 45
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "failing_release",
+          "parameters": [],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest.test_release_callback_failure_is_recorded.failing_release",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 49,
+            "start_line": 48
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_journal_failure_in_lease_unreadable_is_recorded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest.test_journal_failure_in_lease_unreadable_is_recorded",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 81,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_note_suppressed_writes_warning_line",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest.test_note_suppressed_writes_warning_line",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_note_suppressed_survives_logger_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeSuppressedDiagnosticsTest.test_note_suppressed_survives_logger_failure",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 105,
+            "start_line": 100
           }
         }
       ]

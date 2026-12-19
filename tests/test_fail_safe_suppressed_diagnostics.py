@@ -1,0 +1,109 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import ANY, patch
+
+from ai_game_player.fail_safe_runtime import (
+    FailSafeJournal,
+    FailSafeRuntime,
+    FailSafeState,
+    _note_suppressed,
+)
+
+
+# {
+#   責務: [RaisingJournal: arm後のrecordだけ失敗させ、停止経路の握りつぶし箇所を再現する]
+#   フィールド: [armed: 失敗注入を有効にするか]
+# }
+class RaisingJournal(FailSafeJournal):
+    def __init__(self, path: Path) -> None:
+        super().__init__(path)
+        self.armed = False
+
+    # {
+    #   責務: [record: armed時だけjournal書込を失敗させる]
+    #   処理: [armedならOSErrorを送出し、そうでなければ親クラスへ委譲する]
+    #   引数: [state: 遷移先, reason: 理由, epoch: 世代] 戻り値: [なし]
+    #   エラー: [OSError: 注入した保存失敗]
+    # }
+    def record(self, state, reason, epoch, **kwargs) -> None:
+        if self.armed:
+            raise OSError("injected journal failure")
+        super().record(state, reason, epoch, **kwargs)
+
+
+# {
+#   責務: [FailSafeSuppressedDiagnosticsTest: 握りつぶした例外が診断記録へ残り、停止処理を失敗させないことを確認する]
+#   フィールド: [なし]
+# }
+class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
+    # {
+    #   責務: [test_release_callback_failure_is_recorded: 入力解放callbackの失敗を診断記録へ渡す]
+    #   処理: [失敗するcallbackでsafe_idleを実行し、記録関数が site=release_callback で呼ばれ例外が出ないことを確認する]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def test_release_callback_failure_is_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+
+            def failing_release() -> None:
+                raise RuntimeError("input stuck")
+
+            runtime = FailSafeRuntime(
+                Path(directory),
+                release_callback=failing_release,
+                external_watchdog=False,
+            )
+            with patch("ai_game_player.fail_safe_runtime._note_suppressed") as recorder:
+                runtime.safe_idle("test")
+            recorder.assert_called_once_with("release_callback", ANY)
+            self.assertIsInstance(recorder.call_args.args[1], RuntimeError)
+            self.assertEqual(runtime.state, FailSafeState.SAFE_IDLE)
+            runtime.close()
+
+    # {
+    #   責務: [test_journal_failure_in_lease_unreadable_is_recorded: 停止時のjournal保存失敗を診断記録へ渡す]
+    #   処理: [読取不能leaseを置いてから失敗journalを有効にし、記録関数が site=adopt_lease_unreadable_journal で呼ばれ、Recoveryと戻り値Falseが従来どおりであることを確認する]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def test_journal_failure_in_lease_unreadable_is_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            journal = RaisingJournal(root / "journal.json")
+            runtime = FailSafeRuntime(root, journal=journal, external_watchdog=False)
+            (root / "lease.json").write_text("{not json", encoding="utf-8")
+            journal.armed = True
+            with patch("ai_game_player.fail_safe_runtime._note_suppressed") as recorder:
+                with runtime._lock:
+                    adopted = runtime._honor_persisted_stop_locked()
+            self.assertFalse(adopted)
+            self.assertEqual(runtime.state, FailSafeState.RECOVERY_REQUIRED)
+            recorder.assert_called_once_with("adopt_lease_unreadable_journal", ANY)
+            runtime.close()
+
+    # {
+    #   責務: [test_note_suppressed_writes_warning_line: 記録関数が実logへ site・例外型を1行出すことを確認する]
+    #   処理: [assertLogsで出力を受け、site名と例外型名が含まれることを確認する]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def test_note_suppressed_writes_warning_line(self):
+        with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
+            _note_suppressed("sample_site", OSError("disk gone"))
+        text = "\n".join(logs.output)
+        self.assertIn("site=sample_site", text)
+        self.assertIn("error=OSError", text)
+
+    # {
+    #   責務: [test_note_suppressed_survives_logger_failure: 診断記録自体が失敗しても例外を返さないことを確認する]
+    #   処理: [warningを失敗させ、_note_suppressedが例外を外へ出さないことを確認する]
+    #   引数: [なし] 戻り値: [なし]
+    # }
+    def test_note_suppressed_survives_logger_failure(self):
+        with patch(
+            "ai_game_player.fail_safe_runtime._LOGGER.warning",
+            side_effect=RuntimeError("logging broken"),
+        ):
+            _note_suppressed("sample_site", OSError("disk gone"))
+
+
+if __name__ == "__main__":
+    unittest.main()
