@@ -702,7 +702,8 @@ class BoundaryTest(ReconcilerCase):
     def test_t13_cursor_reaches_later_orphans_over_several_runs(self):
         digests = sorted(self.orphan(label) for label in "abcdef")
         config = OrphanReconcilerConfig(max_candidates=2)
-        reconciler = self.make_reconciler(config=config)
+        # 実時間のlock保持上限（max_lock_hold_ms）で打ち切られないよう、時計を固定する。
+        reconciler = self.make_reconciler(config=config, timer=lambda: 0.0)
         deleted: set[str] = set()
         for _ in range(3):
             report = reconciler.reconcile(TRIGGER_EXPLICIT)

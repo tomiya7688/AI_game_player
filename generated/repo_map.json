@@ -370,7 +370,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 228,
+          "line": 230,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.windows_input"
@@ -387,7 +387,7 @@
       "module": "ai_game_player.action_executor",
       "path": "src/ai_game_player/action_executor.py",
       "source_location": {
-        "end_line": 395,
+        "end_line": 397,
         "start_line": 1
       },
       "symbols": [
@@ -480,7 +480,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 395,
+            "end_line": 397,
             "start_line": 54
           }
         },
@@ -593,7 +593,7 @@
           "signature": "(self, dry_run: bool = …, live_executor: LiveExecutor | None = …, window_handle: int | None = …, input_mode: str = …, window_process_id: int | None = …, *, safety_guard: SafetyGuard | None = …, safety_config: SafetyGuardConfig | None = …, safety_log_path: Path | None = …, emergency_stop: EmergencyStop | None = …, fail_safe_runtime: FailSafeRuntime | None = …, fail_safe_config: FailSafeConfig | None = …, fail_safe_state_directory: Path | None = …, external_watchdog: bool = …, run_controller_stop_checker: Callable[[], bool] | None = …, automated_cursor_position_callback: Callable[[tuple[int, int] | None, bool], None] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 149,
+            "end_line": 151,
             "start_line": 76
           }
         },
@@ -628,8 +628,8 @@
           "signature": "(self, candidate: ActionCandidate, fail_safe_command: FailSafeCommand | None = …) -> ExecutionResult",
           "source_location": {
             "column": 4,
-            "end_line": 260,
-            "start_line": 173
+            "end_line": 262,
+            "start_line": 175
           }
         },
         {
@@ -651,8 +651,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 269,
-            "start_line": 267
+            "end_line": 271,
+            "start_line": 269
           }
         },
         {
@@ -680,8 +680,8 @@
           "signature": "(self, state_changed: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 272,
-            "start_line": 271
+            "end_line": 274,
+            "start_line": 273
           }
         },
         {
@@ -709,8 +709,8 @@
           "signature": "(self, observed_at: float | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 281,
-            "start_line": 274
+            "end_line": 283,
+            "start_line": 276
           }
         },
         {
@@ -732,8 +732,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 285,
-            "start_line": 283
+            "end_line": 287,
+            "start_line": 285
           }
         },
         {
@@ -761,8 +761,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 292,
-            "start_line": 287
+            "end_line": 294,
+            "start_line": 289
           }
         },
         {
@@ -784,8 +784,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 305,
-            "start_line": 300
+            "end_line": 307,
+            "start_line": 302
           }
         },
         {
@@ -813,8 +813,8 @@
           "signature": "(self, check_current: Callable[[], None]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 340,
-            "start_line": 314
+            "end_line": 342,
+            "start_line": 316
           }
         },
         {
@@ -829,8 +829,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 323,
-            "start_line": 321
+            "end_line": 325,
+            "start_line": 323
           }
         },
         {
@@ -852,8 +852,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 354,
-            "start_line": 342
+            "end_line": 356,
+            "start_line": 344
           }
         },
         {
@@ -875,8 +875,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 360,
-            "start_line": 356
+            "end_line": 362,
+            "start_line": 358
           }
         },
         {
@@ -900,8 +900,8 @@
           "signature": "(self) -> FailSafeState | None",
           "source_location": {
             "column": 4,
-            "end_line": 365,
-            "start_line": 363
+            "end_line": 367,
+            "start_line": 365
           }
         },
         {
@@ -923,8 +923,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 379,
-            "start_line": 373
+            "end_line": 381,
+            "start_line": 375
           }
         },
         {
@@ -946,8 +946,8 @@
           "signature": "(self) -> TargetState | None",
           "source_location": {
             "column": 4,
-            "end_line": 387,
-            "start_line": 381
+            "end_line": 389,
+            "start_line": 383
           }
         },
         {
@@ -969,8 +969,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 395,
-            "start_line": 389
+            "end_line": 397,
+            "start_line": 391
           }
         }
       ]
@@ -89487,7 +89487,7 @@
       "module": "ai_game_player.run_control",
       "path": "src/ai_game_player/run_control.py",
       "source_location": {
-        "end_line": 155,
+        "end_line": 157,
         "start_line": 1
       },
       "symbols": [
@@ -89558,7 +89558,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 155,
+            "end_line": 157,
             "start_line": 26
           }
         },
@@ -89709,7 +89709,7 @@
           "source_location": {
             "column": 4,
             "end_line": 98,
-            "start_line": 95
+            "start_line": 96
           }
         },
         {
@@ -89830,7 +89830,7 @@
           "signature": "(self, expected_rearm_token: int | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 155,
+            "end_line": 157,
             "start_line": 153
           }
         }
@@ -129518,6 +129518,284 @@
             "column": 4,
             "end_line": 35,
             "start_line": 31
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_executor"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_executor"
+          ],
+          "module": "ai_game_player.action_executor",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionExecutor"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_action_executor_state_dir",
+      "path": "tests/test_action_executor_state_dir.py",
+      "source_location": {
+        "end_line": 75,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_FakeRuntime",
+          "parameters": [],
+          "qualified_name": "_FakeRuntime",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 17,
+            "start_line": 14
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "_FakeRuntime.__init__",
+          "return_annotation": null,
+          "signature": "(self, directory, *args, **kwargs)",
+          "source_location": {
+            "column": 4,
+            "end_line": 17,
+            "start_line": 15
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ActionExecutorStateDirTest",
+          "parameters": [],
+          "qualified_name": "ActionExecutorStateDirTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_build",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "ActionExecutorStateDirTest._build",
+          "return_annotation": null,
+          "signature": "(self, **kwargs)",
+          "source_location": {
+            "column": 4,
+            "end_line": 39,
+            "start_line": 31
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_live_without_state_location_fails_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ActionExecutorStateDirTest.test_live_without_state_location_fails_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 43,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_dry_run_and_no_window_still_construct",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ActionExecutorStateDirTest.test_dry_run_and_no_window_still_construct",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 47,
+            "start_line": 45
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_state_directory_does_not_depend_on_cwd",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ActionExecutorStateDirTest.test_state_directory_does_not_depend_on_cwd",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 71,
+            "start_line": 49
           }
         }
       ]
@@ -211627,7 +211905,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 783,
+          "line": 784,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_collector"
@@ -211644,7 +211922,7 @@
       "module": "tests.test_orphan_reconciler",
       "path": "tests/test_orphan_reconciler.py",
       "source_location": {
-        "end_line": 859,
+        "end_line": 860,
         "start_line": 1
       },
       "symbols": [
@@ -213072,7 +213350,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 788,
+            "end_line": 789,
             "start_line": 591
           }
         },
@@ -213354,7 +213632,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 710,
+            "end_line": 711,
             "start_line": 702
           }
         },
@@ -213377,8 +213655,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 724,
-            "start_line": 712
+            "end_line": 725,
+            "start_line": 713
           }
         },
         {
@@ -213400,8 +213678,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 743,
-            "start_line": 726
+            "end_line": 744,
+            "start_line": 727
           }
         },
         {
@@ -213423,8 +213701,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 756,
-            "start_line": 745
+            "end_line": 757,
+            "start_line": 746
           }
         },
         {
@@ -213446,8 +213724,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 763,
-            "start_line": 758
+            "end_line": 764,
+            "start_line": 759
           }
         },
         {
@@ -213469,8 +213747,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 788,
-            "start_line": 765
+            "end_line": 789,
+            "start_line": 766
           }
         },
         {
@@ -213491,8 +213769,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 855,
-            "start_line": 791
+            "end_line": 856,
+            "start_line": 792
           }
         },
         {
@@ -213514,8 +213792,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 835,
-            "start_line": 792
+            "end_line": 836,
+            "start_line": 793
           }
         },
         {
@@ -213530,8 +213808,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 823,
-            "start_line": 803
+            "end_line": 824,
+            "start_line": 804
           }
         },
         {
@@ -213553,8 +213831,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 855,
-            "start_line": 837
+            "end_line": 856,
+            "start_line": 838
           }
         },
         {
@@ -213569,8 +213847,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 845,
-            "start_line": 843
+            "end_line": 846,
+            "start_line": 844
           }
         }
       ]
@@ -253647,7 +253925,7 @@
       "module": "tests.test_run_control",
       "path": "tests/test_run_control.py",
       "source_location": {
-        "end_line": 81,
+        "end_line": 108,
         "start_line": 1
       },
       "symbols": [
@@ -253669,7 +253947,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 81,
+            "end_line": 108,
             "start_line": 7
           }
         },
@@ -253724,7 +254002,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_stop_waits_for_generation_guarded_commit",
+          "name": "test_stop_returns_while_guarded_commit_is_blocked_in_io",
           "parameters": [
             {
               "annotation": null,
@@ -253733,13 +254011,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RunControllerTest.test_stop_waits_for_generation_guarded_commit",
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 38
+            "end_line": 93,
+            "start_line": 44
           }
         },
         {
@@ -253749,13 +254027,13 @@
           "kind": "function",
           "name": "commit",
           "parameters": [],
-          "qualified_name": "RunControllerTest.test_stop_waits_for_generation_guarded_commit.commit",
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io.commit",
           "return_annotation": null,
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 51,
-            "start_line": 47
+            "end_line": 55,
+            "start_line": 52
           }
         },
         {
@@ -253765,13 +254043,52 @@
           "kind": "function",
           "name": "stop",
           "parameters": [],
-          "qualified_name": "RunControllerTest.test_stop_waits_for_generation_guarded_commit.stop",
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io.stop",
           "return_annotation": null,
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 56,
-            "start_line": 53
+            "end_line": 59,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "input_gate",
+          "parameters": [],
+          "qualified_name": "RunControllerTest.test_stop_returns_while_guarded_commit_is_blocked_in_io.input_gate",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 67,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_before_commit_blocks_commit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RunControllerTest.test_stop_before_commit_blocks_commit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 108,
+            "start_line": 101
           }
         }
       ]
