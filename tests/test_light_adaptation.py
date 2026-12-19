@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 import json
 from hashlib import sha256
@@ -195,7 +196,7 @@ class LightAdaptationTests(unittest.TestCase):
 
     # {
     #   "責務": "数値batchの再構成一致と改ざん拒否を確かめる",
-    #   "処理": "時間予算の検証は対象外のため、負荷で候補が破棄された時は同じbatchを再試行して再構成を比較する",
+    #   "処理": "時間予算の検証は対象外のため、light_adaptationとknowledge_promotionの時計を固定値にして負荷に依存させず、_update_batchを1回だけ呼ぶ",
     #   "引数": [],
     #   "戻り値": []
     # }
@@ -216,12 +217,16 @@ class LightAdaptationTests(unittest.TestCase):
             try:
                 for n in range(1, 5):
                     runner.enqueue(event(n))
-                # 負荷で時間予算(update_time_budget)により候補が破棄されても、
-                # 待機eventは保持されるため、候補が保持されるまで同じbatchを再試行する
-                for _ in range(50):
+                # 時計を固定し、経過時間を常に0にする。時間予算は負荷で超過せず、
+                # _last_publishは-infなので公開間隔の保護にも掛からない
+                fixed_clock = SimpleNamespace(
+                    monotonic=lambda: 10_000.0, thread_time=lambda: 0.0
+                )
+                with (
+                    patch("ai_game_player.light_adaptation.time", fixed_clock),
+                    patch("ai_game_player.knowledge_promotion.time", fixed_clock),
+                ):
                     runner._update_batch()
-                    if runner._pending is not None:
-                        break
                 self.assertIsNotNone(runner._pending, runner._reason)
                 prepared = runner._pending[0]
                 payload = runner.gate.reports.read(prepared.report)
