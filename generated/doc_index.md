@@ -144,6 +144,7 @@
 | [`doc/design/issue-974-slogan-enforcement.md`](../doc/design/issue-974-slogan-enforcement.md) | Issue 974 賢者ミスクの目的を、レビュー・設計・実装の確認項目にする | スローガンは972でREADMEと根本目標に書きました。 | #972 | 2026-12-09 |
 | [`doc/design/issue-980-human-like-input.md`](../doc/design/issue-980-human-like-input.md) | Issue 980 入力を、賢者ミスク（おばけ）らしい動かし方にする | 今の入力（X11Driver）は、マウスを瞬間移動させて即クリックし、キーは押して離すだけです。 | #980 | 2026-12-10 |
 | [`doc/design/issue-981-target-from-screen.md`](../doc/design/issue-981-target-from-screen.md) | Issue 981 操作対象の位置を、固定座標表ではなく画面から見つける | 今のSPD操作（spd_ui_layout.py）は、「start」や「welcome」などのボタンを、固定の座標表で押しています。 | #981 | 2026-12-10 |
+| [`doc/design/issue-988-executor-state-dir.md`](../doc/design/issue-988-executor-state-dir.md) | Issue 988 ActionExecutor 実入力の状態保存先をcwdに依存させない | src/ai_game_player/action_executor.py の ActionExecutor.__init__ は、実入力かつ fail_safe_runtime 未指定のとき、保存… | - | - |
 | [`doc/design/issue-989-stop-not-blocked-by-io.md`](../doc/design/issue-989-stop-not-blocked-by-io.md) | Issue 989 停止要求をロック保持下の I/O の完了から切り離す（C-002） | 案Bを採用する。 | - | - |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
 | [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |

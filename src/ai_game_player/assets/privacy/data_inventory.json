@@ -274,7 +274,7 @@
     {"site": "ai_game_player.evaluation_primitives:EvaluationLog", "data_class": "model_output", "paths": []},
     {"site": "ai_game_player.event_journal:EventJournal", "data_class": "trace", "paths": ["session_events", ".sqlite3"]},
     {"site": "ai_game_player.execution_history:ExecutionHistory", "data_class": "history", "paths": ["execution_history.json"]},
-    {"site": "ai_game_player.fail_safe_runtime:AtomicJsonStore", "data_class": "safety_audit", "paths": ["fail_safe", "journal.json", "lease.json", "input_ledger.json", ".kadoka-fail-safe"]},
+    {"site": "ai_game_player.fail_safe_runtime:AtomicJsonStore", "data_class": "safety_audit", "paths": ["fail_safe", "journal.json", "lease.json", "input_ledger.json"]},
     {"site": "ai_game_player.challenger_promotion:ChampionRegistry", "data_class": "challenger_artifact", "paths": []},
     {"site": "ai_game_player.history:HistoryStore", "data_class": "history", "paths": ["history.json"]},
     {"site": "ai_game_player.knowledge:KnowledgeStore", "data_class": "knowledge", "paths": ["knowledge.json"]},
