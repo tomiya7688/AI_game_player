@@ -199756,6 +199756,19 @@
           "level": 0,
           "line": 7,
           "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "SimpleNamespace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
           "module": "unittest.mock",
           "names": [
             {
@@ -199767,7 +199780,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "json",
           "names": [
@@ -199780,7 +199793,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [],
           "module": "hashlib",
           "names": [
@@ -199793,7 +199806,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_builder"
@@ -199809,7 +199822,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_promotion"
@@ -199825,7 +199838,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_scope"
@@ -199841,7 +199854,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.learning_identity"
@@ -199861,7 +199874,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_adaptation"
@@ -199877,7 +199890,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 20,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_adaptation_budget"
@@ -199897,7 +199910,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 23,
+          "line": 24,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_execution_projection"
@@ -199921,7 +199934,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 28,
+          "line": 29,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_utility"
@@ -199937,7 +199950,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 29,
+          "line": 30,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_mode_config"
@@ -199965,7 +199978,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 35,
+          "line": 36,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_mode_controller"
@@ -199981,7 +199994,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 36,
+          "line": 37,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.execution_receipt"
@@ -200001,7 +200014,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 37,
+          "line": 38,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_models"
@@ -200017,7 +200030,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 38,
+          "line": 39,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -200033,7 +200046,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 39,
+          "line": 40,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.pipeline"
@@ -200049,7 +200062,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 40,
+          "line": 41,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.provider"
@@ -200065,7 +200078,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 41,
+          "line": 42,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.action_executor"
@@ -200081,7 +200094,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 42,
+          "line": 43,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime",
@@ -200102,7 +200115,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 46,
+          "line": 47,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.run_control"
@@ -200118,7 +200131,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 47,
+          "line": 48,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -200134,7 +200147,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 48,
+          "line": 49,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.experience"
@@ -200150,7 +200163,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 49,
+          "line": 50,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_builder_policy"
@@ -200166,7 +200179,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 50,
+          "line": 51,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_light_validation"
@@ -200186,7 +200199,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 54,
+          "line": 55,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.artifact_store"
@@ -200202,7 +200215,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 55,
+          "line": 56,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_pending_store"
@@ -200218,7 +200231,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 57,
+          "line": 58,
           "local_dependencies": [],
           "module": "test_knowledge_builder",
           "names": [
@@ -200231,7 +200244,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 58,
+          "line": 59,
           "local_dependencies": [],
           "module": "test_knowledge_feature_adapter",
           "names": [
@@ -200245,7 +200258,7 @@
       "module": "tests.test_light_adaptation",
       "path": "tests/test_light_adaptation.py",
       "source_location": {
-        "end_line": 938,
+        "end_line": 957,
         "start_line": 1
       },
       "symbols": [
@@ -200274,8 +200287,8 @@
           "signature": "(condition, timeout = …)",
           "source_location": {
             "column": 0,
-            "end_line": 71,
-            "start_line": 65
+            "end_line": 72,
+            "start_line": 66
           }
         },
         {
@@ -200297,8 +200310,8 @@
           "signature": "(mode = …)",
           "source_location": {
             "column": 0,
-            "end_line": 79,
-            "start_line": 74
+            "end_line": 80,
+            "start_line": 75
           }
         },
         {
@@ -200332,8 +200345,8 @@
           "signature": "(sequence, *, action = …, outcome = …)",
           "source_location": {
             "column": 0,
-            "end_line": 84,
-            "start_line": 82
+            "end_line": 85,
+            "start_line": 83
           }
         },
         {
@@ -200373,8 +200386,8 @@
           "signature": "(context, *, generation = …, signature = …, status = …)",
           "source_location": {
             "column": 0,
-            "end_line": 98,
-            "start_line": 87
+            "end_line": 99,
+            "start_line": 88
           }
         },
         {
@@ -200395,8 +200408,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 934,
-            "start_line": 101
+            "end_line": 953,
+            "start_line": 102
           }
         },
         {
@@ -200418,8 +200431,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 129,
-            "start_line": 102
+            "end_line": 130,
+            "start_line": 103
           }
         },
         {
@@ -200441,8 +200454,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 174,
-            "start_line": 131
+            "end_line": 175,
+            "start_line": 132
           }
         },
         {
@@ -200464,8 +200477,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 176
+            "end_line": 195,
+            "start_line": 177
           }
         },
         {
@@ -200487,8 +200500,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 261,
-            "start_line": 196
+            "end_line": 280,
+            "start_line": 203
           }
         },
         {
@@ -200510,8 +200523,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 263
+            "end_line": 287,
+            "start_line": 282
           }
         },
         {
@@ -200533,8 +200546,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 321,
-            "start_line": 270
+            "end_line": 340,
+            "start_line": 289
           }
         },
         {
@@ -200553,8 +200566,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 285,
-            "start_line": 273
+            "end_line": 304,
+            "start_line": 292
           }
         },
         {
@@ -200576,8 +200589,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 285,
-            "start_line": 274
+            "end_line": 304,
+            "start_line": 293
           }
         },
         {
@@ -200596,8 +200609,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 290,
-            "start_line": 287
+            "end_line": 309,
+            "start_line": 306
           }
         },
         {
@@ -200621,8 +200634,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 290,
-            "start_line": 289
+            "end_line": 309,
+            "start_line": 308
           }
         },
         {
@@ -200644,8 +200657,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 373,
-            "start_line": 323
+            "end_line": 392,
+            "start_line": 342
           }
         },
         {
@@ -200667,8 +200680,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 467,
-            "start_line": 375
+            "end_line": 486,
+            "start_line": 394
           }
         },
         {
@@ -200687,8 +200700,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 400,
-            "start_line": 376
+            "end_line": 419,
+            "start_line": 395
           }
         },
         {
@@ -200710,8 +200723,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 400,
-            "start_line": 379
+            "end_line": 419,
+            "start_line": 398
           }
         },
         {
@@ -200730,8 +200743,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 408,
-            "start_line": 402
+            "end_line": 427,
+            "start_line": 421
           }
         },
         {
@@ -200759,8 +200772,8 @@
           "signature": "(self, candidate)",
           "source_location": {
             "column": 12,
-            "end_line": 408,
-            "start_line": 405
+            "end_line": 427,
+            "start_line": 424
           }
         },
         {
@@ -200782,8 +200795,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 498,
-            "start_line": 469
+            "end_line": 517,
+            "start_line": 488
           }
         },
         {
@@ -200805,8 +200818,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 531,
-            "start_line": 500
+            "end_line": 550,
+            "start_line": 519
           }
         },
         {
@@ -200828,8 +200841,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 636,
-            "start_line": 533
+            "end_line": 655,
+            "start_line": 552
           }
         },
         {
@@ -200848,8 +200861,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 550,
-            "start_line": 538
+            "end_line": 569,
+            "start_line": 557
           }
         },
         {
@@ -200871,8 +200884,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 550,
-            "start_line": 539
+            "end_line": 569,
+            "start_line": 558
           }
         },
         {
@@ -200891,8 +200904,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 556,
-            "start_line": 552
+            "end_line": 575,
+            "start_line": 571
           }
         },
         {
@@ -200920,8 +200933,8 @@
           "signature": "(self, candidate)",
           "source_location": {
             "column": 12,
-            "end_line": 556,
-            "start_line": 555
+            "end_line": 575,
+            "start_line": 574
           }
         },
         {
@@ -200943,8 +200956,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 671,
-            "start_line": 638
+            "end_line": 690,
+            "start_line": 657
           }
         },
         {
@@ -200966,8 +200979,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 693,
-            "start_line": 673
+            "end_line": 712,
+            "start_line": 692
           }
         },
         {
@@ -200989,8 +201002,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 754,
-            "start_line": 695
+            "end_line": 773,
+            "start_line": 714
           }
         },
         {
@@ -201009,8 +201022,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 710,
-            "start_line": 698
+            "end_line": 729,
+            "start_line": 717
           }
         },
         {
@@ -201032,8 +201045,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 710,
-            "start_line": 699
+            "end_line": 729,
+            "start_line": 718
           }
         },
         {
@@ -201055,8 +201068,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 798,
-            "start_line": 756
+            "end_line": 817,
+            "start_line": 775
           }
         },
         {
@@ -201090,8 +201103,8 @@
           "signature": "(operation, epoch, callback)",
           "source_location": {
             "column": 24,
-            "end_line": 782,
-            "start_line": 779
+            "end_line": 801,
+            "start_line": 798
           }
         },
         {
@@ -201113,8 +201126,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 837,
-            "start_line": 800
+            "end_line": 856,
+            "start_line": 819
           }
         },
         {
@@ -201136,8 +201149,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 854,
-            "start_line": 839
+            "end_line": 873,
+            "start_line": 858
           }
         },
         {
@@ -201159,8 +201172,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 897,
-            "start_line": 856
+            "end_line": 916,
+            "start_line": 875
           }
         },
         {
@@ -201182,8 +201195,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 923,
-            "start_line": 899
+            "end_line": 942,
+            "start_line": 918
           }
         },
         {
@@ -201205,8 +201218,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 934,
-            "start_line": 925
+            "end_line": 953,
+            "start_line": 944
           }
         }
       ]
