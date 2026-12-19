@@ -29,11 +29,11 @@
 | 6 | `run_external_watchdog`（lease_unreadable） | journal保存 | 行内コメント | 終了コード2で結果を返す |
 | 7 | `run_external_watchdog`（期限切れ等） | lease・journal保存 | 行内コメント | 下記「未解決事項」 |
 | 8 | `_release_ledger`（台帳読取） | 台帳読取 | 診断記録 `release_ledger_read` | 解放対象を特定できないため、この周期は何もしない。痕跡を残す |
-| 9 | `_release_ledger`（台帳保存） | 台帳保存 | 診断記録 `release_ledger_save` | 次周期で再試行される。保存失敗の痕跡を残す |
+| 9 | `_release_ledger`（台帳保存） | 台帳保存 | 診断記録 `release_ledger_save` | 保存に失敗しても台帳には期限付きの記録が残るため、期限が過ぎた後の周期で再び解放される（release_all=False の周期判定）。即時の再試行はしない。保存失敗の痕跡を残す |
 
 加えて、握りつぶしに当たる次の箇所に理由コメントを足した。
 
-- `configure_heartbeat_diagnostics`: 診断recorder確保の失敗を診断OFFへ戻す（停止処理に影響させない）。
+- `configure_heartbeat_diagnostics`: 診断recorder確保の失敗を診断OFFへ戻す（停止処理に影響させない）。この失敗は診断基盤の初期化失敗のため記録対象外（診断をOFFにして停止処理を守る）。
 
 値の変換の fallback（`except ValueError` で既定値へ戻す箇所など）と、`OSError` を `False` で返す箇所は、握りつぶしではないため変更しない。
 
@@ -63,7 +63,7 @@
 
 ## 未解決事項
 
-- watchdog の失敗痕跡: stderr を DEVNULL から別の記録先（ファイル等）へ変えるかは、別Issueで判断する。今回の変更範囲（停止処理の挙動）を変えないため、本Issueでは行わない。
+- 独立 watchdog の2箇所（表の箇所6・7、`run_external_watchdog` の journal・lease 保存失敗）の痕跡は、未解決事項として残す。stderr を DEVNULL から別の記録先（ファイル等）へ変えるかは、別Issueで判断する。今回の変更範囲（停止処理の挙動）を変えないため、本Issueでは行わない。
 - 動的な挙動（実際の Windows 入力解放の失敗）は未実測。
 
 ## 賢者ミスクへの寄与

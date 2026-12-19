@@ -157,6 +157,32 @@ class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
         ):
             _note_suppressed("sample_site", OSError("disk gone"))
 
+    # {
+    #   "責務": "__str__が失敗する例外でも診断記録が1件残り、例外を外へ出さないことを確認する",
+    #   "処理": "__str__が例外を投げる例外型を渡し、例外が出ないことと、WARNINGに型名と固定文言が1件出ることを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_note_suppressed_records_type_when_str_fails(self):
+        class UnprintableError(OSError):
+            # {
+            #   "責務": "__str__を失敗させ、文言取得の失敗を再現する",
+            #   "処理": "__str__で RuntimeError を送出する",
+            #   "引数": "なし",
+            #   "戻り値": "なし",
+            #   "エラー": "RuntimeError: 注入した文言取得失敗"
+            # }
+            def __str__(self) -> str:
+                raise RuntimeError("str broken")
+
+        with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
+            _note_suppressed("sample_site", UnprintableError("disk gone"))
+        self.assertEqual(len(logs.records), 1)
+        text = "\n".join(logs.output)
+        self.assertIn("site=sample_site", text)
+        self.assertIn("error=UnprintableError", text)
+        self.assertIn("<メッセージ取得失敗>", text)
+
 
 if __name__ == "__main__":
     unittest.main()
