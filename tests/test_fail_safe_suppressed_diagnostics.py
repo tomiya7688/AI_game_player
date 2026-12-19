@@ -12,8 +12,8 @@ from ai_game_player.fail_safe_runtime import (
 
 
 # {
-#   責務: [RaisingJournal: arm後のrecordだけ失敗させ、停止経路の握りつぶし箇所を再現する]
-#   フィールド: [armed: 失敗注入を有効にするか]
+#   "責務": "arm後のrecordだけ失敗させ、停止経路の握りつぶし箇所を再現する",
+#   "フィールド": "armed: 失敗注入を有効にするか"
 # }
 class RaisingJournal(FailSafeJournal):
     def __init__(self, path: Path) -> None:
@@ -21,10 +21,11 @@ class RaisingJournal(FailSafeJournal):
         self.armed = False
 
     # {
-    #   責務: [record: armed時だけjournal書込を失敗させる]
-    #   処理: [armedならOSErrorを送出し、そうでなければ親クラスへ委譲する]
-    #   引数: [state: 遷移先, reason: 理由, epoch: 世代] 戻り値: [なし]
-    #   エラー: [OSError: 注入した保存失敗]
+    #   "責務": "armed時だけjournal書込を失敗させる",
+    #   "処理": "armedならOSErrorを送出し、そうでなければ親クラスへ委譲する",
+    #   "引数": "state: 遷移先, reason: 理由, epoch: 世代",
+    #   "戻り値": "なし",
+    #   "エラー": "OSError: 注入した保存失敗"
     # }
     def record(self, state, reason, epoch, **kwargs) -> None:
         if self.armed:
@@ -33,14 +34,15 @@ class RaisingJournal(FailSafeJournal):
 
 
 # {
-#   責務: [FailSafeSuppressedDiagnosticsTest: 握りつぶした例外が診断記録へ残り、停止処理を失敗させないことを確認する]
-#   フィールド: [なし]
+#   "責務": "握りつぶした例外が診断記録へ残り、停止処理を失敗させないことを確認する",
+#   "フィールド": "なし"
 # }
 class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
     # {
-    #   責務: [test_release_callback_failure_is_recorded: 入力解放callbackの失敗を診断記録へ渡す]
-    #   処理: [失敗するcallbackでsafe_idleを実行し、記録関数が site=release_callback で呼ばれ例外が出ないことを確認する]
-    #   引数: [なし] 戻り値: [なし]
+    #   "責務": "入力解放callbackの失敗を診断記録へ渡す",
+    #   "処理": "失敗するcallbackでsafe_idleを実行し、記録関数がsite=release_callbackで呼ばれ例外が出ないことを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
     # }
     def test_release_callback_failure_is_recorded(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -61,9 +63,10 @@ class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
             runtime.close()
 
     # {
-    #   責務: [test_journal_failure_in_lease_unreadable_is_recorded: 停止時のjournal保存失敗を診断記録へ渡す]
-    #   処理: [読取不能leaseを置いてから失敗journalを有効にし、記録関数が site=adopt_lease_unreadable_journal で呼ばれ、Recoveryと戻り値Falseが従来どおりであることを確認する]
-    #   引数: [なし] 戻り値: [なし]
+    #   "責務": "停止時のjournal保存失敗を診断記録へ渡す",
+    #   "処理": "読取不能leaseを置いてから失敗journalを有効にし、記録関数がsite=adopt_lease_unreadable_journalで呼ばれ、Recoveryと戻り値Falseが従来どおりであることを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
     # }
     def test_journal_failure_in_lease_unreadable_is_recorded(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -81,9 +84,10 @@ class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
             runtime.close()
 
     # {
-    #   責務: [test_note_suppressed_writes_warning_line: 記録関数が実logへ site・例外型を1行出すことを確認する]
-    #   処理: [assertLogsで出力を受け、site名と例外型名が含まれることを確認する]
-    #   引数: [なし] 戻り値: [なし]
+    #   "責務": "記録関数が実logへsite・例外型を1行出すことを確認する",
+    #   "処理": "assertLogsで出力を受け、site名と例外型名が含まれることを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
     # }
     def test_note_suppressed_writes_warning_line(self):
         with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
@@ -93,9 +97,10 @@ class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
         self.assertIn("error=OSError", text)
 
     # {
-    #   責務: [test_note_suppressed_survives_logger_failure: 診断記録自体が失敗しても例外を返さないことを確認する]
-    #   処理: [warningを失敗させ、_note_suppressedが例外を外へ出さないことを確認する]
-    #   引数: [なし] 戻り値: [なし]
+    #   "責務": "診断記録自体が失敗しても例外を返さないことを確認する",
+    #   "処理": "warningを失敗させ、_note_suppressedが例外を外へ出さないことを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
     # }
     def test_note_suppressed_survives_logger_failure(self):
         with patch(

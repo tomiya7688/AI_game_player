@@ -24,10 +24,11 @@ _LOGGER = logging.getLogger(__name__)
 
 
 # {
-#   責務: [_note_suppressed: 停止・復旧処理で握りつぶした失敗の痕跡をWARNING logへ1行残す]
-#   処理: [site・例外型・文言の先頭200文字をloggingへ出す。記録自体が失敗しても呼出元へ例外を返さない]
-#   引数: [site: 握りつぶし箇所の識別名, error: 握りつぶした例外] 戻り値: [なし]
-#   副作用: [loggingへ1行出力。file I/Oとcross-process lockは使わない]
+#   "責務": "停止・復旧処理で握りつぶした失敗の痕跡をWARNING logへ1行残す",
+#   "処理": "site・例外型・文言の先頭200文字をloggingへ出す。記録自体が失敗しても呼出元へ例外を返さない",
+#   "引数": "site: 握りつぶし箇所の識別名, error: 握りつぶした例外",
+#   "戻り値": "なし",
+#   "副作用": "loggingへ1行出力。file I/Oとcross-process lockは使わない"
 # }
 def _note_suppressed(site: str, error: BaseException) -> None:
     """停止処理を失敗させず、握りつぶした例外を診断logに残す。"""
@@ -1040,10 +1041,11 @@ class FailSafeRuntime:
         self._persist_or_fail(reason, allow_state_change=False, details=details)
 
     # {
-    #   責務: [_release_inputs: 保持中の入力を解放callbackで戻す]
-    #   処理: [callbackがあれば実行する。失敗は診断logへ残し、停止処理そのものは続行する]
-    #   引数: [なし] 戻り値: [なし]
-    #   エラー: [callbackの例外は再送出しない（停止処理を失敗させないため）]
+    #   "責務": "保持中の入力を解放callbackで戻す",
+    #   "処理": "callbackがあれば実行する。失敗は診断logへ残し、停止処理そのものは続行する",
+    #   "引数": "なし",
+    #   "戻り値": "なし",
+    #   "エラー": "callbackの例外は再送出しない（停止処理を失敗させないため）"
     # }
     def _release_inputs(self) -> None:
         if self.release_callback is not None:
@@ -1182,12 +1184,12 @@ class FailSafeRuntime:
 #   戻り値: [int: 監視の終了code。通常期限・既存Stopの意味を変更しない]
 # }
 # {
-#   責務: [run_external_watchdog: 別プロセスでleaseを監視し、期限切れや異常時に入力を解放して停止状態を残す]
-#   処理: [leaseを周期的に読み、失効・不正・読取不能なら台帳の入力を解放してleaseと journalをRecoveryへ更新する]
-#   引数: [state_directory: 状態ディレクトリ, max_runtime_seconds: テスト用の最大実行秒（Noneは無期限）]
-#   戻り値: [int: 0は通常終了または停止処理済み、2は読取不能lease由来のRecovery]
-#   副作用: [lease.json・journal.json・input_ledger.jsonを更新し、OS入力を解放する]
-#   エラー: [journalとleaseの保存失敗は握りつぶし、終了コードで結果を返す（痕跡は未解決事項）]
+#   "責務": "別プロセスでleaseを監視し、期限切れや異常時に入力を解放して停止状態を残す",
+#   "処理": "leaseを周期的に読み、失効・不正・読取不能なら台帳の入力を解放してleaseとjournalをRecoveryへ更新する",
+#   "引数": "state_directory: 状態ディレクトリ, max_runtime_seconds: テスト用の最大実行秒（Noneは無期限）",
+#   "戻り値": "int: 0は通常終了または停止処理済み、2は読取不能lease由来のRecovery",
+#   "副作用": "lease.json・journal.json・input_ledger.jsonを更新し、OS入力を解放する",
+#   "エラー": "journalとleaseの保存失敗は握りつぶし、終了コードで結果を返す（痕跡は未解決事項）"
 # }
 def run_external_watchdog(
     state_directory: Path, *, max_runtime_seconds: float | None = None
@@ -1304,10 +1306,11 @@ def run_external_watchdog(
 
 
 # {
-#   責務: [_release_ledger: 台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する]
-#   処理: [台帳を読み、release_allまたは期限切れの入力をOS側で解放して、変更があれば台帳を書き直す]
-#   引数: [ledger: 入力台帳, release_all: 全件解放するか, now: 判定時刻] 戻り値: [なし]
-#   エラー: [台帳の読取失敗は解放せず戻る。台帳の保存失敗は握りつぶす（次周期で再試行）]
+#   "責務": "台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する",
+#   "処理": "台帳を読み、release_allまたは期限切れの入力をOS側で解放して、変更があれば台帳を書き直す",
+#   "引数": "ledger: 入力台帳, release_all: 全件解放するか, now: 判定時刻",
+#   "戻り値": "なし",
+#   "エラー": "台帳の読取失敗は解放せず戻る。台帳の保存失敗は握りつぶす（次周期で再試行）"
 # }
 def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> None:
     try:
