@@ -193,6 +193,12 @@ class LightAdaptationTests(unittest.TestCase):
             self.assertFalse(runner._pending_path.exists())
             self.assertEqual(runner.metrics.enqueued, 0)
 
+    # {
+    #   "責務": "数値batchの再構成一致と改ざん拒否を確かめる",
+    #   "処理": "時間予算の検証は対象外のため、負荷で候補が破棄された時は同じbatchを再試行して再構成を比較する",
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_report_retains_numeric_batch_for_identical_reconstruction_and_tamper_rejection(
         self,
     ):
@@ -202,13 +208,21 @@ class LightAdaptationTests(unittest.TestCase):
                 Path(directory),
                 mode_controller(),
                 identity=IDENTITY,
-                budget=LightAdaptationBudget(batch_size=4, max_update_ms=500),
+                budget=LightAdaptationBudget(
+                    batch_size=4, max_update_ms=1000, max_writes_per_minute=120
+                ),
             )
             before = runner.capture(SCOPE)
             try:
                 for n in range(1, 5):
                     runner.enqueue(event(n))
-                runner._update_batch()
+                # 負荷で時間予算(update_time_budget)により候補が破棄されても、
+                # 待機eventは保持されるため、候補が保持されるまで同じbatchを再試行する
+                for _ in range(50):
+                    runner._update_batch()
+                    if runner._pending is not None:
+                        break
+                self.assertIsNotNone(runner._pending, runner._reason)
                 prepared = runner._pending[0]
                 payload = runner.gate.reports.read(prepared.report)
                 report = json.loads(payload)
