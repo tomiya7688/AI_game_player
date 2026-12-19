@@ -320,6 +320,39 @@ class JudgeFallbackChainTest(unittest.TestCase):
         self.assertEqual(len(net.calls), 0)
         self.assertEqual(outcome.trail[-1], ("bazaarlink", "no_consent"))
 
+    def test_revoked_consent_blocks_next_chain_run(self):
+        # 同意一覧を書き換えて撤回する（ConsentStore は問合せごとに読むので次の実行から効く）
+        grants = list(BOTH)
+        chain, net, claude, _ = build(grants=grants, claude_status="claude_usage_limit")
+        first = chain.run(req(net))
+        self.assertEqual(first.final_stage, "bazaarlink")
+        self.assertEqual(len(net.calls), 1)
+
+        # BazaarLink 宛先の同意だけを撤回し、Claude 宛先の同意は残す
+        grants[:] = ONLY_CLAUDE
+        second = chain.run(req(net))
+        self.assertEqual(second.final_stage, "demote")
+        self.assertEqual(second.trail[-1], ("bazaarlink", "no_consent"))
+        # 撤回後の実行では通信が増えない
+        self.assertEqual(len(net.calls), 1)
+        self.assertEqual(claude.calls, 2)
+
+    def test_fallback_destination_without_consent_is_not_sent(self):
+        # Claude 段の宛先には同意があり、BazaarLink 段の宛先（HOST）には同意が無い
+        chain, net, claude, _ = build(
+            grants=ONLY_CLAUDE, claude_status="claude_not_authenticated"
+        )
+        outcome = chain.run(req(net))
+        # 連鎖は Claude 段から BazaarLink 段へ進むが、宛先に同意が無いので送信しない
+        self.assertEqual(
+            [name for name, _ in outcome.trail],
+            ["claude_cli", "bazaarlink"],
+        )
+        self.assertEqual(outcome.trail[-1], ("bazaarlink", "no_consent"))
+        self.assertEqual(outcome.final_stage, "demote")
+        self.assertEqual(len(net.calls), 0)
+        self.assertFalse(any(HOST in url for url, *_ in net.calls))
+
     def test_privacy_flag_derived_from_consent_only(self):
         seen = []
         net = FakeNet()
