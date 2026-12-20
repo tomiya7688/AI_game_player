@@ -281996,7 +281996,7 @@
       "module": "tests.test_status_freshness",
       "path": "tests/test_status_freshness.py",
       "source_location": {
-        "end_line": 81,
+        "end_line": 107,
         "start_line": 1
       },
       "symbols": [
@@ -282082,7 +282082,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 81,
+            "end_line": 107,
             "start_line": 36
           }
         },
@@ -282222,6 +282222,98 @@
             "column": 4,
             "end_line": 81,
             "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_utc_z_suffix_passes_within_threshold",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusFreshnessTest.test_utc_z_suffix_passes_within_threshold",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 87,
+            "start_line": 84
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_utc_z_suffix_still_fails_beyond_age_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusFreshnessTest.test_utc_z_suffix_still_fails_beyond_age_limit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_z_offset_unchanged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusFreshnessTest.test_non_z_offset_unchanged",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 99,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unparseable_head_message_unchanged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusFreshnessTest.test_unparseable_head_message_unchanged",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 107,
+            "start_line": 102
           }
         }
       ]
@@ -338894,7 +338986,7 @@
       "module": "tools.status_freshness",
       "path": "tools/status_freshness.py",
       "source_location": {
-        "end_line": 99,
+        "end_line": 103,
         "start_line": 1
       },
       "symbols": [
@@ -338986,7 +339078,7 @@
           "signature": "(text: str, git: GitRunner, max_age_days: int = …, max_commits: int = …) -> FreshnessResult",
           "source_location": {
             "column": 0,
-            "end_line": 99,
+            "end_line": 103,
             "start_line": 58
           }
         }
