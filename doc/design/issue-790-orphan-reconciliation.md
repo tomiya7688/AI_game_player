@@ -7,7 +7,7 @@ Parent: #18
 
 ## 利用者の操作
 
-利用者の操作はありません。本Issueはライブラリ API（`OrphanReconciler`・`reclaim_budget`）だけを追加し、アプリの起動・終了・定期処理からの呼出し（runtime 配線）は後続 Issue（#225 の Privacy lifecycle）で行います。配線後も自動保守として動き、画面操作は追加しません。開発者は `reconcile(trigger, dry_run=True)` で削除予定を確認できます。
+利用者の操作はありません。本Issueはライブラリ API（`OrphanReconciler`・`reclaim_budget`）だけを追加し、アプリの起動・終了・定期処理からの呼出し（runtime 配線）は後続 Issue #840（親は #225 の Privacy lifecycle）で行います。配線後も自動保守として動き、画面操作は追加しません。開発者は `reconcile(trigger, dry_run=True)` で削除予定を確認できます。
 
 ## 現状調査
 
@@ -149,7 +149,7 @@ admit・register・collect・recover・plan(手順2)・apply(手順2)は同じro
 - 走査cursorは`.orphan-trash/scan-cursor.json`（`{"schema_version":1,"last":"shard/名前"}`）です。壊れていれば先頭から走査します。
 
 - PRレビュー反映: live snapshotは別threadで期限付きに取得し（停止したsourceを待たない）、`reclaim_budget`は`reconcile`が止まったら`collect`せず、`collect`直前にlive集合を取り直す。`collect`は先頭で前回のtrash残りをsweepし、`plan()`はtrash残存byteを圧迫判定に含める。rename後のintent更新・後始末の失敗は論理削除済みとして扱い、audit（pendingでentry実在を含む）はintentから返す。stagingは削除前にshardがlink・junctionでないことを再確認する。
-- 残る制約（後続）: adapterのsnapshotの対象session・鮮度の検証と、`recover_pending`・全shard列挙のlock保持時間の分割は#225の配線時に扱う（現状は`max_lock_hold_ms`が効くのは削除ループ・sweepのみ）。
+- 残る制約（後続）: adapterのsnapshotの対象session・鮮度の検証と、`recover_pending`・全shard列挙のlock保持時間の分割は#840の配線時に扱う（現状は`max_lock_hold_ms`が効くのは削除ループ・sweepのみ）。
 
 ## 代替案と不採用理由
 
@@ -163,7 +163,7 @@ admit・register・collect・recover・plan(手順2)・apply(手順2)は同じro
 
 ## 範囲外・残件
 
-- runtimeへの接続（startup/session close/periodicの呼出し元）とJournal/Experience/Replayの`LiveReferenceSource`実装、auditの永続化先: retentionのruntime配線が未実装のため後続Issue（#225のPrivacy lifecycleから呼ぶ）。
+- runtimeへの接続（startup/session close/periodicの呼出し元）とJournal/Experience/Replayの`LiveReferenceSource`実装、auditの永続化先: retentionのruntime配線が未実装のため後続Issue #840（親は#225のPrivacy lifecycle）。
 - `corrupt_or_unknown`の隔離（quarantine）: 壊れた未索引objectは引き続き`measure`を止める。自動削除しない方針のため、運用診断と手動対応手段を後続Issueで扱う。
 - value-aware compaction、delete/export UI（#225）、remote storage。
 
