@@ -231,6 +231,72 @@ class FeasibilityTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             derive_feasibility([self._element("a", "  ")])
 
+    # メソッド test_padded_kind_raises は、前後に空白を含む kind を ValueError で拒否することを確かめる。
+
+    # {
+    #   "責務": "kind の前後に空白がある入力が ValueError になることを確かめる。",
+    #   "処理": ["前後に空白を含む kind（例 button の後ろに空白）で導出する", "ValueError になることを確かめる"],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "副作用": [],
+    #   "エラー": {},
+    #   "補足": ["空白を黙って除去せず拒否する。"]
+    # }
+    def test_padded_kind_raises(self) -> None:
+        with self.assertRaises(ValueError):
+            derive_feasibility([self._element("a", "button ")])
+        with self.assertRaises(ValueError):
+            derive_feasibility([self._element("a", " button")])
+
+    # メソッド test_duplicate_id_with_different_kind_or_enabled_raises は、種類や有効状態が違う重複を ValueError で拒否することを確かめる。
+
+    # {
+    #   "責務": "同じ element_id で kind や enabled が異なる重複が、可視性に関係なく ValueError になることを確かめる。",
+    #   "処理": ["kind が違う同じ element_id の2要素で導出する", "enabled が違う同じ element_id の2要素で導出する", "ValueError になることを確かめる"],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "副作用": [],
+    #   "エラー": {},
+    #   "補足": ["重複の判定は element_id だけで行い、他の項目の違いで回避させない。"]
+    # }
+    def test_duplicate_id_with_different_kind_or_enabled_raises(self) -> None:
+        with self.assertRaises(ValueError):
+            derive_feasibility(
+                [
+                    self._element("a", "button"),
+                    self._element("a", "text_field"),
+                ]
+            )
+        with self.assertRaises(ValueError):
+            derive_feasibility(
+                [
+                    self._element("a", "button", enabled=True),
+                    self._element("a", "button", enabled=False),
+                ]
+            )
+
+    # メソッド test_unknown_kinds_order_independent は、表に無い種類が複数あっても入力順で結果が変わらないことを確かめる。
+
+    # {
+    #   "責務": "表に無い種類が複数あるとき、入力を逆順にしても element_id 昇順の同じ結果（どちらも NONE）になることを確かめる。",
+    #   "処理": ["表に無い種類の2要素（hologram・sparkle）を作る", "正順と逆順で導出し、結果が等しいことを確かめる", "element_id 昇順と操作 NONE を確かめる"],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "副作用": [],
+    #   "エラー": {},
+    #   "補足": ["element_id と種類を入れ替えて、並び順が種類ではなく element_id で決まることも確かめる。"]
+    # }
+    def test_unknown_kinds_order_independent(self) -> None:
+        elements = [
+            self._element("z", "hologram"),
+            self._element("y", "sparkle"),
+        ]
+        forward = derive_feasibility(elements)
+        backward = derive_feasibility(list(reversed(elements)))
+        self.assertEqual(forward, backward)
+        self.assertEqual([item.element_id for item in forward], ["y", "z"])
+        self.assertTrue(all(item.operation is Operation.NONE for item in forward))
+
     # メソッド test_output_has_no_semantic_field は、出力の型に意味カテゴリのフィールドが無いことを確かめる。
 
     # {

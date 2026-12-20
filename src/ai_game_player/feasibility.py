@@ -83,11 +83,11 @@ _PRECONDITIONS_FOR_OPERATION: tuple[str, ...] = ("visible", "enabled")
 
 # {
 #   "責務": "導出の前に、要素の識別子と種類の入力が不正でないかを検査する。",
-#   "処理": ["element_id が空（空白のみを含む）なら ValueError", "element_id が重複したら ValueError", "kind が空（空白のみを含む）なら ValueError"],
+#   "処理": ["element_id が空（空白のみを含む）なら ValueError", "element_id が重複したら ValueError", "kind が空（空白のみを含む）なら ValueError", "kind の前後に空白があれば ValueError"],
 #   "引数": {"elements": "検査する観測された要素の一覧（ObservedElement の列）"},
 #   "戻り値": [],
 #   "副作用": [],
-#   "エラー": {"ValueError": "element_id の空・重複、kind の空"},
+#   "エラー": {"ValueError": "element_id の空・重複、kind の空・前後の空白"},
 #   "補足": ["非表示・無効の要素も検査対象にする。"]
 # }
 def _validate_elements(elements: list[ObservedElement]) -> None:
@@ -103,6 +103,11 @@ def _validate_elements(elements: list[ObservedElement]) -> None:
         # 空の種類は表で操作を決められないため拒否する。
         if not element.kind or not element.kind.strip():
             raise ValueError(f"kind が空です（element_id={element.element_id!r}）。")
+        # 前後に空白がある種類は表の照合で別の種類として扱われるため、黙って直さず拒否する。
+        if element.kind != element.kind.strip():
+            raise ValueError(
+                f"kind の前後に空白があります（element_id={element.element_id!r}）。"
+            )
 
 
 # 関数 derive_feasibility は、観測された要素から、できる操作の一覧を決定的に導く。
