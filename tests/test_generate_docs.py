@@ -81,3 +81,19 @@ class GenerateDocsTest(unittest.TestCase):
         for settings in ({}, {"document": 3}, {"document": ""}, "x", []):
             problems = status_freshness_problems(root, {"status_freshness": settings})
             self.assertEqual(len(problems), 1)
+
+    # documentが絶対パスや「..」を含む場合は、読まずに問題として返ることを確かめる
+    def test_status_freshness_document_outside_repo_returns_problem(self):
+        root = Path(tempfile.gettempdir())
+        for name in (
+            "/etc/passwd",
+            "C:/Windows/win.ini",
+            "../x.md",
+            "a/../../x.md",
+            "..\\x.md",
+        ):
+            problems = status_freshness_problems(
+                root, {"status_freshness": {"document": name}}
+            )
+            self.assertEqual(len(problems), 1)
+            self.assertIn("相対パス", problems[0])

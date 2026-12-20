@@ -51,7 +51,7 @@ def run_git(root: Path, args: list[str]) -> str | None:
 
 # {
 #   "責務": {"check_status_freshness": "文書の確認日・基準コミットを読み、日数とコミット数の閾値で古さを判定する"},
-#   "処理": ["見出しの確認日と基準を正規表現で読む。読めなければ失敗", "HEADのコミット日時を取り、日数差が上限を超えたら失敗", "コミット数を数え、上限を超えたら失敗", "数えられない時、浅い取得（shallow）なら日数のみで判定しnoticeに残す", "浅い取得でなければ（無効なコミット・git失敗・数字でない出力）失敗にする"],
+#   "処理": ["見出しの確認日と基準を正規表現で読む。読めなければ失敗", "HEADのコミット日時を取り、日数差が上限を超えたら失敗", "コミット数を数え、上限を超えたら失敗", "数えられない時、基準コミットが存在せず浅い取得（shallow）の場合だけ日数のみで判定しnoticeに残す", "基準が存在する・浅い取得でない・git失敗（None）・数字でない出力は失敗にする"],
 #   "引数": {"text": "文書の本文", "git": "git実行の関数。引数のリストから標準出力かNoneを返す", "max_age_days": "日数の上限", "max_commits": "コミット数の上限"},
 #   "戻り値": {"FreshnessResult": "判定結果"}
 # }
@@ -86,9 +86,13 @@ def check_status_freshness(
         if behind > max_commits:
             problems.append(f"基準からHEADまで{behind}コミット（上限{max_commits}）")
     else:
+        # 基準コミットの存在を確かめる。存在するのに数えられないなら取得失敗として扱う
+        base_exists = (
+            git(["cat-file", "-e", f"{match.group(2)}^{{commit}}"]) is not None
+        )
         shallow = git(["rev-parse", "--is-shallow-repository"])
-        if shallow is not None and shallow.strip() == "true":
-            # 浅い取得では基準コミットが無いのが正常なので、日数のみで判定する
+        if not base_exists and shallow is not None and shallow.strip() == "true":
+            # 浅い取得で基準コミットが無い場合だけ、日数のみで判定する
             notice = "浅い取得のためコミット数の検査を省略しました（日数のみで判定）"
         else:
             problems.append("基準からHEADまでのコミット数を取得できません")

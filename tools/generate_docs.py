@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Callable
 
 try:
@@ -107,7 +107,7 @@ def stale_documents(documents: list[GeneratedDocument]) -> list[Path]:
 
 # {
 #   "責務": {"status_freshness_problems": "実装状況の正本の鮮度検査を行い、問題の一覧を返す"},
-#   "処理": ["設定にstatus_freshnessが無ければ検査しない", "設定が辞書でない・documentが空でない文字列でなければ問題として返す", "文書が無ければ問題として返す", "check_status_freshnessで判定する"],
+#   "処理": ["設定にstatus_freshnessが無ければ検査しない", "設定が辞書でない・documentが空でない文字列でなければ問題として返す", "documentが絶対パス・..を含む場合は問題として返す", "文書が無ければ問題として返す", "check_status_freshnessで判定する"],
 #   "引数": {"root": "プロジェクトのルート", "config": "読み込んだ設定"},
 #   "戻り値": {"list[str]": "問題の説明。空なら問題なし"}
 # }
@@ -120,7 +120,19 @@ def status_freshness_problems(root: Path, config: dict) -> list[str]:
     name = settings.get("document")
     if not isinstance(name, str) or not name.strip():
         return ["status_freshness.documentが空でない文字列ではありません"]
-    document = root / name
+    # リポジトリ外を読ませないため、相対パスで「..」を含まないものに限る
+    relative = Path(name)
+    if (
+        relative.is_absolute()
+        or name.startswith(("/", "\\"))
+        or PureWindowsPath(name).is_absolute()
+        or ".." in relative.parts
+        or ".." in PureWindowsPath(name).parts
+    ):
+        return [
+            f"status_freshness.documentはリポジトリ内の相対パスで指定してください: {name}"
+        ]
+    document = root / relative
     if not document.exists():
         return [f"{name}がありません"]
     result = check_status_freshness(

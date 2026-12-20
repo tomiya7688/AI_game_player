@@ -188279,7 +188279,7 @@
       "module": "tests.test_generate_docs",
       "path": "tests/test_generate_docs.py",
       "source_location": {
-        "end_line": 83,
+        "end_line": 99,
         "start_line": 1
       },
       "symbols": [
@@ -188301,7 +188301,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 83,
+            "end_line": 99,
             "start_line": 14
           }
         },
@@ -188349,6 +188349,29 @@
             "column": 4,
             "end_line": 83,
             "start_line": 78
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_status_freshness_document_outside_repo_returns_problem",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenerateDocsTest.test_status_freshness_document_outside_repo_returns_problem",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 99,
+            "start_line": 86
           }
         }
       ]
@@ -281876,7 +281899,7 @@
       "module": "tests.test_status_freshness",
       "path": "tests/test_status_freshness.py",
       "source_location": {
-        "end_line": 62,
+        "end_line": 81,
         "start_line": 1
       },
       "symbols": [
@@ -281904,14 +281927,20 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "shallow"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "base_exists"
             }
           ],
           "qualified_name": "_fake_git",
           "return_annotation": null,
-          "signature": "(head: str | None, count: str | None, shallow: str | None = …)",
+          "signature": "(head: str | None, count: str | None, shallow: str | None = …, base_exists: bool = …)",
           "source_location": {
             "column": 0,
-            "end_line": 22,
+            "end_line": 29,
             "start_line": 14
           }
         },
@@ -281934,8 +281963,8 @@
           "signature": "(args: list[str]) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 20,
-            "start_line": 15
+            "end_line": 27,
+            "start_line": 20
           }
         },
         {
@@ -281956,8 +281985,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 62,
-            "start_line": 29
+            "end_line": 81,
+            "start_line": 36
           }
         },
         {
@@ -281979,8 +282008,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 35,
-            "start_line": 31
+            "end_line": 42,
+            "start_line": 38
           }
         },
         {
@@ -282002,8 +282031,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 40,
-            "start_line": 37
+            "end_line": 47,
+            "start_line": 44
           }
         },
         {
@@ -282011,7 +282040,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_shallow_clone_uses_age_only_with_notice",
+          "name": "test_shallow_clone_without_base_uses_age_only_with_notice",
           "parameters": [
             {
               "annotation": null,
@@ -282020,36 +282049,59 @@
               "name": "self"
             }
           ],
-          "qualified_name": "StatusFreshnessTest.test_shallow_clone_uses_age_only_with_notice",
+          "qualified_name": "StatusFreshnessTest.test_shallow_clone_without_base_uses_age_only_with_notice",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 48,
-            "start_line": 42
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "method",
-          "name": "test_rev_list_failure_outside_shallow_fails",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "self"
-            }
-          ],
-          "qualified_name": "StatusFreshnessTest.test_rev_list_failure_outside_shallow_fails",
-          "return_annotation": null,
-          "signature": "(self)",
-          "source_location": {
-            "column": 4,
-            "end_line": 56,
+            "end_line": 58,
             "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rev_list_failure_with_existing_base_fails",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusFreshnessTest.test_rev_list_failure_with_existing_base_fails",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 67,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_base_outside_shallow_fails",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StatusFreshnessTest.test_missing_base_outside_shallow_fails",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 70
           }
         },
         {
@@ -282071,8 +282123,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 62,
-            "start_line": 58
+            "end_line": 81,
+            "start_line": 77
           }
         }
       ]
@@ -314097,6 +314149,10 @@
             {
               "alias": null,
               "name": "Path"
+            },
+            {
+              "alias": null,
+              "name": "PureWindowsPath"
             }
           ]
         },
@@ -314299,7 +314355,7 @@
       "module": "tools.generate_docs",
       "path": "tools/generate_docs.py",
       "source_location": {
-        "end_line": 170,
+        "end_line": 182,
         "start_line": 1
       },
       "symbols": [
@@ -314464,7 +314520,7 @@
           "signature": "(root: Path, config: dict) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 129,
+            "end_line": 141,
             "start_line": 114
           }
         },
@@ -314480,8 +314536,8 @@
           "signature": "() -> int",
           "source_location": {
             "column": 0,
-            "end_line": 166,
-            "start_line": 132
+            "end_line": 178,
+            "start_line": 144
           }
         }
       ]
@@ -338741,7 +338797,7 @@
       "module": "tools.status_freshness",
       "path": "tools/status_freshness.py",
       "source_location": {
-        "end_line": 95,
+        "end_line": 99,
         "start_line": 1
       },
       "symbols": [
@@ -338833,7 +338889,7 @@
           "signature": "(text: str, git: GitRunner, max_age_days: int = …, max_commits: int = …) -> FreshnessResult",
           "source_location": {
             "column": 0,
-            "end_line": 95,
+            "end_line": 99,
             "start_line": 58
           }
         }

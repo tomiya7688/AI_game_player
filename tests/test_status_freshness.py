@@ -8,15 +8,22 @@ DOC = "**確認日：2026-12-01。統合ソース基準：`abcdef1234`。** 本�
 # {
 #   "責務": {"_fake_git": "git実行を差し替える関数を作る"},
 #   "処理": ["log引数にはHEAD日時、rev-parseには浅い取得か、rev-listにはコミット数を返す"],
-#   "引数": {"head": "HEADの日時文字列", "count": "コミット数の文字列。Noneなら基準が解決できない", "shallow": "is-shallow-repositoryの出力。Noneなら取得失敗"},
+#   "引数": {"base_exists": "基準コミットが存在するか", "head": "HEADの日時文字列", "count": "コミット数の文字列。Noneなら基準が解決できない", "shallow": "is-shallow-repositoryの出力。Noneなら取得失敗"},
 #   "戻り値": {"callable": "GitRunner互換の関数"}
 # }
-def _fake_git(head: str | None, count: str | None, shallow: str | None = "false"):
+def _fake_git(
+    head: str | None,
+    count: str | None,
+    shallow: str | None = "false",
+    base_exists: bool = True,
+):
     def run(args: list[str]) -> str | None:
         if args[0] == "log":
             return head
         if args[0] == "rev-parse":
             return shallow
+        if args[0] == "cat-file":
+            return "" if base_exists else None
         return count
 
     return run
@@ -39,21 +46,33 @@ class StatusFreshnessTest(unittest.TestCase):
         self.assertTrue(check_status_freshness(DOC, _fake_git(head, "400")).ok)
         self.assertFalse(check_status_freshness(DOC, _fake_git(head, "401")).ok)
 
-    def test_shallow_clone_uses_age_only_with_notice(self):
+    # 基準が存在せず浅い取得の時だけ、日数のみで判定してnoticeを残す
+    def test_shallow_clone_without_base_uses_age_only_with_notice(self):
         head = "2026-12-02T00:00:00+09:00"
-        result = check_status_freshness(DOC, _fake_git(head, None, "true"))
+        result = check_status_freshness(DOC, _fake_git(head, None, "true", False))
         self.assertTrue(result.ok)
         self.assertNotEqual(result.notice, "")
         late = "2026-12-30T00:00:00+09:00"
-        self.assertFalse(check_status_freshness(DOC, _fake_git(late, None, "true")).ok)
+        self.assertFalse(
+            check_status_freshness(DOC, _fake_git(late, None, "true", False)).ok
+        )
 
-    def test_rev_list_failure_outside_shallow_fails(self):
+    # 基準が存在するのに数えられない場合は、浅い取得でも失敗にする
+    def test_rev_list_failure_with_existing_base_fails(self):
         head = "2026-12-02T00:00:00+09:00"
         for count in (None, "abc", ""):
-            for shallow in ("false", None):
+            for shallow in ("true", "false", None):
                 result = check_status_freshness(DOC, _fake_git(head, count, shallow))
                 self.assertFalse(result.ok)
                 self.assertEqual(result.notice, "")
+
+    # 基準が無くても浅い取得でなければ（false・取得失敗）失敗にする
+    def test_missing_base_outside_shallow_fails(self):
+        head = "2026-12-02T00:00:00+09:00"
+        for shallow in ("false", None):
+            result = check_status_freshness(DOC, _fake_git(head, None, shallow, False))
+            self.assertFalse(result.ok)
+            self.assertEqual(result.notice, "")
 
     def test_malformed_document_or_head_fails(self):
         head = "2026-12-02T00:00:00+09:00"
