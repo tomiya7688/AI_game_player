@@ -281849,7 +281849,7 @@
       "module": "tests.test_status_freshness",
       "path": "tests/test_status_freshness.py",
       "source_location": {
-        "end_line": 43,
+        "end_line": 47,
         "start_line": 1
       },
       "symbols": [
@@ -281923,8 +281923,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 43,
-            "start_line": 21
+            "end_line": 47,
+            "start_line": 25
           }
         },
         {
@@ -281946,8 +281946,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 26,
-            "start_line": 22
+            "end_line": 30,
+            "start_line": 26
           }
         },
         {
@@ -281969,8 +281969,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 31,
-            "start_line": 28
+            "end_line": 35,
+            "start_line": 32
           }
         },
         {
@@ -281992,8 +281992,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 37,
-            "start_line": 33
+            "end_line": 41,
+            "start_line": 37
           }
         },
         {
@@ -282015,8 +282015,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 43,
-            "start_line": 39
+            "end_line": 47,
+            "start_line": 43
           }
         }
       ]
