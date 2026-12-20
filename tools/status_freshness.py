@@ -18,13 +18,14 @@ GitRunner = Callable[[list[str]], "str | None"]
 
 
 # {
-#   "責務": {"FreshnessResult": "鮮度検査の結果。okと、失敗の理由の一覧を持つ"},
-#   "フィールド": {"ok": "閾値内で形式も正しければTrue", "problems": "失敗の理由（日本語）の一覧"}
+#   "責務": {"FreshnessResult": "鮮度検査の結果。okと、失敗の理由の一覧、検査を省いた事実の通知を持つ"},
+#   "フィールド": {"ok": "閾値内で形式も正しければTrue", "problems": "失敗の理由（日本語）の一覧", "notice": "コミット数の検査を省略した場合の説明。省略しなければ空文字"}
 # }
 @dataclass(frozen=True)
 class FreshnessResult:
     ok: bool
     problems: tuple[str, ...]
+    notice: str = ""
 
 
 # {
@@ -50,7 +51,7 @@ def run_git(root: Path, args: list[str]) -> str | None:
 
 # {
 #   "責務": {"check_status_freshness": "文書の確認日・基準コミットを読み、日数とコミット数の閾値で古さを判定する"},
-#   "処理": ["見出しの確認日と基準を正規表現で読む。読めなければ失敗", "HEADのコミット日時を取り、日数差が上限を超えたら失敗", "基準コミットが解決できる時だけコミット数を数え、上限を超えたら失敗", "解決できない時（浅い取得）はコミット数の検査を飛ばす"],
+#   "処理": ["見出しの確認日と基準を正規表現で読む。読めなければ失敗", "HEADのコミット日時を取り、日数差が上限を超えたら失敗", "コミット数を数え、上限を超えたら失敗", "数えられない時、浅い取得（shallow）なら日数のみで判定しnoticeに残す", "浅い取得でなければ（無効なコミット・git失敗・数字でない出力）失敗にする"],
 #   "引数": {"text": "文書の本文", "git": "git実行の関数。引数のリストから標準出力かNoneを返す", "max_age_days": "日数の上限", "max_commits": "コミット数の上限"},
 #   "戻り値": {"FreshnessResult": "判定結果"}
 # }
@@ -79,8 +80,16 @@ def check_status_freshness(
     if age > max_age_days:
         problems.append(f"確認日がHEADより{age}日古い（上限{max_age_days}日）")
     count_text = git(["rev-list", "--count", f"{match.group(2)}..HEAD"])
+    notice = ""
     if count_text is not None and count_text.strip().isdigit():
         behind = int(count_text.strip())
         if behind > max_commits:
             problems.append(f"基準からHEADまで{behind}コミット（上限{max_commits}）")
-    return FreshnessResult(not problems, tuple(problems))
+    else:
+        shallow = git(["rev-parse", "--is-shallow-repository"])
+        if shallow is not None and shallow.strip() == "true":
+            # 浅い取得では基準コミットが無いのが正常なので、日数のみで判定する
+            notice = "浅い取得のためコミット数の検査を省略しました（日数のみで判定）"
+        else:
+            problems.append("基準からHEADまでのコミット数を取得できません")
+    return FreshnessResult(not problems, tuple(problems), notice)

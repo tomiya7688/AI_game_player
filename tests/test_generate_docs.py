@@ -3,7 +3,12 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from tools.generate_docs import generated_documents, stale_documents, write_documents
+from tools.generate_docs import (
+    generated_documents,
+    stale_documents,
+    status_freshness_problems,
+    write_documents,
+)
 
 
 class GenerateDocsTest(unittest.TestCase):
@@ -68,3 +73,11 @@ class GenerateDocsTest(unittest.TestCase):
                     root / "generated" / "repo_map.json",
                 ],
             )
+
+    # status_freshnessの設定が欠落・不正な型でも例外にならず、問題として返ることを確かめる
+    def test_status_freshness_bad_settings_return_problems(self):
+        root = Path(tempfile.gettempdir())
+        self.assertEqual(status_freshness_problems(root, {}), [])
+        for settings in ({}, {"document": 3}, {"document": ""}, "x", []):
+            problems = status_freshness_problems(root, {"status_freshness": settings})
+            self.assertEqual(len(problems), 1)

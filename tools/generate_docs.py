@@ -107,7 +107,7 @@ def stale_documents(documents: list[GeneratedDocument]) -> list[Path]:
 
 # {
 #   "責務": {"status_freshness_problems": "実装状況の正本の鮮度検査を行い、問題の一覧を返す"},
-#   "処理": ["設定にstatus_freshnessが無ければ検査しない", "文書が無ければ問題として返す", "check_status_freshnessで判定する"],
+#   "処理": ["設定にstatus_freshnessが無ければ検査しない", "設定が辞書でない・documentが空でない文字列でなければ問題として返す", "文書が無ければ問題として返す", "check_status_freshnessで判定する"],
 #   "引数": {"root": "プロジェクトのルート", "config": "読み込んだ設定"},
 #   "戻り値": {"list[str]": "問題の説明。空なら問題なし"}
 # }
@@ -115,9 +115,14 @@ def status_freshness_problems(root: Path, config: dict) -> list[str]:
     settings = config.get("status_freshness")
     if settings is None:
         return []
-    document = root / settings["document"]
+    if not isinstance(settings, dict):
+        return ["status_freshnessの設定が辞書ではありません"]
+    name = settings.get("document")
+    if not isinstance(name, str) or not name.strip():
+        return ["status_freshness.documentが空でない文字列ではありません"]
+    document = root / name
     if not document.exists():
-        return [f"{settings['document']}がありません"]
+        return [f"{name}がありません"]
     result = check_status_freshness(
         document.read_text(encoding="utf-8"), lambda args: run_git(root, args)
     )
