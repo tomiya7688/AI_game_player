@@ -48,7 +48,7 @@ GC の走査時間は、Decision の hot path を直接は止めない（`reques
   - `plan(live_references)`: `plan_from_scan(self.scan(), live_references)` と同じ結果を返す（公開 API は変えない）。
   - `collect_planned(plan, index_fingerprint)`（新規、`@_serialized`）: 索引 bytes を読み直し、指紋が一致する時だけ `plan` を適用する。一致しなければ `RetentionIndexChangedError` を投げ、何も変えない。
   - `collect(live_references)`: 内部を `scan` → `plan_from_scan` → `collect_planned` の順に変える。外から見た結果は変えない。
-  - metadata の読取キャッシュ: キーを（ファイルのパス、`st_mtime_ns`、`st_size`）とし、コレクタのインスタンスに保持する。変わっていない metadata は読まない。
+  - metadata の読取キャッシュ: キーを digest（`sha256.<digest>`、object のパスに含まれる値）とし、コレクタのインスタンスに保持する。object は digest をパスにして置かれ、`read_metadata` が読むたびに digest を照合するため（`artifact_store.py`）、同じ digest の metadata は変わらない。mtime とサイズは使わない。
 - `runtime/retention_adapter.py`: `plan` と `collect` の代わりに `scan` → `plan_from_scan` → `collect_planned` を使う。`collect_live` の組み立ては変えない。指紋不一致は `SkippedRetention("index_changed")` にする。
 
 ## 入出力（API・データ形式）
@@ -62,10 +62,10 @@ GC の走査時間は、Decision の hot path を直接は止めない（`reques
 1. `scan()` で索引を読み、指紋を取る。`_measure_usage` は同じ entries から1回だけ行う。
 2. `plan_from_scan` で計画を作る。
 3. Adapter は `collect_live` を組み立て、`collect_planned(plan, scan.index_fingerprint)` を呼ぶ。
-4. `collect_planned` は lock の中で索引 bytes を読み直し、指紋を比べる。
+4. `collect_planned` は lock の中で索引 bytes を読み直し、指紋を比べる。索引を書くのは `register`・`set_protected`・`collect` の3つだけで、どれも `@_serialized` により同じ root lock（`retention_root_lock`、root 単位の OS advisory lock）を取る。そのため、この lock の中で照合と置換が直列になる。
    - 一致: 索引を原子的に置換してから object を削除する（#164 の順序を守る）。
    - 不一致: 何も変えずに `RetentionIndexChangedError` を投げる。Adapter は今回の GC を飛ばし、次の trigger を待つ。
-5. 既知の制限: `collect_planned` は object の metadata を読み直しません。metadata は Artifact の登録時に一度だけ書かれ、以後変わらない前提です。未索引 Artifact の byte 数は走査時の値を使います。hard limit の判定だけに影響し、削除の安全性には影響しません。
+5. 既知の制限: `collect_planned` は object の metadata を読み直しません。object は digest をパスにした不変の配置で、metadata の内容が変わると別の digest になるためです。未索引 Artifact の byte 数は走査時の値を使います。hard limit の判定だけに影響し、削除の安全性には影響しません。
 
 ## テスト（受入条件と1対1）
 
@@ -74,8 +74,8 @@ GC の走査時間は、Decision の hot path を直接は止めない（`reques
 - T1 同値性: 固定の索引（300 entries 相当、実 Artifact を使う）で、旧 `collect` と新経路の削除結果を比べます。
   比べる値は `removed_entries`、`deleted_artifacts`、索引の bytes です。3つとも一致することを確かめます。
 - T2 指紋不一致: `scan` の後、別の書込みで索引を変えてから `collect_planned` を呼びます。`RetentionIndexChangedError` になり、索引と object は変わりません。
-- T3 読取回数: metadata の読取を数えるカウンタを差し込みます。GC 1回で各 entry の metadata 読取は1回だけです。
-- T4 キャッシュ: 2回目の `scan` で、変えていない entry の metadata は読まれません（カウンタで確認）。1件だけ変えると、読まれるのはその1件です。
+- T3 読取回数（cold）: 新しいコレクタで GC 1回を行い、metadata 読取のカウンタと索引読取のカウンタを数えます。各 entry の metadata 読取は1回、索引読取は `scan` の1回だけです。
+- T4 読取回数（warm）: 同じコレクタで2回目の GC を行います。変えていない entry の metadata 読取は0回です（キャッシュ）。新しく登録された1件だけ読取が1回増えます。索引読取は、GC ごとに1回だけです。
 - T5 予算判定: `over_budget` と `over_hard_limit` の値が、旧 `plan` と一致する。
 - T6 回帰: 既存の `test_retention_*` と `test_runtime_retention_adapter*` が通る。
 
