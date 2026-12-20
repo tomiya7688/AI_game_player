@@ -6,6 +6,16 @@
 
 <!-- List the relevant commands and results. -->
 
+## Acceptance criteria (close check)
+
+<!-- Split each Issue completion/acceptance item into one row. Use "満たした" or "後続 #番号で移管". Do not write Closes when any row is moved. Details: doc/ワークフロー/ワークフロー.md の「Issueを閉じる前の確認」. -->
+
+| 受け入れ条件（Issueの項目） | 結果 | 後続Issue（移管の場合） |
+|---|---|---|
+| | 満たした / 移管 | |
+
+- Issue closing: `Closes #番号`（全項目を満たした場合のみ） / `Refs #番号`（移管がある場合）
+
 ## Documentation consistency
 
 <!-- For code or documentation changes, follow doc/contributor/documentation_update_guide.md. Mark not applicable with a reason. -->
