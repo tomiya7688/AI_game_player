@@ -1,3 +1,7 @@
+## 2026-12-20 Unix向け完了チェック
+
+- 既存の `finish_task.sh` と `finish_task.bat` の対応・失敗時停止を検証し、Unixでの実行手順を明記。実行手順と検証範囲は[設計](design/finish-task-shell.md)を参照。
+
 ## 2026-12-13 Claude CLIの登録値とログイン事前確認（Issue #1005）
 
 - Claude CLI（haiku・effort low）を #568 の登録契約へ載せる登録値 `build_claude_cli_registration` と、`claude auth status` で確かめる `ClaudeAuthChecker` を追加した。標準出力の本文は残さず、`loggedIn` の真偽だけを読み、固定コードで記録する。未ログイン通知は状態が変わった時だけ1回。実在の `claude` は試験で呼ばない。[設計](design/issue-1005-claude-cli-registration.md)。
@@ -24,7 +28,7 @@
 ## 2026-11-07 Orphan Reconciliation（Issue #790）
 
 - `artifact_trash.py`の`ArtifactTrash`（intent record→rename→掃除→ack、使用量への残存byte加算）と、`orphan_reconciler.py`の`OrphanReconciler`（状態分類・dry-run・再検査付きapply・audit・`reclaim_budget`）を追加。`LocalRetentionFileSystem.remove_object`をtrash経由にし、`collect`・#789補償・`recover_pending`の削除途中停止でも半壊objectを残さない。`StoreUsage.trash_bytes`を追加。
-- 範囲外（残件）: runtimeへの配線とauditの永続化（#225）、corrupt objectの隔離。[契約](architecture/retention_core.md)、[設計](design/issue-790-orphan-reconciliation.md)。
+- 範囲外（残件）: runtimeへの配線とauditの永続化（#840、親は#225）、corrupt objectの隔離。[契約](architecture/retention_core.md)、[設計](design/issue-790-orphan-reconciliation.md)。
 ## 2026-11-07 Windows長枠3 Provider比較の実装（Issue #795）
 
 - `tools/compare_2048_windows_long.py`（provider順の6順列巡回、600秒内のepisode反復、recovery 2回、780秒hard timeoutの子process回収、hardware・条件fingerprint照合）、`tools/windows_long_comparison_stats.py`（指標・Wilson区間・bootstrap・符号反転検定、コード定数の閾値）、`tools/aggregate_2048_windows_long.py`（期待manifestを母数にした比較表・対比・感度分析・終了コード0/1/2）を追加。`run_episode`へ任意の`deadline_monotonic`を追加（`None`なら従来の短比較と同じ）。
