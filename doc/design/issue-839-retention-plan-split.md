@@ -62,7 +62,9 @@ GC の走査時間は、Decision の hot path を直接は止めない（`reques
 1. `scan()` で索引を読み、指紋を取る。`_measure_usage` は同じ entries から1回だけ行う。
 2. `plan_from_scan` で計画を作る。
 3. Adapter は `collect_live` を組み立て、`collect_planned(plan, scan.index_fingerprint)` を呼ぶ。
-4. `collect_planned` は lock の中で索引 bytes を読み直し、指紋を比べる。索引を書くのは `register`・`set_protected`・`collect` の3つだけで、どれも `@_serialized` により同じ root lock（`retention_root_lock`、root 単位の OS advisory lock）を取る。そのため、この lock の中で照合と置換が直列になる。
+4. `collect_planned` は lock の中で索引 bytes を読み直し、指紋を比べる。索引を書くのは `register`・`set_protected`・`collect` の3つだけです。
+   どれも `@_serialized` により同じ root lock（`retention_root_lock`、root 単位の OS advisory lock）を取ります。
+   そのため、この lock の中で照合と置換が直列になります。
    - 一致: 索引を原子的に置換してから object を削除する（#164 の順序を守る）。
    - 不一致: 何も変えずに `RetentionIndexChangedError` を投げる。Adapter は今回の GC を飛ばし、次の trigger を待つ。
 5. 既知の制限: `collect_planned` は object の metadata を読み直しません。object は digest をパスにした不変の配置で、metadata の内容が変わると別の digest になるためです。未索引 Artifact の byte 数は走査時の値を使います。hard limit の判定だけに影響し、削除の安全性には影響しません。
