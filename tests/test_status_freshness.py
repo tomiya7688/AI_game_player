@@ -79,3 +79,29 @@ class StatusFreshnessTest(unittest.TestCase):
         self.assertFalse(check_status_freshness("見出しなし", _fake_git(head, "0")).ok)
         self.assertFalse(check_status_freshness(DOC, _fake_git(None, "0")).ok)
         self.assertFalse(check_status_freshness(DOC, _fake_git("x", "0")).ok)
+
+    # git log の末尾Z（UTC）は、Python 3.10でも解釈して閾値内なら通す
+    def test_utc_z_suffix_passes_within_threshold(self):
+        for head in ("2026-12-22T00:00:00Z", "2026-12-22T00:00:00z"):
+            with self.subTest(head=head):
+                self.assertTrue(check_status_freshness(DOC, _fake_git(head, "0")).ok)
+
+    # 末尾Zの時刻でも、確認日からの日数の上限は従来どおり判定する
+    def test_utc_z_suffix_still_fails_beyond_age_limit(self):
+        result = check_status_freshness(DOC, _fake_git("2026-12-23T00:00:00Z", "0"))
+        self.assertFalse(result.ok)
+        self.assertTrue(any("確認日がHEADより" in p for p in result.problems))
+
+    # +09:00 などZ以外の表記は、Z対応の追加後も従来どおり通る
+    def test_non_z_offset_unchanged(self):
+        self.assertTrue(
+            check_status_freshness(DOC, _fake_git("2026-12-22T00:00:00+09:00", "0")).ok
+        )
+
+    # 解釈できない文字列は従来どおり「HEADの日時を解釈できません」で失敗する
+    def test_unparseable_head_message_unchanged(self):
+        for head in ("x", "2026-12-22Tzz"):
+            with self.subTest(head=head):
+                result = check_status_freshness(DOC, _fake_git(head, "0"))
+                self.assertFalse(result.ok)
+                self.assertEqual(result.problems, ("HEADの日時を解釈できません",))

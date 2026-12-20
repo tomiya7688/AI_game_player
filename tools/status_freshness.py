@@ -51,7 +51,7 @@ def run_git(root: Path, args: list[str]) -> str | None:
 
 # {
 #   "責務": {"check_status_freshness": "文書の確認日・基準コミットを読み、日数とコミット数の閾値で古さを判定する"},
-#   "処理": ["見出しの確認日と基準を正規表現で読む。読めなければ失敗", "HEADのコミット日時を取り、日数差が上限を超えたら失敗", "コミット数を数え、上限を超えたら失敗", "数えられない時、基準コミットが存在せず浅い取得（shallow）の場合だけ日数のみで判定しnoticeに残す", "基準が存在する・浅い取得でない・git失敗（None）・数字でない出力は失敗にする"],
+#   "処理": ["見出しの確認日と基準を正規表現で読む。読めなければ失敗", "HEADのコミット日時を取り、末尾のZ（UTC）は+00:00に直してから解釈する（Python 3.10はZを受け付けないため）。解釈できなければ失敗。日数差が上限を超えたら失敗", "コミット数を数え、上限を超えたら失敗", "数えられない時、基準コミットが存在せず浅い取得（shallow）の場合だけ日数のみで判定しnoticeに残す", "基準が存在する・浅い取得でない・git失敗（None）・数字でない出力は失敗にする"],
 #   "引数": {"text": "文書の本文", "git": "git実行の関数。引数のリストから標準出力かNoneを返す", "max_age_days": "日数の上限", "max_commits": "コミット数の上限"},
 #   "戻り値": {"FreshnessResult": "判定結果"}
 # }
@@ -72,8 +72,12 @@ def check_status_freshness(
     head_time = git(["log", "-1", "--format=%cI", "HEAD"])
     if head_time is None:
         return FreshnessResult(False, ("HEADの日時を取得できません",))
+    # Python 3.10のfromisoformatは末尾のZを解釈できないため、UTCの表記を+00:00に置き換える
+    head_text = head_time.strip()
+    if head_text[-1:] in ("Z", "z"):
+        head_text = head_text[:-1] + "+00:00"
     try:
-        head_date = datetime.fromisoformat(head_time.strip()).date()
+        head_date = datetime.fromisoformat(head_text).date()
     except ValueError:
         return FreshnessResult(False, ("HEADの日時を解釈できません",))
     age = (head_date - checked).days
