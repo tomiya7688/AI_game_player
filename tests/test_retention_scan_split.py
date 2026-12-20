@@ -20,28 +20,51 @@ ENTRY_COUNT = 60
 
 
 # {
-#   責務: [CountingFileSystem: 索引の読取回数を数える（時間ではなく回数で判定するため）]
-#   フィールド: [index_reads: read_indexが呼ばれた回数]
+#   "責務": "CountingFileSystem: 索引の読取回数を数える（時間ではなく回数で判定するため）",
+#   "フィールド": [
+#     "index_reads: read_indexが呼ばれた回数"
+#   ]
 # }
 class CountingFileSystem(LocalRetentionFileSystem):
     def __init__(self) -> None:
         self.index_reads = 0
 
+    # {
+    #   "責務": "read_index: 索引の読取を1回数えてから、LocalRetentionFileSystemの読取へ委譲する",
+    #   "処理": [
+    #     "index_readsを1増やす",
+    #     "親クラスのread_indexへ同じ引数を渡し、結果をそのまま返す"
+    #   ],
+    #   "引数": [
+    #     "path: 索引ファイルのpath",
+    #     "max_bytes: 読取上限byte"
+    #   ],
+    #   "戻り値": [
+    #     "bytes | None: 索引内容。Noneは索引が未作成"
+    #   ]
+    # }
     def read_index(self, path, *, max_bytes):
         self.index_reads += 1
         return super().read_index(path, max_bytes=max_bytes)
 
 
 # {
-#   責務: [ScanSplitCase: 1つのStoreとCollectorを用意し、実Artifactで走査分割を検証する共通土台]
-#   フィールド: [store: 対象Store, fs: 読取回数つきFS, clock_ms: 固定時計]
+#   "責務": "ScanSplitCase: 1つのStoreとCollectorを用意し、実Artifactで走査分割を検証する共通土台",
+#   "フィールド": [
+#     "store: 対象Store",
+#     "fs: 読取回数つきFS",
+#     "now_ms: 固定時計の現在値（UNIXエポックms）"
+#   ]
 # }
 class ScanSplitCase(unittest.TestCase):
     # {
-    #   責務: [setUp: 一時Storeと固定時計を用意する]
-    #   処理: [一時directoryにStoreを作る]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "setUp: 一時Storeと固定時計を用意する",
+    #   "処理": [
+    #     "一時directoryにStoreを作る",
+    #     "読取回数つきFSと固定時計（now_ms=1000）を用意する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def setUp(self) -> None:
         self._directory = tempfile.TemporaryDirectory()
@@ -51,10 +74,17 @@ class ScanSplitCase(unittest.TestCase):
         self.now_ms = 1_000
 
     # {
-    #   責務: [make_collector: 同じStore・同じ固定時計の新しいCollectorを作る（キャッシュは空）]
-    #   処理: [予算を指定してRetentionCollectorを作る]
-    #   引数: [soft: 予算byte, hard: hard limit byte]
-    #   戻り値: [RetentionCollector: 新しいコレクタ]
+    #   "責務": "make_collector: 同じStore・同じ固定時計の新しいCollectorを作る（キャッシュは空）",
+    #   "処理": [
+    #     "予算を指定してRetentionCollectorを作る"
+    #   ],
+    #   "引数": [
+    #     "soft: soft budget（byte）",
+    #     "hard: hard limit（byte）"
+    #   ],
+    #   "戻り値": [
+    #     "RetentionCollector: 新しいコレクタ"
+    #   ]
     # }
     def make_collector(
         self, soft: int = 1_000_000, hard: int = 2_000_000
@@ -67,10 +97,18 @@ class ScanSplitCase(unittest.TestCase):
         )
 
     # {
-    #   責務: [register_many: 異なる内容のArtifactをn件、登録する]
-    #   処理: [putしてcollectorへ登録する。作成時刻を1msずつ進めて古い順を固定する]
-    #   引数: [collector: 登録先, count: 件数, prefix: 内容の接頭辞]
-    #   戻り値: [list: 登録したArtifactReference]
+    #   "責務": "register_many: 異なる内容のArtifactをn件、登録する",
+    #   "処理": [
+    #     "putしてcollectorへ登録する。作成時刻を1msずつ進めて古い順を固定する"
+    #   ],
+    #   "引数": [
+    #     "collector: 登録先",
+    #     "count: 件数",
+    #     "prefix: 内容の接頭辞"
+    #   ],
+    #   "戻り値": [
+    #     "list: 登録したArtifactReference"
+    #   ]
     # }
     def register_many(self, collector, count: int, prefix: str = "a"):
         references = []
@@ -86,6 +124,12 @@ class ScanSplitCase(unittest.TestCase):
         return references
 
 
+# {
+#   "責務": "ScanSplitEquivalenceTest: collect（新経路）と手動の3段階が同じ結果になることを検証する",
+#   "フィールド": [
+#     "なし: ScanSplitCaseの土台だけを使う"
+#   ]
+# }
 class ScanSplitEquivalenceTest(ScanSplitCase):
     def test_t1_new_path_matches_collect_on_the_same_fixed_input(self) -> None:
         # 同じ固定入力を2つのStoreへ作り、collect（内部で新経路）と手動の3段階を比べる。
@@ -115,6 +159,12 @@ class ScanSplitEquivalenceTest(ScanSplitCase):
         self.assertEqual(results[0], results[1])
 
 
+# {
+#   "責務": "ScanSplitSafetyTest: scan後に索引が変わった計画を拒否し、何も変えないことを検証する",
+#   "フィールド": [
+#     "なし: ScanSplitCaseの土台だけを使う"
+#   ]
+# }
 class ScanSplitSafetyTest(ScanSplitCase):
     def test_t2_changed_index_is_rejected_and_nothing_changes(self) -> None:
         collector = self.make_collector(soft=10)
@@ -136,6 +186,12 @@ class ScanSplitSafetyTest(ScanSplitCase):
             self.assertTrue(Path(self.store.object_path(reference.sha256)).is_dir())
 
 
+# {
+#   "責務": "ScanSplitReadCountTest: metadataと索引の読取回数が仕様どおりであることを検証する",
+#   "フィールド": [
+#     "なし: ScanSplitCaseの土台だけを使う"
+#   ]
+# }
 class ScanSplitReadCountTest(ScanSplitCase):
     def test_t3_cold_collect_reads_each_metadata_and_the_index_once(self) -> None:
         self.register_many(self.make_collector(), ENTRY_COUNT)
@@ -184,6 +240,12 @@ class ScanSplitReadCountTest(ScanSplitCase):
             collector.scan()
 
 
+# {
+#   "責務": "ScanSplitBudgetTest: plan（旧経路）とplan_from_scanが予算判定で同じ結果になることを検証する",
+#   "フィールド": [
+#     "なし: ScanSplitCaseの土台だけを使う"
+#   ]
+# }
 class ScanSplitBudgetTest(ScanSplitCase):
     def test_t5_plan_flags_match_plan_from_scan(self) -> None:
         writer = self.make_collector(soft=100, hard=1_000)
