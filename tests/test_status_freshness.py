@@ -18,6 +18,10 @@ def _fake_git(head: str | None, count: str | None):
     return run
 
 
+# {
+#   "責務": {"StatusFreshnessTest": "実装状況の鮮度検査の閾値前後・基準が無い場合・形式不正を確かめる試験"},
+#   "フィールド": {}
+# }
 class StatusFreshnessTest(unittest.TestCase):
     def test_age_boundary(self):
         ok = check_status_freshness(DOC, _fake_git("2026-12-22T00:00:00+09:00", "0"))
