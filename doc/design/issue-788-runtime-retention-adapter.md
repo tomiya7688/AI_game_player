@@ -251,8 +251,8 @@ CLOSED: maybe_collect/request は `closed`、persist は RuntimeError、release 
 ## 完了条件
 
 - [ ] 上表の T1〜T15（T5b を含む）が通る。`finish_task.bat` 全段 pass。
-- [ ] `doc/architecture/retention_core.md` の「同時実行は呼出側が直列化」「runtime 接続は未実装」の記述を本実装に合わせて更新。
-- [ ] data inventory に `session_artifacts` を追加し、data inventory の走査試験が通る。
+- [x] `doc/architecture/retention_core.md` の「同時実行は呼出側が直列化」「runtime 接続は未実装」の記述を本実装に合わせて更新。
+- [x] data inventory に `session_artifacts` を追加し、data inventory の走査試験が通る。
 
 ## 未決事項（技術的に決めたもの）
 
