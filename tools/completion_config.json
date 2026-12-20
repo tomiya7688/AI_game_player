@@ -20,6 +20,9 @@
     "class_name": "DecisionPipeline",
     "method_name": "run_and_execute"
   },
+  "status_freshness": {
+    "document": "doc/guide/implementation_status.md"
+  },
   "checks": {
     "tests": true,
     "compile": true,
