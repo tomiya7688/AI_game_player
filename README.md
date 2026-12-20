@@ -81,3 +81,7 @@ GitHub Actionsでもテストを実行します。
 開発者は、ProviderのJSON契約を[Inference Provider設計](doc/architecture/inference_provider_api.md)、モデル候補の宣言を`config/default_models.json`、参照ゲームのソース宣言を`config/e2e_reference_games.json`で確認してください。宣言の追加だけで、モデルの自動取得・推論・全ゲームのプレイが実装済みになるわけではありません。現在の起動・操作方法は、このREADMEの利用手順を確認してください。
 
 [1.0受入れ・配布方針](doc/release_1_0.md)はリリース目標を記録します。[ライセンス設計の理由](doc/licensing_rationale.md)と[ライセンスの意図](LICENSE_INTENT.md)は説明文であり、利用条件は[LICENSE](LICENSE)、[素材の扱い](ASSET_LICENSES.md)、[第三者の権利表記](THIRD_PARTY_NOTICES.md)で区別して確認してください。
+
+## 開発時の完了チェック
+
+開発依存を有効にした環境で、Windowsでは `finish_task.bat`、Linux・macOSでは `./finish_task.sh` を実行します。各チェックと失敗時の動作は[設計](doc/design/finish-task-shell.md)を参照してください。

@@ -1,3 +1,7 @@
+## 2026-12-20 Unix向け完了チェック
+
+- 既存の `finish_task.sh` と `finish_task.bat` の対応・失敗時停止を検証し、Unixでの実行手順を明記。実行手順と検証範囲は[設計](design/finish-task-shell.md)を参照。
+
 ## 2026-12-13 Claude CLIの登録値とログイン事前確認（Issue #1005）
 
 - Claude CLI（haiku・effort low）を #568 の登録契約へ載せる登録値 `build_claude_cli_registration` と、`claude auth status` で確かめる `ClaudeAuthChecker` を追加した。標準出力の本文は残さず、`loggedIn` の真偽だけを読み、固定コードで記録する。未ログイン通知は状態が変わった時だけ1回。実在の `claude` は試験で呼ばない。[設計](design/issue-1005-claude-cli-registration.md)。
