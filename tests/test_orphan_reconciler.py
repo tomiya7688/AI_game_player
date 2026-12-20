@@ -710,6 +710,37 @@ class BoundaryTest(ReconcilerCase):
             deleted.update(report.deleted)
         self.assertEqual(deleted, {self.location(d) for d in digests})
 
+    def test_t13_cursor_does_not_skip_candidates_cut_by_lock_budget(self):
+        digests = sorted(self.orphan(label) for label in "abcdef")
+        config = OrphanReconcilerConfig(max_candidates=3, max_lock_hold_ms=1000)
+        # 1回目は呼出しごとに0.6秒進めて途中で上限超過させ、以降は固定時計で打切らない。
+        ticks = iter(range(0, 1000))
+        state = {"first": True}
+
+        def timer() -> float:
+            if state["first"]:
+                return next(ticks) * 0.6
+            return 0.0
+
+        reconciler = self.make_reconciler(config=config, timer=timer)
+        first = reconciler.reconcile(TRIGGER_EXPLICIT)
+        self.assertTrue(first.stopped_by_lock_budget)
+        state["first"] = False
+        deleted = list(first.deleted)
+        for _ in range(4):
+            deleted.extend(reconciler.reconcile(TRIGGER_EXPLICIT).deleted)
+        # 取り残し・飛び越しが無ければ、削除はsort順どおりに進む。
+        self.assertEqual(deleted, [self.location(d) for d in digests])
+
+    def test_t13_cursor_does_not_skip_candidates_cut_by_max_delete_count(self):
+        digests = sorted(self.orphan(label) for label in "abcdef")
+        config = OrphanReconcilerConfig(max_candidates=4, max_delete_count=1)
+        reconciler = self.make_reconciler(config=config, timer=lambda: 0.0)
+        deleted: list[str] = []
+        for _ in range(6):
+            deleted.extend(reconciler.reconcile(TRIGGER_EXPLICIT).deleted)
+        self.assertEqual(deleted, [self.location(d) for d in digests])
+
     def test_t13_verification_budget_defers_but_first_item_is_always_verified(self):
         for label in "ab":
             self.orphan(label, size=100)
