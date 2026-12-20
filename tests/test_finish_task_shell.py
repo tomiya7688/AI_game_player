@@ -8,6 +8,10 @@ import tempfile
 import unittest
 
 
+# {
+#   "責務": "シェル版の実行順序・環境と失敗時停止を検証する",
+#   "フィールド": "なし。検証用の状態は各テスト内で構築する"
+# }
 @unittest.skipIf(os.name == "nt", "Unix shell integration is exercised on Unix")
 class FinishTaskShellTest(unittest.TestCase):
     def test_command_order_and_fail_fast(self):
@@ -31,7 +35,7 @@ with open(os.environ['FINISH_LOG'], 'a', encoding='utf-8') as log:
 if os.environ.get('FINISH_FAIL') and os.environ['FINISH_FAIL'] in ' '.join(sys.argv[1:]):
     sys.exit(9)
 """
-            # The fake interpreter uses an absolute shebang so PATH can include it.
+            # PATHに模擬コマンドを追加しても模擬スクリプトを実行できるよう、絶対パスを使う。
             fake = fake.replace(
                 "#!/usr/bin/env python3", f"#!{shutil.which('python3')}"
             )
