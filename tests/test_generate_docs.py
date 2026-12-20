@@ -91,9 +91,18 @@ class GenerateDocsTest(unittest.TestCase):
             "../x.md",
             "a/../../x.md",
             "..\\x.md",
+            "C:secret.md",
+            "C:\\secret.md",
+            "\\\\server\\share\\x.md",
+            "D:/x.md",
         ):
             problems = status_freshness_problems(
                 root, {"status_freshness": {"document": name}}
             )
             self.assertEqual(len(problems), 1)
             self.assertIn("相対パス", problems[0])
+        # 正常な相対パスは、パスの問題にならない（文書が無い旨の問題だけ）
+        problems = status_freshness_problems(
+            root, {"status_freshness": {"document": "docs/x.md"}}
+        )
+        self.assertEqual(problems, ["docs/x.mdがありません"])

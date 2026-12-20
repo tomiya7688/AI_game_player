@@ -188279,7 +188279,7 @@
       "module": "tests.test_generate_docs",
       "path": "tests/test_generate_docs.py",
       "source_location": {
-        "end_line": 99,
+        "end_line": 108,
         "start_line": 1
       },
       "symbols": [
@@ -188301,7 +188301,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 99,
+            "end_line": 108,
             "start_line": 14
           }
         },
@@ -188370,7 +188370,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 99,
+            "end_line": 108,
             "start_line": 86
           }
         }
@@ -314355,7 +314355,7 @@
       "module": "tools.generate_docs",
       "path": "tools/generate_docs.py",
       "source_location": {
-        "end_line": 182,
+        "end_line": 191,
         "start_line": 1
       },
       "symbols": [
@@ -314520,7 +314520,7 @@
           "signature": "(root: Path, config: dict) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 141,
+            "end_line": 150,
             "start_line": 114
           }
         },
@@ -314536,8 +314536,8 @@
           "signature": "() -> int",
           "source_location": {
             "column": 0,
-            "end_line": 178,
-            "start_line": 144
+            "end_line": 187,
+            "start_line": 153
           }
         }
       ]
