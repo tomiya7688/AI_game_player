@@ -1312,11 +1312,11 @@ def run_external_watchdog(
 
 
 # {
-#   "責務": "台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する",
-#   "処理": "台帳を読み、release_allまたは期限切れの入力をOS側で解放して、変更があれば台帳を書き直す",
+#   "責務": "台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する。例外は外へ出さない",
+#   "処理": "台帳を読み、dictでなければ何もせず戻る。target_handleが不正なら0で続け、不正なheldエントリは診断に残して除く。release_allまたは期限切れの入力をOS側で解放し、解放が失敗したエントリは台帳に残して次へ進み、変更があれば台帳を書き直す",
 #   "引数": "ledger: 入力台帳, release_all: 全件解放するか, now: 判定時刻",
 #   "戻り値": "なし",
-#   "エラー": "台帳の読取失敗は解放せず戻る。台帳の保存失敗は握りつぶす（次周期で再試行）"
+#   "エラー": "台帳の読取失敗・形式不正は診断を残して解放せず戻る。値の不正・解放失敗・保存失敗は診断を残して続行し、呼出元へ例外を返さない"
 # }
 def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> None:
     try:
@@ -1325,8 +1325,20 @@ def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> No
         # 理由: 台帳が読めない場合は解放対象を特定できないため、この周期は何もしない。
         _note_suppressed("release_ledger_read", error)
         return
+    if not isinstance(snapshot, dict):
+        # 理由: 台帳の形式が不正で解放対象を特定できないため、この周期は何もしない。
+        _note_suppressed(
+            "release_ledger_shape",
+            TypeError(f"snapshot is {type(snapshot).__name__}, expected dict"),
+        )
+        return
     mode = str(snapshot.get("input_mode", "mouse"))
-    target_handle = int(snapshot.get("target_handle", 0))
+    try:
+        target_handle = int(snapshot.get("target_handle", 0))
+    except Exception as error:
+        # 理由: 変換できないhandleは既定値0として扱い、解放処理は続ける。
+        _note_suppressed("release_ledger_target_handle", error)
+        target_handle = 0
     raw_keys = snapshot.get("held_keys", {})
     raw_buttons = snapshot.get("held_mouse", {})
     keys = dict(raw_keys) if isinstance(raw_keys, dict) else {}
@@ -1337,24 +1349,38 @@ def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> No
         try:
             key = int(raw_key)
             expiry = float(raw_expiry)
-        except (TypeError, ValueError):
+        except Exception as error:
+            # 理由: 不正なエントリは解放できないため台帳から除くが、黙って捨てず診断に残す。
+            _note_suppressed("release_ledger_entry", error)
             keys.pop(raw_key, None)
             changed = True
             continue
         if release_all or expiry <= now:
-            _release_key_os(key, mode, target_handle)
+            try:
+                _release_key_os(key, mode, target_handle)
+            except Exception as error:
+                # 理由: 失敗したエントリは台帳に残し、次のエントリの解放を続ける。
+                _note_suppressed("release_ledger_release", error)
+                continue
             keys.pop(raw_key, None)
             changed = True
 
     for button, raw_expiry in list(buttons.items()):
         try:
             expiry = float(raw_expiry)
-        except (TypeError, ValueError):
+        except Exception as error:
+            # 理由: 不正なエントリは解放できないため台帳から除くが、黙って捨てず診断に残す。
+            _note_suppressed("release_ledger_entry", error)
             buttons.pop(button, None)
             changed = True
             continue
         if release_all or expiry <= now:
-            _release_mouse_os(str(button), mode, target_handle)
+            try:
+                _release_mouse_os(str(button), mode, target_handle)
+            except Exception as error:
+                # 理由: 失敗したエントリは台帳に残し、次のエントリの解放を続ける。
+                _note_suppressed("release_ledger_release", error)
+                continue
             buttons.pop(button, None)
             changed = True
 

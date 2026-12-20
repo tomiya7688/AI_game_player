@@ -184,5 +184,101 @@ class FailSafeSuppressedDiagnosticsTest(unittest.TestCase):
         self.assertIn("<メッセージ取得失敗>", text)
 
 
+# {
+#   "責務": "任意のsnapshotを返し、保存先も持つ台帳の代役になる",
+#   "フィールド": "value: snapshotが返す値, store: 保存先（書込を記録する）"
+# }
+class FakeLedger:
+    def __init__(self, value, store=None) -> None:
+        self.value = value
+        self.store = store
+
+    # {
+    #   "責務": "注入した値をそのまま返す",
+    #   "処理": "valueを返す",
+    #   "引数": "なし",
+    #   "戻り値": "value: 注入した値"
+    # }
+    def snapshot(self):
+        return self.value
+
+
+# {
+#   "責務": "_release_ledgerが不正な台帳値でも例外を出さず診断を残すことを確認する",
+#   "フィールド": "なし"
+# }
+class ReleaseLedgerGuardTest(unittest.TestCase):
+    # {
+    #   "責務": "target_handleが変換できなくても例外を出さず0で解放する",
+    #   "処理": "target_handleを'abc'にして実行し、診断と解放時のhandle=0を確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_invalid_target_handle_falls_back_to_zero(self):
+        ledger = FakeLedger(
+            {"target_handle": "abc", "held_keys": {"65": 0.0}, "held_mouse": {}},
+            store=type("S", (), {"write": lambda self, v: None})(),
+        )
+        with patch("ai_game_player.fail_safe_runtime._release_key_os") as release:
+            with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
+                _release_ledger(ledger, release_all=True, now=1.0)
+        self.assertIn("site=release_ledger_target_handle", "\n".join(logs.output))
+        release.assert_called_once_with(65, "mouse", 0)
+
+    # {
+    #   "責務": "snapshotがdictでないとき何も解放せず戻る",
+    #   "処理": "リストを返す台帳で実行し、解放が呼ばれず診断が残ることを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_non_dict_snapshot_releases_nothing(self):
+        with patch("ai_game_player.fail_safe_runtime._release_key_os") as release:
+            with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
+                _release_ledger(FakeLedger([1, 2]), release_all=True, now=1.0)
+        self.assertIn("site=release_ledger_shape", "\n".join(logs.output))
+        release.assert_not_called()
+
+    # {
+    #   "責務": "held_keysの値が壊れていても例外を出さず診断に残す",
+    #   "処理": "値がNoneのキーと不正なキー名を含めて実行し、正常なキーは解放されることを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_corrupt_held_entries_are_recorded(self):
+        ledger = FakeLedger(
+            {
+                "target_handle": 0,
+                "held_keys": {"65": None, "xx": 1.0, "66": 0.0},
+                "held_mouse": {"left": "bad"},
+            },
+            store=type("S", (), {"write": lambda self, v: None})(),
+        )
+        with patch("ai_game_player.fail_safe_runtime._release_key_os") as release:
+            with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
+                _release_ledger(ledger, release_all=True, now=1.0)
+        self.assertEqual("\n".join(logs.output).count("site=release_ledger_entry"), 3)
+        release.assert_called_once_with(66, "mouse", 0)
+
+    # {
+    #   "責務": "解放処理が例外を出しても次のエントリを解放する",
+    #   "処理": "最初の解放を失敗させ、2件目が呼ばれ診断が残ることを確認する",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_release_failure_continues_to_next_entry(self):
+        ledger = FakeLedger(
+            {"target_handle": 0, "held_keys": {"65": 0.0, "66": 0.0}, "held_mouse": {}},
+            store=type("S", (), {"write": lambda self, v: None})(),
+        )
+        with patch(
+            "ai_game_player.fail_safe_runtime._release_key_os",
+            side_effect=[OSError("boom"), None],
+        ) as release:
+            with self.assertLogs("ai_game_player.fail_safe_runtime", "WARNING") as logs:
+                _release_ledger(ledger, release_all=True, now=1.0)
+        self.assertEqual(release.call_count, 2)
+        self.assertIn("site=release_ledger_release", "\n".join(logs.output))
+
+
 if __name__ == "__main__":
     unittest.main()
