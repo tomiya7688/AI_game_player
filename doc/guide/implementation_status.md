@@ -2,7 +2,7 @@
 
 [完成図と現状図へ戻る](target_and_current.md) ｜ [全体案内へ戻る](README.md)
 
-**確認日：2026-11-01。統合ソース基準：`77a8995e92c59c2fe3610840dfbe7438297ba44e`。** 初版の`d31377e`から、実行受領記録、Modeと軽量知識更新、型付き状態仮説、起動失敗診断を反映しました。mainへ統合した資料7件も照合しています。このページは全プラグインを網羅した監査ではなく、標準GUIと主要な拡張部品の確認表です。
+**確認日：2026-12-20。統合ソース基準：`59ec19aee1b4ec4e42360ad95f7fd39c6d2a6651`。** 前回の基準`77a8995e`から、Challenger/昇格、SPD、Retention adapter、Resource lifecycleの行を足しました。この基準の古さは`tools/generate_docs.py --check`が検査します（[設計](../design/issue-953-status-freshness.md)）。このページは全プラグインを網羅した監査ではなく、標準GUIと主要な拡張部品の確認表です。
 
 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。「実環境の証拠」は、その版・機材・ゲーム・設定で試した記録を指します。テストファイルへのリンクは試験の入口であり、その試験を今回すべて実行したという意味ではありません。
 
@@ -25,6 +25,10 @@
 | モデル重学習 | 学習能力・互換性・成果物の由来を表す契約あり | GPU学習器の自動運転は未実装 | モデル重学習の成果は未確認 | #183等で学習器・評価・採用を接続 |
 | 複数の状態仮説 | 型付き不変Store、有限仮説のBayesian予測・観測更新Coreあり | Recognition/Journal/Decisionへの自動接続は未実施 | 整数/曖昧2048のCPU fixtureと有理数oracle照合。ゲーム認識精度ではない | #405/#407の校正済み根拠、#567のRuntime接続 |
 | 起動失敗の診断 | 所有PID窓の有界metadata/画素保存あり | campaignの既定OFF flagを明示した場合だけ | Linux fake回帰。自然失敗時のWindows captureは未確認 | #637の診断から#459の原因を特定・修正 |
+| Retention adapter（保存物の整理） | `runtime/retention_adapter.py`の`RuntimeRetentionAdapter`と、`retention_collector.py`・`orphan_reconciler.py`・`artifact_trash.py`あり | `session_composition.py`が`SessionRetentionConfig`（既定で有効）からSessionごとに生成して接続 | CPUの試験（`tests/test_runtime_retention_adapter.py`）まで。長時間の実Sessionでの容量推移は未確認 | 実Sessionでの上限・削除の計測（[設計](../design/issue-788-runtime-retention-adapter.md)） |
+| Resource lifecycle（資源の解放） | `runtime/resource_lifecycle.py`の`SessionResourceRegistry`・`CleanupCoordinator`あり | Sessionが`resources`として保持し、終了・世代切替の解放経路に使う | CPUの試験（`tests/test_runtime_resource_lifecycle.py`）まで。実ゲームでの解放量は未確認 | 各資源の実解放Adapterの登録を広げる（[契約](../architecture/runtime_resource_lifecycle.md)） |
+| Challenger／昇格 | `challenger_evaluation.py`の`evaluate_candidate`、`challenger_promotion.py`の`ChampionRegistry`（採否・rollback・監査）あり | 標準のSession・GUIからは呼ばれない（`src`内の呼び出しは両部品どうしのみ） | 合成症例の試験のみ。実Providerでの評価は未実装 | 実runtimeへの配線と評価runner（[評価](../design/issue-173-evaluation-runner.md)、[昇格](../design/issue-171-promotion-gate.md)） |
+| SPD（Shattered Pixel Dungeon） | `spd_host.py`、`spd_adapter.py`、`spd_hud_recognizer.py`、`spd_save_reader.py`など`spd_*`の部品群あり | 標準のSession・GUIからは呼ばれない（Linux上のXvfbで動かす前提。Windowsは起動せず`unsupported_platform`） | 実機の一部測定あり（HUDの数字は#933の33組）。CIは実機を動かさない（[保証の表](../design/issue-946-spd-ci-guarantee.md)） | 標準経路への接続、数字4・7・8・9の実機測定 |
 | Native画像処理 | C++ FAST_CVと呼び出し契約あり | 前処理部品を明示的に渡した場合だけ | WGC画面取得とは別機能 | 標準接続の選択と実測。汎用batchは未実装 |
 | 別PC・外部エージェント | Ollamaへの接続と拡張用の契約あり | 外部エージェントの標準接続は未確認 | 別PCでの実推論をこの調査では試していない | Codex参照実装、登録・権限・画像入力・来歴 |
 
