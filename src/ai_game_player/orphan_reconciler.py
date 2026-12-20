@@ -1059,11 +1059,11 @@ class OrphanReconciler:
         return None
 
     # {
-    #   責務: [_write_cursor: 次回の走査位置を保存する]
-    #   処理: [stage_json_writeで原子的に置換する。Noneは「先頭から走査する」を表し、_read_cursorがNoneとして読む]
-    #   引数: [trash: このrootのtrash, last: 保存するkey（Noneは先頭から）]
-    #   戻り値: [なし]
-    #   エラー: [OSError: 書込み・置換失敗]
+    #   "責務": {"_write_cursor": "次回の走査位置を保存する"},
+    #   "処理": ["stage_json_writeで原子的に置換する", "Noneは「先頭から走査する」を表し、_read_cursorがNoneとして読む"],
+    #   "引数": {"trash": "このrootのtrash", "last": "保存するkey（Noneは先頭から）"},
+    #   "戻り値": [],
+    #   "エラー": {"OSError": "書込み・置換失敗"}
     # }
     def _write_cursor(self, trash: ArtifactTrash, last: str | None) -> None:
         staged = stage_json_write(
@@ -1126,11 +1126,10 @@ class OrphanReconciler:
         return None
 
     # {
-    #   責務: [_next_cursor: 削除されず残った候補を飛び越えない次回cursorを決める]
-    #   処理: [計画の安全な孤立候補のうち、削除も再検査除外もされず残ったものを走査順に探す。無ければscan_nextを返す。
-    #     有れば最初の残りの直前のkey（sort順の前のkey、先頭ならNone=先頭から）を返す]
-    #   引数: [plan: 計画, applied: 適用結果]
-    #   戻り値: [str | None: 保存するcursor]
+    #   "責務": {"_next_cursor": "削除されず残った候補を飛び越えない次回cursorを決める"},
+    #   "処理": ["計画の安全な孤立候補のうち、削除も再検査除外もされず残ったものを走査順に探す", "無ければscan_nextを返す", "有れば最初の残りの直前のkey（sort順の前のkey、先頭ならNone=先頭から）を返す"],
+    #   "引数": {"plan": "計画", "applied": "適用結果"},
+    #   "戻り値": {"cursor": "保存するcursor（str | None）"}
     # }
     def _next_cursor(self, plan: OrphanReconcilePlan, applied: _Applied) -> str | None:
         done = set(applied.deleted) | {location for location, _ in applied.skipped}
