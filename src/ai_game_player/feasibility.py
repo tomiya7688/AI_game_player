@@ -151,8 +151,8 @@ def derive_feasibility(elements: Iterable[ObservedElement]) -> list[Feasibility]
 # {
 #   "責務": "操作の可否の導出を判断機として宣言し、既存の検査（validate_declaration）に通す。",
 #   "フィールド": {
-#     "name": "feasibility.derive",
-#     "layer": "JudgeLayer.FEASIBILITY",
+#     "name": "判断機の識別名（feasibility.derive）",
+#     "layer": "判断の層（JudgeLayer.FEASIBILITY）",
 #     "sync_mode": "SyncMode.SYNC（hot path で同期に呼ぶ）",
 #     "deadline_ms": "5（既定値。実測で確定する）",
 #     "expected_latency_ms": "1（宣言値）",
