@@ -290061,7 +290061,7 @@
       "module": "tests.test_unknownness_pipeline_wiring",
       "path": "tests/test_unknownness_pipeline_wiring.py",
       "source_location": {
-        "end_line": 200,
+        "end_line": 221,
         "start_line": 1
       },
       "symbols": [
@@ -290204,8 +290204,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 85,
-            "start_line": 77
+            "end_line": 102,
+            "start_line": 81
           }
         },
         {
@@ -290233,8 +290233,8 @@
           "signature": "(self, fail = …)",
           "source_location": {
             "column": 4,
-            "end_line": 80,
-            "start_line": 78
+            "end_line": 90,
+            "start_line": 88
           }
         },
         {
@@ -290268,8 +290268,8 @@
           "signature": "(self, event_type, **kwargs)",
           "source_location": {
             "column": 4,
-            "end_line": 85,
-            "start_line": 82
+            "end_line": 102,
+            "start_line": 99
           }
         },
         {
@@ -290290,8 +290290,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 196,
-            "start_line": 88
+            "end_line": 217,
+            "start_line": 109
           }
         },
         {
@@ -290343,8 +290343,8 @@
           "signature": "(self, directory, monitor, provider, evaluator = …, journal_fail = …)",
           "source_location": {
             "column": 4,
-            "end_line": 108,
-            "start_line": 95
+            "end_line": 129,
+            "start_line": 116
           }
         },
         {
@@ -290366,8 +290366,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 118,
-            "start_line": 110
+            "end_line": 139,
+            "start_line": 131
           }
         },
         {
@@ -290389,8 +290389,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 133,
-            "start_line": 120
+            "end_line": 154,
+            "start_line": 141
           }
         },
         {
@@ -290412,8 +290412,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 151,
-            "start_line": 135
+            "end_line": 172,
+            "start_line": 156
           }
         },
         {
@@ -290435,8 +290435,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 165,
-            "start_line": 153
+            "end_line": 186,
+            "start_line": 174
           }
         },
         {
@@ -290458,8 +290458,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 180,
-            "start_line": 167
+            "end_line": 201,
+            "start_line": 188
           }
         },
         {
@@ -290481,8 +290481,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 182
+            "end_line": 208,
+            "start_line": 203
           }
         },
         {
@@ -290504,8 +290504,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 189
+            "end_line": 217,
+            "start_line": 210
           }
         }
       ]
