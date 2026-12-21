@@ -32,10 +32,15 @@ Parent: #864、#866
 
 ## 手順
 
-1. **評価の位置**: `run_and_execute` で、観測（`_read_candidates`）の後、候補を選ぶ前に `UnknownnessMonitor.evaluate` を呼ぶ。根拠は観測と同じ経路で集める。根拠が無い時は未知なし（score なし）として扱い、判断を止めない。
-2. **変換**: `UnknownnessResult` が持続的な未知（`persistent_unknown`）を示した時だけ、`SelfCheckEvent` の一種として `RecoverySessionAdapter.handle_event` へ渡す。瞬間的な未知（`instant_unknown`）は、その 1 回の操作を見送る（入力しない）。
-3. **優先順位**: 順番は、(a) Action Safety の BLOCK、(b) 未知の評価、(c) 候補の選択。(a) で止まれば (b) は行わない。未知で見送った場合も、Safety の記録は残す。
-4. **回復**: `handle_event` が返した `RecoveryPlan` に従う。`REQUEST_STOP` は既存の停止要求の経路を使い、新しい停止経路は作らない。
+1. **評価の位置**: 候補の選択と Safety 評価は `engine.step_with_candidate` と同じ一続きの処理にある。
+   そのため、未知の評価は Safety の BLOCK 判定の直後、実入力の前に置く（`_evaluate_unknownness`）。
+   `DecisionPipeline` に `unknownness_monitor`・`unknownness_evidence_provider`（観測から根拠を返す関数）・`recovery_adapter` を任意引数として足す。
+   未指定、または根拠が空の時は未知なしとして扱い、判断を止めない。
+2. **変換**: `UnknownnessResult` が持続的な未知（`persistent_unknown`）を示した時だけ、`SelfCheckEvent` として `RecoverySessionAdapter.handle_event` へ渡す。
+   既存の型を変えないため、`EVALUATOR_DISAGREEMENT`・`WARNING` の既存値で包む。変換は `unknownness_recovery_bridge.py` が行う。
+   瞬間的な未知（`instant_unknown`）は、その 1 回の操作を見送る（入力しない）。
+3. **優先順位**: 順番は、(a) Action Safety の BLOCK、(b) 未知の評価、(c) 入力。(a) で止まれば (b) は行わない。未知で見送った場合も、Safety の記録は残す。見送りの結果は `ExecutionResult(mode="unknown_withheld", executed=False)` で返し、判断は未実行として記録する。
+4. **回復**: `handle_event` が返した `RecoveryPlan` に従う。`REQUEST_STOP` は既存の停止要求の経路（Adapter の `request_stop`）を使い、`ExecutionCancelled` で入力を取り消す。新しい停止経路は作らない。
 5. **記録**: 未知の評価結果と回復計画は、既存の Event Journal へ記録する。Journal が書けない時は、Recovery の既存の fail-closed（停止要求へ昇格）に従う。
 
 ## テスト（受入条件と対応）
