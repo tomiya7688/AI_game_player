@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 40件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 41件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -513,7 +513,7 @@ flowchart LR
 | [`ui_embedding`](../src/ai_game_player/ui_embedding.py) | `EmbeddingVector`, `EmbeddingProvider`, `GridVisualEmbeddingProvider` | (責務コメントなし) | 3: `models`, `screen_capture`, `ui_recognition` | - |
 | [`ui_recognition`](../src/ai_game_player/ui_recognition.py) | `UiDetectorProvider`, `DetectorProviderAdapter`, `UiProviderConfig` | (責務コメントなし) | 2: `models`, `screen_capture` | 1: `ui_embedding` |
 | [`unknownness`](../src/ai_game_player/unknownness.py) | `UnknownnessType`, `UnknownnessScope`, `UnknownnessEvidence` | 判断の不確かさを示す観測原因を、保存・集計で共通の名前にする | - | 2: `pipeline`, `unknownness_recovery_bridge` |
-| [`unknownness_recovery_bridge`](../src/ai_game_player/unknownness_recovery_bridge.py) | - | 持続的な未知だけをRecoverySessionAdapterが受けるSelfCheckEventへ変換する | 2: `self_check_models`, `unknownness` | 1: `pipeline` |
+| [`unknownness_recovery_bridge`](../src/ai_game_player/unknownness_recovery_bridge.py) | - | (責務コメントなし) | 2: `self_check_models`, `unknownness` | 1: `pipeline` |
 | [`window_selector`](../src/ai_game_player/window_selector.py) | `WindowInfo`, `WindowsWindowSelector` | 対象ウィンドウをHWNDと所有PIDで識別する | 1: `windows_abi` | 1: `app` |
 | [`windows_abi`](../src/ai_game_player/windows_abi.py) | - | ctypesがC intと解釈しないようWin32関数の引数・戻り値を宣言する | - | 3: `screen_capture`, `window_selector`, `windows_input` |
 | [`windows_input`](../src/ai_game_player/windows_input.py) | `WindowsInputExecutor` | 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する | 5: `action_executor`, `fail_safe_runtime`, `input_modes`, `models`, `windows_abi` | 2: `action_executor`, `light_session` |

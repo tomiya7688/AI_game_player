@@ -648,11 +648,26 @@ class DecisionPipeline:
         return result
 
     # {
-    #   責務: [_evaluate_unknownness: Safety BLOCKでないと確定した後に未知を評価し、入力を見送るか回復計画を起動する]
-    #   処理: [1: monitor未指定なら何もしない, 2: 根拠を集めevaluateを1回呼ぶ（根拠が空なら未知なしで進む）, 3: 評価をEvent Journalへ記録する, 4: 持続的な未知だけSelfCheckEventへ変換してhandle_eventへ渡す, 5: REQUEST_STOPは既存の停止経路（Adapterのrequest_stop）の後に実行を取り消す, 6: 瞬間的または持続的な未知ならこの回の入力を見送る]
-    #   引数: [observation: 判断した観測, action_id: 選択済み候補ID, snapshot_id: 判断のsnapshot ID, run_token: 判断開始時の実行世代]
-    #   戻り値: [ExecutionResult | None: 見送る場合は入力なしの結果。続行してよい場合はNone]
-    #   エラー: [ExecutionCancelled: 回復計画がREQUEST_STOPの場合, ValueError: 根拠やIDが不正な場合]
+    #   "責務": "_evaluate_unknownness: Safety BLOCKでないと確定した後に未知を評価し、入力を見送るか回復計画を起動する",
+    #   "処理": [
+    #     "1: monitor未指定なら何もしない",
+    #     "2: 根拠を集めevaluateを1回呼ぶ（根拠が空なら未知なしで進む）",
+    #     "3: 評価をEvent Journalへ記録する",
+    #     "4: 持続的な未知だけSelfCheckEventへ変換してhandle_eventへ渡す",
+    #     "5: REQUEST_STOPは既存の停止経路（Adapterのrequest_stop）の後に実行を取り消す",
+    #     "6: 瞬間的または持続的な未知ならこの回の入力を見送る"
+    #   ],
+    #   "引数": [
+    #     "observation: 判断した観測",
+    #     "action_id: 選択済み候補ID",
+    #     "snapshot_id: 判断のsnapshot ID",
+    #     "run_token: 判断開始時の実行世代"
+    #   ],
+    #   "戻り値": ["ExecutionResult | None: 見送る場合は入力なしの結果。続行してよい場合はNone"],
+    #   "エラー": [
+    #     "ExecutionCancelled: 回復計画がREQUEST_STOPの場合",
+    #     "ValueError: 根拠やIDが不正な場合"
+    #   ]
     # }
     def _evaluate_unknownness(
         self,

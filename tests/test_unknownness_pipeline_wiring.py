@@ -20,7 +20,17 @@ from ai_game_player.unknownness import (
 from ai_game_player.unknownness_recovery_bridge import unknownness_to_self_check_event
 
 
+# {
+#   "責務": "Source: テスト用に固定の観測と候補を返す観測源を表す",
+#   "フィールド": []
+# }
 class Source:
+    # {
+    #   "責務": "read: 固定の観測1件と設定済みの候補1件を返す",
+    #   "処理": ["menu画面の観測とwait候補を組にして返す"],
+    #   "引数": [],
+    #   "戻り値": ["tuple[ScreenObservation, list[ActionCandidate]]: 観測と候補一覧"]
+    # }
     def read(self):
         return ScreenObservation("menu", 100, 80, ["OK"]), [
             ActionCandidate("configured", "wait", "wait")
@@ -28,10 +38,10 @@ class Source:
 
 
 # {
-#   責務: [high_evidence: 閾値を超える決定論的な未知の根拠を作る]
-#   処理: [perceptual scopeで未知score 0.9の根拠を1件返す]
-#   引数: [_observation: 観測（使わない）]
-#   戻り値: [list[UnknownnessEvidence]: 根拠1件]
+#   "責務": "high_evidence: 閾値を超える決定論的な未知の根拠を作る",
+#   "処理": ["perceptual scopeで未知score 0.9の根拠を1件返す"],
+#   "引数": ["_observation: 観測（使わない）"],
+#   "戻り値": ["list[UnknownnessEvidence]: 根拠1件"]
 # }
 def high_evidence(_observation):
     return [
