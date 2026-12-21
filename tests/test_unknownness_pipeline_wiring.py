@@ -59,38 +59,59 @@ def high_evidence(_observation):
 
 
 # {
-#   責務: [BlockEvaluator: 常にBLOCKを返すAction Safety評価器の試験用差し替え]
-#   フィールド: []
+#   "責務": "BlockEvaluator: 常にBLOCKを返すAction Safety評価器の試験用差し替え",
+#   "フィールド": []
 # }
 class BlockEvaluator(ActionSafetyEvaluator):
     # {
-    #   責務: [evaluate: 通常の評価結果の状態だけBLOCKへ置き換える]
-    #   処理: [親のevaluateを呼び、statusをBLOCKにして返す]
-    #   引数: [args: 親と同じ位置引数]
-    #   戻り値: [ActionSafetyResult: BLOCK状態の結果]
+    #   "責務": "evaluate: 通常の評価結果の状態だけBLOCKへ置き換える",
+    #   "処理": ["親のevaluateを呼び、statusをBLOCKにして返す"],
+    #   "引数": ["args: 親と同じ位置引数"],
+    #   "戻り値": ["ActionSafetyResult: BLOCK状態の結果"]
     # }
     def evaluate(self, *args, **kwargs):
         result = super().evaluate(*args, **kwargs)
         return dataclasses.replace(result, status=SafetyStatus.BLOCK)
 
 
+# {
+#   "責務": "FakeJournal: Event Journalの追記を記録する試験用の代用品",
+#   "フィールド": ["events: 追記された (event_type, kwargs) の一覧", "fail: Trueなら追記時にOSErrorを送出する"]
+# }
 class FakeJournal:
+    # {
+    #   "責務": "__init__: 空の記録領域と失敗設定を作る",
+    #   "処理": ["eventsを空にし、failを保持する"],
+    #   "引数": ["fail: 追記失敗を起こすか。既定はFalse"],
+    #   "戻り値": []
+    # }
     def __init__(self, fail=False):
         self.events = []
         self.fail = fail
 
+    # {
+    #   "責務": "append: 追記を1件記録する。失敗設定が有効なら例外にする",
+    #   "処理": ["failならOSErrorを送出し、そうでなければ(event_type, kwargs)を保存する"],
+    #   "引数": ["event_type: イベント種別", "kwargs: イベントの付随値"],
+    #   "戻り値": [],
+    #   "エラー": ["OSError: fail設定が有効な場合"]
+    # }
     def append(self, event_type, **kwargs):
         if self.fail:
             raise OSError("journal down")
         self.events.append((event_type, kwargs))
 
 
+# {
+#   "責務": "UnknownnessPipelineWiringTest: 未知の検知と回復の接続を検証するテストケース群",
+#   "フィールド": []
+# }
 class UnknownnessPipelineWiringTest(unittest.TestCase):
     # {
-    #   責務: [build: 試験用Pipelineと依存部品を一時ディレクトリ上に作る]
-    #   処理: [Monitor・回復Adapter・停止記録を接続したPipelineを返す]
-    #   引数: [directory: 一時ディレクトリ, monitor: 未知Monitor, provider: 根拠関数, evaluator: Safety評価器]
-    #   戻り値: [tuple: Pipeline・回復Adapter・停止理由リスト・Journal]
+    #   "責務": "build: 試験用Pipelineと依存部品を一時ディレクトリ上に作る",
+    #   "処理": ["Monitor・回復Adapter・停止記録を接続したPipelineを返す"],
+    #   "引数": ["directory: 一時ディレクトリ", "monitor: 未知Monitor", "provider: 根拠関数", "evaluator: Safety評価器"],
+    #   "戻り値": ["tuple: Pipeline・回復Adapter・停止理由リスト・Journal"]
     # }
     def build(self, directory, monitor, provider, evaluator=None, journal_fail=False):
         stops = []
