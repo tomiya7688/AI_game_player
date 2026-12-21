@@ -2181,6 +2181,9 @@ classDiagram
     RuntimeError <|-- RetentionCapacityError
     class RetentionCapacityError {
     }
+    RetentionIndexError <|-- RetentionIndexChangedError
+    class RetentionIndexChangedError {
+    }
     Protocol <|-- RetentionFileSystem
     class RetentionFileSystem {
         +read_index()
@@ -2196,6 +2199,7 @@ classDiagram
     }
     class RetentionCollector {
         +__init__()
+        +_read_index_payload()
         +load_entries()
         +coordination_lock()
         +measure()
@@ -2203,14 +2207,20 @@ classDiagram
         +register()
         +can_admit()
         +needs_collection()
+        +scan()
+        +plan_from_scan()
         +plan()
         +set_protected()
         +collect()
+        +collect_planned()
+        +_read_metadata_cached()
         +_measure_usage()
         +safe_object_path()
         +_now_ms()
     }
     class StoreUsage {
+    }
+    class RetentionScan {
     }
     class RetentionSnapshot {
     }

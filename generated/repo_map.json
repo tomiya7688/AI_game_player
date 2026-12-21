@@ -87084,6 +87084,19 @@
           "level": 0,
           "line": 7,
           "local_dependencies": [],
+          "module": "hashlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "hashlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
           "module": "os",
           "names": [
             {
@@ -87095,7 +87108,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "re",
           "names": [
@@ -87108,7 +87121,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [],
           "module": "time",
           "names": [
@@ -87121,7 +87134,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "collections.abc",
           "names": [
@@ -87142,7 +87155,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "contextlib",
           "names": [
@@ -87155,7 +87168,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -87168,7 +87181,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -87181,7 +87194,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -87202,7 +87215,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.artifact_trash"
@@ -87226,7 +87239,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 21,
+          "line": 22,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.artifact_store"
@@ -87239,6 +87252,10 @@
             },
             {
               "alias": null,
+              "name": "ArtifactMetadata"
+            },
+            {
+              "alias": null,
               "name": "FileSystemArtifactStore"
             }
           ]
@@ -87246,7 +87263,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 27,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.experience"
@@ -87262,7 +87279,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 26,
+          "line": 28,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.atomic_json"
@@ -87278,7 +87295,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 27,
+          "line": 29,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.bounded_file"
@@ -87294,7 +87311,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 28,
+          "line": 30,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_index"
@@ -87326,7 +87343,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 35,
+          "line": 37,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_planner"
@@ -87346,7 +87363,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 36,
+          "line": 38,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_policy"
@@ -87362,7 +87379,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 37,
+          "line": 39,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_root_lock"
@@ -87387,7 +87404,7 @@
       "module": "ai_game_player.retention_collector",
       "path": "src/ai_game_player/retention_collector.py",
       "source_location": {
-        "end_line": 567,
+        "end_line": 764,
         "start_line": 1
       },
       "symbols": [
@@ -87409,8 +87426,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 53,
-            "start_line": 52
+            "end_line": 55,
+            "start_line": 54
           }
         },
         {
@@ -87431,8 +87448,30 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 61,
-            "start_line": 60
+            "end_line": 63,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [
+            "RetentionIndexError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RetentionIndexChangedError",
+          "parameters": [],
+          "qualified_name": "RetentionIndexChangedError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 73,
+            "start_line": 72
           }
         },
         {
@@ -87453,8 +87492,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 94,
-            "start_line": 68
+            "end_line": 106,
+            "start_line": 80
           }
         },
         {
@@ -87488,8 +87527,8 @@
           "signature": "(self, path: Path, *, max_bytes: int) -> bytes | None",
           "source_location": {
             "column": 4,
-            "end_line": 76,
-            "start_line": 76
+            "end_line": 88,
+            "start_line": 88
           }
         },
         {
@@ -87523,8 +87562,8 @@
           "signature": "(self, path: Path, document: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 85,
-            "start_line": 85
+            "end_line": 97,
+            "start_line": 97
           }
         },
         {
@@ -87552,8 +87591,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 94,
-            "start_line": 94
+            "end_line": 106,
+            "start_line": 106
           }
         },
         {
@@ -87572,8 +87611,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 148,
-            "start_line": 101
+            "end_line": 160,
+            "start_line": 113
           }
         },
         {
@@ -87607,8 +87646,8 @@
           "signature": "(self, path: Path, *, max_bytes: int) -> bytes | None",
           "source_location": {
             "column": 4,
-            "end_line": 112,
-            "start_line": 109
+            "end_line": 124,
+            "start_line": 121
           }
         },
         {
@@ -87642,8 +87681,8 @@
           "signature": "(self, path: Path, document: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 126,
-            "start_line": 121
+            "end_line": 138,
+            "start_line": 133
           }
         },
         {
@@ -87671,8 +87710,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 148,
-            "start_line": 138
+            "end_line": 160,
+            "start_line": 150
           }
         },
         {
@@ -87693,8 +87732,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 158,
-            "start_line": 156
+            "end_line": 170,
+            "start_line": 168
           }
         },
         {
@@ -87709,8 +87748,8 @@
           "signature": "() -> int",
           "source_location": {
             "column": 0,
-            "end_line": 168,
-            "start_line": 167
+            "end_line": 180,
+            "start_line": 179
           }
         },
         {
@@ -87732,8 +87771,8 @@
           "signature": "(method: Callable[..., _Result]) -> Callable[..., _Result]",
           "source_location": {
             "column": 0,
-            "end_line": 183,
-            "start_line": 177
+            "end_line": 195,
+            "start_line": 189
           }
         },
         {
@@ -87769,8 +87808,8 @@
           "signature": "(self: RetentionCollector, *args: Any, **kwargs: Any) -> _Result",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 179
+            "end_line": 193,
+            "start_line": 191
           }
         },
         {
@@ -87789,8 +87828,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 528,
-            "start_line": 196
+            "end_line": 694,
+            "start_line": 208
           }
         },
         {
@@ -87842,8 +87881,31 @@
           "signature": "(self, store: FileSystemArtifactStore, policy: RetentionPolicy, *, clock: Callable[[], int] = …, file_system: RetentionFileSystem | None = …, lock_timeout_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 219,
-            "start_line": 203
+            "end_line": 233,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_index_payload",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RetentionCollector._read_index_payload",
+          "return_annotation": "bytes | None",
+          "signature": "(self) -> bytes | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 256,
+            "start_line": 248
           }
         },
         {
@@ -87865,8 +87927,8 @@
           "signature": "(self) -> tuple[RetentionEntry, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 228
+            "end_line": 275,
+            "start_line": 271
           }
         },
         {
@@ -87890,8 +87952,8 @@
           "signature": "(self) -> Iterator[float]",
           "source_location": {
             "column": 4,
-            "end_line": 254,
-            "start_line": 250
+            "end_line": 290,
+            "start_line": 286
           }
         },
         {
@@ -87915,8 +87977,8 @@
           "signature": "(self) -> RetentionSnapshot",
           "source_location": {
             "column": 4,
-            "end_line": 267,
-            "start_line": 265
+            "end_line": 303,
+            "start_line": 301
           }
         },
         {
@@ -87944,8 +88006,8 @@
           "signature": "(self, digest: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 285,
-            "start_line": 278
+            "end_line": 321,
+            "start_line": 314
           }
         },
         {
@@ -87987,8 +88049,8 @@
           "signature": "(self, reference: ArtifactReference, *, entry_id: str, protected: bool = …) -> RetentionEntry",
           "source_location": {
             "column": 4,
-            "end_line": 330,
-            "start_line": 298
+            "end_line": 366,
+            "start_line": 334
           }
         },
         {
@@ -88022,8 +88084,8 @@
           "signature": "(self, size_bytes: int, *, sha256: str | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 346,
-            "start_line": 339
+            "end_line": 382,
+            "start_line": 375
           }
         },
         {
@@ -88051,8 +88113,66 @@
           "signature": "(self, live_references: Iterable[ArtifactReference] = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 359,
-            "start_line": 356
+            "end_line": 395,
+            "start_line": 392
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "scan",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RetentionCollector.scan",
+          "return_annotation": "RetentionScan",
+          "signature": "(self) -> RetentionScan",
+          "source_location": {
+            "column": 4,
+            "end_line": 418,
+            "start_line": 410
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "plan_from_scan",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "RetentionScan",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scan"
+            },
+            {
+              "annotation": "Iterable[ArtifactReference]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "live_references"
+            }
+          ],
+          "qualified_name": "RetentionCollector.plan_from_scan",
+          "return_annotation": "RetentionPlan",
+          "signature": "(self, scan: RetentionScan, live_references: Iterable[ArtifactReference] = …) -> RetentionPlan",
+          "source_location": {
+            "column": 4,
+            "end_line": 450,
+            "start_line": 436
           }
         },
         {
@@ -88080,8 +88200,8 @@
           "signature": "(self, live_references: Iterable[ArtifactReference] = …) -> RetentionPlan",
           "source_location": {
             "column": 4,
-            "end_line": 379,
-            "start_line": 368
+            "end_line": 471,
+            "start_line": 468
           }
         },
         {
@@ -88117,8 +88237,8 @@
           "signature": "(self, entry_id: str, protected: bool) -> RetentionEntry",
           "source_location": {
             "column": 4,
-            "end_line": 410,
-            "start_line": 389
+            "end_line": 502,
+            "start_line": 481
           }
         },
         {
@@ -88148,8 +88268,74 @@
           "signature": "(self, live_references: Iterable[ArtifactReference] = …) -> RetentionReport",
           "source_location": {
             "column": 4,
-            "end_line": 437,
-            "start_line": 423
+            "end_line": 524,
+            "start_line": 514
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "_serialized"
+          ],
+          "kind": "method",
+          "name": "collect_planned",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "RetentionPlan",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plan"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index_fingerprint"
+            }
+          ],
+          "qualified_name": "RetentionCollector.collect_planned",
+          "return_annotation": "RetentionReport",
+          "signature": "(self, plan: RetentionPlan, index_fingerprint: str) -> RetentionReport",
+          "source_location": {
+            "column": 4,
+            "end_line": 566,
+            "start_line": 549
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_metadata_cached",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "digest"
+            }
+          ],
+          "qualified_name": "RetentionCollector._read_metadata_cached",
+          "return_annotation": "ArtifactMetadata",
+          "signature": "(self, digest: str) -> ArtifactMetadata",
+          "source_location": {
+            "column": 4,
+            "end_line": 592,
+            "start_line": 583
           }
         },
         {
@@ -88170,15 +88356,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "entries"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "use_cache"
             }
           ],
           "qualified_name": "RetentionCollector._measure_usage",
           "return_annotation": "StoreUsage",
-          "signature": "(self, entries: tuple[RetentionEntry, ...]) -> StoreUsage",
+          "signature": "(self, entries: tuple[RetentionEntry, ...], *, use_cache: bool = …) -> StoreUsage",
           "source_location": {
             "column": 4,
-            "end_line": 479,
-            "start_line": 447
+            "end_line": 645,
+            "start_line": 610
           }
         },
         {
@@ -88206,8 +88398,8 @@
           "signature": "(self, digest: str) -> Path",
           "source_location": {
             "column": 4,
-            "end_line": 515,
-            "start_line": 489
+            "end_line": 681,
+            "start_line": 655
           }
         },
         {
@@ -88229,8 +88421,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 528,
-            "start_line": 524
+            "end_line": 694,
+            "start_line": 690
           }
         },
         {
@@ -88251,8 +88443,30 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 541,
-            "start_line": 537
+            "end_line": 707,
+            "start_line": 703
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "RetentionScan",
+          "parameters": [],
+          "qualified_name": "RetentionScan",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 722,
+            "start_line": 719
           }
         },
         {
@@ -88273,8 +88487,31 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 551,
-            "start_line": 549
+            "end_line": 732,
+            "start_line": 730
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_index_fingerprint",
+          "parameters": [
+            {
+              "annotation": "bytes | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "_index_fingerprint",
+          "return_annotation": "str",
+          "signature": "(payload: bytes | None) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 748,
+            "start_line": 747
           }
         },
         {
@@ -88296,8 +88533,8 @@
           "signature": "(references: Iterable[ArtifactReference]) -> frozenset[str]",
           "source_location": {
             "column": 0,
-            "end_line": 567,
-            "start_line": 561
+            "end_line": 764,
+            "start_line": 758
           }
         }
       ]
@@ -98033,6 +98270,10 @@
             },
             {
               "alias": null,
+              "name": "RetentionIndexChangedError"
+            },
+            {
+              "alias": null,
               "name": "RetentionReport"
             },
             {
@@ -98048,7 +98289,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 39,
+          "line": 40,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_index"
@@ -98064,7 +98305,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 40,
+          "line": 41,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_root_lock"
@@ -98089,7 +98330,7 @@
       "module": "ai_game_player.runtime.retention_adapter",
       "path": "src/ai_game_player/runtime/retention_adapter.py",
       "source_location": {
-        "end_line": 1538,
+        "end_line": 1551,
         "start_line": 1
       },
       "symbols": [
@@ -98111,8 +98352,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 63
+            "end_line": 65,
+            "start_line": 64
           }
         },
         {
@@ -98134,8 +98375,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 72
+            "end_line": 78,
+            "start_line": 73
           }
         },
         {
@@ -98175,8 +98416,8 @@
           "signature": "(value: object, name: str, minimum: int, maximum: int | None = …) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 98,
-            "start_line": 92
+            "end_line": 99,
+            "start_line": 93
           }
         },
         {
@@ -98204,8 +98445,8 @@
           "signature": "(value: object, name: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 115,
-            "start_line": 108
+            "end_line": 116,
+            "start_line": 109
           }
         },
         {
@@ -98226,8 +98467,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 160,
-            "start_line": 126
+            "end_line": 161,
+            "start_line": 127
           }
         },
         {
@@ -98249,8 +98490,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 143
+            "end_line": 161,
+            "start_line": 144
           }
         },
         {
@@ -98271,8 +98512,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 206,
-            "start_line": 170
+            "end_line": 207,
+            "start_line": 171
           }
         },
         {
@@ -98294,8 +98535,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 206,
-            "start_line": 187
+            "end_line": 207,
+            "start_line": 188
           }
         },
         {
@@ -98316,8 +98557,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 221,
-            "start_line": 215
+            "end_line": 222,
+            "start_line": 216
           }
         },
         {
@@ -98338,8 +98579,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 238,
-            "start_line": 228
+            "end_line": 239,
+            "start_line": 229
           }
         },
         {
@@ -98361,8 +98602,8 @@
           "signature": "(self) -> SourceReading",
           "source_location": {
             "column": 4,
-            "end_line": 238,
-            "start_line": 238
+            "end_line": 239,
+            "start_line": 239
           }
         },
         {
@@ -98383,8 +98624,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 253,
-            "start_line": 245
+            "end_line": 254,
+            "start_line": 246
           }
         },
         {
@@ -98406,8 +98647,8 @@
           "signature": "(self) -> RetentionReferenceSnapshot",
           "source_location": {
             "column": 4,
-            "end_line": 253,
-            "start_line": 253
+            "end_line": 254,
+            "start_line": 254
           }
         },
         {
@@ -98426,8 +98667,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 320,
-            "start_line": 262
+            "end_line": 321,
+            "start_line": 263
           }
         },
         {
@@ -98461,8 +98702,8 @@
           "signature": "(self, journal: EventJournal, *, batch_limit: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 280,
-            "start_line": 272
+            "end_line": 281,
+            "start_line": 273
           }
         },
         {
@@ -98490,8 +98731,8 @@
           "signature": "(self, digest: str) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 290,
-            "start_line": 288
+            "end_line": 291,
+            "start_line": 289
           }
         },
         {
@@ -98513,8 +98754,8 @@
           "signature": "(self) -> SourceReading",
           "source_location": {
             "column": 4,
-            "end_line": 320,
-            "start_line": 299
+            "end_line": 321,
+            "start_line": 300
           }
         },
         {
@@ -98536,8 +98777,8 @@
           "signature": "(path: Path) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 327
+            "end_line": 330,
+            "start_line": 328
           }
         },
         {
@@ -98559,8 +98800,8 @@
           "signature": "(raw: bytes) -> tuple[dict[str, ArtifactReference], bool]",
           "source_location": {
             "column": 0,
-            "end_line": 367,
-            "start_line": 339
+            "end_line": 368,
+            "start_line": 340
           }
         },
         {
@@ -98579,8 +98820,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 472,
-            "start_line": 377
+            "end_line": 473,
+            "start_line": 378
           }
         },
         {
@@ -98620,8 +98861,8 @@
           "signature": "(self, name: str, path: Path, *, max_bytes: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 400,
-            "start_line": 385
+            "end_line": 401,
+            "start_line": 386
           }
         },
         {
@@ -98643,8 +98884,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 410,
-            "start_line": 408
+            "end_line": 411,
+            "start_line": 409
           }
         },
         {
@@ -98666,8 +98907,8 @@
           "signature": "(self) -> SourceReading",
           "source_location": {
             "column": 4,
-            "end_line": 472,
-            "start_line": 420
+            "end_line": 473,
+            "start_line": 421
           }
         },
         {
@@ -98688,8 +98929,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 483,
-            "start_line": 480
+            "end_line": 484,
+            "start_line": 481
           }
         },
         {
@@ -98708,8 +98949,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 583,
-            "start_line": 491
+            "end_line": 584,
+            "start_line": 492
           }
         },
         {
@@ -98731,8 +98972,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 504,
-            "start_line": 500
+            "end_line": 505,
+            "start_line": 501
           }
         },
         {
@@ -98756,8 +98997,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 515,
-            "start_line": 513
+            "end_line": 516,
+            "start_line": 514
           }
         },
         {
@@ -98791,8 +99032,8 @@
           "signature": "(self, sha256: str, reason: str) -> PinToken",
           "source_location": {
             "column": 4,
-            "end_line": 533,
-            "start_line": 524
+            "end_line": 534,
+            "start_line": 525
           }
         },
         {
@@ -98820,8 +99061,8 @@
           "signature": "(self, token: PinToken) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 546,
-            "start_line": 541
+            "end_line": 547,
+            "start_line": 542
           }
         },
         {
@@ -98849,8 +99090,8 @@
           "signature": "(self, sha256: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 561,
-            "start_line": 554
+            "end_line": 562,
+            "start_line": 555
           }
         },
         {
@@ -98872,8 +99113,8 @@
           "signature": "(self) -> frozenset[str]",
           "source_location": {
             "column": 4,
-            "end_line": 571,
-            "start_line": 569
+            "end_line": 572,
+            "start_line": 570
           }
         },
         {
@@ -98895,8 +99136,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 583,
-            "start_line": 579
+            "end_line": 584,
+            "start_line": 580
           }
         },
         {
@@ -98915,8 +99156,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 662,
-            "start_line": 592
+            "end_line": 663,
+            "start_line": 593
           }
         },
         {
@@ -98962,8 +99203,8 @@
           "signature": "(self, session_id: str, sources: Sequence[ReferenceSource], *, clock: Callable[[], int] = …, pins: PinnedReferenceSource | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 616,
-            "start_line": 600
+            "end_line": 617,
+            "start_line": 601
           }
         },
         {
@@ -98991,8 +99232,8 @@
           "signature": "(self, target: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 627,
-            "start_line": 624
+            "end_line": 628,
+            "start_line": 625
           }
         },
         {
@@ -99014,8 +99255,8 @@
           "signature": "(self) -> RetentionReferenceSnapshot",
           "source_location": {
             "column": 4,
-            "end_line": 662,
-            "start_line": 636
+            "end_line": 663,
+            "start_line": 637
           }
         },
         {
@@ -99036,8 +99277,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 674,
-            "start_line": 671
+            "end_line": 675,
+            "start_line": 672
           }
         },
         {
@@ -99058,8 +99299,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 692,
-            "start_line": 684
+            "end_line": 693,
+            "start_line": 685
           }
         },
         {
@@ -99080,8 +99321,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 728,
-            "start_line": 701
+            "end_line": 729,
+            "start_line": 702
           }
         },
         {
@@ -99103,8 +99344,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 728,
-            "start_line": 717
+            "end_line": 729,
+            "start_line": 718
           }
         },
         {
@@ -99125,8 +99366,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 739,
-            "start_line": 736
+            "end_line": 740,
+            "start_line": 737
           }
         },
         {
@@ -99147,8 +99388,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 754,
-            "start_line": 748
+            "end_line": 755,
+            "start_line": 749
           }
         },
         {
@@ -99167,8 +99408,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 855,
-            "start_line": 767
+            "end_line": 856,
+            "start_line": 768
           }
         },
         {
@@ -99202,8 +99443,8 @@
           "signature": "(self, adapter: RuntimeRetentionAdapter, *, periodic_interval_ms: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 782,
-            "start_line": 774
+            "end_line": 783,
+            "start_line": 775
           }
         },
         {
@@ -99225,8 +99466,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 797,
-            "start_line": 790
+            "end_line": 798,
+            "start_line": 791
           }
         },
         {
@@ -99254,8 +99495,8 @@
           "signature": "(self, trigger: RetentionTrigger) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 808,
-            "start_line": 805
+            "end_line": 809,
+            "start_line": 806
           }
         },
         {
@@ -99283,8 +99524,8 @@
           "signature": "(self, timeout_seconds: float) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 824,
-            "start_line": 816
+            "end_line": 825,
+            "start_line": 817
           }
         },
         {
@@ -99306,8 +99547,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 855,
-            "start_line": 832
+            "end_line": 856,
+            "start_line": 833
           }
         },
         {
@@ -99326,8 +99567,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1515,
-            "start_line": 866
+            "end_line": 1528,
+            "start_line": 867
           }
         },
         {
@@ -99403,8 +99644,8 @@
           "signature": "(self, collector: RetentionCollector, admission: ArtifactAdmissionCoordinator, provider: LiveReferenceProvider, policy: RetentionTriggerPolicy, *, session_id: str, clock: Callable[[], int] = …, trace: Callable[[RetentionTraceEvent], None] | None = …, pins: PinnedReferenceSource | None = …, background: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 922,
-            "start_line": 876
+            "end_line": 923,
+            "start_line": 877
           }
         },
         {
@@ -99428,8 +99669,8 @@
           "signature": "(self) -> PressureLevel",
           "source_location": {
             "column": 4,
-            "end_line": 933,
-            "start_line": 931
+            "end_line": 934,
+            "start_line": 932
           }
         },
         {
@@ -99453,8 +99694,8 @@
           "signature": "(self) -> RetentionStats",
           "source_location": {
             "column": 4,
-            "end_line": 951,
-            "start_line": 942
+            "end_line": 952,
+            "start_line": 943
           }
         },
         {
@@ -99488,8 +99729,8 @@
           "signature": "(self, sha256: str, *, reason: str) -> PinToken",
           "source_location": {
             "column": 4,
-            "end_line": 966,
-            "start_line": 960
+            "end_line": 967,
+            "start_line": 961
           }
         },
         {
@@ -99517,8 +99758,8 @@
           "signature": "(self, token: PinToken) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 978,
-            "start_line": 974
+            "end_line": 979,
+            "start_line": 975
           }
         },
         {
@@ -99552,8 +99793,8 @@
           "signature": "(self, request: ArtifactAdmissionRequest, writer: AdmissionWriter) -> PersistedArtifact",
           "source_location": {
             "column": 4,
-            "end_line": 1001,
-            "start_line": 988
+            "end_line": 1002,
+            "start_line": 989
           }
         },
         {
@@ -99599,8 +99840,8 @@
           "signature": "(self, token: PinToken, reference: ArtifactReference, entry_id: str, protected: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1038,
-            "start_line": 1010
+            "end_line": 1039,
+            "start_line": 1011
           }
         },
         {
@@ -99628,8 +99869,8 @@
           "signature": "(self, references: Iterable[ArtifactReference]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1059,
-            "start_line": 1048
+            "end_line": 1060,
+            "start_line": 1049
           }
         },
         {
@@ -99671,8 +99912,8 @@
           "signature": "(self, references: Iterable[ArtifactReference], *, target: str = …, timeout_seconds: float = …) -> Iterator[None]",
           "source_location": {
             "column": 4,
-            "end_line": 1115,
-            "start_line": 1071
+            "end_line": 1116,
+            "start_line": 1072
           }
         },
         {
@@ -99700,8 +99941,8 @@
           "signature": "(self, trigger: RetentionTrigger) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1131,
-            "start_line": 1123
+            "end_line": 1132,
+            "start_line": 1124
           }
         },
         {
@@ -99723,8 +99964,8 @@
           "signature": "(self) -> float | None",
           "source_location": {
             "column": 4,
-            "end_line": 1147,
-            "start_line": 1139
+            "end_line": 1148,
+            "start_line": 1140
           }
         },
         {
@@ -99752,8 +99993,8 @@
           "signature": "(self, trigger: RetentionTrigger) -> RuntimeRetentionReport | SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1166,
-            "start_line": 1155
+            "end_line": 1167,
+            "start_line": 1156
           }
         },
         {
@@ -99775,8 +100016,8 @@
           "signature": "(self) -> RuntimeRetentionReport | SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1203,
-            "start_line": 1175
+            "end_line": 1204,
+            "start_line": 1176
           }
         },
         {
@@ -99810,8 +100051,8 @@
           "signature": "(self, trigger: RetentionTrigger, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1214,
-            "start_line": 1211
+            "end_line": 1215,
+            "start_line": 1212
           }
         },
         {
@@ -99839,8 +100080,8 @@
           "signature": "(self, skipped: SkippedRetention) -> SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1225,
-            "start_line": 1222
+            "end_line": 1226,
+            "start_line": 1223
           }
         },
         {
@@ -99874,8 +100115,8 @@
           "signature": "(self, trigger: RetentionTrigger, now: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1242,
-            "start_line": 1233
+            "end_line": 1243,
+            "start_line": 1234
           }
         },
         {
@@ -99903,8 +100144,8 @@
           "signature": "(self, trigger: RetentionTrigger) -> RuntimeRetentionReport | SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1285,
-            "start_line": 1250
+            "end_line": 1286,
+            "start_line": 1251
           }
         },
         {
@@ -99932,8 +100173,8 @@
           "signature": "(self, skipped: SkippedRetention) -> SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1295,
-            "start_line": 1293
+            "end_line": 1296,
+            "start_line": 1294
           }
         },
         {
@@ -99973,8 +100214,8 @@
           "signature": "(self, trigger: RetentionTrigger, timeout_seconds: float, metrics: dict[str, float]) -> RuntimeRetentionReport | SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1331,
-            "start_line": 1303
+            "end_line": 1332,
+            "start_line": 1304
           }
         },
         {
@@ -100008,8 +100249,8 @@
           "signature": "(self, trigger: RetentionTrigger, metrics: dict[str, float]) -> RuntimeRetentionReport | SkippedRetention",
           "source_location": {
             "column": 4,
-            "end_line": 1444,
-            "start_line": 1341
+            "end_line": 1457,
+            "start_line": 1343
           }
         },
         {
@@ -100037,8 +100278,8 @@
           "signature": "(self, references: tuple[ArtifactReference, ...]) -> tuple[ArtifactReference, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1462,
-            "start_line": 1452
+            "end_line": 1475,
+            "start_line": 1465
           }
         },
         {
@@ -100072,8 +100313,8 @@
           "signature": "(self, result: RuntimeRetentionReport | SkippedRetention, metrics: Mapping[str, float]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1515,
-            "start_line": 1470
+            "end_line": 1528,
+            "start_line": 1483
           }
         },
         {
@@ -100095,8 +100336,8 @@
           "signature": "(digest: str) -> ArtifactReference",
           "source_location": {
             "column": 0,
-            "end_line": 1527,
-            "start_line": 1524
+            "end_line": 1540,
+            "start_line": 1537
           }
         },
         {
@@ -100118,8 +100359,8 @@
           "signature": "(metrics: Mapping[str, float]) -> dict[str, float]",
           "source_location": {
             "column": 0,
-            "end_line": 1538,
-            "start_line": 1536
+            "end_line": 1551,
+            "start_line": 1549
           }
         }
       ]
@@ -254878,6 +255119,589 @@
     },
     {
       "dependencies": [
+        "ai_game_player",
+        "ai_game_player.artifact_store",
+        "ai_game_player.retention_collector",
+        "ai_game_player.retention_index",
+        "ai_game_player.retention_policy"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "shutil",
+          "names": [
+            {
+              "alias": null,
+              "name": "shutil"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_store"
+          ],
+          "module": "ai_game_player.artifact_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "FileSystemArtifactStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_collector"
+          ],
+          "module": "ai_game_player.retention_collector",
+          "names": [
+            {
+              "alias": null,
+              "name": "LocalRetentionFileSystem"
+            },
+            {
+              "alias": null,
+              "name": "RetentionCollector"
+            },
+            {
+              "alias": null,
+              "name": "RetentionIndexChangedError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_index"
+          ],
+          "module": "ai_game_player.retention_index",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionIndexError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_policy"
+          ],
+          "module": "ai_game_player.retention_policy",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionPolicy"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_retention_scan_split",
+      "path": "tests/test_retention_scan_split.py",
+      "source_location": {
+        "end_line": 265,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "LocalRetentionFileSystem"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CountingFileSystem",
+          "parameters": [],
+          "qualified_name": "CountingFileSystem",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 48,
+            "start_line": 28
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CountingFileSystem.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 30,
+            "start_line": 29
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read_index",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "max_bytes"
+            }
+          ],
+          "qualified_name": "CountingFileSystem.read_index",
+          "return_annotation": null,
+          "signature": "(self, path, *, max_bytes)",
+          "source_location": {
+            "column": 4,
+            "end_line": 48,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ScanSplitCase",
+          "parameters": [],
+          "qualified_name": "ScanSplitCase",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 124,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitCase.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 74,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "make_collector",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "soft"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "hard"
+            }
+          ],
+          "qualified_name": "ScanSplitCase.make_collector",
+          "return_annotation": "RetentionCollector",
+          "signature": "(self, soft: int = …, hard: int = …) -> RetentionCollector",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "register_many",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "collector"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "count"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "prefix"
+            }
+          ],
+          "qualified_name": "ScanSplitCase.register_many",
+          "return_annotation": null,
+          "signature": "(self, collector, count: int, prefix: str = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [
+            "ScanSplitCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ScanSplitEquivalenceTest",
+          "parameters": [],
+          "qualified_name": "ScanSplitEquivalenceTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 159,
+            "start_line": 133
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_t1_new_path_matches_collect_on_the_same_fixed_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitEquivalenceTest.test_t1_new_path_matches_collect_on_the_same_fixed_input",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 159,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [
+            "ScanSplitCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ScanSplitSafetyTest",
+          "parameters": [],
+          "qualified_name": "ScanSplitSafetyTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 186,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_t2_changed_index_is_rejected_and_nothing_changes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitSafetyTest.test_t2_changed_index_is_rejected_and_nothing_changes",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 186,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [
+            "ScanSplitCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ScanSplitReadCountTest",
+          "parameters": [],
+          "qualified_name": "ScanSplitReadCountTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 240,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_t3_cold_collect_reads_each_metadata_and_the_index_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitReadCountTest.test_t3_cold_collect_reads_each_metadata_and_the_index_once",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 212,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_t4_warm_collect_reads_only_the_new_metadata",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitReadCountTest.test_t4_warm_collect_reads_only_the_new_metadata",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 230,
+            "start_line": 214
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cache_does_not_hide_a_removed_object",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitReadCountTest.test_cache_does_not_hide_a_removed_object",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 240,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [
+            "ScanSplitCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ScanSplitBudgetTest",
+          "parameters": [],
+          "qualified_name": "ScanSplitBudgetTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 261,
+            "start_line": 249
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_t5_plan_flags_match_plan_from_scan",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScanSplitBudgetTest.test_t5_plan_flags_match_plan_from_scan",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 261,
+            "start_line": 250
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
         "tools",
         "tools.ruleset_check"
       ],
@@ -262200,7 +263024,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 880,
+          "line": 884,
           "local_dependencies": [],
           "module": "shutil",
           "names": [
@@ -262213,7 +263037,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 936,
+          "line": 940,
           "local_dependencies": [],
           "module": "os",
           "names": [
@@ -262227,7 +263051,7 @@
       "module": "tests.test_runtime_retention_adapter",
       "path": "tests/test_runtime_retention_adapter.py",
       "source_location": {
-        "end_line": 1023,
+        "end_line": 1027,
         "start_line": 1
       },
       "symbols": [
@@ -263477,7 +264301,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 655,
+            "end_line": 659,
             "start_line": 625
           }
         },
@@ -263500,7 +264324,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 634,
+            "end_line": 637,
             "start_line": 626
           }
         },
@@ -263523,8 +264347,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 655,
-            "start_line": 636
+            "end_line": 659,
+            "start_line": 639
           }
         },
         {
@@ -263552,8 +264376,8 @@
           "signature": "(*args, **kwargs)",
           "source_location": {
             "column": 8,
-            "end_line": 646,
-            "start_line": 644
+            "end_line": 649,
+            "start_line": 647
           }
         },
         {
@@ -263574,8 +264398,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 769,
-            "start_line": 658
+            "end_line": 773,
+            "start_line": 662
           }
         },
         {
@@ -263597,8 +264421,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 667,
-            "start_line": 659
+            "end_line": 671,
+            "start_line": 663
           }
         },
         {
@@ -263620,8 +264444,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 681,
-            "start_line": 669
+            "end_line": 685,
+            "start_line": 673
           }
         },
         {
@@ -263643,8 +264467,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 692,
-            "start_line": 683
+            "end_line": 696,
+            "start_line": 687
           }
         },
         {
@@ -263666,8 +264490,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 720,
-            "start_line": 694
+            "end_line": 724,
+            "start_line": 698
           }
         },
         {
@@ -263682,8 +264506,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 702,
-            "start_line": 699
+            "end_line": 706,
+            "start_line": 703
           }
         },
         {
@@ -263705,8 +264529,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 726,
-            "start_line": 722
+            "end_line": 730,
+            "start_line": 726
           }
         },
         {
@@ -263728,8 +264552,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 730,
-            "start_line": 728
+            "end_line": 734,
+            "start_line": 732
           }
         },
         {
@@ -263751,8 +264575,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 748,
-            "start_line": 732
+            "end_line": 752,
+            "start_line": 736
           }
         },
         {
@@ -263774,8 +264598,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 759,
-            "start_line": 750
+            "end_line": 763,
+            "start_line": 754
           }
         },
         {
@@ -263797,8 +264621,8 @@
           "signature": "(_port)",
           "source_location": {
             "column": 8,
-            "end_line": 754,
-            "start_line": 753
+            "end_line": 758,
+            "start_line": 757
           }
         },
         {
@@ -263820,8 +264644,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 769,
-            "start_line": 761
+            "end_line": 773,
+            "start_line": 765
           }
         },
         {
@@ -263842,8 +264666,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 883,
-            "start_line": 772
+            "end_line": 887,
+            "start_line": 776
           }
         },
         {
@@ -263865,8 +264689,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 835,
-            "start_line": 775
+            "end_line": 839,
+            "start_line": 779
           }
         },
         {
@@ -263888,8 +264712,8 @@
           "signature": "(index: int) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 803,
-            "start_line": 782
+            "end_line": 807,
+            "start_line": 786
           }
         },
         {
@@ -263904,8 +264728,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 813,
-            "start_line": 805
+            "end_line": 817,
+            "start_line": 809
           }
         },
         {
@@ -263927,8 +264751,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 876,
-            "start_line": 837
+            "end_line": 880,
+            "start_line": 841
           }
         },
         {
@@ -263943,8 +264767,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 16,
-            "end_line": 855,
-            "start_line": 853
+            "end_line": 859,
+            "start_line": 857
           }
         },
         {
@@ -263959,8 +264783,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 16,
-            "end_line": 864,
-            "start_line": 859
+            "end_line": 868,
+            "start_line": 863
           }
         },
         {
@@ -263982,8 +264806,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 883,
-            "start_line": 878
+            "end_line": 887,
+            "start_line": 882
           }
         },
         {
@@ -264005,8 +264829,8 @@
           "signature": "(*references: ArtifactReference) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 890,
-            "start_line": 886
+            "end_line": 894,
+            "start_line": 890
           }
         },
         {
@@ -264027,8 +264851,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1002,
-            "start_line": 893
+            "end_line": 1006,
+            "start_line": 897
           }
         },
         {
@@ -264050,8 +264874,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 906,
-            "start_line": 894
+            "end_line": 910,
+            "start_line": 898
           }
         },
         {
@@ -264073,8 +264897,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 924,
-            "start_line": 908
+            "end_line": 928,
+            "start_line": 912
           }
         },
         {
@@ -264096,8 +264920,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 947,
-            "start_line": 926
+            "end_line": 951,
+            "start_line": 930
           }
         },
         {
@@ -264119,8 +264943,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 963,
-            "start_line": 949
+            "end_line": 967,
+            "start_line": 953
           }
         },
         {
@@ -264142,8 +264966,8 @@
           "signature": "(path)",
           "source_location": {
             "column": 8,
-            "end_line": 957,
-            "start_line": 954
+            "end_line": 961,
+            "start_line": 958
           }
         },
         {
@@ -264165,8 +264989,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 975,
-            "start_line": 965
+            "end_line": 979,
+            "start_line": 969
           }
         },
         {
@@ -264188,8 +265012,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 984,
-            "start_line": 977
+            "end_line": 988,
+            "start_line": 981
           }
         },
         {
@@ -264211,8 +265035,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 992,
-            "start_line": 986
+            "end_line": 996,
+            "start_line": 990
           }
         },
         {
@@ -264234,8 +265058,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1002,
-            "start_line": 994
+            "end_line": 1006,
+            "start_line": 998
           }
         },
         {
@@ -264256,8 +265080,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1019,
-            "start_line": 1005
+            "end_line": 1023,
+            "start_line": 1009
           }
         },
         {
@@ -264279,8 +265103,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1019,
-            "start_line": 1006
+            "end_line": 1023,
+            "start_line": 1010
           }
         }
       ]
@@ -264566,7 +265390,7 @@
       "module": "tests.test_runtime_retention_integration",
       "path": "tests/test_runtime_retention_integration.py",
       "source_location": {
-        "end_line": 243,
+        "end_line": 251,
         "start_line": 1
       },
       "symbols": [
@@ -264660,7 +265484,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 226,
+            "end_line": 234,
             "start_line": 54
           }
         },
@@ -264858,7 +265682,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 165,
+            "end_line": 173,
             "start_line": 109
           }
         },
@@ -264881,8 +265705,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 174,
-            "start_line": 167
+            "end_line": 182,
+            "start_line": 175
           }
         },
         {
@@ -264904,8 +265728,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 176
+            "end_line": 197,
+            "start_line": 184
           }
         },
         {
@@ -264927,8 +265751,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 199,
-            "start_line": 191
+            "end_line": 207,
+            "start_line": 199
           }
         },
         {
@@ -264950,8 +265774,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 201
+            "end_line": 234,
+            "start_line": 209
           }
         },
         {
@@ -264997,8 +265821,8 @@
           "signature": "(source, game_directory, provider, controller, **keywords)",
           "source_location": {
             "column": 8,
-            "end_line": 214,
-            "start_line": 204
+            "end_line": 222,
+            "start_line": 212
           }
         },
         {
@@ -265019,8 +265843,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 239,
-            "start_line": 229
+            "end_line": 247,
+            "start_line": 237
           }
         },
         {
@@ -265042,8 +265866,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 230
+            "end_line": 247,
+            "start_line": 238
           }
         }
       ]
