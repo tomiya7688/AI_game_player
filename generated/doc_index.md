@@ -82,6 +82,7 @@
 | [`doc/contributor/subsystem_ownership_map.md`](../doc/contributor/subsystem_ownership_map.md) | Contributor向けサブシステム責務とレビュー先 | このページは、Kadoka AI Game Playerへコード・テスト・文書を提供するContributor（貢献者）が、変更する場所、守る境界、相談するレビュー先を選ぶための地図です。 | - | - |
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
+| [`doc/design/issue-1006-external-agent-transports.md`](../doc/design/issue-1006-external-agent-transports.md) | Issue 1006: External Agentのtransport実行（local_http ほか） | 外部エージェントの実行経路を、現在の cli_exec 以外へ広げる。 | #443。 | - |
 | [`doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md`](../doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md) | Issue 1017 BazaarLink（OpenAI互換）フォールバック接続口を、既定無効・無料枠のみで用意する | Claude CLI（haiku, low）が判断機の第一候補です。 | - | - |
 | [`doc/design/issue-1019-first-observation-readiness.md`](../doc/design/issue-1019-first-observation-readiness.md) | Issue 1019 Windows 計画比較の先頭 episode で、描画準備を初回観測の期限の外に出す | CI の Windows 計画比較（seed 479, --max-steps 12）は、cycling・baseline・planner の順に 3 episode を走らせる。 | - | - |
 | [`doc/design/issue-1023-browser-startup-logs.md`](../doc/design/issue-1023-browser-startup-logs.md) | Issue 1023 2048 起動失敗時にブラウザの stderr と NetLog を保存する | 賢者ミスクの本体（判断・操作）は変えません。 | - | - |
