@@ -41,7 +41,8 @@ flowchart LR
 
 - `EvaluationSignalV2`（frozen / slots）:
   - 種類と値: `key`、`kind`（NUMERIC・BOOLEAN・CATEGORY・VECTOR）、`value`、`availability`（OBSERVED・INFERRED・PREDICTED・UNKNOWN・UNOBSERVABLE）。
-  - ホスト由来: `observation_ref`、`session_id`、`target_id`、`source_generation`、`run_generation`、`frame_sequence`、`clock_id`、`captured_ns`、`entity_ref`、`region_ref`。
+  - ホスト由来: `observation_ref`、`session_id`、`target_id`、`source_generation`、`run_generation`。
+  - 時刻と位置（任意）: `frame_sequence`、`clock_id`、`captured_ns`、`entity_ref`、`region_ref`。
   - 単位と信頼度: `unit`、`confidence_kind`（UNASSESSED・HEURISTIC・CALIBRATED）、`confidence`。
   - 出所と根拠: `correlation_group`、`producer_id`、`producer_version`、`evidence_refs`。
 - `EvaluationAxisSpecV2`（frozen / slots）:
