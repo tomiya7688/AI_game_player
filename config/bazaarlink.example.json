@@ -1,0 +1,17 @@
+{
+  "enabled": false,
+  "billing_free_confirmed": false,
+  "base_url": "https://api.bazaarlink.ai/v1",
+  "model": "deepseek/deepseek-flash-free",
+  "model_allowlist": [
+    "deepseek/deepseek-flash-free",
+    "qwen/qwen3.7-flash",
+    "stealth/glyph-cluster",
+    "reflection/beam-contributor",
+    "nvidia/nemotron-3.5-lightning-free",
+    "deepseek/deepseek-v4-flash-0731free"
+  ],
+  "rpm": 10,
+  "daily_units": 50,
+  "timeout_s": 20.0
+}

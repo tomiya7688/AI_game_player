@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from ai_game_player.action_executor import ExecutionResult
 
 from ai_game_player.fail_safe_runtime import InputLedger
+from ai_game_player.input_modes import validate_input_mode
 from ai_game_player.models import ActionCandidate
 from ai_game_player.windows_abi import configure_user32_prototypes
 
@@ -106,9 +107,7 @@ class WindowsInputExecutor:
         | None = None,
     ) -> None:
         self.window_handle = window_handle
-        if input_mode not in {"mouse", "window_message"}:
-            raise ValueError(f"unsupported Windows input mode: {input_mode}")
-        self.input_mode = input_mode
+        self.input_mode = validate_input_mode(input_mode)
         self.window_process_id = window_process_id
         self.stop_checker = stop_checker or (lambda: False)
         self.input_admission = input_admission

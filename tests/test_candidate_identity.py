@@ -399,6 +399,94 @@ class CandidateIdentityTest(unittest.TestCase):
         assert [entry["reason"] for entry in entries] == [REASON_CAPACITY]
         assert entries[0]["action_id"] is None
 
+    # {
+    #   "責務": {
+    #     "test_ground_pair_rejects_invalid_thresholds": "ground_pairが不正なproximity・iou_thresholdをValueErrorで拒否する"
+    #   },
+    #   "処理": [
+    #     "負数・float・bool・文字列のproximityを拒否することを確認する",
+    #     "範囲外・NaN・bool・文字列のiou_thresholdを拒否することを確認する",
+    #     "境界値（0と1）は受け付けることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_ground_pair_rejects_invalid_thresholds(self) -> None:
+        from ai_game_player.candidate_identity import CandidateIdentity, ground_pair
+
+        left = CandidateIdentity("a", "click", (0, 0, 10, 10), (5, 5), "ocr")
+        right = CandidateIdentity("b", "click", (0, 0, 10, 10), (5, 5), "ocr")
+        for proximity in (-1, 1.5, True, "20", None):
+            with self.assertRaises(ValueError, msg=repr(proximity)):
+                ground_pair(left, right, proximity=proximity)  # type: ignore[arg-type]
+        for threshold in (-0.1, 1.1, float("nan"), True, "0.5", None):
+            with self.assertRaises(ValueError, msg=repr(threshold)):
+                ground_pair(left, right, iou_threshold=threshold)  # type: ignore[arg-type]
+        ground_pair(left, right, proximity=0, iou_threshold=0)
+        ground_pair(left, right, proximity=0, iou_threshold=1)
+
+    # {
+    #   "責務": {
+    #     "test_invalid_bbox_types_are_rejected_as_invalid_geometry": "型契約外のbboxが例外にならずinvalid_geometryで拒否される"
+    #   },
+    #   "処理": [
+    #     "valid_bboxが非数値・None・float・boolを含む矩形でFalseを返すことを確認する",
+    #     "merge_detailedが文字列・None・float・boolを含むbboxや非数値の座標を拒否することを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_invalid_bbox_types_are_rejected_as_invalid_geometry(self) -> None:
+        from ai_game_player.candidate_identity import valid_bbox
+
+        self.assertTrue(valid_bbox((0, 0, 10, 10)))
+        for bbox in (
+            (0, 0, "10", 10),
+            (0, None, 10, 10),
+            (0.0, 0.0, 10.0, 10.0),
+            (0, 0, True, 10),
+            (0, 0, 10),
+            5,
+        ):
+            self.assertFalse(valid_bbox(bbox), repr(bbox))  # type: ignore[arg-type]
+        # ActionCandidate自身の検証をすり抜けた不正値を再現するため、生成後に差し替える
+        bad_candidates = []
+        for action_id, field_name, value in (
+            ("s", "bbox", (0, 0, "10", 10)),
+            ("n", "bbox", (0, None, 10, 10)),
+            ("t", "x", "5"),
+        ):
+            candidate = ActionCandidate(action_id, "click", "L", 5, 5)
+            object.__setattr__(candidate, field_name, value)
+            bad_candidates.append(candidate)
+        for candidate in bad_candidates:
+            report = CandidateMerger().merge_detailed([candidate], [])
+            self.assertEqual(report.candidates, ())
+            self.assertEqual(report.rejected, ((candidate, REASON_INVALID),))
+            self.assertEqual(report.reason, REASON_INVALID)
+
+    # {
+    #   "責務": {
+    #     "test_incoming_matching_multiple_groups_merges_into_first_only": "1候補が複数グループとSAMEでも最初のグループにだけ統合する現在の挙動を固定する"
+    #   },
+    #   "処理": [
+    #     "互いにDIFFERENTな自動操作候補2件と、両方とSAMEになる文字認識候補を用意する",
+    #     "文字認識候補が先頭グループだけに統合され、2件目は別候補のまま残ることを確認する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_incoming_matching_multiple_groups_merges_into_first_only(self) -> None:
+        first = ActionCandidate("a1", "click", "A", 10, 10, bbox=(0, 0, 20, 20))
+        second = ActionCandidate("a2", "click", "B", 20, 10, bbox=(10, 0, 20, 20))
+        incoming = ActionCandidate("o1", "click", "", 15, 10, bbox=(5, 0, 20, 20))
+        report = CandidateMerger().merge_detailed([first, second], [incoming])
+        self.assertEqual(report.candidates, (first, second))
+        self.assertEqual(report.origin_ids, (("a1", "o1"), ("a2",)))
+        self.assertEqual(report.sources, (("automation", "ocr"), ("automation",)))
+        self.assertEqual(report.collisions, ())
+        self.assertEqual(report.reason, REASON_OK)
+
 
 if __name__ == "__main__":
     unittest.main()

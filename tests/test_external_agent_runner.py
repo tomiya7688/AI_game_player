@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import threading
@@ -12,10 +13,13 @@ import unittest
 from unittest import mock
 
 from ai_game_player.external_agent_runner import (
+    JOB_SETTLE_S,
+    KILL_CONFIRM_S,
     ExternalAgentRunner,
     RunnerPolicy,
     RunnerRequest,
     RunnerResult,
+    _stop_tree,
 )
 
 # argv[1] で振る舞いを切り替えるfake CLI
@@ -94,7 +98,8 @@ class FakeCliTestCase(unittest.TestCase):
             "argv": (sys.executable, str(self.script), mode, *args),
             "cwd": self.cwd,
             "env_allowlist": ("SYSTEMROOT", "PATH"),
-            "timeout_s": 5.0,
+            # 結果を見るテストは負荷時の子プロセス起動遅れで落ちないよう長めにする。時間切れを見るテストは個別に5.0を指定する。
+            "timeout_s": 30.0,
             "grace_s": 0.3,
         }
         params.update(kwargs)
@@ -248,7 +253,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
     #   "戻り値": []
     # }
     def test_stuck_reader_is_not_closed_and_cleanup_failed(self) -> None:
-        policy = self.policy("ok", timeout_s=5.0)
+        policy = self.policy("ok", timeout_s=30.0)
         with mock.patch.object(threading.Thread, "is_alive", return_value=True):
             result = self.runner.run(policy, RunnerRequest("r-stuck", "x"))
         self.assertEqual(result.cleanup, "failed")
@@ -271,7 +276,9 @@ class RunnerBehaviourTest(FakeCliTestCase):
     def test_cancel(self) -> None:
         event = threading.Event()
         threading.Timer(0.3, event.set).start()
-        result = self.runner.run(self.policy("sleep"), RunnerRequest("r-6"), event)
+        result = self.runner.run(
+            self.policy("sleep", timeout_s=5.0), RunnerRequest("r-6"), event
+        )
         self.assertEqual(result.status, "cancelled")
         self.assertLess(result.elapsed_ms, 2500)
         self.assertIn(result.cleanup, ("clean", "killed"))
@@ -289,7 +296,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertFalse(pid_alive(pid), "孫プロセスが残っています")
 
     def test_stdout_limit(self) -> None:
-        policy = self.policy("bigout", max_stdout_bytes=100_000, timeout_s=5.0)
+        policy = self.policy("bigout", max_stdout_bytes=100_000, timeout_s=30.0)
         result = self.runner.run(policy, RunnerRequest("r-8"))
         self.assertEqual(result.status, "output_too_large")
         self.assertLessEqual(len(result.stdout_excerpt), 2000)
@@ -370,6 +377,13 @@ class RunnerBehaviourTest(FakeCliTestCase):
         )
         self.assertIsNone(adopt(bad))
 
+    # {
+    #   "責務": "20回連続実行の結果を検査する",
+    #   "処理": "20回実行し各回の status と cleanup を検査する。実行時間は p50/p95 を計算して [measure] 行に出力するだけで assert しない",
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": "時間の比率と上限は負荷で変わるため assert しない（#1029）。20回すべてが ok かつ cleanup=clean であることだけを検査する。時間は標準出力の [measure] 行で記録し、検証記録で扱う"
+    # }
     def test_twenty_consecutive_runs(self) -> None:
         durations: list[float] = []
         for index in range(20):
@@ -379,11 +393,91 @@ class RunnerBehaviourTest(FakeCliTestCase):
             self.assertEqual(result.status, "ok")
             self.assertEqual(result.cleanup, "clean")
             durations.append(result.elapsed_ms)
+        # 時間は負荷で変わるため計測値の表示だけに使い、assert には使わない（#1029）
         durations.sort()
         p50 = durations[len(durations) // 2]
         p95 = durations[min(len(durations) - 1, int(len(durations) * 0.95))]
         print(f"\n[measure] 20 runs p50={p50:.0f}ms p95={p95:.0f}ms", file=sys.stderr)
-        self.assertLess(p95, 5000)
+
+
+# {
+#   "責務": "WindowsのJob集計の遅れを決定論的に再現する偽Jobを提供する",
+#   "フィールド": {"created": "作成時刻（monotonic秒）", "busy_s": "この秒数の間は生存数1を返す。0以下なら生存数は常に1（terminate後は0）", "terminate_calls": "terminateが呼ばれた回数"}
+# }
+class FakeJob:
+    # {
+    #   "責務": "偽Jobの初期状態を作る",
+    #   "引数": {"busy_s": "生存数1を返す秒数。Noneなら作成直後から0.5秒。0以下なら常に1（terminateで0へ）"},
+    #   "戻り値": []
+    # }
+    def __init__(self, busy_s: float | None = 0.5) -> None:
+        self.created = time.monotonic()
+        self.busy_s = busy_s
+        self.terminate_calls = 0
+        self.terminated = False
+
+    # {
+    #   "責務": "Jobの生存数を返す（集計の遅れを模擬する）",
+    #   "処理": ["terminate後は0", "busy_sが正なら作成からbusy_s秒は1、その後0", "busy_sが0以下なら1"],
+    #   "引数": [],
+    #   "戻り値": {"count": "生存数"}
+    # }
+    def active_count(self) -> int:
+        if self.terminated:
+            return 0
+        if self.busy_s is not None and self.busy_s <= 0:
+            return 1
+        busy_s = 0.5 if self.busy_s is None else self.busy_s
+        return 1 if time.monotonic() - self.created < busy_s else 0
+
+    # {
+    #   "責務": "強制終了の呼び出しを数え、以後の生存数を0にする",
+    #   "処理": ["呼び出し回数を増やす", "terminated を立てる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def terminate(self) -> None:
+        self.terminate_calls += 1
+        self.terminated = True
+
+
+# {
+#   "責務": "_stop_treeがJOB_SETTLE_S待ちを行い、親終了後のJob集計の遅れを生存と誤認しないことを、FakeJobで決定論的に検査する",
+#   "フィールド": {},
+#   "補足": ["FakeJobを使うテストであり、実プロセスのJob集計には依存しない", "テストは2件: 0になるまで待つ場合と、生存が続く場合"]
+# }
+class StopTreeSettleTest(unittest.TestCase):
+    # {
+    #   "責務": "親終了後にJob集計が遅れても、0になれば clean で terminate しないことを確かめる",
+    #   "処理": ["親が終了済みのPopenを作る", "生存数が0.5秒後に0になる偽Jobで _stop_tree を呼ぶ", "結果とterminate回数を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_late_job_count_settles_to_clean_without_terminate(self) -> None:
+        process = subprocess.Popen([sys.executable, "-c", "pass"])
+        process.wait()
+        job = FakeJob(busy_s=0.5)
+        cleanup = _stop_tree(process, job, 0.3)  # type: ignore[arg-type]
+        self.assertEqual(cleanup, "clean")
+        self.assertEqual(job.terminate_calls, 0)
+
+    # {
+    #   "責務": "親終了後も子孫が残る場合は、JOB_SETTLE_S待った後に強制終了して killed になることを確かめる",
+    #   "処理": ["親が終了済みのPopenを作る", "terminateするまで生存数1の偽Jobで _stop_tree を呼ぶ", "経過秒とterminate回数を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_surviving_descendant_is_killed_after_settle(self) -> None:
+        process = subprocess.Popen([sys.executable, "-c", "pass"])
+        process.wait()
+        job = FakeJob(busy_s=0)  # 0以下: terminateまで生存数は1
+        started = time.monotonic()
+        cleanup = _stop_tree(process, job, 0.3)  # type: ignore[arg-type]
+        elapsed = time.monotonic() - started
+        self.assertEqual(cleanup, "killed")
+        self.assertGreaterEqual(job.terminate_calls, 1)
+        self.assertGreaterEqual(elapsed, JOB_SETTLE_S)
+        self.assertLess(elapsed, JOB_SETTLE_S + KILL_CONFIRM_S)
 
 
 if __name__ == "__main__":

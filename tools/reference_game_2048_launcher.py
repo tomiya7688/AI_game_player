@@ -5,6 +5,8 @@ from __future__ import annotations
 import ctypes
 import hashlib
 from functools import partial
+import json
+import logging
 import os
 import secrets
 import shutil
@@ -16,6 +18,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tools.reference_game_seed import seeded_index
 from tools.reference_game_http_server import ReferenceGameHTTPServer
 from pathlib import Path
+from ai_game_player.atomic_json import stage_json_write
 from .reference_game_2048_source import PinnedGameSource
 from .startup_failure_evidence import StartupFailureEvidence
 
@@ -28,6 +31,17 @@ WINDOW_TOP = 60
 WINDOW_WAIT_SECONDS = 25.0
 PROFILE_CLEANUP_MAX_ATTEMPTS = 10
 PROFILE_CLEANUP_RETRY_SECONDS = 0.1
+# 起動失敗時の診断用ブラウザログ。保存先は一時プロファイル内に限る。
+BROWSER_STDERR_FILE_NAME = "browser-stderr.log"
+NETLOG_FILE_NAME = "netlog.json"
+BROWSER_STDERR_TAIL_BYTES = 256 * 1024
+NETLOG_HEAD_BYTES = 8 * 1024 * 1024
+COPY_CHUNK_BYTES = 1024 * 1024
+BROWSER_LOG_MANIFEST_SCHEMA = "2048-startup-evidence/v1"
+_LOGGER = logging.getLogger(__name__)
+# 描画済みと見なす、標本画素の異なる色数の下限。空白ページは1色になる。
+PAGE_RENDERED_MIN_DISTINCT_COLORS = 4
+PAGE_PROBE_SAMPLE_PIXELS = 4096
 HWND_TOP = 0
 SWP_NOSIZE = 0x0001
 SWP_NOMOVE = 0x0002
@@ -461,9 +475,76 @@ class LoopbackStaticServer:
                 thread.join(timeout=3.0)
 
 
+# {
+#   "責務": {"_copy_limited_file": "ブラウザログを上限つきで診断用フォルダへ複製する"},
+#   "処理": ["元サイズを取得する", "tailなら末尾、そうでなければ先頭から上限まで読む", "チャンク単位で書き込む"],
+#   "引数": {
+#     "source": "一時プロファイル内の元ファイル",
+#     "destination": "manifestと同じディレクトリの複製先",
+#     "limit": "複製する最大バイト数",
+#     "keep_tail": "真なら末尾を、偽なら先頭を複製する"
+#   },
+#   "戻り値": {"entry": "bytes、original_bytes、truncatedを持つ辞書"}
+# }
+def _copy_limited_file(
+    source: Path, destination: Path, limit: int, keep_tail: bool
+) -> dict:
+    original = source.stat().st_size
+    start = max(0, original - limit) if keep_tail else 0
+    # 上限と実サイズのうち小さい方だけを読み、メモリを上限内に保つ。
+    remaining = min(limit, original - start)
+    copied = 0
+    with source.open("rb") as reader, destination.open("wb") as writer:
+        reader.seek(start)
+        while remaining > 0:
+            chunk = reader.read(min(COPY_CHUNK_BYTES, remaining))
+            if not chunk:
+                break
+            writer.write(chunk)
+            copied += len(chunk)
+            remaining -= len(chunk)
+    return {
+        "bytes": copied,
+        "original_bytes": original,
+        "truncated": original > limit,
+    }
+
+
+# {
+#   "責務": {"_publish_browser_logs": "manifestの browser_logs キーを既存のatomic JSON保存で更新する"},
+#   "処理": ["既存manifestを読み、スキーマを確かめる", "browser_logsを設定する", "atomicに公開する"],
+#   "引数": {"manifest": "startup-failure用のmanifest.json", "logs": "ファイル名ごとの複製結果"},
+#   "戻り値": []
+# }
+def _publish_browser_logs(manifest: Path, logs: dict) -> None:
+    value = json.loads(manifest.read_bytes())
+    if (
+        not isinstance(value, dict)
+        or value.get("schema") != BROWSER_LOG_MANIFEST_SCHEMA
+    ):
+        raise ValueError("invalid startup evidence manifest")
+    value["browser_logs"] = logs
+    staged = stage_json_write(manifest, value)
+    try:
+        staged.publish()
+    finally:
+        staged.discard()
+
+
 class BrowserWindowSession:
     """Own the isolated browser process, profile, and Windows target window."""
 
+    # {
+    #   "責務": {"__init__": "ブラウザ起動の所有状態と診断設定を初期化する"},
+    #   "処理": ["起動対象と証跡保存器を保持する", "診断用stderrハンドルを未作成にする"],
+    #   "引数": {
+    #     "browser_path": "起動するブラウザの実行ファイル",
+    #     "source_path": "起動時の作業ディレクトリ",
+    #     "failure_evidence": "起動失敗時の証跡保存器（省略可）",
+    #     "post_failure_render_diagnostics": "真なら起動失敗時の診断ログを有効にする"
+    #   },
+    #   "戻り値": []
+    # }
     def __init__(
         self,
         browser_path: Path,
@@ -485,7 +566,18 @@ class BrowserWindowSession:
         self._diagnostic_url: str | None = None
         self._render_diagnostic_claimed = False
         self._render_diagnostic_lock = threading.Lock()
+        # 診断時だけ開く、ブラウザstderrの書込みハンドル。
+        self._stderr_handle = None
 
+    # {
+    #   "責務": {"start": "隔離プロファイルでブラウザを起動し、対象窓を待つ"},
+    #   "処理": ["一時プロファイルを作る", "起動引数を組み立てる", "診断時だけログ引数とstderrファイルを追加する", "窓を待ち、失敗時は証跡とログを保存してから閉じる"],
+    #   "引数": {
+    #     "url": "ブラウザで開くローカルURL",
+    #     "timeout_seconds": "窓を待つ最大秒数"
+    #   },
+    #   "戻り値": []
+    # }
     def start(self, url: str, timeout_seconds: float = WINDOW_WAIT_SECONDS) -> None:
         if os.name != "nt":
             raise RuntimeError("browser window startup requires Windows")
@@ -523,13 +615,29 @@ class BrowserWindowSession:
                         "--remote-debugging-port=0",
                     )
                 )
+            stderr_target = subprocess.DEVNULL
+            if self.post_failure_render_diagnostics:
+                # 診断時だけブラウザのログを出し、stderrを一時プロファイル内のファイルへ書く。
+                profile_directory = Path(self._profile.name)
+                arguments.extend(
+                    (
+                        "--enable-logging=stderr",
+                        "--v=1",
+                        f"--log-net-log={profile_directory / NETLOG_FILE_NAME}",
+                    )
+                )
+                self._close_stderr_handle()
+                self._stderr_handle = (
+                    profile_directory / BROWSER_STDERR_FILE_NAME
+                ).open("wb")
+                stderr_target = self._stderr_handle
             self._diagnostic_url = url
             self.process = subprocess.Popen(
                 arguments,
                 cwd=self.source_path,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=stderr_target,
                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
             )
             phase_durations_ms["browser_spawn"] = (time.monotonic() - started) * 1000
@@ -552,6 +660,9 @@ class BrowserWindowSession:
                         self.failure_evidence_manifest = self.failure_evidence.save(
                             self.process.pid, phase_durations_ms
                         )
+                        if self.post_failure_render_diagnostics:
+                            # 証跡と同じフォルダへ、診断ログを上限つきで複製する。
+                            self._copy_browser_logs(self.failure_evidence_manifest)
                     except Exception as evidence_error:
                         # Diagnostics must never replace the original startup failure.
                         self.failure_evidence_error = type(evidence_error).__name__
@@ -598,15 +709,82 @@ class BrowserWindowSession:
             time.sleep(poll_seconds)
         return int(self.process.returncode or 0)
 
+    # {
+    #   "責務": {"close": "ブラウザを止め、stderrハンドルと一時プロファイルを解放する"},
+    #   "処理": ["プロセスツリーを止める", "stderrハンドルを閉じる", "プロファイルを削除し、窓の状態を消す"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def close(self) -> None:
         try:
             self._stop_process_tree()
         finally:
             try:
-                self._cleanup_profile()
+                # プロファイル削除前に閉じないと、Windowsでログファイルがロックされる。
+                self._close_stderr_handle()
             finally:
-                self.window_info = None
-                self.window_is_foreground = None
+                try:
+                    self._cleanup_profile()
+                finally:
+                    self.window_info = None
+                    self.window_is_foreground = None
+
+    # {
+    #   "責務": {"_close_stderr_handle": "診断用stderrハンドルがあれば閉じて参照を消す"},
+    #   "処理": ["ハンドルを取り出し、参照を消す", "開いていれば閉じる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def _close_stderr_handle(self) -> None:
+        handle = self._stderr_handle
+        self._stderr_handle = None
+        if handle is not None:
+            handle.close()
+
+    # {
+    #   "責務": {"_copy_browser_logs": "起動失敗時の診断ログを証跡フォルダへ複製し、manifestへ記録する"},
+    #   "処理": ["stderrの書込みを反映する", "stderrは末尾256KiB、netlogは先頭8MiBを複製する", "切り詰め情報をmanifestへ書く", "失敗は警告ログだけ残し、元の起動例外を置き換えない"],
+    #   "引数": {"manifest": "save()が返した証跡のmanifest.json"},
+    #   "戻り値": []
+    # }
+    def _copy_browser_logs(self, manifest: Path) -> None:
+        try:
+            if self._profile is None:
+                return
+            profile_directory = Path(self._profile.name)
+            logs: dict[str, dict] = {}
+            for name, limit, keep_tail in (
+                (BROWSER_STDERR_FILE_NAME, BROWSER_STDERR_TAIL_BYTES, True),
+                (NETLOG_FILE_NAME, NETLOG_HEAD_BYTES, False),
+            ):
+                if name == BROWSER_STDERR_FILE_NAME and self._stderr_handle is not None:
+                    try:
+                        # 複製前にstderrの書込みを反映する。失敗しても複製は続ける。
+                        self._stderr_handle.flush()
+                    except Exception as flush_error:
+                        _LOGGER.warning(
+                            "startup browser stderr flush failed: %s",
+                            type(flush_error).__name__,
+                        )
+                try:
+                    logs[name] = _copy_limited_file(
+                        profile_directory / name,
+                        manifest.parent / name,
+                        limit,
+                        keep_tail,
+                    )
+                except Exception as copy_error:
+                    # 1ファイルの失敗で、もう一方の診断は止めない。
+                    _LOGGER.warning(
+                        "startup browser log copy failed: %s",
+                        type(copy_error).__name__,
+                    )
+            if logs:
+                _publish_browser_logs(manifest, logs)
+        except Exception as error:
+            _LOGGER.warning(
+                "startup browser log publish failed: %s", type(error).__name__
+            )
 
     def _cleanup_profile(self) -> None:
         """Release this session's profile, allowing only bounded permission-lock retries."""
@@ -683,6 +861,30 @@ class BrowserWindowSession:
             process.wait(timeout=5.0)
 
 
+# {
+#   "責務": {"classify_page_frame": "生frameの標本画素から、空白か描画済みかを判定する"},
+#   "処理": ["全体へ均等に最大約4096画素を取り、BGRA4バイトの異なる色数を数える", "盤面認識・OCRはしない"],
+#   "引数": {"frame": "width/height/bgraを持つ画面frame"},
+#   "戻り値": {"state": "rendered または blank", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]"}
+# }
+def classify_page_frame(frame) -> dict[str, object]:
+    pixel_count = len(frame.bgra) // 4
+    if frame.width <= 0 or frame.height <= 0 or pixel_count <= 0:
+        return {"state": "blank", "distinct_colors": 0, "frame_size": [0, 0]}
+    stride = max(1, pixel_count // PAGE_PROBE_SAMPLE_PIXELS)
+    colors = {
+        bytes(frame.bgra[offset * 4 : offset * 4 + 4])
+        for offset in range(0, pixel_count, stride)
+    }
+    return {
+        "state": "rendered"
+        if len(colors) >= PAGE_RENDERED_MIN_DISTINCT_COLORS
+        else "blank",
+        "distinct_colors": len(colors),
+        "frame_size": [frame.width, frame.height],
+    }
+
+
 class ReferenceGame2048Launcher:
     """Compose source verification, local serving, and browser-window lifecycle for 2048."""
 
@@ -703,10 +905,37 @@ class ReferenceGame2048Launcher:
         self.browser: BrowserWindowSession | None = None
         self.failure_evidence = failure_evidence
         self.post_failure_render_diagnostics = post_failure_render_diagnostics
+        self._page_capture = None
 
     @property
     def url(self) -> str:
         return self.server.url
+
+    # {
+    #   "責務": {"probe_page_render": "所有windowが描画済みかを、入力を送らず1回だけ判定する"},
+    #   "処理": ["launcher専用のWindowsScreenCaptureで生frameを1枚取り、classify_page_frameで判定する",
+    #     "観測source・lease・cacheとは共有せず、入力経路・盤面認識・OCRは呼ばない",
+    #     "取得例外は状態に変換する"],
+    #   "引数": {"capture": "テスト用のcapture差し替え。省略時はlauncher専用のWindowsScreenCapture"},
+    #   "戻り値": {"state": "rendered、blank、capture_unavailableのいずれか", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]", "failure_type": "取得失敗時の例外種別"}
+    # }
+    def probe_page_render(self, capture=None) -> dict[str, object]:
+        window = self.window_info
+        if window is None or not window.handle:
+            return {"state": "capture_unavailable", "failure_type": "no_window"}
+        try:
+            if capture is None:
+                if getattr(self, "_page_capture", None) is None:
+                    from ai_game_player.screen_capture import WindowsScreenCapture
+
+                    self._page_capture = WindowsScreenCapture(wgc_timeout_ms=250)
+                capture = self._page_capture
+            return classify_page_frame(capture.capture(window.handle))
+        except Exception as error:
+            return {
+                "state": "capture_unavailable",
+                "failure_type": type(error).__name__,
+            }
 
     @property
     def window_info(self):
@@ -816,7 +1045,13 @@ class ReferenceGame2048Launcher:
                 self.browser.close()
                 self.browser = None
         finally:
-            self.server.close()
+            page_capture = getattr(self, "_page_capture", None)
+            self._page_capture = None
+            try:
+                if page_capture is not None:
+                    page_capture.close()
+            finally:
+                self.server.close()
 
     def __enter__(self) -> ReferenceGame2048Launcher:
         return self
