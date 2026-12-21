@@ -166,6 +166,7 @@
 | [`doc/guide/recognition.md`](../doc/guide/recognition.md) | 画面をどう読み取り、操作候補に変えるの？ | 古い画像は捨て、待ち時間の期限まで新しい画像を待ちます。 | - | - |
 | [`doc/guide/records_learning.md`](../doc/guide/records_learning.md) | ゲームを動かした記録は、どう残し、何に使う？ | このアプリは、画面を見て判断したことや入力の結果を、後で確かめられるように記録する仕組みを持っています。 | - | - |
 | [`doc/guide/safety.md`](../doc/guide/safety.md) | モデルが「押す」と答えたら、すぐゲームに入力される？ | このページは、操作の許可・拒否・確認運転・停止・記録を説明します。 | - | - |
+| [`doc/guide/subagent_model_tiers.md`](../doc/guide/subagent_model_tiers.md) | サブエージェントのモデル配分 | このページは、サブエージェントへ作業を割り当てるときのモデルの使い分けを定めます。 | - | - |
 | [`doc/guide/target_and_current.md`](../doc/guide/target_and_current.md) | 目指す完成形と、いま動く仕組み | 以下の二つの図は、同じ完成度を表しません。 | - | - |
 | [`doc/guide/terms.md`](../doc/guide/terms.md) | 用語辞典：難しい言葉を日常の言葉に直す | このページは、プロジェクトの用語の辞典です。 | - | - |
 | [`doc/guide/writing_rules.md`](../doc/guide/writing_rules.md) | 詳しい資料の書き方と確認事項 | この様式は、長い説明を読みやすく分けるためのものです。 | - | - |
