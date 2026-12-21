@@ -333,7 +333,7 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`retention_collector`](../src/ai_game_player/retention_collector.py) | `RetentionSafetyError`, `RetentionCapacityError`, `RetentionFileSystem` | 削除先が管理root外・symlink経由・想定外の配置であるため処理を止めたことを通知する | 9: `artifact_store`, `artifact_trash`, `atomic_json`, `bounded_file`, `experience` 他4 | 5: `artifact_admission`, `artifact_trash`, `orphan_reconciler`, `runtime.retention_adapter`, `runtime.session_composition` |
+| [`retention_collector`](../src/ai_game_player/retention_collector.py) | `RetentionSafetyError`, `RetentionCapacityError`, `RetentionIndexChangedError` | 削除先が管理root外・symlink経由・想定外の配置であるため処理を止めたことを通知する | 9: `artifact_store`, `artifact_trash`, `atomic_json`, `bounded_file`, `experience` 他4 | 5: `artifact_admission`, `artifact_trash`, `orphan_reconciler`, `runtime.retention_adapter`, `runtime.session_composition` |
 | [`retention_index`](../src/ai_game_player/retention_index.py) | `RetentionIndexError`, `RetentionEntry` | 保持索引が契約外で、GCを安全に判断できないことを呼出側へ通知する | - | 7: `artifact_admission`, `artifact_trash`, `orphan_reconciler`, `retention_collector`, `retention_planner` 他2 |
 | [`retention_planner`](../src/ai_game_player/retention_planner.py) | `RemovedEntry`, `BlockedEntry`, `RetentionPlan` | 計画で索引から外す1記録と、その理由を呼出側へ示す | 2: `retention_index`, `retention_policy` | 2: `orphan_reconciler`, `retention_collector` |
 | [`retention_policy`](../src/ai_game_player/retention_policy.py) | `RetentionPolicyError`, `RetentionPolicy` | retention policyが契約外で、GCや受入判断に使えないことを通知する | 1: `retention_index` | 3: `retention_collector`, `retention_planner`, `runtime.session_composition` |

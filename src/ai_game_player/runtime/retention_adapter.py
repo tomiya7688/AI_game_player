@@ -32,6 +32,7 @@ from ai_game_player.experience_reader import (
 )
 from ai_game_player.retention_collector import (
     RetentionCollector,
+    RetentionIndexChangedError,
     RetentionReport,
     RetentionSafetyError,
     current_time_ms,
@@ -665,7 +666,7 @@ class CompositeReferenceProvider:
 # {
 #   責務: [SkippedRetention: GCを実行しなかった（削除0件）理由を表す]
 #   フィールド: [trigger: 起動理由, reason: not_due/coalesced/already_running/closed/store_absent/snapshot_*/session_mismatch/
-#     generation_mismatch/lock_timeout/index_error/safety_error, detail: 診断用の短い文字列（digestやpathを含めない）]
+#     generation_mismatch/lock_timeout/index_changed/index_error/safety_error, detail: 診断用の短い文字列（digestやpathを含めない）]
 # }
 @dataclass(frozen=True)
 class SkippedRetention:
@@ -1334,7 +1335,8 @@ class RuntimeRetentionAdapter:
     #   責務: [_collect_locked: gateとroot lockを持った状態で、snapshot検証・作業上限・collectを行う]
     #   処理: [1: snapshotを取り失敗・不完全・別Session・古い・世代逆行を見送る
     #     2: 増分を再読取して世代が変わっていれば見送る  3: snapshotの参照にpin中のdigestを加える
-    #     4: 削除候補が上限を超えるなら今回分以外を全てliveに加えて見送り件数を数える  5: collectを呼ぶ]
+    #     4: 削除候補が上限を超えるなら今回分以外を全てliveに加えて見送り件数を数える
+    #     5: 1回の走査から計画を作り、索引の指紋が一致する時だけcollect_plannedで適用する（不一致はindex_changedで見送り）]
     #   引数: [trigger: 起動理由, metrics: 計測の出力先]
     #   戻り値: [RuntimeRetentionReport | SkippedRetention: 結果（見送りは削除0）]
     # }
@@ -1385,7 +1387,9 @@ class RuntimeRetentionAdapter:
         live = self._with_pinned(snapshot.references)
         collect_started = time.perf_counter()
         try:
-            plan = self._collector.plan(live)
+            # 索引とmetadataは1回だけ走査し、同じ走査結果から計画を作る（Issue #839）。
+            scan = self._collector.scan()
+            plan = self._collector.plan_from_scan(scan, live)
             deferred: frozenset[str] = frozenset()
             collect_live = live
             if len(plan.deleted_artifacts) > policy.max_deleted_artifacts_per_run:
@@ -1399,7 +1403,16 @@ class RuntimeRetentionAdapter:
                     *live,
                     *(_placeholder_reference(d) for d in sorted(indexed - this_run)),
                 )
-            report = self._collector.collect(collect_live)
+                # 見送りで削除対象を絞った計画も、同じ走査結果から再計算する（追加の読取なし）。
+                plan_to_apply = self._collector.plan_from_scan(scan, collect_live)
+            else:
+                plan_to_apply = plan
+            report = self._collector.collect_planned(
+                plan_to_apply, scan.index_fingerprint
+            )
+        except RetentionIndexChangedError:
+            # scan後に索引が変わった。何も変えずに今回を見送り、次のtriggerを待つ。
+            return SkippedRetention(trigger, "index_changed")
         except RetentionIndexError as error:
             return SkippedRetention(trigger, "index_error", type(error).__name__)
         except RetentionSafetyError as error:

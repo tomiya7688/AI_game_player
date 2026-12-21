@@ -130,16 +130,24 @@ class RetentionIntegrationTest(unittest.TestCase):
         adapter.release(gone.token)
         time.sleep(0.01)
 
-        with mock.patch.object(
-            RetentionCollector,
-            "collect",
-            autospec=True,
-            side_effect=RetentionCollector.collect,
-        ) as collect:
+        with (
+            mock.patch.object(
+                RetentionCollector,
+                "plan_from_scan",
+                autospec=True,
+                side_effect=RetentionCollector.plan_from_scan,
+            ) as planned,
+            mock.patch.object(
+                RetentionCollector,
+                "collect_planned",
+                autospec=True,
+                side_effect=RetentionCollector.collect_planned,
+            ) as collect,
+        ):
             runtime.close()
 
         self.assertEqual(1, collect.call_count)
-        (_collector, live), kwargs = collect.call_args
+        (_collector, _scan, live), kwargs = planned.call_args
         self.assertEqual({}, kwargs)
         self.assertEqual({kept.reference.sha256}, {item.sha256 for item in live})
         result = runtime.retention_close_result
@@ -165,7 +173,7 @@ class RetentionIntegrationTest(unittest.TestCase):
         self.assertEqual([], envelope["artifact_refs"])
 
     def test_disabled_retention_creates_no_adapter_and_never_collects(self) -> None:
-        with mock.patch.object(RetentionCollector, "collect") as collect:
+        with mock.patch.object(RetentionCollector, "collect_planned") as collect:
             runtime = self.create(SessionRetentionConfig(enabled=False))
             self.assertIsNone(self.captured["adapter"])
             self.assertIsNone(runtime.retention)

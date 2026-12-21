@@ -103,3 +103,26 @@ GC の走査時間は、Decision の hot path を直接は止めない（`reques
 - 索引の差分更新（全体の指紋ではなく変更分だけを記録する方式）。
 - 終了済み Session root の掃除（#838）。
 - `needs_collection()` の本番利用（現状は未使用）。
+
+## 実装時の確定事項（2026-12-21）
+
+- 読取カウンタの置き場所: テストが数えます。`store.read_metadata` は `mock.patch.object(..., wraps=...)` で、`read_index` は `RetentionFileSystem` のテスト用サブクラスで数えます。本体にカウンタは持ちません。
+- 索引読取は GC 1回で2回です。`scan()` の1回と、`collect_planned` が lock 内で行う指紋照合の1回です。
+  「索引読取は1回だけ」という書き方は、走査（全 entry の検証）が1回という意味です。照合の読取は含みません。
+  照合を省くと安全性（指紋不一致で何も変えない）を失うため、残します。T3・T4 は2回を確かめます。
+- metadata キャッシュ: キーは digest、値は検証済みの `ArtifactMetadata` です（`_read_metadata_cached`）。
+  キャッシュ命中でも object directory の実在（通常 directory で symlink でない）を確かめます。
+  これは stat だけで、metadata の読取ではありません。
+  実在しなければキャッシュを捨てて読み直し、欠落は従来どおり `RetentionIndexError` になります。
+  `collect_planned` で削除した digest のキャッシュも捨てます。
+  キャッシュを使うのは `scan()` だけです。
+  `register`・`can_admit`・`measure` は毎回 metadata を読み、改ざんや欠落を即時に検出します。
+  既存テスト `test_corrupt_artifact_metadata_or_size_mismatch_fails_closed` が、同じコレクタで metadata を壊した直後の検出を要求するためです。
+  そのため、登録直後の GC でも新しい1件の metadata は1回読みます（T4）。
+- `RetentionIndexChangedError` は `RetentionIndexError` の子です。Adapter は親より先に捕まえて `SkippedRetention("index_changed")` にします。
+- `collect` は、走査の前に trash の `sweep()` を行い、`collect_planned` でも `sweep()` を行います（2回目は通常空振りです）。
+  旧 `collect` は sweep の後に plan を作るため、trash 残存 byte の判定を変えないための順序です。
+- 見送り（`max_deleted_artifacts_per_run`）がある時、Adapter は同じ `scan` と、今回分以外を live に加えた集合から `plan_from_scan` をもう一度呼びます（I/O はありません）。
+- 既存テストの変更: Adapter が `collect` を呼ばなくなりました。そのため、`collect` の呼出しを見ていた3箇所を直しました。`test_runtime_retention_adapter.py` の T11 の2件と、`test_runtime_retention_integration.py` の2件です。変更後は `plan_from_scan` と `collect_planned` の呼出しを見ます。
+  確かめる内容（本番で削除を呼ぶのは Adapter と Orphan Reconciler だけ、検証済みの live 参照が計画へ渡る、無効時は削除しない）は同じです。
+- 追加テスト: `tests/test_retention_scan_split.py` に T1〜T5 を置きます。登録に fsync が掛かるため、件数は60件です。300件の cold/warm 実測は verification record で扱います。キャッシュが外部削除を隠さないことも確かめます。T6 は既存テストの再実行です。
