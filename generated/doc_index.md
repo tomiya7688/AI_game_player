@@ -5,7 +5,7 @@
 
 | 文書 | 題名 | 先頭の要約 | 親Issue | 確認日 |
 |---|---|---|---|---|
-| [`README.md`](../README.md) | AI Game Player | 未知のGUIゲームを、画面観測・候補評価・AI判断・安全な操作・結果評価のループでプレイする実験用エンジンです。 | - | - |
+| [`README.md`](../README.md) | AI Game Player | ゲーム画面を見て、次の操作を自分で選び、結果を確かめる実験用のゲームプレイヤーです。 | - | - |
 | [`AGENTS.md`](../AGENTS.md) | AI Game Player: Agent Guide | Do not begin by reading the entire repository, every document, all Issues, generated diagrams, or r… | - | - |
 | [`AI_CONTEXT.md`](../AI_CONTEXT.md) | AI Context | Codex / AI が最初に読む小さい索引。 | - | - |
 | [`key_info.md`](../key_info.md) | AI Game Player 現在の機能 | 確認基準：2026-11-01、統合feature 77a8995e。 | - | - |
@@ -111,6 +111,7 @@
 | [`doc/design/issue-794-observation-lease.md`](../doc/design/issue-794-observation-lease.md) | Issue 794 Observation Lease失効の時系列因果と回帰防止 | 証拠: run 41938316919 attempt 1（PR 730）と run 41941522328 attempt 1（PR 732）の--save-heartbeat-diagnosti… | #459 | - |
 | [`doc/design/issue-795-per-step-latency.md`](../doc/design/issue-795-per-step-latency.md) | Issue 795 判断1回あたりの処理時間が手数に比例して伸びる問題 | DecisionTraceStore._read が、判断1回に数回呼ばれるたびに、Session Journalの互換cacheを全件複製し（LegacyEventAdapter.records）… | - | - |
 | [`doc/design/issue-795-windows-long-comparison.md`](../doc/design/issue-795-windows-long-comparison.md) | Issue 795 Windows長枠でCycling・Baseline・Belief Plannerを同条件比較する | 署名: Tomiya | #567（長枠比較の残件）。安定性の前提は #459/#794（merge済み）、Campaign基盤は #247 | - |
+| [`doc/design/issue-803-readme-user.md`](../doc/design/issue-803-readme-user.md) | Issue 803 ルートREADMEを利用者向けの導入・操作・制約案内に刷新する | 旧READMEは、早い段階でソース構造・設計・テスト・Providerの契約・配布方針を並べていました。 | - | - |
 | [`doc/design/issue-806-provider-wire-data-classes.md`](../doc/design/issue-806-provider-wire-data-classes.md) | Issue 806 Provider wire schemaのdata class列挙へui_metadata・model_outputを追加し、送信payloadを全classへ対応付ける | - | #123（兄弟: #226 Remote Consent Enforcement、後続） | - |
 | [`doc/design/issue-807-merge-gate-draft-retry.md`](../doc/design/issue-807-merge-gate-draft-retry.md) | Issue 807 merge gateのDraft事前検出・merge失敗本文・読取専用APIの有界再試行 | Pull request is a draft; mark it ready for review on GitHub before running the merge gate (this too… | none | - |
 | [`doc/design/issue-808-preflight-deadline-margin.md`](../doc/design/issue-808-preflight-deadline-margin.md) | Issue 808 comparison preflightテストの実時計期限 | tests/test_comparison_preflight.py のsetUpの期限を time.monotonic() + 5 から + 30 へ変更する（テストのみ）。 | #729 | - |
