@@ -90055,7 +90055,7 @@
       "module": "ai_game_player.retention_value",
       "path": "src/ai_game_player/retention_value.py",
       "source_location": {
-        "end_line": 626,
+        "end_line": 632,
         "start_line": 1
       },
       "symbols": [
@@ -90408,7 +90408,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 410,
+            "end_line": 412,
             "start_line": 381
           }
         },
@@ -90431,7 +90431,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 410,
+            "end_line": 412,
             "start_line": 393
           }
         },
@@ -90466,8 +90466,8 @@
           "signature": "(name: str, table: Mapping[str, float], default: float | None = …) -> dict[str, float]",
           "source_location": {
             "column": 0,
-            "end_line": 454,
-            "start_line": 423
+            "end_line": 456,
+            "start_line": 425
           }
         },
         {
@@ -90488,8 +90488,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 511,
-            "start_line": 493
+            "end_line": 513,
+            "start_line": 495
           }
         },
         {
@@ -90511,8 +90511,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 511,
-            "start_line": 508
+            "end_line": 513,
+            "start_line": 510
           }
         },
         {
@@ -90533,8 +90533,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 546,
-            "start_line": 524
+            "end_line": 548,
+            "start_line": 526
           }
         },
         {
@@ -90556,8 +90556,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 546,
-            "start_line": 536
+            "end_line": 548,
+            "start_line": 538
           }
         },
         {
@@ -90578,8 +90578,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 569,
-            "start_line": 562
+            "end_line": 571,
+            "start_line": 564
           }
         },
         {
@@ -90619,8 +90619,8 @@
           "signature": "(vector: RetentionValueVector, policy: RetentionValuePolicy = …, *, protection: HardProtection | None = …, cost: RetentionCost | None = …) -> RetentionProjection",
           "source_location": {
             "column": 0,
-            "end_line": 626,
-            "start_line": 583
+            "end_line": 632,
+            "start_line": 585
           }
         }
       ]
@@ -256937,7 +256937,7 @@
       "module": "tests.test_retention_value",
       "path": "tests/test_retention_value.py",
       "source_location": {
-        "end_line": 526,
+        "end_line": 546,
         "start_line": 1
       },
       "symbols": [
@@ -257802,7 +257802,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 522,
+            "end_line": 542,
             "start_line": 408
           }
         },
@@ -258041,6 +258041,52 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_protection_must_be_hard_protection_or_none",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyProjectionTests.test_protection_must_be_hard_protection_or_none",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 527,
+            "start_line": 518
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_weight_sum_overflow_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyProjectionTests.test_weight_sum_overflow_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 536,
+            "start_line": 529
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_retention_cost_rejects_negative_values",
           "parameters": [
             {
@@ -258055,8 +258101,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 522,
-            "start_line": 518
+            "end_line": 542,
+            "start_line": 538
           }
         }
       ]

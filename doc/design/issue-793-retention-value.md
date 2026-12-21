@@ -59,6 +59,8 @@ Experience の「保存し続ける価値」を、単一の曖昧な score で�
 - training_value_hint は既定の重みに含めません。
 - 保護フラグは `HardProtection` で渡します。`protected`・`pinned`・`live_reference`・`legal_restriction`・`user_keep` は keep、`privacy_delete_required`・`user_delete` は delete を強制します。強制は score で覆しません。結果の `forced_action` を選択層が先に見ます。
 - 保持と削除の強制が同時に立つ場合は `RetentionValueError` にします。
+- `protection` は `None` か `HardProtection` だけを受け付けます。`None` は保護なし（何も立たない `HardProtection`）として扱います。空の dict や 0 など他の型は保護を省かず、`RetentionValueError` にします。
+- weights は非負で、合計が正かつ有限（`math.isfinite`）である必要があります。合計が無限大になる値（例: `1e308` を2軸に入れる）は `RetentionPolicyError` にします。
 - `RetentionCost` は投影結果に `cost` として添えるだけで、score には使いません。
 
 ## 受入条件との対応

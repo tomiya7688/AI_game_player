@@ -386,7 +386,7 @@ class RetentionValuePolicy:
 
     # {
     #   "責務": "policyの各項目を検証し、辞書を読み取り専用に固定する",
-    #   "処理": ["versionを検査する", "重みは評価軸名・非負・合計が正かを確認する", "下限・上限は軸名と0〜1、下限≦上限を確認する", "辞書を読み取り専用にする"],
+    #   "処理": ["versionを検査する", "重みは評価軸名・非負・合計が正かを確認し、合計が有限かも確認する", "下限・上限は軸名と0〜1、下限≦上限を確認する", "辞書を読み取り専用にする"],
     #   "引数": {},
     #   "戻り値": []
     # }
@@ -398,6 +398,8 @@ class RetentionValuePolicy:
         weights = _axis_mapping("weights", self.weights)
         if any(weight < 0 for weight in weights.values()) or sum(weights.values()) <= 0:
             raise RetentionPolicyError("weights は非負で、合計が正である必要があります")
+        if not math.isfinite(sum(weights.values())):
+            raise RetentionPolicyError("weights の合計は有限な値である必要があります")
         floors = _axis_mapping("floors", self.floors, default=0.0)
         caps = _axis_mapping("caps", self.caps, default=1.0)
         for axis in SCORED_AXES:
@@ -575,7 +577,7 @@ class RetentionProjection:
 #   "引数": {
 #     "vector": "計算済みのRetentionValueVector",
 #     "policy": "投影に使うRetentionValuePolicy（既定はDEFAULT_RETENTION_VALUE_POLICY）",
-#     "protection": "強制条件のHardProtection（既定は何も立たない）",
+#     "protection": "強制条件のHardProtection（None なら既定の何も立たないHardProtection。None以外でHardProtection型でない値はRetentionValueError）",
 #     "cost": "保存コストのRetentionCost（任意、scoreには入れない）"
 #   },
 #   "戻り値": {"projection": "投影結果のRetentionProjection"}
@@ -595,7 +597,11 @@ def project_retention_value(
         )
     if cost is not None and not isinstance(cost, RetentionCost):
         raise RetentionValueError("cost は RetentionCost である必要があります")
-    locks = protection or HardProtection()
+    if protection is not None and not isinstance(protection, HardProtection):
+        raise RetentionValueError(
+            "protection は HardProtection または None である必要があります"
+        )
+    locks = HardProtection() if protection is None else protection
     keep_reasons = tuple(name for name in _LOCKS_KEEP if getattr(locks, name))
     delete_reasons = tuple(name for name in _LOCKS_DELETE if getattr(locks, name))
     if keep_reasons and delete_reasons:

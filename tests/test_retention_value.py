@@ -515,6 +515,26 @@ class PolicyProjectionTests(unittest.TestCase):
                 cost={"storage_cost_bytes": 1},  # type: ignore[arg-type]
             )
 
+    def test_protection_must_be_hard_protection_or_none(self) -> None:
+        vector = compute_retention_value(_metadata())
+        with self.assertRaises(RetentionValueError):
+            project_retention_value(vector, protection={})  # type: ignore[arg-type]
+        with self.assertRaises(RetentionValueError):
+            project_retention_value(vector, protection=0)  # type: ignore[arg-type]
+        unprotected = project_retention_value(vector, protection=None)
+        self.assertIsNone(unprotected.forced_action)
+        self.assertEqual(unprotected.keep_reasons, ())
+        self.assertEqual(unprotected.delete_reasons, ())
+
+    def test_weight_sum_overflow_is_rejected(self) -> None:
+        full = dict(DEFAULT_RETENTION_VALUE_POLICY.weights)
+        axes = sorted(full)[:2]
+        overflow = {**full, axes[0]: 1e308, axes[1]: 1e308}
+        with self.assertRaises(RetentionPolicyError):
+            RetentionValuePolicy(
+                version="overflow-v1", weights=overflow, floors={}, caps={}
+            )
+
     def test_retention_cost_rejects_negative_values(self) -> None:
         with self.assertRaises(RetentionValueError):
             RetentionCost(-1, "video", "internal", 0)
