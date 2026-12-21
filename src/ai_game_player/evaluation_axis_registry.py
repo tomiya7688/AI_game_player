@@ -40,6 +40,10 @@ BUILTIN_AXIS_SOURCES = (
 )
 
 
+# {
+#   "責務": {"AxisKind": "評価軸の向きを表す"},
+#   "フィールド": {"BENEFIT": "値が大きいほど良い", "COST": "値が大きいほど悪い", "NEUTRAL_MEASURE": "良し悪しを含まない測定"}
+# }
 class AxisKind(Enum):
     """軸の向きを表します。"""
 

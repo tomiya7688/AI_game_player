@@ -27,6 +27,10 @@ MAX_SIGNALS_PER_STEP = 128
 MAX_RAW_PAYLOAD_BYTES = 64 * 1024
 
 
+# {
+#   "責務": {"SignalKind": "信号の値の種類を表す"},
+#   "フィールド": {"NUMERIC": "有限の数値", "BOOLEAN": "真偽値", "CATEGORY": "識別子の文字列", "VECTOR": "有限の数値のtuple"}
+# }
 class SignalKind(Enum):
     """信号の値の種類を表します。"""
 
@@ -36,6 +40,10 @@ class SignalKind(Enum):
     VECTOR = "VECTOR"
 
 
+# {
+#   "責務": {"Availability": "値がどの経路で得られたかを表す"},
+#   "フィールド": {"OBSERVED": "観測した値", "INFERRED": "推測した値", "PREDICTED": "予測した値", "UNKNOWN": "未知（値はNone）", "UNOBSERVABLE": "観測できない（値はNone）"}
+# }
 class Availability(Enum):
     """値がどの経路で得られたかを表します。"""
 
@@ -46,6 +54,10 @@ class Availability(Enum):
     UNOBSERVABLE = "UNOBSERVABLE"
 
 
+# {
+#   "責務": {"ConfidenceKind": "信頼度の由来を表す"},
+#   "フィールド": {"UNASSESSED": "評価していない（信頼度はNone）", "HEURISTIC": "経験則による", "CALIBRATED": "較正済み（較正 producer が必要）"}
+# }
 class ConfidenceKind(Enum):
     """信頼度の由来を表します。"""
 
