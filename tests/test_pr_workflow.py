@@ -7,6 +7,7 @@ from unittest.mock import patch
 from tools import pr_workflow
 
 
+# {"責務": "GraphQL応答の試験用ページを作る", "処理": "スレッド一覧とページ情報を応答の形に包む", "引数": ["nodes: スレッド一覧", "more: 次ページの有無", "cursor: 次ページの位置"], "戻り値": ["応答の辞書"]}
 def page(nodes, more=False, cursor=None):
     return {
         "data": {
@@ -22,6 +23,7 @@ def page(nodes, more=False, cursor=None):
     }
 
 
+# {"責務": "試験用のスレッドを作る", "処理": "解決状態と先頭コメントを持つ辞書を返す", "引数": ["resolved: 解決済みか", "body: コメント本文", "login: 投稿者"], "戻り値": ["スレッドの辞書"]}
 def thread(resolved, body="修正してください\n詳細", login="bot"):
     return {
         "isResolved": resolved,
@@ -31,6 +33,7 @@ def thread(resolved, body="修正してください\n詳細", login="bot"):
     }
 
 
+# {"責務": "スレッド取得とフィルタの試験", "フィールド": []}
 class FetchThreadsTest(unittest.TestCase):
     def test_follows_pagination(self):
         pages = [page([thread(True)], True, "c1"), page([thread(False)])]
@@ -49,6 +52,7 @@ class FetchThreadsTest(unittest.TestCase):
         self.assertEqual(len(got), 1)
 
 
+# {"責務": "スレッド整形と出力行の試験", "フィールド": []}
 class FormatTest(unittest.TestCase):
     def test_masks_email_and_control_chars(self):
         line = pr_workflow.format_thread(thread(False, "連絡 a@b.com \x1b[31m"))
@@ -72,7 +76,9 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(lines, ["#1 t", "  unresolved_threads=1"])
 
 
+# {"責務": "終了コードの試験", "フィールド": []}
 class MainTest(unittest.TestCase):
+    # {"責務": "mainを実行して終了コードと出力を返す", "処理": "標準出力を取り込みながらmainを呼ぶ", "引数": ["argv: 引数の一覧"], "戻り値": ["終了コードと出力のタプル"]}
     def run_main(self, argv):
         out = io.StringIO()
         with redirect_stdout(out):
