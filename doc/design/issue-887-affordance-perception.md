@@ -31,7 +31,7 @@
 | 項目 | 内容 |
 |---|---|
 | 入力スキーマ | 画面の観測（画面の画像またはその要約）、操作候補の一覧（候補ID、種類、画面上の範囲）。ゲーム内部の状態は入力に含めません（観点「画面だけを見る」）。 |
-| 出力スキーマ | 候補ごとに、`candidate_id`、`operable`（`yes` / `no` / `unknown`）、`kind`（`decided`（規則・分類モデルの確定判定）または `advice`（VLM の助言））、`confidence`（0.0 以上 1.0 以下）、`source_worker`（最終結果を出した worker）、`latency_ms`（最終結果の遅延）、`reason`（短い理由）、`attempts`（試した worker ごとの結果の一覧。各段階の `operable`・`confidence`・`latency_ms` を含みます）。 |
+| 出力スキーマ | 候補ごとに、`candidate_id`、`operable`（`yes` / `no` / `unknown`）、`kind`（`decided` は規則・分類モデルの確定判定、`advice` は VLM の助言）、`confidence`（0.0 以上 1.0 以下）、`source_worker`（最終結果を出した worker）、`latency_ms`（最終結果の遅延）、`reason`（短い理由）、`attempts`（試した worker ごとの結果の一覧。各段階の `operable`・`confidence`・`latency_ms` を含みます）。 |
 
 `operable` が `unknown` の候補は、「できる」とも「できない」とも扱いません。後の判断は、その候補を選ばない側に倒します（fail-closed）。
 
