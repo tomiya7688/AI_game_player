@@ -108,6 +108,7 @@
 | [`doc/design/issue-789-artifact-admission.md`](../doc/design/issue-789-artifact-admission.md) | Issue 789 Artifact Admission Transaction | ArtifactAdmissionCoordinator(collector, , trace=None, records=None)。 | #18 | - |
 | [`doc/design/issue-790-orphan-reconciliation.md`](../doc/design/issue-790-orphan-reconciliation.md) | Issue 790 Orphan Reconciliation（crash由来の未索引Artifactの安全な回収） | 利用者の操作はありません。 | #18 | - |
 | [`doc/design/issue-791-2048-empty-board-diagnosis.md`](../doc/design/issue-791-2048-empty-board-diagnosis.md) | Issue 791 2048の空盤面・HTMLActuator欠落の原因カテゴリ診断 | 署名: Tomiya | #459 | - |
+| [`doc/design/issue-793-retention-value.md`](../doc/design/issue-793-retention-value.md) | Issue 793 RetentionValueVector（保存価値のベクトル化） | Experience の「保存し続ける価値」を、単一の曖昧な score ではなく、出典付きの RetentionValueVector として計算します。 | #165。 | - |
 | [`doc/design/issue-794-observation-lease.md`](../doc/design/issue-794-observation-lease.md) | Issue 794 Observation Lease失効の時系列因果と回帰防止 | 証拠: run 41938316919 attempt 1（PR 730）と run 41941522328 attempt 1（PR 732）の--save-heartbeat-diagnosti… | #459 | - |
 | [`doc/design/issue-795-per-step-latency.md`](../doc/design/issue-795-per-step-latency.md) | Issue 795 判断1回あたりの処理時間が手数に比例して伸びる問題 | DecisionTraceStore._read が、判断1回に数回呼ばれるたびに、Session Journalの互換cacheを全件複製し（LegacyEventAdapter.records）… | - | - |
 | [`doc/design/issue-795-windows-long-comparison.md`](../doc/design/issue-795-windows-long-comparison.md) | Issue 795 Windows長枠でCycling・Baseline・Belief Plannerを同条件比較する | 署名: Tomiya | #567（長枠比較の残件）。安定性の前提は #459/#794（merge済み）、Campaign基盤は #247 | - |
