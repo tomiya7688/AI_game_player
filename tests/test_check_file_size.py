@@ -73,6 +73,10 @@ def snapshot(repo: Path) -> dict[str, str]:
     return result
 
 
+# {
+#   "責務": "設計書 #955 の受入条件（上限超過の拒否・増加の拒否・小さな変更の通過・減少の通過・読取のみ）を一時リポジトリで確かめる",
+#   "フィールド": []
+# }
 class CheckFileSizeTest(unittest.TestCase):
     """行数検査の受入条件を一時リポジトリで確かめる。"""
 
