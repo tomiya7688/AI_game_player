@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 39件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 40件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -29,7 +29,7 @@
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 25 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 100 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 101 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -74,7 +74,7 @@ flowchart LR
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_spd["spd_* (25)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (100)"]
+    group_misc_top["(その他の直下) (101)"]
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|14| group_pfx_decision
     group_misc_top -->|1| group_pfx_evaluation
@@ -460,13 +460,14 @@ flowchart LR
 | [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 3: `bazaarlink_provider`, `claude_cli_registration`, `judge_fallback` |
 | [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 3: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration` |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 2: `cross_process_lock`, `heartbeat_diagnostic` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
+| [`feasibility`](../src/ai_game_player/feasibility.py) | `Operation`, `ObservedElement`, `Feasibility` | (責務コメントなし) | 1: `judge_layer` | - |
 | [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 6: `decision_context`, `evidence_fusion`, `knowledge_scope`, `method_reliability`, `models` 他1 | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の同一process内monotonic nsを取得する | - | 1: `fail_safe_runtime` |
 | [`history`](../src/ai_game_player/history.py) | `HistoryStore` | 画面観測と選択判断を追記形式のJSON履歴として管理する | 3: `atomic_json`, `journal_adapters`, `models` | 1: `engine` |
 | [`input_modes`](../src/ai_game_player/input_modes.py) | - | (責務コメントなし) | - | 2: `action_executor`, `windows_input` |
 | [`journal_adapters`](../src/ai_game_player/journal_adapters.py) | `StagedJournalAppend`, `LegacyEventAdapter` | 旧JSON storeの公開時点を保ちながらSession Journal appendを遅延する | 1: `event_journal` | 7: `action_safety`, `decision_context`, `engine`, `execution_history`, `history` 他2 |
 | [`judge_fallback`](../src/ai_game_player/judge_fallback.py) | `StageCall`, `JudgeStageResult`, `JudgeFallbackRequest` | 判断機のフォールバック連鎖（Claude CLI -> BazaarLink -> 降格）。 | 5: `bazaarlink_provider`, `bazaarlink_settings`, `consent_store`, `external_agent_registration`, `models` | - |
-| [`judge_layer`](../src/ai_game_player/judge_layer.py) | `JudgeLayer`, `SyncMode`, `GameProfile` | (責務コメントなし) | - | - |
+| [`judge_layer`](../src/ai_game_player/judge_layer.py) | `JudgeLayer`, `SyncMode`, `GameProfile` | (責務コメントなし) | - | 1: `feasibility` |
 | [`learning`](../src/ai_game_player/learning.py) | `LearningCapabilityManifest`, `LearningArtifactProvenance`, `LearningCapabilityRegistry` | (責務コメントなし) | - | 1: `learning_dataset` |
 | [`learning_dataset`](../src/ai_game_player/learning_dataset.py) | `DatasetSource`, `TrainingSample`, `ExperienceTrainingDataset` | (責務コメントなし) | 2: `experience`, `learning` | 4: `challenger_update`, `challenger_update_models`, `training_diagnosis`, `training_diagnosis_models` |
 | [`learning_identity`](../src/ai_game_player/learning_identity.py) | `LearningIdentityKind`, `LearningIdentityPolicy` | 未実装の意味追跡を仮定せず、profileが保証する再対応だけを区別する | 2: `decision_context`, `knowledge_scope` | 5: `knowledge_feature_adapter`, `light_adaptation`, `light_execution_projection`, `light_session`, `runtime.session_composition` |

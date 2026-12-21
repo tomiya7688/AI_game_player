@@ -1137,6 +1137,13 @@ classDiagram
         +_lease_payload()
         +_block()
     }
+    Enum <|-- Operation
+    class Operation {
+    }
+    class ObservedElement {
+    }
+    class Feasibility {
+    }
     class FrameAnalyzer {
         +__init__()
         +analyze()
