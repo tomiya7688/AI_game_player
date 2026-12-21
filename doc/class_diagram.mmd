@@ -271,6 +271,27 @@ classDiagram
         +_read_snapshot()
         +_step_weights()
     }
+    class BazaarLinkConfig {
+        +from_dict()
+    }
+    class BazaarLinkResult {
+    }
+    HTTPRedirectHandler <|-- _NoRedirect
+    class _NoRedirect {
+        +redirect_request()
+    }
+    class BazaarLinkProvider {
+        +__init__()
+        +_default_log()
+        +_record()
+        +_take_quota()
+        +_parse_decision()
+        +choose()
+    }
+    class BazaarLinkSettings {
+        +is_active()
+        +provider_config()
+    }
     ValueError <|-- BeliefStoreError
     class BeliefStoreError {
     }
@@ -574,12 +595,26 @@ classDiagram
         +max_step()
         +fingerprint()
     }
+    class ClaudeAuthResult {
+    }
+    class ClaudeAuthChecker {
+        +__init__()
+        +check()
+        +_probe()
+        +_lookup_registration()
+    }
     class AppConfig {
     }
     class ConfigStore {
         +__init__()
         +load()
         +save()
+    }
+    class ConsentStore {
+        +from_file()
+        +_grants()
+        +is_granted()
+        +is_granted_for_any_destination()
     }
     ValueError <|-- DataClassPolicyError
     class DataClassPolicyError {
@@ -648,16 +683,25 @@ classDiagram
         +append()
         +prepare_append()
         +mark_action_not_executed()
+        +_mark_action_not_executed_in()
         +append_rejection()
         +append_disposition()
         +_planning_trace_value()
         +_append_entry()
         +_update_entry()
         +record_action_outcome()
+        +_record_action_outcome_in()
         +record_execution_receipt()
+        +_record_execution_receipt_in()
         +recent()
         +recent_actions()
+        +_select_actions()
         +_read()
+        +_read_view()
+        +_trim_window()
+        +_read_full()
+        +_trace_views()
+        +_project_record()
         +_write()
     }
     class DecisionOrchestrator {
@@ -802,6 +846,39 @@ classDiagram
         +_rollback_open_transaction()
         +_discard_connection()
     }
+    str <|-- FailureReason
+    Enum <|-- FailureReason
+    class FailureReason {
+    }
+    str <|-- FusionStatus
+    Enum <|-- FusionStatus
+    class FusionStatus {
+    }
+    str <|-- NextStep
+    Enum <|-- NextStep
+    class NextStep {
+    }
+    str <|-- ContributionReason
+    Enum <|-- ContributionReason
+    class ContributionReason {
+    }
+    class FusionInput {
+        +__post_init__()
+    }
+    class FusionFailure {
+        +__post_init__()
+    }
+    class FusionPolicy {
+        +__post_init__()
+    }
+    class Contribution {
+        +to_dict()
+    }
+    class ValueScore {
+    }
+    class FusionResult {
+        +to_dict()
+    }
     class ExecutionHistory {
         +__init__()
         +load()
@@ -904,6 +981,83 @@ classDiagram
         +_validate_checkpoint()
         +_validate_artifacts()
     }
+    str <|-- TransportKind
+    Enum <|-- TransportKind
+    class TransportKind {
+    }
+    str <|-- DeploymentKind
+    Enum <|-- DeploymentKind
+    class DeploymentKind {
+    }
+    str <|-- AuthKind
+    Enum <|-- AuthKind
+    class AuthKind {
+    }
+    class ExternalAgentPermissionProfile {
+        +__post_init__()
+        +from_dict()
+        +to_dict()
+    }
+    class ExternalAgentRegistration {
+        +__post_init__()
+        +_check_transport_fields()
+        +_check_auth_fields()
+        +from_dict()
+        +to_dict()
+    }
+    class _RejectedNode {
+    }
+    class ExternalAgentRequest {
+        +__post_init__()
+    }
+    class RunnerPolicyArgs {
+    }
+    class AdmissionDecision {
+    }
+    class AgentCapabilities {
+    }
+    class ExternalAgentRegistry {
+        +__init__()
+        +register()
+        +unregister()
+        +get_registration()
+        +registration_revision()
+        +set_enabled()
+        +record_precheck()
+        +_precheck_problem()
+        +_purge()
+        +_privacy_problem()
+        +admit()
+        +release()
+        +capabilities()
+    }
+    class RunnerPolicy {
+        +__post_init__()
+    }
+    class RunnerRequest {
+        +__post_init__()
+    }
+    class RunnerResult {
+    }
+    threading.Thread <|-- _BoundedReader
+    class _BoundedReader {
+        +__init__()
+        +run()
+    }
+    class _WindowsJob {
+        +api()
+        +__init__()
+        +assign()
+        +active_count()
+        +terminate()
+        +close()
+    }
+    class ExternalAgentRunner {
+        +run()
+        +_spawn()
+        +_parse()
+        +_result()
+    }
     str <|-- FailSafeState
     Enum <|-- FailSafeState
     class FailSafeState {
@@ -983,6 +1137,13 @@ classDiagram
         +_lease_payload()
         +_block()
     }
+    Enum <|-- Operation
+    class Operation {
+    }
+    class ObservedElement {
+    }
+    class Feasibility {
+    }
     class FrameAnalyzer {
         +__init__()
         +analyze()
@@ -1021,6 +1182,19 @@ classDiagram
         +_discard_pending()
         +_finish()
         +close()
+    }
+    class FusionScope {
+        +__post_init__()
+    }
+    class MethodContributionReport {
+        +to_dict()
+    }
+    class ContributionAdapter {
+        +__init__()
+        +apply()
+        +report()
+        +_build()
+        +_report()
     }
     class ReferenceGame2048Adapter {
         +__init__()
@@ -1176,10 +1350,61 @@ classDiagram
     class LegacyEventAdapter {
         +__init__()
         +records()
+        +record_count()
+        +records_from()
         +prepare_append()
         +_append_record()
         +_read_legacy_records()
         +_legacy_event_id()
+    }
+    class StageCall {
+    }
+    class JudgeStageResult {
+    }
+    class JudgeFallbackRequest {
+    }
+    class JudgeFallbackOutcome {
+    }
+    class JudgeStage {
+        +is_enabled()
+        +denial_status()
+        +run()
+    }
+    JudgeStage <|-- ClaudeCliStage
+    class ClaudeCliStage {
+        +__init__()
+        +is_enabled()
+        +denial_status()
+        +run()
+    }
+    JudgeStage <|-- BazaarLinkStage
+    class BazaarLinkStage {
+        +__init__()
+        +is_enabled()
+        +denial_status()
+        +run()
+    }
+    class JudgeFallbackChain {
+        +__init__()
+        +run()
+        +_run_stage()
+    }
+    Enum <|-- JudgeLayer
+    class JudgeLayer {
+    }
+    Enum <|-- SyncMode
+    class SyncMode {
+    }
+    Enum <|-- GameProfile
+    class GameProfile {
+    }
+    class JudgeDeclaration {
+    }
+    class JudgeRegistry {
+        +__init__()
+        +register()
+        +require()
+        +declared_names()
     }
     class KnowledgeStore {
         +__init__()
@@ -1386,6 +1611,39 @@ classDiagram
         +observe()
         +reset()
     }
+    str <|-- TaskCategory
+    Enum <|-- TaskCategory
+    class TaskCategory {
+    }
+    str <|-- ReliabilityKind
+    Enum <|-- ReliabilityKind
+    class ReliabilityKind {
+    }
+    class MethodKey {
+        +__post_init__()
+    }
+    class MethodReliabilityProfile {
+        +__post_init__()
+        +to_dict()
+    }
+    class ResolvedReliability {
+        +__post_init__()
+    }
+    class MethodReliabilityTable {
+        +__post_init__()
+        +resolve()
+    }
+    class MethodEvidence {
+        +__post_init__()
+        +declares_calibration()
+        +to_dict()
+    }
+    class CorrelationGroup {
+        +__post_init__()
+    }
+    class CorrelationResult {
+        +__post_init__()
+    }
     class ExecutionMetrics {
     }
     class MetricsCalculator {
@@ -1563,6 +1821,7 @@ classDiagram
         +_read_cursor()
         +_write_cursor()
         +_apply_targets()
+        +_next_cursor()
         +_recheck()
         +_discard()
         +_data_class()
@@ -1922,6 +2181,9 @@ classDiagram
     RuntimeError <|-- RetentionCapacityError
     class RetentionCapacityError {
     }
+    RetentionIndexError <|-- RetentionIndexChangedError
+    class RetentionIndexChangedError {
+    }
     Protocol <|-- RetentionFileSystem
     class RetentionFileSystem {
         +read_index()
@@ -1937,6 +2199,7 @@ classDiagram
     }
     class RetentionCollector {
         +__init__()
+        +_read_index_payload()
         +load_entries()
         +coordination_lock()
         +measure()
@@ -1944,14 +2207,20 @@ classDiagram
         +register()
         +can_admit()
         +needs_collection()
+        +scan()
+        +plan_from_scan()
         +plan()
         +set_protected()
         +collect()
+        +collect_planned()
+        +_read_metadata_cached()
         +_measure_usage()
         +safe_object_path()
         +_now_ms()
     }
     class StoreUsage {
+    }
+    class RetentionScan {
     }
     class RetentionSnapshot {
     }

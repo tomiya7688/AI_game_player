@@ -43,6 +43,10 @@ recognition confidenceは「そのUI候補を認識できている確からし�
 
 各Knowledge evidenceは `evidence_id / source / confidence / provenance / category` を保持します。全Knowledgeやrawログを無制限には入れません。
 
+## OCR手法の寄与（Issue #555）
+
+`GamePlayerEngine(contribution_adapter=ContributionAdapter(...))` を渡した時だけ、`evaluation_adapter` の直後に `DecisionContext.method_contribution`（`method-contribution/v1`）を載せます。既定は無効です。OCR結果を位置ごとの問いにまとめ、手法ごとの寄与と失敗理由を記録します。候補・許可・選択は変えません。`to_dict(include_evaluation=True)`（trace）だけに出力し、モデルへは送りません。統合が使えない時は `fusion_unavailable` と例外の型名だけを残し、独立した結果をそのまま使います。設計: [issue-555-fusion-wiring.md](design/issue-555-fusion-wiring.md)。
+
 ## Providerとの境界
 
 標準 `RuleProvider` と `OllamaProvider` は `choose_context()` を実装します。

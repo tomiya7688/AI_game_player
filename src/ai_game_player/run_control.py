@@ -88,14 +88,14 @@ class RunController:
 
     # {
     #   責務: [stop: 実行を停止し、停止理由を保持する]
-    #   処理: [ロック内で停止状態と理由を設定する]
+    #   処理: [commit中のI/Oを待たないよう、ロックを取らず理由、停止フラグの順に設定する]
     #   引数: [reason: 停止を要求した要因]
     #   戻り値: []
+    #   補足: [単純な属性代入のため原子的。停止はstart()まで単調で、入力前確認は停止を必ず観測する]
     # }
     def stop(self, reason: str = "停止要求") -> None:
-        with self._lock:
-            self._running = False
-            self._stop_reason = reason
+        self._stop_reason = reason
+        self._running = False
 
     # {
     #   責務: [_validate_running_locked: 呼出側がロックを保持した状態で実行世代を検証する]
@@ -145,11 +145,13 @@ class RunController:
 
     # {
     #   責務: [ensure_running: 現在の実行状態と推論開始時の世代を検証する]
-    #   処理: [停止済みまたは世代失効なら理由付きキャンセルを送出する]
+    #   処理: [停止済みならロックを待たず拒否し、実行中ならロック内で世代を検証する]
     #   引数: [expected_rearm_token: 実行開始時の再開世代]
     #   戻り値: []
     #   エラー: [ExecutionCancelled: 停止済みまたは旧世代]
     # }
     def ensure_running(self, expected_rearm_token: int | None = None) -> None:
+        if not self._running:
+            raise ExecutionCancelled(self._stop_reason or "実行は停止されています")
         with self._lock:
             self._validate_running_locked(expected_rearm_token)

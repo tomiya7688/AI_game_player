@@ -8,6 +8,7 @@ from ai_game_player.fail_safe_runtime import (
     FailSafeRuntime,
     FailSafeState,
 )
+from ai_game_player.input_modes import validate_input_mode
 from ai_game_player.models import ActionCandidate
 from ai_game_player.safety_guard import (
     EmergencyStop,
@@ -60,6 +61,9 @@ class ActionExecutor:
     #     2: 対象HWND・PIDを保持する
     #     3: 必要な安全監視とfail-safe runtimeを準備する
     #   ]
+    #   エラー: [
+    #     ValueError: input_modeがmouse/window_message以外のとき、または実入力(dry_run=False・window_handleあり)で保存先(fail_safe_state_directory/safety_log_path)も既存fail_safe_runtimeも無いとき
+    #   ]
     #   引数: [
     #     window_handle: 対象HWND
     #     input_mode: 選択された入力方式
@@ -91,6 +95,8 @@ class ActionExecutor:
         ]
         | None = None,
     ) -> None:
+        # 不正な入力方式は初回の実入力ではなく構築時に拒否する（fail-closed）
+        validate_input_mode(input_mode)
         self.dry_run = dry_run
         self.input_dispatch_started: bool | None = False
         self.before_dispatch: Callable[[], None] | None = None
@@ -125,11 +131,13 @@ class ActionExecutor:
         if fail_safe_runtime is None and production_live and window_handle is not None:
             state_directory = fail_safe_state_directory
             if state_directory is None:
-                state_directory = (
-                    safety_log_path.parent / "fail_safe"
-                    if safety_log_path is not None
-                    else Path.cwd() / ".kadoka-fail-safe"
-                )
+                if safety_log_path is None:
+                    # cwdへ黙って退避すると復旧状態を別の場所で探すため、即座に拒否する
+                    raise ValueError(
+                        "fail_safe_state_directory_required: 実入力では"
+                        "fail_safe_state_directory か safety_log_path の明示が必要です"
+                    )
+                state_directory = safety_log_path.parent / "fail_safe"
             fail_safe_runtime = FailSafeRuntime(
                 state_directory,
                 fail_safe_config,

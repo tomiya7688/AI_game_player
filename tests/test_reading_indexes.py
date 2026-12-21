@@ -193,6 +193,9 @@ class DocIndexTest(unittest.TestCase):
         _, summary, _ = summarize_document(text)
         self.assertEqual(summary, "最初の段落は 折り返されて、ここで終わる。")
 
+    # {"責務": "空白を含むリンクの符号化と、シンボリックリンクの文書を索引へ入れないことを確かめる",
+    #  "処理": ["文書と外部へのリンクを作る", "索引を作り符号化を確かめる", "Windowsで権限が無くリンクを作れない時はリンクのsubTestだけ飛ばす"],
+    #  "引数": [], "戻り値": []}
     def test_encodes_spaces_in_links_and_skips_symlinked_documents(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "repo"
@@ -202,10 +205,20 @@ class DocIndexTest(unittest.TestCase):
             )
             outside = Path(directory) / "private.md"
             outside.write_text("# Private\n\nsecret.\n", encoding="utf-8")
-            (root / "doc" / "link.md").symlink_to(outside)
+            link_error = None
+            try:
+                (root / "doc" / "link.md").symlink_to(outside)
+            except OSError as error:
+                # 1314はWindowsのシンボリックリンク作成権限なし。他の失敗は隠さない
+                if getattr(error, "winerror", None) != 1314:
+                    raise
+                link_error = error
             text = render_doc_index(root)
         self.assertIn("(../doc/with%20space.md)", text)
-        self.assertNotIn("Private", text)
+        with self.subTest("symlinked document"):
+            if link_error is not None:
+                self.skipTest(f"cannot create symlink: {link_error}")
+            self.assertNotIn("Private", text)
 
     def test_excludes_by_relative_path_not_parent_directories(self):
         with tempfile.TemporaryDirectory() as directory:

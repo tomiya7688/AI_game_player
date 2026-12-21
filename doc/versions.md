@@ -1,7 +1,34 @@
+## 2026-12-20 Unix向け完了チェック
+
+- 既存の `finish_task.sh` と `finish_task.bat` の対応・失敗時停止を検証し、Unixでの実行手順を明記。実行手順と検証範囲は[設計](design/finish-task-shell.md)を参照。
+
+## 2026-12-13 Claude CLIの登録値とログイン事前確認（Issue #1005）
+
+- Claude CLI（haiku・effort low）を #568 の登録契約へ載せる登録値 `build_claude_cli_registration` と、`claude auth status` で確かめる `ClaudeAuthChecker` を追加した。標準出力の本文は残さず、`loggedIn` の真偽だけを読み、固定コードで記録する。未ログイン通知は状態が変わった時だけ1回。実在の `claude` は試験で呼ばない。[設計](design/issue-1005-claude-cli-registration.md)。
+- 引数の空文字列は登録契約が拒否するため、`--tools ""` は `--tools=` で表した。
+
+## 2026-12-13 外部Agentの登録・Permission・Request契約と検問（Issue #568）
+
+- 外部Agent（Claude CLI、Codex CLIなど）を共通の形で登録し、実行前に検問する `ExternalAgentRegistry` を追加した。型は全transport分を持ち、実行できるのは `cli_exec` だけ。同意・事前確認・同時実行数・呼出し回数のどれかが確認できない時は、呼ばずに拒否コードを返す（fail-closed）。起動は #569 の部品が行い、この部品は `RunnerPolicy` を作る値を渡すだけ。[設計](design/issue-568-external-agent-registration.md)。
+- #569 の秘密名の判定を `is_secret_name` として公開し、登録側と共有した。検問1回は p50 約25マイクロ秒・p95 約41マイクロ秒（fake登録、1000回）。
+
+## 2026-12-12 判断機をClaude haiku（low）へ切り替える設計（Issue #443）
+
+- 開発環境の計算資源が逼迫しているため、判断機をOllamaからClaude haiku（`--effort low`）へ切り替える設計を追加した。接続はClaude CLI（`claude -p`）で、#443のExternal Agent Bridge上の薄いAdapterとし、非同期のMacroProvider（#879）として使う。実装は子Issueへ分割する。
+- 実測で、このPCの単独CLIが未ログインであること、入れ子の `claude -p` が認証エラーで失敗することを確認した。ログイン（利用者の操作）後に、成功時の遅延などを確認する。[設計](design/issue-443-claude-cli-judge.md)。
+## 2026-12-12 日本語コメント検査をブランチのpushでも動かす（CI修正）
+
+- `japanese-comments.yml` がmainへのpushでしか動かず、マージ前検査（`tools/pr_workflow_evidence.py`）が要求する「PRのhead branchのpush run」が作られないため、全PRのマージが `required workflow runs for head branch ... are missing` で止まっていた。`push` の `branches: [main]` を外し、全ブランチのpushで動かす。検査の内容・必須workflowの一覧は変更なし。
+
+## 2026-12-11 Windows長枠比較の得点OCR失敗を修正（Issue #795）
+
+- 終局episodeの得点評価が終了表示のfade途中を撮ると、盤面確信度が下がりSCOREラベル探索が省略されていた。確信度が0.65未満の場合だけ2.0秒後の新しいframeを1回取り直す。閾値・OCRの受入条件・Safety・leaseは変更なし。取り直しても読めなければ失敗のまま。
+- 描画済みのfade途中・完了画素（`tests/fixtures/2048/terminal-fade/`）と偽OCRの回帰テストを追加。[設計](design/issue-795-windows-long-comparison.md)。
+
 ## 2026-11-07 Orphan Reconciliation（Issue #790）
 
 - `artifact_trash.py`の`ArtifactTrash`（intent record→rename→掃除→ack、使用量への残存byte加算）と、`orphan_reconciler.py`の`OrphanReconciler`（状態分類・dry-run・再検査付きapply・audit・`reclaim_budget`）を追加。`LocalRetentionFileSystem.remove_object`をtrash経由にし、`collect`・#789補償・`recover_pending`の削除途中停止でも半壊objectを残さない。`StoreUsage.trash_bytes`を追加。
-- 範囲外（残件）: runtimeへの配線とauditの永続化（#225）、corrupt objectの隔離。[契約](architecture/retention_core.md)、[設計](design/issue-790-orphan-reconciliation.md)。
+- 範囲外（残件）: runtimeへの配線とauditの永続化（#840、親は#225）、corrupt objectの隔離。[契約](architecture/retention_core.md)、[設計](design/issue-790-orphan-reconciliation.md)。
 ## 2026-11-07 Windows長枠3 Provider比較の実装（Issue #795）
 
 - `tools/compare_2048_windows_long.py`（provider順の6順列巡回、600秒内のepisode反復、recovery 2回、780秒hard timeoutの子process回収、hardware・条件fingerprint照合）、`tools/windows_long_comparison_stats.py`（指標・Wilson区間・bootstrap・符号反転検定、コード定数の閾値）、`tools/aggregate_2048_windows_long.py`（期待manifestを母数にした比較表・対比・感度分析・終了コード0/1/2）を追加。`run_episode`へ任意の`deadline_monotonic`を追加（`None`なら従来の短比較と同じ）。
@@ -207,6 +234,9 @@ plugin_manifest_schema          1
 - Issue #853（接続）: `merge_context_from_features`で観測のcapture情報から`MergeContext`を作り、`application_workflow`と`pipeline`の統合呼出しへ渡す（外部指定のOCRには付けない）。Trace・候補UIの理由表示とautomation候補の出所文脈は残件。[仕様](design/issue-495-candidate-identity.md)
 - Issue #853（理由表示）: 統合で外した候補（衝突・曖昧・不正な矩形・候補数超過）の理由を、画面の評価欄に表示する。表示専用で操作候補にはしない。Trace記録とautomation候補の出所文脈は残件。[仕様](design/issue-495-candidate-identity.md)
 - Issue #967: GUIの画面準備で外した候補（ID衝突・候補数超過）が、`DecisionPipeline`の再統合で許可候補に戻る不具合を修正。統合済みの候補を返すsource（`MemorySource`）は再統合せず、追加のOCR結果は拒否する。[仕様](design/issue-495-candidate-identity.md)
+- Issue #553: 認識手法の信頼度プロファイル（宣言・実測・校正を区別し、該当なしは不明）と、同じ出所の証拠をまとめる相関グループを`method_reliability`に追加。実行経路への接続は#555、重みを使う統合は#554。[仕様](design/issue-553-reliability-profile.md)
+- Issue #554: 同じ出所の結果を1票にして値を統合し、衝突・低い点数・信頼度不明では再観測かフォールバックを返す`evidence_fusion`を追加。点数は確率ではなく、危険の印は多数決で消えない。実行経路への配線は#555。
+- Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ`fusion_context`を追加。`ContributionAdapter`が`ocr_results`を位置（IoU 0.5以上の連結成分）ごとの問いにまとめ、#554の統合結果を`method-contribution/v1`として`DecisionContext.method_contribution`に載せる。`include_evaluation=True`（trace）だけに出し、モデルへは送らない。候補・許可・選択は変えず、統合が使えない時は`fusion_unavailable`と例外の型名だけを残す。`GamePlayerEngine(contribution_adapter=...)`で有効化（既定は無効）、`declared_table_from_ocr_configs`が宣言値の表を作る。session構成への配線と実測の信頼度は残件。[設計](design/issue-555-fusion-wiring.md)、[測定](verification/issue-555-wiring-cost.md)。
 - Issue #845（設計のみ）: 賢者ミスク本人がPlayer、GUI発言は友達の提案、ホスト制御は別という権限分離の正本（[根本目標](根本目標.md)・[権限分離](architecture/autonomous_player_goal_authority.md)）を追加。現行の`目的`欄を旧来の直接Goal経路と明記し、脅威モデルと旧契約が残るIssueを整合。実装はなし。
 - Issue #787（設計のみ）: Long-session Resource Stability Gateの設計書を追加。warmup分離・区間中央値とTheil-Senの傾き・Session終了後の回収・複数Session反復のbaseline driftで資源の非有界増加を判定し、測定不能を成功扱いしない（unsupported語彙・`no_judged_metrics`）。fast（fake資源世界とcanary）・integration（既存campaignを外部から観測）・real_hardware（#250へ同一schema）の3層、report/sample schema、CI組込み方針（required checksは設計のみ）を定める。実装は後続PR。[設計](design/issue-787-long-session-resource-stability-gate.md)
 - Issue #791（設計のみ）: 2048の空盤面・HTMLActuator欠落を、Frame・HTTP・JS・DOMの証拠を起動世代の相関IDと親processの単調時計で結び、境界順の原因カテゴリへ分類する診断（`reference-startup-correlation/v1`、`classify_startup_failure`、証拠欠落時は`evidence_incomplete`でfail-closed）と、起動時間p50/p95・失敗率のcohort別集計の実装Packetを追加。根因未確定のため製品の挙動修正は行わず、修正の条件を定めました。実装は後続PRです。[設計](design/issue-791-2048-empty-board-diagnosis.md)
@@ -537,3 +567,7 @@ Key acceptance:
 - Issue #932: SPDのHUD数字（HP・最大HP・経験値・階層）のグリフ照合の認識部を追加した（`spd_hud_*.py`、`tests/test_spd_hud.py`、設計書`doc/design/issue-932-spd-hud-recognizer.md`）。tesseract不要・Pillowは任意（`spd`）。実機14組の交差検証は56項目中、正解52・棄却4・誤読0。数字4・6〜9・階層2以降・レベルは未測定（#933）。
 - Issue #933: SPDのHUD認識を実機33組（階1・レベル1）でleave-one-out測定し、誤読0件・未学習字は棄却を確認した（設計書`doc/design/issue-933-spd-hud-measure.md`）。数字4・7・8・9、階2以降、レベル2以降は未測定で、#937で続ける。コードの変更なし。
 - Issue #940: SPDのセーブのfresh（いまの画面と同じ状態か）の判定規則を実装した（`spd_save_freshness.py`、`SpdSaveFailureKind.STALE`、`SpdHudRecognizer.learn_fresh`、`tests/test_spd_save_freshness.py`、設計書`doc/design/issue-940-spd-save-fresh.md`）。基準の後に操作が無く、更新時刻が基準と同じ間だけfreshとする。階段の直後の書き出しは未確認（#937）。
+- 設計担当の自律レビューループを追加。毎サイクル最新のmainからブランチを切り、単位ごとに精読して指摘をIssue（#988、#989、#990）にし、PRでレビュー・マージまで進める。運用はIssue #987。手順は`doc/ワークフロー/設計担当ループ.md`、台帳は`doc/設計担当/台帳.md`、スキルは`.claude/skills/design-owner-loop/`。コードの変更は無し。
+- Windowsのローカル検証で失敗する20件を直した。`.claude/hooks/guard_cloud.py`が標準入力をOSの既定文字コード(cp932)で読み、日本語の遮断文字列を見逃していた不具合を含む(UTF-8の厳密読みにし、読めなければ拒否)。
+- テスト修正: `tests/test_artifact_admission.py` の2プロセス並行テストの子プロセスに `lock_timeout_seconds=60.0` を渡した。全テスト実行時の負荷で既定の5秒を超え、`RetentionLockTimeoutError` で exit 1 になっていたため。製品コードと検証内容は変えていない。
+- Issue #795: 判断1回あたりの処理時間が手数に比例して伸びる問題を直した。判断traceの互換cacheを全件複製・全件再投影していたため、増分投影に変更し、メモリは直近256件だけ保持する形にした（`decision_context.py`、`journal_adapters.py`、`tests/test_decision_trace_incremental.py`、設計書`doc/design/issue-795-per-step-latency.md`）。

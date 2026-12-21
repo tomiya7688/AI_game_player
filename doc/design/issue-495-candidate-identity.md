@@ -26,6 +26,16 @@
   - 不明: `unknown/ambiguous_identity`、`unknown/capacity`
   - 棄却: `rejected/invalid_geometry`
 
+## 入力検証と複数SAMEの規則（#1021）
+
+- `ground_pair`は、`proximity`が0以上の整数（boolを除く）でない場合と、`iou_threshold`が0以上1以下の数（bool・NaNを除く）でない場合に`ValueError`を投げます。
+- `valid_bbox`は、長さ4で4値がすべて整数（boolを除く）の矩形だけを有効とします。float・None・文字列を含む矩形は無効です。`CandidateMerger`は、無効な矩形と数値でない中心座標（`TypeError`）を例外にせず`rejected/invalid_geometry`へ入れます。
+- 1候補が既存の複数グループとSAMEになる場合の規則（現在の挙動）: 候補は、先に作られたグループ（入力順に自動操作・文字認識・画像）1つだけへ統合します。他のグループとは統合せず、グループ同士も統合しません。後続のグループは別候補のまま残ります。
+  - 統合先は、先頭から照合して最初に全メンバーがSAMEとなったグループです。それ以降のグループとは照合しません。
+  - 元IDが重なる場合の衝突判定は、この結果のグループごとに従来どおり行います。
+  - 代表の選択は入力元の優先度（自動操作、文字認識、画像の順）で、同じなら信頼度の高い方です。
+- 未決事項: 複数のグループにまたがる候補を、統合・衝突・棄却のどれにするかは未決です。現在の挙動は`test_incoming_matching_multiple_groups_merges_into_first_only`で固定しています。
+
 ## 統合は1回だけ
 
 統合で外した候補が、後の処理で戻らないようにします（[#967](https://github.com/tomiya7688/AI_game_player/issues/967)）。

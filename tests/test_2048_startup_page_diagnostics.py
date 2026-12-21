@@ -19,8 +19,24 @@ from tools.reference_game_2048_launcher import (
 
 
 class PageResponseDiagnosticsTests(unittest.TestCase):
+    # {"責務": "ゲームページのGET応答だけをstatus別に数え、再起動で0に戻ることを確かめる",
+    #  "処理": ["応答を要求する", "サーバー側の4要求の処理完了を待ってからindex.htmlを消す", "404と件数、505、再起動後の件数を確かめる"],
+    #  "引数": [], "戻り値": []}
     def test_counts_page_get_status_without_logging_queries_or_other_requests(self):
-        with tempfile.TemporaryDirectory() as directory:
+        handled = threading.Semaphore(0)
+        original_finish = SimpleHTTPRequestHandler.finish
+
+        # {"責務": "1要求の処理が終わったことを知らせる",
+        #  "処理": ["元の終了処理を呼ぶ", "完了数を1増やす"],
+        #  "引数": {"handler": "要求の処理器"}, "戻り値": []}
+        def signalling_finish(handler):
+            original_finish(handler)
+            handled.release()
+
+        with (
+            patch.object(SimpleHTTPRequestHandler, "finish", signalling_finish),
+            tempfile.TemporaryDirectory() as directory,
+        ):
             source = Path(directory)
             index = source / "index.html"
             index.write_text("<title>2048</title>", encoding="utf-8")
@@ -39,6 +55,10 @@ class PageResponseDiagnosticsTests(unittest.TestCase):
                 with self.assertRaises(HTTPError) as missing_asset:
                     urlopen(url + "missing-asset", timeout=3)
                 missing_asset.exception.close()
+                # クライアントは、サーバーが配信ファイルを閉じる前に読み終わり得る。
+                # Windowsは開いているファイルを消せないため、4要求の処理完了を待つ。
+                for _ in range(4):
+                    self.assertTrue(handled.acquire(timeout=10))
                 index.unlink()
                 with self.assertRaises(HTTPError) as missing_page:
                     urlopen(url + "index.html?another-private-query", timeout=3)

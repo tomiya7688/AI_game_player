@@ -7,7 +7,7 @@ import json
 import os
 import threading
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -21,9 +21,16 @@ from ai_game_player.atomic_json import stage_json_write
 from ai_game_player.data_inventory import load_data_inventory
 from ai_game_player.evaluator import ActionEvaluator
 from ai_game_player.event_journal import EventJournal
+from ai_game_player.fusion_context import ocr_method_key
+from ai_game_player.method_reliability import (
+    MethodReliabilityProfile,
+    MethodReliabilityTable,
+    TaskCategory,
+)
 from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObservation
 from ai_game_player.outcome import OutcomeAssessment, OutcomeEvaluator
 from ai_game_player.observation_source import ObservationSource
+from ai_game_player.ocr_provider import OcrProviderConfig
 from ai_game_player.pipeline import DecisionPipeline
 from ai_game_player.decision_orchestrator import DecisionOrchestrator
 from ai_game_player.decision_withheld import DecisionDisposition
@@ -301,6 +308,44 @@ class SessionRetentionConfig:
     policy: RetentionPolicy | None = None
     trigger: RetentionTriggerPolicy = field(default_factory=RetentionTriggerPolicy)
     experience_paths: tuple[Path, ...] = ()
+
+
+# OCR手法寄与の宣言値の表の版。実測ではなく設定のweightだけを根拠にする
+DECLARED_OCR_TABLE_VERSION = "ocr-declared-v1"
+
+
+# {
+#   "責務": {"declared_table_from_ocr_configs": "OCR提供元設定のweightから、手法寄与の記録用の宣言値の表を作る"},
+#   "処理": ["有効な設定だけを対象にする", "(提供元, モデル, 前処理)ごとに1件の宣言値(weight)を持つプロファイルを作る", "weightが範囲外・型不正、同じ組の重複、有効な設定が0件、識別子にできない名前、上限超過の時は表を作らずNoneを返す"],
+#   "引数": {"configs": "OcrProviderConfigの列"},
+#   "戻り値": {"MethodReliabilityTable | None": "宣言値の表。作れない構成ではNone（アダプターを有効にしない）"}
+# }
+def declared_table_from_ocr_configs(
+    configs: Sequence[OcrProviderConfig],
+) -> MethodReliabilityTable | None:
+    profiles: list[MethodReliabilityProfile] = []
+    seen: set[Any] = set()
+    try:
+        for config in configs:
+            if not config.enabled:
+                continue
+            weight = config.weight
+            if type(weight) not in (int, float) or not 0 <= weight <= 1:
+                return None
+            provider = config.provider
+            key = ocr_method_key(provider.name, provider.model, provider.preprocessing)
+            if key in seen:
+                return None
+            seen.add(key)
+            profiles.append(
+                MethodReliabilityProfile(key, TaskCategory.TEXT, float(weight))
+            )
+        if not profiles:
+            return None
+        return MethodReliabilityTable(DECLARED_OCR_TABLE_VERSION, tuple(profiles))
+    except (ValueError, TypeError, AttributeError):
+        # 識別子にできない名前や上限超過は、表を作らない（有効化しない）側へ倒す
+        return None
 
 
 @dataclass(frozen=True)

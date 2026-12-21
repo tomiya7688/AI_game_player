@@ -627,7 +627,10 @@ class ProductionDeletionTest(RetentionHarness):
         callers = sorted(
             path.name
             for path in SRC.rglob("*.py")
-            if re.search(r"\.collect\(", path.read_text(encoding="utf-8"))
+            if re.search(
+                r"\.collect\(|_collector\.collect_planned\(",
+                path.read_text(encoding="utf-8"),
+            )
         )
         # orphan_reconciler.pyのreclaim_budgetは、complete=Trueのlive snapshotだけを渡してcollectする
         # ライブラリAPI（Issue #790）。runtimeからの呼出しは後続Issueでadapter経由にする。
@@ -638,21 +641,22 @@ class ProductionDeletionTest(RetentionHarness):
         self.record(recorded)
         self.adapter.release(self.persist(payload_of("b"), "entry.b").token)
         self.clock.now_ms += 10_000
-        original = self.collector.collect
+        original = self.collector.plan_from_scan
         calls: list[tuple] = []
 
         def spy(*args, **kwargs):
             calls.append((args, kwargs))
             return original(*args, **kwargs)
 
-        with mock.patch.object(self.collector, "collect", spy):
+        with mock.patch.object(self.collector, "plan_from_scan", spy):
             self.gc()
 
+        # Issue #839: 走査は1回で、検証済みのlive参照はplan_from_scanへ渡る（collect_plannedは計画だけを受け取る）。
         self.assertEqual(1, len(calls))
         args, kwargs = calls[0]
         self.assertEqual({}, kwargs)
-        self.assertEqual(1, len(args))
-        self.assertIn(recorded.reference.sha256, {item.sha256 for item in args[0]})
+        self.assertEqual(2, len(args))
+        self.assertIn(recorded.reference.sha256, {item.sha256 for item in args[1]})
 
 
 class RecordingGateTest(RetentionHarness):

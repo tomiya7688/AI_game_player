@@ -149,9 +149,26 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python tools/generate_docs.py --check
-      - run: python -m unittest discover -s tests -v
+      # Issue #951: skip件数を基準値（tools/ci/skip_baseline.json）と比べ、増えたら失敗させる。
+      - name: Run unit tests and enforce the skip baseline
+        run: python tools/ci/skip_gate.py --label ubuntu-python${{ matrix.python-version }} --json-out build/skip-report/ubuntu-python${{ matrix.python-version }}.json --markdown-out build/skip-report/ubuntu-python${{ matrix.python-version }}.md
         env:
           PYTHONPATH: src:.
+      - name: Publish the skip report to the job summary
+        if: always()
+        shell: bash
+        run: |
+          for report in build/skip-report/*.md; do
+            if [ -f "$report" ]; then
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skip-report-${{ matrix.python-version }}
+          path: build/skip-report
+          if-no-files-found: warn
       - uses: actions/setup-node@v4
         if: matrix.python-version == '3.14'
         with:

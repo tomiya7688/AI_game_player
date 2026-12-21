@@ -432,7 +432,8 @@ from ai_game_player.retention_policy import RetentionPolicy
 from ai_game_player.artifact_admission import ArtifactAdmissionCoordinator, ArtifactAdmissionRequest
 root, label, ready, go = sys.argv[1:5]
 payload = (label.encode() * 60)[:60]
-coordinator = ArtifactAdmissionCoordinator(RetentionCollector(FileSystemArtifactStore(Path(root)), RetentionPolicy(100, 100)))
+# 負荷で待ち時間が尽きないよう、親テストの make_coordinator と同じ60秒を渡す（既定の5秒だと全体実行時にRetentionLockTimeoutErrorで失敗するため）。
+coordinator = ArtifactAdmissionCoordinator(RetentionCollector(FileSystemArtifactStore(Path(root)), RetentionPolicy(100, 100), lock_timeout_seconds=60.0))
 Path(ready).write_text("ready")
 while not Path(go).exists():
     time.sleep(0.002)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import functools
+import hashlib
 import os
 import re
 import time
@@ -20,6 +21,7 @@ from ai_game_player.artifact_trash import (
 )
 from ai_game_player.artifact_store import (
     ArtifactIntegrityError,
+    ArtifactMetadata,
     FileSystemArtifactStore,
 )
 from ai_game_player.experience import ArtifactReference
@@ -59,6 +61,16 @@ class RetentionSafetyError(RuntimeError):
 # }
 class RetentionCapacityError(RuntimeError):
     """Admitting a new entry would exceed the hard limit or the entry limit."""
+
+
+# {
+#   "責務": "RetentionIndexChangedError: scan後に索引が書き換わったため、事前の計画を適用せず止めたことを通知する",
+#   "フィールド": [
+#     "なし: RetentionIndexErrorの理由文だけを持つ。何も変更していない"
+#   ]
+# }
+class RetentionIndexChangedError(RetentionIndexError):
+    """The index changed after scan(); the planned collection was not applied."""
 
 
 # {
@@ -217,23 +229,47 @@ class RetentionCollector:
             file_system if file_system is not None else LocalRetentionFileSystem()
         )
         self.index_path = Path(store.root) / RETENTION_INDEX_FILENAME
+        # digest（sha256.<digest>）→検証済みmetadata。このインスタンスのメモリだけに持つ（Issue #839）。
+        self._metadata_cache: dict[str, ArtifactMetadata] = {}
 
     # {
-    #   責務: [load_entries: 保存済み索引を検証して保持記録を返す]
-    #   処理: [索引がなければ空、あれば上限付きで読み、契約違反は部分結果なしで拒否する]
-    #   引数: [なし]
-    #   戻り値: [tuple: entry_id順の保持記録]
-    #   エラー: [RetentionIndexError: 索引が破損・契約外・読込不能]
+    #   "責務": "_read_index_payload: 索引ファイルのbytesを上限付きで読む（索引読取の唯一の入口）",
+    #   "処理": [
+    #     "file_systemのread_indexを呼び、読込失敗をRetentionIndexErrorへ変換する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [
+    #     "bytes | None: 索引内容。Noneは索引が未作成"
+    #   ],
+    #   "エラー": [
+    #     "RetentionIndexError: 索引が読込不能"
+    #   ]
     # }
-    def load_entries(self) -> tuple[RetentionEntry, ...]:
+    def _read_index_payload(self) -> bytes | None:
         try:
-            payload = self.file_system.read_index(
+            return self.file_system.read_index(
                 self.index_path, max_bytes=MAX_RETENTION_INDEX_BYTES
             )
         except (OSError, ValueError) as error:
             raise RetentionIndexError(
                 f"retention index cannot be read: {error}"
             ) from error
+
+    # {
+    #   "責務": "load_entries: 保存済み索引を検証して保持記録を返す",
+    #   "処理": [
+    #     "索引がなければ空、あれば上限付きで読み、契約違反は部分結果なしで拒否する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [
+    #     "tuple: entry_id順の保持記録"
+    #   ],
+    #   "エラー": [
+    #     "RetentionIndexError: 索引が破損・契約外・読込不能"
+    #   ]
+    # }
+    def load_entries(self) -> tuple[RetentionEntry, ...]:
+        payload = self._read_index_payload()
         if payload is None:
             return ()
         return parse_retention_index(payload, max_entries=self.policy.max_entries)
@@ -359,24 +395,80 @@ class RetentionCollector:
         return bool(self.plan(live_references).removed_entries)
 
     # {
-    #   責務: [plan: 現在の索引・Store使用量・時刻・外部参照から、副作用なしでGC計画を作る]
-    #   処理: [外部参照の型を検査し、索引と全metadataを検証して使用量を求め、plan_retentionへ渡す]
-    #   引数: [live_references: Experience/Event Journalなどが参照中のArtifact]
-    #   戻り値: [RetentionPlan: collectが適用するのと同じ計画]
-    #   エラー: [RetentionIndexError: 索引・metadata不正, TypeError: 参照の型が不正]
+    #   "責務": "scan: 索引と全metadataを1回だけ走査し、計画の入力と索引の指紋を返す",
+    #   "処理": [
+    #     "索引bytesを1回読んで指紋（SHA-256）を取り、同じbytesから記録を検証し、同じ記録から使用量を1回だけ求める"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [
+    #     "RetentionScan: 記録・使用量・索引の指紋"
+    #   ],
+    #   "エラー": [
+    #     "RetentionIndexError: 索引・metadata不正"
+    #   ]
     # }
-    def plan(self, live_references: Iterable[ArtifactReference] = ()) -> RetentionPlan:
+    def scan(self) -> RetentionScan:
+        payload = self._read_index_payload()
+        entries = (
+            ()
+            if payload is None
+            else parse_retention_index(payload, max_entries=self.policy.max_entries)
+        )
+        usage = self._measure_usage(entries, use_cache=True)
+        return RetentionScan(entries, usage, _index_fingerprint(payload))
+
+    # {
+    #   "責務": "plan_from_scan: 走査結果から、I/Oなしで純粋にGC計画を作る",
+    #   "処理": [
+    #     "外部参照の型を検査し、走査時の記録と使用量をplan_retentionへ渡す"
+    #   ],
+    #   "引数": [
+    #     "scan: scan()の結果",
+    #     "live_references: Experience/Event Journalなどが参照中のArtifact"
+    #   ],
+    #   "戻り値": [
+    #     "RetentionPlan: collect_plannedが適用できる計画"
+    #   ],
+    #   "エラー": [
+    #     "TypeError: 参照の型が不正"
+    #   ]
+    # }
+    def plan_from_scan(
+        self,
+        scan: RetentionScan,
+        live_references: Iterable[ArtifactReference] = (),
+    ) -> RetentionPlan:
         live = _live_digests(live_references)
-        entries = self.load_entries()
-        usage = self._measure_usage(entries)
+        usage = scan.usage
         return plan_retention(
-            entries,
+            scan.entries,
             self.policy,
             now_ms=self._now_ms(),
             live_artifact_sha256=live,
             # trashの残存byteも、削除では解放できない使用量として圧迫判定へ含める。
             unindexed_bytes=usage.unindexed_bytes + usage.trash_bytes,
         )
+
+    # {
+    #   "責務": "plan: 現在の索引・Store使用量・時刻・外部参照から、副作用なしでGC計画を作る",
+    #   "処理": [
+    #     "scanしてplan_from_scanへ渡す（plan_from_scan(self.scan(), live)と同じ結果）"
+    #   ],
+    #   "引数": [
+    #     "live_references: Experience/Event Journalなどが参照中のArtifact"
+    #   ],
+    #   "戻り値": [
+    #     "RetentionPlan: collectが適用するのと同じ計画"
+    #   ],
+    #   "エラー": [
+    #     "RetentionIndexError: 索引・metadata不正",
+    #     "TypeError: 参照の型が不正"
+    #   ]
+    # }
+    def plan(self, live_references: Iterable[ArtifactReference] = ()) -> RetentionPlan:
+        live = tuple(live_references)
+        _live_digests(live)
+        return self.plan_from_scan(self.scan(), live)
 
     # {
     #   責務: [set_protected: 既存の保持記録のProtected状態を切り替える]
@@ -411,9 +503,8 @@ class RetentionCollector:
 
     # {
     #   責務: [collect: 現在の索引へRetention計画を適用し、管理root内の不要Artifactだけを削除する]
-    #   処理: [1: 索引・全metadata・外部参照を検証し、不正なら何も変えずに停止する
-    #     2: 純粋なplan_retentionで計画を作り、削除先が全てroot内の正規object配置か先に検査する
-    #     3: 索引を先に原子的に置換し、その後でobjectを削除する（途中停止でも参照切れを作らずorphanだけが残る）]
+    #   処理: [1: 前回失敗したtrashを再試行し、scan→plan_from_scan→collect_plannedの順に実行する
+    #     （索引・metadataの走査は1回だけ）。lock内なので指紋は必ず一致する]
     #   引数: [live_references: Experience/Event Journalなどが参照中のArtifact]
     #   戻り値: [RetentionReport: 適用した計画と削除したdigest]
     #   エラー: [RetentionIndexError: 索引・metadata不正, RetentionSafetyError: 削除先がroot外・symlink,
@@ -423,35 +514,110 @@ class RetentionCollector:
     def collect(
         self, live_references: Iterable[ArtifactReference] = ()
     ) -> RetentionReport:
-        # 前回のrmtree失敗で残ったtrash entryを、この機会に再試行する（Issue #790）。
+        # 前回のrmtree失敗で残ったtrash entryを、走査より前に再試行する（Issue #790）。
         with contextlib.suppress(OSError):
             ArtifactTrash(Path(self.store.root)).sweep()
-        plan = self.plan(live_references)
+        live = tuple(live_references)
+        _live_digests(live)
+        scan = self.scan()
+        plan = self.plan_from_scan(scan, live)
+        return self.collect_planned(plan, scan.index_fingerprint)
+
+    # {
+    #   "責務": "collect_planned: scan時の索引と同じ時だけ、事前に作った計画を適用する",
+    #   "処理": [
+    #     "1: root lock内で索引bytesを読み直し、指紋が違えばRetentionIndexChangedErrorで何も変えず止める",
+    #     "2: 削除先が全てroot内の正規object配置か先に検査する",
+    #     "3: 索引を先に原子的に置換し、その後でobjectを削除する（途中停止でも参照切れを作らない）",
+    #     "4: 削除したobjectのmetadataキャッシュを捨てる"
+    #   ],
+    #   "引数": [
+    #     "plan: plan_from_scanが作った計画",
+    #     "index_fingerprint: scan時の索引の指紋"
+    #   ],
+    #   "戻り値": [
+    #     "RetentionReport: 適用した計画と削除したdigest"
+    #   ],
+    #   "エラー": [
+    #     "RetentionIndexChangedError: scan後に索引が変わった",
+    #     "RetentionIndexError: 索引読込不能",
+    #     "RetentionSafetyError: 削除先がroot外・symlink",
+    #     "OSError: 索引保存または削除失敗"
+    #   ]
+    # }
+    @_serialized
+    def collect_planned(
+        self, plan: RetentionPlan, index_fingerprint: str
+    ) -> RetentionReport:
+        with contextlib.suppress(OSError):
+            ArtifactTrash(Path(self.store.root)).sweep()
+        if _index_fingerprint(self._read_index_payload()) != index_fingerprint:
+            raise RetentionIndexChangedError(
+                "retention index changed after scan; plan was not applied"
+            )
         targets = [self.safe_object_path(digest) for digest in plan.deleted_artifacts]
         if plan.removed_entries:
             self.file_system.write_index(
                 self.index_path, retention_index_document(plan.kept_entries)
             )
-        for target in targets:
+        for digest, target in zip(plan.deleted_artifacts, targets):
             self.file_system.remove_object(target)
+            self._metadata_cache.pop(digest, None)
         return RetentionReport(plan, plan.deleted_artifacts)
 
     # {
-    #   責務: [_measure_usage: 索引記録と未索引Artifactを合わせたStoreの使用byteを、metadataから検証付きで求める]
-    #   処理: [索引digestのmetadataが存在しsizeが一致することを確認し、
-    #     索引にないobjectもmetadata sizeで数える。どれか1つでも不正なら計測を拒否する]
-    #   引数: [entries: 検証済みの保持記録]
-    #   戻り値: [StoreUsage: 合計byte、未索引byte、未索引digest]
-    #   エラー: [RetentionIndexError: metadataの欠落・破損・size不一致]
+    #   "責務": "_read_metadata_cached: digestをキーに検証済みmetadataを返し、同じdigestの再読取を省く",
+    #   "処理": [
+    #     "object directoryが実在し通常directoryである時だけキャッシュを使う。無ければstore.read_metadataで読み（digest照合込み）、成功した結果だけを保存する。mtime・sizeは使わない"
+    #   ],
+    #   "引数": [
+    #     "digest: Artifact SHA-256"
+    #   ],
+    #   "戻り値": [
+    #     "ArtifactMetadata: 検証済みmetadata"
+    #   ],
+    #   "エラー": [
+    #     "ArtifactIntegrityError: objectの欠落・破損"
+    #   ]
     # }
-    def _measure_usage(self, entries: tuple[RetentionEntry, ...]) -> StoreUsage:
+    def _read_metadata_cached(self, digest: str) -> ArtifactMetadata:
+        cached = self._metadata_cache.get(digest)
+        if cached is not None:
+            object_path = Path(self.store.object_path(digest))
+            if object_path.is_dir() and not object_path.is_symlink():
+                return cached
+            self._metadata_cache.pop(digest, None)
+        metadata = self.store.read_metadata(digest)
+        self._metadata_cache[digest] = metadata
+        return metadata
+
+    # {
+    #   "責務": "_measure_usage: 索引記録と未索引Artifactを合わせたStoreの使用byteを、metadataから検証付きで求める",
+    #   "処理": [
+    #     "索引digestのmetadataが存在しsizeが一致することを確認し、索引にないobjectもmetadata sizeで数える。どれか1つでも不正なら計測を拒否する"
+    #   ],
+    #   "引数": [
+    #     "entries: 検証済みの保持記録",
+    #     "use_cache: Trueならmetadataキャッシュを使う（scanだけが指定。register/can_admit/measureは毎回読み、改ざんを即時に検出する）"
+    #   ],
+    #   "戻り値": [
+    #     "StoreUsage: 合計byte、未索引byte、未索引digest"
+    #   ],
+    #   "エラー": [
+    #     "RetentionIndexError: metadataの欠落・破損・size不一致"
+    #   ]
+    # }
+    def _measure_usage(
+        self, entries: tuple[RetentionEntry, ...], *, use_cache: bool = False
+    ) -> StoreUsage:
+        read = self._read_metadata_cached if use_cache else self.store.read_metadata
         indexed: dict[str, int] = {}
         references: list[ArtifactReference] = []
         try:
             for entry in entries:
                 if entry.artifact_sha256 in indexed:
                     continue
-                metadata = self.store.read_metadata(entry.artifact_sha256)
+                metadata = read(entry.artifact_sha256)
                 if metadata.size_bytes != entry.size_bytes:
                     raise RetentionIndexError(
                         f"index size disagrees with stored artifact {entry.artifact_sha256}"
@@ -459,7 +625,7 @@ class RetentionCollector:
                 indexed[entry.artifact_sha256] = entry.size_bytes
                 references.append(metadata.to_reference())
             unindexed = {
-                digest: self.store.read_metadata(digest).size_bytes
+                digest: read(digest).size_bytes
                 for digest in self.store.find_orphans(references)
             }
         except (ArtifactIntegrityError, OSError, ValueError) as error:
@@ -542,6 +708,21 @@ class StoreUsage:
 
 
 # {
+#   "責務": "RetentionScan: 索引と全metadataを1回走査した結果と、その時の索引の指紋を保持する",
+#   "フィールド": [
+#     "entries: entry_id順の検証済み保持記録",
+#     "usage: 走査時のStore使用量",
+#     "index_fingerprint: 走査時の索引bytesのSHA-256（索引が無ければ空bytesの値）"
+#   ]
+# }
+@dataclass(frozen=True)
+class RetentionScan:
+    entries: tuple[RetentionEntry, ...]
+    usage: StoreUsage
+    index_fingerprint: str
+
+
+# {
 #   責務: [RetentionSnapshot: 同じ時点で観測した索引記録とStore使用量の組を返す]
 #   フィールド: [entries: entry_id順の検証済み保持記録, usage: そのときのStore使用量]
 # }
@@ -549,6 +730,22 @@ class StoreUsage:
 class RetentionSnapshot:
     entries: tuple[RetentionEntry, ...]
     usage: StoreUsage
+
+
+# {
+#   "責務": "_index_fingerprint: 索引bytesの指紋を求める",
+#   "処理": [
+#     "bytesのSHA-256を16進で返す。索引が無い（None）場合は空bytesとして扱う"
+#   ],
+#   "引数": [
+#     "payload: 索引のbytesまたはNone"
+#   ],
+#   "戻り値": [
+#     "str: SHA-256の16進文字列"
+#   ]
+# }
+def _index_fingerprint(payload: bytes | None) -> str:
+    return hashlib.sha256(payload or b"").hexdigest()
 
 
 # {

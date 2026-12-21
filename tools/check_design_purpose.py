@@ -92,25 +92,28 @@ def added_design_documents(base: str, root: Path) -> list[Path]:
 def _git(arguments: list[str], cwd: Path) -> str:
     """git を読み取り専用で1回実行し、標準出力を返します。
 
-    処理: git を引数の一覧で起動し、終了コードを確認します。
+    処理: git を引数の一覧で起動し、終了コードを確認して、出力をOSの既定文字コードに依らずUTF-8で読みます。
     引数: arguments は git に渡す引数、cwd は実行する場所です。
     戻り値: 標準出力の文字列です。
     副作用: リポジトリを読むだけで、書き込みはしません。
-    エラー: 終了コードが0でなければ RuntimeError を送出します。
+    エラー: 終了コードが0でない場合と、標準出力がUTF-8でない場合は RuntimeError を送出します。
     補足: シェルを使わないため、ファイル名が命令として解釈されることはありません。
     """
     completed = subprocess.run(
         ["git", *arguments],
         cwd=cwd,
         capture_output=True,
-        text=True,
         check=False,
     )
     if completed.returncode != 0:
+        reason = completed.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"git {arguments[0]} に失敗しました: {reason}")
+    try:
+        return completed.stdout.decode("utf-8")
+    except UnicodeDecodeError as error:
         raise RuntimeError(
-            f"git {arguments[0]} に失敗しました: {completed.stderr.strip()}"
-        )
-    return completed.stdout
+            f"git {arguments[0]} の出力をUTF-8で読めません: {error}"
+        ) from error
 
 
 def main(argv: list[str] | None = None) -> int:

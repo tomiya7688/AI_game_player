@@ -115,6 +115,9 @@ class RunProviderTests(unittest.TestCase):
             self.assertEqual(report["budget"], runner.budget_record())
             self.assertTrue(all(c["max_steps"] == 5000 for c in fake.calls))
             self.assertTrue(all(c["deadline_monotonic"] == 600.0 for c in fake.calls))
+            self.assertTrue(
+                all(c["save_heartbeat_diagnostics"] is True for c in fake.calls)
+            )
             self.assertEqual(report["run_status"], "completed")
             self.assertEqual(report["stop_reason"], "wall_budget_reached")
 

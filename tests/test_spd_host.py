@@ -175,6 +175,9 @@ class ConfigTest(unittest.TestCase):
 
 
 class CommandTest(unittest.TestCase):
+    # {"責務": "起動コマンドと子プロセスの環境変数が設定どおりに作られることを確かめる",
+    #  "処理": ["コマンドを確かめる", "環境変数を確かめる。保存先はOSの区切り文字に依らずパスの末尾要素で比べる"],
+    #  "引数": [], "戻り値": []}
     def test_commands_and_environment(self):
         config = make_config(Path("/tmp/x"))
         self.assertEqual(xvfb_command(config)[:2], ("Xvfb", ":90"))
@@ -183,7 +186,7 @@ class CommandTest(unittest.TestCase):
         base = {"PATH": "/bin", "DISPLAY": ":0"}
         env = host_environment(base, config)
         self.assertEqual(env["DISPLAY"], ":90")
-        self.assertTrue(env["XDG_DATA_HOME"].endswith("work/data"))
+        self.assertEqual(Path(env["XDG_DATA_HOME"]).parts[-2:], ("work", "data"))
         self.assertEqual(env["PATH"], "/bin")
         self.assertEqual(base["DISPLAY"], ":0")
 
@@ -236,6 +239,9 @@ class WorkspaceTest(unittest.TestCase):
             with self.assertRaises(SpdHostFailure):
                 prepare_workspace(config)
 
+    # {"責務": "作業ディレクトリ内のシンボリックリンクを辿らず拒否することを確かめる",
+    #  "処理": ["各名前を外部へのリンクにする", "Windowsで権限が無くリンクを作れないsubTestだけ飛ばす", "拒否と外部が空のままであることを確かめる"],
+    #  "引数": [], "戻り値": []}
     def test_symbolic_links_are_never_followed(self):
         for link_name in ("data", MARKER_NAME, "logs"):
             with self.subTest(link=link_name):
@@ -247,7 +253,13 @@ class WorkspaceTest(unittest.TestCase):
                     (config.work_dir / MARKER_NAME).write_text("x", encoding="utf-8")
                     link = config.work_dir / link_name
                     link.unlink(missing_ok=True)
-                    link.symlink_to(outside)
+                    try:
+                        link.symlink_to(outside)
+                    except OSError as error:
+                        # 1314はWindowsのシンボリックリンク作成権限なし。他の失敗は隠さない
+                        if getattr(error, "winerror", None) != 1314:
+                            raise
+                        self.skipTest(f"cannot create symlink: {error}")
                     with self.assertRaises(SpdHostFailure) as caught:
                         prepare_workspace(config)
                     self.assertIs(
@@ -286,14 +298,22 @@ class HostTest(unittest.TestCase):
 
     def test_unbuilt_spd_waits_for_first_build_timeout_only_for_the_game(self):
         # 未ビルドに見える時だけ、ゲームの描画待ちを first_build_timeout_s まで延ばす。目印は10秒後に出る
-        slow = {"ready_marker": "READY", "startup_timeout_s": 1.0, "first_build_timeout_s": 30.0}
+        slow = {
+            "ready_marker": "READY",
+            "startup_timeout_s": 1.0,
+            "first_build_timeout_s": 30.0,
+        }
         host = self.host(FakeWorld(ready_at=10.0), **slow)
         host._is_built = lambda config: False
-        self.assertEqual(host.start().display, ":90")  # 未ビルド: 30秒まで待つので間に合う
+        self.assertEqual(
+            host.start().display, ":90"
+        )  # 未ビルド: 30秒まで待つので間に合う
         host.stop()
         host = self.host(FakeWorld(ready_at=10.0), **slow)
         host._is_built = lambda config: True
-        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # ビルド済み: 1秒で打ち切る
+        self.assertIs(
+            self.failure(host), SpdHostFailureKind.GAME_NOT_READY
+        )  # ビルド済み: 1秒で打ち切る
 
     def test_display_wait_ignores_first_build_timeout(self):
         world = FakeWorld(display_ok=False)
@@ -306,20 +326,30 @@ class HostTest(unittest.TestCase):
         (git / "refs" / "heads").mkdir(parents=True)
         (git / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
         (git / "refs" / "heads" / "main").write_text(revision + "\n", encoding="utf-8")
-        (config.spd_root / "desktop" / "build" / "classes").mkdir(parents=True)  # 途中で失敗したビルドの出力だけがある状態
+        (config.spd_root / "desktop" / "build" / "classes").mkdir(
+            parents=True
+        )  # 途中で失敗したビルドの出力だけがある状態
         return git / "refs" / "heads" / "main"
 
     def test_build_marker_is_left_only_by_a_successful_start(self):
         config = make_config(self.root)
-        self.assertFalse(mark_spd_built(config, None))  # gitのチェックアウトでなければ版が決められず、何もしない
+        self.assertFalse(
+            mark_spd_built(config, None)
+        )  # gitのチェックアウトでなければ版が決められず、何もしない
         self.make_checkout(config)
         self.assertFalse(spd_is_built(config))
-        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
-        self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)  # 起動に失敗した
+        host = self.host(
+            FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0
+        )
+        self.assertIs(
+            self.failure(host), SpdHostFailureKind.GAME_NOT_READY
+        )  # 起動に失敗した
         self.assertFalse(spd_is_built(config))
         host = self.host(FakeWorld(), ready_marker="READY")
         host.start()
-        self.assertTrue(spd_is_built(config))  # 起動に成功して初めて「ビルド済み」になる
+        self.assertTrue(
+            spd_is_built(config)
+        )  # 起動に成功して初めて「ビルド済み」になる
         host.stop()
 
     def test_marker_from_an_older_spd_revision_is_not_built(self):
@@ -327,11 +357,15 @@ class HostTest(unittest.TestCase):
         ref = self.make_checkout(config, "a" * 40)
         self.assertTrue(mark_spd_built(config, "a" * 40))
         self.assertTrue(spd_is_built(config))
-        ref.write_text("b" * 40 + "\n", encoding="utf-8")  # SPDを更新した（再ビルドが要る）
+        ref.write_text(
+            "b" * 40 + "\n", encoding="utf-8"
+        )  # SPDを更新した（再ビルドが要る）
         self.assertFalse(spd_is_built(config))
         # 起動中に更新された（起動前の版 a と今の版 b が違う）時は、目印を残さない
         self.assertFalse(mark_spd_built(config, "a" * 40))
-        (config.spd_root / "desktop" / "build" / "spd_host_ready").write_bytes(b"\xff\xfe")  # 不正なUTF-8
+        (config.spd_root / "desktop" / "build" / "spd_host_ready").write_bytes(
+            b"\xff\xfe"
+        )  # 不正なUTF-8
         self.assertFalse(spd_is_built(config))
 
     def test_detached_head_is_a_revision_and_unwritable_marker_is_not_fatal(self):
@@ -339,13 +373,17 @@ class HostTest(unittest.TestCase):
         git = config.spd_root / ".git"
         git.mkdir(parents=True)
         (git / "HEAD").write_text("c" * 40 + "\n", encoding="utf-8")
-        self.assertFalse(mark_spd_built(config, "c" * 40))  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
+        self.assertFalse(
+            mark_spd_built(config, "c" * 40)
+        )  # ビルド出力のディレクトリが無く、書けない。例外にせずFalse
         (config.spd_root / "desktop" / "build").mkdir(parents=True)
         self.assertTrue(mark_spd_built(config, "c" * 40))
         self.assertTrue(spd_is_built(config))
 
     def test_first_build_timeout_none_keeps_the_old_behaviour(self):
-        host = self.host(FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0)
+        host = self.host(
+            FakeWorld(ready_at=10.0), ready_marker="READY", startup_timeout_s=1.0
+        )
         host._is_built = lambda config: False
         self.assertIs(self.failure(host), SpdHostFailureKind.GAME_NOT_READY)
 
@@ -384,11 +422,15 @@ class HostTest(unittest.TestCase):
         self.assertIs(kind, SpdHostFailureKind.DISPLAY_NOT_READY)
         self.assertEqual(world.stopped, ["xvfb"])
 
-    def test_auto_takes_another_free_number_when_the_first_is_taken_by_another_x_server(self):
+    def test_auto_takes_another_free_number_when_the_first_is_taken_by_another_x_server(
+        self,
+    ):
         world = FakeWorld(xvfb_fail_times=1)
         host = self.host(world, display="auto", ready_marker="READY")
         # 最初のXvfbの後、別のXサーバーが:90を取る
-        host._display_in_use = lambda display: display == ":90" and world.xvfb_starts >= 1
+        host._display_in_use = lambda display: (
+            display == ":90" and world.xvfb_starts >= 1
+        )
         session = host.start()
         try:
             self.assertEqual(session.display, ":91")
@@ -749,14 +791,24 @@ class ClaimDirTest(unittest.TestCase):
         from ai_game_player.spd_host_display import default_claim_dir
 
         with mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": "/run/user/1000"}):
-            self.assertEqual(default_claim_dir(), Path("/run/user/1000/ai_game_player/spd_host_claims"))
+            self.assertEqual(
+                default_claim_dir(),
+                Path("/run/user/1000/ai_game_player/spd_host_claims"),
+            )
 
+    # {"責務": "XDG_RUNTIME_DIRが無い時の目印の置き場所がホーム下の.cacheになることを確かめる",
+    #  "処理": ["ホームを差し替える（POSIXはHOME、WindowsはUSERPROFILE）", "実行時領域の変数を消して比べる"],
+    #  "引数": [], "戻り値": []}
     def test_without_runtime_dir_it_falls_back_to_cache_under_home(self):
         from ai_game_player.spd_host_display import default_claim_dir
 
-        with mock.patch.dict(os.environ, {"HOME": "/home/alice"}), mock.patch.dict(os.environ, {}, clear=False):
+        home = {"HOME": "/home/alice", "USERPROFILE": "/home/alice"}
+        with mock.patch.dict(os.environ, home):
             os.environ.pop("XDG_RUNTIME_DIR", None)
-            self.assertEqual(default_claim_dir(), Path("/home/alice/.cache/ai_game_player/spd_host_claims"))
+            self.assertEqual(
+                default_claim_dir(),
+                Path("/home/alice/.cache/ai_game_player/spd_host_claims"),
+            )
 
 
 if __name__ == "__main__":
@@ -766,7 +818,9 @@ if __name__ == "__main__":
 class RealXvfbReportsItsDisplayTest(unittest.TestCase):
     """本物のXvfbが、-displayfdで番号を報告することを確かめます（Xvfbが無い環境では飛ばします）。"""
 
-    @unittest.skipUnless(os.name != "nt" and __import__("shutil").which("Xvfb"), "needs Xvfb on Linux")
+    @unittest.skipUnless(
+        os.name != "nt" and __import__("shutil").which("Xvfb"), "needs Xvfb on Linux"
+    )
     def test_real_xvfb_writes_its_display_number_to_the_given_fd(self):
         from ai_game_player.spd_host_display import display_in_use
 

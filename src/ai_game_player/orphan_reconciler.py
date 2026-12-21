@@ -1059,13 +1059,13 @@ class OrphanReconciler:
         return None
 
     # {
-    #   責務: [_write_cursor: 次回の走査位置を保存する]
-    #   処理: [stage_json_writeで原子的に置換する]
-    #   引数: [trash: このrootのtrash, last: 保存するkey]
-    #   戻り値: [なし]
-    #   エラー: [OSError: 書込み・置換失敗]
+    #   "責務": {"_write_cursor": "次回の走査位置を保存する"},
+    #   "処理": ["stage_json_writeで原子的に置換する", "Noneは「先頭から走査する」を表し、_read_cursorがNoneとして読む"],
+    #   "引数": {"trash": "このrootのtrash", "last": "保存するkey（Noneは先頭から）"},
+    #   "戻り値": [],
+    #   "エラー": {"OSError": "書込み・置換失敗"}
     # }
-    def _write_cursor(self, trash: ArtifactTrash, last: str) -> None:
+    def _write_cursor(self, trash: ArtifactTrash, last: str | None) -> None:
         staged = stage_json_write(
             trash.directory / CURSOR_FILENAME, {"schema_version": 1, "last": last}
         )
@@ -1122,8 +1122,30 @@ class OrphanReconciler:
                 break
             self._discard(target, plan.trigger, trash, applied)
         if plan.scan_next is not None:
-            self._write_cursor(trash, plan.scan_next)
+            self._write_cursor(trash, self._next_cursor(plan, applied))
         return None
+
+    # {
+    #   "責務": {"_next_cursor": "削除されず残った候補を飛び越えない次回cursorを決める"},
+    #   "処理": ["計画の安全な孤立候補のうち、削除も再検査除外もされず残ったものを走査順に探す", "無ければscan_nextを返す", "有れば最初の残りの直前のkey（sort順の前のkey、先頭ならNone=先頭から）を返す"],
+    #   "引数": {"plan": "計画", "applied": "適用結果"},
+    #   "戻り値": {"cursor": "保存するcursor（str | None）"}
+    # }
+    def _next_cursor(self, plan: OrphanReconcilePlan, applied: _Applied) -> str | None:
+        done = set(applied.deleted) | {location for location, _ in applied.skipped}
+        left = [
+            item.location
+            for item in plan.candidates
+            if item.state == STATE_SAFE_ORPHAN and item.location not in done
+        ]
+        if not left:
+            return plan.scan_next
+        start = plan.scan_start
+        # 走査順（cursorの後ろ→wrap-around）で最初の残りを選ぶ。
+        first = min(left, key=lambda k: (start is not None and k <= start, k))
+        keys = self._list_keys()
+        index = bisect.bisect_left(keys, first) - 1
+        return keys[index] if index >= 0 else None
 
     # {
     #   責務: [_recheck: 削除直前に1件を再検査する]

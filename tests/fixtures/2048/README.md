@@ -10,6 +10,10 @@
 
 `glow-render/`の6組は固定版CSSを描画した256/512/1024/2048・scale/位置/overlayの資料です。`tools/render_2048_glow_fixture.py`で再生成できます。localStorageの状態とDOM boundsは生成時oracleだけで、認識器へ渡しません。`test_2048_glow.py`は外部ライブラリやブラウザーなしにzlibを展開し、画素・OCR bboxだけを入力します。これらの画像にも以下の2048 MIT表記を適用します。
 
+## 終了表示のfade（得点評価の回帰）
+
+`terminal-fade/`は固定版の終了画面をheadless Edgeで描画し、CSS animationを1400ms（fade途中）と2000ms（完了）で停止して撮ったBGRAです。条件とhashは`manifest.json`にあります。`test_planning_score_terminal_fade.py`が使います。次のMIT表記を適用します。
+
 ## 生成元2048のライセンス
 
 `gdi-internal-fragments.bgra.zlib`はpush run `39409678110`のartifact `12259118469`から取得した未加工画素です。対応JSONはhash、寸法、保存PNGから確認した16 cell、盤面矩形を記録します。短い欠落直後に現れる盤面内側の断片による3分割を再現し、同じ`test_2048_gdi_row_gap.py`で検査します。元のWGC timeoutやlease失効の原因を再現する資料ではありません。この画面の2048描画にも次のMIT表記を適用します。

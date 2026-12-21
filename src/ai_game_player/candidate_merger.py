@@ -229,6 +229,22 @@ class CandidateMerger:
             return REASON_INVALID
         return REASON_AMBIGUOUS if rejected else REASON_OK
 
+    # {
+    #   "責務": {
+    #     "_geometry_is_valid": "候補の矩形と中心座標が利用できる幾何か検査する"
+    #   },
+    #   "処理": [
+    #     "矩形をvalid_bboxで検査する",
+    #     "中心座標x・yが有限の数か確認する",
+    #     "float変換できない巨大整数と数値でない値（TypeError）は不正として扱う"
+    #   ],
+    #   "引数": {
+    #     "candidate": "検査する候補"
+    #   },
+    #   "戻り値": {
+    #     "bool": "利用できる幾何ならTrue。不正ならFalse（呼び出し側がrejected/invalid_geometryにする）"
+    #   }
+    # }
     def _geometry_is_valid(self, candidate: ActionCandidate) -> bool:
         if candidate.bbox is not None and not valid_bbox(candidate.bbox):
             return False
@@ -236,8 +252,8 @@ class CandidateMerger:
             return all(
                 value is None or isfinite(value) for value in (candidate.x, candidate.y)
             )
-        except OverflowError:
-            # 巨大な整数座標はfloat変換できないため不正な幾何として扱う
+        except (OverflowError, TypeError):
+            # 巨大な整数座標はfloat変換できず、数値でない値は検査できないため不正な幾何として扱う
             return False
 
     def _identity(

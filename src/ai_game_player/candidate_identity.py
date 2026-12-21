@@ -124,21 +124,24 @@ class CandidateMergeReport:
 
 
 # {
-#   責務: [valid_bbox: 矩形が有限な正の大きさを持つか検査する]
-#   処理: [4値が有限かつ幅・高さが正であることを確認する]
+#   責務: [valid_bbox: 矩形が型契約どおりで、有限な正の大きさを持つか検査する]
+#   処理: [長さ4のtuple/listで、4値がすべてint（boolを除く）であることを確認し、幅・高さが正であることを確認する]
 #   引数: [bbox: 検査する矩形]
-#   戻り値: [bool: 利用できる矩形ならTrue]
+#   戻り値: [bool: 利用できる矩形ならTrue。非数値・None・float・boolを含む場合はFalse]
 # }
 def valid_bbox(bbox: tuple[int, int, int, int]) -> bool:
     try:
         return (
             len(bbox) == 4
+            and all(
+                isinstance(value, int) and not isinstance(value, bool) for value in bbox
+            )
             and all(isfinite(value) for value in bbox)
             and bbox[2] > 0
             and bbox[3] > 0
         )
-    except OverflowError:
-        # 巨大な整数はfloat変換できないため不正な幾何として扱う
+    except (OverflowError, TypeError):
+        # 巨大な整数はfloat変換できず、長さを持たない値は比較できないため不正な幾何として扱う
         return False
 
 
@@ -181,6 +184,9 @@ def iou(left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> fl
 #   "戻り値": {
 #     "Grounding": "SAME=同一要素として統合してよい、DIFFERENT=別候補として残す、AMBIGUOUS=座標系・Frame・世代の食い違いで判定できず保留する"
 #   },
+#   "エラー": {
+#     "ValueError": "proximityが0以上のint（bool除く）でない、またはiou_thresholdが0以上1以下の数（bool・NaN除く）でない"
+#   },
 #   "補足": [
 #     "IDは判定に使わない"
 #   ]
@@ -191,6 +197,14 @@ def ground_pair(
     proximity: int = 20,
     iou_threshold: float = 0.5,
 ) -> Grounding:
+    if not isinstance(proximity, int) or isinstance(proximity, bool) or proximity < 0:
+        raise ValueError("proximity must be an integer >= 0")
+    if (
+        not isinstance(iou_threshold, (int, float))
+        or isinstance(iou_threshold, bool)
+        or not 0 <= iou_threshold <= 1
+    ):
+        raise ValueError("iou_threshold must be a number between 0 and 1")
     for first, second in (
         (left.coordinate_space, right.coordinate_space),
         (left.frame_ref, right.frame_ref),

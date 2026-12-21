@@ -1,0 +1,26 @@
+{
+  "source_commit": "478b6ec346e3787f589e4af751378d06ded4cbbc",
+  "capture_method": "playwright-headless-page-screenshot; document.getAnimations() paused at animation_time_ms",
+  "viewport_css_pixels": {
+    "width": 1205,
+    "height": 864
+  },
+  "device_scale_factor": 0.75,
+  "score": 752,
+  "frames": {
+    "mid-fade": {
+      "animation_time_ms": 1400,
+      "overlay_opacity": 0.408511,
+      "width": 904,
+      "height": 648,
+      "bgra_sha256": "51feb4001b379395e1e8bd6f43700ec6c58acb18bc156e881de798b511fd06fa"
+    },
+    "settled": {
+      "animation_time_ms": 2000,
+      "overlay_opacity": 1.0,
+      "width": 904,
+      "height": 648,
+      "bgra_sha256": "e8506dbf837de75395e5cdae2b395b0ed0483d16c8a2d288d2dd06905aaeded0"
+    }
+  }
+}
