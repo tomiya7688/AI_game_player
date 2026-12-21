@@ -123,6 +123,7 @@
 | [`doc/design/issue-866-decision-architecture.md`](../doc/design/issue-866-decision-architecture.md) | Issue 866 判断・操作の層構造と、モデル運用・学習・知識増築・データ圧縮の統合設計 | 設計資料のみ。 | #19 | 2026-11-08 |
 | [`doc/design/issue-868-human-cognition-tasks.md`](../doc/design/issue-868-human-cognition-tasks.md) | Issue 868 人間のゲームプレイ中の認知をタスクとして洗い出し、タスク別のモデル・手法を割り当てる | 設計資料のみ。 | #866 | 2026-11-08 |
 | [`doc/design/issue-870-judge-layer-declaration.md`](../doc/design/issue-870-judge-layer-declaration.md) | Issue 870 判断機の層・期限・同期/非同期の宣言と Game Profile の型 | 判断機（認識・候補生成・判断・解釈・操作・評価・改善・知識）ごとに、属する層・期限の目安・同期/非同期を宣言する型を定義します。 | - | - |
+| [`doc/design/issue-871-task-worker-registry.md`](../doc/design/issue-871-task-worker-registry.md) | Issue 871 タスクとworkerの登録（入出力スキーマ・worker一覧・Routerへの割当て規則） | 判断を「タスク」、実行を「worker」として分けて登録する仕組みを設計します。 | - | - |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
 | [`doc/design/issue-895-reading-indexes.md`](../doc/design/issue-895-reading-indexes.md) | Issue 895 読む時のトークンを減らす目次・責務表・依存図の自動生成 | 設計書やソースを読む時に、探すためだけに読む量を減らす。 | #19 | 2026-11-09 |
 | [`doc/design/issue-905-oss-game-candidates.md`](../doc/design/issue-905-oss-game-candidates.md) | Issue 905 OSSゲーム候補の調査（実際に遊ばせる候補） | 自作の簡易ゲームだけで評価関数・認識・判断を磨くと、自作ゲームの癖に合わせ込んでしまいます。 | #905 | 2026-11-29 |
