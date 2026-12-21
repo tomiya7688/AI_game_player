@@ -47,6 +47,17 @@ class FetchThreadsTest(unittest.TestCase):
         self.assertEqual(len(result), 2)
         self.assertIn("after=c1", calls[1])
 
+    def test_empty_cursor_with_next_page_fails_at_once(self):
+        calls = []
+
+        def runner(args):
+            calls.append(args)
+            return page([thread(False)], True, None)
+
+        with self.assertRaisesRegex(ValueError, "endCursor is empty"):
+            pr_workflow.fetch_threads("o/r", 1, runner)
+        self.assertEqual(len(calls), 1)
+
     def test_unresolved_filters(self):
         got = pr_workflow.unresolved([thread(True), thread(False)])
         self.assertEqual(len(got), 1)

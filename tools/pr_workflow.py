@@ -34,7 +34,7 @@ def run_gh(args):
     return json.loads(output)
 
 
-# {"責務": "PRの全レビュースレッドを取得する", "処理": "ページ単位で読取クエリを繰り返し全件を集める", "引数": ["repo: owner/name", "number: PR番号", "runner: gh実行関数（試験で差し替える）"], "戻り値": ["スレッドの辞書の一覧"]}
+# {"責務": "PRの全レビュースレッドを取得する", "処理": "ページ単位で読取クエリを繰り返し全件を集める。次ページがあるのにendCursorが空なら、同じページを繰り返さず即座に失敗する", "引数": ["repo: owner/name", "number: PR番号", "runner: gh実行関数（試験で差し替える）"], "戻り値": ["スレッドの辞書の一覧"], "エラー": ["次ページがあるのにendCursorが空: ValueError（pagination is incomplete: endCursor is empty）", "ページ上限到達まで終わらない: ValueError（pagination is incomplete: reviewThreads）"]}
 def fetch_threads(repo, number, runner=run_gh):
     owner, name = repo.split("/", 1)
     threads = []
@@ -59,6 +59,9 @@ def fetch_threads(repo, number, runner=run_gh):
         if not data["pageInfo"]["hasNextPage"]:
             return threads
         after = data["pageInfo"]["endCursor"]
+        # 次ページがあるのに位置が空だと同じ先頭ページを取り続けるため、ここで止める
+        if not after:
+            raise ValueError("pagination is incomplete: endCursor is empty")
     raise ValueError("pagination is incomplete: reviewThreads")
 
 
