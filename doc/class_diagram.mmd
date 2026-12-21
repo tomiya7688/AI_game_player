@@ -756,6 +756,24 @@ classDiagram
         +has_pending_execution_observation()
         +complete_execution_observation()
     }
+    Enum <|-- AxisKind
+    class AxisKind {
+    }
+    class EvaluationAxisSpecV2 {
+        +__post_init__()
+    }
+    class ProducerSpec {
+        +__post_init__()
+    }
+    class RegistrySnapshot {
+    }
+    class EvaluationAxisRegistry {
+        +__init__()
+        +register()
+        +register_unit()
+        +register_producer()
+        +snapshot()
+    }
     class AxisPrediction {
         +__post_init__()
     }
@@ -803,6 +821,27 @@ classDiagram
         +bounds()
         +to_dict()
         +from_dict()
+    }
+    Enum <|-- SignalKind
+    class SignalKind {
+    }
+    Enum <|-- Availability
+    class Availability {
+    }
+    Enum <|-- ConfidenceKind
+    class ConfidenceKind {
+    }
+    ValueError <|-- EvaluationCapacityError
+    class EvaluationCapacityError {
+    }
+    class ValidationResult {
+    }
+    class EvaluationSignalV2 {
+        +__post_init__()
+    }
+    class SignalStep {
+        +__post_init__()
+        +frame_sequence()
     }
     class ActionEvaluator {
         +explain()
