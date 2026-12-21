@@ -10,7 +10,12 @@ Parent: #864、#866
 
 ## 目的
 
-`UnknownnessMonitor`（`src/ai_game_player/unknownness.py`）と `RecoverySessionAdapter`（`src/ai_game_player/recovery_session_adapter.py`）は、部品として存在するが、主経路（`DecisionPipeline`）から使われていない。
+対象の部品は次の2つです。
+
+- `UnknownnessMonitor`（`unknownness.py`）
+- `RecoverySessionAdapter`（`recovery_session_adapter.py`）
+
+どちらも存在しますが、主経路（`DecisionPipeline`）からは使われていません。
 本 Issue は、判断の各段で未知を評価し、回復の計画を主経路から起動できるようにする。
 安全（Action Safety）の判定は、常に未知の判定より優先する。
 
