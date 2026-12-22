@@ -7745,7 +7745,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 264,
+          "line": 282,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_collector"
@@ -7762,7 +7762,7 @@
       "module": "ai_game_player.artifact_quarantine",
       "path": "src/ai_game_player/artifact_quarantine.py",
       "source_location": {
-        "end_line": 434,
+        "end_line": 455,
         "start_line": 1
       },
       "symbols": [
@@ -7784,8 +7784,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 54
+            "end_line": 59,
+            "start_line": 58
           }
         },
         {
@@ -7806,8 +7806,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 144,
-            "start_line": 67
+            "end_line": 154,
+            "start_line": 77
           }
         },
         {
@@ -7829,8 +7829,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 84
+            "end_line": 108,
+            "start_line": 94
           }
         },
         {
@@ -7852,8 +7852,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 117,
-            "start_line": 106
+            "end_line": 127,
+            "start_line": 116
           }
         },
         {
@@ -7883,8 +7883,8 @@
           "signature": "(cls, value: object) -> QuarantineRecord",
           "source_location": {
             "column": 4,
-            "end_line": 144,
-            "start_line": 127
+            "end_line": 154,
+            "start_line": 137
           }
         },
         {
@@ -7903,8 +7903,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 353,
-            "start_line": 151
+            "end_line": 374,
+            "start_line": 166
           }
         },
         {
@@ -7944,8 +7944,8 @@
           "signature": "(self, root: Path, *, clock: Callable[[], int] | None = …, rename: Callable[[str, str], None] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 169,
-            "start_line": 158
+            "end_line": 184,
+            "start_line": 173
           }
         },
         {
@@ -7967,8 +7967,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 180,
-            "start_line": 178
+            "end_line": 195,
+            "start_line": 193
           }
         },
         {
@@ -7990,8 +7990,8 @@
           "signature": "(self) -> tuple[QuarantineRecord, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 204,
-            "start_line": 189
+            "end_line": 219,
+            "start_line": 204
           }
         },
         {
@@ -8013,8 +8013,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 218,
-            "start_line": 213
+            "end_line": 233,
+            "start_line": 228
           }
         },
         {
@@ -8036,8 +8036,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 246,
-            "start_line": 228
+            "end_line": 261,
+            "start_line": 243
           }
         },
         {
@@ -8077,8 +8077,8 @@
           "signature": "(self, source: Path, *, sha256: str, reason: str) -> QuarantineRecord",
           "source_location": {
             "column": 4,
-            "end_line": 294,
-            "start_line": 259
+            "end_line": 312,
+            "start_line": 277
           }
         },
         {
@@ -8100,8 +8100,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 308,
-            "start_line": 303
+            "end_line": 326,
+            "start_line": 321
           }
         },
         {
@@ -8131,8 +8131,8 @@
           "signature": "(path: Path, expected_id: str) -> QuarantineRecord",
           "source_location": {
             "column": 4,
-            "end_line": 330,
-            "start_line": 318
+            "end_line": 351,
+            "start_line": 339
           }
         },
         {
@@ -8160,8 +8160,8 @@
           "signature": "(self, record: QuarantineRecord) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 344,
-            "start_line": 339
+            "end_line": 365,
+            "start_line": 360
           }
         },
         {
@@ -8189,8 +8189,8 @@
           "signature": "(self, record_id: str) -> Path",
           "source_location": {
             "column": 4,
-            "end_line": 353,
-            "start_line": 352
+            "end_line": 374,
+            "start_line": 373
           }
         },
         {
@@ -8218,8 +8218,8 @@
           "signature": "(root: Path, source: Path) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 369,
-            "start_line": 363
+            "end_line": 390,
+            "start_line": 384
           }
         },
         {
@@ -8241,8 +8241,8 @@
           "signature": "(path: Path) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 384,
-            "start_line": 379
+            "end_line": 405,
+            "start_line": 400
           }
         },
         {
@@ -8264,8 +8264,8 @@
           "signature": "(error: OSError) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 395,
-            "start_line": 394
+            "end_line": 416,
+            "start_line": 415
           }
         },
         {
@@ -8287,8 +8287,8 @@
           "signature": "(path: Path) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 412,
-            "start_line": 405
+            "end_line": 433,
+            "start_line": 426
           }
         },
         {
@@ -8303,8 +8303,8 @@
           "signature": "() -> int",
           "source_location": {
             "column": 0,
-            "end_line": 422,
-            "start_line": 421
+            "end_line": 443,
+            "start_line": 442
           }
         },
         {
@@ -8332,8 +8332,8 @@
           "signature": "(condition: object, name: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 434,
-            "start_line": 432
+            "end_line": 455,
+            "start_line": 453
           }
         }
       ]
@@ -70696,7 +70696,7 @@
       "module": "ai_game_player.orphan_reconciler",
       "path": "src/ai_game_player/orphan_reconciler.py",
       "source_location": {
-        "end_line": 1614,
+        "end_line": 1629,
         "start_line": 1
       },
       "symbols": [
@@ -71027,7 +71027,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1409,
+            "end_line": 1419,
             "start_line": 322
           }
         },
@@ -71279,8 +71279,8 @@
           "signature": "(self, *, extra_live: Iterable[ArtifactReference] = …) -> QuarantineReport",
           "source_location": {
             "column": 4,
-            "end_line": 658,
-            "start_line": 565
+            "end_line": 660,
+            "start_line": 567
           }
         },
         {
@@ -71332,8 +71332,8 @@
           "signature": "(self, target: OrphanCandidate, indexed: frozenset[str], pending_digests: frozenset[str], live_digests: frozenset[str], now: int) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 693,
-            "start_line": 668
+            "end_line": 703,
+            "start_line": 678
           }
         },
         {
@@ -71355,8 +71355,8 @@
           "signature": "(self) -> tuple[OrphanDeleteAudit, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 706,
-            "start_line": 702
+            "end_line": 716,
+            "start_line": 712
           }
         },
         {
@@ -71384,8 +71384,8 @@
           "signature": "(self, audit_ids: Iterable[str]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 720,
-            "start_line": 715
+            "end_line": 730,
+            "start_line": 725
           }
         },
         {
@@ -71407,8 +71407,8 @@
           "signature": "(self) -> ArtifactTrash",
           "source_location": {
             "column": 4,
-            "end_line": 731,
-            "start_line": 728
+            "end_line": 741,
+            "start_line": 738
           }
         },
         {
@@ -71430,8 +71430,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 744,
-            "start_line": 740
+            "end_line": 754,
+            "start_line": 750
           }
         },
         {
@@ -71465,8 +71465,8 @@
           "signature": "(self, trigger: str, now: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 757,
-            "start_line": 752
+            "end_line": 767,
+            "start_line": 762
           }
         },
         {
@@ -71506,8 +71506,8 @@
           "signature": "(self, trigger: str, now: int, reason: str | None) -> OrphanReconcilePlan",
           "source_location": {
             "column": 4,
-            "end_line": 780,
-            "start_line": 765
+            "end_line": 790,
+            "start_line": 775
           }
         },
         {
@@ -71541,8 +71541,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, *, blocked: str | None) -> OrphanReconcileReport",
           "source_location": {
             "column": 4,
-            "end_line": 808,
-            "start_line": 788
+            "end_line": 818,
+            "start_line": 798
           }
         },
         {
@@ -71576,8 +71576,8 @@
           "signature": "(self, live: LiveReferences, now: int) -> _Scan | str",
           "source_location": {
             "column": 4,
-            "end_line": 863,
-            "start_line": 817
+            "end_line": 873,
+            "start_line": 827
           }
         },
         {
@@ -71599,8 +71599,8 @@
           "signature": "(self) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 881,
-            "start_line": 871
+            "end_line": 891,
+            "start_line": 881
           }
         },
         {
@@ -71652,8 +71652,8 @@
           "signature": "(self, key: str, indexed: frozenset[str], pending_digests: frozenset[str], live: LiveReferences, now: int) -> OrphanCandidate | None",
           "source_location": {
             "column": 4,
-            "end_line": 930,
-            "start_line": 890
+            "end_line": 940,
+            "start_line": 900
           }
         },
         {
@@ -71711,8 +71711,8 @@
           "signature": "(self, key: str, kind: str, digest: str | None, inspection: _Inspection, now: int, safe_reason: str) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 962,
-            "start_line": 938
+            "end_line": 972,
+            "start_line": 948
           }
         },
         {
@@ -71746,8 +71746,8 @@
           "signature": "(self, last_activity_ms: int | None, now: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 975,
-            "start_line": 970
+            "end_line": 985,
+            "start_line": 980
           }
         },
         {
@@ -71801,8 +71801,8 @@
           "signature": "(key: str, kind: str, digest: str | None, state: str, reason: str, inspection: _Inspection) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 1003,
-            "start_line": 984
+            "end_line": 1013,
+            "start_line": 994
           }
         },
         {
@@ -71848,8 +71848,8 @@
           "signature": "(self, key: str, kind: str, digest: str | None, reason: str) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 1016,
-            "start_line": 1011
+            "end_line": 1026,
+            "start_line": 1021
           }
         },
         {
@@ -71883,8 +71883,8 @@
           "signature": "(self, path: Path, digest: str) -> _Inspection",
           "source_location": {
             "column": 4,
-            "end_line": 1058,
-            "start_line": 1025
+            "end_line": 1068,
+            "start_line": 1035
           }
         },
         {
@@ -71912,8 +71912,8 @@
           "signature": "(self, path: Path) -> _Inspection",
           "source_location": {
             "column": 4,
-            "end_line": 1078,
-            "start_line": 1066
+            "end_line": 1088,
+            "start_line": 1076
           }
         },
         {
@@ -71941,8 +71941,8 @@
           "signature": "(self, candidates: tuple[OrphanCandidate, ...]) -> tuple[OrphanCandidate, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1110,
-            "start_line": 1087
+            "end_line": 1120,
+            "start_line": 1097
           }
         },
         {
@@ -71970,8 +71970,8 @@
           "signature": "(self, item: OrphanCandidate) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 1141,
-            "start_line": 1118
+            "end_line": 1151,
+            "start_line": 1128
           }
         },
         {
@@ -71999,8 +71999,8 @@
           "signature": "(self, candidates: tuple[OrphanCandidate, ...]) -> tuple[OrphanCandidate, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1156,
-            "start_line": 1149
+            "end_line": 1166,
+            "start_line": 1159
           }
         },
         {
@@ -72046,8 +72046,8 @@
           "signature": "(self, entries: Iterable[Any], pending_pairs: Iterable[tuple[str, str]], live: LiveReferences, targets: Iterable[Any]) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 1188,
-            "start_line": 1164
+            "end_line": 1198,
+            "start_line": 1174
           }
         },
         {
@@ -72075,8 +72075,8 @@
           "signature": "(self, trash: ArtifactTrash) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1207,
-            "start_line": 1196
+            "end_line": 1217,
+            "start_line": 1206
           }
         },
         {
@@ -72110,8 +72110,8 @@
           "signature": "(self, trash: ArtifactTrash, last: str | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1223,
-            "start_line": 1216
+            "end_line": 1233,
+            "start_line": 1226
           }
         },
         {
@@ -72169,8 +72169,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, live: LiveReferences, now: int, budget_end: float, trash: ArtifactTrash, applied: _Applied) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1274,
-            "start_line": 1232
+            "end_line": 1284,
+            "start_line": 1242
           }
         },
         {
@@ -72204,8 +72204,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, applied: _Applied) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1296,
-            "start_line": 1282
+            "end_line": 1306,
+            "start_line": 1292
           }
         },
         {
@@ -72257,8 +72257,8 @@
           "signature": "(self, target: OrphanCandidate, indexed: frozenset[str], pending_digests: frozenset[str], live_digests: frozenset[str], now: int) -> tuple[str | None, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 1338,
-            "start_line": 1304
+            "end_line": 1348,
+            "start_line": 1314
           }
         },
         {
@@ -72304,8 +72304,8 @@
           "signature": "(self, target: OrphanCandidate, trigger: str, trash: ArtifactTrash, applied: _Applied) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1380,
-            "start_line": 1346
+            "end_line": 1390,
+            "start_line": 1356
           }
         },
         {
@@ -72333,8 +72333,8 @@
           "signature": "(self, artifact_type: str | None) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1393,
-            "start_line": 1388
+            "end_line": 1403,
+            "start_line": 1398
           }
         },
         {
@@ -72364,8 +72364,8 @@
           "signature": "(trash: ArtifactTrash, created: set[str]) -> tuple[OrphanDeleteAudit, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1409,
-            "start_line": 1403
+            "end_line": 1419,
+            "start_line": 1413
           }
         },
         {
@@ -72386,8 +72386,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1424,
-            "start_line": 1418
+            "end_line": 1434,
+            "start_line": 1428
           }
         },
         {
@@ -72415,8 +72415,8 @@
           "signature": "(intent: TrashIntent, *, recovered: bool) -> OrphanDeleteAudit",
           "source_location": {
             "column": 0,
-            "end_line": 1446,
-            "start_line": 1433
+            "end_line": 1456,
+            "start_line": 1443
           }
         },
         {
@@ -72438,8 +72438,8 @@
           "signature": "(path: Path) -> tuple[frozenset[str], dict[str, tuple[Any, ...]], list[int]] | str",
           "source_location": {
             "column": 0,
-            "end_line": 1477,
-            "start_line": 1455
+            "end_line": 1487,
+            "start_line": 1465
           }
         },
         {
@@ -72461,8 +72461,8 @@
           "signature": "(info: os.stat_result) -> tuple[Any, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 1487,
-            "start_line": 1486
+            "end_line": 1497,
+            "start_line": 1496
           }
         },
         {
@@ -72490,8 +72490,8 @@
           "signature": "(source: LiveReferenceSource, timeout_seconds: float) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 1509,
-            "start_line": 1497
+            "end_line": 1519,
+            "start_line": 1507
           }
         },
         {
@@ -72506,8 +72506,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1504,
-            "start_line": 1500
+            "end_line": 1514,
+            "start_line": 1510
           }
         },
         {
@@ -72535,8 +72535,8 @@
           "signature": "(reconciler: OrphanReconciler, *, extra_live: Iterable[ArtifactReference] = …) -> BudgetReclaimReport",
           "source_location": {
             "column": 0,
-            "end_line": 1581,
-            "start_line": 1521
+            "end_line": 1591,
+            "start_line": 1531
           }
         },
         {
@@ -72557,8 +72557,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1595,
-            "start_line": 1590
+            "end_line": 1610,
+            "start_line": 1605
           }
         },
         {
@@ -72580,8 +72580,8 @@
           "signature": "(path: Path) -> int | None",
           "source_location": {
             "column": 0,
-            "end_line": 1614,
-            "start_line": 1604
+            "end_line": 1629,
+            "start_line": 1619
           }
         }
       ]
@@ -138810,7 +138810,7 @@
       "module": "tests.test_artifact_quarantine",
       "path": "tests/test_artifact_quarantine.py",
       "source_location": {
-        "end_line": 448,
+        "end_line": 464,
         "start_line": 1
       },
       "symbols": [
@@ -138831,7 +138831,7 @@
           "source_location": {
             "column": 0,
             "end_line": 52,
-            "start_line": 37
+            "start_line": 41
           }
         },
         {
@@ -138897,7 +138897,7 @@
           "source_location": {
             "column": 0,
             "end_line": 70,
-            "start_line": 55
+            "start_line": 59
           }
         },
         {
@@ -138970,8 +138970,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 167,
-            "start_line": 73
+            "end_line": 171,
+            "start_line": 77
           }
         },
         {
@@ -138993,8 +138993,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 80
+            "end_line": 101,
+            "start_line": 84
           }
         },
         {
@@ -139028,8 +139028,8 @@
           "signature": "(self, label: str, size: int = …) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 109,
-            "start_line": 105
+            "end_line": 113,
+            "start_line": 109
           }
         },
         {
@@ -139057,8 +139057,8 @@
           "signature": "(self, digest: str) -> Path",
           "source_location": {
             "column": 4,
-            "end_line": 118,
-            "start_line": 117
+            "end_line": 122,
+            "start_line": 121
           }
         },
         {
@@ -139086,8 +139086,8 @@
           "signature": "(self, digest: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 129,
-            "start_line": 126
+            "end_line": 133,
+            "start_line": 130
           }
         },
         {
@@ -139121,8 +139121,8 @@
           "signature": "(self, digest: str, age_ms: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 143,
-            "start_line": 137
+            "end_line": 147,
+            "start_line": 141
           }
         },
         {
@@ -139146,8 +139146,8 @@
           "signature": "(path: Path) -> dict[str, bytes]",
           "source_location": {
             "column": 4,
-            "end_line": 158,
-            "start_line": 152
+            "end_line": 162,
+            "start_line": 156
           }
         },
         {
@@ -139169,8 +139169,8 @@
           "signature": "(self) -> Path",
           "source_location": {
             "column": 4,
-            "end_line": 167,
-            "start_line": 166
+            "end_line": 171,
+            "start_line": 170
           }
         },
         {
@@ -139191,8 +139191,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 170
+            "end_line": 337,
+            "start_line": 178
           }
         },
         {
@@ -139214,8 +139214,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 198,
-            "start_line": 177
+            "end_line": 206,
+            "start_line": 185
           }
         },
         {
@@ -139237,8 +139237,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 214,
-            "start_line": 206
+            "end_line": 222,
+            "start_line": 214
           }
         },
         {
@@ -139260,8 +139260,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 222
+            "end_line": 238,
+            "start_line": 230
           }
         },
         {
@@ -139283,8 +139283,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 250,
-            "start_line": 238
+            "end_line": 258,
+            "start_line": 246
           }
         },
         {
@@ -139306,8 +139306,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 272,
-            "start_line": 258
+            "end_line": 280,
+            "start_line": 266
           }
         },
         {
@@ -139329,8 +139329,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 290,
-            "start_line": 280
+            "end_line": 298,
+            "start_line": 288
           }
         },
         {
@@ -139352,8 +139352,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 307,
-            "start_line": 298
+            "end_line": 315,
+            "start_line": 306
           }
         },
         {
@@ -139375,8 +139375,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 315
+            "end_line": 337,
+            "start_line": 323
           }
         },
         {
@@ -139397,8 +139397,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 410,
-            "start_line": 332
+            "end_line": 422,
+            "start_line": 344
           }
         },
         {
@@ -139432,8 +139432,8 @@
           "signature": "(self, digest: str, state: str) -> QuarantineRecord",
           "source_location": {
             "column": 4,
-            "end_line": 349,
-            "start_line": 339
+            "end_line": 361,
+            "start_line": 351
           }
         },
         {
@@ -139455,8 +139455,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 366,
-            "start_line": 357
+            "end_line": 378,
+            "start_line": 369
           }
         },
         {
@@ -139478,8 +139478,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 387,
-            "start_line": 374
+            "end_line": 399,
+            "start_line": 386
           }
         },
         {
@@ -139501,8 +139501,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 410,
-            "start_line": 395
+            "end_line": 422,
+            "start_line": 407
           }
         },
         {
@@ -139523,8 +139523,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 444,
-            "start_line": 413
+            "end_line": 460,
+            "start_line": 429
           }
         },
         {
@@ -139546,8 +139546,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 444,
-            "start_line": 420
+            "end_line": 460,
+            "start_line": 436
           }
         }
       ]
