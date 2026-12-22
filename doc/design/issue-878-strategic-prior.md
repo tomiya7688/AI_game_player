@@ -12,7 +12,7 @@ Parent: #864、#866（D5）。
 - 結論1: `PriorCompiler`は、固定schemaに合う応答だけからpriorを作ります。合わない応答は、理由コードを返して捨てます。
 - 結論2: ミクロ層への出口は、関数`active_evidence`の1つです。失効・世代違い・state class違いでは`None`を返します。
 - 結論3: Knowledge Feature Adapterでの合成は、#882が実装します。本Issueは、その入力の型と作り方を定めます。
-- 状態: 設計のみ（最終確認日 2026-12-23）。実装は、本書と同じPRで行います。
+- 状態: 今回のスライスを実装済み（最終確認日 2026-12-23）。`strategic_prior.py`と`prior_compiler.py`は主経路に未接続です。接続は#882と#879が行います。
 - 関連: [MacroTriggerの親設計](issue-864-macro-trigger.md)、[統合設計](issue-866-decision-architecture.md)、[state classとTrigger](issue-877-macro-trigger.md)、[呼出し制御](issue-879-macro-provider-contract.md)、[判断機の出力schema](issue-443-claude-cli-judge.md)。
 - 関連（未マージ）: #882の設計書`doc/design/issue-882-prior-adapter.md`。ブランチ`claude/issue-882-prior-adapter-design`の`12cc2f16875f4b1973f724e510ffd949596f7748`を読みました。
 
@@ -66,6 +66,7 @@ flowchart LR
 ### 型
 
 すべて変更不能な値です。生成時に上限を検査し、違反は`ValueError`にします。上限は#882と同じです。
+「小文字の識別子」は、既存の`knowledge_scope.py`の`IDENTIFIER_PATTERN`（`^[a-z0-9][a-z0-9_.:-]{0,127}$`）を使います。新しい規則は作りません。
 
 `MacroBinding`は、現在または要求時点の結び付けです。
 

@@ -2166,6 +2166,23 @@ classDiagram
         +_require_readable()
         +_record()
     }
+    Enum <|-- PriorRejectionCode
+    class PriorRejectionCode {
+    }
+    Enum <|-- PriorAdoption
+    class PriorAdoption {
+    }
+    class PriorRejection {
+        +adoption()
+    }
+    class CompileResult {
+        +__post_init__()
+        +adoption()
+    }
+    class PriorCompiler {
+        +__init__()
+        +compile()
+    }
     class RuleProvider {
         +assess_outcome()
         +choose()
@@ -3100,6 +3117,15 @@ classDiagram
         +classify()
         +_is_hash()
         +_nearest()
+    }
+    class MacroBinding {
+        +__post_init__()
+    }
+    class StrategicPrior {
+        +__post_init__()
+    }
+    class EphemeralEvidence {
+        +__post_init__()
     }
     class DiagnosisCase {
         +__post_init__()
