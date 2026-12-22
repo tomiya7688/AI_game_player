@@ -89,7 +89,7 @@ flowchart LR
 | `avoid_categories` | 同上 | `category_weights`の負の値 |
 | `forbidden_categories` | `frozenset[SemanticCategory]`、8件まで | `forbidden_categories` |
 
-- `EphemeralEvidence`の項目は、#882の表のとおりです。`provenance`は`macro`固定です。
+- `EphemeralEvidence`の型と作成は、この設計の担当です。項目は`strategic_prior.py`の定義が正本です。`provenance`は`macro`固定です。
 - `preferred_categories`と`avoid_categories`は重なりを許しません。`unknown`も許しません。このため`category_weights`は8件を超えません。
 - `prior_id`は`PriorCompiler`が乱数で採番します。試験では採番関数を差し替えます。
 - `reason`の自由文は、どちらの型にも持ちません。
