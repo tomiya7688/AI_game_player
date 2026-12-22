@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 41件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 44件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -29,7 +29,7 @@
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 25 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 102 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 105 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -74,7 +74,7 @@ flowchart LR
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_spd["spd_* (25)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (102)"]
+    group_misc_top["(その他の直下) (105)"]
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|14| group_pfx_decision
     group_misc_top -->|1| group_pfx_evaluation
@@ -436,6 +436,7 @@ flowchart LR
 | [`bounded_planner`](../src/ai_game_player/bounded_planner.py) | `BoundedExpectimaxPlanner` | 純粋な探索callbackを親の停止/観測/メモリ境界から分離する | 11: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_contract`, `planning_file_reader` 他6 | 1: `planner_factory` |
 | [`bright_region_detector`](../src/ai_game_player/bright_region_detector.py) | `BrightRegionDetector` | 輝度が高い連結領域を検出し、UI要素かどうかは未確認の要素として返す | 2: `models`, `screen_capture` | 3: `frame_analyzer`, `frame_preprocessor`, `runtime.native` |
 | [`bundle_self_check`](../src/ai_game_player/bundle_self_check.py) | `BundleCheckResult` | 自己検査1項目の合否と、失敗時に原因を特定できる説明を保持する | 3: `runtime`, `runtime.native`, `safety_guard` | 1: `__main__` |
+| [`candidate_category`](../src/ai_game_player/candidate_category.py) | `SemanticCategory`, `CategorizableCandidate`, `CandidateCategory` | (責務コメントなし) | - | - |
 | [`candidate_identity`](../src/ai_game_player/candidate_identity.py) | `Grounding`, `CandidateIdentity`, `MergeContext` | 統合前の1候補が「どの画面のどの要素か」を比較するための証拠を保持する | 1: `models` | 3: `application_workflow`, `candidate_merger`, `pipeline` |
 | [`candidate_merger`](../src/ai_game_player/candidate_merger.py) | `CandidateMerger` | (責務コメントなし) | 2: `candidate_identity`, `models` | 3: `application_workflow`, `applications.quality.process.performance_processing`, `pipeline` |
 | [`capture_geometry`](../src/ai_game_player/capture_geometry.py) | `CaptureGeometry` | packed BGRA frameの1pixelを構成するbyte数を定義する | 1: `capture_region` | 4: `capture_region`, `frame_analyzer`, `observation_service`, `screen_capture` |
@@ -474,6 +475,7 @@ flowchart LR
 | [`learning_dataset`](../src/ai_game_player/learning_dataset.py) | `DatasetSource`, `TrainingSample`, `ExperienceTrainingDataset` | (責務コメントなし) | 2: `experience`, `learning` | 4: `challenger_update`, `challenger_update_models`, `training_diagnosis`, `training_diagnosis_models` |
 | [`learning_identity`](../src/ai_game_player/learning_identity.py) | `LearningIdentityKind`, `LearningIdentityPolicy` | 未実装の意味追跡を仮定せず、profileが保証する再対応だけを区別する | 2: `decision_context`, `knowledge_scope` | 5: `knowledge_feature_adapter`, `light_adaptation`, `light_execution_projection`, `light_session`, `runtime.session_composition` |
 | [`loop_guard`](../src/ai_game_player/loop_guard.py) | `LoopGuard` | (責務コメントなし) | 2: `models`, `screen_similarity` | 2: `e2e_runner`, `game_session` |
+| [`macro_trigger`](../src/ai_game_player/macro_trigger.py) | `TriggerReason`, `GoalEvent`, `TriggerEvidence` | (責務コメントなし) | 1: `state_class` | - |
 | [`method_reliability`](../src/ai_game_player/method_reliability.py) | `TaskCategory`, `ReliabilityKind`, `MethodKey` | Issue #553: 認識手法の信頼度プロファイルと、証拠の相関グループ化。 | 1: `knowledge_scope` | 3: `evidence_fusion`, `fusion_context`, `runtime.session_composition` |
 | [`metrics`](../src/ai_game_player/metrics.py) | `ExecutionMetrics`, `MetricsCalculator` | (責務コメントなし) | 1: `action_executor` | 1: `app` |
 | [`models`](../src/ai_game_player/models.py) | `ScreenObservation`, `DetectedElement`, `ActionCandidate` | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す | - | 54: `action_executor`, `action_safety`, `app`, `application_workflow`, `applications.quality.process.performance_processing` 他49 |
@@ -487,7 +489,7 @@ flowchart LR
 | [`ocr_recognizer`](../src/ai_game_player/ocr_recognizer.py) | `TesseractOcrRecognizer` | 同じ画素からOCR文字と矩形・確信度を返す | 1: `screen_capture` | 1: `observation_service` |
 | [`orphan_reconciler`](../src/ai_game_player/orphan_reconciler.py) | `LiveReferenceSnapshot`, `LiveReferenceSource`, `OrphanReconcilerConfig` | 1つの保持者が1時点で返す、生きているArtifact参照の集合 | 12: `admission_pending_store`, `artifact_admission`, `artifact_store`, `artifact_trash`, `atomic_json` 他7 | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
-| [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 3: `frame_analyzer`, `frame_preprocessor`, `screen_similarity` |
+| [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 4: `frame_analyzer`, `frame_preprocessor`, `screen_similarity`, `state_class` |
 | [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 画面観測から検証済み判断、安全評価、世代guard付き実行までを接続する | 28: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他23 | 3: `e2e_runner`, `light_session`, `runtime.session_composition` |
 | [`player_character`](../src/ai_game_player/player_character.py) | `PlayerState`, `PlayerAssetPack` | Player Seatが表示するPlayer Characterの状態を、描画方法から独立した値として定義する | - | 3: `app`, `ui.player_seat`, `ui.shell` |
 | [`plugin_capability_manifest`](../src/ai_game_player/plugin_capability_manifest.py) | `PluginManifestError`, `PayloadSchemaGrant`, `InjectTarget` | Manifestの復号・検証・登録が失敗した理由を機械判定できるcodeと一緒に伝える | 3: `hook_registration`, `stage_envelope`, `stage_envelope_codec` | 1: `plugin_capability_policy` |
@@ -507,6 +509,7 @@ flowchart LR
 | [`simulation_provider`](../src/ai_game_player/simulation_provider.py) | `SimulationKey`, `SimulationProvider` | 異なる状態型を同じRegistryで混ぜずに参照する型付きキー | 1: `transition_model` | - |
 | [`stage_envelope`](../src/ai_game_player/stage_envelope.py) | `StageEnvelopeError`, `StageEnvelope` | session・trace・envelope等の外部生成IDとして受け付ける文字列を制限する | 1: `experience` | 8: `hook_dispatch_result`, `hook_envelope`, `hook_registration`, `hook_runtime`, `perception_hook_boundary` 他3 |
 | [`stage_envelope_codec`](../src/ai_game_player/stage_envelope_codec.py) | - | 検証済みEnvelopeを、言語をまたいで同じ値として読めるcanonical JSONのUTF-8 bytesへ変換する | 1: `stage_envelope` | 2: `hook_runtime`, `plugin_capability_manifest` |
+| [`state_class`](../src/ai_game_player/state_class.py) | `StateClassifier` | (責務コメントなし) | 1: `perceptual_hasher` | 1: `macro_trigger` |
 | [`training_diagnosis`](../src/ai_game_player/training_diagnosis.py) | - | Experience episode群からcaseを抽出し、診断報告を作る | 5: `experience`, `knowledge_update_sample`, `learning_dataset`, `training_diagnosis_models`, `training_diagnosis_policy` | - |
 | [`training_diagnosis_models`](../src/ai_game_player/training_diagnosis_models.py) | `DiagnosisCase`, `ComponentAttribution`, `CaseDiagnosis` | 一つの実行操作について診断に使う型付き信号を保持する | 4: `knowledge_scope`, `knowledge_update_sample`, `learning_dataset`, `training_diagnosis_policy` | 4: `challenger_evaluation_models`, `challenger_update`, `challenger_update_models`, `training_diagnosis` |
 | [`training_diagnosis_policy`](../src/ai_game_player/training_diagnosis_policy.py) | `TrainingDiagnosisPolicy` | 二つの確定度のうち弱い方を返し、文脈eventによる格上げを防ぐ | - | 2: `training_diagnosis`, `training_diagnosis_models` |

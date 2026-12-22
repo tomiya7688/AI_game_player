@@ -27,6 +27,14 @@
 
 つまり、「自力で試す」「チュートリアルを自力で理解する」はどちらも設計にありますが、**実装はこれからです**。実装は[#868の子Issue案](../design/issue-868-human-cognition-tasks.md)の単位の別Issue（上の#888・#889・#894など、いずれもOpen）で進めます。知識として蓄える部分のコードは `src/ai_game_player/knowledge.py` から始まります。
 
+## 重い判断を依頼する契機の言葉
+
+| 言葉 | 日常の言葉での意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| state class | 画面の小さな揺れを無視して「同じ場面かどうか」をまとめた番号です。 | [設計](../design/issue-877-macro-trigger.md) | [state_class.py](../../src/ai_game_player/state_class.py) |
+| 候補の意味カテゴリ | 操作の候補が「進む」「戻る」「購入」などのどれかを表す札です。 | [設計](../design/issue-877-macro-trigger.md) | [candidate_category.py](../../src/ai_game_player/candidate_category.py) |
+| MacroTrigger | 「大局を考え直すべき時が来た」という知らせです。知らせるだけで、重い判断は呼びません。 | [設計](../design/issue-877-macro-trigger.md) | [macro_trigger.py](../../src/ai_game_player/macro_trigger.py) |
+
 ## Shattered Pixel Dungeon（SPD）まわりの言葉
 
 SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲーム）の候補です。ここでは「画面だけを見て状態を読む」準備を進めています。

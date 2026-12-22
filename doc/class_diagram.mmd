@@ -435,6 +435,17 @@ classDiagram
         +close_after_run()
         +_create_episode()
     }
+    Enum <|-- SemanticCategory
+    class SemanticCategory {
+    }
+    Protocol <|-- CategorizableCandidate
+    class CategorizableCandidate {
+        +action_id()
+        +kind()
+        +label()
+    }
+    class CandidateCategory {
+    }
     Enum <|-- Grounding
     class Grounding {
     }
@@ -1649,6 +1660,26 @@ classDiagram
         +__init__()
         +observe()
         +reset()
+    }
+    Enum <|-- TriggerReason
+    class TriggerReason {
+    }
+    Enum <|-- GoalEvent
+    class GoalEvent {
+    }
+    class TriggerEvidence {
+    }
+    class MacroTrigger {
+    }
+    class MacroTriggerMonitor {
+        +__init__()
+        +confirmed_state_class()
+        +metrics()
+        +observe()
+        +_reset_scene()
+        +_debounce()
+        +_add()
+        +_emit()
     }
     str <|-- TaskCategory
     Enum <|-- TaskCategory
@@ -3039,6 +3070,12 @@ classDiagram
         +_validate_trace_and_provenance()
         +to_dict()
         +from_dict()
+    }
+    class StateClassifier {
+        +__init__()
+        +classify()
+        +_is_hash()
+        +_nearest()
     }
     class DiagnosisCase {
         +__post_init__()
