@@ -21,6 +21,15 @@ from ai_game_player.artifact_admission import (
     AdmissionRecoveryReport,
     ArtifactAdmissionCoordinator,
 )
+from ai_game_player.artifact_quarantine import (
+    MAX_QUARANTINE_PER_RUN,
+    QUARANTINE_DIRECTORY_NAME,
+    QUARANTINE_REASONS,
+    STATE_QUARANTINED,
+    ArtifactQuarantine,
+    QuarantineRecord,
+    QuarantineRecordError,
+)
 from ai_game_player.artifact_store import ArtifactMetadata
 from ai_game_player.artifact_trash import (
     CURSOR_FILENAME,
@@ -37,6 +46,7 @@ from ai_game_player.bounded_file import read_regular_file
 from ai_game_player.data_inventory import load_data_inventory
 from ai_game_player.experience import ArtifactReference
 from ai_game_player.retention_collector import (
+    RetentionCapacityError,
     RetentionCollector,
     RetentionReport,
     RetentionSafetyError,
@@ -543,6 +553,177 @@ class OrphanReconciler:
         ):
             self._last_periodic_ms = plan.evaluated_at_ms
         return report
+
+    # {
+    #   "責務": "検査で確定した壊れた未索引objectを、削除せず隔離先へ移す",
+    #   "処理": [
+    #     "1: 計画のcorrupt候補から隔離理由に該当するobjectだけを選ぶ",
+    #     "2: root lock内で索引・pending・live・形状・grace・理由を再確認し、通ったものを隔離する",
+    #     "3: 1回の件数上限と、lock保持時間の上限を守り、残りは次回に回す"
+    #   ],
+    #   "引数": {"extra_live": "追加の参照（呼出時に1回だけ実体化する）"},
+    #   "戻り値": "QuarantineReport: 記録まで完了した隔離・見送りと診断の理由・blocked_reason",
+    #   "エラー": "root lock期限超過はRetentionLockTimeoutError、隔離先がlink等はRetentionRootUnsafeError",
+    #   "副作用": "隔離先へ移動し記録を書く。削除はしない。移動に失敗した対象は元の位置に残る"
+    # }
+    def quarantine_corrupt(
+        self, *, extra_live: Iterable[ArtifactReference] = ()
+    ) -> QuarantineReport:
+        extra = tuple(extra_live)
+        if not os.path.lexists(self.root):
+            return QuarantineReport(plan_version=None, blocked_reason=None)
+        plan = self.plan(TRIGGER_EXPLICIT, extra_live=extra)
+        # 隔離先の契約外entryは削除せず、件数を制限して診断に載せる。
+        diagnostics = [
+            (f"{QUARANTINE_DIRECTORY_NAME}/{name}", "quarantine_unexpected_entry")
+            for name in ArtifactQuarantine(self.root).unexpected_entries()[
+                :MAX_QUARANTINE_PER_RUN
+            ]
+        ]
+        if plan.blocked_reason is not None:
+            return QuarantineReport(
+                plan_version=plan.state_version,
+                blocked_reason=plan.blocked_reason,
+                skipped=tuple(diagnostics),
+            )
+        targets = [
+            item
+            for item in plan.candidates
+            if item.kind == KIND_OBJECT
+            and item.state == STATE_CORRUPT_OR_UNKNOWN
+            and item.reason in QUARANTINE_REASONS
+            and item.sha256 is not None
+        ]
+        if not targets:
+            return QuarantineReport(
+                plan_version=plan.state_version,
+                blocked_reason=None,
+                skipped=tuple(diagnostics),
+            )
+        live = self.collect_live(extra)
+        quarantined: list[QuarantineRecord] = []
+        skipped: list[tuple[str, str]] = diagnostics
+        moved = 0
+        stopped = False
+        blocked: str | None = None
+        with self.collector.coordination_lock():
+            budget_end = self._timer() + self.config.max_lock_hold_ms / 1000
+            quarantine = ArtifactQuarantine(self.root, clock=self._now)
+            quarantine.ensure()
+            try:
+                entries = self.collector.load_entries()
+                statuses = self.admission.inspect_pending()
+                # 回復のI/O失敗は例外にせず、報告の形で全体を止める。
+                try:
+                    quarantine.recover()
+                except OSError:
+                    blocked = "quarantine_recover_failed"
+            # QuarantineRecordErrorはRetentionIndexErrorの派生なので、先に個別に捕まえる。
+            except QuarantineRecordError:
+                blocked = "quarantine_unreadable"
+            except RetentionIndexError:
+                blocked = "index_unreadable"
+            except AdmissionRecordError:
+                blocked = "pending_unreadable"
+            now = self._now()
+            if blocked is None and live.problem is not None:
+                blocked = live.problem
+            if (
+                blocked is None
+                and now < plan.evaluated_at_ms - self.config.future_skew_ms
+            ):
+                blocked = "clock_rollback"
+            if blocked is None:
+                indexed = frozenset(entry.artifact_sha256 for entry in entries)
+                pending_digests = frozenset(
+                    item.record.artifact_sha256 for item in statuses
+                )
+                for target in targets:
+                    if moved >= MAX_QUARANTINE_PER_RUN:
+                        break
+                    if self._timer() >= budget_end:
+                        stopped = True
+                        break
+                    reason = self._quarantine_recheck(
+                        target, indexed, pending_digests, live.digests, now
+                    )
+                    if reason is not None:
+                        skipped.append((target.location, reason))
+                        continue
+                    try:
+                        record = quarantine.quarantine(
+                            self.collector.safe_object_path(target.sha256 or ""),
+                            sha256=target.sha256 or "",
+                            reason=target.reason,
+                        )
+                    except RetentionCapacityError:
+                        # 記録数の上限に達したら、以降は次回に回す（隔離の拒否は破損を残すだけで安全側）。
+                        skipped.append((target.location, "capacity_reached"))
+                        break
+                    except (
+                        OSError,
+                        RetentionSafetyError,
+                        RetentionIndexError,
+                        ValueError,
+                    ):
+                        skipped.append((target.location, "quarantine_failed"))
+                        continue
+                    moved += 1
+                    if record.state != STATE_QUARANTINED:
+                        # 移動は済んだが記録がpendingのまま。次回のrecoverが完了させる。
+                        skipped.append((target.location, "quarantine_record_pending"))
+                        continue
+                    quarantined.append(record)
+        return QuarantineReport(
+            plan_version=plan.state_version,
+            blocked_reason=blocked,
+            quarantined=tuple(quarantined),
+            skipped=tuple(skipped),
+            stopped_by_lock_budget=stopped,
+        )
+
+    # {
+    #   "責務": "隔離の直前に、対象が今も隔離条件を満たすか再確認する",
+    #   "処理": [
+    #     "索引・pending・liveに無いことを確認する",
+    #     "形状検査の理由が計画時と同じ破損であることを確認する",
+    #     "最終活動からgraceが経過し未来時刻でないことを確認する"
+    #   ],
+    #   "引数": {
+    #     "target": "計画時の候補",
+    #     "indexed": "索引のdigest",
+    #     "pending_digests": "pendingのdigest",
+    #     "live_digests": "live参照のdigest",
+    #     "now": "現在ms"
+    #   },
+    #   "戻り値": "str | None: 見送り理由（Noneなら隔離してよい）"
+    # }
+    def _quarantine_recheck(
+        self,
+        target: OrphanCandidate,
+        indexed: frozenset[str],
+        pending_digests: frozenset[str],
+        live_digests: frozenset[str],
+        now: int,
+    ) -> str | None:
+        digest = target.sha256 or ""
+        if digest in indexed:
+            return "indexed"
+        if digest in pending_digests:
+            return "pending"
+        if digest in live_digests:
+            return "live"
+        try:
+            path = self.collector.safe_object_path(digest)
+        except RetentionSafetyError:
+            return "unsafe_path"
+        inspection = self._inspect_object(path, digest)
+        if inspection.problem != target.reason:
+            return "changed_since_plan"
+        last_activity = _last_activity_ms(path)
+        if last_activity is None or not self._grace_elapsed(last_activity, now):
+            return "within_grace"
+        return None
 
     # {
     #   責務: [pending_audits: 呼出元が未永続化の削除auditを返す（crash後の分はrecovered=True）]
@@ -1431,3 +1612,41 @@ def reclaim_budget(
     return BudgetReclaimReport(
         reconcile_report, retention, None, snapshot.usage.unindexed_bytes
     )
+
+
+# {
+#   "責務": "壊れた未索引objectの隔離操作の結果を返す",
+#   "フィールド": {
+#     "plan_version": "計画の状態版（計画を作れなければNone）",
+#     "blocked_reason": "全体を止めた理由（Noneは止めていない）",
+#     "quarantined": "隔離したrecord",
+#     "skipped": "見送った対象と理由",
+#     "stopped_by_lock_budget": "lock時間の上限で打切ったか"
+#   }
+# }
+@dataclass(frozen=True)
+class QuarantineReport:
+    plan_version: str | None
+    blocked_reason: str | None
+    quarantined: tuple[QuarantineRecord, ...] = ()
+    skipped: tuple[tuple[str, str], ...] = ()
+    stopped_by_lock_budget: bool = False
+
+
+# {
+#   "責務": "object directory内の最新のmtimeをミリ秒で返す（隔離のgrace判定用）",
+#   "処理": ["directory自身と配下の全entryのlstatを読み、最大のmtimeを取る。読めなければNone"],
+#   "引数": {"path": "object directory"},
+#   "戻り値": "int | None: 最終活動のUNIX ms、取得できなければNone"
+# }
+def _last_activity_ms(path: Path) -> int | None:
+    latest: int | None = None
+    try:
+        for current, directories, files in os.walk(path, followlinks=False):
+            for name in [*directories, *files, ""]:
+                info = os.lstat(os.path.join(current, name))
+                value = info.st_mtime_ns // 1_000_000
+                latest = value if latest is None else max(latest, value)
+    except OSError:
+        return None
+    return latest
