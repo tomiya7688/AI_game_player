@@ -181,6 +181,51 @@ class SpdHudTest(unittest.TestCase):
         self.assertNotIn("hp", recognition.values)
         self.assertEqual(recognition.values["experience"], 0)
 
+    def shield_learned(self):
+        recognizer = self.learned()
+        # 盾の値を与えた学習で「+」を含む字形を覚える
+        self.assertEqual(
+            recognizer.learn(screen("13+2/20"), state(1, 13, 20, 1, 0), shield=2),
+            ["hp", "depth", "exp"],
+        )
+        return recognizer
+
+    def test_shield_is_read_as_a_separate_value(self):
+        recognition = self.shield_learned().recognize(screen("13+2/20"), 0.0)
+        self.assertEqual(
+            (
+                recognition.values["hp"],
+                recognition.values["ht"],
+                recognition.values["shield"],
+            ),
+            (13, 20, 2),
+        )
+        self.assertEqual(
+            recognition.confidences["shield"], recognition.confidences["hp"]
+        )
+
+    def test_no_shield_has_no_shield_value(self):
+        recognition = self.shield_learned().recognize(screen("13/20"), 0.0)
+        self.assertEqual((recognition.values["hp"], recognition.values["ht"]), (13, 20))
+        self.assertNotIn("shield", recognition.values)
+
+    def test_learn_without_shield_does_not_learn_shield_screen(self):
+        recognizer = SpdHudRecognizer()
+        learned = recognizer.learn(screen("13+2/20"), state(1, 13, 20, 1, 0))
+        self.assertNotIn("hp", learned)
+        self.assertNotIn("+", recognizer._templates.characters())
+
+    def test_learn_with_shield_skips_when_glyph_count_differs(self):
+        recognizer = SpdHudRecognizer()
+        learned = recognizer.learn(screen("13/20"), state(1, 13, 20, 1, 0), shield=2)
+        self.assertNotIn("hp", learned)
+        self.assertNotIn("+", recognizer._templates.characters())
+
+    def test_compare_state_uses_hp_of_shield_screen(self):
+        recognition = self.shield_learned().recognize(screen("13+2/20"), 0.0)
+        verdicts = compare_state(state(1, 13, 20, 1, 0), recognition.values, fresh=True)
+        self.assertEqual(verdicts["hp"], SpdFieldVerdict.MATCH)
+
     def test_learn_skips_label_that_does_not_match_glyph_count(self):
         recognizer = SpdHudRecognizer()
         learned = recognizer.learn(screen("12+2/20"), state(1, 12, 20, 1, 0))
