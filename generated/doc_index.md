@@ -131,6 +131,7 @@
 | [`doc/design/issue-872-async-admission.md`](../doc/design/issue-872-async-admission.md) | Issue 872 非同期の重い判断機のAdmission統合とResource Budget設定 | 非同期の重い判断機を1つの予約台帳で承認し、停止を確認できない資源は解放しない設計です。 | #866（子Issue A、D2/D3） | 2026-12-22 |
 | [`doc/design/issue-874-forgetting-contract.md`](../doc/design/issue-874-forgetting-contract.md) | Issue 874 蒸留後の原本の忘却契約と、Champion履歴・不採用Challenger・Knowledge Storeの保持 | 蒸留（原本から Knowledge を作ること）の後で、原本をどこまで忘れてよいかを契約として決めます。 | - | - |
 | [`doc/design/issue-877-macro-trigger.md`](../doc/design/issue-877-macro-trigger.md) | Issue 877 state class・候補の意味カテゴリ・MacroTrigger | 利用者の操作はありません。 | - | - |
+| [`doc/design/issue-878-strategic-prior.md`](../doc/design/issue-878-strategic-prior.md) | Issue 878 StrategicPrior型・PriorCompiler・ミクロ層への反映点 | 利用者の操作はありません。 | #864、#866（D5）。 | 2026-12-23 |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
 | [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
