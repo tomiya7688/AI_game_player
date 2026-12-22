@@ -159,7 +159,8 @@ sequenceDiagram
 - 2つの要求が同じ残量を取り合った場合は、先にlockを得た1件だけを承認します。
 - RAM・VRAM・CPU・GPUは、解放で戻ります。
 - 費用は予約時に見積りの上限を計上し、1時間後に窓から外します。
-- 費用を戻すのは`NOT_STARTED`だけです。停止未確認の費用は、窓から外しません。
+- 費用を戻すのは`NOT_STARTED`だけです。停止未確認の費用は、停止を確認するまで窓から外しません。
+- 停止を確認した後は、その時点から1時間で窓から外します。確認できない分は、プロセスの終了まで保持します。
 - 予算超過は例外にしません。拒否の理由を返し、ミクロ層はBaselineで続けます。
 - LEARNの予約が残量に収まらない場合は、LEARNを始めず、理由を記録して延期します。
 
@@ -172,11 +173,22 @@ sequenceDiagram
 | 軽量適応 | 8 MiB（`max_memory_bytes`） | 5%（`max_cpu_percent`） | 0 |
 | Planner | 256 MiB（`worker_memory_bytes`） | `ceil(100 / 論理core数)`% | 0 |
 
-全体の上限は次のとおりです。
+表の値は、各workerが今持っている上限です。台帳では、その上限をそのまま必要量として予約します。
 
-- 利用可能RAMは264 MiBです（8 MiBと256 MiBの和）。
-- CPUは`5 + ceil(100 / 論理core数)`%です。論理core数を取得できない場合は1とします。
-- VRAM・GPU・費用は0です。課金は既定で許しません。
+既定の`ResourceBudgetSettings`は次のとおりです。`workers`は上の表の2件です。
+
+| フィールド | 既定値 |
+|---|---|
+| `schema_version` | 1 |
+| `policy_id` | `RuntimeModeConfig.resource_policy_id`の値 |
+| `max_ram_bytes` | 264 MiB（8 MiBと256 MiBの和） |
+| `reserve_ram_bytes` | 0 |
+| `max_vram_bytes`・`reserve_vram_bytes` | 0 |
+| `max_cpu_percent` | `5 + ceil(100 / 論理core数)`。core数が不明なら1とします |
+| `max_gpu_percent` | 0 |
+| `max_cost_microusd_per_hour` | 0（課金は既定で許しません） |
+
+承認の条件は、占有中の合計と必要量の和が、全項目で上限と予備の差以下であることです。
 
 Plannerのadapterは、`SearchBudget.worker_memory_bytes`が必要量を超える場合は起動しません。
 
