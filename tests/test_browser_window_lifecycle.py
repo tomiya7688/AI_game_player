@@ -11,6 +11,33 @@ from tools.reference_game_2048_launcher import (
 )
 
 
+# {
+#   "責務": {"FakeClock": "実時間を待たず、sleepで進む仮想時計を提供する"},
+#   "フィールド": {"now": "仮想時刻（秒）"}
+# }
+class FakeClock:
+    def __init__(self):
+        self.now = 0.0
+
+    # {
+    #   "責務": {"monotonic": "仮想時刻を返す"},
+    #   "処理": ["現在の仮想時刻を返す"],
+    #   "引数": {},
+    #   "戻り値": {"now": "仮想時刻（秒）"}
+    # }
+    def monotonic(self):
+        return self.now
+
+    # {
+    #   "責務": {"sleep": "実時間を待たず、仮想時刻だけを進める"},
+    #   "処理": ["指定秒数を仮想時刻へ加える"],
+    #   "引数": {"seconds": "待つ秒数"},
+    #   "戻り値": []
+    # }
+    def sleep(self, seconds):
+        self.now += seconds
+
+
 class BrowserProfileCleanupTests(unittest.TestCase):
     def test_close_waits_for_transient_profile_lock_then_clears_state(self):
         session = BrowserWindowSession(Path("browser.exe"), Path("source"))
@@ -35,14 +62,16 @@ class BrowserProfileCleanupTests(unittest.TestCase):
         profile.cleanup.side_effect = PermissionError("locked")
         session._profile = profile
         session.window_info = WindowInfo(1, "2048", 2)
-        with patch.object(launcher_module.time, "sleep") as sleep:
+        clock = FakeClock()
+        with (
+            patch.object(launcher_module.time, "monotonic", clock.monotonic),
+            patch.object(launcher_module.time, "sleep", clock.sleep),
+        ):
             with self.assertRaises(PermissionError):
                 session.close()
-        self.assertEqual(
-            profile.cleanup.call_count, launcher_module.PROFILE_CLEANUP_MAX_ATTEMPTS
-        )
-        self.assertEqual(
-            sleep.call_count, launcher_module.PROFILE_CLEANUP_MAX_ATTEMPTS - 1
+        self.assertGreater(profile.cleanup.call_count, 1)
+        self.assertLessEqual(
+            clock.now, launcher_module.PROFILE_CLEANUP_BUDGET_SECONDS + 1e-9
         )
         self.assertIs(session._profile, profile)
         self.assertIsNone(session.window_info)

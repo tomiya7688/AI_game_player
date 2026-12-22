@@ -12,6 +12,7 @@ import zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.error import URLError
 from urllib.request import urlopen
 from unittest.mock import Mock, patch
@@ -44,6 +45,7 @@ from tools.reference_game_2048_launcher import (
     find_browser_executable,
     focus_resize_browser_window,
 )
+from tools import reference_game_2048_launcher as launcher_module
 from tools.reference_game_2048_source import PinnedGameSource, PinnedGameSourceError
 
 
@@ -722,6 +724,143 @@ class WindowsReferenceGameIntegrationTest(unittest.TestCase):
             self.assertIsNotNone(process.poll())
             with self.assertRaises(URLError):
                 urlopen(game_url, timeout=1)
+
+
+# {
+#   "責務": {"FakeClock": "実時間を待たず、sleepで進む仮想時計と待ち時間の記録を提供する"},
+#   "フィールド": {"now": "仮想時刻（秒）", "sleeps": "sleepで要求された秒数の列"}
+# }
+class FakeClock:
+    def __init__(self):
+        self.now = 0.0
+        self.sleeps = []
+
+    # {
+    #   "責務": {"monotonic": "仮想時刻を返す"},
+    #   "処理": ["現在の仮想時刻を返す"],
+    #   "引数": {},
+    #   "戻り値": {"now": "仮想時刻（秒）"}
+    # }
+    def monotonic(self):
+        return self.now
+
+    # {
+    #   "責務": {"sleep": "実時間を待たず、仮想時刻と待ち時間の記録を進める"},
+    #   "処理": ["待ち秒数を記録する", "仮想時刻へ加える"],
+    #   "引数": {"seconds": "待つ秒数"},
+    #   "戻り値": []
+    # }
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+class BrowserStopAndProfileCleanupTest(unittest.TestCase):
+    # {
+    #   "責務": {"test_stop_runs_taskkill_when_root_already_exited": "Windowsではルートが終了済みでも taskkill /T /F が呼ばれることを確かめる"},
+    #   "処理": ["終了済みのProcessを置く", "OSをWindowsと見せてsubprocess.runを差し替える", "taskkillの引数と参照の解放を確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_stop_runs_taskkill_when_root_already_exited(self):
+        session = BrowserWindowSession(Path("browser.exe"), Path("source"))
+        process = Mock()
+        process.pid = 123
+        process.poll.return_value = 0
+        session.process = process
+        with (
+            patch.object(launcher_module, "os", SimpleNamespace(name="nt")),
+            patch.object(launcher_module.subprocess, "run") as run,
+        ):
+            session._stop_process_tree()
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0], ["taskkill", "/PID", "123", "/T", "/F"])
+        process.terminate.assert_not_called()
+        self.assertIsNone(session.process)
+
+    # {
+    #   "責務": {"test_stop_skips_taskkill_on_non_windows_when_root_exited": "Windows以外では終了済みのルートに対して taskkill を呼ばないことを確かめる"},
+    #   "処理": ["終了済みのProcessを置く", "OSをPOSIXと見せる", "subprocess.runが呼ばれないことを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_stop_skips_taskkill_on_non_windows_when_root_exited(self):
+        session = BrowserWindowSession(Path("browser.exe"), Path("source"))
+        process = Mock()
+        process.poll.return_value = 0
+        session.process = process
+        with (
+            patch.object(launcher_module, "os", SimpleNamespace(name="posix")),
+            patch.object(launcher_module.subprocess, "run") as run,
+        ):
+            session._stop_process_tree()
+        run.assert_not_called()
+        self.assertIsNone(session.process)
+
+    # {
+    #   "責務": {"test_cleanup_retries_permission_lock_then_succeeds": "PermissionErrorが続いても、上限内に成功すれば例外にならないことを確かめる"},
+    #   "処理": ["5回PermissionErrorになった後に成功する削除を置く", "仮想時計で待ち時間を記録する", "例外なしで状態が消えることを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_cleanup_retries_permission_lock_then_succeeds(self):
+        session = BrowserWindowSession(Path("browser.exe"), Path("source"))
+        profile = Mock()
+        profile.cleanup.side_effect = [PermissionError("locked")] * 5 + [None]
+        session._profile = profile
+        clock = FakeClock()
+        with (
+            patch.object(launcher_module.time, "monotonic", clock.monotonic),
+            patch.object(launcher_module.time, "sleep", clock.sleep),
+        ):
+            session._cleanup_profile()
+        self.assertEqual(profile.cleanup.call_count, 6)
+        self.assertEqual(clock.sleeps, [0.1, 0.2, 0.4, 0.8, 1.0])
+        self.assertIsNone(session._profile)
+
+    # {
+    #   "責務": {"test_cleanup_gives_up_within_budget_and_reraises": "恒久的なロックでは、合計の待ちが上限内で打ち切られ、例外が送出されることを確かめる"},
+    #   "処理": ["常にPermissionErrorを返す削除を置く", "仮想時計で待ち時間を記録する", "例外、待ち時間の上限、プロファイルの保持を確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_cleanup_gives_up_within_budget_and_reraises(self):
+        session = BrowserWindowSession(Path("browser.exe"), Path("source"))
+        profile = Mock()
+        profile.cleanup.side_effect = PermissionError("locked")
+        session._profile = profile
+        clock = FakeClock()
+        with (
+            patch.object(launcher_module.time, "monotonic", clock.monotonic),
+            patch.object(launcher_module.time, "sleep", clock.sleep),
+        ):
+            with self.assertRaises(PermissionError):
+                session._cleanup_profile()
+        self.assertLessEqual(
+            sum(clock.sleeps), launcher_module.PROFILE_CLEANUP_BUDGET_SECONDS + 1e-9
+        )
+        self.assertGreaterEqual(
+            sum(clock.sleeps), launcher_module.PROFILE_CLEANUP_BUDGET_SECONDS - 1e-9
+        )
+        self.assertTrue(all(delay <= 1.0 for delay in clock.sleeps))
+        self.assertIs(session._profile, profile)
+
+    # {
+    #   "責務": {"test_cleanup_does_not_retry_other_errors": "PermissionError以外は再試行せず、そのまま送出されることを確かめる"},
+    #   "処理": ["OSErrorを返す削除を置く", "待ちが発生しないことと、1回だけの呼び出しを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_cleanup_does_not_retry_other_errors(self):
+        session = BrowserWindowSession(Path("browser.exe"), Path("source"))
+        profile = Mock()
+        profile.cleanup.side_effect = OSError("disk failure")
+        session._profile = profile
+        with patch.object(launcher_module.time, "sleep") as sleep:
+            with self.assertRaisesRegex(OSError, "disk failure"):
+                session._cleanup_profile()
+        profile.cleanup.assert_called_once()
+        sleep.assert_not_called()
 
 
 if __name__ == "__main__":
