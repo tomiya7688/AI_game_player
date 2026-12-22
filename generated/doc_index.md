@@ -147,6 +147,7 @@
 | [`doc/design/issue-940-spd-save-fresh.md`](../doc/design/issue-940-spd-save-fresh.md) | Issue 940 SPDのセーブのfresh判定規則 | SPDのセーブ（game.dat）が「いまの画面と同じ状態を表しているか」を、fresh（新しい）と呼びます。 | #940 | 2026-12-03 |
 | [`doc/design/issue-941-spd-recovery.md`](../doc/design/issue-941-spd-recovery.md) | Issue 941 SPDの画面取得の再試行と失敗分類、Windows方針 | 画面取得（ImageMagickのimport）は、一時的に失敗することがあります。 | #941 | 2026-12-04 |
 | [`doc/design/issue-942-spd-host-parallel.md`](../doc/design/issue-942-spd-host-parallel.md) | Issue 942 SpdHostの並列実行安全性と停止失敗の記録 | SpdHost（SPDをXvfb上で起動・停止する部品。 | #942 | 2026-12-04 |
+| [`doc/design/issue-943-shield-hud.md`](../doc/design/issue-943-shield-hud.md) | Issue 943 SPDのHP盾表示「13+2/20」を読み分ける（盾を別項目にする） | 最終確認日: 2026-12-22。 | #929 / #932 の後続 | - |
 | [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
 | [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
 | [`doc/design/issue-951-skip-count.md`](../doc/design/issue-951-skip-count.md) | Issue 951 テストの skip 件数を集計し、増加を検知する | tests/ には skip を使う箇所が84件（40ファイル）あります。 | - | - |
