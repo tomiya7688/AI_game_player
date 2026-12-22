@@ -128,6 +128,7 @@
 | [`doc/design/issue-870-judge-layer-declaration.md`](../doc/design/issue-870-judge-layer-declaration.md) | Issue 870 判断機の層・期限・同期/非同期の宣言と Game Profile の型 | 判断機（認識・候補生成・判断・解釈・操作・評価・改善・知識）ごとに、属する層・期限の目安・同期/非同期を宣言する型を定義します。 | - | - |
 | [`doc/design/issue-871-task-worker-registry.md`](../doc/design/issue-871-task-worker-registry.md) | Issue 871 タスクとworkerの登録（入出力スキーマ・worker一覧・Routerへの割当て規則） | 判断を「タスク」、実行を「worker」として分けて登録する仕組みを設計します。 | - | - |
 | [`doc/design/issue-874-forgetting-contract.md`](../doc/design/issue-874-forgetting-contract.md) | Issue 874 蒸留後の原本の忘却契約と、Champion履歴・不採用Challenger・Knowledge Storeの保持 | 蒸留（原本から Knowledge を作ること）の後で、原本をどこまで忘れてよいかを契約として決めます。 | - | - |
+| [`doc/design/issue-875-macro-privacy.md`](../doc/design/issue-875-macro-privacy.md) | Issue 875 マクロ判断の記録（macro_decision）とVLMへ渡すフレームのprivacy区分 | マクロ判断（864・866）は、画面由来の文字を含み得る要求・応答・priorを扱います。 | #866（D8）、#868。 | - |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
 | [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
 | [`doc/design/issue-895-pr-workflow-script.md`](../doc/design/issue-895-pr-workflow-script.md) | Issue 895 第2段 PR作業の状態確認スクリプト | PRの状態とレビュー指摘の残りを1コマンドで確かめられるようにし、ミスク本体の変更を検査して共有するまでの手戻りと読む量を減らします。 | #895 | 2026-12-21 |
