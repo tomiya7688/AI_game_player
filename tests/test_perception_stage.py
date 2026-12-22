@@ -99,6 +99,50 @@ class BrokenUi:
 
 
 # {
+#   "責務": {"StubbornPerception": "result次第で停止できたかを返す認識部品の代役。"},
+#   "フィールド": {"result": "closeの戻り値", "calls": "closeが呼ばれた回数"}
+# }
+class StubbornPerception:
+    result = False
+    calls = 0
+
+    # {
+    #   "責務": "停止の呼出しを数えて、設定された結果を返す。",
+    #   "処理": ["呼出し回数を増やす", "resultを返す"],
+    #   "引数": [],
+    #   "戻り値": {"bool": "停止できたかどうか"}
+    # }
+    def close(self) -> bool:
+        self.calls += 1
+        return self.result
+
+
+# {
+#   "責務": {"FlakyExecutor": "closeの成否を切り替えられる入力executorの代役。"},
+#   "フィールド": {"fail": "trueならcloseが例外を送出する"}
+# }
+class FlakyExecutor:
+    # {
+    #   "責務": "失敗させるかどうかを初期化する。",
+    #   "処理": ["failを保存する"],
+    #   "引数": {"fail": "closeを失敗させるか"},
+    #   "戻り値": []
+    # }
+    def __init__(self, fail: bool) -> None:
+        self.fail = fail
+
+    # {
+    #   "責務": "設定に応じて例外を送出するか、正常に閉じる。",
+    #   "処理": ["failならRuntimeErrorを送出する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def close(self) -> None:
+        if self.fail:
+            raise RuntimeError("executor boom")
+
+
+# {
 #   "責務": {"PerceptionStageTest": "主経路の接続、非同期、古い結果の破棄、停止を確かめる。"},
 #   "フィールド": {"capture/source/ocr/stage/pipeline": "代役と対象", "directory": "一時directory"}
 # }
@@ -222,21 +266,75 @@ class PerceptionStageTest(unittest.TestCase):
 
     # {
     #   "責務": "closeでworkerが終わり、以後は投入しないことを確かめる。",
-    #   "処理": ["認識を始めて解放する", "Pipelineを閉じる", "threadと再投入を確かめる"],
+    #   "処理": ["認識を始めてworkerを取得する", "認識を解放してPipelineを閉じる", "workerのis_aliveと再投入を確かめる"],
     #   "引数": [],
     #   "戻り値": []
     # }
     def test_close_stops_worker(self) -> None:
         self.pipeline._read_candidates()
         self.wait_for(lambda: self.ocr.threads)
+        worker = self.stage._worker
+        self.assertIsNotNone(worker)
         self.ocr.gate.set()
         self.pipeline.close()
         self.assertTrue(self.stage.close())
-        self.assertNotIn(
-            "perception-stage", [thread.name for thread in threading.enumerate()]
-        )
+        self.assertFalse(worker.is_alive())
         self.stage.apply(self.source.read()[0])
         self.assertEqual(len(self.ocr.threads), 1)
+
+    # {
+    #   "責務": "executorの失敗がperception停止の記録失敗に置き換えられないことを確かめる。",
+    #   "処理": ["executorを失敗させ、perception停止の記録も失敗させる", "executorの例外が呼出元へ届くことを確かめる", "後片付けで失敗を解消する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_executor_error_survives_perception_record_failure(self) -> None:
+        pipeline = DecisionPipeline(self.source, Path(self.directory.name))
+        perception = StubbornPerception()
+        pipeline.perception = perception
+        executor = FlakyExecutor(fail=True)
+        pipeline.executor = executor
+        recorded: list[str] = []
+
+        def record(resource: str, error: Exception) -> None:
+            recorded.append(resource)
+            if resource == "perception":
+                raise OSError("log boom")
+
+        pipeline.record_shutdown_failure = record
+        try:
+            with self.assertRaisesRegex(RuntimeError, "executor boom"):
+                pipeline.close_execution_resources()
+            self.assertEqual(recorded, ["executor", "perception"])
+            self.assertEqual(perception.calls, 1)
+        finally:
+            executor.fail = False
+            pipeline.record_shutdown_failure = lambda resource, error: None
+            perception.result = True
+            pipeline.close()
+
+    # {
+    #   "責務": "executorが閉じ済みでも、perceptionが停止できなかった場合は再試行で停止を試みることを確かめる。",
+    #   "処理": ["1回目はperceptionを停止できない状態にする", "2回目の呼出しでperceptionの停止が再試行されることを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_perception_close_is_retried_after_executor_closed(self) -> None:
+        pipeline = DecisionPipeline(self.source, Path(self.directory.name))
+        perception = StubbornPerception()
+        pipeline.perception = perception
+        pipeline.executor = FlakyExecutor(fail=False)
+        recorded: list[str] = []
+        pipeline.record_shutdown_failure = lambda resource, error: recorded.append(
+            resource
+        )
+        pipeline.close_execution_resources()
+        self.assertEqual(recorded, ["perception"])
+        self.assertEqual(perception.calls, 1)
+        perception.result = True
+        pipeline.close_execution_resources()
+        self.assertEqual(perception.calls, 2)
+        self.assertEqual(recorded, ["perception"])
 
     # {
     #   "責務": "統合済み候補を返すsourceでは認識しないことを確かめる。",

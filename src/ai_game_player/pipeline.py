@@ -945,35 +945,44 @@ class DecisionPipeline:
     # {
     #   "責務": "実入力executorと認識workerを停止し、失敗をJournalへ記録する",
     #   "処理": [
-    #     "executorを停止する。終了後もJournalは開いたままにして、後続Providerの終了失敗を保存できるようにする",
-    #     "executorの結果にかかわらず認識workerを停止し、期限内に止まらなければ失敗を記録する"
+    #     "executorが未終了なら停止する。終了後もJournalは開いたままにして、後続Providerの終了失敗を保存できるようにする",
+    #     "executorが閉じ済みでも認識workerを必ず停止を試みる。停止できなければ失敗を記録し、次の呼出しで再試行できるようにする",
+    #     "executorの例外は、perception記録の失敗より優先して呼出元へ送る。executorが成功した場合のperception記録の失敗は送出する"
     #   ],
     #   "引数": [],
     #   "戻り値": [],
     #   "エラー": {
-    #     "Exception": "executor終了またはJournalへの失敗記録に失敗した場合"
+    #     "Exception": "executor終了の例外（記録失敗時はRuntimeError）、またはexecutorが成功した時のperception失敗記録の例外"
     #   }
     # }
     def close_execution_resources(self) -> None:
-        if self._executor_closed:
-            return
+        executor_error: Exception | None = None
         try:
-            self.executor.close()
-            self._executor_closed = True
+            if not self._executor_closed:
+                self.executor.close()
+                self._executor_closed = True
         except Exception as error:
+            executor_error = error
             try:
                 self.record_shutdown_failure("executor", error)
             except Exception as logging_error:
                 raise RuntimeError(
                     f"Executor shutdown failed ({error}); failure logging also failed ({logging_error})"
                 ) from error
-            raise
         finally:
-            # 入力の停止を先に済ませ、戻らないproviderの待ちで遅らせない
+            # 入力の停止を先に済ませ、戻らないproviderの待ちで遅らせない。
+            # executorが閉じ済みでもworkerは停止を試みる（前回停止できなかった場合の再試行）
             if self.perception is not None and not self.perception.close():
-                self.record_shutdown_failure(
-                    "perception", TimeoutError("perception worker did not stop")
-                )
+                try:
+                    self.record_shutdown_failure(
+                        "perception", TimeoutError("perception worker did not stop")
+                    )
+                except Exception:
+                    # executorの例外が進行中なら、その例外を優先して握り潰す
+                    if executor_error is None:
+                        raise
+        if executor_error is not None:
+            raise executor_error
 
     # {
     #   責務: [close_event_journal: RuntimeLogのSession bindingとSession Journalを閉じる]
