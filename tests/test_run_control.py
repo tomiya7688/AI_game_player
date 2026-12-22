@@ -51,7 +51,8 @@ class RunControllerTest(unittest.TestCase):
 
         def commit():
             commit_started.set()
-            if not allow_commit_to_finish.wait(timeout=2):
+            # 安全網。正常系はfinallyのset()で即解除され、この上限には達しない
+            if not allow_commit_to_finish.wait(timeout=30):
                 raise TimeoutError("test did not release guarded commit")
 
         def stop():
@@ -69,24 +70,28 @@ class RunControllerTest(unittest.TestCase):
         commit_worker = threading.Thread(
             target=lambda: controller.run_if_current(run_token, commit), daemon=True
         )
-        commit_worker.start()
-        self.assertTrue(commit_started.wait(timeout=2))
         stop_worker = threading.Thread(target=stop, daemon=True)
-        stop_worker.start()
-        # commitが未完了のまま、stopが即座に戻る
-        self.assertTrue(stop_finished.wait(timeout=0.5))
-        self.assertFalse(controller.is_running)
-        self.assertEqual(gate_result, [])
         gate_worker = threading.Thread(target=input_gate, daemon=True)
-        gate_worker.start()
-        gate_worker.join(timeout=0.5)
-        # 停止済みなら入力前確認もI/O完了を待たず拒否される
-        self.assertEqual(len(gate_result), 1)
-        self.assertIsInstance(gate_result[0], ExecutionCancelled)
-
-        allow_commit_to_finish.set()
-        commit_worker.join(timeout=2)
-        stop_worker.join(timeout=2)
+        # 途中のassert失敗でもcommitを必ず解除する(解除漏れが2秒待ち切れの原因だった)
+        try:
+            commit_worker.start()
+            # 待ち時間はスレッド起動遅延への余裕。stopがlock待ちで塞がれる退行は、
+            # commitがset()まで解除されないため、この上限で確実に失敗として検出される
+            self.assertTrue(commit_started.wait(timeout=10))
+            stop_worker.start()
+            # commitが未完了のまま、stopが即座に戻る
+            self.assertTrue(stop_finished.wait(timeout=10))
+            self.assertFalse(controller.is_running)
+            self.assertEqual(gate_result, [])
+            gate_worker.start()
+            gate_worker.join(timeout=10)
+            # 停止済みなら入力前確認もI/O完了を待たず拒否される
+            self.assertEqual(len(gate_result), 1)
+            self.assertIsInstance(gate_result[0], ExecutionCancelled)
+        finally:
+            allow_commit_to_finish.set()
+        commit_worker.join(timeout=10)
+        stop_worker.join(timeout=10)
         self.assertFalse(commit_worker.is_alive())
         self.assertFalse(stop_worker.is_alive())
         with self.assertRaisesRegex(ExecutionCancelled, "Stop during commit"):

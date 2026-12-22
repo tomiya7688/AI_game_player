@@ -48,3 +48,9 @@
 用語・登場人物・ソースとの対応の入口は`doc/guide/terms.md`。再開後は、知らない固有名詞や用語を「わからない」と答える前に、`doc/根本目標.md`と`generated/doc_index.md`をリポジトリ内で検索して確認する。
 
 自動コンパクトの基準は`.claude/settings.json`の`autoCompactWindow`（150000トークン）。基準を変えるときは同じ値を`CLAUDE.md`の使用量ルール（約150k）にも合わせる。
+
+## サブエージェントのモデル配分
+<!-- model-tier -->
+
+- 担当の使い分けと基準は [サブエージェントのモデル配分](doc/guide/subagent_model_tiers.md) を正本とする。この節は、他の担当の記述より優先する。
+- 基準の数値（haiku 60 / sonnet 35 / opus 5）も正本に従う。

@@ -3,7 +3,12 @@
 import re
 
 from ai_game_player.spd_adapter import SpdFrame
-from ai_game_player.spd_hud_glyphs import REGIONS, Pixels, check_pixels_size, extract_glyphs
+from ai_game_player.spd_hud_glyphs import (
+    REGIONS,
+    Pixels,
+    check_pixels_size,
+    extract_glyphs,
+)
 from ai_game_player.spd_hud_image import decode_png
 from ai_game_player.spd_hud_models import SpdRecognition
 from ai_game_player.spd_hud_templates import SpdGlyphTemplates
@@ -15,6 +20,8 @@ DEFAULT_MIN_CONFIDENCE = 0.99
 # レベル1の経験値の最大。レベル2以降は画面で測っていないため、経験値の学習はレベル1だけにする。
 LEVEL1_MAX_EXPERIENCE = 10
 _PAIR = re.compile(r"(\d+)/(\d+)")
+# HPの文字列。盾があると「13+2/20」の形になる（盾は+の後の数）
+_HP = re.compile(r"(\d+)(?:\+(\d+))?/(\d+)")
 _NUMBER = re.compile(r"\d+")
 
 
@@ -36,19 +43,33 @@ class SpdHudRecognizer:
         self._min_confidence = min_confidence
 
     # {
-    #   責務: [learn: セーブの値を正解にして、画面の字を学習する。セーブが書き出し直後（画面と一致する）の時だけ呼ぶこと]
-    #   処理: [HPは「現在/最大」、階層は数字、経験値はレベル1の時だけ「現在/10」を正解の文字列とし、字の数が合う項目だけ学習する]
-    #   引数: [pixels: 画面の画素, state: 画面と一致するセーブの状態] 戻り値: [list[str]: 学習した項目名]  エラー: [SpdHudFailure: 画素が1280×720でない]
+    #   "責務": "セーブの値を正解にして画面の字を学習する。セーブが書き出し直後で画面と一致する時だけ呼ぶこと",
+    #   "処理": ["HPは現在/最大の形を正解にし盾の値を与えた時だけ現在+盾/最大の形にする", "階層は数字を正解にする", "経験値はレベル1の時だけ現在/10を正解の文字列にする", "字の数が合う項目だけ学習する"],
+    #   "引数": ["pixels 画面の画素", "state 画面と一致するセーブの状態", "shield 盾の値、盾の画面の時だけ与える、省略時は盾なしとして学習する"],
+    #   "戻り値": ["list[str] 学習した項目名"],
+    #   "エラー": ["SpdHudFailure 画素が1280×720でない"]
     # }
-    def learn(self, pixels: Pixels, state: SpdGameState) -> list[str]:
+    def learn(
+        self, pixels: Pixels, state: SpdGameState, shield: int | None = None
+    ) -> list[str]:
         check_pixels_size(pixels)
-        labels = {"hp": f"{state.hp}/{state.ht}", "depth": str(state.depth)}
+        hp_label = (
+            f"{state.hp}/{state.ht}"
+            if shield is None
+            else f"{state.hp}+{shield}/{state.ht}"
+        )
+        labels = {"hp": hp_label, "depth": str(state.depth)}
         if state.level == 1:
             labels["exp"] = f"{state.experience}/{LEVEL1_MAX_EXPERIENCE}"
-        return [name for name, label in labels.items() if self._templates.learn(extract_glyphs(pixels, name), label)]
+        return [
+            name
+            for name, label in labels.items()
+            if self._templates.learn(extract_glyphs(pixels, name), label)
+        ]
 
     # {
-    #   責務: [recognize: 画面から読める項目だけを値にして返す。値は depth・hp・ht・experience（レベルは未測定のため読まない）]
+    #   責務: [recognize: 画面から読める項目だけを値にして返す。値は depth・hp・ht・experience・shield（盾がある時だけ。レベルは未測定のため読まない）]
+    #   処理: [HPは「現在(+盾)/最大」で解釈し、hp・htは盾を除いた値にする。盾があればshieldを別項目で入れ、確信度はHPと同じにする]
     #   引数: [pixels: 画面の画素, captured_at: 取得時刻] 戻り値: [SpdRecognition]  エラー: [SpdHudFailure: 画素が1280×720でない]
     # }
     def recognize(self, pixels: Pixels, captured_at: float) -> SpdRecognition:
@@ -61,11 +82,17 @@ class SpdHudRecognizer:
                 continue
             if name == "depth" and _NUMBER.fullmatch(text):
                 values["depth"], confidences["depth"] = int(text), confidence
-            elif name != "depth" and (pair := _PAIR.fullmatch(text)):
-                first, second = int(pair.group(1)), int(pair.group(2))
-                keys = ("hp", "ht") if name == "hp" else ("experience",)
-                for key, value in zip(keys, (first, second)):
-                    values[key], confidences[key] = value, confidence
+            elif name == "hp" and (hp_match := _HP.fullmatch(text)):
+                hp, shield, ht = hp_match.groups()
+                values["hp"], values["ht"] = int(hp), int(ht)
+                confidences["hp"] = confidences["ht"] = confidence
+                if shield is not None:
+                    values["shield"], confidences["shield"] = int(shield), confidence
+            elif name == "exp" and (pair := _PAIR.fullmatch(text)):
+                values["experience"], confidences["experience"] = (
+                    int(pair.group(1)),
+                    confidence,
+                )
         return SpdRecognition(values, confidences, captured_at)
 
     # {
@@ -83,7 +110,11 @@ class SpdHudRecognizer:
     #   戻り値: [list[str]: 学習した項目名]  エラー: [SpdSaveFailure: freshでない（stale）, SpdHudFailure: 画素が1280×720でない]
     # }
     def learn_fresh(
-        self, pixels: Pixels, state: SpdGameState, freshness: SpdSaveFreshness, save_mtime_ns: int
+        self,
+        pixels: Pixels,
+        state: SpdGameState,
+        freshness: SpdSaveFreshness,
+        save_mtime_ns: int,
     ) -> list[str]:
         freshness.require_fresh(save_mtime_ns)
         return self.learn(pixels, state)
