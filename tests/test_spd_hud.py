@@ -339,6 +339,16 @@ class SpdHudTest(unittest.TestCase):
                     "depth" in recognizer.recognize(screen(), 0.0).values, expected
                 )
 
+    def test_exact_match_is_accepted_even_if_runner_up_is_close(self):
+        # 完全一致（最良0.99以上）は、2位との差が0.15未満でも採る（#944）。
+        # 旧規則（閾値0.99）で読めた字を読めなくしないため。合成の字形では0と8が差0.11で近い。
+        for best, runner_up in ((1.0, 0.95), (0.99, 0.90)):
+            recognizer = SpdHudRecognizer()
+            with mock.patch.object(
+                SpdGlyphTemplates, "match", return_value=("2", best, runner_up)
+            ):
+                self.assertIn("depth", recognizer.recognize(screen(), 0.0).values)
+
     def test_different_vertical_position_is_not_matched(self):
         recognizer = self.learned()
         pixels = blank_screen()

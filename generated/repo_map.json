@@ -114004,7 +114004,7 @@
       "module": "ai_game_player.spd_hud_recognizer",
       "path": "src/ai_game_player/spd_hud_recognizer.py",
       "source_location": {
-        "end_line": 157,
+        "end_line": 161,
         "start_line": 1
       },
       "symbols": [
@@ -114024,8 +114024,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 157,
-            "start_line": 35
+            "end_line": 161,
+            "start_line": 37
           }
         },
         {
@@ -114059,8 +114059,8 @@
           "signature": "(self, min_confidence: float = …, min_margin: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 52,
-            "start_line": 41
+            "end_line": 54,
+            "start_line": 43
           }
         },
         {
@@ -114100,8 +114100,8 @@
           "signature": "(self, pixels: Pixels, state: SpdGameState, shield: int | None = …) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 77,
-            "start_line": 61
+            "end_line": 79,
+            "start_line": 63
           }
         },
         {
@@ -114135,8 +114135,8 @@
           "signature": "(self, pixels: Pixels, captured_at: float) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 105,
-            "start_line": 84
+            "end_line": 107,
+            "start_line": 86
           }
         },
         {
@@ -114164,8 +114164,8 @@
           "signature": "(self, frame: SpdFrame) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 112
+            "end_line": 115,
+            "start_line": 114
           }
         },
         {
@@ -114211,8 +114211,8 @@
           "signature": "(self, pixels: Pixels, state: SpdGameState, freshness: SpdSaveFreshness, save_mtime_ns: int) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 129,
-            "start_line": 121
+            "end_line": 131,
+            "start_line": 123
           }
         },
         {
@@ -114246,8 +114246,8 @@
           "signature": "(self, frame: SpdFrame, state: SpdGameState) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 135,
-            "start_line": 134
+            "end_line": 137,
+            "start_line": 136
           }
         },
         {
@@ -114281,8 +114281,8 @@
           "signature": "(self, pixels: Pixels, name: str) -> tuple[str | None, float]",
           "source_location": {
             "column": 4,
-            "end_line": 157,
-            "start_line": 142
+            "end_line": 161,
+            "start_line": 144
           }
         }
       ]
@@ -114313,7 +114313,7 @@
       "module": "ai_game_player.spd_hud_templates",
       "path": "src/ai_game_player/spd_hud_templates.py",
       "source_location": {
-        "end_line": 67,
+        "end_line": 68,
         "start_line": 1
       },
       "symbols": [
@@ -114333,7 +114333,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 67,
+            "end_line": 68,
             "start_line": 10
           }
         },
@@ -114420,8 +114420,8 @@
           "signature": "(self, glyph: SpdGlyph) -> tuple[str | None, float, float]",
           "source_location": {
             "column": 4,
-            "end_line": 61,
-            "start_line": 39
+            "end_line": 62,
+            "start_line": 40
           }
         },
         {
@@ -114443,8 +114443,8 @@
           "signature": "(self) -> set[str]",
           "source_location": {
             "column": 4,
-            "end_line": 67,
-            "start_line": 66
+            "end_line": 68,
+            "start_line": 67
           }
         }
       ]
@@ -281855,7 +281855,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 460,
+          "line": 476,
           "local_dependencies": [],
           "module": "PIL",
           "names": [
@@ -281869,7 +281869,7 @@
       "module": "tests.test_spd_hud",
       "path": "tests/test_spd_hud.py",
       "source_location": {
-        "end_line": 486,
+        "end_line": 502,
         "start_line": 1
       },
       "symbols": [
@@ -282030,7 +282030,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 482,
+            "end_line": 498,
             "start_line": 131
           }
         },
@@ -282444,8 +282444,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 284,
-            "start_line": 281
+            "end_line": 290,
+            "start_line": 287
           }
         },
         {
@@ -282467,8 +282467,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 291,
-            "start_line": 286
+            "end_line": 297,
+            "start_line": 292
           }
         },
         {
@@ -282490,8 +282490,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 299,
-            "start_line": 293
+            "end_line": 305,
+            "start_line": 299
           }
         },
         {
@@ -282513,8 +282513,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 334,
-            "start_line": 301
+            "end_line": 340,
+            "start_line": 307
           }
         },
         {
@@ -282536,8 +282536,31 @@
           "signature": "(ones)",
           "source_location": {
             "column": 8,
-            "end_line": 314,
-            "start_line": 310
+            "end_line": 320,
+            "start_line": 316
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_exact_match_is_accepted_even_if_runner_up_is_close",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdHudTest.test_exact_match_is_accepted_even_if_runner_up_is_close",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 350,
+            "start_line": 342
           }
         },
         {
@@ -282559,8 +282582,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 340,
-            "start_line": 336
+            "end_line": 356,
+            "start_line": 352
           }
         },
         {
@@ -282582,8 +282605,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 344,
-            "start_line": 342
+            "end_line": 360,
+            "start_line": 358
           }
         },
         {
@@ -282605,8 +282628,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 355,
-            "start_line": 346
+            "end_line": 371,
+            "start_line": 362
           }
         },
         {
@@ -282628,8 +282651,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 363,
-            "start_line": 357
+            "end_line": 379,
+            "start_line": 373
           }
         },
         {
@@ -282651,8 +282674,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 371,
-            "start_line": 365
+            "end_line": 387,
+            "start_line": 381
           }
         },
         {
@@ -282674,8 +282697,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 378,
-            "start_line": 373
+            "end_line": 394,
+            "start_line": 389
           }
         },
         {
@@ -282697,8 +282720,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 394,
-            "start_line": 380
+            "end_line": 410,
+            "start_line": 396
           }
         },
         {
@@ -282720,8 +282743,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 401,
-            "start_line": 396
+            "end_line": 417,
+            "start_line": 412
           }
         },
         {
@@ -282743,8 +282766,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 416,
-            "start_line": 403
+            "end_line": 432,
+            "start_line": 419
           }
         },
         {
@@ -282766,8 +282789,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 429,
-            "start_line": 418
+            "end_line": 445,
+            "start_line": 434
           }
         },
         {
@@ -282801,8 +282824,8 @@
           "signature": "(self, recognizer, pixels)",
           "source_location": {
             "column": 4,
-            "end_line": 438,
-            "start_line": 431
+            "end_line": 454,
+            "start_line": 447
           }
         },
         {
@@ -282824,8 +282847,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 444,
-            "start_line": 440
+            "end_line": 460,
+            "start_line": 456
           }
         },
         {
@@ -282847,8 +282870,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 449,
-            "start_line": 446
+            "end_line": 465,
+            "start_line": 462
           }
         },
         {
@@ -282870,8 +282893,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 456,
-            "start_line": 451
+            "end_line": 472,
+            "start_line": 467
           }
         },
         {
@@ -282893,8 +282916,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 482,
-            "start_line": 458
+            "end_line": 498,
+            "start_line": 474
           }
         }
       ]
@@ -282991,20 +283014,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 7,
-          "local_dependencies": [],
-          "module": "unittest",
-          "names": [
-            {
-              "alias": null,
-              "name": "mock"
-            }
-          ]
-        },
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 9,
+          "line": 8,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_adapter"
@@ -283020,7 +283030,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 9,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_glyphs"
@@ -283048,7 +283058,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_recognizer"
@@ -283064,7 +283074,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 17,
+          "line": 16,
           "local_dependencies": [
             "tools",
             "tools.spd_hud_smoke"
@@ -283080,7 +283090,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 17,
           "local_dependencies": [
             "tests.spd_synthetic_hud"
           ],
@@ -283116,26 +283126,10 @@
       "module": "tests.test_spd_hud_synthetic",
       "path": "tests/test_spd_hud_synthetic.py",
       "source_location": {
-        "end_line": 203,
+        "end_line": 181,
         "start_line": 1
       },
       "symbols": [
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "lenient_recognizer",
-          "parameters": [],
-          "qualified_name": "lenient_recognizer",
-          "return_annotation": null,
-          "signature": "()",
-          "source_location": {
-            "column": 0,
-            "end_line": 33,
-            "start_line": 29
-          }
-        },
         {
           "bases": [
             "unittest.TestCase"
@@ -283154,8 +283148,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 39,
-            "start_line": 36
+            "end_line": 25,
+            "start_line": 22
           }
         },
         {
@@ -283177,8 +283171,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 39,
-            "start_line": 37
+            "end_line": 25,
+            "start_line": 23
           }
         },
         {
@@ -283199,8 +283193,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 112,
-            "start_line": 42
+            "end_line": 98,
+            "start_line": 28
           }
         },
         {
@@ -283222,8 +283216,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 48,
-            "start_line": 43
+            "end_line": 34,
+            "start_line": 29
           }
         },
         {
@@ -283245,8 +283239,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 60,
-            "start_line": 50
+            "end_line": 46,
+            "start_line": 36
           }
         },
         {
@@ -283268,8 +283262,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 74,
-            "start_line": 62
+            "end_line": 60,
+            "start_line": 48
           }
         },
         {
@@ -283291,8 +283285,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 79,
-            "start_line": 76
+            "end_line": 65,
+            "start_line": 62
           }
         },
         {
@@ -283314,8 +283308,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 93,
-            "start_line": 81
+            "end_line": 79,
+            "start_line": 67
           }
         },
         {
@@ -283337,8 +283331,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 102,
-            "start_line": 95
+            "end_line": 88,
+            "start_line": 81
           }
         },
         {
@@ -283360,8 +283354,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 112,
-            "start_line": 104
+            "end_line": 98,
+            "start_line": 90
           }
         },
         {
@@ -283382,31 +283376,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 199,
-            "start_line": 115
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "method",
-          "name": "setUp",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "self"
-            }
-          ],
-          "qualified_name": "SmokeToolTest.setUp",
-          "return_annotation": null,
-          "signature": "(self)",
-          "source_location": {
-            "column": 4,
-            "end_line": 122,
-            "start_line": 116
+            "end_line": 177,
+            "start_line": 101
           }
         },
         {
@@ -283434,8 +283405,8 @@
           "signature": "(self, directory)",
           "source_location": {
             "column": 4,
-            "end_line": 138,
-            "start_line": 130
+            "end_line": 116,
+            "start_line": 108
           }
         },
         {
@@ -283457,8 +283428,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 140
+            "end_line": 137,
+            "start_line": 118
           }
         },
         {
@@ -283480,8 +283451,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 169,
-            "start_line": 161
+            "end_line": 147,
+            "start_line": 139
           }
         },
         {
@@ -283503,8 +283474,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 171
+            "end_line": 162,
+            "start_line": 149
           }
         },
         {
@@ -283526,8 +283497,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 199,
-            "start_line": 186
+            "end_line": 177,
+            "start_line": 164
           }
         }
       ]

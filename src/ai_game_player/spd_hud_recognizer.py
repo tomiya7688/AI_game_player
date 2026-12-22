@@ -19,6 +19,8 @@ from ai_game_player.spd_save_models import SpdGameState
 DEFAULT_MIN_CONFIDENCE = 0.9
 # 最良と2位の一致率の差の既定の閾値。最良0.9以上で異なる字が約0.67以下なら、差は0.15以上になる。
 DEFAULT_MIN_MARGIN = 0.15
+# 完全一致に近い確信度。これ以上なら2位との差を問わず採る。旧規則（閾値0.99）で読めた字を読めなくしないため。
+EXACT_CONFIDENCE = 0.99
 # レベル1の経験値の最大。レベル2以降は画面で測っていないため、経験値の学習はレベル1だけにする。
 LEVEL1_MAX_EXPERIENCE = 10
 _PAIR = re.compile(r"(\d+)/(\d+)")
@@ -135,8 +137,8 @@ class SpdHudRecognizer:
         return self.learn(decode_png(frame.png), state)
 
     # {
-    #   責務: [_read: 項目の全文字が、最良の一致率が閾値以上かつ最良と2位の差が閾値以上で照合できた時だけ文字列と最小の確信度を返す。1字でも未学習・低確信・差の不足なら(None, 0.0)]
-    #   処理: [字を切り出し、1字ずつ照合して、1字でも一致率が閾値未満・差が閾値未満・未学習なら中止する]
+    #   責務: [_read: 項目の全文字が、最良の一致率が閾値以上かつ（最良がEXACT_CONFIDENCE以上、または最良と2位の差が閾値以上）で照合できた時だけ文字列と最小の確信度を返す。1字でも未学習・低確信・差の不足なら(None, 0.0)]
+    #   処理: [字を切り出し、1字ずつ照合して、1字でも一致率が閾値未満・完全一致でなく差も不足・未学習なら中止する]
     #   引数: [pixels, name] 戻り値: [tuple[str|None, float]]
     # }
     def _read(self, pixels: Pixels, name: str) -> tuple[str | None, float]:
@@ -149,8 +151,10 @@ class SpdHudRecognizer:
             char, confidence, runner_up = self._templates.match(glyph)
             if char is None or confidence < self._min_confidence:
                 return None, 0.0
+            # 完全一致（EXACT_CONFIDENCE以上）は差を問わず採る。それ未満は差の判定を行う
             # 浮動小数の誤差で境界が揺れないよう、わずかな許容を持たせて差を比べる
-            if confidence - runner_up < self._min_margin - 1e-9:
+            is_exact = confidence >= EXACT_CONFIDENCE
+            if not is_exact and confidence - runner_up < self._min_margin - 1e-9:
                 return None, 0.0
             chars.append(char)
             lowest = min(lowest, confidence)
