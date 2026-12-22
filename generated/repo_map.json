@@ -7516,6 +7516,831 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.atomic_json",
+        "ai_game_player.bounded_file",
+        "ai_game_player.retention_collector",
+        "ai_game_player.retention_index",
+        "ai_game_player.retention_root_lock"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "contextlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "uuid",
+          "names": [
+            {
+              "alias": null,
+              "name": "uuid"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "Final"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.atomic_json"
+          ],
+          "module": "ai_game_player.atomic_json",
+          "names": [
+            {
+              "alias": null,
+              "name": "stage_json_write"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.bounded_file"
+          ],
+          "module": "ai_game_player.bounded_file",
+          "names": [
+            {
+              "alias": null,
+              "name": "read_regular_file"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_index"
+          ],
+          "module": "ai_game_player.retention_index",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionIndexError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_root_lock"
+          ],
+          "module": "ai_game_player.retention_root_lock",
+          "names": [
+            {
+              "alias": null,
+              "name": "is_junction"
+            },
+            {
+              "alias": null,
+              "name": "require_plain_directory"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 264,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_collector"
+          ],
+          "module": "ai_game_player.retention_collector",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionCapacityError"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.artifact_quarantine",
+      "path": "src/ai_game_player/artifact_quarantine.py",
+      "source_location": {
+        "end_line": 434,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "RetentionIndexError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "QuarantineRecordError",
+          "parameters": [],
+          "qualified_name": "QuarantineRecordError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 55,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "QuarantineRecord",
+          "parameters": [],
+          "qualified_name": "QuarantineRecord",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 144,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineRecord.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 84
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineRecord.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 117,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "QuarantineRecord.from_dict",
+          "return_annotation": "QuarantineRecord",
+          "signature": "(cls, value: object) -> QuarantineRecord",
+          "source_location": {
+            "column": 4,
+            "end_line": 144,
+            "start_line": 127
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ArtifactQuarantine",
+          "parameters": [],
+          "qualified_name": "ArtifactQuarantine",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 353,
+            "start_line": 151
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            },
+            {
+              "annotation": "Callable[[], int] | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "clock"
+            },
+            {
+              "annotation": "Callable[[str, str], None] | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "rename"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine.__init__",
+          "return_annotation": "None",
+          "signature": "(self, root: Path, *, clock: Callable[[], int] | None = …, rename: Callable[[str, str], None] | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 158
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "ensure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine.ensure",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 180,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "list_records",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine.list_records",
+          "return_annotation": "tuple[QuarantineRecord, ...]",
+          "signature": "(self) -> tuple[QuarantineRecord, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 204,
+            "start_line": 189
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "quarantined_bytes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine.quarantined_bytes",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 213
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "recover",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine.recover",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 246,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "quarantine",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "sha256"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine.quarantine",
+          "return_annotation": "QuarantineRecord",
+          "signature": "(self, source: Path, *, sha256: str, reason: str) -> QuarantineRecord",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 259
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_record_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine._record_count",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 308,
+            "start_line": 303
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "staticmethod"
+          ],
+          "kind": "method",
+          "name": "_read_record",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expected_id"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine._read_record",
+          "return_annotation": "QuarantineRecord",
+          "signature": "(path: Path, expected_id: str) -> QuarantineRecord",
+          "source_location": {
+            "column": 4,
+            "end_line": 330,
+            "start_line": 318
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_write",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "QuarantineRecord",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine._write",
+          "return_annotation": "None",
+          "signature": "(self, record: QuarantineRecord) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 344,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_record_path",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record_id"
+            }
+          ],
+          "qualified_name": "ArtifactQuarantine._record_path",
+          "return_annotation": "Path",
+          "signature": "(self, record_id: str) -> Path",
+          "source_location": {
+            "column": 4,
+            "end_line": 353,
+            "start_line": 352
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_relative_source",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            }
+          ],
+          "qualified_name": "_relative_source",
+          "return_annotation": "str",
+          "signature": "(root: Path, source: Path) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 369,
+            "start_line": 363
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_tree_size",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "_tree_size",
+          "return_annotation": "int",
+          "signature": "(path: Path) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 384,
+            "start_line": 379
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_raise",
+          "parameters": [
+            {
+              "annotation": "OSError",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "_raise",
+          "return_annotation": "None",
+          "signature": "(error: OSError) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 395,
+            "start_line": 394
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fsync_directory",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "_fsync_directory",
+          "return_annotation": "None",
+          "signature": "(path: Path) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 412,
+            "start_line": 405
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_wall_clock_ms",
+          "parameters": [],
+          "qualified_name": "_wall_clock_ms",
+          "return_annotation": "int",
+          "signature": "() -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 422,
+            "start_line": 421
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "condition"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require",
+          "return_annotation": "None",
+          "signature": "(condition: object, name: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 434,
+            "start_line": 432
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.bounded_file",
         "ai_game_player.experience"
       ],
@@ -69380,6 +70205,7 @@
         "ai_game_player",
         "ai_game_player.admission_pending_store",
         "ai_game_player.artifact_admission",
+        "ai_game_player.artifact_quarantine",
         "ai_game_player.artifact_store",
         "ai_game_player.artifact_trash",
         "ai_game_player.atomic_json",
@@ -69640,6 +70466,38 @@
           "line": 24,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.artifact_quarantine"
+          ],
+          "module": "ai_game_player.artifact_quarantine",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_QUARANTINE_PER_RUN"
+            },
+            {
+              "alias": null,
+              "name": "QUARANTINE_REASONS"
+            },
+            {
+              "alias": null,
+              "name": "ArtifactQuarantine"
+            },
+            {
+              "alias": null,
+              "name": "QuarantineRecord"
+            },
+            {
+              "alias": null,
+              "name": "QuarantineRecordError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 31,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.artifact_store"
           ],
           "module": "ai_game_player.artifact_store",
@@ -69653,7 +70511,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 32,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.artifact_trash"
@@ -69697,7 +70555,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 35,
+          "line": 42,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.atomic_json"
@@ -69713,7 +70571,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 36,
+          "line": 43,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.bounded_file"
@@ -69729,7 +70587,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 37,
+          "line": 44,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.data_inventory"
@@ -69745,7 +70603,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 38,
+          "line": 45,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.experience"
@@ -69761,13 +70619,17 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 39,
+          "line": 46,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_collector"
           ],
           "module": "ai_game_player.retention_collector",
           "names": [
+            {
+              "alias": null,
+              "name": "RetentionCapacityError"
+            },
             {
               "alias": null,
               "name": "RetentionCollector"
@@ -69785,7 +70647,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 44,
+          "line": 52,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_index"
@@ -69801,7 +70663,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 45,
+          "line": 53,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_planner"
@@ -69817,7 +70679,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 46,
+          "line": 54,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_root_lock"
@@ -69834,7 +70696,7 @@
       "module": "ai_game_player.orphan_reconciler",
       "path": "src/ai_game_player/orphan_reconciler.py",
       "source_location": {
-        "end_line": 1433,
+        "end_line": 1614,
         "start_line": 1
       },
       "symbols": [
@@ -69856,8 +70718,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 91,
-            "start_line": 88
+            "end_line": 99,
+            "start_line": 96
           }
         },
         {
@@ -69878,8 +70740,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 105,
-            "start_line": 98
+            "end_line": 113,
+            "start_line": 106
           }
         },
         {
@@ -69901,8 +70763,8 @@
           "signature": "(self) -> LiveReferenceSnapshot",
           "source_location": {
             "column": 4,
-            "end_line": 105,
-            "start_line": 105
+            "end_line": 113,
+            "start_line": 113
           }
         },
         {
@@ -69923,8 +70785,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 151,
-            "start_line": 116
+            "end_line": 159,
+            "start_line": 124
           }
         },
         {
@@ -69946,8 +70808,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 151,
-            "start_line": 133
+            "end_line": 159,
+            "start_line": 141
           }
         },
         {
@@ -69968,8 +70830,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 171,
-            "start_line": 161
+            "end_line": 179,
+            "start_line": 169
           }
         },
         {
@@ -69990,8 +70852,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 193,
-            "start_line": 182
+            "end_line": 201,
+            "start_line": 190
           }
         },
         {
@@ -70012,8 +70874,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 223,
-            "start_line": 203
+            "end_line": 231,
+            "start_line": 211
           }
         },
         {
@@ -70035,8 +70897,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 222
+            "end_line": 231,
+            "start_line": 230
           }
         },
         {
@@ -70057,8 +70919,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 247,
-            "start_line": 235
+            "end_line": 255,
+            "start_line": 243
           }
         },
         {
@@ -70079,8 +70941,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 260,
-            "start_line": 256
+            "end_line": 268,
+            "start_line": 264
           }
         },
         {
@@ -70101,8 +70963,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 273,
-            "start_line": 269
+            "end_line": 281,
+            "start_line": 277
           }
         },
         {
@@ -70123,8 +70985,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 288,
-            "start_line": 282
+            "end_line": 296,
+            "start_line": 290
           }
         },
         {
@@ -70145,8 +71007,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 304,
-            "start_line": 297
+            "end_line": 312,
+            "start_line": 305
           }
         },
         {
@@ -70165,8 +71027,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1261,
-            "start_line": 314
+            "end_line": 1409,
+            "start_line": 322
           }
         },
         {
@@ -70242,8 +71104,8 @@
           "signature": "(self, collector: RetentionCollector, admission: ArtifactAdmissionCoordinator, live_sources: Iterable[LiveReferenceSource], *, config: OrphanReconcilerConfig | None = …, clock: Callable[[], int] | None = …, data_class_resolver: Callable[[str], str | None] | None = …, declared_no_live_sources: bool = …, timer: Callable[[], float] = …, rmtree: Callable[[Path], None] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 351,
-            "start_line": 324
+            "end_line": 359,
+            "start_line": 332
           }
         },
         {
@@ -70271,8 +71133,8 @@
           "signature": "(self, extra_live: Iterable[ArtifactReference] = …) -> LiveReferences",
           "source_location": {
             "column": 4,
-            "end_line": 400,
-            "start_line": 360
+            "end_line": 408,
+            "start_line": 368
           }
         },
         {
@@ -70306,8 +71168,8 @@
           "signature": "(self, trigger: str, *, extra_live: Iterable[ArtifactReference] = …) -> OrphanReconcilePlan",
           "source_location": {
             "column": 4,
-            "end_line": 446,
-            "start_line": 410
+            "end_line": 454,
+            "start_line": 418
           }
         },
         {
@@ -70347,8 +71209,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, *, recover_pending: bool = …, extra_live: Iterable[ArtifactReference] = …) -> OrphanReconcileReport",
           "source_location": {
             "column": 4,
-            "end_line": 518,
-            "start_line": 457
+            "end_line": 526,
+            "start_line": 465
           }
         },
         {
@@ -70388,8 +71250,90 @@
           "signature": "(self, trigger: str, *, dry_run: bool = …, extra_live: Iterable[ArtifactReference] = …) -> OrphanReconcileReport",
           "source_location": {
             "column": 4,
-            "end_line": 545,
-            "start_line": 527
+            "end_line": 553,
+            "start_line": 535
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "quarantine_corrupt",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Iterable[ArtifactReference]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "extra_live"
+            }
+          ],
+          "qualified_name": "OrphanReconciler.quarantine_corrupt",
+          "return_annotation": "QuarantineReport",
+          "signature": "(self, *, extra_live: Iterable[ArtifactReference] = …) -> QuarantineReport",
+          "source_location": {
+            "column": 4,
+            "end_line": 658,
+            "start_line": 565
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_quarantine_recheck",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "OrphanCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "indexed"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pending_digests"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "live_digests"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            }
+          ],
+          "qualified_name": "OrphanReconciler._quarantine_recheck",
+          "return_annotation": "str | None",
+          "signature": "(self, target: OrphanCandidate, indexed: frozenset[str], pending_digests: frozenset[str], live_digests: frozenset[str], now: int) -> str | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 693,
+            "start_line": 668
           }
         },
         {
@@ -70411,8 +71355,8 @@
           "signature": "(self) -> tuple[OrphanDeleteAudit, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 558,
-            "start_line": 554
+            "end_line": 706,
+            "start_line": 702
           }
         },
         {
@@ -70440,8 +71384,8 @@
           "signature": "(self, audit_ids: Iterable[str]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 572,
-            "start_line": 567
+            "end_line": 720,
+            "start_line": 715
           }
         },
         {
@@ -70463,8 +71407,8 @@
           "signature": "(self) -> ArtifactTrash",
           "source_location": {
             "column": 4,
-            "end_line": 583,
-            "start_line": 580
+            "end_line": 731,
+            "start_line": 728
           }
         },
         {
@@ -70486,8 +71430,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 596,
-            "start_line": 592
+            "end_line": 744,
+            "start_line": 740
           }
         },
         {
@@ -70521,8 +71465,8 @@
           "signature": "(self, trigger: str, now: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 609,
-            "start_line": 604
+            "end_line": 757,
+            "start_line": 752
           }
         },
         {
@@ -70562,8 +71506,8 @@
           "signature": "(self, trigger: str, now: int, reason: str | None) -> OrphanReconcilePlan",
           "source_location": {
             "column": 4,
-            "end_line": 632,
-            "start_line": 617
+            "end_line": 780,
+            "start_line": 765
           }
         },
         {
@@ -70597,8 +71541,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, *, blocked: str | None) -> OrphanReconcileReport",
           "source_location": {
             "column": 4,
-            "end_line": 660,
-            "start_line": 640
+            "end_line": 808,
+            "start_line": 788
           }
         },
         {
@@ -70632,8 +71576,8 @@
           "signature": "(self, live: LiveReferences, now: int) -> _Scan | str",
           "source_location": {
             "column": 4,
-            "end_line": 715,
-            "start_line": 669
+            "end_line": 863,
+            "start_line": 817
           }
         },
         {
@@ -70655,8 +71599,8 @@
           "signature": "(self) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 733,
-            "start_line": 723
+            "end_line": 881,
+            "start_line": 871
           }
         },
         {
@@ -70708,8 +71652,8 @@
           "signature": "(self, key: str, indexed: frozenset[str], pending_digests: frozenset[str], live: LiveReferences, now: int) -> OrphanCandidate | None",
           "source_location": {
             "column": 4,
-            "end_line": 782,
-            "start_line": 742
+            "end_line": 930,
+            "start_line": 890
           }
         },
         {
@@ -70767,8 +71711,8 @@
           "signature": "(self, key: str, kind: str, digest: str | None, inspection: _Inspection, now: int, safe_reason: str) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 814,
-            "start_line": 790
+            "end_line": 962,
+            "start_line": 938
           }
         },
         {
@@ -70802,8 +71746,8 @@
           "signature": "(self, last_activity_ms: int | None, now: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 827,
-            "start_line": 822
+            "end_line": 975,
+            "start_line": 970
           }
         },
         {
@@ -70857,8 +71801,8 @@
           "signature": "(key: str, kind: str, digest: str | None, state: str, reason: str, inspection: _Inspection) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 855,
-            "start_line": 836
+            "end_line": 1003,
+            "start_line": 984
           }
         },
         {
@@ -70904,8 +71848,8 @@
           "signature": "(self, key: str, kind: str, digest: str | None, reason: str) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 868,
-            "start_line": 863
+            "end_line": 1016,
+            "start_line": 1011
           }
         },
         {
@@ -70939,8 +71883,8 @@
           "signature": "(self, path: Path, digest: str) -> _Inspection",
           "source_location": {
             "column": 4,
-            "end_line": 910,
-            "start_line": 877
+            "end_line": 1058,
+            "start_line": 1025
           }
         },
         {
@@ -70968,8 +71912,8 @@
           "signature": "(self, path: Path) -> _Inspection",
           "source_location": {
             "column": 4,
-            "end_line": 930,
-            "start_line": 918
+            "end_line": 1078,
+            "start_line": 1066
           }
         },
         {
@@ -70997,8 +71941,8 @@
           "signature": "(self, candidates: tuple[OrphanCandidate, ...]) -> tuple[OrphanCandidate, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 962,
-            "start_line": 939
+            "end_line": 1110,
+            "start_line": 1087
           }
         },
         {
@@ -71026,8 +71970,8 @@
           "signature": "(self, item: OrphanCandidate) -> OrphanCandidate",
           "source_location": {
             "column": 4,
-            "end_line": 993,
-            "start_line": 970
+            "end_line": 1141,
+            "start_line": 1118
           }
         },
         {
@@ -71055,8 +71999,8 @@
           "signature": "(self, candidates: tuple[OrphanCandidate, ...]) -> tuple[OrphanCandidate, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1008,
-            "start_line": 1001
+            "end_line": 1156,
+            "start_line": 1149
           }
         },
         {
@@ -71102,8 +72046,8 @@
           "signature": "(self, entries: Iterable[Any], pending_pairs: Iterable[tuple[str, str]], live: LiveReferences, targets: Iterable[Any]) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 1040,
-            "start_line": 1016
+            "end_line": 1188,
+            "start_line": 1164
           }
         },
         {
@@ -71131,8 +72075,8 @@
           "signature": "(self, trash: ArtifactTrash) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1059,
-            "start_line": 1048
+            "end_line": 1207,
+            "start_line": 1196
           }
         },
         {
@@ -71166,8 +72110,8 @@
           "signature": "(self, trash: ArtifactTrash, last: str | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1075,
-            "start_line": 1068
+            "end_line": 1223,
+            "start_line": 1216
           }
         },
         {
@@ -71225,8 +72169,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, live: LiveReferences, now: int, budget_end: float, trash: ArtifactTrash, applied: _Applied) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1126,
-            "start_line": 1084
+            "end_line": 1274,
+            "start_line": 1232
           }
         },
         {
@@ -71260,8 +72204,8 @@
           "signature": "(self, plan: OrphanReconcilePlan, applied: _Applied) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1148,
-            "start_line": 1134
+            "end_line": 1296,
+            "start_line": 1282
           }
         },
         {
@@ -71313,8 +72257,8 @@
           "signature": "(self, target: OrphanCandidate, indexed: frozenset[str], pending_digests: frozenset[str], live_digests: frozenset[str], now: int) -> tuple[str | None, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 1190,
-            "start_line": 1156
+            "end_line": 1338,
+            "start_line": 1304
           }
         },
         {
@@ -71360,8 +72304,8 @@
           "signature": "(self, target: OrphanCandidate, trigger: str, trash: ArtifactTrash, applied: _Applied) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1232,
-            "start_line": 1198
+            "end_line": 1380,
+            "start_line": 1346
           }
         },
         {
@@ -71389,8 +72333,8 @@
           "signature": "(self, artifact_type: str | None) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 1245,
-            "start_line": 1240
+            "end_line": 1393,
+            "start_line": 1388
           }
         },
         {
@@ -71420,8 +72364,8 @@
           "signature": "(trash: ArtifactTrash, created: set[str]) -> tuple[OrphanDeleteAudit, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 1261,
-            "start_line": 1255
+            "end_line": 1409,
+            "start_line": 1403
           }
         },
         {
@@ -71442,8 +72386,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1276,
-            "start_line": 1270
+            "end_line": 1424,
+            "start_line": 1418
           }
         },
         {
@@ -71471,8 +72415,8 @@
           "signature": "(intent: TrashIntent, *, recovered: bool) -> OrphanDeleteAudit",
           "source_location": {
             "column": 0,
-            "end_line": 1298,
-            "start_line": 1285
+            "end_line": 1446,
+            "start_line": 1433
           }
         },
         {
@@ -71494,8 +72438,8 @@
           "signature": "(path: Path) -> tuple[frozenset[str], dict[str, tuple[Any, ...]], list[int]] | str",
           "source_location": {
             "column": 0,
-            "end_line": 1329,
-            "start_line": 1307
+            "end_line": 1477,
+            "start_line": 1455
           }
         },
         {
@@ -71517,8 +72461,8 @@
           "signature": "(info: os.stat_result) -> tuple[Any, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 1339,
-            "start_line": 1338
+            "end_line": 1487,
+            "start_line": 1486
           }
         },
         {
@@ -71546,8 +72490,8 @@
           "signature": "(source: LiveReferenceSource, timeout_seconds: float) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 1361,
-            "start_line": 1349
+            "end_line": 1509,
+            "start_line": 1497
           }
         },
         {
@@ -71562,8 +72506,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1356,
-            "start_line": 1352
+            "end_line": 1504,
+            "start_line": 1500
           }
         },
         {
@@ -71591,8 +72535,53 @@
           "signature": "(reconciler: OrphanReconciler, *, extra_live: Iterable[ArtifactReference] = …) -> BudgetReclaimReport",
           "source_location": {
             "column": 0,
-            "end_line": 1433,
-            "start_line": 1373
+            "end_line": 1581,
+            "start_line": 1521
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "QuarantineReport",
+          "parameters": [],
+          "qualified_name": "QuarantineReport",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 1595,
+            "start_line": 1590
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_last_activity_ms",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "_last_activity_ms",
+          "return_annotation": "int | None",
+          "signature": "(path: Path) -> int | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 1614,
+            "start_line": 1604
           }
         }
       ]
@@ -88252,6 +89241,7 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.artifact_quarantine",
         "ai_game_player.artifact_store",
         "ai_game_player.artifact_trash",
         "ai_game_player.atomic_json",
@@ -88441,6 +89431,22 @@
           "line": 17,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.artifact_quarantine"
+          ],
+          "module": "ai_game_player.artifact_quarantine",
+          "names": [
+            {
+              "alias": null,
+              "name": "ArtifactQuarantine"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.artifact_trash"
           ],
           "module": "ai_game_player.artifact_trash",
@@ -88462,7 +89468,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 22,
+          "line": 23,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.artifact_store"
@@ -88486,7 +89492,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 27,
+          "line": 28,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.experience"
@@ -88502,7 +89508,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 28,
+          "line": 29,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.atomic_json"
@@ -88518,7 +89524,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 29,
+          "line": 30,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.bounded_file"
@@ -88534,7 +89540,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 30,
+          "line": 31,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_index"
@@ -88566,7 +89572,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 37,
+          "line": 38,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_planner"
@@ -88586,7 +89592,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 38,
+          "line": 39,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_policy"
@@ -88602,7 +89608,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 39,
+          "line": 40,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.retention_root_lock"
@@ -88627,7 +89633,7 @@
       "module": "ai_game_player.retention_collector",
       "path": "src/ai_game_player/retention_collector.py",
       "source_location": {
-        "end_line": 764,
+        "end_line": 773,
         "start_line": 1
       },
       "symbols": [
@@ -88649,8 +89655,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 54
+            "end_line": 56,
+            "start_line": 55
           }
         },
         {
@@ -88671,8 +89677,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 63,
-            "start_line": 62
+            "end_line": 64,
+            "start_line": 63
           }
         },
         {
@@ -88693,8 +89699,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 73,
-            "start_line": 72
+            "end_line": 74,
+            "start_line": 73
           }
         },
         {
@@ -88715,8 +89721,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 106,
-            "start_line": 80
+            "end_line": 107,
+            "start_line": 81
           }
         },
         {
@@ -88750,8 +89756,8 @@
           "signature": "(self, path: Path, *, max_bytes: int) -> bytes | None",
           "source_location": {
             "column": 4,
-            "end_line": 88,
-            "start_line": 88
+            "end_line": 89,
+            "start_line": 89
           }
         },
         {
@@ -88785,8 +89791,8 @@
           "signature": "(self, path: Path, document: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 97
+            "end_line": 98,
+            "start_line": 98
           }
         },
         {
@@ -88814,8 +89820,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 106,
-            "start_line": 106
+            "end_line": 107,
+            "start_line": 107
           }
         },
         {
@@ -88834,8 +89840,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 160,
-            "start_line": 113
+            "end_line": 161,
+            "start_line": 114
           }
         },
         {
@@ -88869,8 +89875,8 @@
           "signature": "(self, path: Path, *, max_bytes: int) -> bytes | None",
           "source_location": {
             "column": 4,
-            "end_line": 124,
-            "start_line": 121
+            "end_line": 125,
+            "start_line": 122
           }
         },
         {
@@ -88904,8 +89910,8 @@
           "signature": "(self, path: Path, document: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 138,
-            "start_line": 133
+            "end_line": 139,
+            "start_line": 134
           }
         },
         {
@@ -88933,8 +89939,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 150
+            "end_line": 161,
+            "start_line": 151
           }
         },
         {
@@ -88955,8 +89961,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 170,
-            "start_line": 168
+            "end_line": 171,
+            "start_line": 169
           }
         },
         {
@@ -88971,8 +89977,8 @@
           "signature": "() -> int",
           "source_location": {
             "column": 0,
-            "end_line": 180,
-            "start_line": 179
+            "end_line": 181,
+            "start_line": 180
           }
         },
         {
@@ -88994,8 +90000,8 @@
           "signature": "(method: Callable[..., _Result]) -> Callable[..., _Result]",
           "source_location": {
             "column": 0,
-            "end_line": 195,
-            "start_line": 189
+            "end_line": 196,
+            "start_line": 190
           }
         },
         {
@@ -89031,8 +90037,8 @@
           "signature": "(self: RetentionCollector, *args: Any, **kwargs: Any) -> _Result",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 191
+            "end_line": 194,
+            "start_line": 192
           }
         },
         {
@@ -89051,8 +90057,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 694,
-            "start_line": 208
+            "end_line": 701,
+            "start_line": 209
           }
         },
         {
@@ -89104,8 +90110,8 @@
           "signature": "(self, store: FileSystemArtifactStore, policy: RetentionPolicy, *, clock: Callable[[], int] = …, file_system: RetentionFileSystem | None = …, lock_timeout_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 233,
-            "start_line": 215
+            "end_line": 234,
+            "start_line": 216
           }
         },
         {
@@ -89127,8 +90133,8 @@
           "signature": "(self) -> bytes | None",
           "source_location": {
             "column": 4,
-            "end_line": 256,
-            "start_line": 248
+            "end_line": 257,
+            "start_line": 249
           }
         },
         {
@@ -89150,8 +90156,8 @@
           "signature": "(self) -> tuple[RetentionEntry, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 275,
-            "start_line": 271
+            "end_line": 276,
+            "start_line": 272
           }
         },
         {
@@ -89175,8 +90181,8 @@
           "signature": "(self) -> Iterator[float]",
           "source_location": {
             "column": 4,
-            "end_line": 290,
-            "start_line": 286
+            "end_line": 291,
+            "start_line": 287
           }
         },
         {
@@ -89200,8 +90206,8 @@
           "signature": "(self) -> RetentionSnapshot",
           "source_location": {
             "column": 4,
-            "end_line": 303,
-            "start_line": 301
+            "end_line": 304,
+            "start_line": 302
           }
         },
         {
@@ -89229,8 +90235,8 @@
           "signature": "(self, digest: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 321,
-            "start_line": 314
+            "end_line": 322,
+            "start_line": 315
           }
         },
         {
@@ -89272,8 +90278,8 @@
           "signature": "(self, reference: ArtifactReference, *, entry_id: str, protected: bool = …) -> RetentionEntry",
           "source_location": {
             "column": 4,
-            "end_line": 366,
-            "start_line": 334
+            "end_line": 367,
+            "start_line": 335
           }
         },
         {
@@ -89307,8 +90313,8 @@
           "signature": "(self, size_bytes: int, *, sha256: str | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 382,
-            "start_line": 375
+            "end_line": 383,
+            "start_line": 376
           }
         },
         {
@@ -89336,8 +90342,8 @@
           "signature": "(self, live_references: Iterable[ArtifactReference] = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 395,
-            "start_line": 392
+            "end_line": 396,
+            "start_line": 393
           }
         },
         {
@@ -89359,8 +90365,8 @@
           "signature": "(self) -> RetentionScan",
           "source_location": {
             "column": 4,
-            "end_line": 418,
-            "start_line": 410
+            "end_line": 419,
+            "start_line": 411
           }
         },
         {
@@ -89394,8 +90400,8 @@
           "signature": "(self, scan: RetentionScan, live_references: Iterable[ArtifactReference] = …) -> RetentionPlan",
           "source_location": {
             "column": 4,
-            "end_line": 450,
-            "start_line": 436
+            "end_line": 451,
+            "start_line": 437
           }
         },
         {
@@ -89423,8 +90429,8 @@
           "signature": "(self, live_references: Iterable[ArtifactReference] = …) -> RetentionPlan",
           "source_location": {
             "column": 4,
-            "end_line": 471,
-            "start_line": 468
+            "end_line": 472,
+            "start_line": 469
           }
         },
         {
@@ -89460,8 +90466,8 @@
           "signature": "(self, entry_id: str, protected: bool) -> RetentionEntry",
           "source_location": {
             "column": 4,
-            "end_line": 502,
-            "start_line": 481
+            "end_line": 503,
+            "start_line": 482
           }
         },
         {
@@ -89491,8 +90497,8 @@
           "signature": "(self, live_references: Iterable[ArtifactReference] = …) -> RetentionReport",
           "source_location": {
             "column": 4,
-            "end_line": 524,
-            "start_line": 514
+            "end_line": 525,
+            "start_line": 515
           }
         },
         {
@@ -89528,8 +90534,8 @@
           "signature": "(self, plan: RetentionPlan, index_fingerprint: str) -> RetentionReport",
           "source_location": {
             "column": 4,
-            "end_line": 566,
-            "start_line": 549
+            "end_line": 567,
+            "start_line": 550
           }
         },
         {
@@ -89557,8 +90563,8 @@
           "signature": "(self, digest: str) -> ArtifactMetadata",
           "source_location": {
             "column": 4,
-            "end_line": 592,
-            "start_line": 583
+            "end_line": 593,
+            "start_line": 584
           }
         },
         {
@@ -89592,8 +90598,8 @@
           "signature": "(self, entries: tuple[RetentionEntry, ...], *, use_cache: bool = …) -> StoreUsage",
           "source_location": {
             "column": 4,
-            "end_line": 645,
-            "start_line": 610
+            "end_line": 652,
+            "start_line": 611
           }
         },
         {
@@ -89621,8 +90627,8 @@
           "signature": "(self, digest: str) -> Path",
           "source_location": {
             "column": 4,
-            "end_line": 681,
-            "start_line": 655
+            "end_line": 688,
+            "start_line": 662
           }
         },
         {
@@ -89644,8 +90650,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 694,
-            "start_line": 690
+            "end_line": 701,
+            "start_line": 697
           }
         },
         {
@@ -89666,8 +90672,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 707,
-            "start_line": 703
+            "end_line": 716,
+            "start_line": 711
           }
         },
         {
@@ -89688,8 +90694,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 722,
-            "start_line": 719
+            "end_line": 731,
+            "start_line": 728
           }
         },
         {
@@ -89710,8 +90716,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 732,
-            "start_line": 730
+            "end_line": 741,
+            "start_line": 739
           }
         },
         {
@@ -89733,8 +90739,8 @@
           "signature": "(payload: bytes | None) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 748,
-            "start_line": 747
+            "end_line": 757,
+            "start_line": 756
           }
         },
         {
@@ -89756,8 +90762,8 @@
           "signature": "(references: Iterable[ArtifactReference]) -> frozenset[str]",
           "source_location": {
             "column": 0,
-            "end_line": 764,
-            "start_line": 758
+            "end_line": 773,
+            "start_line": 767
           }
         }
       ]
@@ -137487,6 +138493,1061 @@
             "column": 4,
             "end_line": 1100,
             "start_line": 1091
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.artifact_admission",
+        "ai_game_player.artifact_quarantine",
+        "ai_game_player.artifact_store",
+        "ai_game_player.artifact_trash",
+        "ai_game_player.experience",
+        "ai_game_player.orphan_reconciler",
+        "ai_game_player.retention_collector",
+        "ai_game_player.retention_index",
+        "ai_game_player.retention_policy",
+        "tests.test_retention_root_lock"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "uuid",
+          "names": [
+            {
+              "alias": null,
+              "name": "uuid"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_quarantine"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": null,
+              "name": "artifact_quarantine"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_admission"
+          ],
+          "module": "ai_game_player.artifact_admission",
+          "names": [
+            {
+              "alias": null,
+              "name": "ArtifactAdmissionCoordinator"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_quarantine"
+          ],
+          "module": "ai_game_player.artifact_quarantine",
+          "names": [
+            {
+              "alias": null,
+              "name": "QUARANTINE_DIRECTORY_NAME"
+            },
+            {
+              "alias": null,
+              "name": "STATE_PENDING"
+            },
+            {
+              "alias": null,
+              "name": "STATE_QUARANTINED"
+            },
+            {
+              "alias": null,
+              "name": "ArtifactQuarantine"
+            },
+            {
+              "alias": null,
+              "name": "QuarantineRecord"
+            },
+            {
+              "alias": null,
+              "name": "QuarantineRecordError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_store"
+          ],
+          "module": "ai_game_player.artifact_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "FileSystemArtifactStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_trash"
+          ],
+          "module": "ai_game_player.artifact_trash",
+          "names": [
+            {
+              "alias": null,
+              "name": "ArtifactTrash"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.experience"
+          ],
+          "module": "ai_game_player.experience",
+          "names": [
+            {
+              "alias": null,
+              "name": "ArtifactReference"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.orphan_reconciler"
+          ],
+          "module": "ai_game_player.orphan_reconciler",
+          "names": [
+            {
+              "alias": null,
+              "name": "LiveReferenceSnapshot"
+            },
+            {
+              "alias": null,
+              "name": "OrphanReconciler"
+            },
+            {
+              "alias": null,
+              "name": "OrphanReconcilerConfig"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 27,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_collector"
+          ],
+          "module": "ai_game_player.retention_collector",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionCollector"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 28,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_index"
+          ],
+          "module": "ai_game_player.retention_index",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionIndexError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 29,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.retention_policy"
+          ],
+          "module": "ai_game_player.retention_policy",
+          "names": [
+            {
+              "alias": null,
+              "name": "RetentionPolicy"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 30,
+          "local_dependencies": [
+            "tests.test_retention_root_lock"
+          ],
+          "module": "tests.test_retention_root_lock",
+          "names": [
+            {
+              "alias": null,
+              "name": "make_directory_link"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_artifact_quarantine",
+      "path": "tests/test_artifact_quarantine.py",
+      "source_location": {
+        "end_line": 448,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeClock",
+          "parameters": [],
+          "qualified_name": "FakeClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 52,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 43,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__call__",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 52,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StubSource",
+          "parameters": [],
+          "qualified_name": "StubSource",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 70,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "references"
+            }
+          ],
+          "qualified_name": "StubSource.__init__",
+          "return_annotation": "None",
+          "signature": "(self, references = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 61,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "snapshot",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StubSource.snapshot",
+          "return_annotation": "LiveReferenceSnapshot",
+          "signature": "(self) -> LiveReferenceSnapshot",
+          "source_location": {
+            "column": 4,
+            "end_line": 70,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "QuarantineCase",
+          "parameters": [],
+          "qualified_name": "QuarantineCase",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 167,
+            "start_line": 73
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCase.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "put",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "size"
+            }
+          ],
+          "qualified_name": "QuarantineCase.put",
+          "return_annotation": "str",
+          "signature": "(self, label: str, size: int = …) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 109,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "object_dir",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "digest"
+            }
+          ],
+          "qualified_name": "QuarantineCase.object_dir",
+          "return_annotation": "Path",
+          "signature": "(self, digest: str) -> Path",
+          "source_location": {
+            "column": 4,
+            "end_line": 118,
+            "start_line": 117
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "corrupt_metadata",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "digest"
+            }
+          ],
+          "qualified_name": "QuarantineCase.corrupt_metadata",
+          "return_annotation": "None",
+          "signature": "(self, digest: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "age",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "digest"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "age_ms"
+            }
+          ],
+          "qualified_name": "QuarantineCase.age",
+          "return_annotation": "None",
+          "signature": "(self, digest: str, age_ms: int = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 143,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "staticmethod"
+          ],
+          "kind": "method",
+          "name": "tree_bytes",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "QuarantineCase.tree_bytes",
+          "return_annotation": "dict[str, bytes]",
+          "signature": "(path: Path) -> dict[str, bytes]",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "quarantine_dir",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCase.quarantine_dir",
+          "return_annotation": "Path",
+          "signature": "(self) -> Path",
+          "source_location": {
+            "column": 4,
+            "end_line": 167,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [
+            "QuarantineCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "QuarantineCorruptTests",
+          "parameters": [],
+          "qualified_name": "QuarantineCorruptTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 329,
+            "start_line": 170
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_corrupt_object_blocks_measure_until_quarantined",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_corrupt_object_blocks_measure_until_quarantined",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 198,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fresh_corrupt_object_is_kept_within_grace",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_fresh_corrupt_object_is_kept_within_grace",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 214,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_payload_digest_mismatch_is_not_quarantined",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_payload_digest_mismatch_is_not_quarantined",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 230,
+            "start_line": 222
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_live_referenced_corrupt_object_is_not_quarantined",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_live_referenced_corrupt_object_is_not_quarantined",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 250,
+            "start_line": 238
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rename_failure_keeps_object_in_place",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_rename_failure_keeps_object_in_place",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 272,
+            "start_line": 258
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_record_limit_stops_quarantine",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_record_limit_stops_quarantine",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 290,
+            "start_line": 280
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_trash_sweep_does_not_touch_quarantine",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_trash_sweep_does_not_touch_quarantine",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 307,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_link_shard_is_not_quarantined",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineCorruptTests.test_link_shard_is_not_quarantined",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 329,
+            "start_line": 315
+          }
+        },
+        {
+          "bases": [
+            "QuarantineCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "QuarantineRecoveryTests",
+          "parameters": [],
+          "qualified_name": "QuarantineRecoveryTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 410,
+            "start_line": 332
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "record_for",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "digest"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            }
+          ],
+          "qualified_name": "QuarantineRecoveryTests.record_for",
+          "return_annotation": "QuarantineRecord",
+          "signature": "(self, digest: str, state: str) -> QuarantineRecord",
+          "source_location": {
+            "column": 4,
+            "end_line": 349,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pending_with_source_left_is_discarded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineRecoveryTests.test_pending_with_source_left_is_discarded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 366,
+            "start_line": 357
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pending_with_moved_entry_becomes_quarantined",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineRecoveryTests.test_pending_with_moved_entry_becomes_quarantined",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 387,
+            "start_line": 374
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_broken_record_fails_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineRecoveryTests.test_broken_record_fails_closed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 410,
+            "start_line": 395
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "QuarantineRecordTests",
+          "parameters": [],
+          "qualified_name": "QuarantineRecordTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 444,
+            "start_line": 413
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_record_rejects_contract_violations",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QuarantineRecordTests.test_record_rejects_contract_violations",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 444,
+            "start_line": 420
           }
         }
       ]

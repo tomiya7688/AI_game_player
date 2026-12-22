@@ -1,0 +1,448 @@
+import os
+import tempfile
+import time
+import unittest
+import uuid
+from pathlib import Path
+from unittest import mock
+
+from ai_game_player import artifact_quarantine
+from ai_game_player.artifact_admission import ArtifactAdmissionCoordinator
+from ai_game_player.artifact_quarantine import (
+    QUARANTINE_DIRECTORY_NAME,
+    STATE_PENDING,
+    STATE_QUARANTINED,
+    ArtifactQuarantine,
+    QuarantineRecord,
+    QuarantineRecordError,
+)
+from ai_game_player.artifact_store import FileSystemArtifactStore
+from ai_game_player.artifact_trash import ArtifactTrash
+from ai_game_player.experience import ArtifactReference
+from ai_game_player.orphan_reconciler import (
+    LiveReferenceSnapshot,
+    OrphanReconciler,
+    OrphanReconcilerConfig,
+)
+from ai_game_player.retention_collector import RetentionCollector
+from ai_game_player.retention_index import RetentionIndexError
+from ai_game_player.retention_policy import RetentionPolicy
+from tests.test_retention_root_lock import make_directory_link
+
+MEDIA_TYPE = "application/octet-stream"
+ARTIFACT_TYPE = "frame.raw"
+DAY_MS = 86_400_000
+
+
+class FakeClock:
+    # {
+    #   責務: [FakeClock: 試験用の固定時計を提供する]
+    #   フィールド: [now_ms: 現在のUNIX ms]
+    # }
+    def __init__(self) -> None:
+        self.now_ms = int(time.time() * 1000)
+
+    # {
+    #   責務: [__call__: 現在時刻を返す]
+    #   処理: [now_msをそのまま返す]
+    #   引数: [なし]
+    #   戻り値: [int: 現在のUNIX ms]
+    # }
+    def __call__(self) -> int:
+        return self.now_ms
+
+
+class StubSource:
+    # {
+    #   責務: [StubSource: 固定の参照集合を返す試験用のlive source]
+    #   フィールド: [references: 返す参照, complete: 完全に取れたか]
+    # }
+    def __init__(self, references=()) -> None:
+        self.references = tuple(references)
+
+    # {
+    #   責務: [snapshot: 固定の参照集合を完全な結果として返す]
+    #   処理: [references を LiveReferenceSnapshot に包む]
+    #   引数: [なし]
+    #   戻り値: [LiveReferenceSnapshot: 完全な参照集合]
+    # }
+    def snapshot(self) -> LiveReferenceSnapshot:
+        return LiveReferenceSnapshot("stub", self.references, True)
+
+
+class QuarantineCase(unittest.TestCase):
+    # {
+    #   責務: [QuarantineCase: 一時ディレクトリだけを使う隔離試験の共通準備を行う]
+    #   処理: [一時Store・時計・collector・reconcilerを作り、後始末を登録する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "store"
+        self.clock = FakeClock()
+        self.store = FileSystemArtifactStore(self.root)
+        self.collector = RetentionCollector(
+            self.store, RetentionPolicy(10_000, 100_000), clock=self.clock
+        )
+        self.admission = ArtifactAdmissionCoordinator(self.collector)
+        self.source = StubSource()
+        self.reconciler = OrphanReconciler(
+            self.collector,
+            self.admission,
+            [self.source],
+            config=OrphanReconcilerConfig(),
+            clock=self.clock,
+        )
+
+    # {
+    #   責務: [put: 未索引のArtifactを1件Storeへ書く]
+    #   処理: [labelから固定長のpayloadを作り、Storeへputする]
+    #   引数: [label: payloadの元になる1文字, size: payloadのbyte数]
+    #   戻り値: [str: digest]
+    # }
+    def put(self, label: str, size: int = 20) -> str:
+        payload = (label.encode("ascii") * size)[:size]
+        return self.store.put(
+            payload, media_type=MEDIA_TYPE, artifact_type=ARTIFACT_TYPE
+        ).sha256
+
+    # {
+    #   責務: [object_dir: digestのobject directoryを返す]
+    #   処理: [Storeの配置からpathを得る]
+    #   引数: [digest: 対象digest]
+    #   戻り値: [Path: object directory]
+    # }
+    def object_dir(self, digest: str) -> Path:
+        return Path(self.store.object_path(digest))
+
+    # {
+    #   責務: [corrupt_metadata: metadataを読めない内容に壊す]
+    #   処理: [metadata.jsonを不正なJSONで上書きする]
+    #   引数: [digest: 対象digest]
+    #   戻り値: [なし]
+    # }
+    def corrupt_metadata(self, digest: str) -> None:
+        (self.object_dir(digest) / "metadata.json").write_text(
+            "{not json", encoding="utf-8"
+        )
+
+    # {
+    #   責務: [age: object directoryの全entryを、現在からage_ms前の時刻に揃える]
+    #   処理: [os.utimeで全mtimeを過去へ設定する（grace判定の試験用）]
+    #   引数: [digest: 対象digest, age_ms: 経過ms]
+    #   戻り値: [なし]
+    # }
+    def age(self, digest: str, age_ms: int = 2 * DAY_MS) -> None:
+        when = (self.clock.now_ms - age_ms) / 1000
+        base = self.object_dir(digest)
+        for current, directories, files in os.walk(base):
+            for name in [*directories, *files]:
+                os.utime(os.path.join(current, name), (when, when))
+        os.utime(base, (when, when))
+
+    # {
+    #   責務: [tree_bytes: 指定directoryの全fileの内容を名前付きで読む]
+    #   処理: [os.walkで全fileのbytesを集める]
+    #   引数: [path: 対象directory]
+    #   戻り値: [dict: 相対path→bytes]
+    # }
+    @staticmethod
+    def tree_bytes(path: Path) -> dict[str, bytes]:
+        result: dict[str, bytes] = {}
+        for current, _, files in os.walk(path):
+            for name in files:
+                full = Path(current, name)
+                result[str(full.relative_to(path))] = full.read_bytes()
+        return result
+
+    # {
+    #   責務: [quarantine_dir: 隔離先directoryを返す]
+    #   処理: [rootからQUARANTINE_DIRECTORY_NAMEを結合する]
+    #   引数: [なし]
+    #   戻り値: [Path: 隔離先directory]
+    # }
+    def quarantine_dir(self) -> Path:
+        return self.root / QUARANTINE_DIRECTORY_NAME
+
+
+class QuarantineCorruptTests(QuarantineCase):
+    # {
+    #   責務: [test_corrupt_object_blocks_measure_until_quarantined: 破損object隔離で計測が再開することを確認する]
+    #   処理: [破損objectで計測が止まることを確かめ、隔離後に計測が成功し、bytesが隔離先に残ることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_corrupt_object_blocks_measure_until_quarantined(self) -> None:
+        digest = self.put("a")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        before = self.tree_bytes(self.object_dir(digest))
+        with self.assertRaises(RetentionIndexError):
+            self.collector.measure()
+
+        report = self.reconciler.quarantine_corrupt()
+
+        self.assertIsNone(report.blocked_reason)
+        self.assertEqual(len(report.quarantined), 1)
+        record = report.quarantined[0]
+        self.assertEqual(record.state, STATE_QUARANTINED)
+        self.assertEqual(record.sha256, digest)
+        self.assertFalse(os.path.lexists(self.object_dir(digest)))
+        moved = self.quarantine_dir() / record.id
+        self.assertEqual(self.tree_bytes(moved), before)
+        snapshot = self.collector.measure()
+        self.assertEqual(snapshot.usage.unindexed_bytes, 0)
+        self.assertEqual(snapshot.usage.quarantine_bytes, record.size_bytes)
+        self.assertEqual(snapshot.usage.total_bytes, record.size_bytes)
+
+    # {
+    #   責務: [test_fresh_corrupt_object_is_kept_within_grace: 猶予内の破損objectを動かさないことを確認する]
+    #   処理: [mtimeを新しいままにし、隔離されず、元の位置に残ることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_fresh_corrupt_object_is_kept_within_grace(self) -> None:
+        digest = self.put("b")
+        self.corrupt_metadata(digest)
+
+        report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.quarantined, ())
+        self.assertIn("within_grace", [reason for _, reason in report.skipped])
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+    # {
+    #   責務: [test_payload_digest_mismatch_is_not_quarantined: 全量ハッシュが要る破損を隔離対象にしないことを確認する]
+    #   処理: [payloadだけを書き換えてpayload_digest_mismatchにし、隔離されないことを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_payload_digest_mismatch_is_not_quarantined(self) -> None:
+        digest = self.put("c")
+        (self.object_dir(digest) / "payload").write_bytes(b"x" * 20)
+        self.age(digest)
+
+        report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.quarantined, ())
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+    # {
+    #   責務: [test_indexed_or_live_objects_are_not_quarantined: 参照中の破損objectを隔離しないことを確認する]
+    #   処理: [live sourceが参照するdigestを破損させ、隔離されず、liveとして見送られることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_live_referenced_corrupt_object_is_not_quarantined(self) -> None:
+        digest = self.put("d")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        self.source.references = (
+            ArtifactReference(f"sha256.{digest}", digest, MEDIA_TYPE, False),
+        )
+
+        report = self.reconciler.quarantine_corrupt()
+
+        # 参照中のobjectは計画の候補にならないか、候補でも見送られる。どちらでも移動してはならない。
+        self.assertEqual(report.quarantined, ())
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+    # {
+    #   責務: [test_rename_failure_keeps_object_in_place: 移動の失敗で元の位置が残り記録も残らないことを確認する]
+    #   処理: [os.renameを失敗させ、元のobjectが無傷で、記録が消え、skippedに理由が残ることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_rename_failure_keeps_object_in_place(self) -> None:
+        digest = self.put("e")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        before = self.tree_bytes(self.object_dir(digest))
+
+        with mock.patch.object(
+            artifact_quarantine.os, "rename", side_effect=OSError("denied")
+        ):
+            report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.quarantined, ())
+        self.assertIn("quarantine_failed", [reason for _, reason in report.skipped])
+        self.assertEqual(self.tree_bytes(self.object_dir(digest)), before)
+        self.assertEqual(ArtifactQuarantine(self.root).list_records(), ())
+
+    # {
+    #   責務: [test_record_limit_stops_quarantine: 記録数の上限で新規の隔離を止めることを確認する]
+    #   処理: [上限を0にし、隔離されず、破損objectが残り、capacity_reachedになることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_record_limit_stops_quarantine(self) -> None:
+        digest = self.put("f")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+
+        with mock.patch.object(artifact_quarantine, "MAX_QUARANTINE_RECORDS", 0):
+            report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.quarantined, ())
+        self.assertIn("capacity_reached", [reason for _, reason in report.skipped])
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+    # {
+    #   責務: [test_trash_sweep_does_not_touch_quarantine: trashの掃除が隔離先を消さないことを確認する]
+    #   処理: [隔離後にtrashをsweepし、隔離先のentryと記録が残ることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_trash_sweep_does_not_touch_quarantine(self) -> None:
+        digest = self.put("g")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        record = self.reconciler.quarantine_corrupt().quarantined[0]
+
+        ArtifactTrash(self.root).sweep()
+
+        self.assertTrue((self.quarantine_dir() / record.id).is_dir())
+        self.assertEqual(ArtifactQuarantine(self.root).list_records(), (record,))
+
+    # {
+    #   責務: [test_link_shard_is_not_quarantined: 形状が異常なshardを隔離対象にしないことを確認する]
+    #   処理: [shardをdirectory linkにして、その中の対象が隔離されず残ることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_link_shard_is_not_quarantined(self) -> None:
+        digest = "ab" + "0" * 62
+        target = Path(self.temp.name) / "elsewhere" / "ab"
+        target.mkdir(parents=True)
+        (target / digest).mkdir()
+        self.root.mkdir(parents=True, exist_ok=True)
+        try:
+            make_directory_link(self.root / "ab", target)
+        except OSError as error:
+            self.skipTest(f"directory link is unavailable: {error}")
+
+        report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.quarantined, ())
+        self.assertTrue((target / digest).is_dir())
+
+
+class QuarantineRecoveryTests(QuarantineCase):
+    # {
+    #   責務: [record_for: 試験用の隔離recordを作る]
+    #   処理: [digestと状態を指定して契約どおりのrecordを作る]
+    #   引数: [digest: 対象digest, state: pendingまたはquarantined]
+    #   戻り値: [QuarantineRecord: 試験用record]
+    # }
+    def record_for(self, digest: str, state: str) -> QuarantineRecord:
+        return QuarantineRecord(
+            id=uuid.uuid4().hex,
+            sha256=digest,
+            source=f"{digest[:2]}/{digest}",
+            size_bytes=1,
+            reason="metadata_invalid",
+            state=state,
+            created_at_ms=0,
+            quarantined_at_ms=5 if state == STATE_QUARANTINED else None,
+        )
+
+    # {
+    #   責務: [test_pending_with_source_left_is_discarded: 元が残るpending記録を消し、元は無傷にすることを確認する]
+    #   処理: [pending記録だけを作り、recoverで記録が消え、元のobjectが残ることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_pending_with_source_left_is_discarded(self) -> None:
+        digest = self.put("h")
+        quarantine = ArtifactQuarantine(self.root, clock=self.clock)
+        quarantine.ensure()
+        quarantine._write(self.record_for(digest, STATE_PENDING))
+
+        self.assertEqual(quarantine.recover(), 1)
+
+        self.assertEqual(quarantine.list_records(), ())
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+    # {
+    #   責務: [test_pending_with_moved_entry_becomes_quarantined: 移動済みのpending記録をquarantinedへ進めることを確認する]
+    #   処理: [元を移動先へ手動でrenameしてからrecoverし、状態がquarantinedになることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_pending_with_moved_entry_becomes_quarantined(self) -> None:
+        digest = self.put("i")
+        quarantine = ArtifactQuarantine(self.root, clock=self.clock)
+        quarantine.ensure()
+        record = self.record_for(digest, STATE_PENDING)
+        quarantine._write(record)
+        os.rename(self.object_dir(digest), self.quarantine_dir() / record.id)
+
+        quarantine.recover()
+
+        (restored,) = quarantine.list_records()
+        self.assertEqual(restored.state, STATE_QUARANTINED)
+        self.assertEqual(restored.quarantined_at_ms, self.clock.now_ms)
+        self.assertEqual(quarantine.quarantined_bytes(), 1)
+
+    # {
+    #   責務: [test_broken_record_fails_closed: 破損した記録が計測を止めることを確認する]
+    #   処理: [不正なJSONの記録を置き、list_recordsとmeasureが拒否し、隔離も止まることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_broken_record_fails_closed(self) -> None:
+        self.quarantine_dir().mkdir(parents=True)
+        (self.quarantine_dir() / f"{uuid.uuid4().hex}.json").write_text(
+            "{bad", encoding="utf-8"
+        )
+
+        with self.assertRaises(QuarantineRecordError):
+            ArtifactQuarantine(self.root).list_records()
+        with self.assertRaises(RetentionIndexError):
+            self.collector.measure()
+        digest = self.put("j")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        report = self.reconciler.quarantine_corrupt()
+        self.assertEqual(report.blocked_reason, "quarantine_unreadable")
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+
+class QuarantineRecordTests(unittest.TestCase):
+    # {
+    #   責務: [test_record_rejects_contract_violations: 契約外のrecordを生成時に拒否することを確認する]
+    #   処理: [不正な理由・状態・digestでQuarantineRecordErrorになることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_record_rejects_contract_violations(self) -> None:
+        valid = dict(
+            id=uuid.uuid4().hex,
+            sha256="a" * 64,
+            source="aa/" + "a" * 64,
+            size_bytes=1,
+            reason="metadata_invalid",
+            state=STATE_PENDING,
+            created_at_ms=0,
+        )
+        QuarantineRecord(**valid)
+        for override in (
+            {"reason": "payload_digest_mismatch"},
+            {"state": "swept"},
+            {"sha256": "A" * 64},
+            {"source": "../x"},
+            {"size_bytes": -1},
+        ):
+            with (
+                self.subTest(override=override),
+                self.assertRaises(QuarantineRecordError),
+            ):
+                QuarantineRecord(**{**valid, **override})
+        with self.assertRaises(QuarantineRecordError):
+            QuarantineRecord(**{**valid, "quarantined_at_ms": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

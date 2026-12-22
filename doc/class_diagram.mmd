@@ -180,6 +180,26 @@ classDiagram
         +_classify()
         +_emit()
     }
+    RetentionIndexError <|-- QuarantineRecordError
+    class QuarantineRecordError {
+    }
+    class QuarantineRecord {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class ArtifactQuarantine {
+        +__init__()
+        +ensure()
+        +list_records()
+        +quarantined_bytes()
+        +recover()
+        +quarantine()
+        +_record_count()
+        +_read_record()
+        +_write()
+        +_record_path()
+    }
     ValueError <|-- ArtifactIntegrityError
     class ArtifactIntegrityError {
     }
@@ -1837,6 +1857,8 @@ classDiagram
         +plan()
         +apply()
         +reconcile()
+        +quarantine_corrupt()
+        +_quarantine_recheck()
         +pending_audits()
         +acknowledge()
         +_trash()
@@ -1867,6 +1889,8 @@ classDiagram
         +_audits()
     }
     class _Applied {
+    }
+    class QuarantineReport {
     }
     class OutcomeAssessment {
     }
