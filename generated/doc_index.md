@@ -160,6 +160,7 @@
 | [`doc/design/issue-970-connection-capability-boundary.md`](../doc/design/issue-970-connection-capability-boundary.md) | Issue 970 ゲーム専用の接続検証と賢者ミスク自身の汎用攻略能力を分離する | ゲームとの接続部品（画面を取り、許可された入力を送る部品）は、ゲームの目的や攻略手順を決めません。 | #970 | 2026-12-10 |
 | [`doc/design/issue-971-xvfb-displayfd.md`](../doc/design/issue-971-xvfb-displayfd.md) | Issue 971 Xvfbの-displayfdで、外部のXサーバーとの競合窓を閉じる | これまでのSpdHostは、番号を確認してからXvfbを起動し、接続できたらXvfbの準備完了とみなしていました。 | #971 | 2026-12-10 |
 | [`doc/design/issue-974-slogan-enforcement.md`](../doc/design/issue-974-slogan-enforcement.md) | Issue 974 賢者ミスクの目的を、レビュー・設計・実装の確認項目にする | スローガンは972でREADMEと根本目標に書きました。 | #972 | 2026-12-09 |
+| [`doc/design/issue-978-t3-t4-plan.md`](../doc/design/issue-978-t3-t4-plan.md) | Issue 978 T3・T4（画面のみの自律攻略試験・未知ゲーム試験）の実施計画 | T4 の対象は、次の適格条件をすべて満たすものから選びます。 | #970 | 2026-12-22。 |
 | [`doc/design/issue-980-human-like-input.md`](../doc/design/issue-980-human-like-input.md) | Issue 980 入力を、賢者ミスク（おばけ）らしい動かし方にする | 今の入力（X11Driver）は、マウスを瞬間移動させて即クリックし、キーは押して離すだけです。 | #980 | 2026-12-10 |
 | [`doc/design/issue-981-target-from-screen.md`](../doc/design/issue-981-target-from-screen.md) | Issue 981 操作対象の位置を、固定座標表ではなく画面から見つける | 今のSPD操作（spd_ui_layout.py）は、「start」や「welcome」などのボタンを、固定の座標表で押しています。 | #981 | 2026-12-10 |
 | [`doc/design/issue-988-executor-state-dir.md`](../doc/design/issue-988-executor-state-dir.md) | Issue 988 ActionExecutor 実入力の状態保存先をcwdに依存させない | src/ai_game_player/action_executor.py の ActionExecutor.__init__ は、実入力かつ fail_safe_runtime 未指定のとき、保存… | - | - |
