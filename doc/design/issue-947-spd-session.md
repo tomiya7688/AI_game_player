@@ -76,6 +76,7 @@ runtime = composition.create_session_runtime(
   - クリックと待ちは扱いません。ID・種類・キー名が表と違う候補は拒否します。
   - `SafetyGuard`の予約キーの拒否と、Verifier・Action Safetyの判定はそのまま通ります。
 - 停止要求: 停止、再開前の古い実行、緊急停止を、対象確認の前後で確かめます。停止中は送りません。
+  最後の停止確認と実際の送信の間の隙間は残ります。確認と送信は分かれているためです。
   - F12の監視はWindowsだけです。Xvfbでの停止は`RunController`と`EmergencyStop`を使います。
 - fail-closed: 次の場合は何も送りません。
   - Sessionへ接続していない実行器を呼んだ場合です。
