@@ -34,48 +34,52 @@ ARTIFACT_TYPE = "frame.raw"
 DAY_MS = 86_400_000
 
 
+# {
+#   "責務": "試験用の固定時計を提供する",
+#   "フィールド": {"now_ms": "現在のUNIX ms"}
+# }
 class FakeClock:
-    # {
-    #   責務: [FakeClock: 試験用の固定時計を提供する]
-    #   フィールド: [now_ms: 現在のUNIX ms]
-    # }
     def __init__(self) -> None:
         self.now_ms = int(time.time() * 1000)
 
     # {
-    #   責務: [__call__: 現在時刻を返す]
-    #   処理: [now_msをそのまま返す]
-    #   引数: [なし]
-    #   戻り値: [int: 現在のUNIX ms]
+    #   "責務": "現在時刻を返す",
+    #   "処理": ["now_msをそのまま返す"],
+    #   "引数": [],
+    #   "戻り値": "int: 現在のUNIX ms"
     # }
     def __call__(self) -> int:
         return self.now_ms
 
 
+# {
+#   "責務": "固定の参照集合を返す試験用のlive sourceを提供する",
+#   "フィールド": {"references": "返す参照", "complete": "完全に取れたか"}
+# }
 class StubSource:
-    # {
-    #   責務: [StubSource: 固定の参照集合を返す試験用のlive source]
-    #   フィールド: [references: 返す参照, complete: 完全に取れたか]
-    # }
     def __init__(self, references=()) -> None:
         self.references = tuple(references)
 
     # {
-    #   責務: [snapshot: 固定の参照集合を完全な結果として返す]
-    #   処理: [references を LiveReferenceSnapshot に包む]
-    #   引数: [なし]
-    #   戻り値: [LiveReferenceSnapshot: 完全な参照集合]
+    #   "責務": "固定の参照集合を完全な結果として返す",
+    #   "処理": ["referencesをLiveReferenceSnapshotに包む"],
+    #   "引数": [],
+    #   "戻り値": "LiveReferenceSnapshot: 完全な参照集合"
     # }
     def snapshot(self) -> LiveReferenceSnapshot:
         return LiveReferenceSnapshot("stub", self.references, True)
 
 
+# {
+#   "責務": "一時ディレクトリだけを使う隔離試験の共通基底を提供する",
+#   "フィールド": []
+# }
 class QuarantineCase(unittest.TestCase):
     # {
-    #   責務: [QuarantineCase: 一時ディレクトリだけを使う隔離試験の共通準備を行う]
-    #   処理: [一時Store・時計・collector・reconcilerを作り、後始末を登録する]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "一時Store・時計・collector・reconcilerを作り、後始末を登録する",
+    #   "処理": ["一時ディレクトリにStoreを作る", "時計・collector・reconcilerを組み立てる", "後始末を登録する"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -97,10 +101,10 @@ class QuarantineCase(unittest.TestCase):
         )
 
     # {
-    #   責務: [put: 未索引のArtifactを1件Storeへ書く]
-    #   処理: [labelから固定長のpayloadを作り、Storeへputする]
-    #   引数: [label: payloadの元になる1文字, size: payloadのbyte数]
-    #   戻り値: [str: digest]
+    #   "責務": "未索引のArtifactを1件Storeへ書く",
+    #   "処理": ["labelから固定長のpayloadを作り、Storeへputする"],
+    #   "引数": {"label": "payloadの元になる1文字", "size": "payloadのbyte数"},
+    #   "戻り値": "str: digest"
     # }
     def put(self, label: str, size: int = 20) -> str:
         payload = (label.encode("ascii") * size)[:size]
@@ -109,19 +113,19 @@ class QuarantineCase(unittest.TestCase):
         ).sha256
 
     # {
-    #   責務: [object_dir: digestのobject directoryを返す]
-    #   処理: [Storeの配置からpathを得る]
-    #   引数: [digest: 対象digest]
-    #   戻り値: [Path: object directory]
+    #   "責務": "digestのobject directoryを返す",
+    #   "処理": ["Storeの配置からpathを得る"],
+    #   "引数": {"digest": "対象digest"},
+    #   "戻り値": "Path: object directory"
     # }
     def object_dir(self, digest: str) -> Path:
         return Path(self.store.object_path(digest))
 
     # {
-    #   責務: [corrupt_metadata: metadataを読めない内容に壊す]
-    #   処理: [metadata.jsonを不正なJSONで上書きする]
-    #   引数: [digest: 対象digest]
-    #   戻り値: [なし]
+    #   "責務": "metadataを読めない内容に壊す",
+    #   "処理": ["metadata.jsonを不正なJSONで上書きする"],
+    #   "引数": {"digest": "対象digest"},
+    #   "戻り値": []
     # }
     def corrupt_metadata(self, digest: str) -> None:
         (self.object_dir(digest) / "metadata.json").write_text(
@@ -129,10 +133,10 @@ class QuarantineCase(unittest.TestCase):
         )
 
     # {
-    #   責務: [age: object directoryの全entryを、現在からage_ms前の時刻に揃える]
-    #   処理: [os.utimeで全mtimeを過去へ設定する（grace判定の試験用）]
-    #   引数: [digest: 対象digest, age_ms: 経過ms]
-    #   戻り値: [なし]
+    #   "責務": "object directoryの全entryを、現在からage_ms前の時刻に揃える",
+    #   "処理": ["os.utimeで全mtimeを過去へ設定する（grace判定の試験用）"],
+    #   "引数": {"digest": "対象digest", "age_ms": "経過ms"},
+    #   "戻り値": []
     # }
     def age(self, digest: str, age_ms: int = 2 * DAY_MS) -> None:
         when = (self.clock.now_ms - age_ms) / 1000
@@ -143,10 +147,10 @@ class QuarantineCase(unittest.TestCase):
         os.utime(base, (when, when))
 
     # {
-    #   責務: [tree_bytes: 指定directoryの全fileの内容を名前付きで読む]
-    #   処理: [os.walkで全fileのbytesを集める]
-    #   引数: [path: 対象directory]
-    #   戻り値: [dict: 相対path→bytes]
+    #   "責務": "指定directoryの全fileの内容を名前付きで読む",
+    #   "処理": ["os.walkで全fileのbytesを集める"],
+    #   "引数": {"path": "対象directory"},
+    #   "戻り値": "dict: 相対path→bytes"
     # }
     @staticmethod
     def tree_bytes(path: Path) -> dict[str, bytes]:
@@ -158,15 +162,19 @@ class QuarantineCase(unittest.TestCase):
         return result
 
     # {
-    #   責務: [quarantine_dir: 隔離先directoryを返す]
-    #   処理: [rootからQUARANTINE_DIRECTORY_NAMEを結合する]
-    #   引数: [なし]
-    #   戻り値: [Path: 隔離先directory]
+    #   "責務": "隔離先directoryを返す",
+    #   "処理": ["rootからQUARANTINE_DIRECTORY_NAMEを結合する"],
+    #   "引数": [],
+    #   "戻り値": "Path: 隔離先directory"
     # }
     def quarantine_dir(self) -> Path:
         return self.root / QUARANTINE_DIRECTORY_NAME
 
 
+# {
+#   "責務": "壊れた未索引objectの隔離と、その後の計測再開を確かめる試験をまとめる",
+#   "フィールド": []
+# }
 class QuarantineCorruptTests(QuarantineCase):
     # {
     #   責務: [test_corrupt_object_blocks_measure_until_quarantined: 破損object隔離で計測が再開することを確認する]
@@ -329,12 +337,16 @@ class QuarantineCorruptTests(QuarantineCase):
         self.assertTrue((target / digest).is_dir())
 
 
+# {
+#   "責務": "途中で止まった隔離からの回復を確かめる試験をまとめる",
+#   "フィールド": []
+# }
 class QuarantineRecoveryTests(QuarantineCase):
     # {
-    #   責務: [record_for: 試験用の隔離recordを作る]
-    #   処理: [digestと状態を指定して契約どおりのrecordを作る]
-    #   引数: [digest: 対象digest, state: pendingまたはquarantined]
-    #   戻り値: [QuarantineRecord: 試験用record]
+    #   "責務": "試験用の隔離recordを作る",
+    #   "処理": ["digestと状態を指定して契約どおりのrecordを作る"],
+    #   "引数": {"digest": "対象digest", "state": "pendingまたはquarantined"},
+    #   "戻り値": "QuarantineRecord: 試験用record"
     # }
     def record_for(self, digest: str, state: str) -> QuarantineRecord:
         return QuarantineRecord(
@@ -410,6 +422,10 @@ class QuarantineRecoveryTests(QuarantineCase):
         self.assertTrue(self.object_dir(digest).is_dir())
 
 
+# {
+#   "責務": "QuarantineRecordの契約（形式・値の検証）を確かめる試験をまとめる",
+#   "フィールド": []
+# }
 class QuarantineRecordTests(unittest.TestCase):
     # {
     #   責務: [test_record_rejects_contract_violations: 契約外のrecordを生成時に拒否することを確認する]

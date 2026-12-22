@@ -553,14 +553,16 @@ class OrphanReconciler:
         return report
 
     # {
-    #   責務: [quarantine_corrupt: 検査で確定した壊れた未索引objectを、削除せず隔離先へ移す]
-    #   処理: [1: 計画のcorrupt候補から隔離理由に該当するobjectだけを選ぶ
-    #     2: root lock内で索引・pending・live・形状・grace・理由を再確認し、通ったものを隔離する
-    #     3: 1回の件数上限と、lock保持時間の上限を守り、残りは次回に回す]
-    #   引数: [extra_live: 追加の参照（呼出時に1回だけ実体化する）]
-    #   戻り値: [QuarantineReport: 隔離した記録・見送りの理由・blocked_reason]
-    #   エラー: [RetentionLockTimeoutError: root lock期限超過, RetentionRootUnsafeError: 隔離先がlink等]
-    #   副作用: [隔離先へ移動し記録を書く。削除はしない。移動に失敗した対象は元の位置に残る]
+    #   "責務": "検査で確定した壊れた未索引objectを、削除せず隔離先へ移す",
+    #   "処理": [
+    #     "1: 計画のcorrupt候補から隔離理由に該当するobjectだけを選ぶ",
+    #     "2: root lock内で索引・pending・live・形状・grace・理由を再確認し、通ったものを隔離する",
+    #     "3: 1回の件数上限と、lock保持時間の上限を守り、残りは次回に回す"
+    #   ],
+    #   "引数": {"extra_live": "追加の参照（呼出時に1回だけ実体化する）"},
+    #   "戻り値": "QuarantineReport: 隔離した記録・見送りの理由・blocked_reason",
+    #   "エラー": "root lock期限超過はRetentionLockTimeoutError、隔離先がlink等はRetentionRootUnsafeError",
+    #   "副作用": "隔離先へ移動し記録を書く。削除はしない。移動に失敗した対象は元の位置に残る"
     # }
     def quarantine_corrupt(
         self, *, extra_live: Iterable[ArtifactReference] = ()
@@ -658,12 +660,20 @@ class OrphanReconciler:
         )
 
     # {
-    #   責務: [_quarantine_recheck: 隔離の直前に、対象が今も隔離条件を満たすか再確認する]
-    #   処理: [索引・pending・liveに無いこと、形状検査の理由が計画時と同じ破損であること、
-    #     最終活動からgraceが経過し未来時刻でないことを順に確認する]
-    #   引数: [target: 計画時の候補, indexed: 索引のdigest, pending_digests: pendingのdigest,
-    #     live_digests: live参照のdigest, now: 現在ms]
-    #   戻り値: [str | None: 見送り理由（Noneなら隔離してよい）]
+    #   "責務": "隔離の直前に、対象が今も隔離条件を満たすか再確認する",
+    #   "処理": [
+    #     "索引・pending・liveに無いことを確認する",
+    #     "形状検査の理由が計画時と同じ破損であることを確認する",
+    #     "最終活動からgraceが経過し未来時刻でないことを確認する"
+    #   ],
+    #   "引数": {
+    #     "target": "計画時の候補",
+    #     "indexed": "索引のdigest",
+    #     "pending_digests": "pendingのdigest",
+    #     "live_digests": "live参照のdigest",
+    #     "now": "現在ms"
+    #   },
+    #   "戻り値": "str | None: 見送り理由（Noneなら隔離してよい）"
     # }
     def _quarantine_recheck(
         self,
@@ -1582,9 +1592,14 @@ def reclaim_budget(
 
 
 # {
-#   責務: [QuarantineReport: 壊れた未索引objectの隔離操作の結果を返す]
-#   フィールド: [plan_version: 計画の状態版（計画を作れなければNone）, blocked_reason: 全体を止めた理由（Noneは止めていない）,
-#     quarantined: 隔離したrecord, skipped: 見送った対象と理由, stopped_by_lock_budget: lock時間の上限で打切ったか]
+#   "責務": "壊れた未索引objectの隔離操作の結果を返す",
+#   "フィールド": {
+#     "plan_version": "計画の状態版（計画を作れなければNone）",
+#     "blocked_reason": "全体を止めた理由（Noneは止めていない）",
+#     "quarantined": "隔離したrecord",
+#     "skipped": "見送った対象と理由",
+#     "stopped_by_lock_budget": "lock時間の上限で打切ったか"
+#   }
 # }
 @dataclass(frozen=True)
 class QuarantineReport:
@@ -1596,10 +1611,10 @@ class QuarantineReport:
 
 
 # {
-#   責務: [_last_activity_ms: object directory内の最新のmtimeをミリ秒で返す（隔離のgrace判定用）]
-#   処理: [directory自身と配下の全entryのlstatを読み、最大のmtimeを取る。読めなければNone]
-#   引数: [path: object directory]
-#   戻り値: [int | None: 最終活動のUNIX ms、取得できなければNone]
+#   "責務": "object directory内の最新のmtimeをミリ秒で返す（隔離のgrace判定用）",
+#   "処理": ["directory自身と配下の全entryのlstatを読み、最大のmtimeを取る。読めなければNone"],
+#   "引数": {"path": "object directory"},
+#   "戻り値": "int | None: 最終活動のUNIX ms、取得できなければNone"
 # }
 def _last_activity_ms(path: Path) -> int | None:
     latest: int | None = None
