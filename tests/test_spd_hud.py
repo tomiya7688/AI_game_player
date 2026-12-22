@@ -181,6 +181,12 @@ class SpdHudTest(unittest.TestCase):
         self.assertNotIn("hp", recognition.values)
         self.assertEqual(recognition.values["experience"], 0)
 
+    # {
+    #   "責務": "盾の値を与えて学習した認識部を返す試験用の補助",
+    #   "処理": ["通常の学習済みの認識部を作る", "盾の画面を盾の値2で学習する"],
+    #   "引数": [],
+    #   "戻り値": ["SpdHudRecognizer"]
+    # }
     def shield_learned(self):
         recognizer = self.learned()
         # 盾の値を与えた学習で「+」を含む字形を覚える
