@@ -528,6 +528,7 @@ classDiagram
     class CapturedObservationSource {
         +__init__()
         +read()
+        +frame_for()
         +read_fresh()
     }
     class PredictionInput {
@@ -1979,6 +1980,17 @@ classDiagram
         +__init__()
         +run()
         +_build_envelope()
+    }
+    class PerceptionResult {
+    }
+    class PerceptionStage {
+        +__init__()
+        +last_result()
+        +apply()
+        +_submit()
+        +_run()
+        +_recognize()
+        +close()
     }
     class PerceptualHasher {
         +hash()
