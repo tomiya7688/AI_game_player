@@ -151,6 +151,13 @@ TTLは1〜600000msだけを受け付けます（#882）。禁止の重み-1.0は
 - `status`が`failed`か`cancelled`の呼出しは、`PriorCompiler`を呼びません。`adoption`は`not_applicable`、`error_code`は#879の固定codeです。
 - 理由コードは応答の本文を含みません。件数だけを数えます。
 
+呼び出し側（#879）は、不合格を次の2通りに分けて扱います。どちらもミクロ層はBaselineで続けます。
+
+| `adoption` | #879での扱い | 根拠 |
+|---|---|---|
+| `rejected_invalid` | 失敗として消費します。同じ消費キーでは再呼出ししません | #879の手順6、#864のスキーマ違反の行 |
+| `rejected_binding`・`rejected_expired` | 破棄として記録し、連続破棄の数に入れます。追従の呼出しは最大1回です | #879の手順5・8、#864の結果の破棄 |
+
 ## 手順
 
 ### 作成
@@ -173,6 +180,7 @@ TTLは提出時から数えます。#879の手順5は、受理時点でTTLが切
 3. `current`が`None`ではなく、`prior.binding`と4項目すべてが一致します。
 4. `now_ms < prior.expires_at_ms`です。
 
+- `confirmed_state_class`が空の時（未確定）は、呼び出し側は`current`を`None`にします。
 - `current.state_class`には`confirmed_state_class`を入れます（#877）。場面の変化は、連続2観測で確定します。確定前の1観測では、priorは有効のままです。
 - 呼び出し側は、`MacroTriggerMonitor.observe`の後に`current`を作ります。
 - `None`の場合、ミクロ層はKnowledgeとBaselineだけで判断します。
@@ -238,6 +246,8 @@ TTLは提出時から数えます。#879の手順5は、受理時点でTTLが切
 | 呼出し制御と`request_id`の検査 | #879 |
 | 禁止の項目を持つ応答schema | 別Issue（#443の出力schemaの版を上げる時） |
 | 重みとTTLの実測 | #881 |
+
+Issue #878の本文は、`PriorCompiler`と型付きの`EphemeralEvidence`を同じ内容に挙げています。このため型は本Issueで定義します。
 
 次の2点を#882へ引き継ぎます。
 
