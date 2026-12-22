@@ -24,13 +24,13 @@ EVALUATED = "2026-12-22T00:30:00Z"
 POLICY = EvaluationPolicy(min_scored_per_group=10)
 
 
+# {
+#   "責務": "_artifact: 負例prototypeを持つChallengerを作る（試験の共通入力）",
+#   "処理": "overconfident(1,2,3)の提案からprototype戦略の候補を選び、Challengerにする",
+#   "引数": [],
+#   "戻り値": "ChallengerArtifact（strategyはprototype）"
+# }
 def _artifact():
-    # {
-    #   "責務": "_artifact: 負例prototypeを持つChallengerを作る（試験の共通入力）",
-    #   "処理": "overconfident(1,2,3)の提案からprototype戦略の候補を選び、Challengerにする",
-    #   "引数": [],
-    #   "戻り値": "ChallengerArtifact（strategyはprototype）"
-    # }
     artifact = build_challenger(
         proposals_for(overconfident(1, 2, 3)).proposals[1], DECISION, created_at=TIME
     )
@@ -38,13 +38,13 @@ def _artifact():
     return artifact
 
 
+# {
+#   "責務": "_cases: prototypeの負例と同じrefの症例と、それ以外の症例を群つきで作る",
+#   "処理": "target: ref 1..3（負例）+ 9件の正例, regression: 12件の正例。信号は0.9",
+#   "引数": {"negative_outcome": "負例refの結果", "positive_outcome": "それ以外の結果"},
+#   "戻り値": "list[EvaluationCase]"
+# }
 def _cases(negative_outcome="failure", positive_outcome="success"):
-    # {
-    #   "責務": "_cases: prototypeの負例と同じrefの症例と、それ以外の症例を群つきで作る",
-    #   "処理": "target: ref 1..3（負例）+ 9件の正例, regression: 12件の正例。信号は0.9",
-    #   "引数": {"negative_outcome": "負例refの結果", "positive_outcome": "それ以外の結果"},
-    #   "戻り値": "list[EvaluationCase]"
-    # }
     negatives = [
         EvaluationCase(
             case(n, decision_expected_success=0.9, outcome=negative_outcome), "target"
@@ -75,13 +75,13 @@ def _cases(negative_outcome="failure", positive_outcome="success"):
 #   }
 # }
 class PredictWithPrototypesTest(unittest.TestCase):
+    # {
+    #   "責務": "setUp: 試験ごとにprototype戦略のChallengerを作り直す",
+    #   "処理": "_artifactを呼び、self.artifactに入れる",
+    #   "引数": [],
+    #   "戻り値": "[]"
+    # }
     def setUp(self):
-        # {
-        #   "責務": "setUp: 試験ごとにprototype戦略のChallengerを作り直す",
-        #   "処理": "_artifactを呼び、self.artifactに入れる",
-        #   "引数": [],
-        #   "戻り値": "[]"
-        # }
         self.artifact = _artifact()
 
     def test_predict_with_prototypes_uses_only_the_reference_and_signal(self):
