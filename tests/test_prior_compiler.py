@@ -88,7 +88,17 @@ def _compile(result: object, **overrides: object) -> CompileResult:
     return PriorCompiler(ttl_ms=TTL_MS, id_factory=_fixed_id).compile(**args)  # type: ignore[arg-type]
 
 
+# {
+#   "責務": {"PriorCompilerTest": "PriorCompiler の受入試験。応答の採用・不採用の理由コードと、reason の非保持を確かめる。"},
+#   "フィールド": {"なし": "unittest.TestCase の既定の状態だけを使う"}
+# }
 class PriorCompilerTest(unittest.TestCase):
+    # {
+    #   "責務": "結果が不採用で、理由コードが期待どおりであることを確かめる。",
+    #   "処理": ["prior が None であることを確かめる", "理由コードが期待と一致することを確かめる"],
+    #   "引数": {"result": "検証の結果", "code": "期待する理由コード"},
+    #   "戻り値": []
+    # }
     def assertRejected(self, result: CompileResult, code: PriorRejectionCode) -> None:
         self.assertIsNone(result.prior)
         assert result.rejection is not None

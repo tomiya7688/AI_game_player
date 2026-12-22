@@ -54,6 +54,10 @@ def _prior(binding: MacroBinding, expires_at_ms: int = 5_000) -> StrategicPrior:
     )
 
 
+# {
+#   "責務": {"StrategicPriorTest": "StrategicPrior・EphemeralEvidence・active_evidence の受入試験。結び付け、期限、型の規則を確かめる。"},
+#   "フィールド": {"なし": "unittest.TestCase の既定の状態だけを使う"}
+# }
 class StrategicPriorTest(unittest.TestCase):
     def test_bound_and_fresh_prior_maps_to_exact_evidence(self) -> None:
         binding = _binding(turn_id="t1")

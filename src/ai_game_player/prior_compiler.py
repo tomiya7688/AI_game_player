@@ -202,16 +202,8 @@ def _filter_categories(
 
 
 # {
-#   "責務": "マクロ判断の応答を検証し、合格なら StrategicPrior を、不合格なら理由コードを返す。",
-#   "処理": ["request_id を識別子として検査する", "結び付けを検査する（終了・世代・場面・目標・手番）", "期限を検査する", "形、件数、重なり、空、目標、候補の順に検査する", "合格した時だけ StrategicPrior を作る"],
-#   "引数": {
-#     "request_id": "現行の要求の識別子", "result": "応答の result（status が ok のもの）",
-#     "requested": "提出時の MacroBinding", "current": "受理時の MacroBinding",
-#     "submitted_at_ms": "提出時の単調時計（ミリ秒）", "now_ms": "受理時の単調時計（ミリ秒）",
-#     "candidate_categories": "現在の許可候補が持つ意味カテゴリの集合", "terminal": "終了状態か"
-#   },
-#   "戻り値": {"CompileResult": "採用した prior、または不採用の理由コード"},
-#   "エラー": {"ValueError": "request_id や結び付け、時刻が規則に反する（呼び出し側の誤り）"}
+#   "責務": {"PriorCompiler": "マクロ判断の応答を検証し、合格なら StrategicPrior を、不合格なら理由コードを返す。LLM は呼ばない。"},
+#   "フィールド": {"_ttl_ms": "prior の有効時間（ミリ秒）", "_id_factory": "prior_id の採番関数"}
 # }
 class PriorCompiler:
     # {
