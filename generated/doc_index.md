@@ -160,6 +160,7 @@
 | [`doc/design/issue-944-hud-threshold.md`](../doc/design/issue-944-hud-threshold.md) | Issue 944 HUDの確信度の閾値0.99を、1位と2位の差で決め直す | 注記: 実機での読める率・誤読率の表は 937 の測定が要るため、本作業では未確認として残す。 | - | - |
 | [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
 | [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
+| [`doc/design/issue-947-spd-session.md`](../doc/design/issue-947-spd-session.md) | Issue 947 SPD部品を標準Sessionへ接続する | SPDの部品を、Playerの標準の操作経路（観察→判断→操作）へつなぎます。 | #947 | 2026-12-22 |
 | [`doc/design/issue-948-win-record.md`](../doc/design/issue-948-win-record.md) | Issue 948 SPDの勝利の記録の確認 | win が true の記録が勝利として読めることを、実機を使わずに確かめます。 | #957 | 2026-12-22。 |
 | [`doc/design/issue-951-skip-count.md`](../doc/design/issue-951-skip-count.md) | Issue 951 テストの skip 件数を集計し、増加を検知する | tests/ には skip を使う箇所が84件（40ファイル）あります。 | - | - |
 | [`doc/design/issue-952-fail-safe-diagnostics.md`](../doc/design/issue-952-fail-safe-diagnostics.md) | Issue 952 fail-safe 経路で握りつぶされた例外を診断に残す | grep -n "except" src/ai_game_player/fail_safe_runtime.py と grep -n -B1 "pass$" の結果、握りつぶしは次の9箇所である。 | - | - |
