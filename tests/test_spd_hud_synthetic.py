@@ -113,6 +113,12 @@ class SyntheticRecognitionTest(unittest.TestCase):
 
 
 class SmokeToolTest(unittest.TestCase):
+    # {
+    #   "責務": "煙試験の道具の認識部を、差の閾値0のlenient_recognizerへ差し替える",
+    #   "処理": ["mock.patch.objectでSpdHudRecognizerの差し替えを開始する", "テスト終了後に差し替えを戻すようcleanupへ登録する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def setUp(self):
         # 規則の変更（#944）: 煙試験の道具は既定の認識部を使う。合成の字形は近いため、差の閾値0の認識部へ差し替える
         patcher = mock.patch.object(

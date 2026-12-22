@@ -278,6 +278,12 @@ class SpdHudTest(unittest.TestCase):
         strict.learn(screen("20/20"), state())
         self.assertNotIn("hp", strict.recognize(pixels, 0.0).values)
 
+    # {
+    #   "責務": "数値「20/20」の画面で学習済みの認識部を作る",
+    #   "処理": ["既定の閾値で SpdHudRecognizer を作る", "20/20の画面と状態で学習する", "学習済みの認識部を返す"],
+    #   "引数": [],
+    #   "戻り値": {"recognizer": "hpの字形を学習したSpdHudRecognizer"}
+    # }
     def learned_hp20(self):
         recognizer = SpdHudRecognizer()
         recognizer.learn(screen("20/20"), state())
