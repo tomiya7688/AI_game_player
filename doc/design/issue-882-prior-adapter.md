@@ -86,7 +86,7 @@ flowchart LR
 | `prior_id` | str | `macro.`と32桁の16進。乱数で採番します |
 | `request_id` | str | 小文字の識別子、128文字まで |
 | `provenance` | str | `macro`固定 |
-| `category_weights` | `tuple[tuple[SemanticCategory, float], ...]` | 重複なし、8件まで（`unknown`は不可）、値は[-1,1] |
+| `category_weights` | `tuple[tuple[SemanticCategory, float], ...]` | 重複があれば拒否、8件まで（`unknown`は不可）、値は[-1,1]。禁止と重なるカテゴリは禁止を優先 |
 | `forbidden_categories` | `frozenset[SemanticCategory]` | 8件まで（`unknown`は不可） |
 | `state_class` | str | #877の値、64文字まで |
 | `episode_generation` | int | 0以上 |
@@ -146,6 +146,9 @@ flowchart LR
 
 - `macro.status`は`applied`か`fallback`です。
   `reason`は`missing`、`expired`、`binding_mismatch`、`all_excluded`、`source_unavailable`のどれかです。
+  `applied`では`reason`を持ちません。`reason`があるのは`fallback`の時だけです。
+  読込みに失敗した場合は`fallback`と`source_unavailable`です。`fallback`ではmacroの重みを合成しません。
+  priorが一度も渡されていないstepは、`macro`の項目自体を出しません。
 - 投影の`status`は、Knowledgeの状態のままにします。
 - Baselineは、判断IDが一致すれば、`status`に関係なく`effective_priors`を使います。
 - `provider.py`のRule判断は、入口の条件を`effective_priors`の有無の判定へ変えます。
@@ -233,7 +236,7 @@ flowchart LR
 - 読出し関数は、失効後の`decided`から2つのカテゴリ配列を除いて返します。重みは保存していません。
 - #875は、失効時に要約を記録から消すと定めています。追記だけのログでは、行の削除はできません。
 - 本書は、カテゴリ名（固定の9値）を画面由来でない情報として残します。読出しでは返しません。
-- この点は、#875の設計と文言を合わせる必要があります（Decision-Gaps）。
+- #875の設計も、記録は追記専用で要約を持たない形に合わせています。失効後に残るのは固定のカテゴリ名だけです。
 
 ## 統合の責務境界
 
