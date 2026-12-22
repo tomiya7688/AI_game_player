@@ -7,6 +7,8 @@ import tempfile
 import threading
 import time
 import unittest
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from ai_game_player.admission_pending_store import (
@@ -428,22 +430,50 @@ class ConcurrencyTest(AdmissionTestCase):
             admitter = self.make_coordinator(policy=policy)
             new = payload_of("b", 80)
             admit_results: list = []
+            # admitがロック取得へ進んだことを試験側で確定させるため、取得関数を包んで合図を出す。
+            admit_about_to_lock = threading.Event()
+            original_lock = admitter.collector.coordination_lock
+
+            @contextmanager
+            def signalling_lock() -> Iterator[float]:
+                # {
+                #   "責務": "admitのロック取得直前に合図を出し、元のロック取得へ委譲する",
+                #   "処理": "Eventをsetしてから元のcoordination_lockに入り、waited_msをそのまま返す",
+                #   "引数": [],
+                #   "戻り値": ["ロック取得までの待ち時間（ミリ秒）"],
+                #   "補足": "製品コードは変えず、試験内でのみ包む"
+                # }
+                admit_about_to_lock.set()
+                with original_lock() as waited_ms:
+                    yield waited_ms
+
+            admitter.collector.coordination_lock = signalling_lock
             admit_thread = threading.Thread(
                 target=lambda: admit_results.append(
                     admitter.admit(request_for(new, "entry-new"), store_payload(new))
                 )
             )
             admit_thread.start()
+            self.assertTrue(
+                admit_about_to_lock.wait(60),
+                "admit did not reach the lock acquisition",
+            )
             # releaseまでadmitは完了できない（collectがロックを保持する）。
-            # ここで完了していればロック待ちが働いていないので、その時点で検出する。
-            self.assertTrue(admit_thread.is_alive(), "admit must wait for the collect")
+            # 合図後に短い上限付きjoinで完了の有無を確かめる。ロック待ちが働いていれば必ずタイムアウトで戻るため、結果は揺れない。
+            # ロック待ちが壊れていればadmitは即完了するので、ここで生存していないことを検出する。
+            admit_thread.join(timeout=1.0)
+            self.assertTrue(
+                admit_thread.is_alive(),
+                "admit finished while the collect still held the lock (lock wait is broken)",
+            )
         finally:
             release.set()
             collect_thread.join(timeout=120)
             if admit_thread is not None:
                 admit_thread.join(timeout=120)
-        self.assertFalse(collect_thread.is_alive())
-        self.assertFalse(admit_thread.is_alive())
+        self.assertFalse(collect_thread.is_alive(), "collect thread did not finish")
+        if admit_thread is not None and admit_thread.is_alive():
+            self.fail("admit thread is still alive after release and join(timeout=120)")
         self.assertEqual(len(admit_results), 1)
         # collect完了後に再計測されるため、期限切れの旧objectは容量へ残らず80byteが入る。
         self.assertEqual([e.entry_id for e in self.entries()], ["entry-new"])
