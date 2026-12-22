@@ -164,7 +164,7 @@ admit・register・collect・recover・plan(手順2)・apply(手順2)は同じro
 ## 範囲外・残件
 
 - runtimeへの接続（startup/session close/periodicの呼出し元）とJournal/Experience/Replayの`LiveReferenceSource`実装、auditの永続化先: retentionのruntime配線が未実装のため後続Issue #840（親は#225のPrivacy lifecycle）。
-- `corrupt_or_unknown`の隔離（quarantine）: 壊れた未索引objectは引き続き`measure`を止める。自動削除しない方針のため、運用診断と手動対応手段を後続Issueで扱う。
+- `corrupt_or_unknown`の隔離（quarantine）: 検査で確定した破損は`quarantine_corrupt`で削除せず隔離する。設計は[issue-840-corrupt-quarantine.md](issue-840-corrupt-quarantine.md)。
 - value-aware compaction、delete/export UI（#225）、remote storage。
 
 ## テスト

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
+from ai_game_player.artifact_quarantine import ArtifactQuarantine
 from ai_game_player.artifact_trash import (
     KIND_OBJECT,
     REASON_RETENTION_REMOVE,
@@ -637,11 +638,17 @@ class RetentionCollector:
         unindexed_bytes = sum(unindexed.values())
         # trashに残る削除途中のbyteも使用量に含め、残存中にhard limitを超えないようにする（Issue #790）。
         trash_bytes = ArtifactTrash(Path(self.store.root)).residual_bytes()
+        # 隔離先のbyteも使用量に含める（Issue #840）。隔離した壊れたobjectはmetadataを読まずに数える。
+        quarantine_bytes = ArtifactQuarantine(Path(self.store.root)).quarantined_bytes()
         return StoreUsage(
-            total_bytes=sum(indexed.values()) + unindexed_bytes + trash_bytes,
+            total_bytes=sum(indexed.values())
+            + unindexed_bytes
+            + trash_bytes
+            + quarantine_bytes,
             unindexed_bytes=unindexed_bytes,
             unindexed_digests=frozenset(unindexed),
             trash_bytes=trash_bytes,
+            quarantine_bytes=quarantine_bytes,
         )
 
     # {
@@ -696,8 +703,9 @@ class RetentionCollector:
 
 # {
 #   責務: [StoreUsage: Store使用量の内訳を計測結果として保持する（admissionも読むため公開）]
-#   フィールド: [total_bytes: 索引分・未索引分・trash残存分の合計byte, unindexed_bytes: 索引にないobjectのbyte,
-#     unindexed_digests: 索引にないobjectのdigest, trash_bytes: 削除途中でtrashに残るbyte]
+#   フィールド: [total_bytes: 索引分・未索引分・trash残存分・隔離分の合計byte, unindexed_bytes: 索引にないobjectのbyte,
+#     unindexed_digests: 索引にないobjectのdigest, trash_bytes: 削除途中でtrashに残るbyte,
+#     quarantine_bytes: 隔離先に残るbyte（壊れて未索引から外れたobjectも、ディスクを使うため数える）]
 # }
 @dataclass(frozen=True)
 class StoreUsage:
@@ -705,6 +713,7 @@ class StoreUsage:
     unindexed_bytes: int
     unindexed_digests: frozenset[str]
     trash_bytes: int = 0
+    quarantine_bytes: int = 0
 
 
 # {

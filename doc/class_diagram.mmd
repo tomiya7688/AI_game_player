@@ -180,6 +180,28 @@ classDiagram
         +_classify()
         +_emit()
     }
+    RetentionIndexError <|-- QuarantineRecordError
+    class QuarantineRecordError {
+    }
+    class QuarantineRecord {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class ArtifactQuarantine {
+        +__init__()
+        +ensure()
+        +list_records()
+        +unexpected_entries()
+        +_scan()
+        +quarantined_bytes()
+        +recover()
+        +quarantine()
+        +_record_count()
+        +_read_record()
+        +_write()
+        +_record_path()
+    }
     ValueError <|-- ArtifactIntegrityError
     class ArtifactIntegrityError {
     }
@@ -435,6 +457,17 @@ classDiagram
         +close_after_run()
         +_create_episode()
     }
+    Enum <|-- SemanticCategory
+    class SemanticCategory {
+    }
+    Protocol <|-- CategorizableCandidate
+    class CategorizableCandidate {
+        +action_id()
+        +kind()
+        +label()
+    }
+    class CandidateCategory {
+    }
     Enum <|-- Grounding
     class Grounding {
     }
@@ -548,6 +581,9 @@ classDiagram
     }
     class PromotionDecision {
         +promoted()
+    }
+    class PrototypeEvaluator {
+        +evaluate()
     }
     ValueError <|-- ChallengerUpdateError
     class ChallengerUpdateError {
@@ -1650,6 +1686,26 @@ classDiagram
         +observe()
         +reset()
     }
+    Enum <|-- TriggerReason
+    class TriggerReason {
+    }
+    Enum <|-- GoalEvent
+    class GoalEvent {
+    }
+    class TriggerEvidence {
+    }
+    class MacroTrigger {
+    }
+    class MacroTriggerMonitor {
+        +__init__()
+        +confirmed_state_class()
+        +metrics()
+        +observe()
+        +_reset_scene()
+        +_debounce()
+        +_add()
+        +_emit()
+    }
     str <|-- TaskCategory
     Enum <|-- TaskCategory
     class TaskCategory {
@@ -1837,6 +1893,8 @@ classDiagram
         +plan()
         +apply()
         +reconcile()
+        +quarantine_corrupt()
+        +_quarantine_recheck()
         +pending_audits()
         +acknowledge()
         +_trash()
@@ -1867,6 +1925,8 @@ classDiagram
         +_audits()
     }
     class _Applied {
+    }
+    class QuarantineReport {
     }
     class OutcomeAssessment {
     }
@@ -2294,6 +2354,27 @@ classDiagram
     class RetentionLockTimeoutError {
     }
     class _RootLockState {
+    }
+    ValueError <|-- RetentionValueError
+    class RetentionValueError {
+    }
+    class RetentionValueVector {
+        +__post_init__()
+        +to_dict()
+    }
+    RetentionValueError <|-- RetentionPolicyError
+    class RetentionPolicyError {
+    }
+    class RetentionValuePolicy {
+        +__post_init__()
+    }
+    class HardProtection {
+        +__post_init__()
+    }
+    class RetentionCost {
+        +__post_init__()
+    }
+    class RetentionProjection {
     }
     RuntimeError <|-- ExecutionCancelled
     class ExecutionCancelled {
@@ -3039,6 +3120,12 @@ classDiagram
         +_validate_trace_and_provenance()
         +to_dict()
         +from_dict()
+    }
+    class StateClassifier {
+        +__init__()
+        +classify()
+        +_is_hash()
+        +_nearest()
     }
     class DiagnosisCase {
         +__post_init__()
