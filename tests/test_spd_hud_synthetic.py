@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from ai_game_player.spd_adapter import SpdFrame
 from ai_game_player.spd_hud_glyphs import (
@@ -19,6 +20,19 @@ from tests.spd_synthetic_hud import SHAPES, draw, blank_screen, png_bytes, scree
 ALL_DIGITS = "0123456789"
 
 
+# {
+#   "責務": "合成の七セグ風の字形用に、差の閾値を0にした認識部を作る",
+#   "処理": ["min_marginを0にして認識部を作る。確信度の閾値は既定のまま"],
+#   "引数": [],
+#   "戻り値": ["SpdHudRecognizer 差の閾値0の認識部"]
+# }
+def lenient_recognizer():
+    # 規則の変更（#944）: 既定で最良と2位の差0.15以上を求めるようになった。七セグ風の合成の字形は、
+    # 0と8など1本の線だけ違う字（一致率約0.89、差約0.11）があり、実機の字（異なる字どうしは約0.67）より近い。
+    # 合成の字形の読み取り・桁数・PNGの経路の試験では差の判定を外し、差の判定は tests/test_spd_hud.py で確かめる。
+    return SpdHudRecognizer(min_margin=0)
+
+
 class SyntheticShapesTest(unittest.TestCase):
     def test_all_ten_digits_have_distinct_shapes(self):
         # 同じ形が2文字にあると、学習で「あいまい」になり読めなくなる。試験の字形自体が区別できることを保証する
@@ -27,7 +41,7 @@ class SyntheticShapesTest(unittest.TestCase):
 
 class SyntheticRecognitionTest(unittest.TestCase):
     def learned_all_digits(self):
-        recognizer = SpdHudRecognizer()
+        recognizer = lenient_recognizer()
         # HPの「現在/最大」に0〜9が全て出るよう、2画面で学習する
         recognizer.learn(screen("12/34", "5/10", "6"), state(6, 12, 34, 1, 5))
         recognizer.learn(screen("78/90", "0/10", "1"), state(1, 78, 90, 1, 0))
@@ -47,7 +61,7 @@ class SyntheticRecognitionTest(unittest.TestCase):
 
     def test_digit_count_change_nine_to_ten(self):
         # 桁が増えても（9→10）、字ごとの切り出しなので読める。学習は1桁の画面でもよい
-        recognizer = SpdHudRecognizer()
+        recognizer = lenient_recognizer()
         recognizer.learn(screen("9/9", "0/10", "9"), state(9, 9, 9, 1, 0))
         recognizer.learn(screen("10/10", "1/10", "1"), state(1, 10, 10, 1, 1))
         recognizer.learn(screen("0/10", "0/10", "0"), state(0, 0, 10, 1, 0))
@@ -99,6 +113,14 @@ class SyntheticRecognitionTest(unittest.TestCase):
 
 
 class SmokeToolTest(unittest.TestCase):
+    def setUp(self):
+        # 規則の変更（#944）: 煙試験の道具は既定の認識部を使う。合成の字形は近いため、差の閾値0の認識部へ差し替える
+        patcher = mock.patch.object(
+            spd_hud_smoke, "SpdHudRecognizer", lenient_recognizer
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     CASES = (
         ("12/34", "5/10", "6", 12, 34, 6, 5),
         ("78/90", "0/10", "1", 78, 90, 1, 0),

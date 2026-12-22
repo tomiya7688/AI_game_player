@@ -15,8 +15,10 @@ from ai_game_player.spd_hud_templates import SpdGlyphTemplates
 from ai_game_player.spd_save_freshness import SpdSaveFreshness
 from ai_game_player.spd_save_models import SpdGameState
 
-# 確信度の既定の閾値。実機の交差検証（#929）では、読めた字は1.0（画素が同じ）、異なる字どうしの最大の類似度は約0.67だった。
-DEFAULT_MIN_CONFIDENCE = 0.99
+# 確信度の既定の閾値。実機の交差検証（#929）では、読めた字は1.0（画素が同じ）、異なる字どうしの最大の類似度は約0.67だった。1画素違い（約0.97〜0.98）は通す。
+DEFAULT_MIN_CONFIDENCE = 0.9
+# 最良と2位の一致率の差の既定の閾値。最良0.9以上で異なる字が約0.67以下なら、差は0.15以上になる。
+DEFAULT_MIN_MARGIN = 0.15
 # レベル1の経験値の最大。レベル2以降は画面で測っていないため、経験値の学習はレベル1だけにする。
 LEVEL1_MAX_EXPERIENCE = 10
 _PAIR = re.compile(r"(\d+)/(\d+)")
@@ -28,19 +30,26 @@ _NUMBER = re.compile(r"\d+")
 # {
 #   責務: [SpdHudRecognizer: セーブと同時に撮った画面から字のテンプレートを作り（learn）、画面からHP・経験値・階層を読む（recognize）。
 #     読めない項目（未学習の字・確信度の不足・形式の不一致・盾の「+N」）は値に入れない。誤った値を返すより、返さないことを選ぶ]
-#   フィールド: [_templates: 字のテンプレート, _min_confidence: 字の確信度の閾値]
+#   フィールド: [_templates: 字のテンプレート, _min_confidence: 字の確信度の閾値, _min_margin: 最良と2位の一致率の差の閾値]
 # }
 class SpdHudRecognizer:
     # {
-    #   責務: [__init__: 空のテンプレートと確信度の閾値を持つ認識部を作る]
-    #   処理: [閾値が0より大きく1以下かを確認し、空のテンプレート表を用意する]
-    #   引数: [min_confidence: 字の確信度の閾値] 戻り値: [なし]  エラー: [ValueError: 閾値が範囲外]
+    #   責務: [__init__: 空のテンプレートと確信度・差の閾値を持つ認識部を作る]
+    #   処理: [min_confidenceが0より大きく1以下、min_marginが0以上1未満かを確認し、空のテンプレート表を用意する]
+    #   引数: [min_confidence: 字の確信度の閾値, min_margin: 最良と2位の一致率の差の閾値] 戻り値: [なし]  エラー: [ValueError: 閾値が範囲外]
     # }
-    def __init__(self, min_confidence: float = DEFAULT_MIN_CONFIDENCE) -> None:
+    def __init__(
+        self,
+        min_confidence: float = DEFAULT_MIN_CONFIDENCE,
+        min_margin: float = DEFAULT_MIN_MARGIN,
+    ) -> None:
         if not 0 < min_confidence <= 1:
             raise ValueError("min_confidence must be in (0, 1]")
+        if not 0 <= min_margin < 1:
+            raise ValueError("min_margin must be in [0, 1)")
         self._templates = SpdGlyphTemplates()
         self._min_confidence = min_confidence
+        self._min_margin = min_margin
 
     # {
     #   "責務": "セーブの値を正解にして画面の字を学習する。セーブが書き出し直後で画面と一致する時だけ呼ぶこと",
@@ -126,8 +135,8 @@ class SpdHudRecognizer:
         return self.learn(decode_png(frame.png), state)
 
     # {
-    #   責務: [_read: 項目の全文字が閾値以上で照合できた時だけ文字列と最小の確信度を返す。1字でも未学習・低確信なら(None, 0.0)]
-    #   処理: [字を切り出し、1字ずつ照合して、1字でも閾値未満・未学習なら中止する]
+    #   責務: [_read: 項目の全文字が、最良の一致率が閾値以上かつ最良と2位の差が閾値以上で照合できた時だけ文字列と最小の確信度を返す。1字でも未学習・低確信・差の不足なら(None, 0.0)]
+    #   処理: [字を切り出し、1字ずつ照合して、1字でも一致率が閾値未満・差が閾値未満・未学習なら中止する]
     #   引数: [pixels, name] 戻り値: [tuple[str|None, float]]
     # }
     def _read(self, pixels: Pixels, name: str) -> tuple[str | None, float]:
@@ -137,8 +146,11 @@ class SpdHudRecognizer:
         chars: list[str] = []
         lowest = 1.0
         for glyph in glyphs:
-            char, confidence = self._templates.match(glyph)
+            char, confidence, runner_up = self._templates.match(glyph)
             if char is None or confidence < self._min_confidence:
+                return None, 0.0
+            # 浮動小数の誤差で境界が揺れないよう、わずかな許容を持たせて差を比べる
+            if confidence - runner_up < self._min_margin - 1e-9:
                 return None, 0.0
             chars.append(char)
             lowest = min(lowest, confidence)

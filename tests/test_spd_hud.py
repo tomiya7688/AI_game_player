@@ -13,6 +13,7 @@ from ai_game_player.spd_hud_glyphs import (
     is_foreground,
 )
 from ai_game_player.spd_hud_image import decode_png
+from ai_game_player.spd_hud_glyphs import SpdGlyph
 from ai_game_player.spd_hud_recognizer import SpdHudRecognizer
 from ai_game_player.spd_hud_templates import SpdGlyphTemplates
 from ai_game_player.spd_save_check import SpdFieldVerdict, compare_state
@@ -267,16 +268,70 @@ class SpdHudTest(unittest.TestCase):
         self.assertEqual(recognizer.learn(screen(), state(level=2)), ["hp", "depth"])
 
     def test_low_confidence_is_rejected(self):
-        recognizer = self.learned()
+        # 規則の変更（#944）: 既定の閾値が0.99から0.9になり、1画素の欠け（一致率53/54）は既定で読めるようになった。
+        # 閾値を0.99へ戻した認識部では、従来どおり棄却される。
         pixels = screen("20/20")
         x0, y0, _, _ = REGIONS["hp"]
         pixels[y0 + 2][x0 + 40] = (0, 0, 0)  # 最初の字の1画素が欠ける
-        self.assertNotIn("hp", recognizer.recognize(pixels, 0.0).values)
-        loose = SpdHudRecognizer(
-            min_confidence=0.9
-        )  # 閾値を下げれば、1画素の欠けは許容される
-        loose.learn(screen("20/20"), state())
-        self.assertEqual(loose.recognize(pixels, 0.0).values["hp"], 20)
+        self.assertEqual(self.learned_hp20().recognize(pixels, 0.0).values["hp"], 20)
+        strict = SpdHudRecognizer(min_confidence=0.99)
+        strict.learn(screen("20/20"), state())
+        self.assertNotIn("hp", strict.recognize(pixels, 0.0).values)
+
+    def learned_hp20(self):
+        recognizer = SpdHudRecognizer()
+        recognizer.learn(screen("20/20"), state())
+        return recognizer
+
+    def test_same_glyph_with_one_pixel_difference_is_read_by_default(self):
+        # 1画素違いの同じ字は、既定（最良0.9以上・差0.15以上）で採る
+        pixels = screen("20/20")
+        x0, y0, _, _ = REGIONS["hp"]
+        pixels[y0 + 2][x0 + 40] = (0, 0, 0)
+        self.assertEqual(self.learned_hp20().recognize(pixels, 0.0).values["hp"], 20)
+
+    def test_best_below_min_confidence_is_rejected(self):
+        # 最良の一致率が0.9未満（6画素欠けて48/54=0.889）の字は、差が十分でも棄却する
+        pixels = screen("20/20")
+        x0, y0, _, _ = REGIONS["hp"]
+        for dx in range(6):
+            pixels[y0 + 2][x0 + 40 + dx] = (0, 0, 0)
+        self.assertNotIn("hp", self.learned_hp20().recognize(pixels, 0.0).values)
+
+    def test_small_margin_between_best_and_runner_up_is_rejected(self):
+        # 最良と2位の差が0.15未満の字は、最良が0.9以上でも棄却する。合成の字形（4×5）で、
+        # 最良0.95・2位0.85（差0.10）は棄却、最良0.95・2位0.65（差0.30）は採る
+        # {
+        #   "責務": "4×5の合成の字を、塗る画素の番号の集合から作る",
+        #   "処理": ["0〜19の画素のうち集合にある番号を1にして5行へ並べる"],
+        #   "引数": ["ones 1にする画素の番号の集合"],
+        #   "戻り値": ["SpdGlyph 4×5の合成の字"]
+        # }
+        def glyph(ones):
+            flat = [1 if i in ones else 0 for i in range(20)]
+            return SpdGlyph(
+                tuple(tuple(flat[r * 4 : r * 4 + 4]) for r in range(5)), 0, 0
+            )
+
+        query = glyph({19})
+        close = SpdGlyphTemplates()
+        close.learn([glyph(set())], "A")
+        close.learn([glyph({0, 1})], "B")
+        self.assertEqual(close.match(query)[0], "A")
+        self.assertAlmostEqual(close.match(query)[1], 0.95)
+        self.assertAlmostEqual(close.match(query)[2], 0.85)
+        far = SpdGlyphTemplates()
+        far.learn([glyph(set())], "A")
+        far.learn([glyph({0, 1, 2, 3, 4, 5})], "B")
+        self.assertAlmostEqual(far.match(query)[2], 0.65)
+        for runner_up, expected in ((0.85, False), (0.65, True)):
+            recognizer = SpdHudRecognizer()
+            with mock.patch.object(
+                SpdGlyphTemplates, "match", return_value=("2", 0.95, runner_up)
+            ):
+                self.assertEqual(
+                    "depth" in recognizer.recognize(screen(), 0.0).values, expected
+                )
 
     def test_different_vertical_position_is_not_matched(self):
         recognizer = self.learned()
@@ -294,7 +349,10 @@ class SpdHudTest(unittest.TestCase):
         self.assertFalse(templates.learn(glyphs, "20/2"))
         self.assertTrue(templates.learn(glyphs, "20/20"))
         self.assertEqual(templates.characters(), {"2", "0", "/"})
-        self.assertEqual(templates.match(glyphs[0]), ("2", 1.0))
+        # 戻り値は(最良の字, 最良の一致率, 2位の一致率)。2位は別の字の最大で、異なる字どうしは約0.67以下
+        best, score, runner_up = templates.match(glyphs[0])
+        self.assertEqual((best, score), ("2", 1.0))
+        self.assertLess(runner_up, 0.9)
 
     def test_recognition_values_feed_compare_state(self):
         recognition = self.learned().recognize(screen("12/20", "2/10", "3"), 0.0)
@@ -309,7 +367,7 @@ class SpdHudTest(unittest.TestCase):
         glyphs = extract_glyphs(screen("20/20"), "hp")
         templates.learn(glyphs, "20/20")
         templates.learn([glyphs[0]], "7")  # 同じ形に別の文字
-        self.assertEqual(templates.match(glyphs[0]), (None, 0.0))
+        self.assertEqual(templates.match(glyphs[0]), (None, 0.0, 0.0))
         self.assertEqual(templates.match(glyphs[1])[0], "0")
 
     def test_foreground_boundaries(self):
@@ -320,6 +378,7 @@ class SpdHudTest(unittest.TestCase):
         self.assertFalse(is_foreground("depth", 100, 141))
 
     def test_confidence_at_threshold_is_accepted_and_above_is_rejected(self):
+        # 規則の変更（#944）: 既定値が変わったため、閾値は引数で明示して境界を確かめる（既定の0.9では53/54は通る）
         x0, y0, _, _ = REGIONS["hp"]
         broken = screen("20/20")
         broken[y0 + 2][x0 + 40] = (
@@ -388,6 +447,13 @@ class SpdHudTest(unittest.TestCase):
         for value in (0, -0.1, 1.1):
             with self.assertRaises(ValueError):
                 SpdHudRecognizer(value)
+
+    def test_invalid_min_margin_rejected(self):
+        # 差の閾値は0以上1未満。1と負の値は範囲外
+        for value in (-0.1, 1, 1.5):
+            with self.assertRaises(ValueError):
+                SpdHudRecognizer(min_margin=value)
+        SpdHudRecognizer(min_margin=0)  # 0は許す
 
     def test_decode_png_roundtrip_and_failures(self):
         try:
