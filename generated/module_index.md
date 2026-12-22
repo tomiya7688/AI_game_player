@@ -24,7 +24,7 @@
 | [outcome_*](#group-pfx-outcome) | 4 | 直下の`outcome_`で始まるモジュール |
 | [planner_*](#group-pfx-planner) | 4 | 直下の`planner_`で始まるモジュール |
 | [planning_*](#group-pfx-planning) | 20 | 直下の`planning_`で始まるモジュール |
-| [retention_*](#group-pfx-retention) | 5 | 直下の`retention_`で始まるモジュール |
+| [retention_*](#group-pfx-retention) | 6 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 10 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 25 | 直下の`spd_`で始まるモジュール |
@@ -69,7 +69,7 @@ flowchart LR
     group_pfx_outcome["outcome_* (4)"]
     group_pfx_planner["planner_* (4)"]
     group_pfx_planning["planning_* (20)"]
-    group_pfx_retention["retention_* (5)"]
+    group_pfx_retention["retention_* (6)"]
     group_pkg_runtime["runtime (10)"]
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_spd["spd_* (25)"]
@@ -340,6 +340,7 @@ flowchart LR
 | [`retention_planner`](../src/ai_game_player/retention_planner.py) | `RemovedEntry`, `BlockedEntry`, `RetentionPlan` | 計画で索引から外す1記録と、その理由を呼出側へ示す | 2: `retention_index`, `retention_policy` | 2: `orphan_reconciler`, `retention_collector` |
 | [`retention_policy`](../src/ai_game_player/retention_policy.py) | `RetentionPolicyError`, `RetentionPolicy` | retention policyが契約外で、GCや受入判断に使えないことを通知する | 1: `retention_index` | 3: `retention_collector`, `retention_planner`, `runtime.session_composition` |
 | [`retention_root_lock`](../src/ai_game_player/retention_root_lock.py) | `RetentionRootUnsafeError`, `RetentionLockTimeoutError`, `_RootLockState` | root・lock fileがsymlink/junction等で、lockも変更も始めずに止めたことを通知する | 1: `cross_process_lock` | 6: `admission_pending_store`, `artifact_admission`, `artifact_trash`, `orphan_reconciler`, `retention_collector` 他1 |
+| [`retention_value`](../src/ai_game_player/retention_value.py) | `RetentionValueError`, `RetentionValueVector`, `RetentionPolicyError` | Experienceの保存価値を、provenance付きの RetentionValueVector として計算する（Issue #793）。 | - | - |
 
 <a id="group-pkg-runtime"></a>
 ## runtime
@@ -390,7 +391,7 @@ flowchart LR
 | [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | 1: `spd_hud_failure` | 4: `spd_host_config`, `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_templates` |
 | [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
 | [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 1: `spd_hud_recognizer` |
-| [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
+| [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度・差の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
 | [`spd_hud_templates`](../src/ai_game_player/spd_hud_templates.py) | `SpdGlyphTemplates` | 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする | 1: `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
 | [`spd_motion`](../src/ai_game_player/spd_motion.py) | `MotionSettings` | 入力の動きの設定（速さ・揺らぎ・クリック前の待ち・キーの押下時間と連打間隔）を保持する | - | - |
 | [`spd_save_check`](../src/ai_game_player/spd_save_check.py) | `SpdFieldVerdict` | 1項目の照合の結果 | 1: `spd_save_models` | - |

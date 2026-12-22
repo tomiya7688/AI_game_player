@@ -2326,6 +2326,27 @@ classDiagram
     }
     class _RootLockState {
     }
+    ValueError <|-- RetentionValueError
+    class RetentionValueError {
+    }
+    class RetentionValueVector {
+        +__post_init__()
+        +to_dict()
+    }
+    RetentionValueError <|-- RetentionPolicyError
+    class RetentionPolicyError {
+    }
+    class RetentionValuePolicy {
+        +__post_init__()
+    }
+    class HardProtection {
+        +__post_init__()
+    }
+    class RetentionCost {
+        +__post_init__()
+    }
+    class RetentionProjection {
+    }
     RuntimeError <|-- ExecutionCancelled
     class ExecutionCancelled {
         +__init__()
