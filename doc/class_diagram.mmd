@@ -3110,6 +3110,25 @@ classDiagram
         +click()
         +press_key()
     }
+    Protocol <|-- SpdHudReader
+    class SpdHudReader {
+        +recognize_frame()
+    }
+    class SpdObservationSource {
+        +__init__()
+        +read()
+        +read_fresh()
+    }
+    class SpdFocusCheck {
+        +__init__()
+        +__call__()
+    }
+    class SpdLiveExecutor {
+        +__init__()
+        +bind()
+        +execute()
+        +_ensure_not_stopped()
+    }
     class SpdUiLayout {
         +__post_init__()
         +from_dict()

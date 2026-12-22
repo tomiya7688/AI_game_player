@@ -91,6 +91,7 @@
 | [`doc/design/issue-1027-bazaarlink-judge-integration.md`](../doc/design/issue-1027-bazaarlink-judge-integration.md) | Issue 1027 BazaarLink 接続口を判断機（443）のフォールバックへ組み込む | config/bazaarlink.json（利用者のローカル設定。 | - | - |
 | [`doc/design/issue-1042-orphan-cursor.md`](../doc/design/issue-1042-orphan-cursor.md) | Issue 1042 孤立回収のcursorが、削除されず残った候補を飛び越えないようにする | _scan は cursor の後ろから keys（ソート済みの shard/名前）を走査し、最後に見たkeyが scan_next です。 | - | - |
 | [`doc/design/issue-1045-release-ledger-guard.md`](../doc/design/issue-1045-release-ledger-guard.md) | Issue 1045 _release_ledger の台帳値の不正で例外を外へ出さない | 採用案は、既存の _note_suppressed(site, error) を使い、次の site 名で診断を残す方法である。 | - | - |
+| [`doc/design/issue-1080-admission-concurrency-test.md`](../doc/design/issue-1080-admission-concurrency-test.md) | Issue 1080 並行試験 test_admit_waits_for_a_collect_in_progress を安定させる | 案Bを採用する。 | - | - |
 | [`doc/design/issue-152-capability-manifest.md`](../doc/design/issue-152-capability-manifest.md) | Issue 152 設計：Plugin Capability Manifest / Enforcement Contract | 今回のスライスは「宣言の契約（schema・参照validator・適合ケース）」と「in-process Hook runtimeでのdeny-by-default判定」まで。 | #58（関連: #42 Optional Parent、#235 Isolation、#224 Data Inventory） | - |
 | [`doc/design/issue-170-challenger-update.md`](../doc/design/issue-170-challenger-update.md) | Issue 170 設計：Challenger Update Pipeline（今回のスライス） | 今回のスライス: proposal schema、strategy選択（calibration / threshold / prototype の3 baseline）、Champion/Chall… | #36（兄弟: #171 Promotion / Rollback Gate、#173 Candidate Evaluation Runner。関連: #647、#712、#426、#427） | - |
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
@@ -135,6 +136,7 @@
 | [`doc/design/issue-875-macro-privacy.md`](../doc/design/issue-875-macro-privacy.md) | Issue 875 マクロ判断の記録（macro_decision）とVLMへ渡すフレームのprivacy区分 | マクロ判断（864・866）は、画面由来の文字を含み得る要求・応答・priorを扱います。 | #866（D8）、#868。 | - |
 | [`doc/design/issue-877-macro-trigger.md`](../doc/design/issue-877-macro-trigger.md) | Issue 877 state class・候補の意味カテゴリ・MacroTrigger | 利用者の操作はありません。 | - | - |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
+| [`doc/design/issue-882-prior-adapter.md`](../doc/design/issue-882-prior-adapter.md) | Issue 882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型 | 利用者の操作はありません。 | #866（子C、D5）。関連: #531、#419、#878。 | 2026-12-22 |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
 | [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
 | [`doc/design/issue-895-pr-workflow-script.md`](../doc/design/issue-895-pr-workflow-script.md) | Issue 895 第2段 PR作業の状態確認スクリプト | PRの状態とレビュー指摘の残りを1コマンドで確かめられるようにし、ミスク本体の変更を検査して共有するまでの手戻りと読む量を減らします。 | #895 | 2026-12-21 |
@@ -159,6 +161,7 @@
 | [`doc/design/issue-944-hud-threshold.md`](../doc/design/issue-944-hud-threshold.md) | Issue 944 HUDの確信度の閾値0.99を、1位と2位の差で決め直す | 注記: 実機での読める率・誤読率の表は 937 の測定が要るため、本作業では未確認として残す。 | - | - |
 | [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
 | [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
+| [`doc/design/issue-947-spd-session.md`](../doc/design/issue-947-spd-session.md) | Issue 947 SPD部品を標準Sessionへ接続する | SPDの部品を、Playerの標準の操作経路（観察→判断→操作）へつなぎます。 | #947 | 2026-12-22 |
 | [`doc/design/issue-948-win-record.md`](../doc/design/issue-948-win-record.md) | Issue 948 SPDの勝利の記録の確認 | win が true の記録が勝利として読めることを、実機を使わずに確かめます。 | #957 | 2026-12-22。 |
 | [`doc/design/issue-951-skip-count.md`](../doc/design/issue-951-skip-count.md) | Issue 951 テストの skip 件数を集計し、増加を検知する | tests/ には skip を使う箇所が84件（40ファイル）あります。 | - | - |
 | [`doc/design/issue-952-fail-safe-diagnostics.md`](../doc/design/issue-952-fail-safe-diagnostics.md) | Issue 952 fail-safe 経路で握りつぶされた例外を診断に残す | grep -n "except" src/ai_game_player/fail_safe_runtime.py と grep -n -B1 "pass$" の結果、握りつぶしは次の9箇所である。 | - | - |
