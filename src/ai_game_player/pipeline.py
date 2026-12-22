@@ -1,7 +1,8 @@
 from dataclasses import replace
 from pathlib import Path
 from datetime import datetime, timezone
-from typing import Callable
+import time
+from typing import Callable, Iterable
 
 from ai_game_player.action_executor import ActionExecutor, ExecutionResult
 from ai_game_player.action_safety import (
@@ -37,6 +38,14 @@ from ai_game_player.safety_guard import EmergencyStop, SafetyGuard, SafetyGuardC
 from ai_game_player.hook_runtime import HookRuntime
 from ai_game_player.perception_hook_boundary import PerceptionHookBoundary
 from ai_game_player.runtime_log import RuntimeLog
+from ai_game_player.recovery_models import RecoveryAction, RecoveryPlan
+from ai_game_player.recovery_session_adapter import RecoverySessionAdapter
+from ai_game_player.unknownness import (
+    UnknownnessEvidence,
+    UnknownnessMonitor,
+    UnknownnessResult,
+)
+from ai_game_player.unknownness_recovery_bridge import unknownness_to_self_check_event
 
 
 # {
@@ -81,6 +90,10 @@ class DecisionPipeline:
     #     migrate_runtime_log: trueなら旧RuntimeLog JSONLをJournalへ移行する
     #     knowledge_adapter: 選択済みKnowledgeをstep固定で投影する。Safetyや実入力許可は変更しない
     #     evaluation_adapter: 通常推論で6軸を投影する既定部品。ModeのArtifact評価とは別
+    #     unknownness_monitor: 指定時だけSafety判定の後に未知を評価する。未指定なら従来どおり
+    #     unknownness_evidence_provider: 観測から未知の根拠を集める関数。未指定または空を返す場合は未知なしとして扱う
+    #     recovery_adapter: 持続的な未知をSelfCheckEventへ変換して渡す回復Adapter。未指定なら見送りだけ行う
+    #     monotonic_clock: 回復Adapterへ渡すmonotonic時刻の取得関数（試験で差し替える）
     #     hook_runtime: 指定時だけperception/output境界をread/inject Hookへ公開する。runtimeは既定で無効で、Hook出力は候補・判断・Safetyへ戻さない
     #   ]
     #   戻り値: []
@@ -113,8 +126,22 @@ class DecisionPipeline:
         knowledge_adapter: KnowledgeFeatureAdapter | None = None,
         evaluation_adapter: RuntimeEvaluationAdapter | None = None,
         hook_runtime: HookRuntime | None = None,
+        unknownness_monitor: UnknownnessMonitor | None = None,
+        unknownness_evidence_provider: Callable[
+            [ScreenObservation], Iterable[UnknownnessEvidence]
+        ]
+        | None = None,
+        recovery_adapter: RecoverySessionAdapter | None = None,
+        monotonic_clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.source = source
+        self.unknownness_monitor = unknownness_monitor
+        self.unknownness_evidence_provider = unknownness_evidence_provider
+        self.recovery_adapter = recovery_adapter
+        self._monotonic_clock = monotonic_clock
+        self._unknownness_step = 0
+        self.last_unknownness_result: UnknownnessResult | None = None
+        self.last_recovery_plan: RecoveryPlan | None = None
         self.last_observation: ScreenObservation | None = None
         self.expected_fresh_reference: ObservationFreshness | None = None
         self.reobservation_check: Callable[[], None] | None = None
@@ -446,6 +473,11 @@ class DecisionPipeline:
             raise RuntimeError(
                 f"Action Safety Evaluator blocked action: {selected.action_id}"
             )
+        withheld_result = self._evaluate_unknownness(
+            observation, selected.action_id, snapshot_id, run_token
+        )
+        if withheld_result is not None:
+            return withheld_result
         if (
             assessment.requires_verification or assessment.verification_requests
         ) and not self.executor.dry_run:
@@ -614,6 +646,77 @@ class DecisionPipeline:
             self.execution_history.append(result)
             self.safety_audit.append_execution(assessment.assessment_id, result)
         return result
+
+    # {
+    #   "責務": "_evaluate_unknownness: Safety BLOCKでないと確定した後に未知を評価し、入力を見送るか回復計画を起動する",
+    #   "処理": [
+    #     "1: monitor未指定なら何もしない",
+    #     "2: 根拠を集めevaluateを1回呼ぶ（根拠が空なら未知なしで進む）",
+    #     "3: 評価をEvent Journalへ記録する",
+    #     "4: 持続的な未知だけSelfCheckEventへ変換してhandle_eventへ渡す",
+    #     "5: REQUEST_STOPは既存の停止経路（Adapterのrequest_stop）の後に実行を取り消す",
+    #     "6: 瞬間的または持続的な未知ならこの回の入力を見送る"
+    #   ],
+    #   "引数": [
+    #     "observation: 判断した観測",
+    #     "action_id: 選択済み候補ID",
+    #     "snapshot_id: 判断のsnapshot ID",
+    #     "run_token: 判断開始時の実行世代"
+    #   ],
+    #   "戻り値": ["ExecutionResult | None: 見送る場合は入力なしの結果。続行してよい場合はNone"],
+    #   "エラー": [
+    #     "ExecutionCancelled: 回復計画がREQUEST_STOPの場合",
+    #     "ValueError: 根拠やIDが不正な場合"
+    #   ]
+    # }
+    def _evaluate_unknownness(
+        self,
+        observation: ScreenObservation,
+        action_id: str,
+        snapshot_id: str,
+        run_token: int,
+    ) -> ExecutionResult | None:
+        if self.unknownness_monitor is None:
+            return None
+        evidence = (
+            tuple(self.unknownness_evidence_provider(observation))
+            if self.unknownness_evidence_provider is not None
+            else ()
+        )
+        self._unknownness_step += 1
+        observation_id = f"{snapshot_id or 'unknownness'}#{self._unknownness_step}"
+        result = self.unknownness_monitor.evaluate(observation_id, evidence)
+        self.last_unknownness_result = result
+        if self.event_journal is not None:
+            self.event_journal.append(
+                "unknownness.evaluation",
+                status="unknown"
+                if result.instant_unknown or result.persistent_unknown
+                else "clear",
+                snapshot_id=snapshot_id or None,
+                payload=result.to_dict(),
+            )
+        if not (result.instant_unknown or result.persistent_unknown):
+            return None
+        reason = f"Unknownness withheld input: {action_id}"
+        event = unknownness_to_self_check_event(
+            result, self._unknownness_step, observation.screen_id
+        )
+        if event is not None and self.recovery_adapter is not None:
+            plan = self.recovery_adapter.handle_event(
+                event,
+                snapshot_id=snapshot_id or observation_id,
+                action_generation=run_token,
+                now_monotonic=self._monotonic_clock(),
+                stop_requested=not self.controller.is_running,
+            )
+            self.last_recovery_plan = plan
+            self.engine.mark_last_decision_not_executed(reason)
+            if plan.action is RecoveryAction.REQUEST_STOP:
+                raise ExecutionCancelled(plan.stop_reason or "recovery:stop")
+            return ExecutionResult(action_id, False, "unknown_withheld", reason)
+        self.engine.mark_last_decision_not_executed(reason)
+        return ExecutionResult(action_id, False, "unknown_withheld", reason)
 
     # {
     #   責務: [_record_planning_withheld: fresh入力検査の非操作結果を現世代だけへ保存する]

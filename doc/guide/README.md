@@ -88,7 +88,7 @@ flowchart TD
 | 判断には何を渡す？ | [DecisionContext機能説明書](../DecisionContext機能説明書.md)・[判断パイプライン機能説明書](../判断パイプライン機能説明書.md) |
 | 操作の後をどう評価する？ | [OutcomeDetectionFusion機能説明書](../OutcomeDetectionFusion機能説明書.md) |
 | 実行をどう安全に止める？ | [ActionSafetyEvaluator機能説明書](../ActionSafetyEvaluator機能説明書.md)・[FailSafeRuntime説明書](../FailSafeRuntime説明書.md) |
-| 記録や学習用データは？ | [Experience Reader機能説明書](../Experience%20Reader機能説明書.md)・[学習データセット生成機能説明書](../学習データセット生成機能説明書.md) |
+| 記録や学習用データは？ | [Experience Reader機能説明書](<../Experience Reader機能説明書.md>)・[学習データセット生成機能説明書](../学習データセット生成機能説明書.md) |
 | 実行場所やC++との境界は？ | [実行の層](../architecture/runtime_layers.md)・[NativeRuntime接続機能説明書](../NativeRuntime接続機能説明書.md) |
 | プログラムの入口は？ | [責務別のソース索引](../../src/ai_game_player/README.md) |
 
