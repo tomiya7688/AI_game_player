@@ -5,7 +5,7 @@
 
 | 文書 | 題名 | 先頭の要約 | 親Issue | 確認日 |
 |---|---|---|---|---|
-| [`README.md`](../README.md) | AI Game Player | 未知のGUIゲームを、画面観測・候補評価・AI判断・安全な操作・結果評価のループでプレイする実験用エンジンです。 | - | - |
+| [`README.md`](../README.md) | AI Game Player | ゲーム画面を見て、次の操作を自分で選び、結果を確かめる実験用のゲームプレイヤーです。 | - | - |
 | [`AGENTS.md`](../AGENTS.md) | AI Game Player: Agent Guide | Do not begin by reading the entire repository, every document, all Issues, generated diagrams, or r… | - | - |
 | [`AI_CONTEXT.md`](../AI_CONTEXT.md) | AI Context | Codex / AI が最初に読む小さい索引。 | - | - |
 | [`key_info.md`](../key_info.md) | AI Game Player 現在の機能 | 確認基準：2026-11-01、統合feature 77a8995e。 | - | - |
@@ -83,6 +83,7 @@
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
 | [`doc/design/issue-1012-feasibility-layer.md`](../doc/design/issue-1012-feasibility-layer.md) | Issue 1012 段階3 判断可能性（feasibility）の部品 | 観測された状況（画面に見えている要素と、その状態）から、「今何ができるか」を決定的に導く部品を作ります。 | - | - |
+| [`doc/design/issue-1014-unknownness-recovery-wiring.md`](../doc/design/issue-1014-unknownness-recovery-wiring.md) | Issue 1014: 未知の検出（unknownness）と回復（recovery_session_adapter）の主経路への接続 | 対象の部品は次の2つです。 | #864、#866 | - |
 | [`doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md`](../doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md) | Issue 1017 BazaarLink（OpenAI互換）フォールバック接続口を、既定無効・無料枠のみで用意する | Claude CLI（haiku, low）が判断機の第一候補です。 | - | - |
 | [`doc/design/issue-1019-first-observation-readiness.md`](../doc/design/issue-1019-first-observation-readiness.md) | Issue 1019 Windows 計画比較の先頭 episode で、描画準備を初回観測の期限の外に出す | CI の Windows 計画比較（seed 479, --max-steps 12）は、cycling・baseline・planner の順に 3 episode を走らせる。 | - | - |
 | [`doc/design/issue-1023-browser-startup-logs.md`](../doc/design/issue-1023-browser-startup-logs.md) | Issue 1023 2048 起動失敗時にブラウザの stderr と NetLog を保存する | 賢者ミスクの本体（判断・操作）は変えません。 | - | - |
@@ -102,6 +103,7 @@
 | [`doc/design/issue-568-external-agent-registration.md`](../doc/design/issue-568-external-agent-registration.md) | Issue 568 External Agent の登録・Permission・Request契約 | どの項目にも、秘密の値を持たせません。 | - | - |
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
+| [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |
 | [`doc/design/issue-787-long-session-resource-stability-gate.md`](../doc/design/issue-787-long-session-resource-stability-gate.md) | Issue 787 Long-session Resource Stability Gate | 長時間のSessionで資源使用量が単調増加し続けないことを、peakだけでなくwarmup後の傾き・Session終了後の回収・複数Session反復のbaselineで判定するHarness /… | #785 | - |
 | [`doc/design/issue-788-runtime-retention-adapter.md`](../doc/design/issue-788-runtime-retention-adapter.md) | Issue 788 Runtime Retention Adapter：Session/Journal参照SnapshotとGC Triggerの本番接続 | artifact_sha256s と references の digest 集合は一致しなければ不正（ValueError）。 | #18 | - |
@@ -112,6 +114,7 @@
 | [`doc/design/issue-794-observation-lease.md`](../doc/design/issue-794-observation-lease.md) | Issue 794 Observation Lease失効の時系列因果と回帰防止 | 証拠: run 41938316919 attempt 1（PR 730）と run 41941522328 attempt 1（PR 732）の--save-heartbeat-diagnosti… | #459 | - |
 | [`doc/design/issue-795-per-step-latency.md`](../doc/design/issue-795-per-step-latency.md) | Issue 795 判断1回あたりの処理時間が手数に比例して伸びる問題 | DecisionTraceStore._read が、判断1回に数回呼ばれるたびに、Session Journalの互換cacheを全件複製し（LegacyEventAdapter.records）… | - | - |
 | [`doc/design/issue-795-windows-long-comparison.md`](../doc/design/issue-795-windows-long-comparison.md) | Issue 795 Windows長枠でCycling・Baseline・Belief Plannerを同条件比較する | 署名: Tomiya | #567（長枠比較の残件）。安定性の前提は #459/#794（merge済み）、Campaign基盤は #247 | - |
+| [`doc/design/issue-803-readme-user.md`](../doc/design/issue-803-readme-user.md) | Issue 803 ルートREADMEを利用者向けの導入・操作・制約案内に刷新する | 旧READMEは、早い段階でソース構造・設計・テスト・Providerの契約・配布方針を並べていました。 | - | - |
 | [`doc/design/issue-806-provider-wire-data-classes.md`](../doc/design/issue-806-provider-wire-data-classes.md) | Issue 806 Provider wire schemaのdata class列挙へui_metadata・model_outputを追加し、送信payloadを全classへ対応付ける | - | #123（兄弟: #226 Remote Consent Enforcement、後続） | - |
 | [`doc/design/issue-807-merge-gate-draft-retry.md`](../doc/design/issue-807-merge-gate-draft-retry.md) | Issue 807 merge gateのDraft事前検出・merge失敗本文・読取専用APIの有界再試行 | Pull request is a draft; mark it ready for review on GitHub before running the merge gate (this too… | none | - |
 | [`doc/design/issue-808-preflight-deadline-margin.md`](../doc/design/issue-808-preflight-deadline-margin.md) | Issue 808 comparison preflightテストの実時計期限 | tests/test_comparison_preflight.py のsetUpの期限を time.monotonic() + 5 から + 30 へ変更する（テストのみ）。 | #729 | - |
@@ -124,7 +127,11 @@
 | [`doc/design/issue-866-decision-architecture.md`](../doc/design/issue-866-decision-architecture.md) | Issue 866 判断・操作の層構造と、モデル運用・学習・知識増築・データ圧縮の統合設計 | 設計資料のみ。 | #19 | 2026-11-08 |
 | [`doc/design/issue-868-human-cognition-tasks.md`](../doc/design/issue-868-human-cognition-tasks.md) | Issue 868 人間のゲームプレイ中の認知をタスクとして洗い出し、タスク別のモデル・手法を割り当てる | 設計資料のみ。 | #866 | 2026-11-08 |
 | [`doc/design/issue-870-judge-layer-declaration.md`](../doc/design/issue-870-judge-layer-declaration.md) | Issue 870 判断機の層・期限・同期/非同期の宣言と Game Profile の型 | 判断機（認識・候補生成・判断・解釈・操作・評価・改善・知識）ごとに、属する層・期限の目安・同期/非同期を宣言する型を定義します。 | - | - |
+| [`doc/design/issue-871-task-worker-registry.md`](../doc/design/issue-871-task-worker-registry.md) | Issue 871 タスクとworkerの登録（入出力スキーマ・worker一覧・Routerへの割当て規則） | 判断を「タスク」、実行を「worker」として分けて登録する仕組みを設計します。 | - | - |
+| [`doc/design/issue-874-forgetting-contract.md`](../doc/design/issue-874-forgetting-contract.md) | Issue 874 蒸留後の原本の忘却契約と、Champion履歴・不採用Challenger・Knowledge Storeの保持 | 蒸留（原本から Knowledge を作ること）の後で、原本をどこまで忘れてよいかを契約として決めます。 | - | - |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
+| [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
+| [`doc/design/issue-895-pr-workflow-script.md`](../doc/design/issue-895-pr-workflow-script.md) | Issue 895 第2段 PR作業の状態確認スクリプト | PRの状態とレビュー指摘の残りを1コマンドで確かめられるようにし、ミスク本体の変更を検査して共有するまでの手戻りと読む量を減らします。 | #895 | 2026-12-21 |
 | [`doc/design/issue-895-reading-indexes.md`](../doc/design/issue-895-reading-indexes.md) | Issue 895 読む時のトークンを減らす目次・責務表・依存図の自動生成 | 設計書やソースを読む時に、探すためだけに読む量を減らす。 | #19 | 2026-11-09 |
 | [`doc/design/issue-905-oss-game-candidates.md`](../doc/design/issue-905-oss-game-candidates.md) | Issue 905 OSSゲーム候補の調査（実際に遊ばせる候補） | 自作の簡易ゲームだけで評価関数・認識・判断を磨くと、自作ゲームの癖に合わせ込んでしまいます。 | #905 | 2026-11-29 |
 | [`doc/design/issue-908-vizdoom-feasibility.md`](../doc/design/issue-908-vizdoom-feasibility.md) | Issue 908 ViZDoomの接続可否の検証結果 | ViZDoom 1.3.3 を、ディスプレイ無しのLinuxコンテナで実機検証しました。 | #908 | 2026-11-29 |
@@ -163,6 +170,7 @@
 | [`doc/guide/recognition.md`](../doc/guide/recognition.md) | 画面をどう読み取り、操作候補に変えるの？ | 古い画像は捨て、待ち時間の期限まで新しい画像を待ちます。 | - | - |
 | [`doc/guide/records_learning.md`](../doc/guide/records_learning.md) | ゲームを動かした記録は、どう残し、何に使う？ | このアプリは、画面を見て判断したことや入力の結果を、後で確かめられるように記録する仕組みを持っています。 | - | - |
 | [`doc/guide/safety.md`](../doc/guide/safety.md) | モデルが「押す」と答えたら、すぐゲームに入力される？ | このページは、操作の許可・拒否・確認運転・停止・記録を説明します。 | - | - |
+| [`doc/guide/subagent_model_tiers.md`](../doc/guide/subagent_model_tiers.md) | サブエージェントのモデル配分 | このページは、サブエージェントへ作業を割り当てるときのモデルの使い分けを定めます。 | - | - |
 | [`doc/guide/target_and_current.md`](../doc/guide/target_and_current.md) | 目指す完成形と、いま動く仕組み | 以下の二つの図は、同じ完成度を表しません。 | - | - |
 | [`doc/guide/terms.md`](../doc/guide/terms.md) | 用語辞典：難しい言葉を日常の言葉に直す | このページは、プロジェクトの用語の辞典です。 | - | - |
 | [`doc/guide/writing_rules.md`](../doc/guide/writing_rules.md) | 詳しい資料の書き方と確認事項 | この様式は、長い説明を読みやすく分けるためのものです。 | - | - |
