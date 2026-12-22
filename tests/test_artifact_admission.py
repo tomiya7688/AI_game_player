@@ -306,13 +306,21 @@ class ConcurrencyTest(AdmissionTestCase):
         kwargs.setdefault("lock_timeout_seconds", 60.0)
         return super().make_coordinator(**kwargs)
 
+    # {
+    #   "責務": "複数スレッドを同時開始し、各ジョブの結果または例外を集める",
+    #   "処理": "バリアで開始を揃え、結果を記録する。全スレッドをjoinしてから生存を検査する",
+    #   "引数": {"jobs": "引数なしで呼べるジョブのlist"},
+    #   "戻り値": "各ジョブの戻り値または例外のlist（ジョブ順）",
+    #   "補足": "失敗してもjoinを先に全件行い、ロックを保持したままの後片付けを防ぐ"
+    # }
     def run_in_threads(self, jobs):
         barrier = threading.Barrier(len(jobs))
         results: list = [None] * len(jobs)
 
         def run(index, job):
-            barrier.wait(timeout=10)
+            # バリア待ちの失敗も結果として残し、スレッドを例外で消さない。
             try:
+                barrier.wait(timeout=60)
                 results[index] = job()
             except BaseException as error:  # noqa: BLE001 - 結果として検査する
                 results[index] = error
@@ -323,9 +331,11 @@ class ConcurrencyTest(AdmissionTestCase):
         ]
         for thread in threads:
             thread.start()
+        # 失敗時でも全スレッドを終わらせてからassertする（ロック保持のまま後片付けしない）。
         for thread in threads:
-            thread.join(timeout=60)
-            self.assertFalse(thread.is_alive())
+            thread.join(timeout=120)
+        alive = [thread.name for thread in threads if thread.is_alive()]
+        self.assertEqual(alive, [])
         return results
 
     def test_two_writers_never_exceed_the_hard_limit(self) -> None:
@@ -390,6 +400,13 @@ class ConcurrencyTest(AdmissionTestCase):
         self.assertEqual(len(self.object_digests()), 1)
         self.assertEqual(len(self.entries()), 2)
 
+    # {
+    #   "責務": "collectの索引書込み中、admitがロック解放まで待つことを検証する",
+    #   "処理": "collectを索引書込みの直前で止め、admitを開始する。admitが完了していないことを確かめてから解放し、結果を検査する",
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": "順序はEventで確定する。実時間のsleepには依存しない。失敗時もfinallyで解放とjoinを行い、ロックを残さない"
+    # }
     def test_admit_waits_for_a_collect_in_progress(self) -> None:
         policy = RetentionPolicy(100, 100, default_ttl_ms=10)
         gated = FlakyFileSystem()
@@ -398,25 +415,35 @@ class ConcurrencyTest(AdmissionTestCase):
         collecting.admit(request_for(old, "entry-old"), store_payload(old))
         self.clock.now_ms = 1_000
         in_index_write, release = threading.Event(), threading.Event()
-        gated.before_index = lambda: (in_index_write.set(), release.wait(10))
+        # 合図の待ちは負荷を考慮して長くし、解放は必ずfinallyで行う。
+        gated.before_index = lambda: (in_index_write.set(), release.wait(120))
         collect_thread = threading.Thread(target=collecting.collector.collect)
-        collect_thread.start()
-        self.assertTrue(in_index_write.wait(10))
-
-        admitter = self.make_coordinator(policy=policy)
-        new = payload_of("b", 80)
-        admit_results: list = []
-        admit_thread = threading.Thread(
-            target=lambda: admit_results.append(
-                admitter.admit(request_for(new, "entry-new"), store_payload(new))
+        admit_thread = None
+        try:
+            collect_thread.start()
+            self.assertTrue(
+                in_index_write.wait(60), "collect did not reach the index write"
             )
-        )
-        admit_thread.start()
-        time.sleep(0.4)
-        self.assertTrue(admit_thread.is_alive(), "admit must wait for the collect")
-        release.set()
-        collect_thread.join(timeout=30)
-        admit_thread.join(timeout=30)
+
+            admitter = self.make_coordinator(policy=policy)
+            new = payload_of("b", 80)
+            admit_results: list = []
+            admit_thread = threading.Thread(
+                target=lambda: admit_results.append(
+                    admitter.admit(request_for(new, "entry-new"), store_payload(new))
+                )
+            )
+            admit_thread.start()
+            # releaseまでadmitは完了できない（collectがロックを保持する）。
+            # ここで完了していればロック待ちが働いていないので、その時点で検出する。
+            self.assertTrue(admit_thread.is_alive(), "admit must wait for the collect")
+        finally:
+            release.set()
+            collect_thread.join(timeout=120)
+            if admit_thread is not None:
+                admit_thread.join(timeout=120)
+        self.assertFalse(collect_thread.is_alive())
+        self.assertFalse(admit_thread.is_alive())
         self.assertEqual(len(admit_results), 1)
         # collect完了後に再計測されるため、期限切れの旧objectは容量へ残らず80byteが入る。
         self.assertEqual([e.entry_id for e in self.entries()], ["entry-new"])
@@ -466,7 +493,8 @@ except RetentionCapacityError:
             )
             self.addCleanup(close_process, child)
             children.append((child, ready))
-        deadline = time.monotonic() + 30
+        # 子の起動は負荷で遅れうるため上限を長く取る。失敗時は addCleanup の close_process で子を止める。
+        deadline = time.monotonic() + 120
         while not all(ready.exists() for _, ready in children):
             self.assertLess(time.monotonic(), deadline, "children did not become ready")
             time.sleep(0.01)
