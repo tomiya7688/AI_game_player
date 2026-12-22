@@ -250484,7 +250484,7 @@
       "module": "tests.test_reference_game_2048_launcher",
       "path": "tests/test_reference_game_2048_launcher.py",
       "source_location": {
-        "end_line": 867,
+        "end_line": 871,
         "start_line": 1
       },
       "symbols": [
@@ -251260,8 +251260,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 863,
-            "start_line": 758
+            "end_line": 867,
+            "start_line": 762
           }
         },
         {
@@ -251283,8 +251283,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 779,
-            "start_line": 765
+            "end_line": 783,
+            "start_line": 769
           }
         },
         {
@@ -251306,8 +251306,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 798,
-            "start_line": 787
+            "end_line": 802,
+            "start_line": 791
           }
         },
         {
@@ -251329,8 +251329,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 819,
-            "start_line": 806
+            "end_line": 823,
+            "start_line": 810
           }
         },
         {
@@ -251352,8 +251352,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 846,
-            "start_line": 827
+            "end_line": 850,
+            "start_line": 831
           }
         },
         {
@@ -251375,8 +251375,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 863,
-            "start_line": 854
+            "end_line": 867,
+            "start_line": 858
           }
         }
       ]

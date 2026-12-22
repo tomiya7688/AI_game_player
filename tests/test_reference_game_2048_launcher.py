@@ -755,6 +755,10 @@ class FakeClock:
         self.now += seconds
 
 
+# {
+#   "責務": {"BrowserStopAndProfileCleanupTest": "ブラウザの停止と一時プロファイル削除の再試行・上限を試験する"},
+#   "フィールド": {}
+# }
 class BrowserStopAndProfileCleanupTest(unittest.TestCase):
     # {
     #   "責務": {"test_stop_runs_taskkill_when_root_already_exited": "Windowsではルートが終了済みでも taskkill /T /F が呼ばれることを確かめる"},
