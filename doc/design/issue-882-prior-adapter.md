@@ -101,10 +101,13 @@ flowchart LR
 
 | 引数 | 型 | 内容 |
 |---|---|---|
-| `ephemeral_source` | `Callable[[], EphemeralEvidence \| None]` | 有効候補のpriorを返します |
+| `ephemeral_source` | `Callable[[MacroBinding \| None], EphemeralEvidence \| None]` | 現在の結び付けに有効なpriorを返します |
 | `binding_source` | `Callable[[ScreenObservation], MacroBinding \| None]` | 現在の`state_class`・`episode_generation`・`goal_ref`・`turn_id`を返します |
 
 - `MacroBinding`は、上の4項目だけを持つ値です。
+- `ephemeral_source`の実体は`PriorHolder`です。#878の`active_evidence(prior, current, now_ms, terminal)`を呼びます。
+- `now_ms`は、priorの提出時と同じ単調時計（ミリ秒）を`PriorHolder`へ注入して得ます。
+- `terminal`は、観測の終局判定をセッション側が`PriorHolder`へ通知した値です。
 - `state_class`は、生の分類値ではなく、#877の`MacroTriggerMonitor`の`confirmed_state_class`を使います。空（未確定）の時は、`current`を`None`にします。場面の変化は連続2観測で確定するため、確定前の1観測ではpriorは有効のままです（#878の規則）。
 - priorは、4項目がすべて一致し、TTL内の場合だけ使います。
 - priorの評価は、Knowledgeのscopeの照合と別の`try`で行います。片方の失敗で、他方を失いません。
