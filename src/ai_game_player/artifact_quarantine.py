@@ -6,6 +6,7 @@ import contextlib
 import json
 import os
 import re
+import stat
 import time
 import uuid
 from collections.abc import Callable
@@ -196,46 +197,86 @@ class ArtifactQuarantine:
 
     # {
     #   "責務": "全recordを厳格に読み、ID順に返す",
-    #   "処理": ["隔離先が無ければ空を返す", "ファイル名・サイズ・内容を検査し、1件でも不正なら全体を拒否する"],
+    #   "処理": ["隔離先が無ければ空を返す", "recordのサイズ・内容を検査し、1件でも破損なら全体を拒否する",
+    #     "契約外の名前のentryは読み飛ばす"],
     #   "引数": [],
     #   "戻り値": "tuple: ID順のQuarantineRecord",
-    #   "エラー": "破損・上限超過はQuarantineRecordError、隔離先がlink等はRetentionRootUnsafeError"
+    #   "エラー": "recordの破損・上限超過はQuarantineRecordError、隔離先がlink等はRetentionRootUnsafeError"
     # }
     def list_records(self) -> tuple[QuarantineRecord, ...]:
+        return self._scan()[0]
+
+    # {
+    #   "責務": "読み飛ばした契約外entryの名前を診断用に返す",
+    #   "処理": ["recordを読まず名前と種類だけで判定する"],
+    #   "引数": [],
+    #   "戻り値": "tuple: 名前順の契約外entry名",
+    #   "エラー": "列挙の失敗はOSError、隔離先がlink等はRetentionRootUnsafeError"
+    # }
+    def unexpected_entries(self) -> tuple[str, ...]:
         if not os.path.lexists(self.directory):
             return ()
         require_plain_directory(self.directory, "orphan quarantine")
-        names = sorted(os.listdir(self.directory))
+        names = set(os.listdir(self.directory))
+        unexpected: list[str] = []
+        for name in sorted(names):
+            if _RECORD_FILE.fullmatch(name):
+                continue
+            path = self.directory / name
+            # recordのあるID名の実directoryだけが契約どおりの隔離先。
+            if (
+                _ID.fullmatch(name)
+                and f"{name}.json" in names
+                and path.is_dir()
+                and not path.is_symlink()
+                and not is_junction(path)
+            ):
+                continue
+            unexpected.append(name)
+        return tuple(unexpected)
+
+    # {
+    #   "責務": "recordと契約外entry名をまとめて読む",
+    #   "処理": ["契約外entry名を調べ、record名のfileだけを厳格に読む", "件数上限を確認する"],
+    #   "引数": [],
+    #   "戻り値": "tuple: (ID順のrecord, 契約外entry名)",
+    #   "エラー": "recordの破損・上限超過はQuarantineRecordError、隔離先がlink等はRetentionRootUnsafeError"
+    # }
+    def _scan(self) -> tuple[tuple[QuarantineRecord, ...], tuple[str, ...]]:
+        if not os.path.lexists(self.directory):
+            return (), ()
+        unexpected = self.unexpected_entries()
         records: list[QuarantineRecord] = []
-        for name in names:
+        for name in sorted(os.listdir(self.directory)):
             match = _RECORD_FILE.fullmatch(name)
             if match is not None:
                 records.append(self._read_record(self.directory / name, match.group(1)))
-            elif _ID.fullmatch(name) is None or not (self.directory / name).is_dir():
-                # 隔離先のdirectory（ID名）以外の名前は、契約外として全体を拒否する。
-                raise QuarantineRecordError("unexpected entry in quarantine directory")
         if len(records) > MAX_QUARANTINE_RECORDS:
             raise QuarantineRecordError("quarantine record limit exceeded")
-        return tuple(records)
+        return tuple(records), unexpected
 
     # {
-    #   "責務": "隔離先に実在するobjectのbyte合計を返す",
-    #   "処理": ["隔離先が実在するrecordのsize_bytesを合計する", "移動途中（pending）でも実在すれば数える"],
+    #   "責務": "隔離先がディスクに持つbyte合計を返す",
+    #   "処理": ["隔離先が実在するrecordのsize_bytesを合計する（pendingでも数える）",
+    #     "契約外entryは実サイズを足し、容量の過小計上を防ぐ"],
     #   "引数": [],
     #   "戻り値": "int: 隔離先に残るbyte",
     #   "エラー": "recordが破損はQuarantineRecordError、隔離先がlink等はRetentionRootUnsafeError"
     # }
     def quarantined_bytes(self) -> int:
-        return sum(
+        records, unexpected = self._scan()
+        recorded = sum(
             record.size_bytes
-            for record in self.list_records()
-            if os.path.lexists(self.directory / record.id)
+            for record in records
+            if record.id not in unexpected
+            and os.path.lexists(self.directory / record.id)
         )
+        return recorded + sum(_entry_size(self.directory / name) for name in unexpected)
 
     # {
     #   "責務": "前回の途中で止まった隔離を、record・元の位置・移動先から整合させる",
-    #   "処理": ["pendingのrecordについて、元の位置が残れば記録を消す（元は無傷）",
-    #     "移動先だけが残ればquarantinedへ進める", "どちらも無ければ記録を消す"],
+    #   "処理": ["pendingのrecordについて、移動先があればquarantinedへ進める（元の位置が残っていても記録は消さない）",
+    #     "移動先が無ければ記録を消す（元があれば無傷で残る）"],
     #   "引数": [],
     #   "戻り値": "int: 変更したrecord数",
     #   "エラー": "recordが破損はQuarantineRecordError、更新失敗はOSError"
@@ -246,9 +287,8 @@ class ArtifactQuarantine:
             if record.state != STATE_PENDING:
                 continue
             changed += 1
-            if os.path.lexists(self.root / record.source):
-                self._record_path(record.id).unlink(missing_ok=True)
-            elif os.path.lexists(self.directory / record.id):
+            # 移動先を先に判定する。元の位置に同じobjectが作り直されても記録は残す。
+            if os.path.lexists(self.directory / record.id):
                 self._write(
                     replace(
                         record,
@@ -296,7 +336,9 @@ class ArtifactQuarantine:
         try:
             self._rename(str(source), str(self.directory / record.id))
         except OSError:
-            self._record_path(record.id).unlink(missing_ok=True)
+            # 記録の削除にも失敗したらpendingが残り、次回のrecoverが消す。元の失敗を送出する。
+            with contextlib.suppress(OSError):
+                self._record_path(record.id).unlink(missing_ok=True)
             raise
         # renameは成立済み。永続化の確認失敗は例外にせず、次回のrecoverに任せる。
         with contextlib.suppress(OSError):
@@ -402,6 +444,26 @@ def _tree_size(path: Path) -> int:
     for current, _, files in os.walk(path, followlinks=False, onerror=_raise):
         for name in files:
             total += os.lstat(os.path.join(current, name)).st_size
+    return total
+
+
+# {
+#   "責務": "契約外entryが占めるbyteを、計測を止めずに数える",
+#   "処理": ["lstatで数え、実directoryだけを辿る（linkとjunctionは辿らない）", "読めないentryは0として飛ばす"],
+#   "引数": {"path": "隔離先直下のentry"},
+#   "戻り値": "int: 読めた範囲の合計byte"
+# }
+def _entry_size(path: Path) -> int:
+    total = 0
+    stack = [path]
+    while stack:
+        current = stack.pop()
+        with contextlib.suppress(OSError):
+            info = os.lstat(current)
+            if not stat.S_ISDIR(info.st_mode):
+                total += info.st_size
+            elif not is_junction(current):
+                stack.extend(current / name for name in os.listdir(current))
     return total
 
 

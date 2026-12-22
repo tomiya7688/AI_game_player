@@ -23,7 +23,9 @@ from ai_game_player.artifact_admission import (
 )
 from ai_game_player.artifact_quarantine import (
     MAX_QUARANTINE_PER_RUN,
+    QUARANTINE_DIRECTORY_NAME,
     QUARANTINE_REASONS,
+    STATE_QUARANTINED,
     ArtifactQuarantine,
     QuarantineRecord,
     QuarantineRecordError,
@@ -560,7 +562,7 @@ class OrphanReconciler:
     #     "3: 1回の件数上限と、lock保持時間の上限を守り、残りは次回に回す"
     #   ],
     #   "引数": {"extra_live": "追加の参照（呼出時に1回だけ実体化する）"},
-    #   "戻り値": "QuarantineReport: 隔離した記録・見送りの理由・blocked_reason",
+    #   "戻り値": "QuarantineReport: 記録まで完了した隔離・見送りと診断の理由・blocked_reason",
     #   "エラー": "root lock期限超過はRetentionLockTimeoutError、隔離先がlink等はRetentionRootUnsafeError",
     #   "副作用": "隔離先へ移動し記録を書く。削除はしない。移動に失敗した対象は元の位置に残る"
     # }
@@ -571,9 +573,18 @@ class OrphanReconciler:
         if not os.path.lexists(self.root):
             return QuarantineReport(plan_version=None, blocked_reason=None)
         plan = self.plan(TRIGGER_EXPLICIT, extra_live=extra)
+        # 隔離先の契約外entryは削除せず、件数を制限して診断に載せる。
+        diagnostics = [
+            (f"{QUARANTINE_DIRECTORY_NAME}/{name}", "quarantine_unexpected_entry")
+            for name in ArtifactQuarantine(self.root).unexpected_entries()[
+                :MAX_QUARANTINE_PER_RUN
+            ]
+        ]
         if plan.blocked_reason is not None:
             return QuarantineReport(
-                plan_version=plan.state_version, blocked_reason=plan.blocked_reason
+                plan_version=plan.state_version,
+                blocked_reason=plan.blocked_reason,
+                skipped=tuple(diagnostics),
             )
         targets = [
             item
@@ -585,11 +596,14 @@ class OrphanReconciler:
         ]
         if not targets:
             return QuarantineReport(
-                plan_version=plan.state_version, blocked_reason=None
+                plan_version=plan.state_version,
+                blocked_reason=None,
+                skipped=tuple(diagnostics),
             )
         live = self.collect_live(extra)
         quarantined: list[QuarantineRecord] = []
-        skipped: list[tuple[str, str]] = []
+        skipped: list[tuple[str, str]] = diagnostics
+        moved = 0
         stopped = False
         blocked: str | None = None
         with self.collector.coordination_lock():
@@ -599,7 +613,11 @@ class OrphanReconciler:
             try:
                 entries = self.collector.load_entries()
                 statuses = self.admission.inspect_pending()
-                quarantine.recover()
+                # 回復のI/O失敗は例外にせず、報告の形で全体を止める。
+                try:
+                    quarantine.recover()
+                except OSError:
+                    blocked = "quarantine_recover_failed"
             # QuarantineRecordErrorはRetentionIndexErrorの派生なので、先に個別に捕まえる。
             except QuarantineRecordError:
                 blocked = "quarantine_unreadable"
@@ -621,7 +639,7 @@ class OrphanReconciler:
                     item.record.artifact_sha256 for item in statuses
                 )
                 for target in targets:
-                    if len(quarantined) >= MAX_QUARANTINE_PER_RUN:
+                    if moved >= MAX_QUARANTINE_PER_RUN:
                         break
                     if self._timer() >= budget_end:
                         stopped = True
@@ -649,6 +667,11 @@ class OrphanReconciler:
                         ValueError,
                     ):
                         skipped.append((target.location, "quarantine_failed"))
+                        continue
+                    moved += 1
+                    if record.state != STATE_QUARANTINED:
+                        # 移動は済んだが記録がpendingのまま。次回のrecoverが完了させる。
+                        skipped.append((target.location, "quarantine_record_pending"))
                         continue
                     quarantined.append(record)
         return QuarantineReport(

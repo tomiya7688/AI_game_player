@@ -67,10 +67,15 @@ Parent: #840 項目(3)
 ## 失敗時と crash
 
 - 記録を書く前に停止: 何も変わりません。
-- 記録 `pending` 後、rename 前に停止: 次回の回復で、元の場所に object があれば記録を消します。object は無傷です。
-- rename 後、`quarantined` 更新前に停止: 次回の回復で、移動先が存在し元の場所が無ければ `quarantined` へ進めます。
+- 回復は移動先の有無を先に判定します。移動先があれば `quarantined` へ進めます。元の場所にも object があっても、記録は消しません。
+- 記録 `pending` 後、rename 前に停止: 次回の回復で、移動先が無いので記録を消します。object は無傷です。
+- rename 後、`quarantined` 更新前に停止: 次回の回復で `quarantined` へ進めます。
+- `quarantined` への更新が失敗: 移動済みでも隔離完了とは報告しません。`skipped` に `quarantine_record_pending` を入れ、次回の回復に任せます。
+- 回復の書込みや削除が `OSError`: 例外にせず、`blocked_reason` を `quarantine_recover_failed` にして何も移動しません。
 - rename が失敗（例外）: 記録を消し、元の場所に残します。その候補を `skipped` に理由付きで入れ、他の対象は続けます。
-- 記録が破損: `RetentionIndexError` を送出し、計測と同じく fail-closed にします。
+- rename 失敗後の記録削除も失敗: `pending` の記録が残ります。元の失敗を `quarantine_failed` として報告し、次回の回復で記録を消します。
+- 記録（`<id>.json`）が破損: `RetentionIndexError` を送出し、計測と同じく fail-closed にします。
+- 隔離先の契約外 entry（書込みの一時 file、記録の無い directory など）: 削除せず読み飛ばします。1件で計測と隔離が全停止しないためです。`skipped` に `quarantine_unexpected_entry` として最大100件を載せます。
 
 ## 上限
 
@@ -81,7 +86,8 @@ Parent: #840 項目(3)
 ## 使用量の扱い
 
 - `StoreUsage` に `quarantine_bytes` を足し、`total_bytes` に含めます。隔離した object もディスクを使うため、hard limit の判定に入れます。
-- 数えるのは、移動先が実在する記録だけです。移動途中（`pending`）でも移動先が実在すれば数え、二重に数えないよう元の位置は数えません。
+- 記録は、移動先が実在するものを数えます。移動途中（`pending`）でも移動先が実在すれば数え、二重に数えないよう元の位置は数えません。
+- 契約外 entry は、過小計上を防ぐため実サイズを足します。link と junction は辿りません。読めない entry は数えられないため、診断で確認します。
 - 隔離の有無で `unindexed_bytes` は変わりません（移動先は未索引として数えないため）。
 
 ## 試験

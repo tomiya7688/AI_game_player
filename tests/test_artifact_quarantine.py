@@ -421,6 +421,157 @@ class QuarantineRecoveryTests(QuarantineCase):
         self.assertEqual(report.blocked_reason, "quarantine_unreadable")
         self.assertTrue(self.object_dir(digest).is_dir())
 
+    # {
+    #   責務: [test_pending_with_both_left_keeps_record: 元と移動先が両方あっても記録を残すことを確認する]
+    #   処理: [pending記録と移動先を作り、元を残したままrecoverし、quarantinedと両方の中身を確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_pending_with_both_left_keeps_record(self) -> None:
+        digest = self.put("k")
+        quarantine = ArtifactQuarantine(self.root, clock=self.clock)
+        quarantine.ensure()
+        record = self.record_for(digest, STATE_PENDING)
+        quarantine._write(record)
+        (self.quarantine_dir() / record.id).mkdir()
+
+        quarantine.recover()
+
+        (restored,) = quarantine.list_records()
+        self.assertEqual(restored.state, STATE_QUARANTINED)
+        self.assertTrue(self.object_dir(digest).is_dir())
+        self.assertTrue((self.quarantine_dir() / record.id).is_dir())
+
+    # {
+    #   責務: [test_stray_entries_are_counted_not_fatal: 契約外entryで全停止せず容量に数えることを確認する]
+    #   処理: [一時fileと記録の無いID directoryを置き、計測・隔離の継続、byte数、診断、entryの残存を確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_stray_entries_are_counted_not_fatal(self) -> None:
+        self.quarantine_dir().mkdir(parents=True)
+        temp = self.quarantine_dir() / f".{uuid.uuid4().hex}.json.x.tmp"
+        temp.write_bytes(b"x" * 7)
+        unrecorded = self.quarantine_dir() / uuid.uuid4().hex
+        unrecorded.mkdir()
+        (unrecorded / "payload").write_bytes(b"y" * 11)
+
+        self.assertEqual(self.collector.measure().usage.quarantine_bytes, 18)
+        digest = self.put("l")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(len(report.quarantined), 1)
+        diagnosed = [
+            location
+            for location, reason in report.skipped
+            if reason == "quarantine_unexpected_entry"
+        ]
+        self.assertEqual(len(diagnosed), 2)
+        self.assertTrue(temp.is_file())
+        self.assertTrue((unrecorded / "payload").is_file())
+
+    # {
+    #   責務: [test_record_update_failure_is_not_reported_quarantined: 記録更新の失敗を隔離完了と報告しないことを確認する]
+    #   処理: [2回目の書込みを失敗させ、見送り理由とpending記録を確認し、次のrecoverで完了することを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_record_update_failure_is_not_reported_quarantined(self) -> None:
+        digest = self.put("m")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        original = ArtifactQuarantine._write
+
+        # {
+        #   "責務": "quarantinedの書込みだけを失敗させる",
+        #   "処理": ["状態がquarantinedならOSError、それ以外は本来の書込みを行う"],
+        #   "引数": {"target": "隔離操作", "record": "書くrecord"},
+        #   "戻り値": []
+        # }
+        def fail_update(target, record) -> None:
+            if record.state == STATE_QUARANTINED:
+                raise OSError("disk full")
+            original(target, record)
+
+        with mock.patch.object(ArtifactQuarantine, "_write", fail_update):
+            report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.quarantined, ())
+        self.assertIn(
+            "quarantine_record_pending", [reason for _, reason in report.skipped]
+        )
+        quarantine = ArtifactQuarantine(self.root, clock=self.clock)
+        (record,) = quarantine.list_records()
+        self.assertEqual(record.state, STATE_PENDING)
+        self.assertEqual(quarantine.recover(), 1)
+        self.assertEqual(quarantine.list_records()[0].state, STATE_QUARANTINED)
+
+    # {
+    #   責務: [test_recover_write_failure_blocks_with_report: 回復の書込み失敗を報告で返すことを確認する]
+    #   処理: [移動済みpending記録を置いて書込みを失敗させ、blocked_reasonと対象の残存を確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_recover_write_failure_blocks_with_report(self) -> None:
+        digest = self.put("n")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        quarantine = ArtifactQuarantine(self.root, clock=self.clock)
+        quarantine.ensure()
+        record = self.record_for("a" * 64, STATE_PENDING)
+        quarantine._write(record)
+        (self.quarantine_dir() / record.id).mkdir()
+
+        with mock.patch.object(
+            ArtifactQuarantine, "_write", side_effect=OSError("disk full")
+        ):
+            report = self.reconciler.quarantine_corrupt()
+
+        self.assertEqual(report.blocked_reason, "quarantine_recover_failed")
+        self.assertEqual(report.quarantined, ())
+        self.assertTrue(self.object_dir(digest).is_dir())
+
+    # {
+    #   責務: [test_rename_and_unlink_failure_is_recovered_later: 移動と記録削除の両方の失敗を次回に処理することを確認する]
+    #   処理: [renameとunlinkを失敗させ、pendingと元の中身を確認し、次のrecoverで記録が消えることを確認する]
+    #   引数: [なし]
+    #   戻り値: [なし]
+    # }
+    def test_rename_and_unlink_failure_is_recovered_later(self) -> None:
+        digest = self.put("o")
+        self.corrupt_metadata(digest)
+        self.age(digest)
+        before = self.tree_bytes(self.object_dir(digest))
+        original = Path.unlink
+
+        # {
+        #   "責務": "隔離recordの削除だけを失敗させる",
+        #   "処理": ["隔離先直下のjsonならOSError、それ以外は本来の削除を行う"],
+        #   "引数": {"path": "削除対象", "missing_ok": "不在を許すか"},
+        #   "戻り値": []
+        # }
+        def fail_unlink(path, missing_ok=False) -> None:
+            if path.parent == self.quarantine_dir() and path.suffix == ".json":
+                raise OSError("busy")
+            original(path, missing_ok=missing_ok)
+
+        with (
+            mock.patch.object(
+                artifact_quarantine.os, "rename", side_effect=OSError("denied")
+            ),
+            mock.patch.object(Path, "unlink", fail_unlink),
+        ):
+            report = self.reconciler.quarantine_corrupt()
+
+        self.assertIn("quarantine_failed", [reason for _, reason in report.skipped])
+        quarantine = ArtifactQuarantine(self.root, clock=self.clock)
+        self.assertEqual(quarantine.list_records()[0].state, STATE_PENDING)
+        self.assertEqual(quarantine.recover(), 1)
+        self.assertEqual(quarantine.list_records(), ())
+        self.assertEqual(self.tree_bytes(self.object_dir(digest)), before)
+
 
 # {
 #   "責務": "QuarantineRecordの契約（形式・値の検証）を確かめる試験をまとめる",
