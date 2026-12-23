@@ -26,6 +26,22 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: spec_status
+    attributes:
+      label: spec_status（実装準備の状態）
+      description: |
+        READY は、下の実装Packet（9欄）に空欄・「未定」が1つも残っていない状態だけに選んでください。
+        迷ったら DESIGN_NEEDED を選びます。記入例と移行手順は doc/contributor/implementation_readiness.md を参照。
+      options:
+        - READY
+        - DESIGN_NEEDED
+        - RESEARCH
+        - BLOCKED
+      default: 1
+    validations:
+      required: true
+
   - type: textarea
     id: summary
     attributes:
@@ -97,6 +113,93 @@ body:
       label: 関連Issue / 依存関係
       description: 関連Issue、前提、ブロッカーを記載してください。なければ「なし」。
       placeholder: なし
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ## 実装Packet（9欄）
+        `spec_status` が READY の場合、以下9欄に空欄・「未定」を残さないでください。適用不可の欄は理由を付けます。DESIGN_NEEDED / RESEARCH / BLOCKED では未確定の内容を「未定」と書いて構いません。記入例は doc/contributor/implementation_readiness.md を参照。
+
+  - type: textarea
+    id: packet_deliverable
+    attributes:
+      label: "1. deliverable（成果物）"
+      description: 1PR・1主要成果物。Done と非対象の境界を書いてください。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_source_of_truth
+    attributes:
+      label: "2. source_of_truth（正本）"
+      description: 元Issue・設計のanchor、固定commitまたは current main の対象API参照。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_target_paths
+    attributes:
+      label: "3. target_paths（対象ファイル）"
+      description: 変更予定の既存moduleと作成予定ファイル、呼出元とownerを書いてください。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_inputs_outputs
+    attributes:
+      label: "4. inputs_outputs（入出力）"
+      description: 型、schema version、単位、ID・epoch・TTL、不正入力時の戻り値を書いてください。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_chosen_method
+    attributes:
+      label: "5. chosen_method（採用手法）"
+      description: 採用手法、処理順、判断規則、副作用と例外を書いてください。候補を並べただけでは不可です。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_dependencies
+    attributes:
+      label: "6. dependencies（必要な先行条件）"
+      description: 必要な先行Issue・PR、Readyを許す条件、fallbackを書いてください。必須の先行が未マージなら隠さず書きます。
+      placeholder: なし
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_fixtures
+    attributes:
+      label: "7. fixtures（テストデータ）"
+      description: positive 2件以上、negative 2件以上、故障・境界1件以上を、具体値と期待値つきで書いてください。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_budgets_security
+    attributes:
+      label: "8. budgets_security（予算・安全）"
+      description: CPU・RAM・IO・latency・回数の上限、Safety・Privacy・Resourceの不変条件、計測手段を書いてください。
+      placeholder: 未定
+    validations:
+      required: true
+
+  - type: textarea
+    id: packet_acceptance_deferred
+    attributes:
+      label: "9. acceptance_deferred（完了範囲と引継ぎ）"
+      description: Core・Runtime・Real-play のどこまでを完了とするか、未達要件を引き継ぐOpen Issueを書いてください。
+      placeholder: 未定
     validations:
       required: true
 

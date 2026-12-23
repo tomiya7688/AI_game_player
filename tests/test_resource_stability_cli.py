@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -507,11 +508,24 @@ class IntegrationObservationTest(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.tmp.cleanup()
 
-    def observe(self, script: str, *args: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    # {
+    #   "責務": "子スクリプトを外部観測して報告と末尾行を返す",
+    #   "処理": ["スクリプトを書く", "観測して各行と報告をschema検証する", "観測の終了コードが0か調べる"],
+    #   "引数": {"script": "子のコード", "args": "子への引数", "timeout": "停止しない子を打ち切る秒数"},
+    #   "戻り値": {"result": "(報告, 末尾行)"}
+    # }
+    def observe(
+        self, script: str, *args: str, timeout: float = 60
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
         path = self.work / "child.py"
         path.write_text(textwrap.dedent(script), encoding="utf-8")
         rows, exit_code = cli.observe_command(
-            self.cfg, "pr", [sys.executable, str(path), *args], self.work, 1, timeout=60
+            self.cfg,
+            "pr",
+            [sys.executable, str(path), *args],
+            self.work,
+            1,
+            timeout=timeout,
         )
         for row in rows:
             validate_schema(row, SAMPLE_SCHEMA)
@@ -520,25 +534,123 @@ class IntegrationObservationTest(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         return report, rows[-1]
 
+    # {
+    #   "責務": "判定に必要な標本数を返す",
+    #   "処理": ["区間数×最小標本数に、warmupへ入りうる最大数と余裕を足す"],
+    #   "引数": [],
+    #   "戻り値": {"count": "取る標本数"}
+    # }
+    def wanted_samples(self) -> int:
+        needed = int(self.cfg["segments"]) * int(self.cfg["min_samples_per_segment"])
+        warmup = int(self.cfg["warmup_seconds"] / self.cfg["interval_seconds"]) + 1
+        return needed + warmup + 3
+
+    # {
+    #   "責務": "子の寿命を固定秒でなく標本数で決めて外部観測する",
+    #   "処理": ["作業場所を作る", "子の起動完了後に標本を取る", "lockstepでは標本ごとに子の応答を待つ", "必要数に達したら停止ファイルを作る"],
+    #   "引数": {"script": "子のコード。argv[1]が作業場所", "wanted": "停止させる標本数", "lockstep": "標本ごとにtickを出しackを待つか"},
+    #   "戻り値": {"result": "(報告, 末尾行, 標本数, 作業場所)"}
+    # }
+    def observe_until_sampled(
+        self, script: str, wanted: int, lockstep: bool = False
+    ) -> tuple[dict[str, Any], dict[str, Any], int, Path]:
+        work = Path(tempfile.mkdtemp(dir=self.work))
+        ready = work / "ready"
+        stop = work / "stop"
+        reads: list[int] = []
+
+        # {
+        #   "責務": "ファイルができるまで上限つきで待つ",
+        #   "処理": ["短く待って存在を調べる"],
+        #   "引数": {"path": "待つファイル"},
+        #   "戻り値": []
+        # }
+        def wait_for_file(path: Path) -> None:
+            deadline = time.monotonic() + 30
+            while not path.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+
+        # {
+        #   "責務": "標本を数え、必要数で子へ停止を指示する観測器",
+        #   "フィールド": {},
+        #   "補足": "読取り値は本物のProcessTreeGaugesのまま。lockstepでは標本ごとに子の応答を待つ"
+        # }
+        class CountingGauges(cli.resource_probes.ProcessTreeGauges):
+            # {
+            #   "責務": "子の起動完了を待ってから1標本を読む",
+            #   "処理": ["初回は準備完了ファイルを上限つきで待つ", "本物の値を読む", "lockstepならtickを出してackを待つ", "必要数に達したら停止ファイルを作る"],
+            #   "引数": [],
+            #   "戻り値": {"values": "本物の標本値"}
+            # }
+            def read(self) -> dict[str, int | None]:
+                if not reads:
+                    wait_for_file(ready)
+                values = super().read()
+                reads.append(1)
+                if len(reads) >= wanted:
+                    stop.touch()
+                elif lockstep:
+                    (work / f"tick{len(reads)}").touch()
+                    wait_for_file(work / f"ack{len(reads)}")
+                return values
+
+        with mock.patch.object(
+            cli.resource_probes, "ProcessTreeGauges", CountingGauges
+        ):
+            report, footer = self.observe(script, str(work), timeout=600)
+        return report, footer, len(reads), work
+
+    # {
+    #   "責務": "資源が増えない子を外部観測するとpassになることを、負荷に左右されない標本数で確かめる",
+    #   "処理": ["子は停止ファイルができるまで待つ", "必要数の標本を取る", "判定と標本数を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_steady_child_passes(self) -> None:
-        report, _ = self.observe("""
-            import time
-            end = time.time() + 14
-            while time.time() < end:
+        wanted = self.wanted_samples()
+        report, _, reads, _ = self.observe_until_sampled(
+            """
+            import pathlib, sys, time
+            work = pathlib.Path(sys.argv[1])
+            (work / "ready").touch()
+            end = time.time() + 300  # 観測側が壊れた時の上限
+            while not (work / "stop").exists() and time.time() < end:
                 time.sleep(0.1)
-        """)
+            """,
+            wanted,
+        )
+        self.assertGreaterEqual(reads, wanted)
         self.assertEqual(report["verdict"], "pass", report["reasons"])
         self.assertEqual(report["metrics"]["os.handle_count"]["source"], "external")
 
+    # {
+    #   "責務": "handleが増え続ける子は判定に失敗するがobserveでは終了コード0であることを確かめる",
+    #   "処理": ["子は標本1回ごとに3個開く", "必要数の標本を取る", "tail_growthと終了コードを調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_handle_leaking_child_fails_and_observe_mode_exits_zero(self) -> None:
-        report, _ = self.observe("""
-            import os, time
+        wanted = self.wanted_samples()
+        report, _, reads, _ = self.observe_until_sampled(
+            """
+            import os, pathlib, sys, time
+            work = pathlib.Path(sys.argv[1])
             held = []
-            end = time.time() + 14
-            while time.time() < end:
-                held += [open(os.devnull, "rb") for _ in range(3)]
-                time.sleep(0.2)
-        """)
+            tick = 1
+            (work / "ready").touch()
+            end = time.time() + 300  # 観測側が壊れた時の上限
+            while not (work / "stop").exists() and time.time() < end:
+                if (work / f"tick{tick}").exists():
+                    held += [open(os.devnull, "rb") for _ in range(3)]
+                    (work / f"ack{tick}").touch()
+                    tick += 1
+                else:
+                    time.sleep(0.02)
+            """,
+            wanted,
+            lockstep=True,
+        )
+        self.assertGreaterEqual(reads, wanted)
         self.assertIn(
             "tail_growth",
             {
@@ -553,19 +665,28 @@ class IntegrationObservationTest(unittest.TestCase):
         enforcing = {**report, "run": {**report["run"], "gate_effective": True}}
         self.assertEqual(cli._exit_for(enforcing, 0), 1)
 
+    # {
+    #   "責務": "親終了後に残る子孫が孤児として報告されることを確かめる",
+    #   "処理": ["子は孫を起動してから準備完了にする", "2標本取った後に子を終了させる", "孤児の件数と理由を調べる", "孫を終了させる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_descendant_left_after_exit_is_orphan(self) -> None:
-        pid_file = self.work / "orphan.pid"
         script = """
-            import subprocess, sys, time
-            grandchild = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"])
-            open(sys.argv[1], "w").write(str(grandchild.pid))
-            time.sleep(3)
+            import pathlib, subprocess, sys, time
+            work = pathlib.Path(sys.argv[1])
+            grandchild = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
+            (work / "orphan.pid").write_text(str(grandchild.pid))
+            (work / "ready").touch()
+            end = time.time() + 300  # 観測側が壊れた時の上限
+            while not (work / "stop").exists() and time.time() < end:
+                time.sleep(0.1)
         """
         try:
-            report, footer = self.observe(script, str(pid_file))
+            report, footer, _, _ = self.observe_until_sampled(script, 2)
         finally:
-            if pid_file.exists():
-                with contextlib.suppress(OSError):
+            for pid_file in self.work.glob("*/orphan.pid"):
+                with contextlib.suppress(OSError, ValueError):
                     os.kill(int(pid_file.read_text()), 15)
         self.assertGreaterEqual(footer["orphan_count"], 1)
         self.assertIn("orphan_process", {r["code"] for r in report["reasons"]})

@@ -2,6 +2,12 @@
 
 - CIの失敗4件は、すべて2回目以降の `kadoka_wgc_open_window` で起きていました。失敗したAPIは未特定です。起動の各段階、`open_window` の例外、試験のクラッシュ位置を出力するようにしました。
 - 失敗そのものは未修正です。ローカルではaccess violationとframeのtimeoutも確認しました。[設計](design/wgc-capture-test-flake.md)。
+## 2026-12-24 実装準備のIssue Form・PR Template（Issue #575）
+
+- Issue Formに `spec_status`（既定 DESIGN_NEEDED）と実装Packet9欄を、PR Templateに Method Fidelity 表を追加した。記入規則は[実装準備の記入と移行](contributor/implementation_readiness.md)、設計は[設計](design/issue-575-readiness-templates.md)。機械的な強制は #576。
+## 2026-12-24 操作前の予測を不変のExpectedEffectSnapshotとして固定（Issue #685）
+
+- 予測の述語・分岐・来歴・確率分布を検査し、生成後に変えられない`ExpectedEffectSnapshot`にする`freeze_expected`を追加した。分岐内はAND・分岐間はORを保ち、時刻が検証できない時はUNKNOWN（time_unverified）にする。不正な入力は拒否し、digestは`expected-effect/v1`のcanonical JSONのSHA-256。予測モデル・比較・Sessionは含まない。[設計](design/issue-685-expected-effect.md)。
 
 ## 2026-12-20 Unix向け完了チェック
 
@@ -211,6 +217,7 @@ plugin_manifest_schema          1
 
 ## Unreleased
 
+- Ready判定（#681）を使い、依存が完了して`pinned_main`の祖先にある実装Packetだけを選ぶ選択器と、8000文字のpackの原子的な書込みを`tools/ready_issue_selection.py`に追加しました（#682）。読取回数は本文・依存とも1起動20件で打ち切り、続きはcursorで返します。`issue_context.py`に`--ready`と`--cursor`を追加しました（既定の挙動は変えません）。GitHub APIとgitの読取りを`tools/ready_issue_live.py`に、CLIを`tools/ready_issue_cli.py`に置きました。実GitHubでの接続試験は未実施で、試験は偽のAPIとgitで確かめます。
 - 入力の動きの設定と、揺らぎのあるマウスの経路の計算を追加しました（#980 段階1）。外部コマンドには触れず、試験は偽物で確かめます。
 - 入力を、賢者ミスク（おばけ）らしい動かし方にする設計を書きました（#980）。ゆっくり・ゆらぎの動きと、利用者のPlayer向けの操作経路のプリセットを定めます。段階1以降の実装と、実機での確認は未実施です。
 
@@ -576,3 +583,7 @@ Key acceptance:
 - Windowsのローカル検証で失敗する20件を直した。`.claude/hooks/guard_cloud.py`が標準入力をOSの既定文字コード(cp932)で読み、日本語の遮断文字列を見逃していた不具合を含む(UTF-8の厳密読みにし、読めなければ拒否)。
 - テスト修正: `tests/test_artifact_admission.py` の2プロセス並行テストの子プロセスに `lock_timeout_seconds=60.0` を渡した。全テスト実行時の負荷で既定の5秒を超え、`RetentionLockTimeoutError` で exit 1 になっていたため。製品コードと検証内容は変えていない。
 - Issue #795: 判断1回あたりの処理時間が手数に比例して伸びる問題を直した。判断traceの互換cacheを全件複製・全件再投影していたため、増分投影に変更し、メモリは直近256件だけ保持する形にした（`decision_context.py`、`journal_adapters.py`、`tests/test_decision_trace_incremental.py`、設計書`doc/design/issue-795-per-step-latency.md`）。
+
+## 2026-12-24 Coreの停止優先状態機械（Issue #696）
+
+- `core/rust`に`runtime_state`を追加した。SAFE_IDLE・Rearm・Start・Stop、ticketの1回限りの消費、世代と停止番号、再観測の回数と期限を、I/Oなしの純粋な状態機械で固定した。効果はFakeStart/FakeStopだけで、実OSの遮断・解放は保証しない。[設計](design/issue-696-runtime-state.md)。

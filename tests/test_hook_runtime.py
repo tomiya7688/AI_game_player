@@ -1,7 +1,9 @@
 import dataclasses
 import threading
 import unittest
+from unittest import mock
 
+from ai_game_player import hook_runtime as hook_module
 from ai_game_player.experience import ArtifactReference
 from ai_game_player.hook_dispatch_result import (
     HOOK_STATUS_COMPLETED,
@@ -11,6 +13,7 @@ from ai_game_player.hook_dispatch_result import (
 )
 from ai_game_player.hook_envelope import derive_hook_envelope
 from ai_game_player.hook_registration import (
+    HOOK_MAX_TIMEOUT_NS,
     HookFailurePolicy,
     HookMode,
     HookRegistration,
@@ -19,6 +22,58 @@ from ai_game_player.hook_runtime import HookRuntime
 from ai_game_player.stage_envelope import StageEnvelope
 
 ALL_MODES = (HookMode.READ, HookMode.MODIFY, HookMode.INJECT)
+
+
+# {
+#   "責務": "期限切れまで待った時だけ、待った秒数だけ進む試験用の時計",
+#   "フィールド": {"ns": "仮想の経過ナノ秒"}
+# }
+class WaitClock:
+    # {
+    #   "責務": "時刻0の時計を作る",
+    #   "処理": ["経過ナノ秒を0にする"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def __init__(self) -> None:
+        self.ns = 0
+
+    # {
+    #   "責務": "仮想の現在時刻を返す",
+    #   "処理": ["経過ナノ秒を返す"],
+    #   "引数": [],
+    #   "戻り値": {"ns": "仮想の経過ナノ秒"}
+    # }
+    def __call__(self) -> int:
+        return self.ns
+
+
+# {
+#   "責務": "完了通知のEvent。期限切れになった待ちの長さをWaitClockへ反映する",
+#   "フィールド": {"clock": "進める時計"}
+# }
+class ClockedEvent(threading.Event):
+    # {
+    #   "責務": "時計を保持するEventを作る",
+    #   "処理": ["Eventを初期化して時計を保持する"],
+    #   "引数": {"clock": "進めるWaitClock"},
+    #   "戻り値": []
+    # }
+    def __init__(self, clock: WaitClock) -> None:
+        super().__init__()
+        self.clock = clock
+
+    # {
+    #   "責務": "実際に待ち、期限切れなら指定された秒数だけ時計を進める",
+    #   "処理": ["本来のwaitを呼ぶ", "未完了なら秒数をナノ秒にして加える"],
+    #   "引数": {"timeout": "待つ秒数"},
+    #   "戻り値": {"done": "期限内に通知されたらTrue"}
+    # }
+    def wait(self, timeout: float | None = None) -> bool:
+        done = super().wait(timeout)
+        if not done and timeout is not None:
+            self.clock.ns += round(timeout * 1_000_000_000)
+        return done
 
 
 def make_envelope(**overrides) -> StageEnvelope:
@@ -470,28 +525,47 @@ class HookRuntimeDispatchTest(unittest.TestCase):
                 self.assertEqual(result.injected, ())
                 self.assertEqual(result.records[0].failure_kind, "contract_violation")
 
+    # {
+    #   "責務": "期限切れのHookを分離して隔離し、後続Hookは動くことを確かめる。所要時間は待った期限と一致する",
+    #   "処理": ["待った分だけ進む時計を注入する", "終わらないHookと正常なHookを2回実行する", "状態・所要時間・呼出し回数を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_timeout_is_isolated_and_quarantines_the_hook(self):
         release = threading.Event()
-        runtime = runtime_with_state_point()
+        clock = WaitClock()
+        runtime = runtime_with_state_point(clock_ns=clock)
         runtime.register(
             registration(
                 "a.slow",
                 HookMode.READ,
-                lambda _: release.wait(5),
+                lambda _: release.wait(60),
                 timeout_ns=20_000_000,
             )
         )
         calls = []
-        runtime.register(registration("b.read", HookMode.READ, calls.append))
+        # 正常側は許される最大の期限にし、負荷でthreadの開始が遅れても完了扱いにする
+        runtime.register(
+            registration(
+                "b.read", HookMode.READ, calls.append, timeout_ns=HOOK_MAX_TIMEOUT_NS
+            )
+        )
+        real_outcome = hook_module._InvocationOutcome
         try:
-            with self.assertLogs("ai_game_player.hook_runtime", "WARNING"):
-                first = runtime.dispatch(make_envelope())
-            second = runtime.dispatch(make_envelope())
+            with mock.patch.object(
+                hook_module,
+                "_InvocationOutcome",
+                lambda: real_outcome(done=ClockedEvent(clock)),
+            ):
+                with self.assertLogs("ai_game_player.hook_runtime", "WARNING"):
+                    first = runtime.dispatch(make_envelope())
+                second = runtime.dispatch(make_envelope())
         finally:
             release.set()
 
         self.assertEqual(first.records[0].status, HOOK_STATUS_TIMEOUT)
-        self.assertGreaterEqual(first.records[0].elapsed_ns, 20_000_000)
+        # OSのwaitと時計の分解能差に依存せず、期限どおり待ったことを見る
+        self.assertEqual(first.records[0].elapsed_ns, 20_000_000)
         self.assertEqual(first.records[1].status, HOOK_STATUS_COMPLETED)
         self.assertEqual(second.records[0].status, HOOK_STATUS_QUARANTINED)
         self.assertEqual(len(calls), 2)
