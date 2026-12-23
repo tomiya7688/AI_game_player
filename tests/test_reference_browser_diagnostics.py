@@ -301,17 +301,41 @@ class DiagnosticBoundaryTests(unittest.TestCase):
                 finally:
                     session.close()
 
+    # {
+    #   "責務": "共通の期限で検査が打ち切られること、固定の理由だけが返ることを確かめる",
+    #   "処理": ["期限が1秒であることを確かめる", "終わらない検査を実行し、wait_forへ期限が渡り検査が取り消されたか調べる", "例外文が結果に残らないことを調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_deadline_and_fixed_error_no_endpoint_or_console(self):
-        async def slow(*args):
-            await asyncio.sleep(2)
+        cancelled = []
 
-        started = time.monotonic()
-        with patch.object(diag, "_inspect", side_effect=slow):
+        # {
+        #   "責務": "期限より十分長くかかる検査を模し、取り消されたことを記録する",
+        #   "処理": ["長く待つ", "取り消されたら記録して再送出する"],
+        #   "引数": {"args": "使わない"},
+        #   "戻り値": []
+        # }
+        async def slow(*args):
+            try:
+                await asyncio.sleep(30)
+            except asyncio.CancelledError:
+                cancelled.append(True)
+                raise
+
+        # 実時間の上限は見ない(OSの予定に左右される)。期限の値と打切りの挙動を見る
+        self.assertEqual(1.0, diag.DEADLINE_SECONDS)
+        with (
+            patch.object(diag, "_inspect", side_effect=slow),
+            patch.object(diag.asyncio, "wait_for", wraps=asyncio.wait_for) as waiter,
+        ):
             result = diag.inspect_failed_browser(
                 Path("profile"), "private-url", Mock(), 2
             )
         self.assertEqual("deadline", result["reason"])
-        self.assertLess(time.monotonic() - started, 1.15)
+        self.assertEqual([True], cancelled)
+        waiter.assert_called_once()
+        self.assertEqual(diag.DEADLINE_SECONDS, waiter.call_args.args[1])
         with patch.object(
             diag, "_inspect", side_effect=RuntimeError("ws://secret Console: sensitive")
         ):

@@ -58,7 +58,7 @@ QUERY = """
 query($owner: String!, $name: String!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
     issues(states: OPEN, first: 100, after: $endCursor) {
-      nodes { number title url labels(first: 100) { nodes { name } } }
+      nodes { number title url state updatedAt labels(first: 100) { nodes { name } } }
       pageInfo { hasNextPage endCursor }
     }
   }
@@ -107,6 +107,8 @@ def fetch_issues_rest():
                     "number": node["number"],
                     "title": node["title"],
                     "url": node["html_url"],
+                    "state": node.get("state"),
+                    "updated_at": node.get("updated_at"),
                     "labels": [{"name": label["name"]} for label in node["labels"]],
                 }
             )
@@ -147,7 +149,13 @@ def fetch_issues_graphql():
             raise ValueError("GitHub returned GraphQL errors; metadata is incomplete.")
         connection = page["data"]["repository"]["issues"]
         for node in connection["nodes"]:
-            issues.append({**node, "labels": node["labels"]["nodes"]})
+            issues.append(
+                {
+                    **node,
+                    "labels": node["labels"]["nodes"],
+                    "updated_at": node.get("updatedAt"),
+                }
+            )
     if pages and connection["pageInfo"]["hasNextPage"]:
         raise ValueError("GitHub pagination is incomplete; refusing partial selection.")
     return issues
@@ -785,11 +793,24 @@ def main(argv=None):
         default=8000,
         help="Pack character limit (2000-16000, not a token count).",
     )
+    parser.add_argument(
+        "--ready",
+        action="store_true",
+        help="Select an implementable READY Issue (tools/ready_issue_cli.py); default behavior is unchanged.",
+    )
+    parser.add_argument(
+        "--cursor",
+        help="cursor JSON file from a previous --ready run that returned INCOMPLETE_SEARCH.",
+    )
     args = parser.parse_args(argv)
     if args.issue is not None and args.issue <= 0:
         parser.error("--issue must be positive")
     if not 2000 <= args.max_chars <= 16000:
         parser.error("--max-chars must be between 2000 and 16000")
+    if args.ready or args.cursor:
+        from tools import ready_issue_cli
+
+        return ready_issue_cli.run(args.issue, args.cursor, args.max_chars)
     try:
         selected = (
             {"number": args.issue}

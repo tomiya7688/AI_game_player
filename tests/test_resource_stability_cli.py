@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -507,11 +508,24 @@ class IntegrationObservationTest(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.tmp.cleanup()
 
-    def observe(self, script: str, *args: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    # {
+    #   "責務": "子スクリプトを外部観測して報告と末尾行を返す",
+    #   "処理": ["スクリプトを書く", "観測して各行と報告をschema検証する", "観測の終了コードが0か調べる"],
+    #   "引数": {"script": "子のコード", "args": "子への引数", "timeout": "停止しない子を打ち切る秒数"},
+    #   "戻り値": {"result": "(報告, 末尾行)"}
+    # }
+    def observe(
+        self, script: str, *args: str, timeout: float = 60
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
         path = self.work / "child.py"
         path.write_text(textwrap.dedent(script), encoding="utf-8")
         rows, exit_code = cli.observe_command(
-            self.cfg, "pr", [sys.executable, str(path), *args], self.work, 1, timeout=60
+            self.cfg,
+            "pr",
+            [sys.executable, str(path), *args],
+            self.work,
+            1,
+            timeout=timeout,
         )
         for row in rows:
             validate_schema(row, SAMPLE_SCHEMA)
@@ -520,13 +534,60 @@ class IntegrationObservationTest(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         return report, rows[-1]
 
+    # {
+    #   "責務": "資源が増えない子を外部観測するとpassになることを、負荷に左右されない標本数で確かめる",
+    #   "処理": ["子は停止ファイルができるまで待つ", "子の起動完了後に標本を取り、必要数に達したら停止ファイルを作る", "判定と標本数を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_steady_child_passes(self) -> None:
-        report, _ = self.observe("""
-            import time
-            end = time.time() + 14
-            while time.time() < end:
-                time.sleep(0.1)
-        """)
+        ready = self.work / "steady.ready"
+        stop = self.work / "steady.stop"
+        needed = int(self.cfg["segments"]) * int(self.cfg["min_samples_per_segment"])
+        # warmup(時間基準)に入りうる最大標本数と余裕を足して取る
+        warmup = int(self.cfg["warmup_seconds"] / self.cfg["interval_seconds"]) + 1
+        wanted = needed + warmup + 3
+        reads: list[int] = []
+
+        # {
+        #   "責務": "標本を数え、必要数で子へ停止を指示する観測器",
+        #   "フィールド": {},
+        #   "補足": "読取り値は本物のProcessTreeGaugesのまま"
+        # }
+        class CountingGauges(cli.resource_probes.ProcessTreeGauges):
+            # {
+            #   "責務": "子の起動完了を待ってから1標本を読む",
+            #   "処理": ["初回は準備完了ファイルを上限つきで待つ", "本物の値を読む", "必要数に達したら停止ファイルを作る"],
+            #   "引数": [],
+            #   "戻り値": {"values": "本物の標本値"}
+            # }
+            def read(self) -> dict[str, int | None]:
+                deadline = time.monotonic() + 30
+                while not reads and not ready.exists() and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                values = super().read()
+                reads.append(1)
+                if len(reads) >= wanted:
+                    stop.touch()
+                return values
+
+        with mock.patch.object(
+            cli.resource_probes, "ProcessTreeGauges", CountingGauges
+        ):
+            report, _ = self.observe(
+                """
+                import pathlib, sys, time
+                stop = pathlib.Path(sys.argv[2])
+                pathlib.Path(sys.argv[1]).touch()
+                end = time.time() + 300  # 観測側が壊れた時の上限
+                while not stop.exists() and time.time() < end:
+                    time.sleep(0.1)
+                """,
+                str(ready),
+                str(stop),
+                timeout=600,
+            )
+        self.assertGreaterEqual(len(reads), wanted)
         self.assertEqual(report["verdict"], "pass", report["reasons"])
         self.assertEqual(report["metrics"]["os.handle_count"]["source"], "external")
 
