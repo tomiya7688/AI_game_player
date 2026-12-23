@@ -130,8 +130,8 @@ def level_two_headings(text):
 class ImplementationReadinessFormTests(unittest.TestCase):
     """Issue Formの spec_status と実装Packet9欄を検査します。"""
 
-    @classmethod
     # {"責務":"テスト対象ファイルを読み、欄の一覧や文書の内容を準備する","処理":["ファイルを読み込む","必要な値を解析して属性に保存する"],"引数":{"cls":"テストクラス"},"戻り値":[]}
+    @classmethod
     def setUpClass(cls):
         cls.text = ISSUE_FORM.read_text(encoding="utf-8")
         cls.fields = parse_form_fields(cls.text)
@@ -175,8 +175,8 @@ class ImplementationReadinessFormTests(unittest.TestCase):
 class PullRequestTemplateTests(unittest.TestCase):
     """PR Templateの既存節とMethod Fidelity表を検査します。"""
 
-    @classmethod
     # {"責務":"テスト対象ファイルを読み、欄の一覧や文書の内容を準備する","処理":["ファイルを読み込む","必要な値を解析して属性に保存する"],"引数":{"cls":"テストクラス"},"戻り値":[]}
+    @classmethod
     def setUpClass(cls):
         cls.text = PR_TEMPLATE.read_text(encoding="utf-8")
 
@@ -208,8 +208,8 @@ class PullRequestTemplateTests(unittest.TestCase):
 class ReadinessGuideTests(unittest.TestCase):
     """記入手順の文書、目次からの参照、記入例を検査します。"""
 
-    @classmethod
     # {"責務":"テスト対象ファイルを読み、欄の一覧や文書の内容を準備する","処理":["ファイルを読み込む","必要な値を解析して属性に保存する"],"引数":{"cls":"テストクラス"},"戻り値":[]}
+    @classmethod
     def setUpClass(cls):
         cls.guide = GUIDE.read_text(encoding="utf-8")
         cls.workflow = WORKFLOW.read_text(encoding="utf-8")
