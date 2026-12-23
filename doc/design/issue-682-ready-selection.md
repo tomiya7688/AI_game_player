@@ -38,7 +38,7 @@
   - 引数:
     - `metadata`: open Issueのメタデータ一覧（number, title, state, labels, updated_at）。取得の全ページ完了は呼び出し側が保証する。
     - `read_issue(number)`: 本文と状態を返す。1起動内で同じ番号は1回だけ呼ぶ。
-    - `read_dependency(number)`: 依存Issueの事実（状態、state_reason、title、labels、merged_commit、approvals、body_sha256）を返す。
+    - `read_dependency(number)`: 依存Issueの事実（状態、state_reason、title、labels、merged_commits、has_unmerged_implementation、approvals、body_sha256）を返す。
     - `cursor`: 前回の`next_cursor`（dict）。`None`なら先頭から読む。
     - `pinned_main`: 判定の基準にするmainのコミットSHA。
     - `ancestor_check(commit, pinned_main) -> bool | None`: 祖先判定。`None`を返すか未指定なら検証不能としてUNVERIFIEDにする。
@@ -81,6 +81,7 @@
   - 手順: まずmanifestを `valid=false` にして旧packを無効にする → `next_issue.md.tmp` に書き、読み戻して一致を確かめる → `os.replace` で置き換え → manifestを `valid=true` にする。
   - 失敗時: `OSError` を投げ、manifestは `valid=false` のまま残る。呼び出し側は旧packを使わない。
 - 関数: `invalidate_pack(out_dir, reason) -> bool`: manifestを `valid=false` にし、旧packの削除を試す。削除できたかを返す。削除できなければ `False` を返し、「安全に消えた」とは報告しない。
+  - 削除まで行う理由: `--ready` なしの利用者や manifest を読まない利用者は `next_issue.md` を直接読むため、残すと古いpackで着手できてしまう。`next_issue.md` はGit管理下なので、失敗時や `INCOMPLETE_SEARCH` の後は作業ツリーに削除（`D`）が出る。この削除はコミットしない（`git restore .codex/next_issue.md` で戻せる）。cursor・manifest・一時ファイルは `.gitignore` で除外する。
 - 関数: `is_pack_current(manifest, main_sha, issue_updated_at, body_sha256) -> bool`: `valid` と3つの値の一致を確かめる。
 - 関数: `exit_code_for(report, implementation_allowed) -> int`: UNVERIFIEDは1、SELECTEDかつpackが実装可能なら0、それ以外は2。
 - manifest: `.codex/next_issue.manifest.json`（JSON）。`{"schema":"ready-issue-manifest-v1","valid":bool,"status":...,"issue":...,"main_sha":...,"body_sha256":...,"issue_updated_at":...}`。
@@ -103,37 +104,48 @@
 
 ## 手順（選択アルゴリズム）
 
-1. `metadata` から、`select_issue` で作業Issueと判定され、`claimed` に含まれないものを、`key`（優先度、番号）で並べる。
+1. `metadata` から、`select_issue` で作業Issueと判定されるものを、`key`（優先度、番号）で並べる。
 2. `cursor` を検証する。一致しなければ `STALE_CURSOR` を理由に `next_index=0` から始める。
-3. `next_index` から順に候補を読む。
+3. `next_index` から順に候補を読む。占有中の番号は読み飛ばす。`next_index` は占有を除く前の一覧の位置なので、占有の増減でずれない。
    1. 本文の読取数が20に達していたら、この候補の位置を `next_cursor` にして `INCOMPLETE_SEARCH` で戻る。
    2. `parse_packet` が `executable=False` なら理由を残して次へ。
    3. `Design-Approval` を読む。`Depends-On` の各番号について依存事実を読む（依存の読取数が20に達したら `INCOMPLETE_SEARCH`。この候補の位置を返す）。
    4. 依存がParentなら `NEEDS_DEPENDENCY_REVIEW` で不採用。
    5. 依存が `closed` かつ `state_reason == completed` でなければ不採用（open、not_planned、duplicate、closed非完了）。
-   6. 依存に `merged_commit` がある場合は `ancestor_check(merged_commit, pinned_main)` を確かめる。`True` でなければ不採用、`None` なら `UNVERIFIED`。
-   7. `merged_commit` がない（設計のみの依存）場合は、候補の `Design-Approval` が依存の `approvals`（信頼された作者のもの）の `comment_id` と `body_sha256` に一致する必要がある。なければ不採用。
+   6. 依存の実装PR（下の「実装PRの判定」）に merge 済みのものがあれば、全ての `merged_commits` を `ancestor_check(commit, pinned_main)` で確かめる。1件でも `True` でなければ不採用、`None` なら `UNVERIFIED`。実装PRが未mergeのものだけなら不採用（承認経路へは進まない）。
+   7. 実装PRがない（設計のみの依存）場合は、候補の `Design-Approval` が依存の `approvals`（信頼された作者のもの）の `comment_id` と `body_sha256` に一致する必要がある。なければ不採用。
    8. 依存読取で例外が出たら `UNVERIFIED`（`READ_FAILED:<型名>`）。
    9. 全条件を満たしたら `SELECTED`。
 4. 最後まで読み終えて選択がなければ `EXHAUSTED`。
 
+### 実装PRの判定
+
+依存Issueを「実装したPR」は、次のどちらかに当たる同一リポジトリのPRだけです。本文やコメントで番号に触れただけのPRは数えません。
+
+- GraphQL の `issue.closedByPullRequestsReferences(includeClosedPrs: true)` に含まれるPR。
+- timeline の cross-referenced に現れ、head ブランチが同一リポジトリの `claude/issue-<N>-` か `codex/issue-<N>-` で始まるPR。
+
+複数ある場合は、merge 済みの全ての merge commit を祖先判定します。一部の成果が main にない状態を、満たされたと扱わないためです。
+命名規則に合わず、閉じる宣言もないPRは根拠にできないため、満たされていない側へ倒れます。
+実データでは、#681 は `claude/issue-681-packet-parser` の #1088（`0116a97`）が選ばれ、本文で触れただけの #959 は選ばれないことを確認しました。
+
 ## 実装モジュール
 
 - `tools/ready_issue_selection.py`: 純粋な選択器（`select_ready_issue`）、pack（`render_ready_pack`）、原子的な書込み（`write_pack_atomic`、`invalidate_pack`）、判定（`is_pack_current`、`exit_code_for`）。I/Oを持たない。
-- `tools/ready_issue_live.py`: 実読取器（`LiveReader`）。GitHub API（`gh api`）と git を注入して使う。本文・依存（merge済みPRの merge commit、承認コメント）・祖先判定（`git merge-base --is-ancestor`）・origin/main の取得を行う。ページ上限10を超える一覧は一部だけを返さず、検証不能として止める。
+- `tools/ready_issue_live.py`: 実読取器（`LiveReader`）。GitHub API（`gh api`）と git を注入して使う。本文・依存（実装PRの merge commit、承認コメント）・祖先判定（`git merge-base --is-ancestor`）・origin/main の取得を行う。ページ上限10を超える一覧、配列でない応答、GraphQL の `errors` は、一部や空として扱わず検証不能として止める。
 - `tools/ready_issue_cli.py`: CLI本体（`run`）。`tools/issue_context.py` の `--ready` と `--cursor` から呼ばれる。既定の挙動（`--ready` なし）は変えない。
 - `tools/issue_context.py`: `QUERY` と REST の写像に `state` / `updated_at` を追加し、`--ready` / `--cursor` の引数を足すだけ。
 
 ## CLIの手順
 
-1. `origin/main` を取得し、SHAを `pinned_main` とする（失敗は終了コード1）。
+1. 最初に旧packを無効にする（途中で落ちても旧packが有効に見えないようにする）。`origin/main` を取得し、SHAを `pinned_main` とする（失敗は終了コード1）。
 2. open Issueの一覧と占有番号（branch）を全件取る。`--issue N` なら対象をそのIssueだけに絞る。
 3. `--cursor` があれば読む（壊れたJSONは空として扱い、選択器が `STALE_CURSOR` にする）。
 4. 選択する。着手コメント（`has_claim_comment`）があれば占有に加えて選び直す（最大5回）。
-5. SELECTEDなら、本文・更新時刻・`origin/main` を読み直して一致を確かめる。変わっていれば `RECHECK_CHANGED` で旧packを無効にし、終了コード2。
+5. SELECTEDなら、本文・更新時刻・open状態・`origin/main`・占有（branchと着手コメント）を読み直して一致を確かめる。変わっていれば `RECHECK_CHANGED` で旧packを無効にし、終了コード2。
 6. 一致すれば pack を原子的に書く。本文が8000字を超えるなら `implementation_allowed=false`（終了コード2）。
 7. INCOMPLETE_SEARCH なら `.codex/next_issue.cursor.json` に cursor を書き、旧packを無効にする。
-8. 失敗（API・git・ファイル）は旧packを無効にして終了コード1。前のpackを使ってはいけない。
+8. 失敗（API・git・ファイル・想定外の例外）は旧packを無効にして終了コード1。無効化や削除ができなければ、その旨を表示して終了コード1。前のpackを使ってはいけない。
 9. 要約を表示する: `completeness`・`selected`・`body_reads`・`body_bytes`・`dependency_reads`・理由。
 
 終了コード: 0 は実装可能な pack を書いた時、1 は検証不能（API・git の失敗）、2 は実装不可・続きあり・非Ready（`DO_NOT_IMPLEMENT` を表示）。
@@ -161,7 +173,8 @@ Issue #682 の「テスト」節と試験の対応（`tests/test_ready_issue_sel
 
 ## 制約・未決事項
 
-- 実GitHubへの接続試験は未実施。API・gitは偽物で試験しており、実際の `gh api` の応答形式（timeline の cross-referenced など）は実環境で1回確かめる必要がある。
+- 実GitHubでは、依存の読取（#681の実装PR）と、出力先を一時ディレクトリにしたCLIの1回（本文20件を読み `INCOMPLETE_SEARCH`、終了コード2）を確認しました。READYの依存を持つ候補を選ぶ経路は、実データでは未到達です。
+- 承認コメントは作者関係とIDで判定し、コメント本文の意味は読みません。どのコメントを承認とするかは候補本文の指定に従います。
 - 作業中PRの確認は、占有branch（`fetch_claimed_issue_numbers`）と着手コメントだけで行う。PRの存在の直接確認は行わない。
 - CI Gate、モデル切替、Issue自動編集、全件の監査はしない。
 - 本Issueの本文は `Spec-Status: BLOCKED` だが、依頼により実装した。Issue本文の編集は範囲外。

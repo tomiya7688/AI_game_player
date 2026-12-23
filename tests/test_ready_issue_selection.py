@@ -71,7 +71,7 @@ def _closed_dep(number, **extra):
         "labels": [],
         "state": "closed",
         "state_reason": "completed",
-        "merged_commit": None,
+        "merged_commits": (),
         "body_sha256": None,
         "approvals": [],
         "body": "",
@@ -126,20 +126,20 @@ class TestSelection(unittest.TestCase):
         self.assertIn("DEPENDENCY_NOT_COMPLETED", " ".join(report.reasons))
 
     def test_merged_dependency_in_main_is_accepted(self):
-        dep = _closed_dep(5, merged_commit="c" * 40)
+        dep = _closed_dep(5, merged_commits=("c" * 40,))
         fake = _Fake({1: _packet(depends="#5")}, {5: dep})
         report = _select([_meta(1)], fake)
         self.assertEqual(1, report.selected_issue)
 
     def test_merged_dependency_not_in_main_is_rejected(self):
-        dep = _closed_dep(5, merged_commit="c" * 40)
+        dep = _closed_dep(5, merged_commits=("c" * 40,))
         fake = _Fake({1: _packet(depends="#5")}, {5: dep})
         report = _select([_meta(1)], fake, ancestor_check=lambda c, m: False)
         self.assertIsNone(report.selected_issue)
         self.assertIn("DEPENDENCY_NOT_IN_MAIN", " ".join(report.reasons))
 
     def test_unknown_ancestor_result_is_unverified(self):
-        dep = _closed_dep(5, merged_commit="c" * 40)
+        dep = _closed_dep(5, merged_commits=("c" * 40,))
         fake = _Fake({1: _packet(depends="#5")}, {5: dep})
         report = _select([_meta(1)], fake, ancestor_check=lambda c, m: None)
         self.assertEqual("UNVERIFIED", report.completeness)
@@ -168,7 +168,7 @@ class TestSelection(unittest.TestCase):
         self.assertEqual(1, _select([_meta(1)], fake).selected_issue)
 
     def test_dependency_read_once_per_run(self):
-        dep = _closed_dep(50, merged_commit="c" * 40)
+        dep = _closed_dep(50, merged_commits=("c" * 40,))
         fake = _Fake(
             {1: _packet(depends="#50"), 2: _packet(depends="#50")},
             {50: dep},

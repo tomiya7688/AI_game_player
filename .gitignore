@@ -32,3 +32,6 @@ build/knowledge-builder/
 config/bazaarlink.json
 config/consent.json
 core/rust/target/
+.codex/next_issue.md.tmp
+.codex/next_issue.cursor.json
+.codex/next_issue.manifest.json

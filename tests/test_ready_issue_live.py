@@ -53,11 +53,22 @@ class _FakeApi:
         # 引数: path（APIパス）。戻り値: 登録された応答。未登録なら例外
         self.calls.append(path)
         for key, value in self.routes.items():
-            if path.startswith(key):
+            exact = path == key or path.startswith(key + "?")
+            if exact or (key == "repos/" and path.startswith(key)):
                 if isinstance(value, Exception):
                     raise value
                 return value(path) if callable(value) else value
         raise AssertionError(f"unexpected api path: {path}")
+
+
+def _closing(nodes=()):
+    # 役割: 閉じる宣言のPRを1ページで返すGraphQLの偽物を作る
+    connection = {
+        "nodes": list(nodes),
+        "pageInfo": {"hasNextPage": False, "endCursor": None},
+    }
+    issue = {"closedByPullRequestsReferences": connection}
+    return lambda query, variables: {"data": {"repository": {"issue": issue}}}
 
 
 class _FakeGit:
@@ -105,25 +116,106 @@ class TestLiveReader(unittest.TestCase):
         with self.assertRaises(ValueError):
             live.LiveReader(api=api, git=_FakeGit({})).read_issue(5)
 
-    def test_merged_pull_request_gives_merge_commit(self):
-        events = [
-            {"event": "labeled"},
+    def _dependency(self, pulls, closing=()):
+        # 引数: pulls（番号から(head, 参照元リポジトリ, merged)）、closing（閉じる宣言のnode）。戻り値: 依存#5の事実
+        repo = "repos/tomiya7688/AI_game_player"
+        events = [{"event": "labeled"}]
+        routes = {}
+        for number, (ref, source, head_repo, merged) in pulls.items():
+            events.append(
+                {
+                    "event": "cross-referenced",
+                    "source": {
+                        "issue": {
+                            "number": number,
+                            "pull_request": {},
+                            "repository_url": f"https://api.github.com/repos/{source}",
+                        }
+                    },
+                }
+            )
+            routes[f"{repo}/pulls/{number}"] = {
+                "merged_at": "t" if merged else None,
+                "merge_commit_sha": f"{number:040d}",
+                "head": {"ref": ref, "repo": {"full_name": head_repo}},
+            }
+        routes[f"{repo}/issues/5/timeline"] = events
+        routes[f"{repo}/issues/5/comments"] = []
+        routes[f"{repo}/issues/5"] = _raw_issue(5, body="x")
+        reader = live.LiveReader(
+            api=_FakeApi(routes), git=_FakeGit({}), graphql=_closing(closing)
+        )
+        return reader.read_dependency(5)
+
+    def test_only_implementation_branch_pull_is_evidence(self):
+        own = "tomiya7688/AI_game_player"
+        dep = self._dependency(
             {
-                "event": "cross-referenced",
-                "source": {"issue": {"number": 9, "pull_request": {}}},
-            },
+                959: ("claude/issue-941-spd-recovery", own, own, True),
+                960: ("claude/issue-50-other", own, own, True),
+                1088: ("claude/issue-5-packet-parser", own, own, True),
+                1089: ("codex/issue-5-fix", own, own, True),
+            }
+        )
+        self.assertEqual((f"{1088:040d}", f"{1089:040d}"), dep["merged_commits"])
+
+    def test_unrelated_fork_and_foreign_pulls_are_ignored(self):
+        own = "tomiya7688/AI_game_player"
+        dep = self._dependency(
+            {
+                959: ("claude/issue-941-spd-recovery", own, own, True),
+                10: ("claude/issue-5-x", own, "someone/fork", True),
+                11: ("claude/issue-5-x", "someone/other", own, True),
+            }
+        )
+        self.assertEqual((), dep["merged_commits"])
+        self.assertFalse(dep["has_unmerged_implementation"])
+
+    def test_unmerged_implementation_pull_is_not_evidence(self):
+        own = "tomiya7688/AI_game_player"
+        dep = self._dependency({12: ("claude/issue-5-x", own, own, False)})
+        self.assertEqual((), dep["merged_commits"])
+        self.assertTrue(dep["has_unmerged_implementation"])
+
+    def test_closing_reference_is_evidence_only_from_own_repository(self):
+        own = "tomiya7688/AI_game_player"
+        nodes = [
+            {
+                "number": n,
+                "merged": True,
+                "mergeCommit": {"oid": oid},
+                "repository": {"nameWithOwner": name},
+            }
+            for n, oid, name in ((3, MERGE, own.lower()), (4, MAIN, "a/b"))
         ]
-        routes = {
-            "repos/tomiya7688/AI_game_player/issues/5/timeline": events,
-            "repos/tomiya7688/AI_game_player/pulls/9": {
-                "merged_at": "t",
-                "merge_commit_sha": MERGE,
-            },
-            "repos/tomiya7688/AI_game_player/issues/5": _raw_issue(5, body="x"),
+        self.assertEqual((MERGE,), self._dependency({}, nodes)["merged_commits"])
+
+    def test_closing_reference_errors_and_endless_pages_are_refused(self):
+        endless = {
+            "nodes": [],
+            "pageInfo": {"hasNextPage": True, "endCursor": "x"},
         }
-        dep = live.LiveReader(api=_FakeApi(routes), git=_FakeGit({})).read_dependency(5)
-        self.assertEqual(MERGE, dep["merged_commit"])
-        self.assertEqual([], dep["approvals"])
+        for response in (
+            {"errors": [{"message": "x"}]},
+            {"data": {"repository": {"issue": None}}},
+            {
+                "data": {
+                    "repository": {"issue": {"closedByPullRequestsReferences": endless}}
+                }
+            },
+        ):
+            reader = live.LiveReader(
+                api=_FakeApi({}), git=_FakeGit({}), graphql=lambda q, v: response
+            )
+            with self.assertRaises((ValueError, TypeError)):
+                reader._closing_pulls(5)
+
+    def test_non_list_page_is_refused(self):
+        reader = live.LiveReader(
+            api=_FakeApi({"x": {"message": "Not Found"}}), git=_FakeGit({})
+        )
+        with self.assertRaises(ValueError):
+            reader._all_pages("x")
 
     def test_design_only_dependency_reads_comments(self):
         routes = {
@@ -133,8 +225,10 @@ class TestLiveReader(unittest.TestCase):
             ],
             "repos/tomiya7688/AI_game_player/issues/6": _raw_issue(6, body="設計"),
         }
-        dep = live.LiveReader(api=_FakeApi(routes), git=_FakeGit({})).read_dependency(6)
-        self.assertIsNone(dep["merged_commit"])
+        dep = live.LiveReader(
+            api=_FakeApi(routes), git=_FakeGit({}), graphql=_closing()
+        ).read_dependency(6)
+        self.assertEqual((), dep["merged_commits"])
         self.assertEqual(
             [{"comment_id": 77, "author_association": "MEMBER"}], dep["approvals"]
         )
@@ -188,6 +282,7 @@ class _FakeLive:
             "number": number,
             "title": f"t{number}",
             "url": f"u{number}",
+            "state": "open",
             "body": body,
             "updated_at": self.updated,
         }
@@ -284,6 +379,41 @@ class TestCli(unittest.TestCase):
         )
         self.assertEqual(2, code)
         self.assertFalse(self._manifest()["valid"])
+
+    def test_unexpected_error_exits_one_and_invalidates_pack(self):
+        (self.out / "next_issue.md").write_text("old", encoding="utf-8")
+
+        class Broken(_FakeLive):
+            def pinned_main(self):
+                raise AttributeError("unexpected shape")
+
+        code = cli.run(None, None, 8000, deps=_deps(self.out, Broken({}), []))
+        self.assertEqual(1, code)
+        self.assertFalse((self.out / "next_issue.md").exists())
+        self.assertFalse(self._manifest()["valid"])
+
+    def test_claim_appearing_before_write_invalidates_pack(self):
+        answers = iter([False, True])
+        deps = _deps(
+            self.out,
+            _FakeLive({1: _packet()}),
+            [_meta(1)],
+            has_claim=lambda n: next(answers),
+        )
+        self.assertEqual(2, cli.run(None, None, 8000, deps=deps))
+        self.assertFalse((self.out / "next_issue.md").exists())
+        self.assertFalse(self._manifest()["valid"])
+
+    def test_claims_do_not_shift_cursor_position(self):
+        meta = [_meta(n) for n in range(100, 122)]
+        bodies = {n: "no packet" for n in range(100, 121)}
+        bodies[121] = _packet()
+        cli.run(None, None, 8000, deps=_deps(self.out, _FakeLive(bodies), meta))
+        cursor_file = str(self.out / "next_issue.cursor.json")
+        # 次の起動までに読了済みの2件が占有されても、21件目以降を飛ばさない
+        deps = _deps(self.out, _FakeLive(bodies), meta, claimed=(100, 101))
+        self.assertEqual(0, cli.run(None, cursor_file, 8000, deps=deps))
+        self.assertEqual(121, self._manifest()["issue"])
 
     def test_claimed_candidate_is_skipped(self):
         meta = [_meta(1, ["P1"]), _meta(2)]

@@ -221,7 +221,7 @@ def _is_parent_like(dependency):
 
 
 # {"責務":"1件の依存が候補の着手条件を満たすかを判定する",
-#  "処理":["Parentなら確認が必要と返す","closedかつcompletedでなければ不採用","merged_commitがあれば祖先判定を使う","無ければ、候補の承認行が信頼された承認と本文digestに一致するかを見る"],
+#  "処理":["Parentなら確認が必要と返す","closedかつcompletedでなければ不採用","実装PRのmerge commitがあれば全てが祖先であることを確かめる","実装PRが未mergeだけなら不採用にする","無ければ、候補の承認行が信頼された承認と本文digestに一致するかを見る"],
 #  "引数":{"dependency":"依存の事実","approval":"候補の承認行（組またはNone）","pinned_main":"判定基準のmain SHA","ancestor_check":"祖先判定関数またはNone"},
 #  "戻り値":{"verdict":"OK・NEEDS_DEPENDENCY_REVIEW・NOT_SATISFIED・UNVERIFIEDのいずれか","reason":"理由（OKは空文字）"},
 #  "エラー":"祖先判定が使えない時はUNVERIFIEDを返す"}
@@ -233,16 +233,20 @@ def _dependency_verdict(dependency, approval, pinned_main, ancestor_check):
         or dependency.get("state_reason") != "completed"
     ):
         return "NOT_SATISFIED", "DEPENDENCY_NOT_COMPLETED"
-    commit = dependency.get("merged_commit")
-    if commit:
+    commits = dependency.get("merged_commits") or ()
+    if commits:
         if ancestor_check is None:
             return "UNVERIFIED", "ANCESTOR_CHECK_UNAVAILABLE"
-        contained = ancestor_check(commit, pinned_main)
-        if contained is None:
-            return "UNVERIFIED", "ANCESTOR_CHECK_UNKNOWN"
-        if not contained:
-            return "NOT_SATISFIED", "DEPENDENCY_NOT_IN_MAIN"
+        # 複数の実装PRがある場合、1件でもmainに無ければ成果は揃っていない
+        for commit in commits:
+            contained = ancestor_check(commit, pinned_main)
+            if contained is None:
+                return "UNVERIFIED", "ANCESTOR_CHECK_UNKNOWN"
+            if not contained:
+                return "NOT_SATISFIED", "DEPENDENCY_NOT_IN_MAIN"
         return "OK", ""
+    if dependency.get("has_unmerged_implementation"):
+        return "NOT_SATISFIED", "DEPENDENCY_PR_NOT_MERGED"
     if approval is None:
         return "NOT_SATISFIED", "DEPENDENCY_NOT_APPROVED"
     comment_id, digest = approval
@@ -290,7 +294,7 @@ def _judge(number, reader, pinned_main, ancestor_check, reasons):
 
 
 # {"責務":"候補一覧から、読取の範囲内で着手可能なIssueを1件選ぶ",
-#  "処理":["作業Issueを優先順に並べる","cursorを検証して開始位置を決める","候補を順に判定し、最初の着手可能Issueで止める","上限に達したら続きの位置を返す","最後まで見たら全件終了として返す"],
+#  "処理":["作業Issueを優先順に並べる","cursorを検証して開始位置を決める","占有中の候補は位置を保ったまま読み飛ばす","候補を順に判定し、最初の着手可能Issueで止める","上限に達したら続きの位置を返す","最後まで見たら全件終了として返す"],
 #  "引数":{"metadata":"Issueメタデータの一覧","read_issue":"本文の読取関数","read_dependency":"依存の読取関数","cursor":"前回のnext_cursor（任意）","pinned_main":"判定基準のmain SHA","repository":"リポジトリ名","claimed":"占有中のIssue番号の集合","ancestor_check":"祖先判定関数（任意）"},
 #  "戻り値":{"report":"SelectionReport"}}
 def select_ready_issue(
@@ -305,7 +309,7 @@ def select_ready_issue(
     ancestor_check=None,
 ):
     candidates = sorted(
-        (item for item in metadata if select_issue([item], claimed) is not None),
+        (item for item in metadata if select_issue([item]) is not None),
         key=priority_key,
     )
     digest = _metadata_digest(metadata)
@@ -318,6 +322,10 @@ def select_ready_issue(
     try:
         while index < len(candidates):
             number = candidates[index]["number"]
+            # 占有は読み飛ばすだけにし、cursorの位置を占有の増減でずらさない
+            if number in claimed:
+                index += 1
+                continue
             issue = _judge(number, reader, pinned_main, ancestor_check, reasons)
             if issue is not None:
                 return _report(
