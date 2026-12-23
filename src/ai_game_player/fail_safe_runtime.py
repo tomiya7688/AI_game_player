@@ -9,10 +9,11 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Callable, cast
+from typing import Callable, Iterator, cast
 from uuid import uuid4
 
 from ai_game_player.cross_process_lock import cross_process_file_lock
@@ -21,6 +22,12 @@ from ai_game_player.heartbeat_diagnostic import HeartbeatDiagnostics
 # heartbeat周期の予定専用。lease期限の判定はauthority時計（FailSafeRuntime.clock）だけを使う。
 _schedule_clock: Callable[[], float] = time.monotonic
 _LOGGER = logging.getLogger(__name__)
+# 台帳の排他区間を取る待ちの上限秒。超えたら取得失敗にして停止処理を待たせない。
+_LEDGER_LOCK_TIMEOUT_SECONDS = 0.5
+# 停止後の解放再試行の上限秒、間隔秒、台帳が空のまま続けば終了する静穏秒。
+_RELEASE_RETRY_LIMIT_SECONDS = 30.0
+_RELEASE_RETRY_INTERVAL_SECONDS = 0.05
+_RELEASE_SETTLE_SECONDS = 1.0
 
 
 # {
@@ -291,18 +298,62 @@ class InputLedger:
         self.path = path
         self.store = store or AtomicJsonStore(path)
         self.clock = clock
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._depth = 0
 
+    # {
+    #   "責務": "台帳の読取から書込までと、記録とOS押下・解放を、threadとprocessをまたいで排他する",
+    #   "処理": "thread lockを期限つきで取り、最初の段だけ専用lock fileを取る。同じthreadの入れ子は取り直さない。実fileを持たない代役storeではthread lockだけを使う",
+    #   "引数": "なし",
+    #   "戻り値": "排他区間のcontext manager",
+    #   "エラー": "TimeoutError: 上限内に取得できない。OSError: lock fileを開けない"
+    # }
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        if not self._lock.acquire(timeout=_LEDGER_LOCK_TIMEOUT_SECONDS):
+            raise TimeoutError("input ledger thread lock timed out")
+        try:
+            guard = (
+                cross_process_file_lock(
+                    self.path.with_name(f".{self.path.name}.txn.lock"),
+                    timeout_seconds=_LEDGER_LOCK_TIMEOUT_SECONDS,
+                )
+                if self._depth == 0 and isinstance(self.store, AtomicJsonStore)
+                else nullcontext()
+            )
+            with guard:
+                self._depth += 1
+                try:
+                    yield
+                finally:
+                    self._depth -= 1
+        finally:
+            self._lock.release()
+
+    # {
+    #   "責務": "解放先のwindowと入力方式を台帳へ保存する",
+    #   "処理": "排他区間内で読んで2項目を置き換えて書く",
+    #   "引数": "target_handle: 対象HWND, input_mode: 入力方式",
+    #   "戻り値": "なし",
+    #   "エラー": "TimeoutError/OSError: 排他または保存の失敗"
+    # }
     def configure(self, *, target_handle: int, input_mode: str) -> None:
-        with self._lock:
+        with self.transaction():
             current = self._read()
             current["target_handle"] = int(target_handle)
             current["input_mode"] = str(input_mode)
             current["updated_at"] = self.clock()
             self.store.write(current)
 
+    # {
+    #   "責務": "キーの押下を台帳へ記録する",
+    #   "処理": "排他区間内で読んで対象だけを追加して書く",
+    #   "引数": "virtual_key: 対象のキー, ttl_seconds: 自動解放までの秒",
+    #   "戻り値": "なし",
+    #   "エラー": "TimeoutError/OSError: 排他または保存の失敗"
+    # }
     def hold_key(self, virtual_key: int, ttl_seconds: float) -> None:
-        with self._lock:
+        with self.transaction():
             current = self._read()
             keys = self._entries(current, "held_keys", integer_keys=True)
             keys[str(int(virtual_key))] = self.clock() + float(ttl_seconds)
@@ -310,8 +361,15 @@ class InputLedger:
             current["updated_at"] = self.clock()
             self.store.write(current)
 
+    # {
+    #   "責務": "キーの記録を台帳から消す",
+    #   "処理": "排他区間内で読んで対象だけを削除して書く",
+    #   "引数": "virtual_key: 対象のキー",
+    #   "戻り値": "なし",
+    #   "エラー": "TimeoutError/OSError: 排他または保存の失敗"
+    # }
     def release_key(self, virtual_key: int) -> None:
-        with self._lock:
+        with self.transaction():
             current = self._read()
             keys = self._entries(current, "held_keys", integer_keys=True)
             keys.pop(str(int(virtual_key)), None)
@@ -319,8 +377,15 @@ class InputLedger:
             current["updated_at"] = self.clock()
             self.store.write(current)
 
+    # {
+    #   "責務": "マウスボタンの押下を台帳へ記録する",
+    #   "処理": "排他区間内で読んで対象だけを追加して書く",
+    #   "引数": "button: 対象のマウスボタン, ttl_seconds: 自動解放までの秒",
+    #   "戻り値": "なし",
+    #   "エラー": "TimeoutError/OSError: 排他または保存の失敗"
+    # }
     def hold_mouse(self, button: str, ttl_seconds: float) -> None:
-        with self._lock:
+        with self.transaction():
             current = self._read()
             buttons = self._entries(current, "held_mouse", integer_keys=False)
             buttons[str(button)] = self.clock() + float(ttl_seconds)
@@ -328,8 +393,15 @@ class InputLedger:
             current["updated_at"] = self.clock()
             self.store.write(current)
 
+    # {
+    #   "責務": "マウスボタンの記録を台帳から消す",
+    #   "処理": "排他区間内で読んで対象だけを削除して書く",
+    #   "引数": "button: 対象のマウスボタン",
+    #   "戻り値": "なし",
+    #   "エラー": "TimeoutError/OSError: 排他または保存の失敗"
+    # }
     def release_mouse(self, button: str) -> None:
-        with self._lock:
+        with self.transaction():
             current = self._read()
             buttons = self._entries(current, "held_mouse", integer_keys=False)
             buttons.pop(str(button), None)
@@ -337,12 +409,25 @@ class InputLedger:
             current["updated_at"] = self.clock()
             self.store.write(current)
 
+    # {
+    #   "責務": "現在の台帳を読み取る",
+    #   "処理": "1回のatomicな読取なので排他区間を取らない",
+    #   "引数": "なし",
+    #   "戻り値": "dict: 正規化した台帳",
+    #   "エラー": "TimeoutError/OSError: 読取の失敗"
+    # }
     def snapshot(self) -> dict[str, object]:
-        with self._lock:
-            return self._read()
+        return self._read()
 
+    # {
+    #   "責務": "保持中の記録をすべて消す",
+    #   "処理": "排他区間内で読んでheld項目を空にして書く",
+    #   "引数": "なし",
+    #   "戻り値": "なし",
+    #   "エラー": "TimeoutError/OSError: 排他または保存の失敗"
+    # }
     def clear(self) -> None:
-        with self._lock:
+        with self.transaction():
             current = self._read()
             current["held_keys"] = {}
             current["held_mouse"] = {}
@@ -889,7 +974,8 @@ class FailSafeRuntime:
 
     # {
     #   責務: [close: SAFE_IDLEへ遷移し外部監視を止める]
-    #   処理: [遷移前の状態・理由をjournal detailsへ残し、失効等の原因をcloseで失わない（Issue #794）]
+    #   処理: [遷移前の状態・理由をjournal detailsへ残し、失効等の原因をcloseで失わない（Issue #794）。
+    #     台帳に残件があれば外部監視を強制終了せず、上限つきの解放再試行を続けさせる（Issue #1092）]
     #   引数: [なし] 戻り値: [なし]
     # }
     def close(self) -> None:
@@ -908,7 +994,7 @@ class FailSafeRuntime:
                         "previous_reason": self._reason,
                     },
                 )
-        if self._watchdog is not None:
+        if self._watchdog is not None and not _ledger_has_held(self.ledger):
             self._watchdog.stop()
 
     def _start_heartbeat_locked(self) -> None:
@@ -1191,7 +1277,7 @@ class FailSafeRuntime:
 # }
 # {
 #   "責務": "別プロセスでleaseを監視し、期限切れや異常時に入力を解放して停止状態を残す",
-#   "処理": "leaseを周期的に読み、失効・不正・読取不能なら台帳の入力を解放してleaseとjournalをRecoveryへ更新する",
+#   "処理": "leaseを周期的に読み、失効・不正・読取不能なら台帳の入力を解放してleaseとjournalをRecoveryへ更新する。停止後は残件を上限つきで再試行する",
 #   "引数": "state_directory: 状態ディレクトリ, max_runtime_seconds: テスト用の最大実行秒（Noneは無期限）",
 #   "戻り値": "int: 0は通常終了または停止処理済み、2は読取不能lease由来のRecovery",
 #   "副作用": "lease.json・journal.json・input_ledger.jsonを更新し、OS入力を解放する",
@@ -1230,6 +1316,7 @@ def run_external_watchdog(
                 except Exception:
                     # 理由: 終了コード2で結果を返すため、journal失敗で監視結果を変えない。痕跡はstderrがDEVNULLのため残らない（設計書の未解決事項）。
                     pass
+                _drain_ledger(ledger, lease_store, "", started, max_runtime_seconds)
                 return 2
             if (
                 max_runtime_seconds is not None
@@ -1248,6 +1335,7 @@ def run_external_watchdog(
 
         if state != FailSafeState.ACTIVE.value:
             _release_ledger(ledger, release_all=True, now=now)
+            _drain_ledger(ledger, lease_store, epoch, started, max_runtime_seconds)
             return 0
 
         reason = ""
@@ -1302,6 +1390,8 @@ def run_external_watchdog(
             except Exception:
                 # 理由: 独立プロセスには診断の送り先が無く、stderrもDEVNULLのため痕跡は残らない（設計書の未解決事項）。終了コード0で従来どおり返す。
                 pass
+            # 停止状態を保存してから再試行し、本体が押下を続ける時間を作らない。
+            _drain_ledger(ledger, lease_store, epoch, started, max_runtime_seconds)
             return 0
 
         _release_ledger(ledger, release_all=False, now=now)
@@ -1312,13 +1402,112 @@ def run_external_watchdog(
 
 
 # {
-#   "責務": "台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する。例外は外へ出さない",
-#   "処理": "台帳を読み、dictでなければ何もせず戻る。target_handleが不正なら0で続け、不正なheldエントリは診断に残して除く。release_allまたは期限切れの入力をOS側で解放し、解放が失敗したエントリは台帳に残して次へ進み、変更があれば台帳を書き直す",
+#   "責務": "台帳に解放待ちの入力が残っているかを返す",
+#   "処理": "台帳を読みheld項目の有無を見る。読めない場合は残っている扱いにする",
+#   "引数": "ledger: 入力台帳",
+#   "戻り値": "bool: 残件があるか不明ならTrue"
+# }
+def _ledger_has_held(ledger: InputLedger) -> bool:
+    try:
+        snapshot = ledger.snapshot()
+        return bool(snapshot.get("held_keys") or snapshot.get("held_mouse"))
+    except Exception as error:
+        _note_suppressed("release_ledger_read", error)
+        return True
+
+
+# {
+#   "責務": "停止後に残った入力の解放を上限つきで再試行する",
+#   "処理": "台帳が静穏秒のあいだ空なら終了し、残件があれば全件解放を繰り返す。別世代のactive leaseが現れたら任せて終了する。上限秒で打ち切る",
+#   "引数": "ledger: 入力台帳, lease_store: lease保存先, stopped_epoch: 停止した世代, started: 監視開始のUnix秒, max_runtime_seconds: 監視の実行上限（Noneは無し）",
+#   "戻り値": "なし",
+#   "エラー": "例外は出さず、打切りは診断に残す"
+# }
+def _drain_ledger(
+    ledger: InputLedger,
+    lease_store: AtomicJsonStore,
+    stopped_epoch: str,
+    started: float,
+    max_runtime_seconds: float | None,
+) -> None:
+    deadline = _schedule_clock() + _RELEASE_RETRY_LIMIT_SECONDS
+    empty_since: float | None = None
+    while True:
+        try:
+            lease = lease_store.read()
+        except Exception as error:
+            _note_suppressed("release_retry_lease_read", error)
+            lease = {}
+        if (
+            lease.get("state") == FailSafeState.ACTIVE.value
+            and str(lease.get("epoch", "")) != stopped_epoch
+        ):
+            return
+        now = _schedule_clock()
+        if _ledger_has_held(ledger):
+            empty_since = None
+            _release_ledger(ledger, release_all=True, now=time.time())
+        elif empty_since is None:
+            empty_since = now
+        elif now - empty_since >= _RELEASE_SETTLE_SECONDS:
+            return
+        expired = (
+            max_runtime_seconds is not None
+            and time.time() - started >= max_runtime_seconds
+        )
+        if now >= deadline or expired:
+            if _ledger_has_held(ledger):
+                _note_suppressed(
+                    "release_retry_exhausted", TimeoutError("inputs remain held")
+                )
+            return
+        time.sleep(_RELEASE_RETRY_INTERVAL_SECONDS)
+
+
+# {
+#   "責務": "解放処理が使う台帳の排他区間を取り、取れたかを知らせる",
+#   "処理": "台帳のtransactionに入る。取得に失敗しても解放は止めず、Falseを渡して台帳の書換えだけを禁じる。transactionを持たない代役は排他なしで扱う",
+#   "引数": "ledger: 入力台帳",
+#   "戻り値": "bool: 台帳を書き換えてよいか"
+# }
+@contextmanager
+def _release_guard(ledger: InputLedger) -> Iterator[bool]:
+    factory = getattr(ledger, "transaction", None)
+    guard = factory() if factory is not None else nullcontext()
+    try:
+        guard.__enter__()
+    except Exception as error:
+        _note_suppressed("release_ledger_lock", error)
+        yield False
+        return
+    try:
+        yield True
+    finally:
+        guard.__exit__(None, None, None)
+
+
+# {
+#   "責務": "台帳の排他区間内で解放し、区間を取れなければOSの解放だけを行う",
+#   "処理": "排他区間を取って_release_held_entriesへ委譲する",
 #   "引数": "ledger: 入力台帳, release_all: 全件解放するか, now: 判定時刻",
+#   "戻り値": "なし",
+#   "エラー": "例外は呼出元へ返さない"
+# }
+def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> None:
+    with _release_guard(ledger) as commit:
+        _release_held_entries(ledger, release_all=release_all, now=now, commit=commit)
+
+
+# {
+#   "責務": "台帳に残る入力のうち対象を解放し、解放済みの台帳を保存する。例外は外へ出さない",
+#   "処理": "台帳を読み、dictでなければ何もせず戻る。target_handleが不正なら0で続け、不正なheldエントリは診断に残して除く。release_allまたは期限切れの入力をOS側で解放し、解放が失敗したエントリは台帳に残して次へ進み、変更があり書換えが許されれば台帳を書き直す",
+#   "引数": "ledger: 入力台帳, release_all: 全件解放するか, now: 判定時刻, commit: 台帳を書き換えてよいか",
 #   "戻り値": "なし",
 #   "エラー": "台帳の読取失敗・形式不正は診断を残して解放せず戻る。値の不正・解放失敗・保存失敗は診断を残して続行し、呼出元へ例外を返さない"
 # }
-def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> None:
+def _release_held_entries(
+    ledger: InputLedger, *, release_all: bool, now: float, commit: bool
+) -> None:
     try:
         snapshot = ledger.snapshot()
     except Exception as error:
@@ -1384,7 +1573,7 @@ def _release_ledger(ledger: InputLedger, *, release_all: bool, now: float) -> No
             buttons.pop(button, None)
             changed = True
 
-    if changed:
+    if changed and commit:
         try:
             ledger.store.write(
                 {
@@ -1438,6 +1627,13 @@ def _windows_target_matches(handle: int, pid: int) -> bool:
     return int(actual_pid.value) == int(pid)
 
 
+# {
+#   "責務": "キー解放をOSへ送る",
+#   "処理": "有効な対象windowがあればPostMessageWで送り戻り値を確認する。それ以外はkeybd_event（戻り値なし）で送る",
+#   "引数": "virtual_key: 仮想キー, input_mode: 入力方式, target_handle: 対象HWND",
+#   "戻り値": "なし",
+#   "エラー": "OSError: PostMessageWの失敗。呼出元は台帳に残す"
+# }
 def _release_key_os(virtual_key: int, input_mode: str, target_handle: int) -> None:
     if os.name != "nt":
         return
@@ -1447,20 +1643,31 @@ def _release_key_os(virtual_key: int, input_mode: str, target_handle: int) -> No
         and target_handle > 0
         and user32.IsWindow(target_handle)
     ):
-        user32.PostMessageW(target_handle, 0x0101, int(virtual_key), 0)
+        if not user32.PostMessageW(target_handle, 0x0101, int(virtual_key), 0):
+            raise OSError("PostMessageW key release failed")
     else:
         user32.keybd_event(int(virtual_key), 0, 0x0002, 0)
 
 
+# {
+#   "責務": "左ボタン解放をOSへ送る",
+#   "処理": "left以外は解放方法が無いので例外にする。有効な対象windowがあればPostMessageWで送り戻り値を確認し、それ以外はmouse_event（戻り値なし）で送る",
+#   "引数": "button: ボタン名, input_mode: 入力方式, target_handle: 対象HWND",
+#   "戻り値": "なし",
+#   "エラー": "ValueError: left以外のbutton。OSError: PostMessageWの失敗。呼出元は台帳に残す"
+# }
 def _release_mouse_os(button: str, input_mode: str, target_handle: int) -> None:
-    if os.name != "nt" or button != "left":
+    if os.name != "nt":
         return
+    if button != "left":
+        raise ValueError(f"unsupported mouse button: {button}")
     user32 = ctypes.windll.user32
     if (
         input_mode == "window_message"
         and target_handle > 0
         and user32.IsWindow(target_handle)
     ):
-        user32.PostMessageW(target_handle, 0x0202, 0, 0)
+        if not user32.PostMessageW(target_handle, 0x0202, 0, 0):
+            raise OSError("PostMessageW mouse release failed")
     else:
         user32.mouse_event(0x0004, 0, 0, 0, 0)
