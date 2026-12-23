@@ -9,6 +9,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, replace
 from enum import Enum
+from typing import Any
 
 from ai_game_player.evaluation_signals import (
     CATEGORY_PATTERN,
@@ -464,8 +465,8 @@ def _rejection(item: ExperienceSlice, policy: HypothesisPolicy) -> str | None:
         return "old_epoch"
     if signals[0].clock_id is None or any(s.captured_ns is None for s in signals):
         return "unverifiable_order"
-    if min(s.captured_ns for s in after.values()) <= max(
-        s.captured_ns for s in before.values()
+    if min(s.captured_ns or 0 for s in after.values()) <= max(
+        s.captured_ns or 0 for s in before.values()
     ):
         return "not_fresh_after"
     return None
@@ -487,18 +488,19 @@ def _holds(
         or signal.unit != predicate.unit
     ):
         return None
-    left, right = signal.value, predicate.value
+    left: Any = signal.value
+    right: Any = predicate.value
     if predicate.operator is Operator.EQ:
-        return left == right
+        return bool(left == right)
     if predicate.operator is Operator.NE:
-        return left != right
+        return bool(left != right)
     if predicate.operator is Operator.LT:
-        return left < right
+        return bool(left < right)
     if predicate.operator is Operator.LE:
-        return left <= right
+        return bool(left <= right)
     if predicate.operator is Operator.GT:
-        return left > right
-    return left >= right
+        return bool(left > right)
+    return bool(left >= right)
 
 
 # {
@@ -513,23 +515,22 @@ def _realized(
     after: dict[str, EvaluationSignalV2],
 ) -> tuple[PredictedSignalDelta, bool] | None:
     old, new = before.get(effect.key), after.get(effect.key)
-    for signal in (old, new):
-        if (
-            signal is None
-            or signal.kind is not effect.kind
-            or signal.unit != effect.unit
-        ):
-            return None
-    if old.value == new.value:
+    if old is None or new is None:
+        return None
+    if any(s.kind is not effect.kind or s.unit != effect.unit for s in (old, new)):
+        return None
+    old_value: Any = old.value
+    new_value: Any = new.value
+    if old_value == new_value:
         change, value = DeltaKind.UNCHANGED, None
     elif effect.change in (DeltaKind.INCREASE, DeltaKind.DECREASE):
-        change = DeltaKind.INCREASE if new.value > old.value else DeltaKind.DECREASE
+        change = DeltaKind.INCREASE if new_value > old_value else DeltaKind.DECREASE
         value = None
     else:
-        change, value = DeltaKind.SET, new.value
+        change, value = DeltaKind.SET, new_value
     actual = PredictedSignalDelta(effect.key, effect.kind, effect.unit, change, value)
     matched = (
-        new.value == effect.value
+        new_value == effect.value
         if effect.change is DeltaKind.SET
         else change is effect.change
     )
@@ -559,8 +560,9 @@ def _judge(
     before, after = _observed(item.before), _observed(item.after)
     held = [_holds(predicate, before) for predicate in hypothesis.preconditions]
     outcomes = [_realized(effect, before, after) for effect in hypothesis.effects]
-    known = all(outcome is not None for outcome in outcomes)
-    matched = known and all(outcome[1] for outcome in outcomes)
+    seen = [outcome for outcome in outcomes if outcome is not None]
+    known = len(seen) == len(outcomes)
+    matched = known and all(same for _, same in seen)
     if item.action is None:
         # 対照区間は、操作なしでも同じ効果が起きた場合だけ証拠にします。
         if False in held or None in held or not matched:
@@ -598,7 +600,7 @@ def _judge(
         verdict,
         tuple(sorted(set(keys))),
         facts,
-        tuple(outcome[0] for outcome in outcomes if outcome is not None),
+        tuple(actual for actual, _ in seen),
         _digest(asdict(item)),
     )
 

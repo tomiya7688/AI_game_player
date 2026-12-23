@@ -132385,7 +132385,20 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.evaluation_signals"
@@ -132421,7 +132434,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 21,
+          "line": 22,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_scope"
@@ -132442,7 +132455,7 @@
       "module": "ai_game_player.world_model_hypotheses",
       "path": "src/ai_game_player/world_model_hypotheses.py",
       "source_location": {
-        "end_line": 993,
+        "end_line": 995,
         "start_line": 1
       },
       "symbols": [
@@ -132465,8 +132478,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 40,
-            "start_line": 34
+            "end_line": 41,
+            "start_line": 35
           }
         },
         {
@@ -132488,8 +132501,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 51,
-            "start_line": 47
+            "end_line": 52,
+            "start_line": 48
           }
         },
         {
@@ -132511,8 +132524,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 62,
-            "start_line": 58
+            "end_line": 63,
+            "start_line": 59
           }
         },
         {
@@ -132534,8 +132547,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 69
+            "end_line": 73,
+            "start_line": 70
           }
         },
         {
@@ -132557,8 +132570,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 82,
-            "start_line": 79
+            "end_line": 83,
+            "start_line": 80
           }
         },
         {
@@ -132586,8 +132599,8 @@
           "signature": "(kind: SignalKind, value: object) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 103,
-            "start_line": 91
+            "end_line": 104,
+            "start_line": 92
           }
         },
         {
@@ -132608,8 +132621,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 127,
-            "start_line": 111
+            "end_line": 128,
+            "start_line": 112
           }
         },
         {
@@ -132631,8 +132644,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 127,
-            "start_line": 118
+            "end_line": 128,
+            "start_line": 119
           }
         },
         {
@@ -132653,8 +132666,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 154,
-            "start_line": 135
+            "end_line": 155,
+            "start_line": 136
           }
         },
         {
@@ -132676,8 +132689,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 142
+            "end_line": 155,
+            "start_line": 143
           }
         },
         {
@@ -132698,8 +132711,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 171,
-            "start_line": 162
+            "end_line": 172,
+            "start_line": 163
           }
         },
         {
@@ -132721,8 +132734,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 171,
-            "start_line": 167
+            "end_line": 172,
+            "start_line": 168
           }
         },
         {
@@ -132743,8 +132756,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 181,
-            "start_line": 179
+            "end_line": 182,
+            "start_line": 180
           }
         },
         {
@@ -132765,8 +132778,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 250,
-            "start_line": 200
+            "end_line": 251,
+            "start_line": 201
           }
         },
         {
@@ -132788,8 +132801,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 250,
-            "start_line": 222
+            "end_line": 251,
+            "start_line": 223
           }
         },
         {
@@ -132810,8 +132823,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 290,
-            "start_line": 265
+            "end_line": 291,
+            "start_line": 266
           }
         },
         {
@@ -132833,8 +132846,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 290,
-            "start_line": 280
+            "end_line": 291,
+            "start_line": 281
           }
         },
         {
@@ -132855,8 +132868,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 309,
-            "start_line": 302
+            "end_line": 310,
+            "start_line": 303
           }
         },
         {
@@ -132877,8 +132890,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 317
+            "end_line": 330,
+            "start_line": 318
           }
         },
         {
@@ -132906,8 +132919,8 @@
           "signature": "(self, verdict: str) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 328
+            "end_line": 330,
+            "start_line": 329
           }
         },
         {
@@ -132928,8 +132941,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 350,
-            "start_line": 337
+            "end_line": 351,
+            "start_line": 338
           }
         },
         {
@@ -132957,8 +132970,8 @@
           "signature": "(self, hypothesis_id: str) -> HypothesisRecord | None",
           "source_location": {
             "column": 4,
-            "end_line": 350,
-            "start_line": 346
+            "end_line": 351,
+            "start_line": 347
           }
         },
         {
@@ -132979,8 +132992,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 370,
-            "start_line": 362
+            "end_line": 371,
+            "start_line": 363
           }
         },
         {
@@ -133001,8 +133014,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 386,
-            "start_line": 381
+            "end_line": 387,
+            "start_line": 382
           }
         },
         {
@@ -133023,8 +133036,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 405,
-            "start_line": 398
+            "end_line": 406,
+            "start_line": 399
           }
         },
         {
@@ -133046,8 +133059,8 @@
           "signature": "(signals: tuple[EvaluationSignalV2, ...]) -> dict[str, EvaluationSignalV2]",
           "source_location": {
             "column": 0,
-            "end_line": 425,
-            "start_line": 414
+            "end_line": 426,
+            "start_line": 415
           }
         },
         {
@@ -133075,8 +133088,8 @@
           "signature": "(item: ExperienceSlice, policy: HypothesisPolicy) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 471,
-            "start_line": 437
+            "end_line": 472,
+            "start_line": 438
           }
         },
         {
@@ -133104,8 +133117,8 @@
           "signature": "(predicate: SignalPredicate, facts: dict[str, EvaluationSignalV2]) -> bool | None",
           "source_location": {
             "column": 0,
-            "end_line": 501,
-            "start_line": 480
+            "end_line": 503,
+            "start_line": 481
           }
         },
         {
@@ -133139,8 +133152,8 @@
           "signature": "(effect: PredictedSignalDelta, before: dict[str, EvaluationSignalV2], after: dict[str, EvaluationSignalV2]) -> tuple[PredictedSignalDelta, bool] | None",
           "source_location": {
             "column": 0,
-            "end_line": 536,
-            "start_line": 510
+            "end_line": 537,
+            "start_line": 512
           }
         },
         {
@@ -133168,8 +133181,8 @@
           "signature": "(hypothesis: MechanicsHypothesis, item: ExperienceSlice) -> EvidenceEntry | None",
           "source_location": {
             "column": 0,
-            "end_line": 603,
-            "start_line": 548
+            "end_line": 605,
+            "start_line": 549
           }
         },
         {
@@ -133191,8 +133204,8 @@
           "signature": "(value: object) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 613,
-            "start_line": 612
+            "end_line": 615,
+            "start_line": 614
           }
         },
         {
@@ -133214,8 +133227,8 @@
           "signature": "(value: object) -> bytes",
           "source_location": {
             "column": 0,
-            "end_line": 628,
-            "start_line": 622
+            "end_line": 630,
+            "start_line": 624
           }
         },
         {
@@ -133237,8 +133250,8 @@
           "signature": "(entries: tuple[EvidenceEntry, ...]) -> list[list[EvidenceEntry]]",
           "source_location": {
             "column": 0,
-            "end_line": 649,
-            "start_line": 637
+            "end_line": 651,
+            "start_line": 639
           }
         },
         {
@@ -133272,8 +133285,8 @@
           "signature": "(record: HypothesisRecord, previous: MechanicsHypothesis, policy: HypothesisPolicy) -> HypothesisRecord",
           "source_location": {
             "column": 0,
-            "end_line": 718,
-            "start_line": 662
+            "end_line": 720,
+            "start_line": 664
           }
         },
         {
@@ -133295,8 +133308,8 @@
           "signature": "(proposal: MechanicsHypothesis) -> MechanicsHypothesis",
           "source_location": {
             "column": 0,
-            "end_line": 739,
-            "start_line": 727
+            "end_line": 741,
+            "start_line": 729
           }
         },
         {
@@ -133318,8 +133331,8 @@
           "signature": "(record: HypothesisRecord) -> list[MechanicsHypothesis]",
           "source_location": {
             "column": 0,
-            "end_line": 781,
-            "start_line": 751
+            "end_line": 783,
+            "start_line": 753
           }
         },
         {
@@ -133341,8 +133354,8 @@
           "signature": "(hypothesis: MechanicsHypothesis) -> tuple[object, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 797,
-            "start_line": 790
+            "end_line": 799,
+            "start_line": 792
           }
         },
         {
@@ -133388,8 +133401,8 @@
           "signature": "(record: HypothesisRecord, slices: list[ExperienceSlice], policy: HypothesisPolicy, rejected: set[tuple[str, str]], unresolved: set[str]) -> HypothesisRecord",
           "source_location": {
             "column": 0,
-            "end_line": 838,
-            "start_line": 809
+            "end_line": 840,
+            "start_line": 811
           }
         },
         {
@@ -133411,8 +133424,8 @@
           "signature": "(records: list[HypothesisRecord]) -> tuple[tuple[str, str, str], ...]",
           "source_location": {
             "column": 0,
-            "end_line": 865,
-            "start_line": 847
+            "end_line": 867,
+            "start_line": 849
           }
         },
         {
@@ -133452,8 +133465,8 @@
           "signature": "(history: tuple[ExperienceSlice, ...], proposals: tuple[MechanicsHypothesis, ...], previous: MechanicsHypothesisStore, policy: HypothesisPolicy = …) -> HypothesisUpdate",
           "source_location": {
             "column": 0,
-            "end_line": 954,
-            "start_line": 878
+            "end_line": 956,
+            "start_line": 880
           }
         },
         {
@@ -133475,8 +133488,8 @@
           "signature": "(proposal: MechanicsHypothesis) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 929,
-            "start_line": 906
+            "end_line": 931,
+            "start_line": 908
           }
         },
         {
@@ -133516,8 +133529,8 @@
           "signature": "(store: MechanicsHypothesisStore, scope: KnowledgeScope, signals: tuple[EvaluationSignalV2, ...], action: ActionPattern) -> tuple[NextStatePrediction, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 993,
-            "start_line": 966
+            "end_line": 995,
+            "start_line": 968
           }
         }
       ]
