@@ -6,6 +6,15 @@ upstream licenses. The repository MIT license does **not** relicense them.
 This file is the human-facing index. Machine-readable source/version/license
 metadata is kept as close as possible to each external artifact.
 
+## Rust crates (core/rust)
+
+Fetched from crates.io and pinned by `core/rust/Cargo.lock`. Direct dependencies:
+
+| Crate | Version | License |
+|---|---|---|
+| serde | 1.0.230 | MIT OR Apache-2.0 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 |
+
 ## Reference games
 
 Pinned CI game sources are declared in `config/e2e_reference_games.json`.

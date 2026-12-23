@@ -633,6 +633,37 @@ classDiagram
         +max_step()
         +fingerprint()
     }
+    str <|-- CoverageStatus
+    Enum <|-- CoverageStatus
+    class CoverageStatus {
+    }
+    str <|-- TimingStatus
+    Enum <|-- TimingStatus
+    class TimingStatus {
+    }
+    str <|-- SnapshotStatus
+    Enum <|-- SnapshotStatus
+    class SnapshotStatus {
+    }
+    class ObservationRef {
+        +__post_init__()
+        +to_dict()
+    }
+    class ElementSnapshot {
+        +__post_init__()
+        +to_dict()
+    }
+    class ObservedScalar {
+        +__post_init__()
+        +to_dict()
+    }
+    class CoverageRecord {
+        +__post_init__()
+        +to_dict()
+    }
+    class ChangeSnapshot {
+        +to_dict()
+    }
     class ClaudeAuthResult {
     }
     class ClaudeAuthChecker {
@@ -1163,6 +1194,7 @@ classDiagram
     }
     class InputLedger {
         +__init__()
+        +transaction()
         +configure()
         +hold_key()
         +release_key()
@@ -3488,6 +3520,7 @@ classDiagram
         +_key_up()
         +_mouse_down()
         +_mouse_up()
+        +_ledger_transaction()
         +_ledger_hold_key()
         +_ledger_release_key()
         +_ledger_hold_mouse()

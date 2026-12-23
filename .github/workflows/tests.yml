@@ -7,10 +7,16 @@ on:
 permissions:
   contents: read
 
+# Issue #1096: 同じworkflow・event・refの古い実行は取り消す。mainの実行中runは取り消さない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   python-quality:
     name: Python quality (Ruff + syntax)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,6 +52,15 @@ jobs:
       - run: python -m ruff check src tools tests
       - run: python tools/workflow_security_check.py .github/workflows
       - run: python tools/ruleset_check.py
+      # Issue #695: Rust Coreの検査。必須チェック名を増やさないよう既存jobに置く。
+      - name: Rust core format, lint and tests
+        shell: bash
+        working-directory: core/rust
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       - name: Require bounded SafetyLog retention
         shell: bash
         run: |
@@ -104,6 +119,7 @@ jobs:
   python-coverage:
     name: Python branch coverage (3.14)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -137,6 +153,7 @@ jobs:
   unit-tests:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
