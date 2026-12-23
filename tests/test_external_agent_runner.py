@@ -336,6 +336,10 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertGreaterEqual(stopped_at, 0.5)
         self.assertLessEqual(stopped_at, 0.5 + 2 * runner_module.POLL_INTERVAL_S)
         self.assertEqual(grace_s, 0.3)
+        # 停止処理まで含めて戻りが上限内(仮想時刻なので負荷に左右されない)
+        bound = 0.5 + 2 * runner_module.POLL_INTERVAL_S
+        bound += runner_module.JOB_SETTLE_S + runner_module.KILL_CONFIRM_S
+        self.assertLessEqual(result.elapsed_ms, bound * 1000)
         self.assertIsNotNone(process.poll(), "子プロセスが残っています")
 
     def test_cancel(self) -> None:
