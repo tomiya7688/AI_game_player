@@ -12,6 +12,7 @@ import time
 import unittest
 from unittest import mock
 
+from ai_game_player import external_agent_runner as runner_module
 from ai_game_player.external_agent_runner import (
     JOB_SETTLE_S,
     KILL_CONFIRM_S,
@@ -64,6 +65,40 @@ elif mode == "marker":
     open(sys.argv[2], "w").write("started")
     print("{}")
 """
+
+
+# {
+#   "責務": "sleepした分だけ進む試験用の時計。runnerのtimeモジュールの代わりにする",
+#   "フィールド": {"now": "仮想の経過秒"}
+# }
+class SleepClock:
+    # {
+    #   "責務": "時刻0の時計を作る",
+    #   "処理": ["経過秒を0にする"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    # {
+    #   "責務": "仮想の現在時刻を返す",
+    #   "処理": ["経過秒を返す"],
+    #   "引数": [],
+    #   "戻り値": {"now": "仮想の経過秒"}
+    # }
+    def monotonic(self) -> float:
+        return self.now
+
+    # {
+    #   "責務": "実際に待ち、待った分だけ仮想時刻を進める",
+    #   "処理": ["実時間で待つ", "経過秒へ加える"],
+    #   "引数": {"seconds": "待つ秒数"},
+    #   "戻り値": []
+    # }
+    def sleep(self, seconds: float) -> None:
+        time.sleep(seconds)
+        self.now += seconds
 
 
 # {
@@ -265,13 +300,47 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertEqual(result.exit_code, 1)
         self.assertIn("boom-error", result.stderr_excerpt)
 
+    # {
+    #   "責務": "期限で停止へ移り、猶予を渡して子を残さず戻ることを、実時間の上限に依存せず確かめる",
+    #   "処理": ["runnerの時計をsleepした分だけ進む時計に差し替える", "停止処理を呼んだ時刻と引数を記録して実行する", "状態・停止時刻・猶予・子の終了を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def test_timeout(self) -> None:
+        clock = SleepClock()
+        stops: list[tuple[float, subprocess.Popen, float]] = []
+        real_stop_tree = runner_module._stop_tree
+
+        # {
+        #   "責務": "停止処理の呼出しを記録してから本来の処理へ渡す",
+        #   "処理": ["仮想時刻・子・猶予を記録する", "本来の停止処理を呼ぶ"],
+        #   "引数": {"process": "子のPopen", "job": "WindowsのJob", "grace_s": "猶予秒"},
+        #   "戻り値": {"cleanup": "本来の停止処理の戻り値"}
+        # }
+        def recording_stop_tree(process, job, grace_s):
+            stops.append((clock.now, process, grace_s))
+            return real_stop_tree(process, job, grace_s)
+
         policy = self.policy("sleep", timeout_s=0.5, grace_s=0.3)
-        result = self.runner.run(policy, RunnerRequest("r-5"))
+        with (
+            mock.patch.object(runner_module, "time", clock),
+            mock.patch.object(runner_module, "_stop_tree", recording_stop_tree),
+        ):
+            result = self.runner.run(policy, RunnerRequest("r-5"))
         self.assertEqual(result.status, "timeout")
         self.assertIsNone(result.exit_code)
         self.assertIn(result.cleanup, ("clean", "killed"))
-        self.assertLess(result.elapsed_ms, 500 + 300 + 1500)
+        self.assertEqual(len(stops), 1)
+        stopped_at, process, grace_s = stops[0]
+        # 期限の直後(ポーリング1回以内)に停止へ移る
+        self.assertGreaterEqual(stopped_at, 0.5)
+        self.assertLessEqual(stopped_at, 0.5 + 2 * runner_module.POLL_INTERVAL_S)
+        self.assertEqual(grace_s, 0.3)
+        # 停止処理まで含めて戻りが上限内(仮想時刻なので負荷に左右されない)
+        bound = 0.5 + 2 * runner_module.POLL_INTERVAL_S
+        bound += runner_module.JOB_SETTLE_S + runner_module.KILL_CONFIRM_S
+        self.assertLessEqual(result.elapsed_ms, bound * 1000)
+        self.assertIsNotNone(process.poll(), "子プロセスが残っています")
 
     def test_cancel(self) -> None:
         event = threading.Event()
