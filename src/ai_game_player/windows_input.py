@@ -9,7 +9,7 @@ from typing import Any, Callable, ContextManager, TYPE_CHECKING
 if TYPE_CHECKING:
     from ai_game_player.action_executor import ExecutionResult
 
-from ai_game_player.fail_safe_runtime import InputLedger
+from ai_game_player.fail_safe_runtime import InputLedger, _note_suppressed
 from ai_game_player.input_modes import validate_input_mode
 from ai_game_player.models import ActionCandidate
 from ai_game_player.windows_abi import configure_user32_prototypes
@@ -248,7 +248,7 @@ class WindowsInputExecutor:
     #   "処理": "1件が失敗しても全件のOS解放を先に送り、解放できた分の台帳記録を後で1回の排他区間で消す。排他区間に入れなければ記録を残し、待ちは1回にする",
     #   "引数": "なし",
     #   "戻り値": "なし",
-    #   "エラー": "OS解放の失敗は全件を送った後に最初の例外を送出し、解放できていない記録は保持状態と台帳に残す"
+    #   "エラー": "OS解放の失敗は全件を送った後に最初の例外を送出し、解放できていない記録は保持状態と台帳に残す。各失敗はWARNING logに残す"
     # }
     def release_all(self) -> None:
         if os.name != "nt":
@@ -269,6 +269,7 @@ class WindowsInputExecutor:
                 try:
                     self._key_up(virtual_key, record=False)
                 except Exception as error:
+                    _note_suppressed("release_all_os", error)
                     first_error = first_error or error
                 else:
                     keys.append(virtual_key)
@@ -276,6 +277,7 @@ class WindowsInputExecutor:
                 try:
                     self._mouse_up(button, record=False)
                 except Exception as error:
+                    _note_suppressed("release_all_os", error)
                     first_error = first_error or error
                 else:
                     buttons.append(button)
@@ -287,9 +289,9 @@ class WindowsInputExecutor:
                         self._ledger_release_key(virtual_key)
                     for button in buttons:
                         self._ledger_release_mouse(button)
-            except Exception:
+            except Exception as error:
                 # 区間に入れない場合は記録を残し、watchdogの解放に任せる。
-                pass
+                _note_suppressed("release_all_ledger", error)
         if first_error is not None:
             raise first_error
 

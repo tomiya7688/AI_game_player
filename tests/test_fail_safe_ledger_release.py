@@ -410,8 +410,16 @@ class LedgerReleaseTest(unittest.TestCase):
             executor._key_down(66)
             executor._mouse_down("left")
             with patch.object(windows_input, "os", SimpleNamespace(name="nt")):
-                with self.assertRaisesRegex(OSError, "key release failed"):
+                with (
+                    self.assertLogs(
+                        "ai_game_player.fail_safe_runtime", "WARNING"
+                    ) as logs,
+                    self.assertRaisesRegex(OSError, "key release failed"),
+                ):
                     executor.release_all()
+        text = "\n".join(logs.output)
+        self.assertIn("message=key release failed", text)
+        self.assertIn("message=mouse release failed", text)
         self.assertEqual(sorted(sent), [-1, 65, 66])
         self.assertEqual(executor._held_keys, {65})
         self.assertEqual(executor._held_mouse, {"left"})
