@@ -31,7 +31,7 @@ def packet(state="READY", gaps="none", depends="none", sections=None):
     return "\n".join(lines)
 
 
-class ParsePacketTest(unittest.TestCase):
+class TestParsePacket(unittest.TestCase):
     def test_ready_packet_is_executable(self):
         report = sr.parse_packet(packet())
         self.assertEqual(report.status, "READY")
