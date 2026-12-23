@@ -18,7 +18,7 @@
 
 ## 範囲
 
-- 今回: `src/ai_game_player/world_model_hypotheses.py` と試験です。
+- 今回: `src/ai_game_player/world_model_hypotheses.py`（更新と予測）、`world_model_hypothesis_types.py`（型）と試験です。
 - 入力: 事象 `ExperienceSlice`、提案 `MechanicsHypothesis`、直前の Store、方針です。
 - 出力: `HypothesisUpdate`（状態、Store、拒否、保留、衝突）と、`predict_next` の予測です。
 
@@ -64,6 +64,9 @@ flowchart TD
 7. 反証された仮説は残します。支持と矛盾を分ける非数値の事実があれば、前提にした代替仮説を作ります。
 8. 別の scope の観測は、元の仮説を変えません。
 9. 代替仮説は、その回に渡した事象で評価します。過去の事象も数えるには、呼出側が再び渡します。
+10. 代替仮説の前提を選んだ事象は、支持に数えません。新しい独立の観測が2件そろうまで `PROPOSED` です。
+
+観測の網羅状況は、記録ごとの判定別の件数（`HypothesisRecord.count`）で確かめます。
 
 `SUPPORTED` は因果の確認ではありません。操作と効果が繰り返し整合した、という意味だけです。
 

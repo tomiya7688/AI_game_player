@@ -143,9 +143,23 @@ class WorldModelHypothesisTests(unittest.TestCase):
         self.assertEqual(len(alternatives), 1)
         scoped = alternatives[0]
         self.assertEqual(scoped.hypothesis.preconditions[0].key, "scene.id")
-        self.assertIs(scoped.hypothesis.status, HypothesisStatus.SUPPORTED)
+        # 前提を選んだ観測だけでは支持にしません。新しい観測2件で支持になります。
+        self.assertIs(scoped.hypothesis.status, HypothesisStatus.PROPOSED)
+        self.assertEqual(scoped.hypothesis.support_count, 0)
         self.assertEqual(scoped.count("out_of_scope"), 1)
         self.assertEqual(update.conflicts[0][2], "slice-3")
+        fresh = tuple(
+            event(
+                n,
+                {"ui.dialog": False, "scene.id": "menu"},
+                {"ui.dialog": True, "scene.id": "menu"},
+            )
+            for n in (4, 5)
+        )
+        later = propose_and_update((*history, *fresh), (), update.store).store
+        promoted = later.get(scoped.hypothesis.id).hypothesis
+        self.assertIs(promoted.status, HypothesisStatus.SUPPORTED)
+        self.assertEqual(promoted.support_count, 2)
 
     def test_key_requirement_is_derived_without_game_names(self):
         door = PredictedSignalDelta(
@@ -163,6 +177,7 @@ class WorldModelHypothesisTests(unittest.TestCase):
         derived = [r for r in update.store.records if r.hypothesis.id != "door"]
         predicate = derived[0].hypothesis.preconditions[0]
         self.assertEqual((predicate.key, predicate.value), ("item.held", True))
+        self.assertIs(derived[0].hypothesis.status, HypothesisStatus.PROPOSED)
 
     def test_effect_without_action_is_not_supported(self):
         history = [
