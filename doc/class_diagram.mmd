@@ -1739,6 +1739,18 @@ classDiagram
     }
     class UtilityEstimate {
     }
+    str <|-- ChangeKind
+    Enum <|-- ChangeKind
+    class ChangeKind {
+    }
+    str <|-- BatchStatus
+    Enum <|-- BatchStatus
+    class BatchStatus {
+    }
+    class LocalizedChange {
+    }
+    class LocalizedChangeBatch {
+    }
     class LoopGuard {
         +__init__()
         +observe()

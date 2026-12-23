@@ -1,6 +1,10 @@
 ## 2026-12-24 実装準備のIssue Form・PR Template（Issue #575）
 
 - Issue Formに `spec_status`（既定 DESIGN_NEEDED）と実装Packet9欄を、PR Templateに Method Fidelity 表を追加した。記入規則は[実装準備の記入と移行](contributor/implementation_readiness.md)、設計は[設計](design/issue-575-readiness-templates.md)。機械的な強制は #576。
+## 2026-12-24 局所要素の対応付けとBefore/After差分（Issue #684）
+
+- 操作前後の`ChangeSnapshot`を固定規則で比べる`compare`を追加した。位置と文字の証拠だけで対応付け（IDは使わない）、競合は`UNKNOWN`、不在を証明できない出現・消失は`UNOBSERVABLE`にする。パイプラインへは接続しない。[設計](design/issue-684-localized-change.md)。
+
 ## 2026-12-24 操作前の予測を不変のExpectedEffectSnapshotとして固定（Issue #685）
 
 - 予測の述語・分岐・来歴・確率分布を検査し、生成後に変えられない`ExpectedEffectSnapshot`にする`freeze_expected`を追加した。分岐内はAND・分岐間はORを保ち、時刻が検証できない時はUNKNOWN（time_unverified）にする。不正な入力は拒否し、digestは`expected-effect/v1`のcanonical JSONのSHA-256。予測モデル・比較・Sessionは含まない。[設計](design/issue-685-expected-effect.md)。

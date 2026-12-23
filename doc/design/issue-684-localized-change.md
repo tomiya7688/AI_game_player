@@ -9,7 +9,7 @@
 ## 要約
 
 - 目的: 操作の前後の `ChangeSnapshot` を固定規則で比べ、どの要素が、どう変わったかを不変の値で返す。
-- 状態: 実装中。純粋な比較層だけを作り、認識器・OCR・学習・OS入力・Live配線へは接続しない。
+- 状態: 実装済み。純粋な比較層だけを作り、認識器・OCR・学習・OS入力・Live配線へは接続しない。
 - 関連: #683（入力の型）、#645（本層の型の利用側）、#549（同一性の判定。`candidate_identity.iou` と `valid_bbox` を共用する）、`src/ai_game_player/localized_change.py`、`tests/test_localized_change.py`
 
 ## 賢者ミスクへの寄与
@@ -134,7 +134,14 @@ coverage が不明な Snapshot は `UNKNOWN` なので、Batch も `UNKNOWN` で
 
 ## 計測
 
-実装後に記録します。
+2026-12-24 に開発機（Windows 10、CPython、1プロセス）で測りました。100回反復、片側128件、pair 比較は16384回です。時間は試験の合否に使いません。
+
+| 条件 | p50 | p95 | ピーク（tracemalloc） | 結果 |
+| --- | --- | --- | --- | --- |
+| 格子状の128件が2px移動 | 117ms | 183ms | 0.06MB | 128件の `MOVED`、`COMPLETE` |
+| 同一位置の128件（全て競合） | 170ms | 237ms | 8.5MB | changes は128件で打切り、`PARTIAL` |
+
+手書き fixture では、対応してはいけない組を対応させた件数（false association）は0件でした。対応すべき組の未対応も0件でした。実画面での値は未測定です。
 
 ## 制約と残件
 
