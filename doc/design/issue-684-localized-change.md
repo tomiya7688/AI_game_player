@@ -102,7 +102,7 @@ ID は使いません。
 `DISAPPEARED` は、次の全てを満たす時だけ出します。
 
 - 両 Snapshot が `COMPLETE` で、上限超過が無い。
-- 消えた要素の bbox が、after 側の `COMPLETE` な `CoverageRecord` 1件に完全に含まれる。
+- after 側の `COMPLETE` な `CoverageRecord` 1件が、消えた要素の bbox を完全に含む。
 
 `APPEARED` は before 側で同じ判定をします。それ以外は `UNOBSERVABLE`（`absence_unproven`）です。複数の範囲を合わせた判定はしません。
 
