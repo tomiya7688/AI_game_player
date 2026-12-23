@@ -51,6 +51,7 @@ GATE_TEST_MODULES = (
     "test_bundle_self_check",
     "test_captured_source",
     "test_windows_planning_frame_freshness",
+    "test_live_input_tooltip",
 )
 # lease/TTL/hold/release-allの状態遷移（Fail-safe Runtime）は全モジュールを対象にする。
 GATE_TEST_GLOBS = ("test_fail_safe*.py",)

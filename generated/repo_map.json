@@ -214776,10 +214776,45 @@
       "module": "tests.test_live_input_tooltip",
       "path": "tests/test_live_input_tooltip.py",
       "source_location": {
-        "end_line": 277,
+        "end_line": 335,
         "start_line": 1
       },
       "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_place_test_window",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "_place_test_window",
+          "return_annotation": null,
+          "signature": "(root, width, height)",
+          "source_location": {
+            "column": 0,
+            "end_line": 21,
+            "start_line": 18
+          }
+        },
         {
           "bases": [
             "unittest.TestCase"
@@ -214798,8 +214833,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 273,
-            "start_line": 12
+            "end_line": 331,
+            "start_line": 24
           }
         },
         {
@@ -214821,8 +214856,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 124,
-            "start_line": 13
+            "end_line": 141,
+            "start_line": 25
           }
         },
         {
@@ -214850,8 +214885,8 @@
           "signature": "(widget, text)",
           "source_location": {
             "column": 8,
-            "end_line": 24,
-            "start_line": 21
+            "end_line": 36,
+            "start_line": 33
           }
         },
         {
@@ -214873,8 +214908,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 165,
-            "start_line": 126
+            "end_line": 186,
+            "start_line": 143
           }
         },
         {
@@ -214896,8 +214931,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 209,
-            "start_line": 167
+            "end_line": 234,
+            "start_line": 188
           }
         },
         {
@@ -214919,8 +214954,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 211
+            "end_line": 303,
+            "start_line": 236
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_test_window_keeps_trailing_resume_button_mapped_under_narrow_default_cap",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveInputToolTipTests.test_test_window_keeps_trailing_resume_button_mapped_under_narrow_default_cap",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 331,
+            "start_line": 311
           }
         }
       ]
@@ -353697,7 +353755,7 @@
       "module": "tools.run_windows_platform_gate",
       "path": "tools/run_windows_platform_gate.py",
       "source_location": {
-        "end_line": 225,
+        "end_line": 226,
         "start_line": 1
       },
       "symbols": [
@@ -353720,8 +353778,8 @@
           "signature": "(tests_root: Path = …) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 73,
-            "start_line": 66
+            "end_line": 74,
+            "start_line": 67
           }
         },
         {
@@ -353742,8 +353800,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 89,
-            "start_line": 76
+            "end_line": 90,
+            "start_line": 77
           }
         },
         {
@@ -353777,8 +353835,8 @@
           "signature": "(self, *arguments: object, **keywords: object) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 81
+            "end_line": 84,
+            "start_line": 82
           }
         },
         {
@@ -353806,8 +353864,8 @@
           "signature": "(self, test: unittest.TestCase) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 89,
-            "start_line": 85
+            "end_line": 90,
+            "start_line": 86
           }
         },
         {
@@ -353829,8 +353887,8 @@
           "signature": "(user32: object) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 98,
-            "start_line": 92
+            "end_line": 99,
+            "start_line": 93
           }
         },
         {
@@ -353852,8 +353910,8 @@
           "signature": "(sentinel: InputSentinel) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 133,
-            "start_line": 101
+            "end_line": 134,
+            "start_line": 102
           }
         },
         {
@@ -353881,8 +353939,8 @@
           "signature": "(report_path: Path, verbosity: int = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 213,
-            "start_line": 136
+            "end_line": 214,
+            "start_line": 137
           }
         },
         {
@@ -353904,8 +353962,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 221,
-            "start_line": 216
+            "end_line": 222,
+            "start_line": 217
           }
         }
       ]
