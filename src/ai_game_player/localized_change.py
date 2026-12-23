@@ -265,12 +265,14 @@ def _canonical_key(element: ElementSnapshot) -> tuple:
         element.kind,
         element.text is None,
         element.text or "",
+        element.semantic_key is None,
         element.semantic_key or "",
         element.value is None,
         element.value or 0,
         element.confidence,
         element.source,
         element.ref,
+        element.correlation_group is None,
         element.correlation_group or "",
     )
 

@@ -428,6 +428,19 @@ class LocalizedChangeTest(unittest.TestCase):
             compare(snap(*twins[::-1]), snap(el((2, 0, 20, 20)), after=True)),
         )
 
+    # {
+    #   "責務": {"test_none_and_empty_keys_are_ordered": "Noneと空文字の意味キーだけが違う要素でも順序に依存しないことを確かめる"},
+    #   "処理": ["同じIDと位置の2要素を入れ替えて比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_none_and_empty_keys_are_ordered(self):
+        pair = [el(semantic_key=None), el(semantic_key="")]
+        self.assertEqual(
+            compare(snap(*pair), snap(after=True)),
+            compare(snap(*pair[::-1]), snap(after=True)),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
