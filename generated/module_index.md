@@ -302,7 +302,7 @@ flowchart LR
 | [`light_adaptation_budget`](../src/ai_game_player/light_adaptation_budget.py) | `LightAdaptationBudget`, `LightResourceSample` | queue・一回の仕事・永続書込の上限を宣言する | - | 3: `light_adaptation`, `light_session`, `runtime.session_composition` |
 | [`light_execution_projection`](../src/ai_game_player/light_execution_projection.py) | `VerifiedEffectSource`, `VerifiedActionEffect`, `LightExecutionProjector` | アプリが明示登録する因果証拠の種類を制限する | 5: `decision_context`, `execution_receipt`, `experience`, `knowledge_scope`, `learning_identity` | 2: `light_session`, `runtime.session_composition` |
 | [`light_pending_store`](../src/ai_game_player/light_pending_store.py) | - | scope/digestを照合し有限のcanonical事実を読む | 8: `atomic_json`, `bounded_file`, `cross_process_lock`, `experience`, `knowledge_light_validation` 他3 | 1: `light_adaptation` |
-| [`light_session`](../src/ai_game_player/light_session.py) | `SessionLightAdaptation` | production SessionのStep境界へModeとlight workerを接続する | 16: `execution_receipt`, `knowledge_scope`, `learning_identity`, `light_adaptation`, `light_adaptation_budget` 他11 | 1: `runtime.session_composition` |
+| [`light_session`](../src/ai_game_player/light_session.py) | `SessionLightAdaptation` | worker公開境界でowned key/mouseとStep実行中状態をIOなしで検査する | 16: `execution_receipt`, `knowledge_scope`, `learning_identity`, `light_adaptation`, `light_adaptation_budget` 他11 | 1: `runtime.session_composition` |
 | [`light_utility`](../src/ai_game_player/light_utility.py) | `UtilityMeasurement`, `UtilityEstimate` | 推論経路から数値だけを取り込むversioned sample | 1: `knowledge_scope` | 2: `light_adaptation`, `light_session` |
 
 <a id="group-pfx-outcome"></a>
