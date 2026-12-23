@@ -52,6 +52,15 @@ jobs:
       - run: python -m ruff check src tools tests
       - run: python tools/workflow_security_check.py .github/workflows
       - run: python tools/ruleset_check.py
+      # Issue #695: Rust Coreの検査。必須チェック名を増やさないよう既存jobに置く。
+      - name: Rust core format, lint and tests
+        shell: bash
+        working-directory: core/rust
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       - name: Require bounded SafetyLog retention
         shell: bash
         run: |
