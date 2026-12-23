@@ -21,6 +21,7 @@
 | ゲーム固有の操作の検証 | [判断パイプライン機能説明書](../判断パイプライン機能説明書.md)・[操作実行機能説明書](../操作実行機能説明書.md) |
 | Windows実ゲームでCycling・Baseline・Plannerを各600秒同条件で比較する長枠Runner・集計・統計 | [Windows長枠比較](windows_long_comparison.md) |
 | 状態仮説と未知質量・仮想遷移の境界 | [BeliefSnapshot](belief_snapshot.md)・[予測とBayes更新](belief_update.md)・[仮想遷移](transition_simulation.md)・[bounded探索Core](expectimax_planning.md) |
+| 操作と状態遷移の規則の仮説化と反証 | [力学仮説（#783）](../design/issue-783-rule-hypotheses.md) |
 | 操作中の軽量知識更新・Mode・証拠の条件 | [Light Adaptationの本番接続と限界](light_adaptation.md)・[Mode/Phase契約](runtime_modes.md) |
 | 汎用6軸の値・欠損・候補予測と実操作の区別 | [Runtime Evaluation](runtime_evaluation.md) |
 | Hook・MODへ渡すstage間データの版付き契約 | [StageEnvelope v1](stage_envelope.md) |

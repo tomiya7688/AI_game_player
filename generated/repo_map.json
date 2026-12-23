@@ -133556,6 +133556,1375 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.evaluation_signals",
+        "ai_game_player.knowledge_scope",
+        "ai_game_player.world_model_hypothesis_types"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "hashlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "hashlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "asdict"
+            },
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.evaluation_signals"
+          ],
+          "module": "ai_game_player.evaluation_signals",
+          "names": [
+            {
+              "alias": null,
+              "name": "Availability"
+            },
+            {
+              "alias": null,
+              "name": "EvaluationSignalV2"
+            },
+            {
+              "alias": null,
+              "name": "SignalKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_scope"
+          ],
+          "module": "ai_game_player.knowledge_scope",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnowledgeScope"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.world_model_hypothesis_types"
+          ],
+          "module": "ai_game_player.world_model_hypothesis_types",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionPattern"
+            },
+            {
+              "alias": null,
+              "name": "DeltaKind"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceEntry"
+            },
+            {
+              "alias": null,
+              "name": "ExperienceSlice"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisConfidence"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisPolicy"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisProvenance"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisRecord"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisStatus"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisUpdate"
+            },
+            {
+              "alias": null,
+              "name": "MechanicsHypothesis"
+            },
+            {
+              "alias": null,
+              "name": "MechanicsHypothesisStore"
+            },
+            {
+              "alias": null,
+              "name": "NextStatePrediction"
+            },
+            {
+              "alias": null,
+              "name": "Operator"
+            },
+            {
+              "alias": null,
+              "name": "OutcomeAlternative"
+            },
+            {
+              "alias": null,
+              "name": "PredictedSignalDelta"
+            },
+            {
+              "alias": null,
+              "name": "SignalPredicate"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.world_model_hypotheses",
+      "path": "src/ai_game_player/world_model_hypotheses.py",
+      "source_location": {
+        "end_line": 658,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_observed",
+          "parameters": [
+            {
+              "annotation": "tuple[EvaluationSignalV2, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "signals"
+            }
+          ],
+          "qualified_name": "_observed",
+          "return_annotation": "dict[str, EvaluationSignalV2]",
+          "signature": "(signals: tuple[EvaluationSignalV2, ...]) -> dict[str, EvaluationSignalV2]",
+          "source_location": {
+            "column": 0,
+            "end_line": 79,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_rejection",
+          "parameters": [
+            {
+              "annotation": "ExperienceSlice",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            },
+            {
+              "annotation": "HypothesisPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "_rejection",
+          "return_annotation": "str | None",
+          "signature": "(item: ExperienceSlice, policy: HypothesisPolicy) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 125,
+            "start_line": 91
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_holds",
+          "parameters": [
+            {
+              "annotation": "SignalPredicate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "predicate"
+            },
+            {
+              "annotation": "dict[str, EvaluationSignalV2]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "facts"
+            }
+          ],
+          "qualified_name": "_holds",
+          "return_annotation": "bool | None",
+          "signature": "(predicate: SignalPredicate, facts: dict[str, EvaluationSignalV2]) -> bool | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 156,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_realized",
+          "parameters": [
+            {
+              "annotation": "PredictedSignalDelta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "effect"
+            },
+            {
+              "annotation": "dict[str, EvaluationSignalV2]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            },
+            {
+              "annotation": "dict[str, EvaluationSignalV2]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "after"
+            }
+          ],
+          "qualified_name": "_realized",
+          "return_annotation": "tuple[PredictedSignalDelta, bool] | None",
+          "signature": "(effect: PredictedSignalDelta, before: dict[str, EvaluationSignalV2], after: dict[str, EvaluationSignalV2]) -> tuple[PredictedSignalDelta, bool] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 190,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_judge",
+          "parameters": [
+            {
+              "annotation": "MechanicsHypothesis",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hypothesis"
+            },
+            {
+              "annotation": "ExperienceSlice",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            }
+          ],
+          "qualified_name": "_judge",
+          "return_annotation": "EvidenceEntry | None",
+          "signature": "(hypothesis: MechanicsHypothesis, item: ExperienceSlice) -> EvidenceEntry | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 258,
+            "start_line": 202
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_digest",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_digest",
+          "return_annotation": "str",
+          "signature": "(value: object) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 268,
+            "start_line": 267
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_canonical",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_canonical",
+          "return_annotation": "bytes",
+          "signature": "(value: object) -> bytes",
+          "source_location": {
+            "column": 0,
+            "end_line": 283,
+            "start_line": 277
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_independent",
+          "parameters": [
+            {
+              "annotation": "tuple[EvidenceEntry, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entries"
+            }
+          ],
+          "qualified_name": "_independent",
+          "return_annotation": "list[list[EvidenceEntry]]",
+          "signature": "(entries: tuple[EvidenceEntry, ...]) -> list[list[EvidenceEntry]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 304,
+            "start_line": 292
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_assess",
+          "parameters": [
+            {
+              "annotation": "HypothesisRecord",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            },
+            {
+              "annotation": "MechanicsHypothesis",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "previous"
+            },
+            {
+              "annotation": "HypothesisPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "_assess",
+          "return_annotation": "HypothesisRecord",
+          "signature": "(record: HypothesisRecord, previous: MechanicsHypothesis, policy: HypothesisPolicy) -> HypothesisRecord",
+          "source_location": {
+            "column": 0,
+            "end_line": 379,
+            "start_line": 318
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fresh",
+          "parameters": [
+            {
+              "annotation": "MechanicsHypothesis",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "proposal"
+            }
+          ],
+          "qualified_name": "_fresh",
+          "return_annotation": "MechanicsHypothesis",
+          "signature": "(proposal: MechanicsHypothesis) -> MechanicsHypothesis",
+          "source_location": {
+            "column": 0,
+            "end_line": 400,
+            "start_line": 388
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_alternatives",
+          "parameters": [
+            {
+              "annotation": "HypothesisRecord",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            }
+          ],
+          "qualified_name": "_alternatives",
+          "return_annotation": "list[MechanicsHypothesis]",
+          "signature": "(record: HypothesisRecord) -> list[MechanicsHypothesis]",
+          "source_location": {
+            "column": 0,
+            "end_line": 442,
+            "start_line": 412
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_rule",
+          "parameters": [
+            {
+              "annotation": "MechanicsHypothesis",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hypothesis"
+            }
+          ],
+          "qualified_name": "_rule",
+          "return_annotation": "tuple[object, ...]",
+          "signature": "(hypothesis: MechanicsHypothesis) -> tuple[object, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 458,
+            "start_line": 451
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_apply",
+          "parameters": [
+            {
+              "annotation": "HypothesisRecord",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            },
+            {
+              "annotation": "list[ExperienceSlice]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "slices"
+            },
+            {
+              "annotation": "HypothesisPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            },
+            {
+              "annotation": "set[tuple[str, str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rejected"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "unresolved"
+            }
+          ],
+          "qualified_name": "_apply",
+          "return_annotation": "HypothesisRecord",
+          "signature": "(record: HypothesisRecord, slices: list[ExperienceSlice], policy: HypothesisPolicy, rejected: set[tuple[str, str]], unresolved: set[str]) -> HypothesisRecord",
+          "source_location": {
+            "column": 0,
+            "end_line": 501,
+            "start_line": 470
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_conflicts",
+          "parameters": [
+            {
+              "annotation": "list[HypothesisRecord]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "records"
+            }
+          ],
+          "qualified_name": "_conflicts",
+          "return_annotation": "tuple[tuple[str, str, str], ...]",
+          "signature": "(records: list[HypothesisRecord]) -> tuple[tuple[str, str, str], ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 528,
+            "start_line": 510
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "propose_and_update",
+          "parameters": [
+            {
+              "annotation": "tuple[ExperienceSlice, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "history"
+            },
+            {
+              "annotation": "tuple[MechanicsHypothesis, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "proposals"
+            },
+            {
+              "annotation": "MechanicsHypothesisStore",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "previous"
+            },
+            {
+              "annotation": "HypothesisPolicy",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "propose_and_update",
+          "return_annotation": "HypothesisUpdate",
+          "signature": "(history: tuple[ExperienceSlice, ...], proposals: tuple[MechanicsHypothesis, ...], previous: MechanicsHypothesisStore, policy: HypothesisPolicy = …) -> HypothesisUpdate",
+          "source_location": {
+            "column": 0,
+            "end_line": 619,
+            "start_line": 541
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "register",
+          "parameters": [
+            {
+              "annotation": "MechanicsHypothesis",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "proposal"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "derivation"
+            }
+          ],
+          "qualified_name": "propose_and_update.register",
+          "return_annotation": "None",
+          "signature": "(proposal: MechanicsHypothesis, derivation: tuple[str, ...] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 593,
+            "start_line": 569
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "predict_next",
+          "parameters": [
+            {
+              "annotation": "MechanicsHypothesisStore",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "store"
+            },
+            {
+              "annotation": "KnowledgeScope",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scope"
+            },
+            {
+              "annotation": "tuple[EvaluationSignalV2, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "signals"
+            },
+            {
+              "annotation": "ActionPattern",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action"
+            }
+          ],
+          "qualified_name": "predict_next",
+          "return_annotation": "tuple[NextStatePrediction, ...]",
+          "signature": "(store: MechanicsHypothesisStore, scope: KnowledgeScope, signals: tuple[EvaluationSignalV2, ...], action: ActionPattern) -> tuple[NextStatePrediction, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 658,
+            "start_line": 631
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.evaluation_signals",
+        "ai_game_player.knowledge_scope"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.evaluation_signals"
+          ],
+          "module": "ai_game_player.evaluation_signals",
+          "names": [
+            {
+              "alias": null,
+              "name": "CATEGORY_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "KEY_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "UNIT_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "EvaluationSignalV2"
+            },
+            {
+              "alias": null,
+              "name": "SignalKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_scope"
+          ],
+          "module": "ai_game_player.knowledge_scope",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnowledgeScope"
+            },
+            {
+              "alias": null,
+              "name": "validate_identifier"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.world_model_hypothesis_types",
+      "path": "src/ai_game_player/world_model_hypothesis_types.py",
+      "source_location": {
+        "end_line": 404,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Operator",
+          "parameters": [],
+          "qualified_name": "Operator",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 35,
+            "start_line": 29
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DeltaKind",
+          "parameters": [],
+          "qualified_name": "DeltaKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 46,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "HypothesisStatus",
+          "parameters": [],
+          "qualified_name": "HypothesisStatus",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 57,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "HypothesisProvenance",
+          "parameters": [],
+          "qualified_name": "HypothesisProvenance",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 67,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "HypothesisConfidence",
+          "parameters": [],
+          "qualified_name": "HypothesisConfidence",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 77,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_typed_value",
+          "parameters": [
+            {
+              "annotation": "SignalKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_typed_value",
+          "return_annotation": "None",
+          "signature": "(kind: SignalKind, value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "SignalPredicate",
+          "parameters": [],
+          "qualified_name": "SignalPredicate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 122,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SignalPredicate.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 122,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "PredictedSignalDelta",
+          "parameters": [],
+          "qualified_name": "PredictedSignalDelta",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 149,
+            "start_line": 130
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PredictedSignalDelta.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "ActionPattern",
+          "parameters": [],
+          "qualified_name": "ActionPattern",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 166,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ActionPattern.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 166,
+            "start_line": 162
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "OutcomeAlternative",
+          "parameters": [],
+          "qualified_name": "OutcomeAlternative",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 176,
+            "start_line": 174
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "MechanicsHypothesis",
+          "parameters": [],
+          "qualified_name": "MechanicsHypothesis",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 245,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MechanicsHypothesis.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "ExperienceSlice",
+          "parameters": [],
+          "qualified_name": "ExperienceSlice",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 285,
+            "start_line": 260
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExperienceSlice.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 285,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidenceEntry",
+          "parameters": [],
+          "qualified_name": "EvidenceEntry",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 304,
+            "start_line": 297
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "HypothesisRecord",
+          "parameters": [],
+          "qualified_name": "HypothesisRecord",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 328,
+            "start_line": 315
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "verdict"
+            }
+          ],
+          "qualified_name": "HypothesisRecord.count",
+          "return_annotation": "int",
+          "signature": "(self, verdict: str) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 328,
+            "start_line": 327
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "MechanicsHypothesisStore",
+          "parameters": [],
+          "qualified_name": "MechanicsHypothesisStore",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 349,
+            "start_line": 336
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "get",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hypothesis_id"
+            }
+          ],
+          "qualified_name": "MechanicsHypothesisStore.get",
+          "return_annotation": "HypothesisRecord | None",
+          "signature": "(self, hypothesis_id: str) -> HypothesisRecord | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 349,
+            "start_line": 345
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "HypothesisPolicy",
+          "parameters": [],
+          "qualified_name": "HypothesisPolicy",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 369,
+            "start_line": 361
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "HypothesisUpdate",
+          "parameters": [],
+          "qualified_name": "HypothesisUpdate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 385,
+            "start_line": 380
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "NextStatePrediction",
+          "parameters": [],
+          "qualified_name": "NextStatePrediction",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 404,
+            "start_line": 397
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.belief_contract",
         "ai_game_player.belief_validation"
       ],
@@ -322161,6 +323530,532 @@
             "column": 4,
             "end_line": 196,
             "start_line": 194
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.evaluation_signals",
+        "ai_game_player.knowledge_scope",
+        "ai_game_player.world_model_hypotheses"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.evaluation_signals"
+          ],
+          "module": "ai_game_player.evaluation_signals",
+          "names": [
+            {
+              "alias": null,
+              "name": "Availability"
+            },
+            {
+              "alias": null,
+              "name": "ConfidenceKind"
+            },
+            {
+              "alias": null,
+              "name": "EvaluationSignalV2"
+            },
+            {
+              "alias": null,
+              "name": "SignalKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_scope"
+          ],
+          "module": "ai_game_player.knowledge_scope",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnowledgeScope"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.world_model_hypotheses"
+          ],
+          "module": "ai_game_player.world_model_hypotheses",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionPattern"
+            },
+            {
+              "alias": null,
+              "name": "DeltaKind"
+            },
+            {
+              "alias": null,
+              "name": "ExperienceSlice"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisConfidence"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisPolicy"
+            },
+            {
+              "alias": null,
+              "name": "HypothesisStatus"
+            },
+            {
+              "alias": null,
+              "name": "MechanicsHypothesis"
+            },
+            {
+              "alias": null,
+              "name": "MechanicsHypothesisStore"
+            },
+            {
+              "alias": null,
+              "name": "Operator"
+            },
+            {
+              "alias": null,
+              "name": "PredictedSignalDelta"
+            },
+            {
+              "alias": null,
+              "name": "SignalPredicate"
+            },
+            {
+              "alias": null,
+              "name": "predict_next"
+            },
+            {
+              "alias": null,
+              "name": "propose_and_update"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_world_model_hypotheses",
+      "path": "tests/test_world_model_hypotheses.py",
+      "source_location": {
+        "end_line": 309,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "signals",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ref"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "time"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            }
+          ],
+          "qualified_name": "signals",
+          "return_annotation": null,
+          "signature": "(ref, time, values, target = …, generation = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "event",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "number"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "after"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "event",
+          "return_annotation": null,
+          "signature": "(number, before, after, **changes)",
+          "source_location": {
+            "column": 0,
+            "end_line": 83,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "proposal",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "effect"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "preconditions"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "proposal",
+          "return_annotation": null,
+          "signature": "(name, effect, *preconditions, **changes)",
+          "source_location": {
+            "column": 0,
+            "end_line": 95,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "history"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "proposals"
+            }
+          ],
+          "qualified_name": "run",
+          "return_annotation": null,
+          "signature": "(history, proposals)",
+          "source_location": {
+            "column": 0,
+            "end_line": 115,
+            "start_line": 112
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "WorldModelHypothesisTests",
+          "parameters": [],
+          "qualified_name": "WorldModelHypothesisTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 305,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_change_keeps_two_hypotheses_and_conflict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_scene_change_keeps_two_hypotheses_and_conflict",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 162,
+            "start_line": 123
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_key_requirement_is_derived_without_game_names",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_key_requirement_is_derived_without_game_names",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 180,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_effect_without_action_is_not_supported",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_effect_without_action_is_not_supported",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 198,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unsent_dry_run_old_epoch_and_mixed_target_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_unsent_dry_run_old_epoch_and_mixed_target_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 226,
+            "start_line": 200
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_correlated_sources_count_once_and_claims_are_ignored",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_correlated_sources_count_once_and_claims_are_ignored",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_other_scope_does_not_refute_and_resend_is_not_recounted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_other_scope_does_not_refute_and_resend_is_not_recounted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 259,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_prediction_keeps_unknown_mass_and_skips_refuted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_prediction_keeps_unknown_mass_and_skips_refuted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 273,
+            "start_line": 261
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_capacity_is_reported_without_adopting_partial_results",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_capacity_is_reported_without_adopting_partial_results",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 295,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_free_text_and_wrong_types_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorldModelHypothesisTests.test_free_text_and_wrong_types_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 305,
+            "start_line": 297
           }
         }
       ]
