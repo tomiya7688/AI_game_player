@@ -436,11 +436,14 @@ class WindowsInputExecutor:
             self._held_keys.add(virtual_key)
 
     # {
-    #   責務: [_key_up: 選択した入力方式でキー解放を送り、成功後にheld状態を消す]
-    #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する]
-    #   引数: [virtual_key: Windowsが定義する解放対象の仮想キーコード, record: 解放後に台帳記録を消すか]
-    #   戻り値: []
-    #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。キー残留の可能性とSession停止を示す]
+    #   "責務": "選択した入力方式でキー解放を送り、成功後にheld状態を消す",
+    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する",
+    #   "引数": [
+    #     "virtual_key: Windowsが定義する解放対象の仮想キーコード",
+    #     "record: 解放後に台帳記録を消すか"
+    #   ],
+    #   "戻り値": [],
+    #   "エラー": "対象HWND欠落またはwindow_message送信失敗でRuntimeError。キー残留の可能性とSession停止を示す"
     # }
     def _key_up(self, virtual_key: int, *, record: bool = True) -> None:
         user32 = _user32_with_prototypes()
@@ -485,11 +488,14 @@ class WindowsInputExecutor:
             self._held_mouse.add(button)
 
     # {
-    #   責務: [_mouse_up: 選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す]
-    #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する]
-    #   引数: [button: held状態に記録した解放対象のマウスボタン名, record: 解放後に台帳記録を消すか]
-    #   戻り値: []
-    #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。解放失敗時はSession停止を促す]
+    #   "責務": "選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す",
+    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する",
+    #   "引数": [
+    #     "button: held状態に記録した解放対象のマウスボタン名",
+    #     "record: 解放後に台帳記録を消すか"
+    #   ],
+    #   "戻り値": [],
+    #   "エラー": "対象HWND欠落またはwindow_message送信失敗でRuntimeError。解放失敗時はSession停止を促す"
     # }
     def _mouse_up(self, button: str, *, record: bool = True) -> None:
         released = False

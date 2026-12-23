@@ -131907,7 +131907,7 @@
       "module": "ai_game_player.windows_input",
       "path": "src/ai_game_player/windows_input.py",
       "source_location": {
-        "end_line": 557,
+        "end_line": 563,
         "start_line": 1
       },
       "symbols": [
@@ -131943,7 +131943,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 557,
+            "end_line": 563,
             "start_line": 69
           }
         },
@@ -132311,8 +132311,8 @@
           "signature": "(self, virtual_key: int, *, record: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 464,
-            "start_line": 445
+            "end_line": 467,
+            "start_line": 448
           }
         },
         {
@@ -132340,8 +132340,8 @@
           "signature": "(self, button: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 485,
-            "start_line": 473
+            "end_line": 488,
+            "start_line": 476
           }
         },
         {
@@ -132375,8 +132375,8 @@
           "signature": "(self, button: str, *, record: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 513,
-            "start_line": 494
+            "end_line": 519,
+            "start_line": 500
           }
         },
         {
@@ -132398,8 +132398,8 @@
           "signature": "(self) -> ContextManager[None]",
           "source_location": {
             "column": 4,
-            "end_line": 524,
-            "start_line": 522
+            "end_line": 530,
+            "start_line": 528
           }
         },
         {
@@ -132427,8 +132427,8 @@
           "signature": "(self, virtual_key: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 528,
-            "start_line": 526
+            "end_line": 534,
+            "start_line": 532
           }
         },
         {
@@ -132456,8 +132456,8 @@
           "signature": "(self, virtual_key: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 535,
-            "start_line": 530
+            "end_line": 541,
+            "start_line": 536
           }
         },
         {
@@ -132485,8 +132485,8 @@
           "signature": "(self, button: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 539,
-            "start_line": 537
+            "end_line": 545,
+            "start_line": 543
           }
         },
         {
@@ -132514,8 +132514,8 @@
           "signature": "(self, button: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 546,
-            "start_line": 541
+            "end_line": 552,
+            "start_line": 547
           }
         },
         {
@@ -132543,8 +132543,8 @@
           "signature": "(self, duration: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 557,
-            "start_line": 548
+            "end_line": 563,
+            "start_line": 554
           }
         }
       ]
