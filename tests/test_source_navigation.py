@@ -205,6 +205,20 @@ class NavigationParserTests(unittest.TestCase):
             self.assertEqual(len(errors), 3)
             self.assertTrue(any("escapes repository" in error for error in errors))
 
+    def test_bracketed_link_labels_are_checked(self):
+        # 角括弧を含むラベル（Issue #602）を、通常ラベルと同じく検査することを確かめる。
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            page = root / "guide.md"
+            (root / "target.md").touch()
+            valid = '[Python [current]](target.md)\n[a [b]](<target.md> "説明")'
+            self.assertEqual(_relative_link_errors(page, root, valid), [])
+            broken = "[Python [current]](missing.md)\n[x [y]][ref]\n[ref]: absent.md"
+            errors = _relative_link_errors(page, root, broken)
+            self.assertEqual(len(errors), 2)
+            self.assertTrue(any("missing.md" in error for error in errors))
+            self.assertTrue(any("absent.md" in error for error in errors))
+
     def test_code_examples_are_not_links(self):
         text = "`[x](missing.md)`\n``[x](missing.md)``\n~~~md\n[x](missing.md)\n~~~"
         with tempfile.TemporaryDirectory() as directory:
