@@ -27,9 +27,8 @@ from ai_game_player.strategic_prior import MacroBinding
 
 
 # {
-#   責務: [SessionLightAdaptation: production SessionのStep境界へModeとlight workerを接続する]
-#   フィールド: [pipeline: 実Pipeline, mode: Session共有RunControlのMode gate,
-#     runner: bounded worker, projector: receiptと学習keyの対応, _step_started/_busy: 所有Stepの測定]
+#   "責務": {"SessionLightAdaptation": "本番SessionのStep境界へModeとlight workerを接続する。"},
+#   "フィールド": {"pipeline": "実Pipeline", "mode": "Session共有RunControlのMode gate", "runner": "bounded worker", "projector": "receiptと学習keyの対応", "prior_holder": "任意のマクロ判断prior保持器", "_step_started/_busy": "所有Stepの測定"}
 # }
 class SessionLightAdaptation:
     # {

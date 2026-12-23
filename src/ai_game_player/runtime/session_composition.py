@@ -352,11 +352,15 @@ def declared_table_from_ocr_configs(
 
 @dataclass(frozen=True)
 # {
-#   責務: [SessionRuntimeConfiguration: セッション開始時に確定するProvider・保存先・入力対象設定を保持する]
-#   フィールド: [provider_name/model/endpoint: 判断Provider設定, game_directory: sessionデータ保存先, dry_run: 実入力を禁止する設定, window_handle/window_process_id/input_mode: 入力対象と入力方式,
-#     runtime_mode/knowledge_scope/learning_identity/adaptation_budget: bounded学習の構成,
-#     evaluation_profile/evaluation_goal_id/evaluation_predictions: 信頼済みhostが注入する6軸の方針と同frame数値仮説,
-#     evaluation_expose_to_models: scope/receiptを省く評価要約の明示送信許可, retention: Session ArtifactのGC設定]
+#   "責務": {"SessionRuntimeConfiguration": "セッション開始時に確定するProvider・保存先・入力対象の設定を保持する。"},
+#   "フィールド": {
+#     "provider_name/model/endpoint": "判断Provider設定", "game_directory": "sessionデータ保存先", "dry_run": "実入力を禁止する設定",
+#     "window_handle/window_process_id/input_mode": "入力対象と入力方式",
+#     "runtime_mode/knowledge_scope/learning_identity/adaptation_budget": "bounded学習の構成",
+#     "evaluation_profile/evaluation_goal_id/evaluation_predictions": "信頼済みhostが注入する6軸の方針と数値仮説",
+#     "evaluation_expose_to_models": "評価要約の明示送信許可", "retention": "Session ArtifactのGC設定",
+#     "prior_holder": "任意のマクロ判断prior保持器。省略時は反映しない", "binding_source": "観測から現在のMacroBindingを返す任意の関数"
+#   }
 # }
 class SessionRuntimeConfiguration:
     provider_name: str
@@ -1103,12 +1107,11 @@ def _close_provider(provider: Any) -> None:
 
 
 # {
-#   責務: [_managed_session: 本番Pipelineにだけ既定light Mode/workerの寿命を接続する]
-#   処理: [custom legacy factory互換を維持し、初期化失敗時はPipeline/Providerを解放する]
-#   引数: [pipeline/provider: 構築済みSession部品, configuration: 確定設定, controller: Session停止世代,
-#     retention/retention_journal: Session ArtifactのGC adapterとその参照元Journal(省略可)]
-#   戻り値: [ManagedSessionRuntime: 一つのModeとworkerを所有するruntime]
-#   エラー: [Exception: 初期化失敗。解放を試みて元エラーを伝播する]
+#   "責務": "本番Pipelineにだけ既定のlight Mode/workerの寿命を接続する。",
+#   "処理": ["custom legacy factory互換を維持する", "prior保持器と結び付けの取得元をlight適応へ渡す", "初期化失敗時はPipeline/Providerを解放する"],
+#   "引数": {"pipeline/provider": "構築済みSession部品", "configuration": "確定設定", "controller": "Session停止世代", "retention/retention_journal": "Session ArtifactのGC adapterと参照元Journal（省略可）"},
+#   "戻り値": {"ManagedSessionRuntime": "一つのModeとworkerを所有するruntime"},
+#   "エラー": {"Exception": "初期化失敗。解放を試みて元の例外を伝える"}
 # }
 def _managed_session(
     pipeline: DecisionPipeline,

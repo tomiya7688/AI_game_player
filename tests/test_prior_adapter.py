@@ -19,7 +19,7 @@ from ai_game_player.strategic_prior import (
     MacroBinding,
     StrategicPrior,
 )
-from tests.test_knowledge_feature_adapter import make_adapter, make_snapshot
+from test_knowledge_feature_adapter import make_adapter, make_snapshot
 
 PRIOR_ID = "macro." + "a" * 32
 BINDING = MacroBinding("state-000001", 1, "goal-ref", "turn.1")
@@ -83,6 +83,10 @@ def make_prior(expires_at_ms=1000):
     )
 
 
+# {
+#   "責務": {"PriorAdapterTests": "priorの合成、二重反映しないこと、漏れないこと、Sessionの配線の受入試験。"},
+#   "フィールド": {}
+# }
 class PriorAdapterTests(unittest.TestCase):
     def test_knowledge_and_prior_are_summed_once(self):
         snapshot = make_snapshot({"score-label": 0.8, "move-control": 0.2})
@@ -158,6 +162,13 @@ class PriorAdapterTests(unittest.TestCase):
             RuleProvider().choose_context(missing).action_id, "move-control"
         )
 
+        # {
+        #   "責務": "取得元の障害を再現する。",
+        #   "処理": ["本文を持つ例外を送出する"],
+        #   "引数": {"_": "使わない結び付け"},
+        #   "戻り値": [],
+        #   "エラー": {"RuntimeError": "常に送出"}
+        # }
         def broken(_):
             raise RuntimeError("secret text")
 
@@ -191,6 +202,42 @@ class PriorAdapterTests(unittest.TestCase):
         )
         self.assertNotIn("123457", dumped)
         self.assertNotIn("macro", merged.knowledge_projection.to_model_dict())
+
+    def test_marker_weight_is_not_written_by_a_real_pipeline(self):
+        # {
+        #   "責務": {"Source": "固定の観測と候補を返す観測元の代役。"},
+        #   "フィールド": {}
+        # }
+        class Source:
+            # {
+            #   "責務": "固定の観測と候補を返す。",
+            #   "処理": ["2候補の観測を作る"],
+            #   "引数": [],
+            #   "戻り値": {"tuple": "(観測, 候補一覧)"}
+            # }
+            def read(self):
+                return make_context()[0], list(CANDIDATES)
+
+        with tempfile.TemporaryDirectory() as directory:
+            pipeline = DecisionPipeline(
+                Source(),
+                Path(directory),
+                BaselineDecisionProvider(min_margin=0.0),
+                knowledge_adapter=KnowledgeFeatureAdapter(
+                    lambda _: None,
+                    lambda _: None,
+                    ephemeral_source=lambda _: make_evidence([(MOVE, 0.123457)]),
+                ),
+            )
+            try:
+                result = pipeline.run_and_execute()
+                self.assertEqual(result.action_id, "move-control")
+            finally:
+                pipeline.close()
+            files = [path for path in Path(directory).rglob("*") if path.is_file()]
+            self.assertTrue(files)
+            for path in files:
+                self.assertNotIn(b"123457", path.read_bytes(), path.name)
 
     def test_binding_and_ttl_boundaries(self):
         observation, context = make_context()
@@ -241,7 +288,17 @@ class PriorAdapterTests(unittest.TestCase):
         holder = PriorHolder(lambda: 0)
         holder.submit(make_prior())
 
+        # {
+        #   "責務": {"Source": "固定の観測と候補を返す観測元の代役。"},
+        #   "フィールド": {}
+        # }
         class Source:
+            # {
+            #   "責務": "固定の観測と候補を返す。",
+            #   "処理": ["2候補の観測を作る"],
+            #   "引数": [],
+            #   "戻り値": {"tuple": "(観測, 候補一覧)"}
+            # }
             def read(self):
                 return make_context()[0], list(CANDIDATES)
 
