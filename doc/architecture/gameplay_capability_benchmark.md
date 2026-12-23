@@ -2,7 +2,7 @@
 
 [動作と配置の見取り図へ戻る](README.md) ｜ [自己成長ループの全体設計](self_improvement_loop.md)
 
-- **状態**：設計（未実装）。基準main `a6aaf85`。2026-11-04時点で、`src/`・`tools/`・`tests/`に`MatchRecord`、`CapabilityReport`、Referee、6セルGateの実装はありません。
+- **状態**：設計（未実装）。基準main `a6aaf85`。2026-11-04時点で、`src/`・`tools/`・`tests/`に`MatchRecord`、`CapabilityReport`、Referee、6セルGateの実装はありません。（2026-12-23追記: Issue #714で、版付きManifestと汎用の比較報告を`tools/gameplay_capability_report.py`に実装しました。詳細は[設計書](../design/issue-714-benchmark-manifest.md)。）
 - **親Issue**：[#800](https://github.com/tomiya7688/AI_game_player/issues/800)（自己成長の設計書索引）。
 - **正本のIssue**：[#714](https://github.com/tomiya7688/AI_game_player/issues/714)（Manifestと集計器）、[#735](https://github.com/tomiya7688/AI_game_player/issues/735)（最低実力の親）、[#736](https://github.com/tomiya7688/AI_game_player/issues/736)〜[#741](https://github.com/tomiya7688/AI_game_player/issues/741)（審判・対戦Runner・人間資格・6セルGate・DuelHost）、[#782](https://github.com/tomiya7688/AI_game_player/issues/782)（勝利の出所の判定）、[#710](https://github.com/tomiya7688/AI_game_player/issues/710)（能力表CAP-1〜7）。
 
