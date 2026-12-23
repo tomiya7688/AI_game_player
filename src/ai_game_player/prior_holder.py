@@ -98,7 +98,7 @@ class PriorHolder:
 
     # {
     #   "責務": "現在の結び付けに有効な一時 evidence を返し、使えなくなった prior を破棄する。",
-    #   "処理": ["期限切れと結び付けの不一致は破棄する", "場面が未確定（None）の時は破棄せず渡さない", "終局状態では渡さない", "それ以外は active_evidence を返す"],
+    #   "処理": ["期限切れと結び付けの不一致は破棄する", "場面が未確定（None）の時は破棄せず state_unconfirmed にする", "終局状態では破棄せず terminal にする", "それ以外は active_evidence を返す"],
     #   "引数": {"current": "現在の MacroBinding。場面が未確定なら None"},
     #   "戻り値": {"EphemeralEvidence|None": "反映できる一時 evidence"}
     # }
@@ -115,12 +115,15 @@ class PriorHolder:
                 self._prior = None
                 self._last_miss = ("expired", prior.prior_id)
                 return None
-            if current is None or prior.binding != current:
-                if current is not None:
-                    self._prior = None
+            if current is None:
+                self._last_miss = ("state_unconfirmed", prior.prior_id)
+                return None
+            if prior.binding != current:
+                self._prior = None
                 self._last_miss = ("binding_mismatch", prior.prior_id)
                 return None
             evidence = active_evidence(prior, current, now_ms, self._terminal)
+            # 期限と結び付けは上で確認済みのため、ここで渡せないのは終局だけ
             if evidence is None:
-                self._last_miss = ("missing", prior.prior_id)
+                self._last_miss = ("terminal", prior.prior_id)
             return evidence

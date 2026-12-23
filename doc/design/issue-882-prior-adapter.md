@@ -91,7 +91,8 @@ flowchart LR
 | `macro_decision`のRecorderと`closed`・件数 | 未実装 | - |
 | `macro_prior_id`の帰属 | 未実装 | - |
 | 本番の`MacroBinding`とpriorの供給元 | 未実装（#879の後） | - |
-| LEARN開始と利用者の停止での即時破棄 | 未実装（Sessionの終了時だけ破棄します） | - |
+| LEARN開始での破棄 | 未実装（本番のSessionはLEARNへ遷移しません） | - |
+| 利用者の停止での破棄 | 実装済み（Sessionの終了時に破棄します） | `light_session.py` |
 
 `SessionRuntimeConfiguration`の`prior_holder`と`binding_source`は、省略すると現行と同じ動作です。
 受入条件の試験1〜7に当たる試験は、`tests/test_prior_adapter.py`にあります。試験8〜16は未実装です。
@@ -168,11 +169,22 @@ flowchart LR
 | `to_model_dict`（モデル） | priorに関する項目を出しません |
 
 - `macro.status`は`applied`か`fallback`です。
-  `reason`は`missing`、`expired`、`binding_mismatch`、`all_excluded`、`source_unavailable`のどれかです。
+  `reason`は次の表のどれかです。
   `applied`では`reason`を持ちません。`reason`があるのは`fallback`の時だけです。
   読込みに失敗した場合は`fallback`と`source_unavailable`です。`fallback`ではmacroの重みを合成しません。
   priorが一度も渡されていないstepは、`macro`の項目自体を出しません。
 - 投影の`status`は、Knowledgeの状態のままにします。
+
+| `reason` | 意味 | priorの保持 |
+|---|---|---|
+| `missing` | 渡されたpriorが、すでに破棄されています | 無し |
+| `expired` | TTLが切れました | 破棄します |
+| `binding_mismatch` | 結び付けの4項目が一致しません | 破棄します |
+| `state_unconfirmed` | 場面が未確定で、結び付けを作れません | 保持します |
+| `terminal` | 観測が終局状態です | 保持します |
+| `all_excluded` | 許可候補がすべて禁止です | 破棄します |
+| `source_unavailable` | 取得元が例外を返しました | 変えません |
+
 - Baselineは、判断IDが一致すれば、`status`に関係なく`effective_priors`を使います。
 - `provider.py`のRule判断は、入口の条件を`effective_priors`の有無の判定へ変えます。
 - `macro.status`が`applied`のstepでは、`ActionDecision.reason`にscoreとmarginを書きません。規則名だけを残します。
@@ -284,7 +296,7 @@ flowchart LR
 | Knowledgeが欠落・期限切れ | priorだけを反映します |
 | 許可候補がすべて禁止 | priorを破棄し、`micro_abstain`相当として数えます |
 | カテゴリが現在の候補に無い | その重みは反映されません |
-| LEARN開始、利用者の停止 | priorを破棄し、`invalidated`で閉じます |
+| 利用者の停止などのSession終了 | Sessionの終了時にpriorを破棄します。実行中のstepがある場合は、その完了後です |
 | 異常終了で`closed`が無い | 読出し側は`expires_at`で失効を判定します |
 | 送信できない操作、dry-run | `outcome`を追記しません |
 
@@ -346,6 +358,8 @@ data inventoryの既存testは、writerの登録後に通ることを条件に�
 
 残件は次のとおりです。
 
+- LEARN開始での破棄は未実装です。SessionがLEARNへ遷移する処理を作る時に配線します。
+- `closed`の`invalidated`の追記は、`macro_decision`のRecorderと合わせて実装します。
 - 探索系のprovider（Planner）は投影を読みません。priorは反映されません。
 - LLMのproviderへは、priorを渡しません。
 - verifiedな効果証拠を作る本番の処理がありません。現状の`outcome`は`unknown`となり、学習の根拠になりません。

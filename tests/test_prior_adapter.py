@@ -263,13 +263,35 @@ class PriorAdapterTests(unittest.TestCase):
         holder.submit(make_prior(1000))
         self.assertIsNotNone(holder(BINDING))
         self.assertIsNone(holder(None))
+        self.assertEqual(holder.last_miss, ("state_unconfirmed", PRIOR_ID))
         self.assertIsNotNone(holder(BINDING))
         holder.notify_terminal(True)
         self.assertIsNone(holder(BINDING))
+        self.assertEqual(holder.last_miss, ("terminal", PRIOR_ID))
         holder.notify_terminal(False)
         now[0] = 1000
         self.assertIsNone(holder(BINDING))
         self.assertEqual(holder.last_miss, ("expired", PRIOR_ID))
+
+    def test_terminal_and_unconfirmed_state_have_own_reasons(self):
+        observation, context = make_context()
+        holder = PriorHolder(lambda: 0)
+        holder.submit(make_prior())
+        for terminal, current, reason in (
+            (False, None, "state_unconfirmed"),
+            (True, BINDING, "terminal"),
+        ):
+            holder.notify_terminal(terminal)
+            projection = make_adapter(
+                make_snapshot(),
+                ephemeral_source=holder,
+                binding_source=lambda _, c=current: c,
+            ).project(context, observation)
+            self.assertEqual(
+                projection.to_dict()["macro"],
+                {"status": "fallback", "reason": reason, "prior_id": PRIOR_ID},
+            )
+            self.assertIsNone(projection.effective_priors)
 
     def test_no_prior_keeps_current_projection_and_choice(self):
         snapshot = make_snapshot()

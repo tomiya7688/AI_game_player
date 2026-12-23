@@ -89489,7 +89489,7 @@
       "module": "ai_game_player.prior_holder",
       "path": "src/ai_game_player/prior_holder.py",
       "source_location": {
-        "end_line": 126,
+        "end_line": 129,
         "start_line": 1
       },
       "symbols": [
@@ -89525,7 +89525,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 126,
+            "end_line": 129,
             "start_line": 39
           }
         },
@@ -89695,7 +89695,7 @@
           "signature": "(self, current: MacroBinding | None) -> EphemeralEvidence | None",
           "source_location": {
             "column": 4,
-            "end_line": 126,
+            "end_line": 129,
             "start_line": 105
           }
         }
@@ -249472,7 +249472,7 @@
       "module": "tests.test_prior_adapter",
       "path": "tests/test_prior_adapter.py",
       "source_location": {
-        "end_line": 330,
+        "end_line": 352,
         "start_line": 1
       },
       "symbols": [
@@ -249562,7 +249562,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 326,
+            "end_line": 348,
             "start_line": 90
           }
         },
@@ -249789,8 +249789,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 272,
+            "end_line": 274,
             "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_terminal_and_unconfirmed_state_have_own_reasons",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PriorAdapterTests.test_terminal_and_unconfirmed_state_have_own_reasons",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 276
           }
         },
         {
@@ -249812,8 +249835,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 285,
-            "start_line": 274
+            "end_line": 307,
+            "start_line": 296
           }
         },
         {
@@ -249835,8 +249858,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 326,
-            "start_line": 287
+            "end_line": 348,
+            "start_line": 309
           }
         },
         {
@@ -249855,8 +249878,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 303,
-            "start_line": 295
+            "end_line": 325,
+            "start_line": 317
           }
         },
         {
@@ -249878,8 +249901,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 303,
-            "start_line": 302
+            "end_line": 325,
+            "start_line": 324
           }
         }
       ]
