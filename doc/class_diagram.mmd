@@ -3494,6 +3494,57 @@ classDiagram
         +_ledger_release_mouse()
         +_interruptible_sleep()
     }
+    str <|-- Operator
+    Enum <|-- Operator
+    class Operator {
+    }
+    str <|-- DeltaKind
+    Enum <|-- DeltaKind
+    class DeltaKind {
+    }
+    str <|-- HypothesisStatus
+    Enum <|-- HypothesisStatus
+    class HypothesisStatus {
+    }
+    str <|-- HypothesisProvenance
+    Enum <|-- HypothesisProvenance
+    class HypothesisProvenance {
+    }
+    str <|-- HypothesisConfidence
+    Enum <|-- HypothesisConfidence
+    class HypothesisConfidence {
+    }
+    class SignalPredicate {
+        +__post_init__()
+    }
+    class PredictedSignalDelta {
+        +__post_init__()
+    }
+    class ActionPattern {
+        +__post_init__()
+    }
+    class OutcomeAlternative {
+    }
+    class MechanicsHypothesis {
+        +__post_init__()
+    }
+    class ExperienceSlice {
+        +__post_init__()
+    }
+    class EvidenceEntry {
+    }
+    class HypothesisRecord {
+        +count()
+    }
+    class MechanicsHypothesisStore {
+        +get()
+    }
+    class HypothesisPolicy {
+    }
+    class HypothesisUpdate {
+    }
+    class NextStatePrediction {
+    }
     str <|-- HypothesisOrigin
     Enum <|-- HypothesisOrigin
     class HypothesisOrigin {
