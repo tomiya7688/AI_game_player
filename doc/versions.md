@@ -1,3 +1,7 @@
+## 2026-12-24 操作前の予測を不変のExpectedEffectSnapshotとして固定（Issue #685）
+
+- 予測の述語・分岐・来歴・確率分布を検査し、生成後に変えられない`ExpectedEffectSnapshot`にする`freeze_expected`を追加した。分岐内はAND・分岐間はORを保ち、時刻が検証できない時はUNKNOWN（time_unverified）にする。不正な入力は拒否し、digestは`expected-effect/v1`のcanonical JSONのSHA-256。予測モデル・比較・Sessionは含まない。[設計](design/issue-685-expected-effect.md)。
+
 ## 2026-12-20 Unix向け完了チェック
 
 - 既存の `finish_task.sh` と `finish_task.bat` の対応・失敗時停止を検証し、Unixでの実行手順を明記。実行手順と検証範囲は[設計](design/finish-task-shell.md)を参照。
