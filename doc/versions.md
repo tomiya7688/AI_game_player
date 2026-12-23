@@ -583,3 +583,7 @@ Key acceptance:
 ## 2026-12-24 Coreの停止優先状態機械（Issue #696）
 
 - `core/rust`に`runtime_state`を追加した。SAFE_IDLE・Rearm・Start・Stop、ticketの1回限りの消費、世代と停止番号、再観測の回数と期限を、I/Oなしの純粋な状態機械で固定した。効果はFakeStart/FakeStopだけで、実OSの遮断・解放は保証しない。[設計](design/issue-696-runtime-state.md)。
+
+## 2026-12-24 Coreのローカル Named Pipe（Issue #697）
+
+- `core/rust`に`ipc_windows`（control用とstop用の2本、現在のlogon SIDとSYSTEMだけの明示DACL、遠隔拒否、期限と中断）を追加した。byte transportだけで、認証・状態機械との接続・OS入力は未実装。依存は`windows-sys 0.61.2`。[設計](design/issue-697-ipc-named-pipe.md)。
