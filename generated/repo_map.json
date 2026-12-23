@@ -190447,7 +190447,8 @@
     {
       "dependencies": [
         "ai_game_player",
-        "ai_game_player.external_agent_runner"
+        "ai_game_player.external_agent_runner",
+        "ai_game_player.spd_host_process"
       ],
       "imports": [
         {
@@ -190615,6 +190616,22 @@
           "line": 17,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.spd_host_process"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": null,
+              "name": "spd_host_process"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.external_agent_runner"
           ],
           "module": "ai_game_player.external_agent_runner",
@@ -190652,7 +190669,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 242,
+          "line": 275,
           "local_dependencies": [],
           "module": "ctypes",
           "names": [
@@ -190665,7 +190682,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 243,
+          "line": 276,
           "local_dependencies": [],
           "module": "ctypes",
           "names": [
@@ -190679,7 +190696,7 @@
       "module": "tests.test_external_agent_runner",
       "path": "tests/test_external_agent_runner.py",
       "source_location": {
-        "end_line": 706,
+        "end_line": 746,
         "start_line": 1
       },
       "symbols": [
@@ -190699,8 +190716,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 102,
-            "start_line": 75
+            "end_line": 103,
+            "start_line": 76
           }
         },
         {
@@ -190722,8 +190739,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 82
+            "end_line": 84,
+            "start_line": 83
           }
         },
         {
@@ -190745,8 +190762,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 92,
-            "start_line": 91
+            "end_line": 93,
+            "start_line": 92
           }
         },
         {
@@ -190774,8 +190791,8 @@
           "signature": "(self, seconds: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 102,
-            "start_line": 100
+            "end_line": 103,
+            "start_line": 101
           }
         },
         {
@@ -190796,8 +190813,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 130,
-            "start_line": 109
+            "end_line": 131,
+            "start_line": 110
           }
         },
         {
@@ -190825,8 +190842,8 @@
           "signature": "(self, ready) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 119,
-            "start_line": 116
+            "end_line": 120,
+            "start_line": 117
           }
         },
         {
@@ -190854,8 +190871,8 @@
           "signature": "(self, seconds: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 130,
-            "start_line": 127
+            "end_line": 131,
+            "start_line": 128
           }
         },
         {
@@ -190874,8 +190891,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 155,
-            "start_line": 137
+            "end_line": 156,
+            "start_line": 138
           }
         },
         {
@@ -190909,8 +190926,8 @@
           "signature": "(self, clock: SleepClock, at: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 146,
-            "start_line": 144
+            "end_line": 147,
+            "start_line": 145
           }
         },
         {
@@ -190932,8 +190949,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 155,
-            "start_line": 154
+            "end_line": 156,
+            "start_line": 155
           }
         },
         {
@@ -190957,8 +190974,8 @@
           "signature": "(clock: SleepClock)",
           "source_location": {
             "column": 0,
-            "end_line": 183,
-            "start_line": 165
+            "end_line": 216,
+            "start_line": 167
           }
         },
         {
@@ -190992,8 +191009,60 @@
           "signature": "(process, job, grace_s)",
           "source_location": {
             "column": 4,
-            "end_line": 177,
-            "start_line": 175
+            "end_line": 210,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "recording_wait",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timeout"
+            }
+          ],
+          "qualified_name": "recorded_stops.recording_stop_tree.recording_wait",
+          "return_annotation": null,
+          "signature": "(timeout = …)",
+          "source_location": {
+            "column": 8,
+            "end_line": 192,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "recording_group_wait",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pgid"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timeout_s"
+            }
+          ],
+          "qualified_name": "recorded_stops.recording_stop_tree.recording_group_wait",
+          "return_annotation": null,
+          "signature": "(pgid, timeout_s)",
+          "source_location": {
+            "column": 8,
+            "end_line": 202,
+            "start_line": 200
           }
         },
         {
@@ -191014,8 +191083,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 231,
-            "start_line": 198
+            "end_line": 264,
+            "start_line": 231
           }
         },
         {
@@ -191037,8 +191106,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 213,
-            "start_line": 205
+            "end_line": 246,
+            "start_line": 238
           }
         },
         {
@@ -191078,8 +191147,8 @@
           "signature": "(self, mode: str, *args: str, **kwargs) -> RunnerPolicy",
           "source_location": {
             "column": 4,
-            "end_line": 231,
-            "start_line": 221
+            "end_line": 264,
+            "start_line": 254
           }
         },
         {
@@ -191101,8 +191170,8 @@
           "signature": "(pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 282,
-            "start_line": 240
+            "end_line": 315,
+            "start_line": 273
           }
         },
         {
@@ -191123,8 +191192,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 312,
-            "start_line": 289
+            "end_line": 345,
+            "start_line": 322
           }
         },
         {
@@ -191146,8 +191215,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 308,
-            "start_line": 290
+            "end_line": 341,
+            "start_line": 323
           }
         },
         {
@@ -191169,8 +191238,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 310
+            "end_line": 345,
+            "start_line": 343
           }
         },
         {
@@ -191191,8 +191260,37 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 621,
-            "start_line": 319
+            "end_line": 661,
+            "start_line": 352
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_stop_waits_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "tuple",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stop"
+            }
+          ],
+          "qualified_name": "RunnerBehaviourTest.assert_stop_waits_bounded",
+          "return_annotation": "None",
+          "signature": "(self, stop: tuple) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 371,
+            "start_line": 359
           }
         },
         {
@@ -191214,8 +191312,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 327,
-            "start_line": 320
+            "end_line": 380,
+            "start_line": 373
           }
         },
         {
@@ -191237,8 +191335,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 334,
-            "start_line": 329
+            "end_line": 387,
+            "start_line": 382
           }
         },
         {
@@ -191260,8 +191358,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 341,
-            "start_line": 336
+            "end_line": 394,
+            "start_line": 389
           }
         },
         {
@@ -191283,8 +191381,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 354,
-            "start_line": 349
+            "end_line": 407,
+            "start_line": 402
           }
         },
         {
@@ -191306,8 +191404,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 379,
-            "start_line": 362
+            "end_line": 433,
+            "start_line": 415
           }
         },
         {
@@ -191329,8 +191427,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 417,
-            "start_line": 387
+            "end_line": 472,
+            "start_line": 441
           }
         },
         {
@@ -191358,8 +191456,8 @@
           "signature": "(thread, timeout = …)",
           "source_location": {
             "column": 8,
-            "end_line": 401,
-            "start_line": 399
+            "end_line": 455,
+            "start_line": 453
           }
         },
         {
@@ -191381,8 +191479,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 423,
-            "start_line": 419
+            "end_line": 478,
+            "start_line": 474
           }
         },
         {
@@ -191404,43 +191502,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 465,
-            "start_line": 431
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "recording_stop_tree",
-          "parameters": [
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "process"
-            },
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "job"
-            },
-            {
-              "annotation": null,
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "grace_s"
-            }
-          ],
-          "qualified_name": "RunnerBehaviourTest.test_timeout.recording_stop_tree",
-          "return_annotation": null,
-          "signature": "(process, job, grace_s)",
-          "source_location": {
-            "column": 8,
-            "end_line": 444,
-            "start_line": 442
+            "end_line": 504,
+            "start_line": 486
           }
         },
         {
@@ -191462,8 +191525,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 488,
-            "start_line": 473
+            "end_line": 528,
+            "start_line": 512
           }
         },
         {
@@ -191485,8 +191548,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 508,
-            "start_line": 496
+            "end_line": 548,
+            "start_line": 536
           }
         },
         {
@@ -191508,8 +191571,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 524,
-            "start_line": 516
+            "end_line": 564,
+            "start_line": 556
           }
         },
         {
@@ -191531,8 +191594,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 530,
-            "start_line": 526
+            "end_line": 570,
+            "start_line": 566
           }
         },
         {
@@ -191554,8 +191617,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 537,
-            "start_line": 532
+            "end_line": 577,
+            "start_line": 572
           }
         },
         {
@@ -191577,8 +191640,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 568,
-            "start_line": 539
+            "end_line": 608,
+            "start_line": 579
           }
         },
         {
@@ -191600,8 +191663,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 577,
-            "start_line": 570
+            "end_line": 617,
+            "start_line": 610
           }
         },
         {
@@ -191623,8 +191686,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 599,
-            "start_line": 579
+            "end_line": 639,
+            "start_line": 619
           }
         },
         {
@@ -191646,8 +191709,8 @@
           "signature": "(res: RunnerResult) -> dict | None",
           "source_location": {
             "column": 8,
-            "end_line": 584,
-            "start_line": 581
+            "end_line": 624,
+            "start_line": 621
           }
         },
         {
@@ -191669,8 +191732,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 621,
-            "start_line": 608
+            "end_line": 661,
+            "start_line": 648
           }
         },
         {
@@ -191689,8 +191752,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 662,
-            "start_line": 628
+            "end_line": 702,
+            "start_line": 668
           }
         },
         {
@@ -191718,8 +191781,8 @@
           "signature": "(self, busy_s: float | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 638,
-            "start_line": 634
+            "end_line": 678,
+            "start_line": 674
           }
         },
         {
@@ -191741,8 +191804,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 652,
-            "start_line": 646
+            "end_line": 692,
+            "start_line": 686
           }
         },
         {
@@ -191764,8 +191827,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 662,
-            "start_line": 660
+            "end_line": 702,
+            "start_line": 700
           }
         },
         {
@@ -191786,8 +191849,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 702,
-            "start_line": 670
+            "end_line": 742,
+            "start_line": 710
           }
         },
         {
@@ -191809,8 +191872,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 683,
-            "start_line": 677
+            "end_line": 723,
+            "start_line": 717
           }
         },
         {
@@ -191832,8 +191895,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 702,
-            "start_line": 691
+            "end_line": 742,
+            "start_line": 731
           }
         }
       ]

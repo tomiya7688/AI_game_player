@@ -14,6 +14,7 @@ import contextlib
 from unittest import mock
 
 from ai_game_player import external_agent_runner as runner_module
+from ai_game_player import spd_host_process
 from ai_game_player.external_agent_runner import (
     JOB_SETTLE_S,
     KILL_CONFIRM_S,
@@ -159,7 +160,8 @@ class ClockCancel:
 #   "責務": "runnerの時計を差し替え、停止処理の呼出しを記録する",
 #   "処理": ["時計と記録用の停止処理を差し替える", "記録の一覧を渡す"],
 #   "引数": {"clock": "差し替える時計"},
-#   "戻り値": {"stops": "(仮想時刻, 子, 猶予, 呼出し時点のpoll結果)の一覧"}
+#   "戻り値": {"stops": "(仮想時刻, 子, 猶予, 呼出し時点のpoll結果, 子のwaitへ渡した上限, グループ消滅待ちの上限)の一覧"},
+#   "補足": "process.waitとPOSIXのグループ消滅待ちは仮想時計に乗らないので、渡された上限を記録して別に検査する"
 # }
 @contextlib.contextmanager
 def recorded_stops(clock: SleepClock):
@@ -168,13 +170,44 @@ def recorded_stops(clock: SleepClock):
 
     # {
     #   "責務": "停止処理の呼出しを記録してから本来の処理へ渡す",
-    #   "処理": ["仮想時刻・子・猶予・生存状態を記録する", "本来の停止処理を呼ぶ"],
+    #   "処理": ["仮想時刻・子・猶予・生存状態を記録する", "子のwaitとグループ消滅待ちの上限を記録しながら本来の停止処理を呼ぶ"],
     #   "引数": {"process": "子のPopen", "job": "WindowsのJob", "grace_s": "猶予秒"},
     #   "戻り値": {"cleanup": "本来の停止処理の戻り値"}
     # }
     def recording_stop_tree(process, job, grace_s):
-        stops.append((clock.now, process, grace_s, process.poll()))
-        return real_stop_tree(process, job, grace_s)
+        waits: list[float | None] = []
+        group_waits: list[float] = []
+        stops.append((clock.now, process, grace_s, process.poll(), waits, group_waits))
+        real_wait = process.wait
+        real_group_wait = spd_host_process._wait_group_gone
+
+        # {
+        #   "責務": "子のwaitの上限を記録して本来のwaitを呼ぶ",
+        #   "処理": ["上限を記録する", "本来のwaitを呼ぶ"],
+        #   "引数": {"timeout": "待つ上限秒"},
+        #   "戻り値": {"code": "終了コード"}
+        # }
+        def recording_wait(timeout=None):
+            waits.append(timeout)
+            return real_wait(timeout=timeout)
+
+        # {
+        #   "責務": "グループ消滅待ちの上限を記録して本来の処理を呼ぶ",
+        #   "処理": ["上限を記録する", "本来の待ちを呼ぶ"],
+        #   "引数": {"pgid": "プロセスグループ", "timeout_s": "待つ上限秒"},
+        #   "戻り値": {"gone": "消えたらTrue"}
+        # }
+        def recording_group_wait(pgid, timeout_s):
+            group_waits.append(timeout_s)
+            return real_group_wait(pgid, timeout_s)
+
+        with (
+            mock.patch.object(process, "wait", recording_wait),
+            mock.patch.object(
+                spd_host_process, "_wait_group_gone", recording_group_wait
+            ),
+        ):
+            return real_stop_tree(process, job, grace_s)
 
     with (
         mock.patch.object(runner_module, "time", clock),
@@ -317,6 +350,26 @@ class RunnerPolicyValidationTest(FakeCliTestCase):
 #   "フィールド": {}
 # }
 class RunnerBehaviourTest(FakeCliTestCase):
+    # {
+    #   "責務": "停止処理の実時間の待ちが決めた上限で呼ばれたことを確かめる",
+    #   "処理": ["停止開始時に子が生きていれば猶予(POSIXは強制終了の確認も)の上限と一致するか調べる", "終了済みなら猶予待ちが無いか調べる", "グループ消滅待ちの上限を調べる"],
+    #   "引数": {"stop": "recorded_stopsの1件"},
+    #   "戻り値": []
+    # }
+    def assert_stop_waits_bounded(self, stop: tuple) -> None:
+        _, _, grace_s, polled, waits, group_waits = stop
+        kill_wait = spd_host_process.KILL_WAIT_SECONDS
+        if os.name == "nt":
+            self.assertEqual(waits, [grace_s] if polled is None else [])
+            self.assertEqual(group_waits, [])
+        elif polled is None:
+            self.assertEqual(waits, [grace_s, kill_wait])
+            self.assertEqual(group_waits, [kill_wait])
+        else:
+            # 終了済みでも孫が残る場合だけ強制停止の確認を待つ
+            self.assertIn(waits, ([], [kill_wait]))
+            self.assertEqual(group_waits, waits)
+
     def test_ok(self) -> None:
         result = self.runner.run(self.policy("ok"), RunnerRequest("r-1", "hello"))
         self.assertEqual(result.status, "ok")
@@ -376,6 +429,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertEqual(len(stops), 1)
         self.assertEqual(stops[0][0], 0.0)
         self.assertLessEqual(result.elapsed_ms, STOP_BOUND_S * 1000)
+        self.assert_stop_waits_bounded(stops[0])
         self.assertIsNotNone(stops[0][1].poll(), "子プロセスが残っています")
 
     # {
@@ -413,6 +467,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertEqual(joins, [runner_module.JOIN_TIMEOUT_S] * 3)
         # 子の起動時間は含めず、停止処理以降の時間だけを見る
         self.assertLessEqual(result.elapsed_ms, (stops[0][0] + STOP_BOUND_S) * 1000)
+        self.assert_stop_waits_bounded(stops[0])
         self.assertFalse(process.stdout.closed)
         self.assertFalse(process.stderr.closed)
 
@@ -429,31 +484,15 @@ class RunnerBehaviourTest(FakeCliTestCase):
     #   "戻り値": []
     # }
     def test_timeout(self) -> None:
-        clock = SleepClock()
-        stops: list[tuple[float, subprocess.Popen, float]] = []
-        real_stop_tree = runner_module._stop_tree
-
-        # {
-        #   "責務": "停止処理の呼出しを記録してから本来の処理へ渡す",
-        #   "処理": ["仮想時刻・子・猶予を記録する", "本来の停止処理を呼ぶ"],
-        #   "引数": {"process": "子のPopen", "job": "WindowsのJob", "grace_s": "猶予秒"},
-        #   "戻り値": {"cleanup": "本来の停止処理の戻り値"}
-        # }
-        def recording_stop_tree(process, job, grace_s):
-            stops.append((clock.now, process, grace_s))
-            return real_stop_tree(process, job, grace_s)
-
         policy = self.policy("sleep", timeout_s=0.5, grace_s=0.3)
-        with (
-            mock.patch.object(runner_module, "time", clock),
-            mock.patch.object(runner_module, "_stop_tree", recording_stop_tree),
-        ):
+        with recorded_stops(SleepClock()) as stops:
             result = self.runner.run(policy, RunnerRequest("r-5"))
         self.assertEqual(result.status, "timeout")
         self.assertIsNone(result.exit_code)
         self.assertIn(result.cleanup, ("clean", "killed"))
         self.assertEqual(len(stops), 1)
-        stopped_at, process, grace_s = stops[0]
+        stopped_at, process, grace_s = stops[0][:3]
+        self.assert_stop_waits_bounded(stops[0])
         # 期限の直後(ポーリング1回以内)に停止へ移る
         self.assertGreaterEqual(stopped_at, 0.5)
         self.assertLessEqual(stopped_at, 0.5 + 2 * runner_module.POLL_INTERVAL_S)
@@ -485,6 +524,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
         self.assertGreaterEqual(stopped_at, 0.3)
         self.assertLessEqual(stopped_at, 0.3 + 2 * runner_module.POLL_INTERVAL_S)
         self.assertLessEqual(result.elapsed_ms, (stopped_at + STOP_BOUND_S) * 1000)
+        self.assert_stop_waits_bounded(stops[0])
         self.assertIsNotNone(process.poll(), "子プロセスが残っています")
 
     # {
