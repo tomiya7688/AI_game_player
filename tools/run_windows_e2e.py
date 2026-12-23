@@ -4,8 +4,11 @@ import os
 import subprocess
 import sys
 import time
+import uuid
+from contextlib import ExitStack
 from pathlib import Path
 
+from ai_game_player.cross_process_lock import cross_process_file_lock
 from ai_game_player.e2e_runner import run_continuous_e2e
 from ai_game_player.frame_analyzer import FrameAnalyzer
 from ai_game_player.models import ActionCandidate, ScreenObservation
@@ -18,6 +21,67 @@ from ai_game_player.window_selector import WindowInfo, WindowsWindowSelector
 TITLE = "Kadoka E2E Sample Game"
 SAMPLE_CONTROL_CONFIDENCE = 1.0
 SAMPLE_CONTROL_ASPECT_RATIO_RELATIVE_TOLERANCE = 0.12
+# 実行ごとの成果物を置く既定の親ディレクトリです（build/e2e/runs/<run_id>/）。
+DEFAULT_RUNS_DIRECTORY = Path("build/e2e/runs")
+# 同じ状態ファイルを別実行が使っている時に待つ秒数です。待ち切れば即失敗します。
+STATE_LOCK_WAIT_SECONDS = 0.05
+
+
+# {
+#   "責務": "1回のE2E実行を識別する一意な実行IDを作る",
+#   "処理": "UTCの時刻とuuid4の先頭8桁を組み合わせる",
+#   "引数": [],
+#   "戻り値": "時刻と乱数から作る実行ID（ディレクトリ名やウィンドウタイトルに使える英数字とハイフン）"
+# }
+def new_run_id() -> str:
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    return f"{stamp}-{uuid.uuid4().hex[:8]}"
+
+
+# {
+#   "責務": "実行IDを含むウィンドウタイトルを作り、同じタイトルの別実行と区別する",
+#   "処理": "基本タイトルの末尾に角括弧つきの実行IDを連結する",
+#   "引数": ["base_title: 基本タイトル", "run_id: 実行ID"],
+#   "戻り値": "実行ごとに異なるウィンドウタイトル"
+# }
+def run_window_title(base_title: str, run_id: str) -> str:
+    return f"{base_title} [{run_id}]"
+
+
+# {
+#   "責務": "1回の実行が使う状態・ログ・データのパスを実行IDの下にまとめる",
+#   "処理": "runs_directory/run_id を実行専用ディレクトリとし、その下にファイル名を割り当てる",
+#   "引数": ["runs_directory: 実行ディレクトリの親", "run_id: 実行ID"],
+#   "戻り値": "run_dir・state・log・data_dirのパスを持つdict"
+# }
+def build_run_paths(runs_directory: Path, run_id: str) -> dict[str, Path]:
+    run_directory = runs_directory / run_id
+    return {
+        "run_dir": run_directory,
+        "state": run_directory / "sample_state.json",
+        "log": run_directory / "e2e_trace.jsonl",
+        "data_dir": run_directory / "game",
+    }
+
+
+# {
+#   "責務": "状態JSONから、サンプルが書いた実行IDとPIDを読む",
+#   "処理": "ファイルを読み、run_idとpidを取り出す。未作成・書込み途中の不正JSONはNoneにする",
+#   "引数": ["path: サンプルの状態JSONのパス"],
+#   "戻り値": "run_idとpidを持つ所有者情報のdict。読めない時はNone"
+# }
+def read_sample_owner(path: Path) -> dict[str, object] | None:
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(state, dict):
+        return None
+    run_id = state.get("run_id")
+    pid = state.get("pid")
+    if not isinstance(run_id, str) or type(pid) is not int:
+        return None
+    return {"run_id": run_id, "pid": pid}
 
 
 # {
@@ -179,22 +243,38 @@ def read_completed(path: Path) -> bool:
 
 
 # {
-#   責務: [find_window: タイトルとsample state fileを確認して対象HWNDと所有PIDを取得する]
-#   処理: [一定時間window一覧を再取得し、タイトル一致とstate file作成の両方を待つ]
-#   引数: [title: 対象タイトル, state_file: sample UI stateのパス, timeout_seconds: 検索上限秒]
-#   戻り値: [WindowInfo: HWNDと列挙時PIDを含む対象情報]
-#   エラー: [期限内に対象が見つからない場合RuntimeError]
+#   "責務": "同じ実行のsample stateとタイトルとPIDが一致するウィンドウだけを対象として取得する",
+#   "処理": "一定時間、state fileの所有者を読みrun_idが一致する時だけウィンドウ一覧を照合する。window.process_idは状態JSONのpidと一致しなければならない",
+#   "引数": ["title: 実行IDを含む対象タイトル", "state_file: この実行のsample UI stateのパス", "timeout_seconds: 検索上限秒", "expected_run_id: 期待する実行ID（Noneなら所有者照合を省く）", "selector: ウィンドウ一覧の取得器（試験で差し替え可能）", "monotonic: 時計（試験用）", "sleep: 待機関数（試験用）"],
+#   "戻り値": "HWNDと所有PIDを含むWindowInfo",
+#   "エラー": "期限内に対象が見つからない場合RuntimeError",
+#   "補足": "別実行や同名の別ウィンドウは、run_idかPIDが合わないため選ばれない。実GUIの同時起動は未検証"
 # }
 def find_window(
-    title: str, state_file: Path, timeout_seconds: float = 15.0
+    title: str,
+    state_file: Path,
+    timeout_seconds: float = 15.0,
+    *,
+    expected_run_id: str | None = None,
+    selector=None,
+    monotonic=time.monotonic,
+    sleep=time.sleep,
 ) -> WindowInfo:
-    deadline = time.monotonic() + timeout_seconds
-    selector = WindowsWindowSelector()
-    while time.monotonic() < deadline:
-        for window in selector.list_windows():
-            if window.title == title and state_file.is_file():
-                return window
-        time.sleep(0.1)
+    deadline = monotonic() + timeout_seconds
+    if selector is None:
+        selector = WindowsWindowSelector()
+    while monotonic() < deadline:
+        owner = read_sample_owner(state_file) if state_file.is_file() else None
+        owner_matches = owner is not None and (
+            expected_run_id is None or owner["run_id"] == expected_run_id
+        )
+        if owner_matches:
+            for window in selector.list_windows():
+                if window.title == title and (
+                    expected_run_id is None or window.process_id == owner["pid"]
+                ):
+                    return window
+        sleep(0.1)
     raise RuntimeError(f"sample window not found: {title}")
 
 
@@ -245,10 +325,23 @@ def main() -> int:
         default=0.0,
         help="optional minimum run duration in seconds",
     )
-    parser.add_argument("--data-dir", type=Path, default=Path("build/e2e/game"))
-    parser.add_argument("--log", type=Path, default=Path("build/e2e/e2e_trace.jsonl"))
     parser.add_argument(
-        "--state-file", type=Path, default=Path("build/e2e/sample_state.json")
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="省略時は build/e2e/runs/<run_id>/game（実行ごとに分離）",
+    )
+    parser.add_argument(
+        "--log",
+        type=Path,
+        default=None,
+        help="省略時は build/e2e/runs/<run_id>/e2e_trace.jsonl",
+    )
+    parser.add_argument(
+        "--state-file",
+        type=Path,
+        default=None,
+        help="省略時は build/e2e/runs/<run_id>/sample_state.json。明示した場合は同じパスの同時実行をロックで拒否",
     )
     args = parser.parse_args()
     if os.name != "nt":
@@ -259,15 +352,59 @@ def main() -> int:
         raise ValueError("duration must not be negative")
 
     root = Path(__file__).resolve().parents[1]
-    sample_script = root / "tools" / "e2e_sample_game.py"
-    state_file = args.state_file.resolve()
-    log_path = args.log.resolve()
-    data_dir = args.data_dir.resolve()
-    for path in (state_file, log_path):
-        if path.exists():
-            path.unlink()
+    run_id = new_run_id()
+    paths = build_run_paths(root / DEFAULT_RUNS_DIRECTORY, run_id)
+    paths["run_dir"].mkdir(parents=True, exist_ok=False)
+    state_file = (args.state_file or paths["state"]).resolve()
+    log_path = (args.log or paths["log"]).resolve()
+    data_dir = (args.data_dir or paths["data_dir"]).resolve()
+    lock_path = state_file.with_name(state_file.name + ".lock")
+    with ExitStack() as stack:
+        try:
+            stack.enter_context(
+                cross_process_file_lock(
+                    lock_path, timeout_seconds=STATE_LOCK_WAIT_SECONDS
+                )
+            )
+        except TimeoutError as error:
+            raise RuntimeError(
+                f"E2E state is in use by another run: {state_file}"
+            ) from error
+        # ロック取得後に古い成果物を消す。順序を逆にすると、先行実行のファイルを消してから衝突に気づく。
+        for path in (state_file, log_path):
+            if path.exists():
+                path.unlink()
+        return run_sample_session(
+            root=root,
+            run_id=run_id,
+            state_file=state_file,
+            log_path=log_path,
+            data_dir=data_dir,
+            steps=args.steps,
+            duration=args.duration,
+        )
 
-    sample_steps = max(args.steps, 100000 if args.duration else args.steps)
+
+# {
+#   "責務": "1回の実行でサンプルを起動し、同じ実行のウィンドウだけに接続してライブ閉ループを検証する",
+#   "処理": "サンプルを実行ID付きで起動し、所有者照合でHWNDを得て、観測・判断・入力を行い、終了時にサンプルを停止する",
+#   "引数": ["root: リポジトリのルート", "run_id: 実行ID", "state_file: この実行の状態JSON", "log_path: この実行のトレース", "data_dir: この実行のデータ", "steps: 手順数", "duration: 最小実行秒数（0で手順数のみ）"],
+#   "戻り値": "成功0、失敗1、ライブ入力未検証2",
+#   "副作用": "サンプルのGUIプロセスを起動し、終了時に停止する"
+# }
+def run_sample_session(
+    *,
+    root: Path,
+    run_id: str,
+    state_file: Path,
+    log_path: Path,
+    data_dir: Path,
+    steps: int,
+    duration: float,
+) -> int:
+    sample_script = root / "tools" / "e2e_sample_game.py"
+    title = run_window_title(TITLE, run_id)
+    sample_steps = max(steps, 100000 if duration else steps)
     process = subprocess.Popen(
         [
             sys.executable,
@@ -277,14 +414,17 @@ def main() -> int:
             "--steps",
             str(sample_steps),
             "--title",
-            TITLE,
+            title,
+            "--run-id",
+            run_id,
         ],
         cwd=root,
     )
     pipeline: DecisionPipeline | None = None
     try:
-        window = find_window(TITLE, state_file)
+        window = find_window(title, state_file, expected_run_id=run_id)
         handle = window.handle
+        sample_owner = read_sample_owner(state_file) or {}
         source = WindowsSampleObservationSource(handle, state_file)
         wait_for_sample_ready(source)
         pipeline = DecisionPipeline(
@@ -303,13 +443,23 @@ def main() -> int:
             lambda: source.read()[0],
             log_path,
             milestone_probe=lambda: read_completed(state_file),
-            max_steps=max(args.steps + 5, 100000 if args.duration else args.steps + 5),
-            max_wall_seconds=max(120.0, args.duration + 60.0),
-            minimum_duration_seconds=args.duration,
+            max_steps=max(steps + 5, 100000 if duration else steps + 5),
+            max_wall_seconds=max(120.0, duration + 60.0),
+            minimum_duration_seconds=duration,
             settle_seconds=0.08,
             step_delay_seconds=0.02,
             purpose="advance the visible sample-game control until the milestone",
         )
+        # 実行単位の対応（実行ID・サンプルPID・HWND・ファイル）を報告に残し、ログを後から突き合わせられるようにする。
+        report["isolation"] = {
+            "run_id": run_id,
+            "window_title": title,
+            "window_handle": handle,
+            "sample_process_id": sample_owner.get("pid"),
+            "state_file": str(state_file),
+            "log_path": str(log_path),
+            "data_dir": str(data_dir),
+        }
         print(json.dumps(report, ensure_ascii=False, indent=2))
         if not report["success"]:
             return 1

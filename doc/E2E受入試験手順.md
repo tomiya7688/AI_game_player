@@ -111,7 +111,7 @@ python tools/run_windows_e2e.py --steps 24
 - `WindowsInputExecutor` が `executed=True / mode=live` を返す。
 - 入力後に画面signatureが変化する。
 - 24 action後にsample milestoneへ到達する。
-- `build/e2e/e2e_trace.jsonl` がartifactとして保存される。
+- `build/e2e/runs/<run_id>/e2e_trace.jsonl` がartifactとして保存される（実行ごとに分離。設計は[WindowsサンプルE2Eの実行分離](design/issue-599-e2e-isolation.md)）。
 
 ## 10分継続試験
 
