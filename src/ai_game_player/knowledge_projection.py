@@ -1,30 +1,35 @@
 """一回の判断へ固定する、観測とは別のKnowledge soft evidence。"""
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 from typing import Any, Mapping, cast
-
 
 PROJECTION_VERSION = 1
 MAX_MODEL_CONTEXT_BYTES = 4096
 
 
 # {
-#   責務: [KnowledgeProjection: 参照Knowledgeの版・出所・soft hintを一回の判断へ固定する]
-#   フィールド: [_payload: canonical JSONの不変bytes。実観測や許可候補を置き換えない,
-#     expose_to_models: 明示的に有効にした場合だけモデル要求の圧縮contextへ含める]
+#   "責務": {"KnowledgeProjection": "参照Knowledgeの版・出所・soft hintと、マクロ判断の合成値を一回の判断へ固定する。"},
+#   "フィールド": {
+#     "_payload": "canonical JSONの不変bytes。実観測や許可候補を置き換えない",
+#     "expose_to_models": "明示的に有効にした場合だけモデル要求の圧縮contextへ含める",
+#     "effective_priors": "マクロ判断を合成した候補ごとの値。直列化しない。合成が無ければ None",
+#     "forbidden_action_ids": "禁止カテゴリで -1.0 にした候補。直列化しない"
+#   }
 # }
 @dataclass(frozen=True, slots=True)
 class KnowledgeProjection:
     _payload: bytes
     expose_to_models: bool = False
+    effective_priors: tuple[tuple[str, float], ...] | None = None
+    forbidden_action_ids: frozenset[str] = frozenset()
 
     # {
-    #   責務: [__post_init__: 投影の契約版と判断参照、公開設定を検証する]
-    #   処理: [JSON objectと参照IDを確認し、可変入力やモデルによる版の書き換えを残さない]
-    #   引数: [self: 構築中の投影]
-    #   戻り値: [なし]
-    #   エラー: [ValueError: JSON・契約版・判断参照・公開設定が不正]
+    #   "責務": "投影の契約版と判断参照、公開設定、合成値の範囲を検証する。",
+    #   "処理": ["JSON objectと参照IDを確認する", "合成値があれば有限で[-1, 1]であることを確認する"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": {"ValueError": "JSON・契約版・判断参照・公開設定・合成値が不正"}
     # }
     def __post_init__(self) -> None:
         if (
@@ -34,6 +39,11 @@ class KnowledgeProjection:
             raise ValueError(
                 "knowledge projection requires immutable bytes and boolean exposure"
             )
+        if self.effective_priors is not None and any(
+            not isinstance(action_id, str) or not -1.0 <= value <= 1.0
+            for action_id, value in self.effective_priors
+        ):
+            raise ValueError("effective priors must be within [-1, 1]")
         try:
             payload = json.loads(self._payload)
         except (ValueError, UnicodeDecodeError) as error:
@@ -50,21 +60,32 @@ class KnowledgeProjection:
             )
 
     # {
-    #   責務: [from_dict: 投影を可変辞書から独立した値へ変換する]
-    #   処理: [有限数だけをJSONへ変換し、canonical bytesとして保持する]
-    #   引数: [payload: Adapterが検証済みKnowledgeから作った投影,
-    #     expose_to_models: モデルcontextへの明示的公開許可]
-    #   戻り値: [KnowledgeProjection: 入力辞書の後続変更に影響されない投影]
-    #   エラー: [TypeErrorまたはValueError: JSONへ変換できない、非有限値または契約が不正]
+    #   "責務": "投影を可変辞書から独立した値へ変換する。",
+    #   "処理": ["有限数だけをJSONへ変換し、canonical bytesとして保持する", "合成値は直列化せず不変のタプルで持つ"],
+    #   "引数": {"payload": "Adapterが作った投影", "expose_to_models": "モデルcontextへの明示的公開許可", "effective_priors": "マクロ判断を合成した値。無ければ None", "forbidden_action_ids": "禁止した候補"},
+    #   "戻り値": {"KnowledgeProjection": "入力の後続変更に影響されない投影"},
+    #   "エラー": {"ValueError": "非有限値、範囲外または契約が不正", "TypeError": "JSONへ変換できない"}
     # }
     @classmethod
     def from_dict(
-        cls, payload: Mapping[str, Any], *, expose_to_models: bool = False
+        cls,
+        payload: Mapping[str, Any],
+        *,
+        expose_to_models: bool = False,
+        effective_priors: Mapping[str, float] | None = None,
+        forbidden_action_ids: frozenset[str] = frozenset(),
     ) -> "KnowledgeProjection":
         encoded = json.dumps(
             payload, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
-        return cls(encoded, expose_to_models)
+        return cls(
+            encoded,
+            expose_to_models,
+            None
+            if effective_priors is None
+            else tuple(sorted(effective_priors.items())),
+            forbidden_action_ids,
+        )
 
     # {
     #   責務: [to_dict: Traceや次の処理へ投影の独立した写しを渡す]

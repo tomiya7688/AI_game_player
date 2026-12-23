@@ -3,8 +3,8 @@ from math import isfinite
 from typing import Any, Mapping
 
 from ai_game_player.decision_context import DecisionContext
-from ai_game_player.models import ActionDecision
 from ai_game_player.decision_withheld import DecisionDisposition, DecisionWithheld
+from ai_game_player.models import ActionDecision
 from ai_game_player.planning_outcome import PlanningOutcome
 
 BASELINE_PROVIDER_ID = "baseline_weighted_score"
@@ -231,15 +231,11 @@ class BaselineDecisionProvider:
         )
 
     # {
-    #   責務: [decide: 許可候補を採点し、選択・abstain・observe_moreのいずれかとその根拠を返す]
-    #   処理: [
-    #     1: step固定のKnowledge投影を優先し、不正・別step・fallbackなら静的判断へ戻す
-    #     2: 許可候補ごとにutility・recognition・knowledge_priorの寄与を計算して合計する
-    #     3: 最良候補の認識確信度が低ければobserve_more、スコア差が小さければabstainにする
-    #   ]
-    #   引数: [context: 許可状態・評価値・認識確信度を含む判断材料。許可されていない候補は採点しない]
-    #   戻り値: [BaselineDecision: 判断の種別・候補別スコア・採用規則・寄与内訳]
-    #   エラー: [ValueError: 許可候補が1件もない場合]
+    #   "責務": "許可候補を採点し、選択・abstain・observe_moreのいずれかとその根拠を返す。",
+    #   "処理": ["step固定の投影を優先し、不正・別step・fallbackなら静的判断へ戻す", "許可候補ごとにutility・recognition・knowledge_priorの寄与を合計する。マクロ判断の分には静的な重みを掛ける", "認識確信度が低ければobserve_more、スコア差が小さければabstainにする"],
+    #   "引数": {"context": "許可状態・評価値・認識確信度を含む判断材料"},
+    #   "戻り値": {"BaselineDecision": "判断の種別・候補別スコア・採用規則・寄与内訳"},
+    #   "エラー": {"ValueError": "許可候補が1件もない"}
     # }
     def decide(self, context: DecisionContext) -> BaselineDecision:
         allowed_ids = set(context.allowed_action_ids)
@@ -259,13 +255,20 @@ class BaselineDecisionProvider:
         )
         if any(quality.available for quality in qualities.values()):
             provenance.append("runtime_evaluation/v1; candidate_hypothetical_only")
+        knowledge_parts = self._knowledge_parts(context)
         for candidate in allowed:
+            prior = priors.get(candidate.action_id, 0.0)
+            known = (
+                prior
+                if knowledge_parts is None
+                else knowledge_parts.get(candidate.action_id, 0.0)
+            )
             parts = {
                 "utility": weights["utility"] * candidate.utility_score,
                 "recognition": weights["recognition"]
                 * (candidate.recognition_confidence - 0.5),
-                "knowledge_prior": weights["knowledge_prior"]
-                * priors.get(candidate.action_id, 0.0),
+                "knowledge_prior": weights["knowledge_prior"] * known
+                + self.weights["knowledge_prior"] * (prior - known),
             }
             quality = qualities.get(candidate.action_id)
             if quality is not None and quality.available:
@@ -312,11 +315,11 @@ class BaselineDecisionProvider:
         )
 
     # {
-    #   責務: [choose_context: 既存DecisionEngineのcontext API互換で、選択時だけActionDecisionを返す]
-    #   処理: [判断を保留した場合はBaselineWithheldを送出し、Engineが実行へ進まないようにする]
-    #   引数: [context: 画面状態・許可候補・評価値を含む判断材料, personality: 共通API互換用。参照しない]
-    #   戻り値: [ActionDecision: 選択候補、採用規則とスコアを含む理由、画面参照]
-    #   エラー: [BaselineWithheld: abstainまたはobserve_moreの場合, ValueError: 許可候補がない場合]
+    #   "責務": "既存DecisionEngineのcontext API互換で、選択時だけActionDecisionを返す。",
+    #   "処理": ["保留した場合はBaselineWithheldを送出する", "マクロ判断を反映したstepの理由には規則名だけを書き、scoreとmarginを残さない"],
+    #   "引数": {"context": "画面状態・許可候補・評価値を含む判断材料", "personality": "共通API互換用。参照しない"},
+    #   "戻り値": {"ActionDecision": "選択候補、採用規則を含む理由、画面参照"},
+    #   "エラー": {"BaselineWithheld": "abstainまたはobserve_more", "ValueError": "許可候補がない"}
     # }
     def choose_context(
         self, context: DecisionContext, personality: str = ""
@@ -338,6 +341,8 @@ class BaselineDecisionProvider:
         ):
             profile = context.evaluation_projection.to_dict()["profile"]
             reason += f", evaluation={profile['profile_id']}@{profile['version']}"
+        if self._knowledge_parts(context) is not None:
+            reason = decision.rule_id
         return ActionDecision(
             str(decision.selected_action_id),
             reason,
@@ -348,10 +353,10 @@ class BaselineDecisionProvider:
         )
 
     # {
-    #   責務: [_read_snapshot: 同じstepに固定されたKnowledgeから候補別priorを取り出す]
-    #   処理: [投影が無い旧APIだけlegacy辞書を使う。投影が拒否された場合は旧版へ戻らず静的policyを使う]
-    #   引数: [context: 今回の判断IDと任意Knowledge投影]
-    #   戻り値: [tuple: (候補IDごとのprior, Snapshotの版またはNone, 入力の扱いを説明する文のlist)]
+    #   "責務": "同じstepに固定された投影から、候補別のpriorを取り出す。",
+    #   "処理": ["判断IDが一致しマクロ判断の合成値があれば、Knowledgeの状態に関係なくそれを使う", "投影が無い旧APIだけlegacy辞書を使う", "投影が拒否された場合は旧版へ戻らず静的policyを使う"],
+    #   "引数": {"context": "今回の判断IDと任意の投影"},
+    #   "戻り値": {"tuple": "(候補IDごとのprior, Knowledgeの版またはNone, 入力の扱いの説明)"}
     # }
     def _read_snapshot(
         self, context: DecisionContext
@@ -360,6 +365,22 @@ class BaselineDecisionProvider:
         provenance: list[str] = []
         if context.knowledge_projection is not None:
             projection = context.knowledge_projection.to_dict()
+            effective = context.knowledge_projection.effective_priors
+            if (
+                effective is not None
+                and projection.get("context_snapshot_id") == context.snapshot_id
+            ):
+                applied = projection.get("status") == "applied"
+                if applied:
+                    provenance.append(
+                        f"knowledge_projection:{projection.get('snapshot_id')}; soft_prior"
+                    )
+                provenance.append("macro_prior; soft_prior")
+                return (
+                    dict(effective),
+                    projection.get("snapshot_version") if applied else None,
+                    provenance,
+                )
             if (
                 projection.get("context_snapshot_id") != context.snapshot_id
                 or projection.get("status") != "applied"
@@ -402,6 +423,27 @@ class BaselineDecisionProvider:
                     f"knowledge_snapshot_rejected:{type(exc).__name__}; default static policy used"
                 ],
             )
+
+    # {
+    #   "責務": "マクロ判断を合成したstepで、合成値のうちKnowledge由来の部分を返す。",
+    #   "処理": ["合成が無いか別stepなら None", "Knowledgeが適用状態ならその値を使い、禁止した候補は除く"],
+    #   "引数": {"context": "今回の判断IDと投影"},
+    #   "戻り値": {"dict|None": "候補IDごとのKnowledge由来の値"}
+    # }
+    def _knowledge_parts(self, context: DecisionContext) -> dict[str, float] | None:
+        fixed = context.knowledge_projection
+        if fixed is None or fixed.effective_priors is None:
+            return None
+        projection = fixed.to_dict()
+        if projection.get("context_snapshot_id") != context.snapshot_id:
+            return None
+        if projection.get("status") != "applied":
+            return {}
+        return {
+            action_id: float(value)
+            for action_id, value in projection["priors"].items()
+            if action_id not in fixed.forbidden_action_ids
+        }
 
     # {
     #   責務: [_step_weights: この判断に固定したsoft weight hintを静的重みへ混ぜる]

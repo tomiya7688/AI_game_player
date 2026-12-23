@@ -83,7 +83,9 @@ class RuleProvider:
         )
         if context.knowledge_projection is not None:
             projection = context.knowledge_projection.to_dict()
-            if projection.get("status") == "applied" and projection.get("priors"):
+            if (
+                projection.get("status") == "applied" and projection.get("priors")
+            ) or context.knowledge_projection.effective_priors:
                 from ai_game_player.baseline_provider import BaselineDecisionProvider
 
                 scored = BaselineDecisionProvider().decide(context)

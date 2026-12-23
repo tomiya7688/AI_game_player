@@ -6,39 +6,43 @@ from hashlib import sha256
 from math import isfinite
 from typing import Any, Callable
 
+from ai_game_player.candidate_category import categorize_candidates
 from ai_game_player.decision_context import DecisionContext
 from ai_game_player.knowledge_projection import PROJECTION_VERSION, KnowledgeProjection
 from ai_game_player.knowledge_scope import KnowledgeScope
 from ai_game_player.knowledge_snapshot import KnowledgeSnapshot
-from ai_game_player.models import ScreenObservation
 from ai_game_player.learning_identity import LearningIdentityPolicy
-
+from ai_game_player.models import ScreenObservation
+from ai_game_player.strategic_prior import EphemeralEvidence, MacroBinding
 
 MAX_HINT_ENTRIES = 64
 MAX_SOURCE_RANGES = 8
+# 1回の判断でマクロ判断の重みを反映する候補の上限。
+MAX_MACRO_TARGETS = 64
 SUPPORT_PRIOR = 4.0
 
 
 # {
-#   責務: [KnowledgeFeatureAdapter: 選択済みKnowledgeの版・scope・期限を照合して一回の判断へ固定する]
-#   フィールド: [_snapshot_source: 呼出側が選択したimmutable Snapshotを取得する関数,
-#     _scope_source: 信頼されたSession設定から現在のgame/scene/profile/player/lineageを得る関数,
-#     _clock: UTCの評価時刻を返す時計, _max_age_seconds: 任意の最大経過秒,
-#     _expose_to_models: モデルcontextへ投影を含める明示許可,
-#     _identity_policy: 明示profileの再対応保証。指定時は衝突候補を適用保留する]
+#   "責務": {"KnowledgeFeatureAdapter": "Knowledgeの版・scope・期限の照合と、マクロ判断の一時evidenceの合成を行い、一回の判断へ固定する。"},
+#   "フィールド": {
+#     "_snapshot_source": "選択済みのimmutable Snapshotを取得する関数", "_scope_source": "信頼されたSession設定からscopeを得る関数",
+#     "_clock": "UTCの評価時刻を返す時計", "_max_age_seconds": "任意の最大経過秒", "_expose_to_models": "モデルcontextへ投影を含める明示許可",
+#     "_identity_policy": "明示profileの再対応保証。指定時は衝突候補を適用保留する",
+#     "_ephemeral_source": "現在の結び付けに有効な一時evidenceを返す任意の関数", "_binding_source": "観測から現在の結び付けを返す任意の関数"
+#   }
 # }
 class KnowledgeFeatureAdapter:
     # {
-    #   責務: [__init__: Knowledgeと現在scopeの取得元、期限・公開設定を固定する]
-    #   処理: [最大経過時間と公開設定を検証する。Snapshotの昇格・学習や外部送信は開始しない]
-    #   引数: [snapshot_source: 現在scopeに対して選択済みの版を返す。欠落時はNone,
-    #     scope_source: Observationを手掛かりに信頼されたSession側で決めたscope。OCR文字列から生成しない,
-    #     clock: aware datetimeを返す時計。省略時は現在UTC,
-    #     max_age_seconds: 作成からの経過上限。NoneならSnapshot自身のexpires_atだけを使う,
-    #     expose_to_models: 既定False。モデル要求にKnowledge投影を含める明示許可,
-    #     identity_policy: 省略時は従来ID契約。指定時はprofile保証hash keyを現候補へ対応付ける]
-    #   戻り値: [なし]
-    #   エラー: [ValueError: 最大経過秒が非有限・非正、または公開設定がbool以外]
+    #   "責務": "Knowledge・scope・マクロ判断の取得元と、期限・公開設定を固定する。",
+    #   "処理": ["最大経過時間と公開設定を検証する", "Snapshotの昇格・学習や外部送信は開始しない"],
+    #   "引数": {
+    #     "snapshot_source": "現在scopeの選択済み版を返す。欠落時はNone", "scope_source": "信頼されたSession側で決めたscope。OCR文字列から生成しない",
+    #     "clock": "aware datetimeを返す時計。省略時は現在UTC", "max_age_seconds": "作成からの経過上限。NoneならSnapshotのexpires_atだけを使う",
+    #     "expose_to_models": "既定False。モデル要求に投影を含める明示許可", "identity_policy": "省略時は従来ID契約",
+    #     "ephemeral_source": "PriorHolder等。省略時はマクロ判断を反映しない", "binding_source": "現在のMacroBindingを返す。省略時は未確定扱い"
+    #   },
+    #   "戻り値": [],
+    #   "エラー": {"ValueError": "最大経過秒が非有限・非正、または公開設定がbool以外"}
     # }
     def __init__(
         self,
@@ -49,6 +53,12 @@ class KnowledgeFeatureAdapter:
         max_age_seconds: float | None = None,
         expose_to_models: bool = False,
         identity_policy: LearningIdentityPolicy | None = None,
+        ephemeral_source: (
+            Callable[[MacroBinding | None], EphemeralEvidence | None] | None
+        ) = None,
+        binding_source: (
+            Callable[[ScreenObservation], MacroBinding | None] | None
+        ) = None,
     ) -> None:
         if max_age_seconds is not None and (
             isinstance(max_age_seconds, bool)
@@ -64,6 +74,8 @@ class KnowledgeFeatureAdapter:
         self._max_age_seconds = max_age_seconds
         self._expose_to_models = expose_to_models
         self._identity_policy = identity_policy
+        self._ephemeral_source = ephemeral_source
+        self._binding_source = binding_source
 
     # {
     #   責務: [apply: 許可候補や観測を変えず、この判断に対応するKnowledge投影だけを追加する]
@@ -78,13 +90,26 @@ class KnowledgeFeatureAdapter:
         return replace(context, knowledge_projection=projection)
 
     # {
-    #   責務: [project: 現在のscopeと時刻で使えるSnapshotからboundedなsoft hintを作る]
-    #   処理: [期限・作成時刻・scope・型を照合し、sample数と不確実性でpriorを縮小する。
-    #     不明な結果は行動の成功やno-effectに変換しない。入力元の障害はreason codeで記録する]
-    #   引数: [context: 投影を結び付ける判断snapshotと許可候補, observation: 現在scopeを取得する同時点の観測]
-    #   戻り値: [KnowledgeProjection: このstepだけの版・出所・soft hint、または静的fallbackの理由]
+    #   "責務": "Knowledgeの投影を作り、有効なマクロ判断があれば合成する。",
+    #   "処理": ["Knowledgeとマクロ判断を別々に評価し、片方の失敗で他方を失わない", "取得元が無ければKnowledgeの投影をそのまま返す"],
+    #   "引数": {"context": "投影を結び付ける判断snapshotと許可候補", "observation": "同時点の観測"},
+    #   "戻り値": {"KnowledgeProjection": "このstepだけの投影"}
     # }
     def project(
+        self, context: DecisionContext, observation: ScreenObservation
+    ) -> KnowledgeProjection:
+        projection = self._project_knowledge(context, observation)
+        if self._ephemeral_source is None:
+            return projection
+        return self._merge_macro(context, observation, projection)
+
+    # {
+    #   "責務": "現在のscopeと時刻で使えるSnapshotから、件数を制限したsoft hintを作る。",
+    #   "処理": ["期限・作成時刻・scope・型を照合し、sample数と不確実性でpriorを縮小する", "入力元の障害は理由コードで記録する"],
+    #   "引数": {"context": "投影を結び付ける判断材料", "observation": "現在scopeを取得する観測"},
+    #   "戻り値": {"KnowledgeProjection": "Knowledgeの版・出所・soft hint、または静的fallbackの理由"}
+    # }
+    def _project_knowledge(
         self, context: DecisionContext, observation: ScreenObservation
     ) -> KnowledgeProjection:
         payload = _empty_projection(context.snapshot_id)
@@ -115,6 +140,111 @@ class KnowledgeFeatureAdapter:
         except Exception:
             # Callback failures must not expose paths, raw observations or exception text.
             return self._fallback(payload, "source_unavailable")
+
+    # {
+    #   "責務": "一時evidenceの重みを許可候補へ1回だけ合成し、直列化しない合成値として投影へ固定する。",
+    #   "処理": ["結び付けと一時evidenceを取得する", "許可候補の意味カテゴリで禁止・加算対象を決め、64件までに絞る", "禁止は-1.0、他は k+m を[-1, 1]へ丸める", "許可候補がすべて禁止なら prior を破棄する", "例外は本文を残さず source_unavailable にする"],
+    #   "引数": {"context": "許可候補と判断ID", "observation": "結び付けを得る観測", "projection": "Knowledge側の投影"},
+    #   "戻り値": {"KnowledgeProjection": "macro の状態を加えた投影。prior が一度も無ければ引数のまま"}
+    # }
+    def _merge_macro(
+        self,
+        context: DecisionContext,
+        observation: ScreenObservation,
+        projection: KnowledgeProjection,
+    ) -> KnowledgeProjection:
+        source = self._ephemeral_source
+        assert source is not None
+        try:
+            current = (
+                None
+                if self._binding_source is None
+                else self._binding_source(observation)
+            )
+            evidence = source(current)
+            if evidence is None:
+                miss = getattr(source, "last_miss", None)
+                if miss is None:
+                    return projection
+                return self._macro_fallback(projection, miss[1], miss[0])
+            if not isinstance(evidence, EphemeralEvidence):
+                raise TypeError("ephemeral source returned an unknown value")
+            allowed = set(context.allowed_action_ids) & {
+                c.action_id for c in context.candidates if c.allowed
+            }
+            categories = categorize_candidates(context.candidates)
+            weights = dict(evidence.category_weights)
+            forbidden = {
+                action_id
+                for action_id in allowed
+                if categories[action_id].category in evidence.forbidden_categories
+            }
+            if allowed and forbidden == allowed:
+                discard = getattr(source, "discard", None)
+                if discard is not None:
+                    discard(evidence.prior_id)
+                return self._macro_fallback(
+                    projection, evidence.prior_id, "all_excluded"
+                )
+            targets = sorted(
+                (
+                    action_id not in forbidden,
+                    -abs(weights.get(categories[action_id].category, 0.0)),
+                    action_id,
+                )
+                for action_id in allowed
+                if action_id in forbidden or categories[action_id].category in weights
+            )
+            payload = projection.to_dict()
+            effective = (
+                dict(payload["priors"]) if payload["status"] == "applied" else {}
+            )
+            for _, _, action_id in targets[:MAX_MACRO_TARGETS]:
+                effective[action_id] = (
+                    -1.0
+                    if action_id in forbidden
+                    else max(
+                        -1.0,
+                        min(
+                            1.0,
+                            effective.get(action_id, 0.0)
+                            + weights[categories[action_id].category],
+                        ),
+                    )
+                )
+            payload["macro"] = {"prior_id": evidence.prior_id, "status": "applied"}
+            payload["truncated"]["macro_priors"] = max(
+                0, len(targets) - MAX_MACRO_TARGETS
+            )
+            return KnowledgeProjection.from_dict(
+                payload,
+                expose_to_models=self._expose_to_models,
+                effective_priors=effective,
+                forbidden_action_ids=frozenset(
+                    action_id
+                    for _, _, action_id in targets[:MAX_MACRO_TARGETS]
+                    if action_id in forbidden
+                ),
+            )
+        except Exception:
+            return self._macro_fallback(projection, None, "source_unavailable")
+
+    # {
+    #   "責務": "マクロ判断を反映しなかった理由だけを投影へ加える。",
+    #   "処理": ["Knowledge側の値は変えず、macro に状態と理由を書く"],
+    #   "引数": {"projection": "Knowledge側の投影", "prior_id": "対象のprior。不明ならNone", "reason": "固定の理由コード"},
+    #   "戻り値": {"KnowledgeProjection": "重みを合成しない投影"}
+    # }
+    def _macro_fallback(
+        self, projection: KnowledgeProjection, prior_id: str | None, reason: str
+    ) -> KnowledgeProjection:
+        macro = {"status": "fallback", "reason": reason}
+        if prior_id is not None:
+            macro["prior_id"] = prior_id
+        return KnowledgeProjection.from_dict(
+            {**projection.to_dict(), "macro": macro},
+            expose_to_models=self._expose_to_models,
+        )
 
     # {
     #   責務: [_make_projection: 検証済みの一つの版から候補priorと参考hintを固定する]

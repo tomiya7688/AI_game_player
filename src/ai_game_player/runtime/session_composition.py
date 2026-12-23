@@ -65,6 +65,8 @@ from ai_game_player.evaluation_profile import EvaluationProfile
 from ai_game_player.evaluation_prediction import EvaluationPredictionBatch
 from ai_game_player.execution_receipt import ExecutionObservation
 from ai_game_player.light_execution_projection import VerifiedActionEffect
+from ai_game_player.prior_holder import PriorHolder
+from ai_game_player.strategic_prior import MacroBinding
 
 MIGRATION_LOCK_RETRY_INTERVAL_SECONDS = 0.05
 MIGRATION_LOCK_TIMEOUT_SECONDS = 30.0
@@ -374,6 +376,8 @@ class SessionRuntimeConfiguration:
     evaluation_predictions: EvaluationPredictionBatch | None = None
     evaluation_expose_to_models: bool = False
     retention: SessionRetentionConfig = field(default_factory=SessionRetentionConfig)
+    prior_holder: PriorHolder | None = None
+    binding_source: Callable[[ScreenObservation], MacroBinding | None] | None = None
 
 
 # {
@@ -643,10 +647,10 @@ class ManagedSessionRuntime:
         return result
 
     # {
-    #   責務: [assess_outcome: session Providerを再利用して現在画面のterminal状態を評価する]
-    #   処理: [Pipeline判断に使うProviderへ現在と直前のObservationを渡す]
-    #   引数: [observation: 現在画面, previous: session内の直前画面]
-    #   戻り値: [OutcomeAssessment: success/failure/ongoing状態と根拠]
+    #   "責務": "session Providerを再利用して現在画面の終局状態を評価する。",
+    #   "処理": ["Providerへ現在と直前のObservationを渡す", "終局かどうかをlight適応側へ通知する"],
+    #   "引数": {"observation": "現在画面", "previous": "session内の直前画面"},
+    #   "戻り値": {"OutcomeAssessment": "success/failure/ongoing状態と根拠"}
     # }
     def assess_outcome(
         self,
@@ -656,7 +660,10 @@ class ManagedSessionRuntime:
         assess = getattr(self._provider, "assess_outcome", None)
         if assess is None:
             raise RuntimeError("Session provider does not support outcome assessment")
-        return assess(observation, previous)
+        assessment = assess(observation, previous)
+        if self.adaptation is not None:
+            self.adaptation.notify_terminal(assessment.status in ("success", "failure"))
+        return assessment
 
     # {
     #   責務: [_close_retention: Journalが開いている間に、保持policyの最終GCを1回行う]
@@ -1123,6 +1130,8 @@ def _managed_session(
                 scope=configuration.knowledge_scope,
                 identity=configuration.learning_identity,
                 budget=configuration.adaptation_budget,
+                prior_holder=configuration.prior_holder,
+                binding_source=configuration.binding_source,
             )
         return ManagedSessionRuntime(
             pipeline,

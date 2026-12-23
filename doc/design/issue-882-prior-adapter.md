@@ -1,8 +1,8 @@
-Spec-Status: BLOCKED（本書の統合規則は確定しました。実装は#878のマージ後です）。
-Depends-On: #877（state class・意味カテゴリ・Trigger。マージ済み、PR #1070）、#878（`StrategicPrior`等の設計と実装）。
-設計書は`doc/design/issue-878-strategic-prior.md`で、PR #1082は未マージです。参照: #875・#879（未実装）。
+Spec-Status: PARTIAL（Adapterへのpriorの合成、`PriorHolder`、Sessionの配線は実装済みです。記録と帰属は未実装です）。
+Depends-On: #877（state class・意味カテゴリ・Trigger。PR #1070）、#878（`StrategicPrior`等。PR #1082）。どちらもマージ済みです。参照: #875・#879（未実装）。
 Decision-Gaps: (1) 重みとTTLの数値は#881で決めます。(2) Goal IDの正本は未定義です。(3) 保存期間は#225・#18で決めます。
 (4) #875の失効規則の文言を本書へ合わせる必要があります。(5) verified効果を渡す本番の呼出し元がありません。
+(6) priorと`MacroBinding`を供給する本番の処理がありません。
 Last-Checked: 2026-12-23
 Parent: #866（子C、D5）。関連: #531、#419、#878。
 
@@ -15,7 +15,7 @@ Parent: #866（子C、D5）。関連: #531、#419、#878。
 - 結論2: priorの重みは、直列化されない部分に持ちます。Trace・モデル要求・記録には重みを書きません。
 - 結論3: `macro_decision`は、専用のJSONLへExperience eventの形で追記します。自由文の項目はありません。
 - 結論4: 学習への帰属は、`knowledge.action_outcome`の任意項目`macro_prior_id`で行います。
-- 成果物: 本設計書だけです。`src`は変更しません。
+- 実装: 合成と配線は`src`にあります。`macro_decision`と帰属は未実装です（「実装の状況」を参照）。
 - 関連: [#866の判断構造](issue-866-decision-architecture.md)、[#864のTrigger](issue-864-macro-trigger.md)、[#879の呼出し制御](issue-879-macro-provider-contract.md)、[Adapterの構成](../architecture/knowledge_feature_adapter.md)
 
 ## 利用者の操作
@@ -24,7 +24,7 @@ Parent: #866（子C、D5）。関連: #531、#419、#878。
 
 ## 現状調査
 
-`origin/main`（commit `6cad2f6`）を読んで確かめました。パスは`src/ai_game_player/`からの相対です。
+設計時点の`origin/main`（commit `6cad2f6`）を読んで確かめました。行番号は実装前のものです。パスは`src/ai_game_player/`からの相対です。
 
 | 項目 | 根拠（ファイルと行） | 本設計への影響 |
 |---|---|---|
@@ -46,9 +46,9 @@ Parent: #866（子C、D5）。関連: #531、#419、#878。
 | verified効果の供給 | `runtime/session_composition.py` 627〜643行 | 引数で受け取れます。`src`内で値を渡す呼出し元は見つかりません（rgで確認） |
 | Experience event | `experience.py` 101〜127行 | `event_type`は小文字の識別子、payloadはJSON objectです |
 
-次は`origin/main`にありません。`StrategicPrior`、`PriorCompiler`、`EphemeralEvidence`、`MacroProvider`、`macro_decision`です。
-`StrategicPrior`・`PriorCompiler`・`EphemeralEvidence`は、未マージの`claude/issue-878-strategic-prior`にあります。
-場所は`src/ai_game_player/strategic_prior.py`と`prior_compiler.py`です。
+設計時点には`StrategicPrior`、`PriorCompiler`、`EphemeralEvidence`がありませんでした。
+これらは#878で`src/ai_game_player/strategic_prior.py`と`prior_compiler.py`に入りました。
+`MacroProvider`と`macro_decision`は、まだありません。
 マージ済みの#877（PR #1070）に、`SemanticCategory`（`candidate_category.py`）と`StateClassifier`（`state_class.py`）があります。
 `TriggerReason`と`MacroTriggerMonitor`は`macro_trigger.py`にあります。
 `StateClassifier`のclass名（`state-000001`の形）は、instanceごと・実行中だけ有効です。
@@ -78,6 +78,30 @@ flowchart LR
 4. `engine.step`の`apply`で、AdapterがKnowledgeとpriorを別々に評価し、1つの投影へ固定します。
 5. 判断は、合成した値を1回だけ使います。
 6. 実操作の後、priorが有効だった操作に`prior_id`を付け、結果を記録します。
+
+## 実装の状況
+
+| 項目 | 状態 | 場所 |
+|---|---|---|
+| `ephemeral_source`・`binding_source`と合成 | 実装済み | `knowledge_feature_adapter.py` |
+| 直列化しない`effective_priors`と`macro`の項目 | 実装済み | `knowledge_projection.py` |
+| Baseline・Rule判断の反映と、理由の抑制 | 実装済み | `baseline_provider.py`、`provider.py` |
+| `PriorHolder` | 実装済み | `prior_holder.py` |
+| Sessionの配線と終局の通知 | 実装済み | `light_adaptation.py`、`light_session.py`、`runtime/session_composition.py` |
+| `macro_decision`のRecorderと`closed`・件数 | 未実装 | - |
+| `macro_prior_id`の帰属 | 未実装 | - |
+| 本番の`MacroBinding`とpriorの供給元 | 未実装（#879の後） | - |
+| LEARN開始と利用者の停止での即時破棄 | 未実装（Sessionの終了時だけ破棄します） | - |
+
+`SessionRuntimeConfiguration`の`prior_holder`と`binding_source`は、省略すると現行と同じ動作です。
+受入条件の試験1〜7に当たる試験は、`tests/test_prior_adapter.py`にあります。試験8〜16は未実装です。
+
+実装で決めた点は次のとおりです。
+
+- `ephemeral_source`の戻り値だけでは、理由を区別できません。`PriorHolder`は`last_miss`（理由と`prior_id`）と`discard`を公開し、Adapterはあれば使います。
+- 場面が未確定の時と終局の時は、priorを破棄しません。結び付けの不一致と期限切れは破棄します。
+- 合成を省いた候補数は、投影の`truncated.macro_priors`に記録します。
+- 禁止した候補の寄与は、静的な重み×`-1.0`です。Knowledgeのweight hintで打ち消しません。
 
 ## 型と上限
 
@@ -313,7 +337,7 @@ data inventoryの既存testは、writerの登録後に通ることを条件に�
 
 ## 範囲外と残件
 
-本書は実装しません。実装Issueは、次の順で小さく分けられます。
+残りの実装は、次の順で小さく分けられます（3と4の合成・配線の部分は実装済みです）。
 
 1. `OPTIONAL_FIELDS`へ`macro_prior_id`を足し、Builderの集計が変わらないことを試験します。#878を待たずに実装できます。
 2. `macro_decision`の型、writer、`data_inventory.json`の区分。意味カテゴリの型は#877でマージ済みです。
