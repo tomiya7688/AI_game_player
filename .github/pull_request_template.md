@@ -16,6 +16,17 @@
 
 - Issue closing: `Closes #番号`（全項目を満たした場合のみ） / `Refs #番号`（移管がある場合）
 
+## Method Fidelity
+
+<!-- One row per Issue requirement ID from the Issue's 実装Packet (9欄) and the original method. Stage must be one of: Implemented / required-deferred / optional-unverified / explicit-out-of-scope / superseded. Required methods that are not Implemented need a deferred Open Issue number. A self-declared "OK" alone is not acceptance. Details: doc/contributor/implementation_readiness.md -->
+
+| 要件ID | 元手法（Issue・設計のanchor） | 実装path・entrypoint | 実際のruntime利用・検査 | 到達段階 | deferred Issue | 証拠SHA |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+- Deferred追跡: 上の表で `required-deferred` または `optional-unverified` の行は、移管先のOpen Issue番号を書きます。移管がなければ `なし` と書きます。
+- 欠けた依存・追加設計・Scope超過が見つかった場合は、ここに書き、元IssueのPacketへ遡って直します。
+
 ## Documentation consistency
 
 <!-- For code or documentation changes, follow doc/contributor/documentation_update_guide.md. Mark not applicable with a reason. -->

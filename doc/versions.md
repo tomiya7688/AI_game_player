@@ -1,3 +1,7 @@
+## 2026-12-24 実装準備のIssue Form・PR Template（Issue #575）
+
+- Issue Formに `spec_status`（既定 DESIGN_NEEDED）と実装Packet9欄を、PR Templateに Method Fidelity 表を追加した。記入規則は[実装準備の記入と移行](contributor/implementation_readiness.md)、設計は[設計](design/issue-575-readiness-templates.md)。機械的な強制は #576。
+
 ## 2026-12-20 Unix向け完了チェック
 
 - 既存の `finish_task.sh` と `finish_task.bat` の対応・失敗時停止を検証し、Unixでの実行手順を明記。実行手順と検証範囲は[設計](design/finish-task-shell.md)を参照。
