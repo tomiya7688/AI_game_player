@@ -10,7 +10,11 @@
 
 - 目的: 操作の前後の `ChangeSnapshot` を固定規則で比べ、どの要素が、どう変わったかを不変の値で返す。
 - 状態: 実装済み。純粋な比較層だけを作り、認識器・OCR・学習・OS入力・Live配線へは接続しない。
-- 関連: #683（入力の型）、#645（本層の型の利用側）、#549（同一性の判定。`candidate_identity.iou` と `valid_bbox` を共用する）、`src/ai_game_player/localized_change.py`、`tests/test_localized_change.py`
+- 関連:
+  - #683: 入力の型。
+  - #645: 本層の型の利用側。
+  - #549: 同一性の判定。`candidate_identity.iou` と `valid_bbox` を共用する。
+  - ソース: `src/ai_game_player/localized_change.py`、`tests/test_localized_change.py`。
 
 ## 賢者ミスクへの寄与
 
@@ -26,9 +30,14 @@
 
 `compare(before: ChangeSnapshot, after: ChangeSnapshot) -> LocalizedChangeBatch`
 
-- `LocalizedChange`（frozen）: `kind`、`before_ref`、`after_ref`、`before_bbox`、`after_bbox`、`before_value`、`after_value`、`text_before`、`text_after`、`semantic_key`、`evidence_refs`、`confidence`、`reason`。無い側の項目は `None`。
+- `LocalizedChange`（frozen）は差分1件です。項目は次のとおりで、無い側の項目は `None` です。
+  - `kind`、`semantic_key`、`evidence_refs`、`confidence`、`reason`。
+  - `before_ref`、`after_ref`、`before_bbox`、`after_bbox`。
+  - `before_value`、`after_value`、`text_before`、`text_after`。
 - `ChangeKind`: `MOVED`、`TEXT_CHANGED`、`VALUE_CHANGED`、`APPEARED`、`DISAPPEARED`、`SCENE_CHANGED`、`UNOBSERVABLE`、`UNKNOWN`。
-- `LocalizedChangeBatch`（frozen）: `before_observation_ref`、`after_observation_ref`、`changes`（tuple）、`status`（`COMPLETE`／`PARTIAL`／`UNKNOWN`）、`reasons`（tuple）。
+- `LocalizedChangeBatch`（frozen）は比較1回の結果です。
+  - `before_observation_ref`、`after_observation_ref`、`changes`（tuple）。
+  - `status`（`COMPLETE`／`PARTIAL`／`UNKNOWN`）、`reasons`（tuple）。
 - 引数が `ChangeSnapshot` でなければ `ValueError`。
 
 空の `changes` は、`status` が `COMPLETE` の時だけ「変化なし」と読めます。それ以外は「操作が無効だった」という根拠になりません。成功・失敗・因果は出力しません。
@@ -90,7 +99,12 @@ ID は使いません。
 
 ### 6. 未対応の要素
 
-`DISAPPEARED` は、両 Snapshot が `COMPLETE` で、上限超過が無く、消えた要素の bbox が after 側の `COMPLETE` な `CoverageRecord` 1件に完全に含まれる時だけ出します。`APPEARED` は before 側で同じ判定をします。それ以外は `UNOBSERVABLE`（`absence_unproven`）です。複数の範囲を合わせた判定はしません。
+`DISAPPEARED` は、次の全てを満たす時だけ出します。
+
+- 両 Snapshot が `COMPLETE` で、上限超過が無い。
+- 消えた要素の bbox が、after 側の `COMPLETE` な `CoverageRecord` 1件に完全に含まれる。
+
+`APPEARED` は before 側で同じ判定をします。それ以外は `UNOBSERVABLE`（`absence_unproven`）です。複数の範囲を合わせた判定はしません。
 
 ### 7. 上限
 
