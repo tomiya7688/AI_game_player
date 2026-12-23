@@ -28,10 +28,10 @@ STATE_LOCK_WAIT_SECONDS = 0.05
 
 
 # {
-#   責務: [new_run_id: 1回のE2E実行を識別する一意なIDを作る]
-#   処理: [UTCの時刻とuuid4の先頭8桁を組み合わせる]
-#   引数: []
-#   戻り値: [str: 時刻と乱数から作る実行ID（ディレクトリ名やウィンドウタイトルに使える英数字とハイフン）]
+#   "責務": "1回のE2E実行を識別する一意な実行IDを作る",
+#   "処理": "UTCの時刻とuuid4の先頭8桁を組み合わせる",
+#   "引数": [],
+#   "戻り値": "時刻と乱数から作る実行ID（ディレクトリ名やウィンドウタイトルに使える英数字とハイフン）"
 # }
 def new_run_id() -> str:
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -39,20 +39,20 @@ def new_run_id() -> str:
 
 
 # {
-#   責務: [run_window_title: 実行IDを含むウィンドウタイトルを作り、同じタイトルの別実行と区別する]
-#   処理: [基本タイトルの末尾に角括弧つきの実行IDを連結する]
-#   引数: [base_title: 基本タイトル, run_id: 実行ID]
-#   戻り値: [str: 実行ごとに異なるウィンドウタイトル]
+#   "責務": "実行IDを含むウィンドウタイトルを作り、同じタイトルの別実行と区別する",
+#   "処理": "基本タイトルの末尾に角括弧つきの実行IDを連結する",
+#   "引数": ["base_title: 基本タイトル", "run_id: 実行ID"],
+#   "戻り値": "実行ごとに異なるウィンドウタイトル"
 # }
 def run_window_title(base_title: str, run_id: str) -> str:
     return f"{base_title} [{run_id}]"
 
 
 # {
-#   責務: [build_run_paths: 1回の実行が使う状態・ログ・データ・ロックのパスを実行IDの下にまとめる]
-#   処理: [runs_directory/run_id を実行専用ディレクトリとし、その下にファイル名を割り当てる]
-#   引数: [runs_directory: 実行ディレクトリの親, run_id: 実行ID]
-#   戻り値: [dict[str, Path]: state・log・data_dir・run_dirのパス]
+#   "責務": "1回の実行が使う状態・ログ・データのパスを実行IDの下にまとめる",
+#   "処理": "runs_directory/run_id を実行専用ディレクトリとし、その下にファイル名を割り当てる",
+#   "引数": ["runs_directory: 実行ディレクトリの親", "run_id: 実行ID"],
+#   "戻り値": "run_dir・state・log・data_dirのパスを持つdict"
 # }
 def build_run_paths(runs_directory: Path, run_id: str) -> dict[str, Path]:
     run_directory = runs_directory / run_id
@@ -65,10 +65,10 @@ def build_run_paths(runs_directory: Path, run_id: str) -> dict[str, Path]:
 
 
 # {
-#   責務: [read_sample_owner: 状態JSONから書いたサンプルの実行IDとPIDを読む]
-#   処理: [ファイルを読み、run_idとpidを取り出す。未作成・書込み途中の不正JSONはNoneにする]
-#   引数: [path: サンプルの状態JSONのパス]
-#   戻り値: [dict[str, object] | None: run_idとpidを持つ所有者情報。読めない時はNone]
+#   "責務": "状態JSONから、サンプルが書いた実行IDとPIDを読む",
+#   "処理": "ファイルを読み、run_idとpidを取り出す。未作成・書込み途中の不正JSONはNoneにする",
+#   "引数": ["path: サンプルの状態JSONのパス"],
+#   "戻り値": "run_idとpidを持つ所有者情報のdict。読めない時はNone"
 # }
 def read_sample_owner(path: Path) -> dict[str, object] | None:
     try:
@@ -243,12 +243,12 @@ def read_completed(path: Path) -> bool:
 
 
 # {
-#   責務: [find_window: 同じ実行のsample stateとタイトルとPIDが一致するウィンドウだけを対象として取得する]
-#   処理: [一定時間、state fileの所有者を読みrun_idが一致する時だけウィンドウ一覧を照合する。window.process_idは状態JSONのpidと一致しなければならない]
-#   引数: [title: 実行IDを含む対象タイトル, state_file: この実行のsample UI stateのパス, timeout_seconds: 検索上限秒, expected_run_id: 期待する実行ID（Noneなら所有者照合を省く）, selector: ウィンドウ一覧の取得器（試験で差し替え可能）, monotonic: 時計（試験用）, sleep: 待機関数（試験用）]
-#   戻り値: [WindowInfo: HWNDと所有PIDを含む対象情報]
-#   エラー: [期限内に対象が見つからない場合RuntimeError]
-#   補足: [別実行や同名の別ウィンドウは、run_idかPIDが合わないため選ばれない。実GUIの同時起動は未検証]
+#   "責務": "同じ実行のsample stateとタイトルとPIDが一致するウィンドウだけを対象として取得する",
+#   "処理": "一定時間、state fileの所有者を読みrun_idが一致する時だけウィンドウ一覧を照合する。window.process_idは状態JSONのpidと一致しなければならない",
+#   "引数": ["title: 実行IDを含む対象タイトル", "state_file: この実行のsample UI stateのパス", "timeout_seconds: 検索上限秒", "expected_run_id: 期待する実行ID（Noneなら所有者照合を省く）", "selector: ウィンドウ一覧の取得器（試験で差し替え可能）", "monotonic: 時計（試験用）", "sleep: 待機関数（試験用）"],
+#   "戻り値": "HWNDと所有PIDを含むWindowInfo",
+#   "エラー": "期限内に対象が見つからない場合RuntimeError",
+#   "補足": "別実行や同名の別ウィンドウは、run_idかPIDが合わないため選ばれない。実GUIの同時起動は未検証"
 # }
 def find_window(
     title: str,
@@ -386,11 +386,11 @@ def main() -> int:
 
 
 # {
-#   責務: [run_sample_session: 1回の実行でサンプルを起動し、同じ実行のウィンドウだけに接続してライブ閉ループを検証する]
-#   処理: [サンプルを実行ID付きで起動し、所有者照合でHWNDを得て、観測・判断・入力を行い、終了時にサンプルを停止する]
-#   引数: [root: リポジトリのルート, run_id: 実行ID, state_file: この実行の状態JSON, log_path: この実行のトレース, data_dir: この実行のデータ, steps: 手順数, duration: 最小実行秒数（0で手順数のみ）]
-#   戻り値: [int: 成功0、失敗1、ライブ入力未検証2]
-#   副作用: [サンプルのGUIプロセスを起動し、終了時に停止する]
+#   "責務": "1回の実行でサンプルを起動し、同じ実行のウィンドウだけに接続してライブ閉ループを検証する",
+#   "処理": "サンプルを実行ID付きで起動し、所有者照合でHWNDを得て、観測・判断・入力を行い、終了時にサンプルを停止する",
+#   "引数": ["root: リポジトリのルート", "run_id: 実行ID", "state_file: この実行の状態JSON", "log_path: この実行のトレース", "data_dir: この実行のデータ", "steps: 手順数", "duration: 最小実行秒数（0で手順数のみ）"],
+#   "戻り値": "成功0、失敗1、ライブ入力未検証2",
+#   "副作用": "サンプルのGUIプロセスを起動し、終了時に停止する"
 # }
 def run_sample_session(
     *,

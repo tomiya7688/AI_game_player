@@ -17,28 +17,28 @@ from tools.run_windows_e2e import (
 
 
 # {
-#   責務: [FakeSelector: 実GUIを使わずに、試験用のウィンドウ一覧を返す]
-#   フィールド: [windows: list[WindowInfo]: 列挙させるウィンドウ]
+#   "責務": "実GUIを使わずに、試験用のウィンドウ一覧を返す",
+#   "フィールド": ["windows: 列挙させるWindowInfoのlist"]
 # }
 class FakeSelector:
     def __init__(self, windows: list[WindowInfo]) -> None:
         self.windows = windows
 
     # {
-    #   責務: [list_windows: 試験用のウィンドウ一覧を返す]
-    #   処理: [保持している一覧をそのまま返す]
-    #   引数: []
-    #   戻り値: [list[WindowInfo]: 試験用のウィンドウ一覧]
+    #   "責務": "試験用のウィンドウ一覧を返す",
+    #   "処理": "保持している一覧のコピーを返す",
+    #   "引数": [],
+    #   "戻り値": "試験用のWindowInfoのlist"
     # }
     def list_windows(self) -> list[WindowInfo]:
         return list(self.windows)
 
 
 # {
-#   責務: [write_sample_state: 試験用に、実行IDとPIDを持つサンプル状態JSONを書く]
-#   処理: [指定パスへJSONを書き、completedとowner情報を含める]
-#   引数: [path: 状態JSONのパス, run_id: 実行ID, pid: サンプルのPID, completed: 完了フラグ]
-#   戻り値: []
+#   "責務": "試験用に、実行IDとPIDを持つサンプル状態JSONを書く",
+#   "処理": "指定パスへJSONを書き、completedとowner情報を含める",
+#   "引数": ["path: 状態JSONのパス", "run_id: 実行ID", "pid: サンプルのPID", "completed: 完了フラグ"],
+#   "戻り値": []
 # }
 def write_sample_state(path: Path, run_id: str, pid: int, completed: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -48,6 +48,10 @@ def write_sample_state(path: Path, run_id: str, pid: int, completed: bool) -> No
     )
 
 
+# {
+#   "責務": "同時実行のE2E成果物・ウィンドウ・ロックが実行単位で分離されることを試験する",
+#   "フィールド": []
+# }
 class RunIsolationTest(unittest.TestCase):
     # {
     #   責務: [test_run_paths_are_disjoint: 2つの実行IDの成果物パスが互いに重ならないことを確認する]

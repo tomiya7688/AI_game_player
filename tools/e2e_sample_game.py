@@ -9,11 +9,11 @@ ADVANCE_BUTTON_HEIGHT = 80
 
 
 # {
-#   責務: [write_state: サンプルゲームの現在状態を実行単位の状態JSONへ原子的に書く]
-#   処理: [step・完了・操作対象と所有者（実行ID・PID）をJSONにし、一時ファイルからos.replaceで置き換える]
-#   引数: [path: 状態JSONのパス, step: 現在の手順番号, total_steps: 総手順数, active_control: 操作対象の意味（完了時None）, owner: run_idとpidを持つ所有者情報]
-#   戻り値: []
-#   副作用: [状態ファイルと一時ファイルを書き換える]
+#   "責務": "サンプルゲームの現在状態を実行単位の状態JSONへ原子的に書く",
+#   "処理": "step・完了・操作対象と所有者（実行ID・PID）をJSONにし、一時ファイルからos.replaceで置き換える",
+#   "引数": ["path: 状態JSONのパス", "step: 現在の手順番号", "total_steps: 総手順数", "active_control: 操作対象の意味（完了時None）", "owner: run_idとpidを持つ所有者情報"],
+#   "戻り値": [],
+#   "副作用": "状態ファイルと一時ファイルを書き換える"
 # }
 def write_state(
     path: Path,
