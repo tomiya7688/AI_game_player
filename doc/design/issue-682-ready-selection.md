@@ -99,7 +99,7 @@
     4. manifestを `valid=true` にする。
   - 失敗時: `OSError` を投げ、manifestは `valid=false` のまま残る。呼び出し側は旧packを使わない。
 - 関数: `invalidate_pack(out_dir, reason) -> bool`: manifestを `valid=false` にし、旧packの削除を試す。削除できたかを返す。削除できなければ `False` を返し、「安全に消えた」とは報告しない。
-  - 削除まで行う理由: `--ready` なしの利用者や manifest を読まない利用者は `next_issue.md` を直接読むため、残すと古いpackで着手できてしまう。`next_issue.md` はGit管理下なので、失敗時や `INCOMPLETE_SEARCH` の後は作業ツリーに削除（`D`）が出る。この削除はコミットしない（`git restore .codex/next_issue.md` で戻せる）。cursor・manifest・一時ファイルは `.gitignore` で除外する。
+  - 削除まで行う理由: `--ready` なしの利用者や manifest を読まない利用者は `next_issue.md` を直接読むため、残すと古いpackで着手できてしまう。`next_issue.md` はGit管理下なので、作業ツリーに差分が出る。`SELECTED` 以外の結果と失敗では削除（`D`）、`SELECTED` では変更（`M`）になる。この差分はコミットしない。復元すると古いpackが戻るので、復元もしない。cursor・manifest・一時ファイルは `.gitignore` で除外する。
 - 関数: `is_pack_current(manifest, main_sha, issue_updated_at, body_sha256) -> bool`: `valid` と3つの値の一致を確かめる。
 - 関数: `exit_code_for(report, implementation_allowed) -> int`: UNVERIFIEDは1、SELECTEDかつpackが実装可能なら0、それ以外は2。
 - manifest: `.codex/next_issue.manifest.json`（JSON）。形は次のとおり。

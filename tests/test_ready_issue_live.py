@@ -359,7 +359,6 @@ class TestCli(unittest.TestCase):
         (self.out / "next_issue.md").write_text("old", encoding="utf-8")
 
         class Broken(_FakeLive):
-            # {"責務": "固定のmain SHAを返す", "処理": ["保持した値を返す"], "引数": [], "戻り値": {"result": "main SHA"}}
             def pinned_main(self):
                 raise ValueError("network down")
 
@@ -385,7 +384,6 @@ class TestCli(unittest.TestCase):
 
     def test_changed_issue_before_write_invalidates_pack(self):
         class Changing(_FakeLive):
-            # {"責務": "固定の本文からIssueを返す", "処理": ["本文と固定の属性を辞書にする"], "引数": {"number": "Issue番号"}, "戻り値": {"result": "Issueの辞書"}}
             def read_issue(self, number):
                 result = super().read_issue(number)
                 if self.reads >= 2:
@@ -402,7 +400,6 @@ class TestCli(unittest.TestCase):
         (self.out / "next_issue.md").write_text("old", encoding="utf-8")
 
         class Broken(_FakeLive):
-            # {"責務": "固定のmain SHAを返す", "処理": ["保持した値を返す"], "引数": [], "戻り値": {"result": "main SHA"}}
             def pinned_main(self):
                 raise AttributeError("unexpected shape")
 
