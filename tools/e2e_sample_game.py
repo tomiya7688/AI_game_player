@@ -8,11 +8,19 @@ ADVANCE_BUTTON_WIDTH = 220
 ADVANCE_BUTTON_HEIGHT = 80
 
 
+# {
+#   責務: [write_state: サンプルゲームの現在状態を実行単位の状態JSONへ原子的に書く]
+#   処理: [step・完了・操作対象と所有者（実行ID・PID）をJSONにし、一時ファイルからos.replaceで置き換える]
+#   引数: [path: 状態JSONのパス, step: 現在の手順番号, total_steps: 総手順数, active_control: 操作対象の意味（完了時None）, owner: run_idとpidを持つ所有者情報]
+#   戻り値: []
+#   副作用: [状態ファイルと一時ファイルを書き換える]
+# }
 def write_state(
     path: Path,
     step: int,
     total_steps: int,
     active_control: dict[str, object] | None,
+    owner: dict[str, object] | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
@@ -23,6 +31,7 @@ def write_state(
                 "total_steps": total_steps,
                 "completed": step >= total_steps,
                 "active_control": active_control,
+                **(owner or {}),
             },
             indent=2,
         ),
@@ -38,9 +47,16 @@ def main() -> int:
     parser.add_argument("--state-file", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=24)
     parser.add_argument("--title", default="Kadoka E2E Sample Game")
+    parser.add_argument(
+        "--run-id",
+        default="",
+        help="E2E実行ID。状態JSONに書き、ウィンドウとの対応に使う",
+    )
     args = parser.parse_args()
     if args.steps < 1:
         raise ValueError("steps must be positive")
+    # 状態JSONに実行IDと自プロセスPIDを書き、runnerが同じ実行のウィンドウだけを選べるようにする。
+    owner = {"run_id": args.run_id, "pid": os.getpid()}
 
     root = tk.Tk()
     root.title(args.title)
@@ -62,7 +78,7 @@ def main() -> int:
             canvas.create_text(
                 260, 175, text="COMPLETE", fill="#101010", font=("Segoe UI", 24, "bold")
             )
-            write_state(args.state_file, step, args.steps, None)
+            write_state(args.state_file, step, args.steps, None, owner)
             return
         positions = ((60, 90), (220, 90), (60, 210), (220, 210))
         x, y = positions[step % len(positions)]
@@ -85,6 +101,7 @@ def main() -> int:
                 "label": label,
                 "bbox_size": [ADVANCE_BUTTON_WIDTH, ADVANCE_BUTTON_HEIGHT],
             },
+            owner,
         )
 
     def advance(event) -> None:
