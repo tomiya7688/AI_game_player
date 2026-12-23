@@ -92,13 +92,13 @@ def kinds(batch):
 
 # {
 #   "責務": {"grid": "重ならない要素を指定数だけ格子状に作る"},
-#   "処理": ["20px間隔で16列に並べる"],
-#   "引数": {"count": "件数", "shift": "横へずらす量"},
+#   "処理": ["40px間隔で16列に並べる"],
+#   "引数": {"count": "件数", "shift": "横へずらす量", "drop": "縦へずらす量"},
 #   "戻り値": {"list": "要素の列"}
 # }
-def grid(count, shift=0):
+def grid(count, shift=0, drop=0):
     return [
-        el(((i % 16) * 40 + shift, (i // 16) * 40, 20, 20), ref=f"e{i}")
+        el(((i % 16) * 40 + shift, (i // 16) * 40 + drop, 20, 20), ref=f"e{i}")
         for i in range(count)
     ]
 
@@ -191,6 +191,35 @@ class LocalizedChangeTest(unittest.TestCase):
         self.assertEqual(kinds(batch), [ChangeKind.UNKNOWN] * 3)
         self.assertEqual(batch.status, BatchStatus.PARTIAL)
         self.assertEqual(batch.reasons, ("ambiguous_association",))
+
+    # {
+    #   "責務": {"test_tie_is_judged_against_the_best": "1位でない候補どうしの同点を競合にしないことを確かめる"},
+    #   "処理": ["同一位置の1位と、互いに同点の2候補を比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_tie_is_judged_against_the_best(self):
+        batch = compare(
+            snap(el((0, 0, 40, 40))),
+            snap(
+                el((0, 0, 40, 40), ref="b"),
+                el((6, 0, 40, 40), ref="c"),
+                el((0, 6, 40, 40), ref="d"),
+                after=True,
+            ),
+        )
+        self.assertEqual(kinds(batch), [ChangeKind.APPEARED] * 2)
+        self.assertEqual(batch.status, BatchStatus.COMPLETE)
+
+    # {
+    #   "責務": {"test_equal_value_without_key": "意味キーが無くても同じ数値は変化なしになることを確かめる"},
+    #   "処理": ["同じ数値で意味キーの無い前後を比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_equal_value_without_key(self):
+        batch = compare(snap(el(value=5)), snap(el(value=5), after=True))
+        self.assertEqual((batch.changes, batch.status), ((), BatchStatus.COMPLETE))
 
     # {
     #   "責務": {"test_same_id_far_is_not_matched": "IDだけでは対応しないことを確かめる"},
@@ -375,7 +404,7 @@ class LocalizedChangeTest(unittest.TestCase):
         self.assertNotIn(ChangeKind.DISAPPEARED, kinds(batch))
 
         # 要素は上限内でも差分が129件になる場合
-        batch = compare(snap(*grid(64)), snap(*grid(65, 400 * 2), after=True))
+        batch = compare(snap(*grid(64)), snap(*grid(65, 0, 400), after=True))
         self.assertEqual(len(batch.changes), 128)
         self.assertIn("capacity", batch.reasons)
         self.assertNotIn(ChangeKind.DISAPPEARED, kinds(batch))

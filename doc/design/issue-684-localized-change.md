@@ -83,7 +83,7 @@ ID は使いません。
 
 ### 4. 競合と一対一対応
 
-候補を辺とするグラフの連結成分ごとに判定します。成分内のどれかの要素が、IoU の差 0.05 以下かつ中心距離の差 1px 以下の候補を2つ持つ時は、成分の全要素を `UNKNOWN`（`ambiguous_association`）にします。それ以外は、IoU の降順、中心距離の昇順、要素の正準キーの順で greedy に対応させます。閾値は初期の工程値で、認識精度の保証ではありません。
+候補を辺とするグラフの連結成分ごとに判定します。各要素の1位の候補は、IoU の降順、中心距離の昇順で決めます。成分内のどれかの要素で、1位と別の候補の IoU の差が 0.05 以下かつ中心距離の差が 1px 以下の時は、成分の全要素を `UNKNOWN`（`ambiguous_association`）にします。それ以外は、IoU の降順、中心距離の昇順、要素の正準キーの順で greedy に対応させます。閾値は初期の工程値で、認識精度の保証ではありません。
 
 ### 5. 対応した組の差分
 
@@ -92,8 +92,9 @@ ID は使いません。
 | bbox が異なる | `MOVED` |
 | 両側に文字があり、正規化した文字が異なる | `TEXT_CHANGED` |
 | 片側だけ文字がある | `UNOBSERVABLE`（`text_unobserved`） |
+| 数値と `semantic_key` が両側で一致する（両方 `None` を含む） | 出さない |
 | 同じ `semantic_key` で両側に数値があり、値が異なる | `VALUE_CHANGED` |
-| 数値が片側だけ、または数値があるのに `semantic_key` が一致しない | `UNOBSERVABLE`（`value_unobserved`） |
+| 数値が片側だけ、または値か `semantic_key` が異なり意味が揃わない | `UNOBSERVABLE`（`value_unobserved`） |
 
 1組から複数の change を出せます。`confidence` は元の2要素の小さい方です。
 
@@ -152,8 +153,8 @@ coverage が不明な Snapshot は `UNKNOWN` なので、Batch も `UNKNOWN` で
 
 | 条件 | p50 | p95 | ピーク（tracemalloc） | 結果 |
 | --- | --- | --- | --- | --- |
-| 格子状の128件が2px移動 | 117ms | 183ms | 0.06MB | 128件の `MOVED`、`COMPLETE` |
-| 同一位置の128件（全て競合） | 170ms | 237ms | 8.5MB | changes は128件で打切り、`PARTIAL` |
+| 格子状の128件が2px移動 | 121ms | 178ms | 0.06MB | 128件の `MOVED`、`COMPLETE` |
+| 同一位置の128件（全て競合） | 181ms | 245ms | 8.5MB | changes は128件で打切り、`PARTIAL` |
 
 手書き fixture では、対応してはいけない組を対応させた件数（false association）は0件でした。対応すべき組の未対応も0件でした。実画面での値は未測定です。
 

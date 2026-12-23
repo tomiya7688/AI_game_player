@@ -69143,7 +69143,7 @@
       "module": "ai_game_player.localized_change",
       "path": "src/ai_game_player/localized_change.py",
       "source_location": {
-        "end_line": 538,
+        "end_line": 540,
         "start_line": 1
       },
       "symbols": [
@@ -69506,7 +69506,7 @@
           "signature": "(scores: list[tuple[float, float]]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 328,
+            "end_line": 327,
             "start_line": 320
           }
         },
@@ -69535,8 +69535,8 @@
           "signature": "(olds: list[ElementSnapshot], news: list[ElementSnapshot]) -> tuple[dict[int, int], set[int], set[int]]",
           "source_location": {
             "column": 0,
-            "end_line": 380,
-            "start_line": 337
+            "end_line": 379,
+            "start_line": 336
           }
         },
         {
@@ -69564,8 +69564,8 @@
           "signature": "(snapshot: ChangeSnapshot, element: ElementSnapshot) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 390,
-            "start_line": 389
+            "end_line": 389,
+            "start_line": 388
           }
         },
         {
@@ -69605,8 +69605,8 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot, old: ElementSnapshot, new: ElementSnapshot) -> list[LocalizedChange]",
           "source_location": {
             "column": 0,
-            "end_line": 437,
-            "start_line": 399
+            "end_line": 439,
+            "start_line": 398
           }
         },
         {
@@ -69646,8 +69646,8 @@
           "signature": "(kind: ChangeKind, snapshot: ChangeSnapshot, element: ElementSnapshot, is_before: bool) -> LocalizedChange",
           "source_location": {
             "column": 0,
-            "end_line": 474,
-            "start_line": 446
+            "end_line": 476,
+            "start_line": 448
           }
         },
         {
@@ -69675,8 +69675,8 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot) -> LocalizedChange",
           "source_location": {
             "column": 0,
-            "end_line": 498,
-            "start_line": 483
+            "end_line": 500,
+            "start_line": 485
           }
         },
         {
@@ -69704,8 +69704,8 @@
           "signature": "(snapshot: ChangeSnapshot, bbox: tuple[int, int, int, int]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 516,
-            "start_line": 507
+            "end_line": 518,
+            "start_line": 509
           }
         },
         {
@@ -69727,8 +69727,8 @@
           "signature": "(change: LocalizedChange) -> LocalizedChange",
           "source_location": {
             "column": 0,
-            "end_line": 528,
-            "start_line": 525
+            "end_line": 530,
+            "start_line": 527
           }
         },
         {
@@ -69750,8 +69750,8 @@
           "signature": "(snapshot: ChangeSnapshot) -> set[tuple[str, int | float]]",
           "source_location": {
             "column": 0,
-            "end_line": 538,
-            "start_line": 537
+            "end_line": 540,
+            "start_line": 539
           }
         }
       ]
@@ -225092,7 +225092,7 @@
       "module": "tests.test_localized_change",
       "path": "tests/test_localized_change.py",
       "source_location": {
-        "end_line": 404,
+        "end_line": 433,
         "start_line": 1
       },
       "symbols": [
@@ -225219,11 +225219,17 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "shift"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "drop"
             }
           ],
           "qualified_name": "grid",
           "return_annotation": null,
-          "signature": "(count, shift = …)",
+          "signature": "(count, shift = …, drop = …)",
           "source_location": {
             "column": 0,
             "end_line": 103,
@@ -225248,7 +225254,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 400,
+            "end_line": 429,
             "start_line": 110
           }
         },
@@ -225349,6 +225355,52 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_tie_is_judged_against_the_best",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LocalizedChangeTest.test_tie_is_judged_against_the_best",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 212,
+            "start_line": 201
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_equal_value_without_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LocalizedChangeTest.test_equal_value_without_key",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 222,
+            "start_line": 220
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_same_id_far_is_not_matched",
           "parameters": [
             {
@@ -225363,8 +225415,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 205,
-            "start_line": 201
+            "end_line": 234,
+            "start_line": 230
           }
         },
         {
@@ -225386,8 +225438,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 218,
-            "start_line": 213
+            "end_line": 247,
+            "start_line": 242
           }
         },
         {
@@ -225409,8 +225461,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 240,
-            "start_line": 226
+            "end_line": 269,
+            "start_line": 255
           }
         },
         {
@@ -225432,8 +225484,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 248
+            "end_line": 297,
+            "start_line": 277
           }
         },
         {
@@ -225455,8 +225507,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 281,
-            "start_line": 276
+            "end_line": 310,
+            "start_line": 305
           }
         },
         {
@@ -225478,8 +225530,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 326,
-            "start_line": 289
+            "end_line": 355,
+            "start_line": 318
           }
         },
         {
@@ -225501,8 +225553,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 342,
-            "start_line": 334
+            "end_line": 371,
+            "start_line": 363
           }
         },
         {
@@ -225524,8 +225576,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 357,
-            "start_line": 350
+            "end_line": 386,
+            "start_line": 379
           }
         },
         {
@@ -225547,8 +225599,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 381,
-            "start_line": 365
+            "end_line": 410,
+            "start_line": 394
           }
         },
         {
@@ -225570,8 +225622,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 400,
-            "start_line": 389
+            "end_line": 429,
+            "start_line": 418
           }
         }
       ]

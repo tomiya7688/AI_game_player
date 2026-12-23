@@ -312,20 +312,19 @@ def _candidate(
 
 
 # {
-#   "責務": {"_is_tied": "1要素の候補の中に区別できない2件があるかを判定する"},
-#   "処理": ["距離順に並べ、距離差が1px以内の範囲でIoU差が0.05以内の組を探す"],
+#   "責務": {"_is_tied": "1要素の1位の候補と区別できない別の候補があるかを判定する"},
+#   "処理": ["IoU降順・距離昇順の1位を選び、他の各候補とのIoU差が0.05以内かつ距離差が1px以内かを調べる"],
 #   "引数": {"scores": "(IoU, 中心距離)の列"},
-#   "戻り値": {"bool": "区別できない組があればTrue"}
+#   "戻り値": {"bool": "1位と区別できない候補があればTrue"}
 # }
 def _is_tied(scores: list[tuple[float, float]]) -> bool:
-    ordered = sorted(scores, key=lambda score: score[1])
-    for index, (overlap, distance) in enumerate(ordered):
-        for other_overlap, other_distance in ordered[index + 1 :]:
-            if other_distance - distance > AMBIGUOUS_DISTANCE_GAP + EPSILON:
-                break
-            if abs(overlap - other_overlap) <= AMBIGUOUS_IOU_GAP + EPSILON:
-                return True
-    return False
+    ordered = sorted(scores, key=lambda score: (-score[0], score[1]))
+    best_overlap, best_distance = ordered[0]
+    return any(
+        best_overlap - overlap <= AMBIGUOUS_IOU_GAP + EPSILON
+        and abs(distance - best_distance) <= AMBIGUOUS_DISTANCE_GAP + EPSILON
+        for overlap, distance in ordered[1:]
+    )
 
 
 # {
@@ -409,11 +408,14 @@ def _diff(
         found.append((ChangeKind.UNOBSERVABLE, "text_unobserved"))
     elif _normalize(old.text) != _normalize(new.text):
         found.append((ChangeKind.TEXT_CHANGED, "text_differs"))
-    if old.value is not None or new.value is not None:
+    if old.value != new.value or (
+        old.value is not None and old.semantic_key != new.semantic_key
+    ):
+        # 値と意味キーが両方一致すれば変化なし。異なる値は意味キーが揃う時だけ比べる
         same_key = old.semantic_key is not None and old.semantic_key == new.semantic_key
         if not same_key or old.value is None or new.value is None:
             found.append((ChangeKind.UNOBSERVABLE, "value_unobserved"))
-        elif old.value != new.value:
+        else:
             found.append((ChangeKind.VALUE_CHANGED, "value_differs"))
     return [
         LocalizedChange(
