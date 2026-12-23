@@ -97,6 +97,8 @@ Stop、rearmによる世代変更、ESCALATE、target loss、例外は終了条�
 
 #664/#665→#666→#667の順に接続します。UI単体smoke、Core契約、bridge契約、実入力E2Eは別の証拠です。利用者にCargo/CMake/MSVC/Python/Node/SDKの手動導入を要求しない配布は #149、Qt実物のinventory/noticeは #228、DLL改変版の差替えは #663 です。資料入口と日本語図は #606 を再利用します。
 
+#667の実入力権について、Broker/Guardianの責務、押下台帳の生存、Stop順序は[Issue #705の設計記録](../design/issue-705-input-broker.md)にまとめています（未実装）。
+
 ## 今回の統合作業の監査（2026-11-01時点）
 
 他担当のworktreeや未コミットファイルを変更せず、rootと担当へ本決定を通知しました。過去の実プレイ証拠の基準commitを未来のRust実装へ書き換えません。
