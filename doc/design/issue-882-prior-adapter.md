@@ -1,8 +1,9 @@
-Spec-Status: BLOCKED（本書の型と規則は確定しました。実装は#877の統合と#878の設計の後です）。
-Depends-On: #877（state class・意味カテゴリ・Trigger。未マージ）、#878（StrategicPriorの設計書なし）。参照: #875・#879（未実装）。
+Spec-Status: BLOCKED（本書の統合規則は確定しました。実装は#878のマージ後です）。
+Depends-On: #877（state class・意味カテゴリ・Trigger。マージ済み、PR #1070）、#878（`StrategicPrior`等の設計と実装）。
+設計書は`doc/design/issue-878-strategic-prior.md`で、PR #1082は未マージです。参照: #875・#879（未実装）。
 Decision-Gaps: (1) 重みとTTLの数値は#881で決めます。(2) Goal IDの正本は未定義です。(3) 保存期間は#225・#18で決めます。
 (4) #875の失効規則の文言を本書へ合わせる必要があります。(5) verified効果を渡す本番の呼出し元がありません。
-Last-Checked: 2026-12-22
+Last-Checked: 2026-12-23
 Parent: #866（子C、D5）。関連: #531、#419、#878。
 
 # Issue #882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型
@@ -10,7 +11,7 @@ Parent: #866（子C、D5）。関連: #531、#419、#878。
 ## 要約
 
 - 目的: マクロ判断のpriorを、Knowledgeと同じ投影経路で1回だけ判断へ反映します。判断と結果を`macro_decision`として記録します。
-- 結論1: `KnowledgeFeatureAdapter`に、型付きの一時evidence（`EphemeralEvidence`）の入力を1つ足します。別の注入経路は作りません。
+- 結論1: `KnowledgeFeatureAdapter`に、#878が定義する一時evidence（`strategic_prior.EphemeralEvidence`）の入力を足します。別の注入経路は作りません。
 - 結論2: priorの重みは、直列化されない部分に持ちます。Trace・モデル要求・記録には重みを書きません。
 - 結論3: `macro_decision`は、専用のJSONLへExperience eventの形で追記します。自由文の項目はありません。
 - 結論4: 学習への帰属は、`knowledge.action_outcome`の任意項目`macro_prior_id`で行います。
@@ -45,10 +46,13 @@ Parent: #866（子C、D5）。関連: #531、#419、#878。
 | verified効果の供給 | `runtime/session_composition.py` 627〜643行 | 引数で受け取れます。`src`内で値を渡す呼出し元は見つかりません（rgで確認） |
 | Experience event | `experience.py` 101〜127行 | `event_type`は小文字の識別子、payloadはJSON objectです |
 
-次は`src`にありません。`StrategicPrior`、`PriorCompiler`、`MacroProvider`、`macro_decision`です。
-`SemanticCategory`（9値）、`StateClassifier`、`TriggerReason`は、未マージの`claude/issue-877-macro-trigger`にあります。
+次は`origin/main`にありません。`StrategicPrior`、`PriorCompiler`、`EphemeralEvidence`、`MacroProvider`、`macro_decision`です。
+`StrategicPrior`・`PriorCompiler`・`EphemeralEvidence`は、未マージの`claude/issue-878-strategic-prior`にあります。
+場所は`src/ai_game_player/strategic_prior.py`と`prior_compiler.py`です。
+マージ済みの#877（PR #1070）に、`SemanticCategory`（`candidate_category.py`）と`StateClassifier`（`state_class.py`）があります。
+`TriggerReason`と`MacroTriggerMonitor`は`macro_trigger.py`にあります。
 `StateClassifier`のclass名（`state-000001`の形）は、instanceごと・実行中だけ有効です。
-[#875の設計](https://github.com/tomiya7688/AI_game_player/issues/875)は未マージのブランチにあります。
+[#875の設計](https://github.com/tomiya7688/AI_game_player/issues/875)は、未マージのブランチにあります。
 本書は、そこで#882へ委ねられた3点（項目と型、redact対象、`goal_ref`）を決めます。
 
 ## 構成と処理の流れ
@@ -77,27 +81,19 @@ flowchart LR
 
 ## 型と上限
 
-### EphemeralEvidence（一時evidence）
+### EphemeralEvidence（一時evidence）の利用
 
-永続の`KnowledgeSnapshot`のschemaには入れません。変更不能な値です。
+型と作成は#878の担当です。正は`src/ai_game_player/strategic_prior.py`の`EphemeralEvidence`と`active_evidence(prior, current, now_ms, terminal)`です。
+設計書は`doc/design/issue-878-strategic-prior.md`です。
+本書の#882は、その型を受け取ってAdapterで合成する側です。型の定義と作成の規則は、ここには書き直しません。
 
-| フィールド | 型 | 上限・規則 |
-|---|---|---|
-| `prior_id` | str | `macro.`と32桁の16進。乱数で採番します |
-| `request_id` | str | 小文字の識別子、128文字まで |
-| `provenance` | str | `macro`固定 |
-| `category_weights` | `tuple[tuple[SemanticCategory, float], ...]` | 重複があれば拒否、8件まで（`unknown`は不可）、値は[-1,1]。禁止と重なるカテゴリは禁止を優先 |
-| `forbidden_categories` | `frozenset[SemanticCategory]` | 8件まで（`unknown`は不可） |
-| `state_class` | str | #877の値、64文字まで |
-| `episode_generation` | int | 0以上 |
-| `goal_ref` | str | 不透明な参照、128文字まで。空文字を許します。メモリ上だけに置きます |
-| `turn_id` | `str \| None` | 小文字の識別子、128文字まで |
-| `expires_at_ms` | int | 単調時計の時刻。TTLは1〜600000ms（数値は#881） |
-
-- `StrategicPrior`（#878）の結び付け情報を、この型へ写します。`StrategicPrior`本体は#878が定義します。
-- 入力は[#443の出力schema](issue-443-claude-cli-judge.md)です。`preferred_categories`と`avoid_categories`を使います。
-- `preferred`を正の重み、`avoid`を負の重み、禁止フラグを`forbidden_categories`へ写します。
-- `reason`の自由文は、この型へ入れません。
+- 永続の`KnowledgeSnapshot`のschemaには入れません。変更不能な値です。
+- 使うフィールドは次のとおりです。
+  `prior_id`、`provenance`（`macro`固定）、`category_weights`（カテゴリと重みの組。重みは[-1,1]）、
+  `forbidden_categories`、`state_class`、`episode_generation`、`goal_ref`（メモリ上だけに置きます）、`turn_id`、`expires_at_ms`。
+- `category_weights`の正の重みは`preferred_categories`、負の重みは`avoid_categories`から#878が作ります。
+  #882はその値を使います。
+- `reason`の自由文は、この型に入りません。
 
 ### Adapterの入力
 
@@ -105,11 +101,14 @@ flowchart LR
 
 | 引数 | 型 | 内容 |
 |---|---|---|
-| `ephemeral_source` | `Callable[[], EphemeralEvidence \| None]` | 有効候補のpriorを返します |
+| `ephemeral_source` | `Callable[[MacroBinding \| None], EphemeralEvidence \| None]` | 現在の結び付けに有効なpriorを返します |
 | `binding_source` | `Callable[[ScreenObservation], MacroBinding \| None]` | 現在の`state_class`・`episode_generation`・`goal_ref`・`turn_id`を返します |
 
 - `MacroBinding`は、上の4項目だけを持つ値です。
-- `state_class`は、Triggerの監視と同じ`StateClassifier`のinstanceで算出します。
+- `ephemeral_source`の実体は`PriorHolder`です。#878の`active_evidence(prior, current, now_ms, terminal)`を呼びます。
+- `now_ms`は、priorの提出時と同じ単調時計（ミリ秒）を`PriorHolder`へ注入して得ます。
+- `terminal`は、観測の終局判定をセッション側が`PriorHolder`へ通知した値です。
+- `state_class`は、生の分類値ではなく、#877の`MacroTriggerMonitor`の`confirmed_state_class`を使います。空（未確定）の時は、`current`を`None`にします。場面の変化は連続2観測で確定するため、確定前の1観測ではpriorは有効のままです（#878の規則）。
 - priorは、4項目がすべて一致し、TTL内の場合だけ使います。
 - priorの評価は、Knowledgeのscopeの照合と別の`try`で行います。片方の失敗で、他方を失いません。
 - `LightAdaptationRunner`が作るAdapterにも、同じ2つの引数を渡します。
@@ -243,9 +242,9 @@ flowchart LR
 | 担当 | 持つもの | 持たないもの |
 |---|---|---|
 | #877 | state class、意味カテゴリ、Trigger | priorの保持と反映 |
-| #878 | 応答の検証、`StrategicPrior`の作成 | Adapter、記録 |
+| #878 | 応答の検証、`StrategicPrior`・`EphemeralEvidence`の定義と作成（`active_evidence`） | Adapter、記録 |
 | #879 | 呼出し制御、`status`と`error_code` | priorの重み |
-| #882（本書） | `EphemeralEvidence`、合成、投影の出口、`macro_decision`、帰属 | 応答の検証、Safety |
+| #882（本書） | Adapterへの統合、合成、投影の出口、`macro_decision`、帰属 | 応答の検証、`EphemeralEvidence`の定義、Safety |
 | Adapter | 結び付けの照合と合成 | 記録、呼出し、昇格 |
 | Recorder | 追記と対応表 | 判断への反映 |
 | Builder・Gate | verifiedな`action_outcome`からの学習 | `macro_decision`の読取り |
@@ -316,9 +315,9 @@ data inventoryの既存testは、writerの登録後に通ることを条件に�
 
 本書は実装しません。実装Issueは、次の順で小さく分けられます。
 
-1. `OPTIONAL_FIELDS`へ`macro_prior_id`を足し、Builderの集計が変わらないことを試験します。#877と#878を待たずに実装できます。
-2. `macro_decision`の型、writer、`data_inventory.json`の区分。意味カテゴリの型は#877を待ちます。
-3. `EphemeralEvidence`とAdapter・投影・Baselineの拡張。#877の統合後に実装できます。
+1. `OPTIONAL_FIELDS`へ`macro_prior_id`を足し、Builderの集計が変わらないことを試験します。#878を待たずに実装できます。
+2. `macro_decision`の型、writer、`data_inventory.json`の区分。意味カテゴリの型は#877でマージ済みです。
+3. `EphemeralEvidence`を受け取るAdapter・投影・Baselineの拡張。#878のマージ後に実装できます。
 4. `PriorHolder`とSessionへの接続。#878と#879の後です。
 
 残件は次のとおりです。
