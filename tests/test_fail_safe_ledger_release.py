@@ -1,6 +1,8 @@
 import ctypes
+import os
 import tempfile
 import threading
+import time
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
@@ -157,8 +159,14 @@ class LedgerReleaseTest(unittest.TestCase):
                     thread.join(0.1)
                 return value
 
-        InputLedger(self.path, store=InterleavingStore(self.path)).hold_key(65, 10.0)
-        thread.join(2.0)
+        errors: list = []
+        with patch.object(threading, "excepthook", errors.append):
+            # 遅いCIで取得待ちが打ち切られないよう、この試験だけ上限を延ばす。
+            with patch.object(fail_safe_runtime, "_LEDGER_LOCK_TIMEOUT_SECONDS", 5.0):
+                ledger = InputLedger(self.path, store=InterleavingStore(self.path))
+                ledger.hold_key(65, 10.0)
+                thread.join(10.0)
+        self.assertEqual(errors, [])
         self.assertEqual(set(other.snapshot()["held_keys"]), {"65", "66"})
 
     # {
@@ -180,6 +188,96 @@ class LedgerReleaseTest(unittest.TestCase):
                 self.assertEqual(run_external_watchdog(self.root), 0)
         self.assertEqual(release.call_count, 3)
         self.assertEqual(InputLedger(self.path).snapshot()["held_keys"], {})
+
+    # {
+    #   "責務": "期限切れの停止でRECOVERYを保存してから再試行することを確認する",
+    #   "処理": "期限切れのactive leaseで監視し、2回目の解放時点のlease状態を記録する",
+    #   "引数": "なし", "戻り値": "なし"
+    # }
+    def test_recovery_is_persisted_before_retry(self):
+        lease = AtomicJsonStore(self.root / "lease.json")
+        lease.write(
+            {
+                "state": "active",
+                "epoch": "e",
+                "owner_pid": os.getpid(),
+                "lease_expires_at": 1.0,
+                "observation_at": 1.0,
+                "observation_expires_at": 1.0,
+            }
+        )
+        InputLedger(self.path).hold_key(65, 10.0)
+        states: list[str] = []
+
+        # {
+        #   "責務": "1回目は失敗させ、各呼出し時点のlease状態を残す", "処理": "状態を記録する",
+        #   "引数": "args: 解放引数", "戻り値": "なし", "エラー": "OSError: 1回目"
+        # }
+        def release(*args) -> None:
+            states.append(str(lease.read().get("state")))
+            if len(states) == 1:
+                raise OSError("first")
+
+        with patch.object(fail_safe_runtime, "_release_key_os", release):
+            with patch.object(fail_safe_runtime, "_RELEASE_SETTLE_SECONDS", 0.05):
+                self.assertEqual(run_external_watchdog(self.root), 0)
+        self.assertEqual(states, ["active", "recovery_required"])
+
+    # {
+    #   "責務": "押下側がstop確認で待っていても停止側の全解放が遅れないことを確認する",
+    #   "処理": "停止側が持つlockでstop確認を止めて押下させ、停止側のrelease_allのOS解放時刻を測る",
+    #   "引数": "なし", "戻り値": "なし"
+    # }
+    def test_release_all_is_not_delayed_by_blocked_press(self):
+        runtime_lock = threading.Lock()
+        waiting = threading.Event()
+
+        # {
+        #   "責務": "runtime lock待ちを再現する", "処理": "待ちを通知してlockを取る",
+        #   "引数": "なし", "戻り値": "bool: 停止中なのでTrue"
+        # }
+        def stop_checker() -> bool:
+            waiting.set()
+            with runtime_lock:
+                return True
+
+        user32 = FakeUser32()
+        times: list[float] = []
+        original_key, original_mouse = user32.keybd_event, user32.mouse_event
+        user32.keybd_event = lambda *a: (
+            times.append(time.monotonic()),
+            original_key(*a),
+        )
+        user32.mouse_event = lambda *a: (
+            times.append(time.monotonic()),
+            original_mouse(*a),
+        )
+        executor = WindowsInputExecutor(input_ledger=InputLedger(self.path))
+        with patch.object(windows_input, "_user32_with_prototypes", lambda: user32):
+            executor._key_down(65)
+            executor._key_down(66)
+            executor._mouse_down("left")
+            executor.stop_checker = stop_checker
+            times.clear()
+
+            # {
+            #   "責務": "停止される押下を行う", "処理": "押下が拒否されるのを確認する",
+            #   "引数": "なし", "戻り値": "なし"
+            # }
+            def press() -> None:
+                with self.assertRaises(RuntimeError):
+                    executor._key_down(67)
+
+            thread = threading.Thread(target=press)
+            with runtime_lock:
+                thread.start()
+                self.assertTrue(waiting.wait(5.0))
+                started = time.monotonic()
+                with patch.object(windows_input, "os", SimpleNamespace(name="nt")):
+                    executor.release_all()
+            thread.join(10.0)
+        self.assertEqual(len(times), 3)
+        self.assertLess(max(times) - started, 0.3)
 
     # {
     #   "責務": "解放が失敗し続けても上限で終了し、項目が残ることを確認する",

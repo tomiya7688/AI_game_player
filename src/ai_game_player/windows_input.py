@@ -243,6 +243,13 @@ class WindowsInputExecutor:
                 "selected target window now belongs to a different process"
             )
 
+    # {
+    #   "責務": "このExecutorが保持する入力をすべて解放する",
+    #   "処理": "全件のOS解放を先に送り、解放できた分の台帳記録を後でまとめて消す。停止側と押下側のlock待ちで解放を遅らせない",
+    #   "引数": "なし",
+    #   "戻り値": "なし",
+    #   "エラー": "OS解放の失敗は送出し、解放できていない記録は台帳に残す"
+    # }
     def release_all(self) -> None:
         if os.name != "nt":
             self._held_keys.clear()
@@ -253,10 +260,21 @@ class WindowsInputExecutor:
                 except Exception:
                     pass
             return
-        for virtual_key in tuple(self._held_keys):
-            self._key_up(virtual_key)
-        for button in tuple(self._held_mouse):
-            self._mouse_up(button)
+        # 台帳の排他待ちで後続の解放が遅れないよう、OSへの解放をすべて送ってから記録を消す。
+        keys: list[int] = []
+        buttons: list[str] = []
+        try:
+            for virtual_key in tuple(self._held_keys):
+                self._key_up(virtual_key, record=False)
+                keys.append(virtual_key)
+            for button in tuple(self._held_mouse):
+                self._mouse_up(button, record=False)
+                buttons.append(button)
+        finally:
+            for virtual_key in keys:
+                self._ledger_release_key(virtual_key)
+            for button in buttons:
+                self._ledger_release_mouse(button)
 
     # {
     #   責務: [_execute_click: 対象ウィンドウの座標を指定方式でクリックする]
@@ -420,11 +438,11 @@ class WindowsInputExecutor:
     # {
     #   責務: [_key_up: 選択した入力方式でキー解放を送り、成功後にheld状態を消す]
     #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する]
-    #   引数: [virtual_key: Windowsが定義する解放対象の仮想キーコード]
+    #   引数: [virtual_key: Windowsが定義する解放対象の仮想キーコード, record: 解放後に台帳記録を消すか]
     #   戻り値: []
     #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。キー残留の可能性とSession停止を示す]
     # }
-    def _key_up(self, virtual_key: int) -> None:
+    def _key_up(self, virtual_key: int, *, record: bool = True) -> None:
         user32 = _user32_with_prototypes()
         released = False
         try:
@@ -442,7 +460,8 @@ class WindowsInputExecutor:
         finally:
             if released:
                 self._held_keys.discard(virtual_key)
-                self._ledger_release_key(virtual_key)
+                if record:
+                    self._ledger_release_key(virtual_key)
 
     # {
     #   責務: [_mouse_down: owned ledgerを登録してからマウス押下APIを呼ぶ]
@@ -468,11 +487,11 @@ class WindowsInputExecutor:
     # {
     #   責務: [_mouse_up: 選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す]
     #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する]
-    #   引数: [button: held状態に記録した解放対象のマウスボタン名]
+    #   引数: [button: held状態に記録した解放対象のマウスボタン名, record: 解放後に台帳記録を消すか]
     #   戻り値: []
     #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。解放失敗時はSession停止を促す]
     # }
-    def _mouse_up(self, button: str) -> None:
+    def _mouse_up(self, button: str, *, record: bool = True) -> None:
         released = False
         try:
             if self.input_mode == "window_message":
@@ -490,7 +509,8 @@ class WindowsInputExecutor:
             if released:
                 self._held_mouse.discard(button)
                 self._held_mouse_lparams.pop(button, None)
-                self._ledger_release_mouse(button)
+                if record:
+                    self._ledger_release_mouse(button)
 
     # {
     #   "責務": "押下の記録とOS押下を、watchdogの解放が割り込めない区間にする",
