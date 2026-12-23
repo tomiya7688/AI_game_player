@@ -1,3 +1,8 @@
+## 2026-12-24 WGC契約試験の間欠失敗の診断を追加
+
+- CIの失敗4件は、すべて2回目以降の `kadoka_wgc_open_window` で起きていました。失敗したAPIは未特定です。起動の各段階、`open_window` の例外、試験のクラッシュ位置を出力するようにしました。
+- 失敗そのものは未修正です。ローカルではaccess violationとframeのtimeoutも確認しました。[設計](design/wgc-capture-test-flake.md)。
+
 ## 2026-12-20 Unix向け完了チェック
 
 - 既存の `finish_task.sh` と `finish_task.bat` の対応・失敗時停止を検証し、Unixでの実行手順を明記。実行手順と検証範囲は[設計](design/finish-task-shell.md)を参照。

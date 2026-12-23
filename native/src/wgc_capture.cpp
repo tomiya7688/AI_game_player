@@ -258,18 +258,31 @@ struct WgcSessionState {
 
     // {
     //   責務: [initialize_capture: workerのMTA apartmentで選択HWNDのWGC resourcesを作る]
+    //   処理: [起動の各段階を順に実行し、失敗した段階名とHRESULTをstderrへ記録して例外を送出する]
     //   引数: [target_window: capture対象のHWND]
     //   戻り値: [void: 成功時にcapture_sessionがframe取得を開始する]
     // }
     void initialize_capture(HWND target_window) {
         window = target_window;
-        capture_item = create_capture_item(target_window);
-        frame_pool_size = capture_item.Size();
+        capture_item = run_capture_operation("CreateForWindow", [target_window] {
+            return create_capture_item(target_window);
+        });
+        frame_pool_size = run_capture_operation("CaptureItem.Size", [this] {
+            return capture_item.Size();
+        });
         if (frame_pool_size.Width <= 0 || frame_pool_size.Height <= 0) {
+            std::fprintf(
+                stderr,
+                "WGC CaptureItem.Size invalid: width=%ld height=%ld\n",
+                static_cast<long>(frame_pool_size.Width),
+                static_cast<long>(frame_pool_size.Height)
+            );
             throw winrt::hresult_error(E_INVALIDARG);
         }
 
-        capture_device = create_capture_device(native_device);
+        capture_device = run_capture_operation("CreateCaptureDevice", [this] {
+            return create_capture_device(native_device);
+        });
         // {
         //   理由: [CreateFreeThreadedを実行する現在のMTA workerからStatics2 factoryを取得してframe poolを作る]
         // }
@@ -279,16 +292,27 @@ struct WgcSessionState {
             winrt::Windows::Graphics::Capture::IDirect3D11CaptureFramePoolStatics2
         >(frame_pool_factory_error);
         if (!frame_pool_factory) {
+            std::fprintf(
+                stderr,
+                "WGC operation 'FramePool.Factory' failed with HRESULT 0x%08lX\n",
+                static_cast<unsigned long>(frame_pool_factory_error.code().value)
+            );
             throw frame_pool_factory_error;
         }
-        frame_pool = frame_pool_factory.CreateFreeThreaded(
-            capture_device,
-            kCapturePixelFormat,
-            kCaptureFramePoolBufferCount,
-            frame_pool_size
-        );
-        capture_session = frame_pool.CreateCaptureSession(capture_item);
-        capture_session.StartCapture();
+        frame_pool = run_capture_operation("FramePool.CreateFreeThreaded", [this, &frame_pool_factory] {
+            return frame_pool_factory.CreateFreeThreaded(
+                capture_device,
+                kCapturePixelFormat,
+                kCaptureFramePoolBufferCount,
+                frame_pool_size
+            );
+        });
+        capture_session = run_capture_operation("FramePool.CreateCaptureSession", [this] {
+            return frame_pool.CreateCaptureSession(capture_item);
+        });
+        run_capture_operation("CaptureSession.StartCapture", [this] {
+            capture_session.StartCapture();
+        });
     }
 
     // {
@@ -301,6 +325,11 @@ struct WgcSessionState {
         WinRtApartmentScope apartment;
         try {
             if (FAILED(apartment.status())) {
+                std::fprintf(
+                    stderr,
+                    "WGC operation 'RoInitialize' failed with HRESULT 0x%08lX\n",
+                    static_cast<unsigned long>(apartment.status())
+                );
                 throw winrt::hresult_error(apartment.status());
             }
             initialize_capture(target_window);
@@ -651,6 +680,7 @@ int32_t kadoka_wgc_is_supported(uint32_t* out_supported) {
 
 // {
 //   責務: [kadoka_wgc_open_window: 選択HWND専用のWGC sessionを作成してNative Runtimeが所有する]
+//   処理: [入力とOS対応を確認してsessionを起動し、例外はstatus codeへ変換する前に理由をstderrへ記録する]
 //   引数: [runtime: 初期化済みNative Runtime handle, window_handle: capture対象HWND, out_session: 新しいsessionの出力先]
 //   戻り値: [int32_t: session作成結果のstatus code]
 // }
@@ -684,8 +714,20 @@ int32_t kadoka_wgc_open_window(
         *out_session = session;
         return KADOKA_RUNTIME_STATUS_OK;
     } catch (const std::bad_alloc&) {
+        std::fprintf(stderr, "WGC open_window failed: allocation failure\n");
         return KADOKA_RUNTIME_STATUS_ALLOCATION_FAILED;
+    } catch (const winrt::hresult_error& error) {
+        std::fprintf(
+            stderr,
+            "WGC open_window failed with HRESULT 0x%08lX\n",
+            static_cast<unsigned long>(error.code().value)
+        );
+        return KADOKA_RUNTIME_STATUS_CAPTURE_FAILED;
+    } catch (const std::exception& error) {
+        std::fprintf(stderr, "WGC open_window failed: %s\n", error.what());
+        return KADOKA_RUNTIME_STATUS_CAPTURE_FAILED;
     } catch (...) {
+        std::fprintf(stderr, "WGC open_window failed with unknown exception\n");
         return KADOKA_RUNTIME_STATUS_CAPTURE_FAILED;
     }
 }
