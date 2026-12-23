@@ -57,20 +57,25 @@ class ReadinessReport:
 
 
 # {"責務":"Packet本文を行に分け、コードフェンスの内側かどうかを付けて返す",
-#  "処理":["各行がフェンスの開始・終了かを判定する","フェンス内の行にはtrueを付ける"],
+#  "処理":["開始フェンスの文字と長さを覚える","同じ文字で開始の長さ以上の行だけを終了として扱う","フェンス内の行にはtrueを付ける"],
 #  "引数":{"lines":"本文を改行で分けた行の列"},
 #  "戻り値":{"marked":"(行, フェンス内かどうか) の列"}}
 def _mark_fences(lines):
     marked = []
+    # 開始フェンスの (文字, 長さ)。None のときはフェンスの外
     fence = None
     for line in lines:
         match = FENCE.match(line)
         if fence is None and match:
-            fence = match.group(1)[0]
+            fence = (match.group(1)[0], len(match.group(1)))
             marked.append((line, True))
             continue
         if fence is not None:
-            if match and match.group(1)[0] == fence:
+            if (
+                match
+                and match.group(1)[0] == fence[0]
+                and len(match.group(1)) >= fence[1]
+            ):
                 fence = None
             marked.append((line, True))
             continue

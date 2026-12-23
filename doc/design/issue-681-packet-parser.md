@@ -43,6 +43,7 @@
 
 1. サイズ: UTF-8 のバイト長が 65536 を超えたら `OVERSIZE`。以降の解析はせず、`executable=False`。65536 ちょうどは解析する。
 2. metadata: 先頭から最初の 「## 」 見出しより前の行だけを対象にする。コードフェンス内と `>` 引用行は無視する。`Key: value` 形式の行を読む。
+   - コードフェンスは開始の文字（` か ~）と長さを覚え、同じ文字で開始の長さ以上の行だけで閉じる。例: 4個のバッククォートの中にある3個のバッククォート行では閉じず、その中の `## ` 行は見出し・節として数えない。
    - 必須キー: `Spec-Status` / `Recommended-Agent` / `Reasoning-Effort` / `Depends-On` / `Decision-Gaps`。
    - `Spec-Status` 未指定は `UNREVIEWED`。状態は `READY` / `BLOCKED` / `DESIGN_NEEDED` / `RESEARCH` のみ許可し、未知の値は `INVALID`。
    - `Decision-Gaps` 未指定は `NEEDS_REVIEW`。値が `none` 以外も `NEEDS_REVIEW`。

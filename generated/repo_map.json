@@ -298671,7 +298671,7 @@
       "module": "tests.test_spec_readiness",
       "path": "tests/test_spec_readiness.py",
       "source_location": {
-        "end_line": 166,
+        "end_line": 182,
         "start_line": 1
       },
       "symbols": [
@@ -298727,14 +298727,14 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "ParsePacketTest",
+          "name": "TestParsePacket",
           "parameters": [],
-          "qualified_name": "ParsePacketTest",
+          "qualified_name": "TestParsePacket",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 162,
+            "end_line": 178,
             "start_line": 34
           }
         },
@@ -298752,7 +298752,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_ready_packet_is_executable",
+          "qualified_name": "TestParsePacket.test_ready_packet_is_executable",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298775,7 +298775,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_blocked_packet_is_not_executable",
+          "qualified_name": "TestParsePacket.test_blocked_packet_is_not_executable",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298798,7 +298798,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_quoted_ready_is_not_adopted",
+          "qualified_name": "TestParsePacket.test_quoted_ready_is_not_adopted",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298821,7 +298821,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_duplicate_state_is_invalid",
+          "qualified_name": "TestParsePacket.test_duplicate_state_is_invalid",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298844,7 +298844,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_unknown_state_is_invalid",
+          "qualified_name": "TestParsePacket.test_unknown_state_is_invalid",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298867,7 +298867,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_dependencies_are_parsed_in_order",
+          "qualified_name": "TestParsePacket.test_dependencies_are_parsed_in_order",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298890,7 +298890,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_bad_dependencies_are_rejected",
+          "qualified_name": "TestParsePacket.test_bad_dependencies_are_rejected",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298913,7 +298913,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_size_boundary",
+          "qualified_name": "TestParsePacket.test_size_boundary",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298936,7 +298936,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_empty_required_section_is_missing",
+          "qualified_name": "TestParsePacket.test_empty_required_section_is_missing",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298959,7 +298959,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_section_suffix_is_allowed",
+          "qualified_name": "TestParsePacket.test_section_suffix_is_allowed",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -298982,7 +298982,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_open_decision_gap_needs_review",
+          "qualified_name": "TestParsePacket.test_open_decision_gap_needs_review",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -299005,7 +299005,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_missing_decision_gaps_needs_review",
+          "qualified_name": "TestParsePacket.test_missing_decision_gaps_needs_review",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -299028,7 +299028,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_japanese_negation_is_not_rejected_by_grep",
+          "qualified_name": "TestParsePacket.test_japanese_negation_is_not_rejected_by_grep",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -299051,7 +299051,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_reasons_follow_fixed_order",
+          "qualified_name": "TestParsePacket.test_reasons_follow_fixed_order",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -299074,7 +299074,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_agent_and_effort_must_match",
+          "qualified_name": "TestParsePacket.test_agent_and_effort_must_match",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -299097,13 +299097,59 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_fenced_heading_is_not_a_section",
+          "qualified_name": "TestParsePacket.test_fenced_heading_is_not_a_section",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
             "end_line": 145,
             "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_shorter_fence_inside_longer_fence_does_not_close_it",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestParsePacket.test_shorter_fence_inside_longer_fence_does_not_close_it",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 155,
+            "start_line": 147
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_char_fence_of_opening_length_closes_it",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestParsePacket.test_same_char_fence_of_opening_length_closes_it",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 157
           }
         },
         {
@@ -299120,13 +299166,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_report_is_frozen",
+          "qualified_name": "TestParsePacket.test_report_is_frozen",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 150,
-            "start_line": 147
+            "end_line": 166,
+            "start_line": 163
           }
         },
         {
@@ -299143,13 +299189,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ParsePacketTest.test_hundred_inputs_time_and_peak_memory",
+          "qualified_name": "TestParsePacket.test_hundred_inputs_time_and_peak_memory",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 162,
-            "start_line": 152
+            "end_line": 178,
+            "start_line": 168
           }
         }
       ]
@@ -359116,7 +359162,7 @@
       "module": "tools.spec_readiness",
       "path": "tools/spec_readiness.py",
       "source_location": {
-        "end_line": 252,
+        "end_line": 257,
         "start_line": 1
       },
       "symbols": [
@@ -359161,7 +359207,7 @@
           "signature": "(lines)",
           "source_location": {
             "column": 0,
-            "end_line": 78,
+            "end_line": 83,
             "start_line": 63
           }
         },
@@ -359190,8 +359236,8 @@
           "signature": "(heading, name)",
           "source_location": {
             "column": 0,
-            "end_line": 88,
-            "start_line": 85
+            "end_line": 93,
+            "start_line": 90
           }
         },
         {
@@ -359213,8 +359259,8 @@
           "signature": "(marked)",
           "source_location": {
             "column": 0,
-            "end_line": 114,
-            "start_line": 95
+            "end_line": 119,
+            "start_line": 100
           }
         },
         {
@@ -359236,8 +359282,8 @@
           "signature": "(value)",
           "source_location": {
             "column": 0,
-            "end_line": 133,
-            "start_line": 121
+            "end_line": 138,
+            "start_line": 126
           }
         },
         {
@@ -359259,8 +359305,8 @@
           "signature": "(marked)",
           "source_location": {
             "column": 0,
-            "end_line": 153,
-            "start_line": 140
+            "end_line": 158,
+            "start_line": 145
           }
         },
         {
@@ -359282,8 +359328,8 @@
           "signature": "(sections)",
           "source_location": {
             "column": 0,
-            "end_line": 176,
-            "start_line": 160
+            "end_line": 181,
+            "start_line": 165
           }
         },
         {
@@ -359305,8 +359351,8 @@
           "signature": "(body: str) -> ReadinessReport",
           "source_location": {
             "column": 0,
-            "end_line": 252,
-            "start_line": 183
+            "end_line": 257,
+            "start_line": 188
           }
         }
       ]

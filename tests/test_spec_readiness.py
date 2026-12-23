@@ -144,6 +144,22 @@ class TestParsePacket(unittest.TestCase):
         for name in ("入出力", "手順", "テスト", "完了条件"):
             self.assertIn(f"MISSING_SECTION:{name}", report.reasons)
 
+    def test_shorter_fence_inside_longer_fence_does_not_close_it(self):
+        # 開始が4個のバッククォートなので、中の3個の行では閉じず、後ろの見出しは節として数えない
+        body = packet(
+            sections={"成果物": "````\n```\n## 入出力\n## 手順\n## テスト\n## 完了条件"}
+        )
+        report = sr.parse_packet(body)
+        self.assertEqual(report.status, "MISSING_SECTION")
+        for name in ("入出力", "手順", "テスト", "完了条件"):
+            self.assertIn(f"MISSING_SECTION:{name}", report.reasons)
+
+    def test_same_char_fence_of_opening_length_closes_it(self):
+        # 同じ文字で開始の長さ（4個）と同じ行で閉じ、後ろの見出しは節として数える
+        body = packet(sections={"成果物": "````\n```\n## 入出力\n````\n本文です。"})
+        report = sr.parse_packet(body)
+        self.assertNotIn("MISSING_SECTION:入出力", report.reasons)
+
     def test_report_is_frozen(self):
         report = sr.parse_packet(packet())
         with self.assertRaises(AttributeError):
