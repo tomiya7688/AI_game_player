@@ -555,12 +555,23 @@ class TriggerAndLimitTest(RetentionHarness):
 
     # {"責務": "close後のmaybe_collectが自己deadlockせず見送りを返すことを固定する。", "処理": "close後の呼出しを別のdaemon threadで行い、期限内の終了と理由を確かめる。", "引数": {}, "戻り値": []}
     def test_t7_collect_after_close_returns_without_deadlock(self) -> None:
-        self.adapter.close_session()
+        # deadlock再発時は後片付けのclose_sessionも同じlockで止まるため、
+        # cleanupを登録しないadapterを直接作り、daemon threadで呼ぶ
+        adapter = RuntimeRetentionAdapter(
+            self.collector,
+            self.admission,
+            self.composite,
+            self.trigger,
+            session_id=SESSION,
+            clock=self.clock,
+            pins=self.pins,
+            background=False,
+        )
+        adapter.close_session()
         results: list = []
-        # deadlockが再発してもtest runが止まらないようdaemon threadで呼ぶ
         caller = threading.Thread(
             target=lambda: results.append(
-                self.adapter.maybe_collect(RetentionTrigger.PERSIST_COUNT)
+                adapter.maybe_collect(RetentionTrigger.PERSIST_COUNT)
             ),
             daemon=True,
         )

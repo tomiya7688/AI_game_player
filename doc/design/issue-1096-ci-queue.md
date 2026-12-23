@@ -22,7 +22,7 @@ CI が止まると、人間に近い判断を作る変更の検証が進みま�
 
 ### deadlock の修正
 
-`_state_lock` 内では状態を読むだけにします。skip の計数は lock を放してから行います。回帰試験は close 後の呼出しを daemon thread で行い、5秒以内の終了を確かめます。
+`_state_lock` 内では状態を読むだけにします。skip の計数は lock を放してから行います。回帰試験は close 後の呼出しを daemon thread で行い、5秒以内の終了を確かめます。後片付けが同じ lock で止まらないように、この試験の adapter は cleanup を登録しません。
 
 ### job の時間上限
 
@@ -42,6 +42,8 @@ CI が止まると、人間に近い判断を作る変更の検証が進みま�
 全 workflow の group は workflow、event、ref です。`cancel-in-progress` は main 以外だけ true です。event を含むため、push の実行と pull_request の実行は互いを取り消しません。
 
 マージゲートは、PR head の push と pull_request のそれぞれで最新の実行を読みます。取り消されるのは同じ ref の古い実行だけです。トリガーと必須チェックは変えません。
+
+手動起動の windows-long-comparison も、main 以外の同じ ref で続けて起動すると前の測定を取り消します。
 
 main では実行中の run を取り消しません。ただし GitHub は同じ group の待機 run を1件だけ残します。main へのマージが続くと、間の待機 run は cancelled になります。最新の commit の検証は残ります。
 
