@@ -15,6 +15,7 @@ NEW_MAIN = "b" * 40
 SECTIONS = ("成果物", "入出力", "手順", "テスト", "完了条件")
 
 
+# {"責務": "受入条件を満たすREADYなPacket本文を作る", "処理": ["必要な見出しと状態行を並べる"], "引数": [], "戻り値": {"result": "本文の文字列"}}
 def _packet(status="READY", depends="none", gaps="none", extra=""):
     # 役割: 受入条件を満たす実装Packet本文を組み立てる（metadataと5見出し）
     lines = [
@@ -32,6 +33,7 @@ def _packet(status="READY", depends="none", gaps="none", extra=""):
     return "\n".join(lines)
 
 
+# {"責務": "Issueメタデータ1件を作る", "処理": ["open状態の固定値で辞書にする"], "引数": {"number": "Issue番号", "labels": "ラベル名の列"}, "戻り値": {"result": "メタデータの辞書"}}
 def _meta(number, labels=(), title=None, updated="2026-12-24T00:00:00Z"):
     # 役割: Issueのメタデータ1件を作る（open、ラベル名の列）
     return {
@@ -43,6 +45,7 @@ def _meta(number, labels=(), title=None, updated="2026-12-24T00:00:00Z"):
     }
 
 
+# {"責務": "選択器試験用の読取器", "フィールド": {"bodies": "番号ごとの本文", "deps": "番号ごとの依存", "calls": "読取の記録"}}
 class _Fake:
     # 役割: 本文・依存の読取を記録し、呼び出し回数を数えるテスト用の読取器
 
@@ -52,17 +55,20 @@ class _Fake:
         self.issue_calls = []
         self.dep_calls = []
 
+    # {"責務": "固定の本文からIssueを返す", "処理": ["本文と固定の属性を辞書にする"], "引数": {"number": "Issue番号"}, "戻り値": {"result": "Issueの辞書"}}
     def read_issue(self, number):
         # 引数: number。戻り値: 本文の辞書。呼び出し回数を記録する
         self.issue_calls.append(number)
         return {"number": number, "body": self.bodies[number], "updated_at": "u"}
 
+    # {"責務": "偽の依存の事実を返す", "処理": ["固定の値を返すか、想定外なら失敗させる"], "引数": {"number": "Issue番号"}, "戻り値": {"result": "依存の辞書"}}
     def read_dependency(self, number):
         # 引数: number。戻り値: 依存の事実の辞書。呼び出し回数を記録する
         self.dep_calls.append(number)
         return self.deps[number]
 
 
+# {"責務": "完了した依存の事実を作る", "処理": ["固定値に指定の値を重ねる"], "引数": {"number": "Issue番号", "extra": "上書きする値"}, "戻り値": {"result": "依存の辞書"}}
 def _closed_dep(number, **extra):
     # 役割: 完了して閉じた依存の既定値を作る
     base = {
@@ -80,6 +86,7 @@ def _closed_dep(number, **extra):
     return base
 
 
+# {"責務": "偽の読取器で選択器を呼ぶ", "処理": ["select_ready_issueを呼ぶ"], "引数": {"metadata": "Issue一覧", "fake": "偽の読取器", "kwargs": "追加の引数"}, "戻り値": {"result": "SelectionReport"}}
 def _select(meta, fake, **kwargs):
     # 役割: 既定のmainと祖先判定で選択を1回実行する
     options = {"pinned_main": MAIN, "ancestor_check": lambda c, m: True}
@@ -191,6 +198,7 @@ class TestSelection(unittest.TestCase):
 
 
 class TestCursor(unittest.TestCase):
+    # {"責務": "非READY20件の後にREADY1件がある入力を作る", "処理": ["一覧と偽の読取器を作る"], "引数": [], "戻り値": {"result": "一覧と読取器の組"}}
     def _twenty_not_ready_then_ready(self):
         # 役割: 候補20件が非Readyで21件目がReadyの一覧と本文を作る
         meta = [_meta(number) for number in range(100, 121)]
@@ -227,10 +235,12 @@ class TestCursor(unittest.TestCase):
 
 
 class TestPackAndWrite(unittest.TestCase):
+    # {"責務": "試験用の一時ディレクトリを作る", "処理": ["一時ディレクトリを用意する"], "引数": [], "戻り値": []}
     def setUp(self):
         SCRATCH.mkdir(parents=True, exist_ok=True)
         self.dir = tempfile.mkdtemp(dir=SCRATCH)
 
+    # {"責務": "一時ディレクトリを削除する", "処理": ["ディレクトリを消す"], "引数": [], "戻り値": []}
     def tearDown(self):
         shutil.rmtree(self.dir, ignore_errors=True)
 

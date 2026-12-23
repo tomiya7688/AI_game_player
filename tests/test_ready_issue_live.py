@@ -11,6 +11,7 @@ from tools import ready_issue_cli as cli
 from tools import ready_issue_live as live
 
 
+# {"責務": "受入条件を満たすREADYなPacket本文を作る", "処理": ["必要な見出しと状態行を並べる"], "引数": [], "戻り値": {"result": "本文の文字列"}}
 def _packet():
     # 役割: 受入条件を満たす実装Packet本文（依存なし）を作る
     lines = [
@@ -26,6 +27,7 @@ def _packet():
     return "\n".join(lines)
 
 
+# {"責務": "Issueメタデータ1件を作る", "処理": ["open状態の固定値で辞書にする"], "引数": {"number": "Issue番号", "labels": "ラベル名の列"}, "戻り値": {"result": "メタデータの辞書"}}
 def _meta(number, labels=()):
     # 役割: Issueのメタデータ1件（open、ラベル名の列）を作る
     return {
@@ -42,6 +44,7 @@ MAIN = "a" * 40
 MERGE = "c" * 40
 
 
+# {"責務": "gh apiの呼出しをパスごとの応答に置き換える", "フィールド": {"routes": "経路と応答", "calls": "呼出しの記録"}}
 class _FakeApi:
     # 役割: gh api の呼出しを、パスごとの応答で置き換える（呼出し回数を記録）
 
@@ -61,6 +64,7 @@ class _FakeApi:
         raise AssertionError(f"unexpected api path: {path}")
 
 
+# {"責務": "閉じる宣言のPRを1ページで返すGraphQLの偽物を作る", "処理": ["固定の応答を返す関数を作る"], "引数": {"nodes": "PRのnodeの列"}, "戻り値": {"result": "偽のgraphql関数"}}
 def _closing(nodes=()):
     # 役割: 閉じる宣言のPRを1ページで返すGraphQLの偽物を作る
     connection = {
@@ -71,6 +75,7 @@ def _closing(nodes=()):
     return lambda query, variables: {"data": {"repository": {"issue": issue}}}
 
 
+# {"責務": "gitの呼出しを引数ごとの結果に置き換える", "フィールド": {"table": "引数の接頭辞と結果", "calls": "呼出しの記録"}}
 class _FakeGit:
     # 役割: git の呼出しを、引数ごとの (終了コード, 出力) で置き換える
 
@@ -87,6 +92,7 @@ class _FakeGit:
         raise AssertionError(f"unexpected git: {args}")
 
 
+# {"責務": "RESTのIssue応答の最小形を作る", "処理": ["固定値に指定の値を重ねる"], "引数": {"number": "Issue番号", "body": "本文", "state": "状態", "state_reason": "閉じた理由", "extra": "追加の項目"}, "戻り値": {"result": "応答の辞書"}}
 def _raw_issue(number, body="", state="closed", state_reason="completed", **extra):
     # 役割: REST の issues/{n} 応答の最小形を作る
     raw = {
@@ -116,6 +122,7 @@ class TestLiveReader(unittest.TestCase):
         with self.assertRaises(ValueError):
             live.LiveReader(api=api, git=_FakeGit({})).read_issue(5)
 
+    # {"責務": "偽のPRとtimelineから依存#5の事実を読む", "処理": ["経路を組み立てる", "read_dependencyを呼ぶ"], "引数": {"pulls": "PR番号からhead・参照元・headのリポジトリ・merge済みかへの辞書", "closing": "閉じる宣言のnode"}, "戻り値": {"result": "依存の辞書"}}
     def _dependency(self, pulls, closing=()):
         # 引数: pulls（番号から(head, 参照元リポジトリ, merged)）、closing（閉じる宣言のnode）。戻り値: 依存#5の事実
         repo = "repos/tomiya7688/AI_game_player"
@@ -265,6 +272,7 @@ class TestLiveReader(unittest.TestCase):
             live.LiveReader(api=_FakeApi({}), git=bad).pinned_main()
 
 
+# {"責務": "CLI試験用の読取器", "フィールド": {"bodies": "番号ごとの本文", "main": "main SHA", "reads": "読取回数", "updated": "更新時刻"}}
 class _FakeLive:
     # 役割: CLIの試験用の読取器（本文・依存・祖先・main を固定値で返す）
 
@@ -274,6 +282,7 @@ class _FakeLive:
         self.reads = 0
         self.updated = "u"
 
+    # {"責務": "固定の本文からIssueを返す", "処理": ["本文と固定の属性を辞書にする"], "引数": {"number": "Issue番号"}, "戻り値": {"result": "Issueの辞書"}}
     def read_issue(self, number):
         # 引数: number。戻り値: 本文などの辞書
         self.reads += 1
@@ -287,19 +296,23 @@ class _FakeLive:
             "updated_at": self.updated,
         }
 
+    # {"責務": "偽の依存の事実を返す", "処理": ["固定の値を返すか、想定外なら失敗させる"], "引数": {"number": "Issue番号"}, "戻り値": {"result": "依存の辞書"}}
     def read_dependency(self, number):
         # 引数: number。依存は使わないため未対応なら例外
         raise AssertionError("no dependency expected")
 
+    # {"責務": "祖先判定を常に真で返す", "処理": ["真を返す"], "引数": {"commit": "commit", "pinned": "main SHA"}, "戻り値": {"result": "真"}}
     def ancestor_check(self, commit, pinned):
         # 引数: commit, pinned。依存を使わないため常に真
         return True
 
+    # {"責務": "固定のmain SHAを返す", "処理": ["保持した値を返す"], "引数": [], "戻り値": {"result": "main SHA"}}
     def pinned_main(self):
         # 戻り値: 固定のmain SHA
         return self.main
 
 
+# {"責務": "CLIの試験用の依存束を作る", "処理": ["偽の関数をCliDepsにまとめる"], "引数": {"out": "出力先", "reader": "偽の読取器", "metadata": "Issue一覧", "claimed": "占有番号", "has_claim": "着手コメント判定"}, "戻り値": {"result": "CliDeps"}}
 def _deps(out, reader, metadata, claimed=(), has_claim=lambda n: False):
     # 役割: CLIの試験用の依存束を作る
     return cli.CliDeps(
@@ -312,13 +325,16 @@ def _deps(out, reader, metadata, claimed=(), has_claim=lambda n: False):
 
 
 class TestCli(unittest.TestCase):
+    # {"責務": "試験用の一時ディレクトリを作る", "処理": ["一時ディレクトリを用意する"], "引数": [], "戻り値": []}
     def setUp(self):
         SCRATCH.mkdir(parents=True, exist_ok=True)
         self.out = Path(tempfile.mkdtemp(dir=SCRATCH))
 
+    # {"責務": "一時ディレクトリを削除する", "処理": ["ディレクトリを消す"], "引数": [], "戻り値": []}
     def tearDown(self):
         shutil.rmtree(self.out, ignore_errors=True)
 
+    # {"責務": "書かれたmanifestを読む", "処理": ["JSONとして読む"], "引数": [], "戻り値": {"result": "manifestの辞書"}}
     def _manifest(self):
         return json.loads(
             (self.out / "next_issue.manifest.json").read_text(encoding="utf-8")
@@ -343,6 +359,7 @@ class TestCli(unittest.TestCase):
         (self.out / "next_issue.md").write_text("old", encoding="utf-8")
 
         class Broken(_FakeLive):
+            # {"責務": "固定のmain SHAを返す", "処理": ["保持した値を返す"], "引数": [], "戻り値": {"result": "main SHA"}}
             def pinned_main(self):
                 raise ValueError("network down")
 
@@ -368,6 +385,7 @@ class TestCli(unittest.TestCase):
 
     def test_changed_issue_before_write_invalidates_pack(self):
         class Changing(_FakeLive):
+            # {"責務": "固定の本文からIssueを返す", "処理": ["本文と固定の属性を辞書にする"], "引数": {"number": "Issue番号"}, "戻り値": {"result": "Issueの辞書"}}
             def read_issue(self, number):
                 result = super().read_issue(number)
                 if self.reads >= 2:
@@ -384,6 +402,7 @@ class TestCli(unittest.TestCase):
         (self.out / "next_issue.md").write_text("old", encoding="utf-8")
 
         class Broken(_FakeLive):
+            # {"責務": "固定のmain SHAを返す", "処理": ["保持した値を返す"], "引数": [], "戻り値": {"result": "main SHA"}}
             def pinned_main(self):
                 raise AttributeError("unexpected shape")
 

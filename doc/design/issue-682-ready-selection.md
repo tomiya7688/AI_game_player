@@ -10,7 +10,10 @@
 - 目的: 実装Packet（Issue本文）が#681のparserで「実行可能なREADY」と判定され、依存が実際に満たされているIssueだけを、自動で1件選ぶ。選んだ本文は8000文字以内のContext Packへ入れる。
 - 状態: 設計確定、実装はこのPRで行う。
 - 最終確認日: 2026-12-24
-- 関連: #681（`tools/spec_readiness.py` の `parse_packet`）、`tools/issue_context.py`（`key` / `select_issue` / `fetch_issues` / `fetch_issue`）、`tests/test_ready_issue_selection.py`
+- 関連:
+  - #681（`tools/spec_readiness.py` の `parse_packet`）
+  - `tools/issue_context.py`（`key` / `select_issue` / `fetch_issues` / `fetch_issue`）
+  - `tests/test_ready_issue_selection.py`
 
 ## 賢者ミスクへの寄与
 
@@ -33,12 +36,23 @@
 
 ### 選択
 
-- 関数: `select_ready_issue(metadata, read_issue, read_dependency, *, cursor=None, pinned_main, repository=REPO, claimed=frozenset(), ancestor_check=None) -> SelectionReport`
+- 関数:
+
+  ```python
+  select_ready_issue(
+      metadata, read_issue, read_dependency, *, cursor=None, pinned_main,
+      repository=REPO, claimed=frozenset(), ancestor_check=None,
+  ) -> SelectionReport
+  ```
+
   - 責務: 1起動で読める範囲の中から、着手してよいIssueを1件選ぶか、続きの位置を返す。
   - 引数:
     - `metadata`: open Issueのメタデータ一覧（number, title, state, labels, updated_at）。取得の全ページ完了は呼び出し側が保証する。
     - `read_issue(number)`: 本文と状態を返す。1起動内で同じ番号は1回だけ呼ぶ。
-    - `read_dependency(number)`: 依存Issueの事実（状態、state_reason、title、labels、merged_commits、has_unmerged_implementation、approvals、body_sha256）を返す。
+    - `read_dependency(number)`: 依存Issueの事実を返す。項目は次のとおり。
+      - `state`、`state_reason`、`title`、`labels`
+      - `merged_commits`、`has_unmerged_implementation`
+      - `approvals`、`body_sha256`
     - `cursor`: 前回の`next_cursor`（dict）。`None`なら先頭から読む。
     - `pinned_main`: 判定の基準にするmainのコミットSHA。
     - `ancestor_check(commit, pinned_main) -> bool | None`: 祖先判定。`None`を返すか未指定なら検証不能としてUNVERIFIEDにする。
@@ -78,13 +92,23 @@
 
 - 関数: `write_pack_atomic(out_dir, text, manifest) -> bool`
   - 責務: packとmanifestを書き、旧packを無効にする。
-  - 手順: まずmanifestを `valid=false` にして旧packを無効にする → `next_issue.md.tmp` に書き、読み戻して一致を確かめる → `os.replace` で置き換え → manifestを `valid=true` にする。
+  - 手順は次の順。
+    1. manifestを `valid=false` にして旧packを無効にする。
+    2. `next_issue.md.tmp` に書き、読み戻して一致を確かめる。
+    3. `os.replace` で置き換える。
+    4. manifestを `valid=true` にする。
   - 失敗時: `OSError` を投げ、manifestは `valid=false` のまま残る。呼び出し側は旧packを使わない。
 - 関数: `invalidate_pack(out_dir, reason) -> bool`: manifestを `valid=false` にし、旧packの削除を試す。削除できたかを返す。削除できなければ `False` を返し、「安全に消えた」とは報告しない。
   - 削除まで行う理由: `--ready` なしの利用者や manifest を読まない利用者は `next_issue.md` を直接読むため、残すと古いpackで着手できてしまう。`next_issue.md` はGit管理下なので、失敗時や `INCOMPLETE_SEARCH` の後は作業ツリーに削除（`D`）が出る。この削除はコミットしない（`git restore .codex/next_issue.md` で戻せる）。cursor・manifest・一時ファイルは `.gitignore` で除外する。
 - 関数: `is_pack_current(manifest, main_sha, issue_updated_at, body_sha256) -> bool`: `valid` と3つの値の一致を確かめる。
 - 関数: `exit_code_for(report, implementation_allowed) -> int`: UNVERIFIEDは1、SELECTEDかつpackが実装可能なら0、それ以外は2。
-- manifest: `.codex/next_issue.manifest.json`（JSON）。`{"schema":"ready-issue-manifest-v1","valid":bool,"status":...,"issue":...,"main_sha":...,"body_sha256":...,"issue_updated_at":...}`。
+- manifest: `.codex/next_issue.manifest.json`（JSON）。形は次のとおり。
+
+  ```json
+  {"schema":"ready-issue-manifest-v1","valid":true,"status":"SELECTED","issue":1,
+   "main_sha":"...","body_sha256":"...","issue_updated_at":"..."}
+  ```
+
 
 ## 決定事項
 
@@ -131,8 +155,14 @@
 
 ## 実装モジュール
 
-- `tools/ready_issue_selection.py`: 純粋な選択器（`select_ready_issue`）、pack（`render_ready_pack`）、原子的な書込み（`write_pack_atomic`、`invalidate_pack`）、判定（`is_pack_current`、`exit_code_for`）。I/Oを持たない。
-- `tools/ready_issue_live.py`: 実読取器（`LiveReader`）。GitHub API（`gh api`）と git を注入して使う。本文・依存（実装PRの merge commit、承認コメント）・祖先判定（`git merge-base --is-ancestor`）・origin/main の取得を行う。ページ上限10を超える一覧、配列でない応答、GraphQL の `errors` は、一部や空として扱わず検証不能として止める。
+- `tools/ready_issue_selection.py`: I/Oを持たない純粋な部品。
+  - 選択器（`select_ready_issue`）とpack（`render_ready_pack`）。
+  - 原子的な書込み（`write_pack_atomic`、`invalidate_pack`）。
+  - 判定（`is_pack_current`、`exit_code_for`）。
+- `tools/ready_issue_live.py`: 実読取器（`LiveReader`）。GitHub APIと git を注入して使う。
+  - 本文と依存（実装PRの merge commit、承認コメント）を読む。
+  - 祖先を判定し（`git merge-base --is-ancestor`）、origin/main を取得する。
+  - 次の場合は一部や空として扱わず、検証不能として止める。一覧がページ上限10を超える、応答が配列でない、GraphQL が `errors` を返す。
 - `tools/ready_issue_cli.py`: CLI本体（`run`）。`tools/issue_context.py` の `--ready` と `--cursor` から呼ばれる。既定の挙動（`--ready` なし）は変えない。
 - `tools/issue_context.py`: `QUERY` と REST の写像に `state` / `updated_at` を追加し、`--ready` / `--cursor` の引数を足すだけ。
 
@@ -169,7 +199,12 @@ Issue #682 の「テスト」節と試験の対応（`tests/test_ready_issue_sel
 | 読取callbackを数え、1起動内の重複fetchが0 | `TestSelection.test_dependency_read_once_per_run`、`TestReadCounts.test_body_read_once_per_candidate_in_one_run` |
 | 既存の `test_*issue*.py` と #681 の回帰 | `python -m unittest discover -s tests -p 'test_*issue*.py'`、`tests/test_spec_readiness.py` |
 
-追加の試験: 祖先判定と merge commit の取得（`TestLiveReader`）、承認コメントの取得、`--issue` が非Readyの時の `DO_NOT_IMPLEMENT`（`TestCli.test_issue_not_ready_is_do_not_implement_and_invalidates_old_pack`）、占有された候補の除外（`TestCli.test_claimed_candidate_is_skipped`）、`issue_context.main --ready` の委譲。
+追加の試験は次のとおりです。
+
+- 祖先判定と merge commit の取得（`TestLiveReader`）。承認コメントの取得も含みます。
+- `--issue` が非Readyの時の `DO_NOT_IMPLEMENT`（`TestCli`）。
+- 占有された候補の除外（`TestCli.test_claimed_candidate_is_skipped`）。
+- `issue_context.main --ready` の委譲。
 
 ## 制約・未決事項
 
