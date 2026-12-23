@@ -15,6 +15,12 @@ from ai_game_player.models import ScreenObservation
 SIGNATURE = "sig-abc"
 
 
+# {
+#   "責務": {"make_ref": "試験用の観測参照を作る"},
+#   "処理": ["既定値へ指定の値を上書きして生成する"],
+#   "引数": {"overrides": "上書きする項目"},
+#   "戻り値": {"ObservationRef": "観測参照"}
+# }
 def make_ref(**overrides):
     values = dict(
         session_id="session-1",
@@ -38,6 +44,12 @@ def make_ref(**overrides):
     return ObservationRef(**values)
 
 
+# {
+#   "責務": {"make_observation": "試験用の観測を作る"},
+#   "処理": ["署名と指定の要素・状態をfeaturesへ入れる"],
+#   "引数": {"elements": "要素一覧", "state": "数値の辞書", "signature": "画像の署名"},
+#   "戻り値": {"ScreenObservation": "32x32の観測"}
+# }
 def make_observation(elements=None, state=None, signature=SIGNATURE):
     features = {"signature": signature}
     if elements is not None:
@@ -47,6 +59,12 @@ def make_observation(elements=None, state=None, signature=SIGNATURE):
     return ScreenObservation("screen-1", 32, 32, [], features)
 
 
+# {
+#   "責務": {"make_element": "試験用の要素辞書を作る"},
+#   "処理": ["既定の要素へ追加の項目を上書きする"],
+#   "引数": {"element_id": "要素ID", "bbox": "要素の範囲", "extra": "追加の項目"},
+#   "戻り値": {"dict": "要素辞書"}
+# }
 def make_element(element_id="e-1", bbox=(1, 2, 10, 10), **extra):
     item = {
         "element_id": element_id,
@@ -59,12 +77,22 @@ def make_element(element_id="e-1", bbox=(1, 2, 10, 10), **extra):
     return item
 
 
+# {
+#   "責務": {"complete_coverage": "画面全体を確認済みの範囲を作る"},
+#   "処理": ["能力ID・根拠・遮蔽なしを指定して生成する"],
+#   "引数": {},
+#   "戻り値": {"CoverageRecord": "COMPLETEの範囲"}
+# }
 def complete_coverage():
     return CoverageRecord(
         (0, 0, 32, 32), CoverageStatus.COMPLETE, "cap-1", "ev-1", False
     )
 
 
+# {
+#   "責務": {"ChangeSnapshotTest": "ChangeSnapshotへの正規化の受入条件と境界を確かめる"},
+#   "フィールド": {}
+# }
 class ChangeSnapshotTest(unittest.TestCase):
     def test_keeps_bbox_and_reference_values(self):
         snapshot = freeze_observation(
