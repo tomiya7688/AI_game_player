@@ -575,3 +575,7 @@ Key acceptance:
 - Windowsのローカル検証で失敗する20件を直した。`.claude/hooks/guard_cloud.py`が標準入力をOSの既定文字コード(cp932)で読み、日本語の遮断文字列を見逃していた不具合を含む(UTF-8の厳密読みにし、読めなければ拒否)。
 - テスト修正: `tests/test_artifact_admission.py` の2プロセス並行テストの子プロセスに `lock_timeout_seconds=60.0` を渡した。全テスト実行時の負荷で既定の5秒を超え、`RetentionLockTimeoutError` で exit 1 になっていたため。製品コードと検証内容は変えていない。
 - Issue #795: 判断1回あたりの処理時間が手数に比例して伸びる問題を直した。判断traceの互換cacheを全件複製・全件再投影していたため、増分投影に変更し、メモリは直近256件だけ保持する形にした（`decision_context.py`、`journal_adapters.py`、`tests/test_decision_trace_incremental.py`、設計書`doc/design/issue-795-per-step-latency.md`）。
+
+## 2026-12-24 Coreの停止優先状態機械（Issue #696）
+
+- `core/rust`に`runtime_state`を追加した。SAFE_IDLE・Rearm・Start・Stop、ticketの1回限りの消費、世代と停止番号、再観測の回数と期限を、I/Oなしの純粋な状態機械で固定した。効果はFakeStart/FakeStopだけで、実OSの遮断・解放は保証しない。[設計](design/issue-696-runtime-state.md)。
