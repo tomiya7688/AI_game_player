@@ -30,9 +30,15 @@ from ai_game_player.fail_safe_runtime import (
 from ai_game_player.journal_adapters import LegacyEventAdapter
 from ai_game_player.knowledge_feature_adapter import KnowledgeFeatureAdapter
 from ai_game_player.runtime_evaluation_adapter import RuntimeEvaluationAdapter
-from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObservation
+from ai_game_player.models import (
+    ActionCandidate,
+    ActionDecision,
+    DetectedElement,
+    ScreenObservation,
+)
 from ai_game_player.observation_source import ObservationSource
 from ai_game_player.ocr_detector import OcrTextCandidateDetector
+from ai_game_player.perception_stage import PerceptionStage
 from ai_game_player.run_control import ExecutionCancelled, RunController
 from ai_game_player.safety_guard import EmergencyStop, SafetyGuard, SafetyGuardConfig
 from ai_game_player.hook_runtime import HookRuntime
@@ -49,54 +55,68 @@ from ai_game_player.unknownness_recovery_bridge import unknownness_to_self_check
 
 
 # {
-#   責務: [DecisionPipeline: 画面観測から検証済み判断、安全評価、世代guard付き実行までを接続する]
-#   フィールド: [source: 画面と候補を返す入力元, engine: Decision Context作成と回答検証, safety_evaluator: 操作リスク評価, executor: dry-runまたはOS入力, controller: 停止・再開世代, event_journal: 任意のSession event保存先, perception_hooks: 任意のperception/output Hook境界]
-#   処理: [判断snapshotに含まれる候補実体を実行まで保ち、Action SafetyとDecision Reliabilityを別の根拠として記録する。game adapterが新しい画面の観測完了時刻をFailSafeRuntimeへ記録する入口も提供する]
-#   履歴: [指定Journalへ判断・実行・安全eventを追記し、RuntimeLog bindingはこのPipelineが所有するtokenで解除する]
+#   "責務": {
+#     "DecisionPipeline": "画面観測から検証済み判断、安全評価、世代guard付き実行までを接続する"
+#   },
+#   "フィールド": {
+#     "source": "画面と候補を返す入力元",
+#     "engine": "Decision Context作成と回答検証",
+#     "safety_evaluator": "操作リスク評価",
+#     "executor": "dry-runまたはOS入力",
+#     "controller": "停止・再開世代",
+#     "event_journal": "任意のSession event保存先",
+#     "perception": "任意の非同期認識段階。closeで停止する",
+#     "perception_hooks": "任意のperception/output Hook境界"
+#   },
+#   "処理": [
+#     "判断snapshotに含まれる候補実体を実行まで保ち、Action SafetyとDecision Reliabilityを別の根拠として記録する。game adapterが新しい画面の観測完了時刻をFailSafeRuntimeへ記録する入口も提供する"
+#   ],
+#   "履歴": [
+#     "指定Journalへ判断・実行・安全eventを追記し、RuntimeLog bindingはこのPipelineが所有するtokenで解除する"
+#   ]
 # }
 class DecisionPipeline:
     # {
-    #   責務: [
-    #     __init__: observation・判断・実行コンポーネントを対象識別情報付きで接続する
-    #   ]
-    #   処理: [
-    #     1: 候補生成と判断用componentを初期化する
-    #     2: HWND・PID・入力方式をActionExecutorへ渡す
-    #     3: RunControllerの停止状態を実入力の停止確認へ渡す
-    #     4: 自動カーソル通知関数をActionExecutorへ渡す
-    #     5: Session履歴・安全評価・RuntimeLog bindingを先に初期化し、失敗時にexecutorを残さない
-    #     6: すべての履歴adapter初期化後にActionExecutorを生成する
-    #   ]
-    #   引数: [
-    #     source: 判断対象の画面観測と操作候補を提供する入力元
-    #     game_directory: ゲーム固有の履歴・安全状態を保存するdirectory
-    #     provider: 操作候補から次の判断を選ぶProvider
-    #     controller: stop/rearm世代を共有するRunController
-    #     dry_run: trueなら入力を送らず実行内容だけを記録する設定
-    #     window_handle: 入力対象のHWND
-    #     input_mode: OS mouseまたはwindow messageの入力方式
-    #     window_process_id: 対象HWNDを所有するprocess ID
-    #     safety_evaluator: 操作候補のリスクを評価するoptional evaluator
-    #     safety_guard: 実入力を監視するoptional SafetyGuard
-    #     safety_guard_config: SafetyGuardの閾値と制限
-    #     emergency_stop: OS入力を停止するoptional emergency stop
-    #     fail_safe_runtime: persistent fail-safe状態を管理するoptional runtime
-    #     fail_safe_config: fail-safeの制限と復旧設定
-    #     external_watchdog: trueなら外部watchdog processを起動する設定
-    #     automated_cursor_position_callback: 自動入力workerの開始・完了位置を通知する関数
-    #     event_journal: このSession専用のevent保存先。未指定ならSession Journalを使わない
-    #     runtime_log: application log。Journal指定時はeventを同じSessionへ複製する
-    #     migrate_legacy: trueなら旧history・trace・execution・safety記録をJournalへ移行する
-    #     migrate_runtime_log: trueなら旧RuntimeLog JSONLをJournalへ移行する
-    #     knowledge_adapter: 選択済みKnowledgeをstep固定で投影する。Safetyや実入力許可は変更しない
-    #     evaluation_adapter: 通常推論で6軸を投影する既定部品。ModeのArtifact評価とは別
-    #     unknownness_monitor: 指定時だけSafety判定の後に未知を評価する。未指定なら従来どおり
-    #     unknownness_evidence_provider: 観測から未知の根拠を集める関数。未指定または空を返す場合は未知なしとして扱う
-    #     recovery_adapter: 持続的な未知をSelfCheckEventへ変換して渡す回復Adapter。未指定なら見送りだけ行う
-    #     monotonic_clock: 回復Adapterへ渡すmonotonic時刻の取得関数（試験で差し替える）
-    #     hook_runtime: 指定時だけperception/output境界をread/inject Hookへ公開する。runtimeは既定で無効で、Hook出力は候補・判断・Safetyへ戻さない
-    #   ]
-    #   戻り値: []
+    #   "責務": "観測・判断・実行の部品を対象識別情報付きで接続する",
+    #   "処理": [
+    #     "候補生成と判断用の部品を初期化する",
+    #     "HWND・PID・入力方式をActionExecutorへ渡す",
+    #     "RunControllerの停止状態を実入力の停止確認へ渡す",
+    #     "自動カーソル通知関数をActionExecutorへ渡す",
+    #     "Session履歴・安全評価・RuntimeLog bindingを先に初期化し、失敗時にexecutorを残さない",
+    #     "すべての履歴adapterを初期化した後にActionExecutorを生成する"
+    #   ],
+    #   "引数": {
+    #     "source": "判断対象の画面観測と操作候補を提供する入力元",
+    #     "game_directory": "ゲーム固有の履歴・安全状態を保存するdirectory",
+    #     "provider": "操作候補から次の判断を選ぶProvider",
+    #     "controller": "stop/rearm世代を共有するRunController",
+    #     "dry_run": "trueなら入力を送らず実行内容だけを記録する設定",
+    #     "window_handle": "入力対象のHWND",
+    #     "input_mode": "OS mouseまたはwindow messageの入力方式",
+    #     "window_process_id": "対象HWNDを所有するprocess ID",
+    #     "safety_evaluator": "操作候補のリスクを評価するoptional evaluator",
+    #     "safety_guard": "実入力を監視するoptional SafetyGuard",
+    #     "safety_guard_config": "SafetyGuardの閾値と制限",
+    #     "emergency_stop": "OS入力を停止するoptional emergency stop",
+    #     "fail_safe_runtime": "persistent fail-safe状態を管理するoptional runtime",
+    #     "fail_safe_config": "fail-safeの制限と復旧設定",
+    #     "external_watchdog": "trueなら外部watchdog processを起動する設定",
+    #     "automated_cursor_position_callback": "自動入力workerの開始・完了位置を通知する関数",
+    #     "event_journal": "このSession専用のevent保存先。未指定ならSession Journalを使わない",
+    #     "runtime_log": "application log。Journal指定時はeventを同じSessionへ複製する",
+    #     "migrate_legacy": "trueなら旧history・trace・execution・safety記録をJournalへ移行する",
+    #     "migrate_runtime_log": "trueなら旧RuntimeLog JSONLをJournalへ移行する",
+    #     "knowledge_adapter": "選択済みKnowledgeをstep固定で投影する。Safetyや実入力許可は変更しない",
+    #     "evaluation_adapter": "通常推論で6軸を投影する既定部品。ModeのArtifact評価とは別",
+    #     "unknownness_monitor": "指定時だけSafety判定の後に未知を評価する。未指定なら従来どおり",
+    #     "unknownness_evidence_provider": "観測から未知の根拠を集める関数。未指定または空を返す場合は未知なしとして扱う",
+    #     "recovery_adapter": "持続的な未知をSelfCheckEventへ変換して渡す回復Adapter。未指定なら見送りだけ行う",
+    #     "monotonic_clock": "回復Adapterへ渡すmonotonic時刻の取得関数（試験で差し替える）",
+    #     "perception": "指定時だけ高度な認識を非同期に実行し、同じ画面の結果を候補へ統合する段階。Pipelineのcloseが停止する",
+    #     "hook_runtime": "指定時だけperception/output境界をread/inject Hookへ公開する。runtimeは既定で無効で、Hook出力は候補・判断・Safetyへ戻さない"
+    #   },
+    #   "戻り値": []
     # }
     def __init__(
         self,
@@ -133,8 +153,10 @@ class DecisionPipeline:
         | None = None,
         recovery_adapter: RecoverySessionAdapter | None = None,
         monotonic_clock: Callable[[], float] = time.monotonic,
+        perception: PerceptionStage | None = None,
     ) -> None:
         self.source = source
+        self.perception = perception
         self.unknownness_monitor = unknownness_monitor
         self.unknownness_evidence_provider = unknownness_evidence_provider
         self.recovery_adapter = recovery_adapter
@@ -250,6 +272,7 @@ class DecisionPipeline:
     #     "sourceから画面と設定済み候補を取得する（鮮度要求時は新しいFrameであることを検証する）",
     #     "FailSafeRuntimeが実行中なら観測完了時刻を更新する",
     #     "sourceが統合済み候補を返す場合は再統合せず、そのまま判断候補にする",
+    #     "perception指定時は、同じ画面の認識結果を観測と候補へ足し、無ければ非同期の認識を始める",
     #     "それ以外は、OCR候補と画像候補を観測の座標系・Frame・世代つきで設定済み候補へ統合する",
     #     "hook_runtime指定時は統合結果をperception/output Hookへ公開する"
     #   ],
@@ -310,8 +333,12 @@ class DecisionPipeline:
                 raise ValueError("統合済みの候補には追加のOCR結果を指定できません")
             candidates = list(configured)
         else:
+            recognized: list[DetectedElement] = []
+            if self.perception is not None:
+                observation, recognized = self.perception.apply(observation)
+                self.last_observation = observation
             candidates = self._merge_detected_candidates(
-                observation, configured, ocr_texts
+                observation, configured, ocr_texts, recognized
             )
         if self.perception_hooks is not None:
             # read/inject Hookだけを呼ぶ。出力は候補・判断・Safetyへ戻さない。
@@ -321,7 +348,7 @@ class DecisionPipeline:
     # {
     #   "責務": {"_merge_detected_candidates": "設定済み候補へ、画面内の認識文字と画像の候補を一度だけ統合する"},
     #   "処理": ["認識文字を共通要素へ変換する", "画像候補を読み込む", "観測の座標系・Frame・世代つきで重複を統合する"],
-    #   "引数": {"observation": "候補を含む画面観測", "configured": "sourceが返した未統合の設定済み候補", "ocr_texts": "呼び出し側が指定するOCR結果。Noneなら観測内の認識文字を使う"},
+    #   "引数": {"observation": "候補を含む画面観測", "configured": "sourceが返した未統合の設定済み候補", "ocr_texts": "呼び出し側が指定するOCR結果。Noneなら観測内の認識文字を使う", "recognized": "非同期の認識が同じ画面から得た要素"},
     #   "戻り値": {"candidates": "衝突と拒否を除いた判断候補"},
     #   "エラー": {"ValueError": "候補の形式が不正な場合"}
     # }
@@ -330,6 +357,7 @@ class DecisionPipeline:
         observation: ScreenObservation,
         configured: list[ActionCandidate],
         ocr_texts: list[dict[str, object]] | None,
+        recognized: list[DetectedElement],
     ) -> list[ActionCandidate]:
         detected = self.ocr.detect(
             observation,
@@ -346,7 +374,7 @@ class DecisionPipeline:
         merge_groups = ("image",) if ocr_texts is not None else ("ocr", "image")
         return self.merger.merge(
             configured,
-            detected,
+            detected + recognized,
             image,
             merge_context_from_features(observation.features, merge_groups),
         )
@@ -915,26 +943,46 @@ class DecisionPipeline:
             ) from close_errors[0]
 
     # {
-    #   責務: [close_execution_resources: 実入力executorを停止し失敗をJournalへ記録する]
-    #   処理: [executor終了後もJournalを開いたままにして、後続Provider終了失敗を保存できるようにする]
-    #   引数: [なし]
-    #   戻り値: []
-    #   エラー: [Exception: executor終了またはJournalへの失敗記録に失敗した場合]
+    #   "責務": "実入力executorと認識workerを停止し、失敗をJournalへ記録する",
+    #   "処理": [
+    #     "executorが未終了なら停止する。終了後もJournalは開いたままにして、後続Providerの終了失敗を保存できるようにする",
+    #     "executorが閉じ済みでも認識workerを必ず停止を試みる。停止できなければ失敗を記録し、次の呼出しで再試行できるようにする",
+    #     "executorの例外は、perception記録の失敗より優先して呼出元へ送る。executorが成功した場合のperception記録の失敗は送出する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "Exception": "executor終了の例外（記録失敗時はRuntimeError）、またはexecutorが成功した時のperception失敗記録の例外"
+    #   }
     # }
     def close_execution_resources(self) -> None:
-        if self._executor_closed:
-            return
+        executor_error: Exception | None = None
         try:
-            self.executor.close()
-            self._executor_closed = True
+            if not self._executor_closed:
+                self.executor.close()
+                self._executor_closed = True
         except Exception as error:
+            executor_error = error
             try:
                 self.record_shutdown_failure("executor", error)
             except Exception as logging_error:
                 raise RuntimeError(
                     f"Executor shutdown failed ({error}); failure logging also failed ({logging_error})"
                 ) from error
-            raise
+        finally:
+            # 入力の停止を先に済ませ、戻らないproviderの待ちで遅らせない。
+            # executorが閉じ済みでもworkerは停止を試みる（前回停止できなかった場合の再試行）
+            if self.perception is not None and not self.perception.close():
+                try:
+                    self.record_shutdown_failure(
+                        "perception", TimeoutError("perception worker did not stop")
+                    )
+                except Exception:
+                    # executorの例外が進行中なら、その例外を優先して握り潰す
+                    if executor_error is None:
+                        raise
+        if executor_error is not None:
+            raise executor_error
 
     # {
     #   責務: [close_event_journal: RuntimeLogのSession bindingとSession Journalを閉じる]

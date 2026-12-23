@@ -83,6 +83,7 @@
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
 | [`doc/design/issue-1012-feasibility-layer.md`](../doc/design/issue-1012-feasibility-layer.md) | Issue 1012 段階3 判断可能性（feasibility）の部品 | 観測された状況（画面に見えている要素と、その状態）から、「今何ができるか」を決定的に導く部品を作ります。 | - | - |
+| [`doc/design/issue-1013-perception-wiring.md`](../doc/design/issue-1013-perception-wiring.md) | Issue 1013: 高度な認識（ui_recognition / ui_embedding / ocr_provider）の主経路への接続 | 次の3部品を、主経路（DecisionPipeline）から呼べるようにします。 | #864 | - |
 | [`doc/design/issue-1014-unknownness-recovery-wiring.md`](../doc/design/issue-1014-unknownness-recovery-wiring.md) | Issue 1014: 未知の検出（unknownness）と回復（recovery_session_adapter）の主経路への接続 | 対象の部品は次の2つです。 | #864、#866 | - |
 | [`doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md`](../doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md) | Issue 1017 BazaarLink（OpenAI互換）フォールバック接続口を、既定無効・無料枠のみで用意する | Claude CLI（haiku, low）が判断機の第一候補です。 | - | - |
 | [`doc/design/issue-1019-first-observation-readiness.md`](../doc/design/issue-1019-first-observation-readiness.md) | Issue 1019 Windows 計画比較の先頭 episode で、描画準備を初回観測の期限の外に出す | CI の Windows 計画比較（seed 479, --max-steps 12）は、cycling・baseline・planner の順に 3 episode を走らせる。 | - | - |
@@ -90,6 +91,8 @@
 | [`doc/design/issue-1027-bazaarlink-judge-integration.md`](../doc/design/issue-1027-bazaarlink-judge-integration.md) | Issue 1027 BazaarLink 接続口を判断機（443）のフォールバックへ組み込む | config/bazaarlink.json（利用者のローカル設定。 | - | - |
 | [`doc/design/issue-1042-orphan-cursor.md`](../doc/design/issue-1042-orphan-cursor.md) | Issue 1042 孤立回収のcursorが、削除されず残った候補を飛び越えないようにする | _scan は cursor の後ろから keys（ソート済みの shard/名前）を走査し、最後に見たkeyが scan_next です。 | - | - |
 | [`doc/design/issue-1045-release-ledger-guard.md`](../doc/design/issue-1045-release-ledger-guard.md) | Issue 1045 _release_ledger の台帳値の不正で例外を外へ出さない | 採用案は、既存の _note_suppressed(site, error) を使い、次の site 名で診断を残す方法である。 | - | - |
+| [`doc/design/issue-1078-profile-cleanup.md`](../doc/design/issue-1078-profile-cleanup.md) | 2048の一時プロファイル削除の安定化（Issue 1078） | 後片付けの失敗でcampaignが止まると、試行の記録が欠けます。 | - | - |
+| [`doc/design/issue-1080-admission-concurrency-test.md`](../doc/design/issue-1080-admission-concurrency-test.md) | Issue 1080 並行試験 test_admit_waits_for_a_collect_in_progress を安定させる | 案Bを採用する。 | - | - |
 | [`doc/design/issue-152-capability-manifest.md`](../doc/design/issue-152-capability-manifest.md) | Issue 152 設計：Plugin Capability Manifest / Enforcement Contract | 今回のスライスは「宣言の契約（schema・参照validator・適合ケース）」と「in-process Hook runtimeでのdeny-by-default判定」まで。 | #58（関連: #42 Optional Parent、#235 Isolation、#224 Data Inventory） | - |
 | [`doc/design/issue-170-challenger-update.md`](../doc/design/issue-170-challenger-update.md) | Issue 170 設計：Challenger Update Pipeline（今回のスライス） | 今回のスライス: proposal schema、strategy選択（calibration / threshold / prototype の3 baseline）、Champion/Chall… | #36（兄弟: #171 Promotion / Rollback Gate、#173 Candidate Evaluation Runner。関連: #647、#712、#426、#427） | - |
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
@@ -123,6 +126,7 @@
 | [`doc/design/issue-817-http-test-race.md`](../doc/design/issue-817-http-test-race.md) | Issue 817 reference game HTTPサーバーの並行10 scriptテストの競合 | tests/test_reference_game_http_server.py::test_concurrent_ten_scripts_preserve_bytes_counters_and_p… | #729 | - |
 | [`doc/design/issue-828-light-adaptation-flake.md`](../doc/design/issue-828-light-adaptation-flake.md) | Issue 828 light adaptation の数値batch再構成テストの負荷時失敗 | 負荷時に TypeError: 'NoneType' object is not subscriptable で落ちます。 | - | - |
 | [`doc/design/issue-839-retention-plan-split.md`](../doc/design/issue-839-retention-plan-split.md) | Issue 839 RetentionCollector.plan の走査量分割と二重plan解消 | GC 1回で RetentionCollector の索引と全 metadata を2回走査しています。 | #788。 | - |
+| [`doc/design/issue-840-corrupt-quarantine.md`](../doc/design/issue-840-corrupt-quarantine.md) | Issue 840 項目(3) corrupt な未索引 object の隔離 | 壊れた未索引 object（metadata が読めない、digest・size が合わない、余分な file がある）は、現状では Store の使用量計測（measure）を止めます。 | #840 項目(3) | - |
 | [`doc/design/issue-864-macro-trigger.md`](../doc/design/issue-864-macro-trigger.md) | Issue 864 重い判断機の非同期化と、判断・操作の層分離（MacroTrigger） | 設計資料のみ。 | #19 | 2026-11-08 |
 | [`doc/design/issue-866-decision-architecture.md`](../doc/design/issue-866-decision-architecture.md) | Issue 866 判断・操作の層構造と、モデル運用・学習・知識増築・データ圧縮の統合設計 | 設計資料のみ。 | #19 | 2026-11-08 |
 | [`doc/design/issue-868-human-cognition-tasks.md`](../doc/design/issue-868-human-cognition-tasks.md) | Issue 868 人間のゲームプレイ中の認知をタスクとして洗い出し、タスク別のモデル・手法を割り当てる | 設計資料のみ。 | #866 | 2026-11-08 |
@@ -130,9 +134,11 @@
 | [`doc/design/issue-871-task-worker-registry.md`](../doc/design/issue-871-task-worker-registry.md) | Issue 871 タスクとworkerの登録（入出力スキーマ・worker一覧・Routerへの割当て規則） | 判断を「タスク」、実行を「worker」として分けて登録する仕組みを設計します。 | - | - |
 | [`doc/design/issue-872-async-admission.md`](../doc/design/issue-872-async-admission.md) | Issue 872 非同期の重い判断機のAdmission統合とResource Budget設定 | 非同期の重い判断機を1つの予約台帳で承認し、停止を確認できない資源は解放しない設計です。 | #866（子Issue A、D2/D3） | 2026-12-22 |
 | [`doc/design/issue-874-forgetting-contract.md`](../doc/design/issue-874-forgetting-contract.md) | Issue 874 蒸留後の原本の忘却契約と、Champion履歴・不採用Challenger・Knowledge Storeの保持 | 蒸留（原本から Knowledge を作ること）の後で、原本をどこまで忘れてよいかを契約として決めます。 | - | - |
+| [`doc/design/issue-875-macro-privacy.md`](../doc/design/issue-875-macro-privacy.md) | Issue 875 マクロ判断の記録（macro_decision）とVLMへ渡すフレームのprivacy区分 | マクロ判断（864・866）は、画面由来の文字を含み得る要求・応答・priorを扱います。 | #866（D8）、#868。 | - |
 | [`doc/design/issue-877-macro-trigger.md`](../doc/design/issue-877-macro-trigger.md) | Issue 877 state class・候補の意味カテゴリ・MacroTrigger | 利用者の操作はありません。 | - | - |
 | [`doc/design/issue-878-strategic-prior.md`](../doc/design/issue-878-strategic-prior.md) | Issue 878 StrategicPrior型・PriorCompiler・ミクロ層への反映点 | 利用者の操作はありません。 | #864、#866（D5）。 | 2026-12-23 |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
+| [`doc/design/issue-882-prior-adapter.md`](../doc/design/issue-882-prior-adapter.md) | Issue 882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型 | 利用者の操作はありません。 | #866（子C、D5）。関連: #531、#419、#878。 | 2026-12-22 |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
 | [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
 | [`doc/design/issue-895-pr-workflow-script.md`](../doc/design/issue-895-pr-workflow-script.md) | Issue 895 第2段 PR作業の状態確認スクリプト | PRの状態とレビュー指摘の残りを1コマンドで確かめられるようにし、ミスク本体の変更を検査して共有するまでの手戻りと読む量を減らします。 | #895 | 2026-12-21 |
@@ -157,6 +163,8 @@
 | [`doc/design/issue-944-hud-threshold.md`](../doc/design/issue-944-hud-threshold.md) | Issue 944 HUDの確信度の閾値0.99を、1位と2位の差で決め直す | 注記: 実機での読める率・誤読率の表は 937 の測定が要るため、本作業では未確認として残す。 | - | - |
 | [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
 | [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
+| [`doc/design/issue-947-spd-session.md`](../doc/design/issue-947-spd-session.md) | Issue 947 SPD部品を標準Sessionへ接続する | SPDの部品を、Playerの標準の操作経路（観察→判断→操作）へつなぎます。 | #947 | 2026-12-22 |
+| [`doc/design/issue-948-win-record.md`](../doc/design/issue-948-win-record.md) | Issue 948 SPDの勝利の記録の確認 | win が true の記録が勝利として読めることを、実機を使わずに確かめます。 | #957 | 2026-12-22。 |
 | [`doc/design/issue-951-skip-count.md`](../doc/design/issue-951-skip-count.md) | Issue 951 テストの skip 件数を集計し、増加を検知する | tests/ には skip を使う箇所が84件（40ファイル）あります。 | - | - |
 | [`doc/design/issue-952-fail-safe-diagnostics.md`](../doc/design/issue-952-fail-safe-diagnostics.md) | Issue 952 fail-safe 経路で握りつぶされた例外を診断に残す | grep -n "except" src/ai_game_player/fail_safe_runtime.py と grep -n -B1 "pass$" の結果、握りつぶしは次の9箇所である。 | - | - |
 | [`doc/design/issue-953-status-freshness.md`](../doc/design/issue-953-status-freshness.md) | Issue 953 実装状況の正本を最新のmainへ合わせ、古さをCIで検知する | doc/guide/implementation_status.md は「部品がある・つながっている・実機で確かめた」を示す正本です。 | #953 | 2026-12-20 |

@@ -180,6 +180,28 @@ classDiagram
         +_classify()
         +_emit()
     }
+    RetentionIndexError <|-- QuarantineRecordError
+    class QuarantineRecordError {
+    }
+    class QuarantineRecord {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class ArtifactQuarantine {
+        +__init__()
+        +ensure()
+        +list_records()
+        +unexpected_entries()
+        +_scan()
+        +quarantined_bytes()
+        +recover()
+        +quarantine()
+        +_record_count()
+        +_read_record()
+        +_write()
+        +_record_path()
+    }
     ValueError <|-- ArtifactIntegrityError
     class ArtifactIntegrityError {
     }
@@ -506,6 +528,7 @@ classDiagram
     class CapturedObservationSource {
         +__init__()
         +read()
+        +frame_for()
         +read_fresh()
     }
     class PredictionInput {
@@ -1871,6 +1894,8 @@ classDiagram
         +plan()
         +apply()
         +reconcile()
+        +quarantine_corrupt()
+        +_quarantine_recheck()
         +pending_audits()
         +acknowledge()
         +_trash()
@@ -1901,6 +1926,8 @@ classDiagram
         +_audits()
     }
     class _Applied {
+    }
+    class QuarantineReport {
     }
     class OutcomeAssessment {
     }
@@ -1953,6 +1980,17 @@ classDiagram
         +__init__()
         +run()
         +_build_envelope()
+    }
+    class PerceptionResult {
+    }
+    class PerceptionStage {
+        +__init__()
+        +last_result()
+        +apply()
+        +_submit()
+        +_run()
+        +_recognize()
+        +close()
     }
     class PerceptualHasher {
         +hash()
@@ -3088,6 +3126,25 @@ classDiagram
         +capture_png()
         +click()
         +press_key()
+    }
+    Protocol <|-- SpdHudReader
+    class SpdHudReader {
+        +recognize_frame()
+    }
+    class SpdObservationSource {
+        +__init__()
+        +read()
+        +read_fresh()
+    }
+    class SpdFocusCheck {
+        +__init__()
+        +__call__()
+    }
+    class SpdLiveExecutor {
+        +__init__()
+        +bind()
+        +execute()
+        +_ensure_not_stopped()
     }
     class SpdUiLayout {
         +__post_init__()

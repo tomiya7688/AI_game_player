@@ -29,8 +29,12 @@ GAME_DEVICE_SCALE_FACTOR = 0.75
 WINDOW_LEFT = 60
 WINDOW_TOP = 60
 WINDOW_WAIT_SECONDS = 25.0
-PROFILE_CLEANUP_MAX_ATTEMPTS = 10
+# 一時プロファイル削除の再試行は、合計の待ち時間をこの秒数で打ち切る。
+PROFILE_CLEANUP_BUDGET_SECONDS = 10.0
+# 再試行の待ち時間の初期値。失敗するたびに倍にする。
 PROFILE_CLEANUP_RETRY_SECONDS = 0.1
+# 再試行の待ち時間の上限。
+PROFILE_CLEANUP_MAX_RETRY_SECONDS = 1.0
 # 起動失敗時の診断用ブラウザログ。保存先は一時プロファイル内に限る。
 BROWSER_STDERR_FILE_NAME = "browser-stderr.log"
 NETLOG_FILE_NAME = "netlog.json"
@@ -786,18 +790,27 @@ class BrowserWindowSession:
                 "startup browser log publish failed: %s", type(error).__name__
             )
 
+    # {
+    #   "責務": {"_cleanup_profile": "一時プロファイルを削除し、ロックによる失敗だけを上限時間まで再試行する"},
+    #   "処理": ["プロファイルが無ければ何もしない", "PermissionErrorだけを対象に、待ち時間を0.1秒から倍にして1秒で頭打ちにする", "合計の待ちが約10秒を超えたら最後の例外を送出する", "他の例外は再試行せず送出する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def _cleanup_profile(self) -> None:
-        """Release this session's profile, allowing only bounded permission-lock retries."""
         if self._profile is None:
             return
-        for attempt in range(PROFILE_CLEANUP_MAX_ATTEMPTS):
+        deadline = time.monotonic() + PROFILE_CLEANUP_BUDGET_SECONDS
+        delay = PROFILE_CLEANUP_RETRY_SECONDS
+        while True:
             try:
                 self._profile.cleanup()
             except PermissionError:
-                # Windowsの終了直後に残る一時ロックだけを待つ。最終失敗は隠さない。
-                if attempt + 1 == PROFILE_CLEANUP_MAX_ATTEMPTS:
+                # Windowsの終了直後に残る一時ロックだけを待つ。上限を超えた失敗は隠さない。
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
                     raise
-                time.sleep(PROFILE_CLEANUP_RETRY_SECONDS)
+                time.sleep(min(delay, remaining))
+                delay = min(delay * 2, PROFILE_CLEANUP_MAX_RETRY_SECONDS)
             else:
                 self._profile = None
                 return
@@ -838,10 +851,19 @@ class BrowserWindowSession:
             f"other_2048_windows={other_game_window_count}"
         )
 
+    # {
+    #   "責務": {"_stop_process_tree": "起動したブラウザのプロセスツリーを止め、参照を消す"},
+    #   "処理": ["参照を取り出して消す", "Windowsではルートが終了済みでも taskkill /T /F を1回実行し、失敗は無視する", "Windows以外では終了済みなら何もしない", "残っていれば terminate または kill し、終了を待つ"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def _stop_process_tree(self) -> None:
         process = self.process
         self.process = None
-        if process is None or process.poll() is not None:
+        if process is None:
+            return
+        # ルートが先に終了しても、子プロセスが残ることがあるため Windows では taskkill を実行する。
+        if os.name != "nt" and process.poll() is not None:
             return
         try:
             subprocess.run(
