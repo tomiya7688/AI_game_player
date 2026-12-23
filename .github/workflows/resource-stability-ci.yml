@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Issue #1096: 同じworkflow・event・refの古い実行は取り消す。mainの実行中runは取り消さない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   fast-gate:
     name: Resource stability fast gate (${{ matrix.os }})

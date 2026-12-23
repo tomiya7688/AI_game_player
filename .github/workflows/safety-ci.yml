@@ -8,10 +8,16 @@ on:
 permissions:
   contents: read
 
+# Issue #1096: 同じworkflow・event・refの古い実行は取り消す。mainの実行中runは取り消さない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   safety-python:
     name: SafetyGuard Python (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +49,7 @@ jobs:
   native-safety:
     name: Native Safety ABI (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -74,6 +81,7 @@ jobs:
   windows-emergency-stop:
     name: Windows stop-from-any-state live-target smoke
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:

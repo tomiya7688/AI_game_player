@@ -7,9 +7,10 @@ on:
 permissions:
   contents: read
 
+# Issue #1096: 同じworkflow・event・refの古い実行は取り消す。mainの実行中runは取り消さない。
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   contract-assets:
@@ -197,6 +198,7 @@ jobs:
   native-cpp:
     name: C++20 native (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -226,6 +228,7 @@ jobs:
   native-sanitizers:
     name: Native C++ ASan + UBSan + GCC analyzer
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -247,6 +250,7 @@ jobs:
   native-dangerous-api:
     name: Native dangerous C/C++ API detector
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -267,6 +271,7 @@ jobs:
   native-clang-tidy:
     name: Native clang-tidy security profile (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -287,6 +292,7 @@ jobs:
   windows-app-bundle:
     name: Windows application bundle + startup smoke
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -504,6 +510,7 @@ jobs:
   detect-optional-languages:
     name: Detect optional language sources
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       lua: ${{ steps.detect.outputs.lua }}
       dotnet: ${{ steps.detect.outputs.dotnet }}
@@ -536,6 +543,7 @@ jobs:
     name: Lua syntax
     needs: detect-optional-languages
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Validate Lua source detection
         env:
@@ -562,6 +570,7 @@ jobs:
     name: .NET build and test
     needs: detect-optional-languages
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - name: Validate .NET source detection
         shell: pwsh
@@ -601,6 +610,7 @@ jobs:
     name: JavaScript / TypeScript
     needs: detect-optional-languages
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Validate JavaScript / TypeScript source detection
         env:
