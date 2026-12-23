@@ -83,6 +83,7 @@
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
 | [`doc/design/issue-1012-feasibility-layer.md`](../doc/design/issue-1012-feasibility-layer.md) | Issue 1012 段階3 判断可能性（feasibility）の部品 | 観測された状況（画面に見えている要素と、その状態）から、「今何ができるか」を決定的に導く部品を作ります。 | - | - |
+| [`doc/design/issue-1013-perception-wiring.md`](../doc/design/issue-1013-perception-wiring.md) | Issue 1013: 高度な認識（ui_recognition / ui_embedding / ocr_provider）の主経路への接続 | 次の3部品を、主経路（DecisionPipeline）から呼べるようにします。 | #864 | - |
 | [`doc/design/issue-1014-unknownness-recovery-wiring.md`](../doc/design/issue-1014-unknownness-recovery-wiring.md) | Issue 1014: 未知の検出（unknownness）と回復（recovery_session_adapter）の主経路への接続 | 対象の部品は次の2つです。 | #864、#866 | - |
 | [`doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md`](../doc/design/issue-1017-bazaarlink-openai-compatible-fallback.md) | Issue 1017 BazaarLink（OpenAI互換）フォールバック接続口を、既定無効・無料枠のみで用意する | Claude CLI（haiku, low）が判断機の第一候補です。 | - | - |
 | [`doc/design/issue-1019-first-observation-readiness.md`](../doc/design/issue-1019-first-observation-readiness.md) | Issue 1019 Windows 計画比較の先頭 episode で、描画準備を初回観測の期限の外に出す | CI の Windows 計画比較（seed 479, --max-steps 12）は、cycling・baseline・planner の順に 3 episode を走らせる。 | - | - |
@@ -90,6 +91,7 @@
 | [`doc/design/issue-1027-bazaarlink-judge-integration.md`](../doc/design/issue-1027-bazaarlink-judge-integration.md) | Issue 1027 BazaarLink 接続口を判断機（443）のフォールバックへ組み込む | config/bazaarlink.json（利用者のローカル設定。 | - | - |
 | [`doc/design/issue-1042-orphan-cursor.md`](../doc/design/issue-1042-orphan-cursor.md) | Issue 1042 孤立回収のcursorが、削除されず残った候補を飛び越えないようにする | _scan は cursor の後ろから keys（ソート済みの shard/名前）を走査し、最後に見たkeyが scan_next です。 | - | - |
 | [`doc/design/issue-1045-release-ledger-guard.md`](../doc/design/issue-1045-release-ledger-guard.md) | Issue 1045 _release_ledger の台帳値の不正で例外を外へ出さない | 採用案は、既存の _note_suppressed(site, error) を使い、次の site 名で診断を残す方法である。 | - | - |
+| [`doc/design/issue-1078-profile-cleanup.md`](../doc/design/issue-1078-profile-cleanup.md) | 2048の一時プロファイル削除の安定化（Issue 1078） | 後片付けの失敗でcampaignが止まると、試行の記録が欠けます。 | - | - |
 | [`doc/design/issue-1080-admission-concurrency-test.md`](../doc/design/issue-1080-admission-concurrency-test.md) | Issue 1080 並行試験 test_admit_waits_for_a_collect_in_progress を安定させる | 案Bを採用する。 | - | - |
 | [`doc/design/issue-152-capability-manifest.md`](../doc/design/issue-152-capability-manifest.md) | Issue 152 設計：Plugin Capability Manifest / Enforcement Contract | 今回のスライスは「宣言の契約（schema・参照validator・適合ケース）」と「in-process Hook runtimeでのdeny-by-default判定」まで。 | #58（関連: #42 Optional Parent、#235 Isolation、#224 Data Inventory） | - |
 | [`doc/design/issue-170-challenger-update.md`](../doc/design/issue-170-challenger-update.md) | Issue 170 設計：Challenger Update Pipeline（今回のスライス） | 今回のスライス: proposal schema、strategy選択（calibration / threshold / prototype の3 baseline）、Champion/Chall… | #36（兄弟: #171 Promotion / Rollback Gate、#173 Candidate Evaluation Runner。関連: #647、#712、#426、#427） | - |
@@ -134,6 +136,7 @@
 | [`doc/design/issue-874-forgetting-contract.md`](../doc/design/issue-874-forgetting-contract.md) | Issue 874 蒸留後の原本の忘却契約と、Champion履歴・不採用Challenger・Knowledge Storeの保持 | 蒸留（原本から Knowledge を作ること）の後で、原本をどこまで忘れてよいかを契約として決めます。 | - | - |
 | [`doc/design/issue-875-macro-privacy.md`](../doc/design/issue-875-macro-privacy.md) | Issue 875 マクロ判断の記録（macro_decision）とVLMへ渡すフレームのprivacy区分 | マクロ判断（864・866）は、画面由来の文字を含み得る要求・応答・priorを扱います。 | #866（D8）、#868。 | - |
 | [`doc/design/issue-877-macro-trigger.md`](../doc/design/issue-877-macro-trigger.md) | Issue 877 state class・候補の意味カテゴリ・MacroTrigger | 利用者の操作はありません。 | - | - |
+| [`doc/design/issue-878-strategic-prior.md`](../doc/design/issue-878-strategic-prior.md) | Issue 878 StrategicPrior型・PriorCompiler・ミクロ層への反映点 | 利用者の操作はありません。 | #864、#866（D5）。 | 2026-12-23 |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
 | [`doc/design/issue-882-prior-adapter.md`](../doc/design/issue-882-prior-adapter.md) | Issue 882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型 | 利用者の操作はありません。 | #866（子C、D5）。関連: #531、#419、#878。 | 2026-12-23 |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
@@ -160,6 +163,7 @@
 | [`doc/design/issue-944-hud-threshold.md`](../doc/design/issue-944-hud-threshold.md) | Issue 944 HUDの確信度の閾値0.99を、1位と2位の差で決め直す | 注記: 実機での読める率・誤読率の表は 937 の測定が要るため、本作業では未確認として残す。 | - | - |
 | [`doc/design/issue-945-spd-fixed-resolution.md`](../doc/design/issue-945-spd-fixed-resolution.md) | Issue 945 SPDの画面の大きさを1280×720に固定する | SpdHostConfig（SPDを起動する設定。 | #945 | 2026-12-05 |
 | [`doc/design/issue-946-spd-ci-guarantee.md`](../doc/design/issue-946-spd-ci-guarantee.md) | Issue 946 SPDのCIが保証すること・しないことと、合成HUD画面による試験 | SPD（Shattered Pixel Dungeon）関連の試験は、実機のゲームを動かさないため、「CIが通った」ことと「実機で読める」ことの間に距離があります。 | #946 | 2026-12-05 |
+| [`doc/design/issue-947-spd-session.md`](../doc/design/issue-947-spd-session.md) | Issue 947 SPD部品を標準Sessionへ接続する | SPDの部品を、Playerの標準の操作経路（観察→判断→操作）へつなぎます。 | #947 | 2026-12-22 |
 | [`doc/design/issue-948-win-record.md`](../doc/design/issue-948-win-record.md) | Issue 948 SPDの勝利の記録の確認 | win が true の記録が勝利として読めることを、実機を使わずに確かめます。 | #957 | 2026-12-22。 |
 | [`doc/design/issue-951-skip-count.md`](../doc/design/issue-951-skip-count.md) | Issue 951 テストの skip 件数を集計し、増加を検知する | tests/ には skip を使う箇所が84件（40ファイル）あります。 | - | - |
 | [`doc/design/issue-952-fail-safe-diagnostics.md`](../doc/design/issue-952-fail-safe-diagnostics.md) | Issue 952 fail-safe 経路で握りつぶされた例外を診断に残す | grep -n "except" src/ai_game_player/fail_safe_runtime.py と grep -n -B1 "pass$" の結果、握りつぶしは次の9箇所である。 | - | - |

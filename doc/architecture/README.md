@@ -60,6 +60,7 @@
 - [画面のみでの実機検証（#910）](../design/issue-910-spd-screen-only-feasibility.md)、[接続の設計（#914）](../design/issue-914-spd-connection-design.md)
 - [セーブの書き出しタイミング（#917）](../design/issue-917-spd-save-timing.md)、[死亡の記録（#923）](../design/issue-923-spd-death-record.md)
 - [画面取得と入力のAdapter（#919）](../design/issue-919-spd-screen-input.md)
+- [SPD部品の標準Sessionへの接続（#947）](../design/issue-947-spd-session.md)
 - [SpdHostの並列実行安全性と停止失敗の記録（#942）](../design/issue-942-spd-host-parallel.md)
 - [SPDの画面の大きさを1280×720に固定する（#945）](../design/issue-945-spd-fixed-resolution.md)
 - [SpdHostの既知の限界（番人・グループの確認・ロックの場所）（#962）](../design/issue-962-spd-host-limits.md)
