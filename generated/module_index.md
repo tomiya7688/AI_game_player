@@ -30,7 +30,7 @@
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 109 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 110 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -76,7 +76,7 @@ flowchart LR
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (109)"]
+    group_misc_top["(その他の直下) (110)"]
     group_misc_top -->|5| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|14| group_pfx_decision
@@ -462,7 +462,7 @@ flowchart LR
 | [`capture_geometry`](../src/ai_game_player/capture_geometry.py) | `CaptureGeometry` | packed BGRA frameの1pixelを構成するbyte数を定義する | 1: `capture_region` | 4: `capture_region`, `frame_analyzer`, `observation_service`, `screen_capture` |
 | [`capture_region`](../src/ai_game_player/capture_region.py) | `CaptureRegionMode`, `PixelRect`, `NormalizedRect` | 利用者が明示した矩形の解決成功を記録するconfidence値を定義する | 1: `capture_geometry` | 8: `app`, `application_workflow`, `capture_geometry`, `config`, `frame_analyzer` 他3 |
 | [`captured_source`](../src/ai_game_player/captured_source.py) | `CapturedObservationSource` | cached観測を反復せず同じcapture deviceから実Frameを再取得する | 4: `frame_analyzer`, `frame_stream`, `models`, `screen_capture` | - |
-| [`change_snapshot`](../src/ai_game_player/change_snapshot.py) | `CoverageStatus`, `TimingStatus`, `SnapshotStatus` | (責務コメントなし) | 1: `models` | - |
+| [`change_snapshot`](../src/ai_game_player/change_snapshot.py) | `CoverageStatus`, `TimingStatus`, `SnapshotStatus` | (責務コメントなし) | 1: `models` | 1: `expected_effect` |
 | [`claude_cli_registration`](../src/ai_game_player/claude_cli_registration.py) | `ClaudeAuthResult`, `ClaudeAuthChecker` | Claude CLI（haiku・effort low）の登録値と、ログイン事前確認（precheck）。 | 2: `external_agent_registration`, `external_agent_runner` | - |
 | [`config`](../src/ai_game_player/config.py) | `AppConfig`, `ConfigStore` | 判断・実行設定と永続化可能なcapture regionを保持する | 1: `capture_region` | 2: `app`, `application_workflow` |
 | [`consent_store`](../src/ai_game_player/consent_store.py) | `ConsentStore` | 送信同意の最小実装（#226 の最小部分）。区分 x 宛先 の組ごとに同意を持つ。 | - | 1: `judge_fallback` |
@@ -478,6 +478,7 @@ flowchart LR
 | [`execution_history`](../src/ai_game_player/execution_history.py) | `ExecutionHistory` | 実行結果を旧JSON互換readerまたはSession Event Journalで管理する | 3: `action_executor`, `atomic_json`, `journal_adapters` | 1: `pipeline` |
 | [`execution_mode`](../src/ai_game_player/execution_mode.py) | - | (責務コメントなし) | - | 1: `app` |
 | [`execution_receipt`](../src/ai_game_player/execution_receipt.py) | `ExecutionReceipt`, `ExecutionObservation` | 実行境界から得た送信事実を元のsnapshot・操作・世代へ固定する | 1: `outcome_models` | 8: `decision_context`, `engine`, `light_execution_projection`, `light_session`, `pipeline` 他3 |
+| [`expected_effect`](../src/ai_game_player/expected_effect.py) | `ExpectedOperation`, `ExpectedStatus`, `ExpectedPredicate` | 操作前の予測（Before仮説）を、生成後に変えられない ExpectedEffectSnapshot として固定する。 | 1: `change_snapshot` | - |
 | [`expectimax_search`](../src/ai_game_player/expectimax_search.py) | `SearchFailure`, `SearchCutoff`, `SequenceInfeasible` | 不正な登録model/quality結果を固定codeで拒否する | 7: `belief_contract`, `belief_validation`, `evaluation_quality`, `planning_contract`, `planning_result` 他2 | 1: `planning_worker` |
 | [`experience`](../src/ai_game_player/experience.py) | `ArtifactReference`, `ExperienceProvenance`, `ExperienceEvent` | (責務コメントなし) | - | 18: `artifact_admission`, `artifact_store`, `event_journal`, `experience_reader`, `knowledge_builder` 他13 |
 | [`experience_reader`](../src/ai_game_player/experience_reader.py) | `RecoveryNotice`, `ExperienceRecoveryError`, `JsonlExperienceReader` | (責務コメントなし) | 2: `artifact_store`, `experience` | 1: `runtime.retention_adapter` |

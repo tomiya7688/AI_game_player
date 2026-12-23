@@ -1001,6 +1001,25 @@ classDiagram
         +__post_init__()
         +to_dict()
     }
+    str <|-- ExpectedOperation
+    Enum <|-- ExpectedOperation
+    class ExpectedOperation {
+    }
+    str <|-- ExpectedStatus
+    Enum <|-- ExpectedStatus
+    class ExpectedStatus {
+    }
+    class ExpectedPredicate {
+        +__post_init__()
+    }
+    class ExpectedBranch {
+        +__post_init__()
+    }
+    class ForecastMetadata {
+        +__post_init__()
+    }
+    class ExpectedEffectSnapshot {
+    }
     ValueError <|-- SearchFailure
     class SearchFailure {
     }
