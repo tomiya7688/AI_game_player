@@ -7,7 +7,7 @@
 
 ## 賢者ミスクへの寄与
 
-人間の「止めて」が、ほかの通信の渋滞や別人のプロセスに邪魔されずにCoreへ届くための土台です。
+人間の「止めて」がCoreへ届くための土台です。ほかの通信の渋滞や、別人のプロセスの邪魔を避けます。
 stop用の通り道はcontrol用と別なので、control側が止まっていても停止要求を運べます。
 ゲームの判断は変えません。停止の実行と認証は後続の層が担い、この変更だけでは安全完成とは呼びません。
 
@@ -50,8 +50,10 @@ flowchart LR
   R --> E["decode_frame"]
 ```
 
-1. `CreateNamedPipeW`を`PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE`、`PIPE_TYPE_BYTE | PIPE_REJECT_REMOTE_CLIENTS`、instance数1、handle非継承で呼びます。
-2. 読込bufferは`bind`時にchannelごとに65540 byte確保します。長さは本文を読む前に検査し、受信で追加確保しません。
+1. `CreateNamedPipeW`は、instance数1、handle非継承で呼びます。
+   - open mode: `PIPE_ACCESS_DUPLEX`、`FILE_FLAG_OVERLAPPED`、`FILE_FLAG_FIRST_PIPE_INSTANCE`
+   - pipe mode: `PIPE_TYPE_BYTE`、`PIPE_REJECT_REMOTE_CLIENTS`
+2. 読込bufferは、channelごとに65540 byteを`bind`の時点で確保します。長さは本文を読む前に検査し、受信で追加確保しません。
 3. 1回の非同期I/Oは関数の中で閉じます。期限切れか中断では`CancelIoEx`の後、`GetOverlappedResult(wait=TRUE)`で完了を待ってから戻ります。そのため`OVERLAPPED`と借用bufferは、I/O完了まで生存します。
 4. handleは`OwnedHandle`が1回だけ閉じます。`close`は所有権を取るので、読込中のchannelを閉じるコードはコンパイルできません。中断は`Canceller`が専用eventを立てて行います。
 
@@ -86,12 +88,13 @@ logon SIDがtokenに無い場合は、user SIDや既定DACLへ落とさず`bind`
 | 認証前の2秒を超過 | `Timeout` | 切断 |
 | frameの途中でpeerが閉じた | `PartialFrame` | 切断 |
 | frame境界でpeerが閉じた | `Disconnected` | 切断 |
-| 長さが0か65536超、codecの拒否 | `Protocol` | 切断 |
+| 受信した長さが0か65536超、codecの拒否 | `Protocol` | 切断 |
 | 書込みの失敗や期限切れ | 理由ごと | 切断 |
 | `Canceller`で中断 | `Closed` | 切断し、以後も`Closed` |
 | 接続中の`accept` | `AlreadyConnected` | 既存の接続を維持 |
 
 切断後は、呼び出し側が明示して`accept`するまで次のpeerを受けません。
+その間の接続は`ERROR_PIPE_BUSY`になるため、clientは期限内で再試行します。
 `Error`の表示には、パイプ名、nonce、本文を含めません。
 
 ## peer情報
@@ -119,8 +122,11 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --test ipc_windows
 ```
 
-CIはWindowsの既存job`Windows platform gate (no live input)`で、clippyと試験を実行します。
+CIはWindowsの既存job`Windows platform gate (no live input)`で、clippyと試験を走らせます。
 ubuntuのjobは`ipc_windows`をcompileしないためです。job名と必須チェックは変えません。
+
+先回りの失敗は、相手のinstance数が1なら`ERROR_PIPE_BUSY`、空きがあれば`ERROR_ACCESS_DENIED`です。
+どちらも`bind`全体が失敗します。
 
 | 受入条件 | 試験 |
 |---|---|
@@ -128,6 +134,10 @@ ubuntuのjobは`ipc_windows`をcompileしないためです。job名と必須チ
 | DACLがlogon SIDとSYSTEMだけ | `dacl_grants_only_logon_system_and_restricted_owner` |
 | 別SIDは拒否 | `other_logon_sid_is_denied` |
 | 先回りした同名pipe | `squatted_name_fails_whole_bind` |
+| `GENERIC_WRITE`で開くclientは拒否 | `generic_write_is_not_granted_to_clients` |
+| 最大長と連続frameの切り出し | `maximum_length_frame_is_read_from_the_stream` |
+| 読まない相手への書込みの期限切れ | `write_to_a_stalled_reader_times_out` |
+| logon SIDの形の検査 | `logon_sid_accepts_only_logon_sessions` |
 | 遠隔経路の拒否 | `remote_path_is_rejected` |
 | 65537長を確保なしで拒否 | `oversize_length_is_rejected_without_allocation` |
 | 途中切断 | `disconnect_mid_frame_is_partial_frame` |

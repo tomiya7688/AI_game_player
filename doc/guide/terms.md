@@ -55,6 +55,13 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 合成HUD画面 | 実機の素材を使わず、架空の字形（七セグ風）で描いた1280×720のHUDの画面です。CIで、座標・切り出し・桁変化（9→10）が壊れていないかを確かめるのに使います。実機の見た目で読めることは保証しません。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tests/spd_synthetic_hud.py`、`tests/test_spd_hud_synthetic.py` |
 | 実機スモーク | 実機で撮った画面と正解の組を1組除き評価し、結果をJSONで出す道具です。CIでは回さず、手元で実行します。 | [CIの保証の表](../design/issue-946-spd-ci-guarantee.md) | `tools/spd_hud_smoke.py` |
 
+## Rust Core（常駐する中心部品）まわりの言葉
+
+| 言葉 | ここでの意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| Named Pipe（名前付きパイプ） | 同じPCの中の2つのプログラムが文字の列をやり取りする、Windowsの通り道です。通常の要求用（control）と停止専用（stop）の2本を分けます。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
+| logon SID | Windowsのサインイン1回ごとに付く番号です。パイプを開ける相手を、今のサインインに限るために使います。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
+
 ## 一般の用語
 
 | 言葉 | ここでの意味 |
