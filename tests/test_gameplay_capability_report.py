@@ -127,6 +127,10 @@ def _match(match_id, result="WIN", **overrides):
     return record
 
 
+# {
+#   "責務": "汎用の能力比較報告の挙動を検査する",
+#   "フィールド": {"テストメソッド": "Manifestと記録から作る報告の性質を確かめる"}
+# }
 class GenericReportTest(unittest.TestCase):
     """汎用の能力比較報告のテストです。"""
 
@@ -270,6 +274,10 @@ class GenericReportTest(unittest.TestCase):
             report.build_generic_report(_manifest(), episodes)
 
 
+# {
+#   "責務": "対戦記録の比較報告の挙動を検査する",
+#   "フィールド": {"テストメソッド": "対戦記録の点数・区間・トラック分けを確かめる"}
+# }
 class MatchReportTest(unittest.TestCase):
     """対戦記録の比較報告のテストです。"""
 
@@ -346,9 +354,19 @@ class MatchReportTest(unittest.TestCase):
         self.assertEqual(len(report.build_match_report(matches)["tracks"]), 2)
 
 
+# {
+#   "責務": "JSON Schemaと検査コードの契約が一致することを検査する",
+#   "フィールド": {"テストメソッド": "必須キー・列挙値・例の検証を確かめる"}
+# }
 class SchemaConsistencyTest(unittest.TestCase):
     """JSON Schemaと検査コードの契約が一致することを確かめるテストです。"""
 
+    # {
+    #   "責務": "各テストの前に、スキーマファイルを読み込む",
+    #   "処理": ["スキーマのJSONを読む"],
+    #   "引数": {"self": "テストケース自身"},
+    #   "戻り値": []
+    # }
     def setUp(self):
         self.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
