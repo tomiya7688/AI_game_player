@@ -371,6 +371,130 @@ class LedgerReleaseTest(unittest.TestCase):
                 self.assertEqual(calls, expected)
                 runtime.ledger.clear()
 
+    # {
+    #   "責務": "1件の解放が失敗しても残りのOS解放を全て送り、失敗分だけが残ることを確認する",
+    #   "処理": "キー1件とマウスの解放を失敗させ、最初の例外の送出と送信回数と台帳を見る",
+    #   "引数": "なし", "戻り値": "なし"
+    # }
+    def test_release_all_sends_every_release_after_failure(self):
+        user32 = FakeUser32()
+        sent: list[int] = []
+
+        # {
+        #   "責務": "キー65の解放だけを失敗させる", "処理": "解放を記録して65なら例外",
+        #   "引数": "key: 仮想キー, scan: 未使用, flags: 2は解放, extra: 未使用",
+        #   "戻り値": "なし", "エラー": "OSError: キー65の解放"
+        # }
+        def keybd_event(key, scan, flags, extra):
+            if flags == 2:
+                sent.append(key)
+                if key == 65:
+                    raise OSError("key release failed")
+
+        # {
+        #   "責務": "マウス解放を失敗させる", "処理": "解放を記録して例外",
+        #   "引数": "flags: 種別, x: 未使用, y: 未使用, data: 未使用, extra: 未使用",
+        #   "戻り値": "なし", "エラー": "OSError: 解放"
+        # }
+        def mouse_event(flags, x, y, data, extra):
+            if flags == 0x0004:
+                sent.append(-1)
+                raise OSError("mouse release failed")
+
+        user32.keybd_event = keybd_event
+        user32.mouse_event = mouse_event
+        ledger = InputLedger(self.path)
+        executor = WindowsInputExecutor(input_ledger=ledger)
+        with patch.object(windows_input, "_user32_with_prototypes", lambda: user32):
+            executor._key_down(65)
+            executor._key_down(66)
+            executor._mouse_down("left")
+            with patch.object(windows_input, "os", SimpleNamespace(name="nt")):
+                with self.assertRaisesRegex(OSError, "key release failed"):
+                    executor.release_all()
+        self.assertEqual(sorted(sent), [-1, 65, 66])
+        self.assertEqual(executor._held_keys, {65})
+        self.assertEqual(executor._held_mouse, {"left"})
+        self.assertEqual(set(ledger.snapshot()["held_keys"]), {"65"})
+        self.assertEqual(set(ledger.snapshot()["held_mouse"]), {"left"})
+
+    # {
+    #   "責務": "台帳が他threadに占有されていても停止側の排他待ちが1回だけであることを確認する",
+    #   "処理": "別threadで排他区間を保持し、取得失敗の回数と全件のOS解放を見る",
+    #   "引数": "なし", "戻り値": "なし"
+    # }
+    def test_release_all_waits_for_busy_ledger_only_once(self):
+        user32 = FakeUser32()
+        ledger = InputLedger(self.path)
+        executor = WindowsInputExecutor(input_ledger=ledger)
+        held, done = threading.Event(), threading.Event()
+        failures: list[int] = []
+
+        # {
+        #   "責務": "排他区間を占有する", "処理": "取得を通知して終了指示まで待つ",
+        #   "引数": "なし", "戻り値": "なし"
+        # }
+        def occupy() -> None:
+            with ledger.transaction():
+                held.set()
+                done.wait(10.0)
+
+        with patch.object(windows_input, "_user32_with_prototypes", lambda: user32):
+            executor._key_down(65)
+            executor._key_down(66)
+            executor._mouse_down("left")
+            lock = ledger._lock
+
+            # {
+            #   "責務": "取得失敗を数える", "処理": "元のlockを呼んで失敗を記録する",
+            #   "引数": "timeout: 秒", "戻り値": "bool: 取得できたか"
+            # }
+            def acquire(timeout: float = -1) -> bool:
+                acquired = lock.acquire(timeout=timeout)
+                if not acquired:
+                    failures.append(1)
+                return acquired
+
+            thread = threading.Thread(target=occupy)
+            thread.start()
+            try:
+                self.assertTrue(held.wait(5.0))
+                ledger._lock = SimpleNamespace(acquire=acquire, release=lock.release)
+                user32.events.clear()
+                with patch.object(
+                    fail_safe_runtime, "_LEDGER_LOCK_TIMEOUT_SECONDS", 0.05
+                ):
+                    with patch.object(windows_input, "os", SimpleNamespace(name="nt")):
+                        executor.release_all()
+            finally:
+                ledger._lock = lock
+                done.set()
+                thread.join(10.0)
+        self.assertEqual(len(user32.events), 3)
+        self.assertEqual(len(failures), 1)
+        self.assertEqual(set(ledger.snapshot()["held_keys"]), {"65", "66"})
+
+    # {
+    #   "責務": "解放方法の無いボタンが台帳に残り、leftは解放されることを確認する",
+    #   "処理": "leftとrightを記録し代役のOS呼出しで全件解放する", "引数": "なし", "戻り値": "なし"
+    # }
+    def test_unsupported_button_stays_in_ledger(self):
+        ledger = InputLedger(self.path)
+        ledger.hold_mouse("left", 10.0)
+        ledger.hold_mouse("right", 10.0)
+        user32 = FakeUser32()
+        with (
+            fake_os(user32),
+            patch.object(
+                fail_safe_runtime,
+                "_release_mouse_os",
+                _as_windows(fail_safe_runtime._release_mouse_os),
+            ),
+        ):
+            _release_ledger(ledger, release_all=True, now=0.0)
+        self.assertEqual(user32.events, [("mouse", 0x0004)])
+        self.assertEqual(set(ledger.snapshot()["held_mouse"]), {"right"})
+
 
 if __name__ == "__main__":
     unittest.main()

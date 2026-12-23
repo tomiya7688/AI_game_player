@@ -1651,14 +1651,16 @@ def _release_key_os(virtual_key: int, input_mode: str, target_handle: int) -> No
 
 # {
 #   "責務": "左ボタン解放をOSへ送る",
-#   "処理": "有効な対象windowがあればPostMessageWで送り戻り値を確認する。それ以外はmouse_event（戻り値なし）で送る",
+#   "処理": "left以外は解放方法が無いので例外にする。有効な対象windowがあればPostMessageWで送り戻り値を確認し、それ以外はmouse_event（戻り値なし）で送る",
 #   "引数": "button: ボタン名, input_mode: 入力方式, target_handle: 対象HWND",
 #   "戻り値": "なし",
-#   "エラー": "OSError: PostMessageWの失敗。呼出元は台帳に残す"
+#   "エラー": "ValueError: left以外のbutton。OSError: PostMessageWの失敗。呼出元は台帳に残す"
 # }
 def _release_mouse_os(button: str, input_mode: str, target_handle: int) -> None:
-    if os.name != "nt" or button != "left":
+    if os.name != "nt":
         return
+    if button != "left":
+        raise ValueError(f"unsupported mouse button: {button}")
     user32 = ctypes.windll.user32
     if (
         input_mode == "window_message"

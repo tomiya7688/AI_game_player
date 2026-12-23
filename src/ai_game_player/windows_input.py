@@ -245,10 +245,10 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": "このExecutorが保持する入力をすべて解放する",
-    #   "処理": "全件のOS解放を先に送り、解放できた分の台帳記録を後でまとめて消す。停止側と押下側のlock待ちで解放を遅らせない",
+    #   "処理": "1件が失敗しても全件のOS解放を先に送り、解放できた分の台帳記録を後で1回の排他区間で消す。排他区間に入れなければ記録を残し、待ちは1回にする",
     #   "引数": "なし",
     #   "戻り値": "なし",
-    #   "エラー": "OS解放の失敗は送出し、解放できていない記録は台帳に残す"
+    #   "エラー": "OS解放の失敗は全件を送った後に最初の例外を送出し、解放できていない記録は保持状態と台帳に残す"
     # }
     def release_all(self) -> None:
         if os.name != "nt":
@@ -263,18 +263,35 @@ class WindowsInputExecutor:
         # 台帳の排他待ちで後続の解放が遅れないよう、OSへの解放をすべて送ってから記録を消す。
         keys: list[int] = []
         buttons: list[str] = []
+        first_error: Exception | None = None
         try:
             for virtual_key in tuple(self._held_keys):
-                self._key_up(virtual_key, record=False)
-                keys.append(virtual_key)
+                try:
+                    self._key_up(virtual_key, record=False)
+                except Exception as error:
+                    first_error = first_error or error
+                else:
+                    keys.append(virtual_key)
             for button in tuple(self._held_mouse):
-                self._mouse_up(button, record=False)
-                buttons.append(button)
+                try:
+                    self._mouse_up(button, record=False)
+                except Exception as error:
+                    first_error = first_error or error
+                else:
+                    buttons.append(button)
         finally:
-            for virtual_key in keys:
-                self._ledger_release_key(virtual_key)
-            for button in buttons:
-                self._ledger_release_mouse(button)
+            try:
+                # 外側で1回だけ排他を取る。内側の消去は入れ子になり、再び待たない。
+                with self._ledger_transaction():
+                    for virtual_key in keys:
+                        self._ledger_release_key(virtual_key)
+                    for button in buttons:
+                        self._ledger_release_mouse(button)
+            except Exception:
+                # 区間に入れない場合は記録を残し、watchdogの解放に任せる。
+                pass
+        if first_error is not None:
+            raise first_error
 
     # {
     #   責務: [_execute_click: 対象ウィンドウの座標を指定方式でクリックする]
