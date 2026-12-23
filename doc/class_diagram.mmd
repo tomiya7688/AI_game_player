@@ -291,6 +291,7 @@ classDiagram
         +decide()
         +choose_context()
         +_read_snapshot()
+        +_knowledge_parts()
         +_step_weights()
     }
     class BazaarLinkConfig {
@@ -1515,6 +1516,9 @@ classDiagram
         +__init__()
         +apply()
         +project()
+        +_project_knowledge()
+        +_merge_macro()
+        +_macro_fallback()
         +_make_projection()
         +_fallback()
     }
@@ -1675,6 +1679,7 @@ classDiagram
         +begin_step()
         +finish_step()
         +observe_execution()
+        +notify_terminal()
         +close()
     }
     class UtilityMeasurement {
@@ -2220,6 +2225,14 @@ classDiagram
     class PriorCompiler {
         +__init__()
         +compile()
+    }
+    class PriorHolder {
+        +__init__()
+        +submit()
+        +notify_terminal()
+        +discard()
+        +last_miss()
+        +__call__()
     }
     class RuleProvider {
         +assess_outcome()

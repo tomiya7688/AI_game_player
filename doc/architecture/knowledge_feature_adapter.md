@@ -6,6 +6,8 @@ Issue #531の成果物を説明します。通常利用者の操作はありま�
 
 ## 入力と実行経路
 
+マクロ判断のprior（任意の第2の入力）の合成は、[#882の設計](../design/issue-882-prior-adapter.md)を参照してください。
+
 `KnowledgeFeatureAdapter`は、Issue #529の検証済み`KnowledgeSnapshot`と
 `KnowledgeScope`を使います。game、scene、profile、player、lineageの全項目が
 現在のSession側のscopeと一致する場合だけ、その版を使います。scopeは信頼された

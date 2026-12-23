@@ -65,6 +65,8 @@ from ai_game_player.evaluation_profile import EvaluationProfile
 from ai_game_player.evaluation_prediction import EvaluationPredictionBatch
 from ai_game_player.execution_receipt import ExecutionObservation
 from ai_game_player.light_execution_projection import VerifiedActionEffect
+from ai_game_player.prior_holder import PriorHolder
+from ai_game_player.strategic_prior import MacroBinding
 
 MIGRATION_LOCK_RETRY_INTERVAL_SECONDS = 0.05
 MIGRATION_LOCK_TIMEOUT_SECONDS = 30.0
@@ -350,11 +352,15 @@ def declared_table_from_ocr_configs(
 
 @dataclass(frozen=True)
 # {
-#   責務: [SessionRuntimeConfiguration: セッション開始時に確定するProvider・保存先・入力対象設定を保持する]
-#   フィールド: [provider_name/model/endpoint: 判断Provider設定, game_directory: sessionデータ保存先, dry_run: 実入力を禁止する設定, window_handle/window_process_id/input_mode: 入力対象と入力方式,
-#     runtime_mode/knowledge_scope/learning_identity/adaptation_budget: bounded学習の構成,
-#     evaluation_profile/evaluation_goal_id/evaluation_predictions: 信頼済みhostが注入する6軸の方針と同frame数値仮説,
-#     evaluation_expose_to_models: scope/receiptを省く評価要約の明示送信許可, retention: Session ArtifactのGC設定]
+#   "責務": {"SessionRuntimeConfiguration": "セッション開始時に確定するProvider・保存先・入力対象の設定を保持する。"},
+#   "フィールド": {
+#     "provider_name/model/endpoint": "判断Provider設定", "game_directory": "sessionデータ保存先", "dry_run": "実入力を禁止する設定",
+#     "window_handle/window_process_id/input_mode": "入力対象と入力方式",
+#     "runtime_mode/knowledge_scope/learning_identity/adaptation_budget": "bounded学習の構成",
+#     "evaluation_profile/evaluation_goal_id/evaluation_predictions": "信頼済みhostが注入する6軸の方針と数値仮説",
+#     "evaluation_expose_to_models": "評価要約の明示送信許可", "retention": "Session ArtifactのGC設定",
+#     "prior_holder": "任意のマクロ判断prior保持器。省略時は反映しない", "binding_source": "観測から現在のMacroBindingを返す任意の関数"
+#   }
 # }
 class SessionRuntimeConfiguration:
     provider_name: str
@@ -374,6 +380,8 @@ class SessionRuntimeConfiguration:
     evaluation_predictions: EvaluationPredictionBatch | None = None
     evaluation_expose_to_models: bool = False
     retention: SessionRetentionConfig = field(default_factory=SessionRetentionConfig)
+    prior_holder: PriorHolder | None = None
+    binding_source: Callable[[ScreenObservation], MacroBinding | None] | None = None
 
 
 # {
@@ -643,10 +651,10 @@ class ManagedSessionRuntime:
         return result
 
     # {
-    #   責務: [assess_outcome: session Providerを再利用して現在画面のterminal状態を評価する]
-    #   処理: [Pipeline判断に使うProviderへ現在と直前のObservationを渡す]
-    #   引数: [observation: 現在画面, previous: session内の直前画面]
-    #   戻り値: [OutcomeAssessment: success/failure/ongoing状態と根拠]
+    #   "責務": "session Providerを再利用して現在画面の終局状態を評価する。",
+    #   "処理": ["Providerへ現在と直前のObservationを渡す", "終局かどうかをlight適応側へ通知する"],
+    #   "引数": {"observation": "現在画面", "previous": "session内の直前画面"},
+    #   "戻り値": {"OutcomeAssessment": "success/failure/ongoing状態と根拠"}
     # }
     def assess_outcome(
         self,
@@ -656,7 +664,10 @@ class ManagedSessionRuntime:
         assess = getattr(self._provider, "assess_outcome", None)
         if assess is None:
             raise RuntimeError("Session provider does not support outcome assessment")
-        return assess(observation, previous)
+        assessment = assess(observation, previous)
+        if self.adaptation is not None:
+            self.adaptation.notify_terminal(assessment.status in ("success", "failure"))
+        return assessment
 
     # {
     #   責務: [_close_retention: Journalが開いている間に、保持policyの最終GCを1回行う]
@@ -1096,12 +1107,11 @@ def _close_provider(provider: Any) -> None:
 
 
 # {
-#   責務: [_managed_session: 本番Pipelineにだけ既定light Mode/workerの寿命を接続する]
-#   処理: [custom legacy factory互換を維持し、初期化失敗時はPipeline/Providerを解放する]
-#   引数: [pipeline/provider: 構築済みSession部品, configuration: 確定設定, controller: Session停止世代,
-#     retention/retention_journal: Session ArtifactのGC adapterとその参照元Journal(省略可)]
-#   戻り値: [ManagedSessionRuntime: 一つのModeとworkerを所有するruntime]
-#   エラー: [Exception: 初期化失敗。解放を試みて元エラーを伝播する]
+#   "責務": "本番Pipelineにだけ既定のlight Mode/workerの寿命を接続する。",
+#   "処理": ["custom legacy factory互換を維持する", "prior保持器と結び付けの取得元をlight適応へ渡す", "初期化失敗時はPipeline/Providerを解放する"],
+#   "引数": {"pipeline/provider": "構築済みSession部品", "configuration": "確定設定", "controller": "Session停止世代", "retention/retention_journal": "Session ArtifactのGC adapterと参照元Journal（省略可）"},
+#   "戻り値": {"ManagedSessionRuntime": "一つのModeとworkerを所有するruntime"},
+#   "エラー": {"Exception": "初期化失敗。解放を試みて元の例外を伝える"}
 # }
 def _managed_session(
     pipeline: DecisionPipeline,
@@ -1123,6 +1133,8 @@ def _managed_session(
                 scope=configuration.knowledge_scope,
                 identity=configuration.learning_identity,
                 budget=configuration.adaptation_budget,
+                prior_holder=configuration.prior_holder,
+                binding_source=configuration.binding_source,
             )
         return ManagedSessionRuntime(
             pipeline,

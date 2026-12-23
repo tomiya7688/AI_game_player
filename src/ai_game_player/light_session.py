@@ -20,21 +20,23 @@ from ai_game_player.run_control import RunController
 from ai_game_player.runtime_mode_config import RuntimeModeConfig, RuntimePhase
 from ai_game_player.runtime_mode_controller import RuntimeModeController
 from ai_game_player.runtime_mode_state import RuntimeStepToken
+from typing import Callable
+from ai_game_player.models import ScreenObservation
+from ai_game_player.prior_holder import PriorHolder
+from ai_game_player.strategic_prior import MacroBinding
 
 
 # {
-#   責務: [SessionLightAdaptation: production SessionのStep境界へModeとlight workerを接続する]
-#   フィールド: [pipeline: 実Pipeline, mode: Session共有RunControlのMode gate,
-#     runner: bounded worker, projector: receiptと学習keyの対応, _step_started/_busy: 所有Stepの測定]
+#   "責務": {"SessionLightAdaptation": "本番SessionのStep境界へModeとlight workerを接続する。"},
+#   "フィールド": {"pipeline": "実Pipeline", "mode": "Session共有RunControlのMode gate", "runner": "bounded worker", "projector": "receiptと学習keyの対応", "prior_holder": "任意のマクロ判断prior保持器", "_step_started/_busy": "所有Stepの測定"}
 # }
 class SessionLightAdaptation:
     # {
-    #   責務: [__init__: Sessionの標準推論を保ち、明示scope/profileだけを共有学習に使う]
-    #   処理: [scope省略時はSession固有opaque scopeで隔離し、未知IDは学習しない。
-    #     Mode/workerを作りcached版adapterを実Engineへ接続する]
-    #   引数: [pipeline/root/controller: Session本番部品, config: Mode宣言,
-    #     scope/identity: 任意の信頼済み設定, budget: 有限更新予算]
-    #   戻り値: [なし] エラー: [ValueError/OSError: 構成または初期保存の失敗]
+    #   "責務": "Sessionの標準推論を保ち、明示scope/profileだけを共有学習に使う。",
+    #   "処理": ["scope省略時はSession固有のopaque scopeで隔離する", "Mode/workerを作り、cached版のadapterを実Engineへ接続する", "prior保持器があればadapterの入力にする"],
+    #   "引数": {"pipeline": "Session本番部品", "root": "保存先", "controller": "Session停止世代", "config": "Mode宣言", "scope": "信頼済みscope", "identity": "profile設定", "budget": "有限更新予算", "prior_holder": "任意のPriorHolder", "binding_source": "現在のMacroBindingの取得元"},
+    #   "戻り値": [],
+    #   "エラー": {"ValueError": "構成の失敗", "OSError": "初期保存の失敗"}
     # }
     def __init__(
         self,
@@ -46,6 +48,10 @@ class SessionLightAdaptation:
         scope: KnowledgeScope | None = None,
         identity: LearningIdentityPolicy | None = None,
         budget: LightAdaptationBudget | None = None,
+        prior_holder: PriorHolder | None = None,
+        binding_source: (
+            Callable[[ScreenObservation], MacroBinding | None] | None
+        ) = None,
     ) -> None:
         self.pipeline = pipeline
         self._busy = False
@@ -61,8 +67,15 @@ class SessionLightAdaptation:
             "session." + uuid4().hex, "unresolved", "unavailable", "local", "isolated"
         )
         self.runner = LightAdaptationRunner(
-            selected_scope, root, self.mode, identity=identity, budget=budget
+            selected_scope,
+            root,
+            self.mode,
+            identity=identity,
+            budget=budget,
+            ephemeral_source=prior_holder,
+            binding_source=binding_source,
         )
+        self.prior_holder = prior_holder
         self.projector = LightExecutionProjector(selected_scope, self.runner.identity)
         pipeline.engine.knowledge_adapter = self.runner.adapter
         self.runner.start()
@@ -139,11 +152,24 @@ class SessionLightAdaptation:
         return self.runner.enqueue(event) if event is not None else False
 
     # {
-    #   責務: [close: Session停止時に新規学習をlatchしworkerを終了する]
-    #   処理: [Mode StopはIO/probeを待たず、worker joinと記録flushを後で行う]
-    #   引数: [なし] 戻り値: [なし] エラー: [RuntimeError: 終了未確認]
+    #   "責務": "セッションが判定した終局状態をprior保持器へ伝える。",
+    #   "処理": ["保持器があれば通知する"],
+    #   "引数": {"terminal": "現在の観測が終局か"},
+    #   "戻り値": []
+    # }
+    def notify_terminal(self, terminal: bool) -> None:
+        if self.prior_holder is not None:
+            self.prior_holder.notify_terminal(terminal)
+
+    # {
+    #   "責務": "停止を要求し、保持中のpriorを破棄してworkerを閉じる。",
+    #   "処理": ["Modeへ停止を要求する", "priorがあれば破棄する", "workerとMode記録を閉じる"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def close(self) -> None:
         self.mode.request_stop()
+        if self.prior_holder is not None:
+            self.prior_holder.discard()
         self.runner.close()
         self.mode.flush()
