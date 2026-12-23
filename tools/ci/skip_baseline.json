@@ -3,27 +3,27 @@
   "description": "unit-tests ジョブ（python -m unittest discover -s tests）の skip 基準値。増えたら tools/ci/skip_gate.py が失敗させる。減った場合は基準値を下げる。正本の説明は doc/design/issue-951-skip-count.md。",
   "labels": {
     "ubuntu-python3.14": {
-      "source": "tomiya7688/AI_game_player の tests.yml run 50329613764（headSha 4752b00、PR #1034 の #950 試験追加後）の skip_gate 集計。元の基準は run 49998623681（headSha 5b59afd）の OK (skipped=85)。増加 4 件は #950 が追加した Windows 専用の番兵試験（tests/test_cross_process_lock.py の os.name == \"nt\" 条件）",
+      "source": "tomiya7688/AI_game_player の tests.yml run 50329613764（headSha 4752b00、PR #1034 の #950 試験追加後）の skip_gate 集計。元の基準は run 49998623681（headSha 5b59afd）の OK (skipped=85)。増加 4 件は #950 が追加した Windows 専用の番兵試験（tests/test_cross_process_lock.py の os.name == \"nt\" 条件）。その後 PR #731（headSha 0d0a76b）で追加された Tk 試験 1 件（tests/test_live_input_tooltip.py の test_test_window_keeps_trailing_resume_button_mapped_under_narrow_default_cap、DISPLAY 無しの runner では skip）を tk に加算（32→33）。optional_dependency 31→26、総数 89→85 は run 51223930623（3.10 と 3.14 の両ジョブで実測 skipped=85、分類は tk 33 / windows 21 / native 5 / optional_dependency 26）に合わせた減少。",
       "tests_run": 3082,
-      "total": 89,
+      "total": 85,
       "by_category": {
-        "tk": 32,
+        "tk": 33,
         "windows": 21,
         "native": 5,
-        "optional_dependency": 31,
+        "optional_dependency": 26,
         "linux_only": 0,
         "other": 0
       }
     },
     "ubuntu-python3.10": {
-      "source": "tomiya7688/AI_game_player の tests.yml run 50329613764（headSha 4752b00、PR #1034 の #950 試験追加後）の skip_gate 集計。元の基準は run 49998623681（headSha 5b59afd）の OK (skipped=85)。増加 4 件は #950 が追加した Windows 専用の番兵試験（tests/test_cross_process_lock.py の os.name == \"nt\" 条件）",
+      "source": "tomiya7688/AI_game_player の tests.yml run 50329613764（headSha 4752b00、PR #1034 の #950 試験追加後）の skip_gate 集計。元の基準は run 49998623681（headSha 5b59afd）の OK (skipped=85)。増加 4 件は #950 が追加した Windows 専用の番兵試験（tests/test_cross_process_lock.py の os.name == \"nt\" 条件）。その後 PR #731（headSha 0d0a76b）で追加された Tk 試験 1 件（tests/test_live_input_tooltip.py の test_test_window_keeps_trailing_resume_button_mapped_under_narrow_default_cap、DISPLAY 無しの runner では skip）を tk に加算（32→33）。optional_dependency 31→26、総数 89→85 は run 51223930623（3.10 と 3.14 の両ジョブで実測 skipped=85、分類は tk 33 / windows 21 / native 5 / optional_dependency 26）に合わせた減少。",
       "tests_run": 3082,
-      "total": 89,
+      "total": 85,
       "by_category": {
-        "tk": 32,
+        "tk": 33,
         "windows": 21,
         "native": 5,
-        "optional_dependency": 31,
+        "optional_dependency": 26,
         "linux_only": 0,
         "other": 0
       }

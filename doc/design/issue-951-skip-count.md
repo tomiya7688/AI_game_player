@@ -94,6 +94,15 @@ gh run view 49998623681 --repo tomiya7688/AI_game_player --job 154119231449 --lo
 - `tools/` の追加はリポジトリの生成物（`tools/generate_docs.py --check`）に影響するため、コミット前に確認する。
 - 基準値は増えた時に自動で上げない。減った時は注記のみで、基準値の更新は人が行う（ラチェット方式）。
 
+## 基準値の更新理由（PR #731）
+
+現在の基準値（`tools/ci/skip_baseline.json`、両ラベル共通）は、総数 85、tk 33、windows 21、native 5、optional_dependency 26です。
+
+- tk を 32 から 33 に上げた理由: PR #731 が追加した `test_live_input_tooltip` の再開ボタン試験は、Tk 窓で操作ボタンが表示されることを確かめる回帰試験です。DISPLAY の無い CI runner では他の Tk 試験と同じく skip されます。試験を消す・分類を変えることはしていません。
+- 無画面 runner で実行するには Xvfb の導入が必要です。本件では導入せず、未決事項の Xvfb 案に含めます。
+- optional_dependency 31 から 26、総数 89 から 85 は減少の実測値です（run 51223930623 の 3.10 と 3.14 の両ジョブで skipped=85 を確認）。
+- 検証: 上記2ジョブのログから分類した件数を `compare_with_baseline` と `compare_decreases` に通し、増加 0、減少 0 を確認しました。`tests.test_skip_gate` は 25 件が成功しています。
+
 ## 賢者ミスクへの寄与
 
 skip が静かに増えると、判断機の検証に使われるテストが実行されないまま CI が緑になります。本件は skip の増加を失敗として検知し、検証範囲の縮小に人が気づけるようにします。判断機の性能や挙動は変えません。
@@ -101,6 +110,6 @@ skip が静かに増えると、判断機の検証に使われるテストが実
 ## 未決事項
 
 - Windows の unit-tests 集計: Windows で全テストを実行する CI ジョブは無い。Windows の基準値は、CI で全件を実行する仕組みを作ってから決める。
-- Xvfb: Tk の 32 件は `DISPLAY` の未設定が理由です。Xvfb で実行するか、Tk 非依存ロジックを分離すると skip は減ります。
+- Xvfb: Tk の 33 件は `DISPLAY` の未設定が理由です。Xvfb で実行するか、Tk 非依存ロジックを分離すると skip は減ります。
   本件では行いません。改善案であり、完了条件ではありません。
 - ネイティブ（5件）と Windows 限定（17件）の検証は、既存の `safety-ci.yml` や `language-ci.yml` の別ジョブで行われている。その分類の結果を一覧に統合するかは後続で決める。
