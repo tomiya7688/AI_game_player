@@ -3,7 +3,8 @@ from __future__ import annotations
 import ctypes
 import os
 import time
-from typing import Any, Callable, TYPE_CHECKING
+from contextlib import nullcontext
+from typing import Any, Callable, ContextManager, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ai_game_player.action_executor import ExecutionResult
@@ -325,7 +326,7 @@ class WindowsInputExecutor:
 
     # {
     #   責務: [_post_click: window_message方式で対象ウィンドウへマウス押下・解放messageを送る]
-    #   処理: [PostMessageWの戻り値を各送信で確認し、解放失敗時はheld状態を保持して再試行可能にする]
+    #   処理: [記録と押下を台帳の排他区間で行う。PostMessageWの戻り値を各送信で確認し、解放失敗時はheld状態を保持して再試行可能にする]
     #   引数: [lparam: クリック位置を対象client座標としてpackした値]
     #   戻り値: []
     #   エラー: [HWND欠落または送信失敗でRuntimeError。失敗した操作と利用者の確認手順を示す]
@@ -334,20 +335,22 @@ class WindowsInputExecutor:
         user32 = _user32_with_prototypes()
         if self.window_handle is None:
             raise RuntimeError("window_message requires a selected window")
-        self._ledger_hold_mouse("left")
         down_sent = False
         up_sent = False
         try:
-            self._admit_input()
-            self._mark_dispatch_started()
-            if not user32.PostMessageW(self.window_handle, 0x0201, 0x0001, lparam):
-                raise RuntimeError(
-                    "対象ウィンドウへのマウス押下送信に失敗しました。"
-                    "対象ウィンドウが応答しているか、window_message方式の入力を受け付けるか確認して再試行してください。"
-                )
-            down_sent = True
-            self._held_mouse.add("left")
-            self._held_mouse_lparams["left"] = lparam
+            # 記録と押下の間にwatchdogの解放が入らないよう1区間にする。
+            with self._ledger_transaction():
+                self._ledger_hold_mouse("left")
+                self._admit_input()
+                self._mark_dispatch_started()
+                if not user32.PostMessageW(self.window_handle, 0x0201, 0x0001, lparam):
+                    raise RuntimeError(
+                        "対象ウィンドウへのマウス押下送信に失敗しました。"
+                        "対象ウィンドウが応答しているか、window_message方式の入力を受け付けるか確認して再試行してください。"
+                    )
+                down_sent = True
+                self._held_mouse.add("left")
+                self._held_mouse_lparams["left"] = lparam
             if not user32.PostMessageW(self.window_handle, 0x0202, 0, lparam):
                 raise RuntimeError(WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE)
             up_sent = True
@@ -383,33 +386,36 @@ class WindowsInputExecutor:
 
     # {
     #   責務: [_key_down: 選択した入力方式でキー押下を送り、成功したheld状態を記録する]
-    #   処理: [window_message方式ではPostMessageWの戻り値を検査し、失敗時はledgerを解放する]
+    #   処理: [記録と押下を台帳の排他区間で行う。window_message方式ではPostMessageWの戻り値を検査し、失敗時はledgerを解放する]
     #   引数: [virtual_key: Windowsが定義する押下対象の仮想キーコード]
     #   戻り値: []
     #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。対象の応答状態と入力方式の確認を促す]
     # }
     def _key_down(self, virtual_key: int) -> None:
         user32 = _user32_with_prototypes()
-        self._ledger_hold_key(virtual_key)
-        try:
-            if self.input_mode == "window_message":
-                if self.window_handle is None:
-                    raise RuntimeError("window_message requires a selected window")
-                self._admit_input()
-                self._mark_dispatch_started()
-                if not user32.PostMessageW(self.window_handle, 0x0100, virtual_key, 0):
-                    raise RuntimeError(
-                        "対象ウィンドウへのキー押下送信に失敗しました。"
-                        "対象ウィンドウが応答しているか、window_message方式の入力を受け付けるか確認して再試行してください。"
-                    )
-            else:
-                self._admit_input()
-                self._mark_dispatch_started()
-                user32.keybd_event(virtual_key, 0, 0, 0)
-        except Exception:
-            self._ledger_release_key(virtual_key)
-            raise
-        self._held_keys.add(virtual_key)
+        with self._ledger_transaction():
+            self._ledger_hold_key(virtual_key)
+            try:
+                if self.input_mode == "window_message":
+                    if self.window_handle is None:
+                        raise RuntimeError("window_message requires a selected window")
+                    self._admit_input()
+                    self._mark_dispatch_started()
+                    if not user32.PostMessageW(
+                        self.window_handle, 0x0100, virtual_key, 0
+                    ):
+                        raise RuntimeError(
+                            "対象ウィンドウへのキー押下送信に失敗しました。"
+                            "対象ウィンドウが応答しているか、window_message方式の入力を受け付けるか確認して再試行してください。"
+                        )
+                else:
+                    self._admit_input()
+                    self._mark_dispatch_started()
+                    user32.keybd_event(virtual_key, 0, 0, 0)
+            except Exception:
+                self._ledger_release_key(virtual_key)
+                raise
+            self._held_keys.add(virtual_key)
 
     # {
     #   責務: [_key_up: 選択した入力方式でキー解放を送り、成功後にheld状態を消す]
@@ -440,7 +446,7 @@ class WindowsInputExecutor:
 
     # {
     #   責務: [_mouse_down: owned ledgerを登録してからマウス押下APIを呼ぶ]
-    #   処理: [前処理後にdispatch信号を立て、API完了後にheld状態を保存する]
+    #   処理: [記録と押下を台帳の排他区間で行う。前処理後にdispatch信号を立て、API完了後にheld状態を保存する]
     #   引数: [button: 押下対象。現在はleftのみ]
     #   戻り値: [なし]
     #   エラー: [ValueError: 非対応button, Exception: ledgerまたは入力APIの失敗]
@@ -448,15 +454,16 @@ class WindowsInputExecutor:
     def _mouse_down(self, button: str) -> None:
         if button != "left":
             raise ValueError(f"unsupported mouse button: {button}")
-        self._ledger_hold_mouse(button)
-        try:
-            self._admit_input()
-            self._mark_dispatch_started()
-            _user32_with_prototypes().mouse_event(0x0002, 0, 0, 0, 0)
-        except Exception:
-            self._ledger_release_mouse(button)
-            raise
-        self._held_mouse.add(button)
+        with self._ledger_transaction():
+            self._ledger_hold_mouse(button)
+            try:
+                self._admit_input()
+                self._mark_dispatch_started()
+                _user32_with_prototypes().mouse_event(0x0002, 0, 0, 0, 0)
+            except Exception:
+                self._ledger_release_mouse(button)
+                raise
+            self._held_mouse.add(button)
 
     # {
     #   責務: [_mouse_up: 選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す]
@@ -484,6 +491,17 @@ class WindowsInputExecutor:
                 self._held_mouse.discard(button)
                 self._held_mouse_lparams.pop(button, None)
                 self._ledger_release_mouse(button)
+
+    # {
+    #   "責務": "押下の記録とOS押下を、watchdogの解放が割り込めない区間にする",
+    #   "処理": "台帳のtransactionを返す。台帳が無いか代役でtransactionを持たない場合は何もしない区間を返す",
+    #   "引数": "なし",
+    #   "戻り値": "context manager: 排他区間",
+    #   "エラー": "TimeoutError: 区間に入れない場合は押下しない"
+    # }
+    def _ledger_transaction(self) -> ContextManager[None]:
+        factory = getattr(self.input_ledger, "transaction", None)
+        return factory() if factory is not None else nullcontext()
 
     def _ledger_hold_key(self, virtual_key: int) -> None:
         if self.input_ledger is not None:
