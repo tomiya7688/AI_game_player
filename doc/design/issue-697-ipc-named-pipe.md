@@ -121,7 +121,7 @@ PIDはclientの自己申告ではなくOSから取ります。
 cd core/rust
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked --test ipc_windows
+cargo test --locked --lib --test ipc_windows
 ```
 
 CIはWindowsの既存job`Windows platform gate (no live input)`で、clippyと試験を走らせます。
@@ -140,7 +140,10 @@ ubuntuのjobは`ipc_windows`をcompileしないためです。job名と必須チ
 | 最大長と連続frameの切り出し | `maximum_length_frame_is_read_from_the_stream` |
 | 読まない相手への書込みの期限切れ | `write_to_a_stalled_reader_times_out` |
 | logon SIDの形の検査 | `logon_sid_accepts_only_logon_sessions` |
-| 遠隔経路の拒否 | `remote_path_is_rejected` |
+| 遠隔拒否flagの指定 | `server_pipe_mode_rejects_remote_clients` |
+| 同じPCの遠隔経路の拒否（DACLによる拒否を含む） | `remote_path_is_rejected` |
+| 期限前に満了した待機の待ち直し | `early_wait_expiry_is_retried_until_the_deadline` |
+| 発行済みの書込みの中断 | `pending_write_is_cancelled` |
 | 65537長を確保なしで拒否 | `oversize_length_is_rejected_without_allocation` |
 | 途中切断 | `disconnect_mid_frame_is_partial_frame` |
 | 期限と認証前2秒 | `deadlines_fail_closed` |
@@ -152,7 +155,7 @@ ubuntuのjobは`ipc_windows`をcompileしないためです。job名と必須チ
 ## 制約と残件
 
 - 実際の別ユーザーや別logon sessionからの接続試験は未達です。存在しないlogon SIDだけを許すDACLで、OSのaccess checkが拒否することを代わりに確認します。
-- 別PCからの接続試験は未達です。同じPCの`\\localhost\pipe\`経由の拒否を確認します。
+- 実際の遠隔接続は未検証です。`\\localhost\pipe\`経由の拒否はDACLだけでも成立し得ます。そのため、本体pipeでflagが効いた証拠にはしません。
 - 整合性ラベル（integrity label）は指定していません。低整合性のprocessは既定で書込みできませんが、worker隔離の境界は#698と後続で扱います。
 - 同じ権限のmalware全体は防げません。
 - QtやPythonのclientは、`0x100083`の個別権利で開く必要があります。対応は各clientの実装時に行います。

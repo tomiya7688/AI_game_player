@@ -119,7 +119,7 @@ jobs:
         run: |
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
           cargo clippy --locked --all-targets -- -D warnings
-          cargo test --locked --test ipc_windows -- --nocapture
+          cargo test --locked --lib --test ipc_windows -- --nocapture
       - name: Run Windows boundary tests under the real-input sentinel
         shell: pwsh
         env:

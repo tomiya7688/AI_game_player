@@ -10,6 +10,7 @@ use std::ffi::c_void;
 use std::fmt;
 use std::os::windows::io::{AsRawHandle, BorrowedHandle, FromRawHandle, OwnedHandle};
 use std::ptr::{null, null_mut};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -49,6 +50,10 @@ pub const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(2);
 /// pipeを開くclientが要求できる権利（READ_DATA | WRITE_DATA | READ_ATTRIBUTES | SYNCHRONIZE）。
 /// GENERIC_WRITEはFILE_CREATE_PIPE_INSTANCEを含むため使わない。
 pub const CLIENT_ACCESS: u32 = 0x0010_0083;
+
+/// server pipeのmode。遠隔clientの拒否はDACLと独立の防御なので、値を試験で直接確認する。
+pub const PIPE_MODE: u32 =
+    PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS;
 
 const BUFFER_BYTES: usize = HEADER_BYTES + MAX_BODY_BYTES;
 
@@ -330,10 +335,16 @@ fn wide(text: &str) -> Vec<u16> {
 
 // {
 //   "責務": "別threadから待機を中断する。中断後のchannelは再利用できない",
-//   "フィールド": {"0": "channelと共有するmanual reset event。参照がある間は閉じない"}
+//   "フィールド": {
+//     "event": "channelと共有するmanual reset event。参照がある間は閉じない",
+//     "pending": "このchannelで発行済みの非同期I/Oが完了待ちならtrue"
+//   }
 // }
 #[derive(Clone, Debug)]
-pub struct Canceller(Arc<OwnedHandle>);
+pub struct Canceller {
+    event: Arc<OwnedHandle>,
+    pending: Arc<AtomicBool>,
+}
 
 impl Canceller {
     // {
@@ -344,10 +355,44 @@ impl Canceller {
     // }
     pub fn cancel(&self) -> Result<()> {
         // SAFETY: eventはArcで生存している。
-        if unsafe { SetEvent(self.0.as_raw_handle()) } == 0 {
+        if unsafe { SetEvent(self.event.as_raw_handle()) } == 0 {
             return Err(last_error("SetEvent"));
         }
         Ok(())
+    }
+
+    // {
+    //   "責務": "発行済みの非同期I/Oが完了待ちかを返す。監視と中断経路の確認に使う",
+    //   "処理": ["共有flagを読む"],
+    //   "引数": {},
+    //   "戻り値": {"pending": "完了待ちならtrue"}
+    // }
+    pub fn is_io_pending(&self) -> bool {
+        self.pending.load(Ordering::SeqCst)
+    }
+}
+
+// {
+//   "責務": "期限に達するまで待つ。OSの待機がInstantより早く満了しても期限前にtimeoutを返さない",
+//   "処理": ["残り時間をmsへ切り上げて待つ", "満了しても期限前なら待ち直す"],
+//   "引数": {"deadline": "絶対期限", "now": "現在時刻を返す関数", "wait": "指定msだけ待つ関数"},
+//   "戻り値": {"waited": "waitの最後の戻り値"}
+// }
+fn wait_until(
+    deadline: Instant,
+    mut now: impl FnMut() -> Instant,
+    mut wait: impl FnMut(u32) -> u32,
+) -> u32 {
+    loop {
+        let millis = deadline
+            .saturating_duration_since(now())
+            .as_nanos()
+            .div_ceil(1_000_000)
+            .min(u128::from(u32::MAX - 1)) as u32;
+        let waited = wait(millis);
+        if waited != WAIT_TIMEOUT || now() >= deadline {
+            return waited;
+        }
     }
 }
 
@@ -426,7 +471,7 @@ impl PipeChannel {
             CreateNamedPipeW(
                 name.as_ptr(),
                 PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
-                PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                PIPE_MODE,
                 1,
                 BUFFER_BYTES as u32,
                 BUFFER_BYTES as u32,
@@ -437,7 +482,10 @@ impl PipeChannel {
         Ok(Self {
             pipe: own(pipe, "CreateNamedPipeW")?,
             io_event: event()?,
-            cancel: Canceller(Arc::new(event()?)),
+            cancel: Canceller {
+                event: Arc::new(event()?),
+                pending: Arc::new(AtomicBool::new(false)),
+            },
             buffer: vec![0; BUFFER_BYTES].into_boxed_slice(),
             connected: false,
             handshake_deadline: None,
@@ -668,7 +716,7 @@ impl PipeChannel {
     // }
     fn check_cancelled(&mut self) -> Result<()> {
         // SAFETY: eventはcancelが所有している。
-        let state = unsafe { WaitForSingleObject(self.cancel.0.as_raw_handle(), 0) };
+        let state = unsafe { WaitForSingleObject(self.cancel.event.as_raw_handle(), 0) };
         if state == WAIT_TIMEOUT {
             return Ok(());
         }
@@ -787,18 +835,18 @@ impl PipeChannel {
             if code != ERROR_IO_PENDING {
                 return Err(IoFail::Os(code));
             }
+            self.cancel.pending.store(true, Ordering::SeqCst);
         }
         // 中断を先頭に置き、同時にsignalされた場合は中断を優先する。
         let pipe = self.pipe.as_raw_handle();
-        let handles = [self.cancel.0.as_raw_handle(), self.io_event.as_raw_handle()];
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        // 切り上げて、期限前の早すぎるtimeoutを避ける。
-        let millis = remaining
-            .as_nanos()
-            .div_ceil(1_000_000)
-            .min(u128::from(u32::MAX - 1)) as u32;
-        // SAFETY: 2つのeventは呼出し中PipeChannelが所有している。
-        let waited = unsafe { WaitForMultipleObjects(2, handles.as_ptr(), 0, millis) };
+        let handles = [
+            self.cancel.event.as_raw_handle(),
+            self.io_event.as_raw_handle(),
+        ];
+        let waited = wait_until(deadline, Instant::now, |millis| {
+            // SAFETY: 2つのeventは呼出し中PipeChannelが所有している。
+            unsafe { WaitForMultipleObjects(2, handles.as_ptr(), 0, millis) }
+        });
         if waited != WAIT_OBJECT_0 + 1 {
             // 中断前に完了していた場合の失敗は無視し、下の完了待ちで結果を確定する。
             // SAFETY: このthreadが発行したoverlappedだけを中断する。
@@ -813,6 +861,7 @@ impl PipeChannel {
         } else {
             0
         };
+        self.cancel.pending.store(false, Ordering::SeqCst);
         match waited {
             WAIT_OBJECT_0 => Err(IoFail::Cancelled),
             _ if finished != 0 => Ok(count),
@@ -977,4 +1026,37 @@ fn sid_text(sid: PSID) -> Result<String> {
     // SAFETY: 直前に数えたlength文字はすべて初期化済み。
     let units = unsafe { std::slice::from_raw_parts(pointer, length) };
     Ok(String::from_utf16_lossy(units))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // {
+    //   "責務": "OSの待機が早く満了しても期限まで待ち直すことを確認する",
+    //   "処理": ["偽の時計と早く満了する待機を渡す", "期限到達後にだけtimeoutが返ることを確認する"],
+    //   "引数": {},
+    //   "戻り値": []
+    // }
+    #[test]
+    fn early_wait_expiry_is_retried_until_the_deadline() {
+        let start = Instant::now();
+        let deadline = start + Duration::from_millis(100);
+        let clock = std::cell::Cell::new(start);
+        let mut waits = Vec::new();
+        let waited = wait_until(
+            deadline,
+            || clock.get(),
+            |millis| {
+                waits.push(millis);
+                // 1回目は15ms早く満了する。
+                let short = if waits.len() == 1 { 15 } else { 0 };
+                clock.set(clock.get() + Duration::from_millis(u64::from(millis - short)));
+                WAIT_TIMEOUT
+            },
+        );
+        assert_eq!(waited, WAIT_TIMEOUT);
+        assert!(clock.get() >= deadline);
+        assert_eq!(waits, [100, 15]);
+    }
 }

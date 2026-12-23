@@ -13,8 +13,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use ai_game_player_core::ipc_windows::{
-    pipe_name, server_peer, BootNonce, Channel, Error, LogonSid, PipeChannel, PipePair,
-    CLIENT_ACCESS,
+    pipe_name, server_peer, BootNonce, Canceller, Channel, Error, LogonSid, PipeChannel, PipePair,
+    CLIENT_ACCESS, PIPE_MODE,
 };
 use ai_game_player_core::protocol::{self, decode_frame, encode_frame, Envelope, MAX_BODY_BYTES};
 use windows_sys::Win32::Foundation::{
@@ -355,6 +355,61 @@ fn squatted_name_fails_whole_bind() {
 }
 
 #[test]
+fn server_pipe_mode_rejects_remote_clients() {
+    // 遠隔経路の試験はDACLだけでも拒否され得るため、flagはbindが使うmodeで直接確認する。
+    assert_ne!(PIPE_MODE & PIPE_REJECT_REMOTE_CLIENTS, 0);
+}
+
+// {
+//   "責務": "I/Oが発行されて完了待ちが続くまで待つ",
+//   "処理": ["pendingが連続して観測されるまで調べる", "先に終了したら失敗にする"],
+//   "引数": {"canceller": "対象channel", "finished": "I/O threadが終了したかを返す関数"},
+//   "戻り値": []
+// }
+fn wait_for_pending_io(canceller: &Canceller, finished: impl Fn() -> bool) {
+    let limit = within(4000);
+    let mut streak = 0;
+    while streak < 10 {
+        assert!(
+            !finished() && Instant::now() < limit,
+            "I/O did not stay pending"
+        );
+        streak = if canceller.is_io_pending() {
+            streak + 1
+        } else {
+            0
+        };
+        thread::sleep(Duration::from_millis(1));
+    }
+}
+
+#[test]
+fn pending_write_is_cancelled() {
+    let _guard = serial();
+    let (mut pair, nonce) = bound();
+    let _client = connect(&mut pair.control, &nonce, Channel::Control);
+    pair.control.handshake_complete().unwrap();
+    let canceller = pair.control.canceller();
+    thread::scope(|scope| {
+        let control = &mut pair.control;
+        // clientが読まないので、bufferが埋まった後のWriteFileが完了待ちになる。
+        let writing = scope.spawn(move || loop {
+            if let Err(error) = control.write_frame(&ping(), within(30_000)) {
+                return error;
+            }
+        });
+        wait_for_pending_io(&canceller, || writing.is_finished());
+        canceller.cancel().unwrap();
+        assert_eq!(writing.join().unwrap(), Error::Closed);
+    });
+    assert!(!canceller.is_io_pending());
+    assert_eq!(
+        pair.control.write_frame(&ping(), within(100)),
+        Err(Error::Closed)
+    );
+}
+
+#[test]
 fn remote_path_is_rejected() {
     let _guard = serial();
     let remote = |name: &str| name.replacen(r"\\.\", r"\\localhost\", 1);
@@ -507,7 +562,7 @@ fn stop_channel_is_independent_of_blocked_control() {
         for _ in 0..20 {
             echo(&mut pair.stop, &mut stop);
         }
-        assert!(!blocked.is_finished());
+        wait_for_pending_io(&canceller, || blocked.is_finished());
         canceller.cancel().unwrap();
         assert_eq!(blocked.join().unwrap(), Err(Error::Closed));
     });
@@ -581,9 +636,8 @@ fn cancel_cycle() {
                     Err(Error::Closed)
                 }
             });
-            // I/Oの発行後に中断するため少し待ち、まだ待機中であることを確かめる。
-            thread::sleep(Duration::from_millis(10));
-            assert!(!waiting.is_finished());
+            // 発行済みI/Oの中断経路を通すため、完了待ちになってから中断する。
+            wait_for_pending_io(&canceller, || waiting.is_finished());
             canceller.cancel().unwrap();
             assert_eq!(waiting.join().unwrap(), Err(Error::Closed));
         });
