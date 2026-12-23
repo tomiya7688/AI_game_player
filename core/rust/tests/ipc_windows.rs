@@ -581,7 +581,9 @@ fn cancel_cycle() {
                     Err(Error::Closed)
                 }
             });
-            thread::sleep(Duration::from_millis(1));
+            // I/Oの発行後に中断するため少し待ち、まだ待機中であることを確かめる。
+            thread::sleep(Duration::from_millis(10));
+            assert!(!waiting.is_finished());
             canceller.cancel().unwrap();
             assert_eq!(waiting.join().unwrap(), Err(Error::Closed));
         });

@@ -93,6 +93,8 @@ logon SIDがtokenに無い場合は、user SIDや既定DACLへ落とさず`bind`
 | `Canceller`で中断 | `Closed` | 切断し、以後も`Closed` |
 | 接続中の`accept` | `AlreadyConnected` | 既存の接続を維持 |
 
+認証前の2秒は、次の`read_frame`、`write_frame`、`handshake_complete`で判定します。呼び出しの無い放置接続を自動では切りません。
+
 切断後は、呼び出し側が明示して`accept`するまで次のpeerを受けません。
 その間の接続は`ERROR_PIPE_BUSY`になるため、clientは期限内で再試行します。
 `Error`の表示には、パイプ名、nonce、本文を含めません。
