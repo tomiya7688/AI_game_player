@@ -43,6 +43,9 @@ stateDiagram-v2
   Running --> Stopped: Stop / 切断
   Stopped --> SafeIdle_armed: 解放完了後のRearm成功
   Running --> Error: u64の溢れ
+  SafeIdle_latched --> Error: u64の溢れ
+  SafeIdle_armed --> Error: u64の溢れ
+  Stopped --> Error: u64の溢れ
 ```
 
 起動時は`SafeIdle`、`armed=false`、`stop_latched=true`、`Released`です。
@@ -61,7 +64,7 @@ stateDiagram-v2
 | RELEASE_SUBMITTED | latch中、`stop_sequence`一致、未`Released` | `ReleasePending` | `ReleaseSubmitted` |
 | TARGET_CONFIRMED | latch中、`stop_sequence`一致 | 変化なし | `TargetConfirmed` |
 | BACKEND_RELEASED | latch中、`stop_sequence`一致、未`Released` | `Released` | `BackendReleased` |
-| u64の溢れ | 世代、`stop_sequence`、ticket番号、期限の加算 | `Error`、armed=false、latch | `Errored`。`Running`中なら`FakeStop` |
+| u64の溢れ | 世代、`stop_sequence`、ticket番号、期限の加算 | `Error`、armed=false、latch | `Errored`。`Running`中、またはStopの受付で溢れた時は`FakeStop` |
 
 表の条件を満たさない入力は、固定の理由を持つ`Rejected`を返し、権限を増やしません。
 
@@ -100,7 +103,7 @@ run世代、`sequence`、correlation cache、ticket、期限では拒否しま�
 - latchしていない状態のRearmは拒否します。`Running`中にFakeStopなしで待機へ戻る経路を作らないためです。
 - Stopの受付で`Fenced`にします。Coreは以後の開始を許さない、という意味です。backend側の遮断の確認は`DispatchFenced`です。
 - 失敗したStartとRearmはticketを使用済みにしません。権限は増えず、解放完了後に同じticketで再要求できます。
-- ticketが満杯の時は、使用済み、期限切れ、旧世代を消してから、空きが無ければ`ticket_capacity`で拒否します。
+- ticketの発行のたびに、使用済み、期限切れ、旧世代のticketを消します。それでも32件ある時は`ticket_capacity`で拒否します。
 - 両channelの接続は`State`の値にし、接続と切断の関数で更新します。切断はStopと同じに扱います。
 - `State`は1 sessionに1つです。新しいsessionは新しい`State`を作ります。
 - `AuthorizedCommand`は、結合テストから作るためにfieldを公開しています。型だけではauth層への限定を強制できません。#698で可視性を見直します。
