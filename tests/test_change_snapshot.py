@@ -222,6 +222,89 @@ class ChangeSnapshotTest(unittest.TestCase):
         self.assertEqual(snapshot.status, SnapshotStatus.UNKNOWN)
         self.assertIn("capacity", snapshot.reasons)
 
+    def test_coverage_aggregation(self):
+        def record(status):
+            return CoverageRecord((0, 0, 32, 32), status, None, None, None)
+
+        complete = complete_coverage()
+        partial = record(CoverageStatus.PARTIAL)
+        unknown = record(CoverageStatus.UNKNOWN)
+        cases = (
+            ([complete, unknown], SnapshotStatus.PARTIAL, ("coverage_partial",)),
+            ([partial, partial], SnapshotStatus.PARTIAL, ("coverage_partial",)),
+            ([unknown, unknown], SnapshotStatus.UNKNOWN, ("coverage_unknown",)),
+        )
+        for records, status, reasons in cases:
+            with self.subTest(records=records):
+                snapshot = freeze_observation(
+                    make_observation(), make_ref(), coverage=records
+                )
+                self.assertEqual(snapshot.status, status)
+                self.assertEqual(snapshot.reasons, reasons)
+
+    def test_text_limit_boundary_256_ok_257_too_long(self):
+        for text in ("a" * 256, "あ" * 256):
+            snapshot = freeze_observation(
+                make_observation([make_element(text=text)]),
+                make_ref(),
+                coverage=[complete_coverage()],
+            )
+            self.assertEqual(snapshot.elements[0].text, text)
+            self.assertEqual(snapshot.status, SnapshotStatus.COMPLETE)
+
+        snapshot = freeze_observation(
+            make_observation([make_element(text="a" * 257)]),
+            make_ref(),
+            coverage=[complete_coverage()],
+        )
+        self.assertEqual(snapshot.elements, ())
+        self.assertEqual(snapshot.reasons, ("text_too_long",))
+        self.assertEqual(snapshot.status, SnapshotStatus.PARTIAL)
+
+    def test_unknown_coordinate_space_and_dimension_mismatch(self):
+        cases = (
+            ({"coordinate_space": "window"}, "coordinate_space_unknown"),
+            ({"width": 64}, "dimension_mismatch"),
+            ({"height": 64}, "dimension_mismatch"),
+        )
+        for overrides, reason in cases:
+            with self.subTest(overrides=overrides):
+                snapshot = freeze_observation(
+                    make_observation(),
+                    make_ref(**overrides),
+                    coverage=[complete_coverage()],
+                )
+                self.assertEqual(snapshot.status, SnapshotStatus.UNKNOWN)
+                self.assertEqual(snapshot.reasons, (reason,))
+
+    def test_scalar_limit_boundary_is_deterministic(self):
+        keys = [f"k-{i:03d}" for i in range(129)]
+        for count, status, reasons in (
+            (128, SnapshotStatus.COMPLETE, ()),
+            (129, SnapshotStatus.PARTIAL, ("capacity",)),
+        ):
+            # 挿入順を逆にしても、キー昇順の先頭128件が残る
+            state = {key: 1 for key in reversed(keys[:count])}
+            snapshot = freeze_observation(
+                make_observation(state=state),
+                make_ref(),
+                coverage=[complete_coverage()],
+            )
+            self.assertEqual([s.key for s in snapshot.scalars], keys[:128])
+            self.assertEqual(snapshot.status, status)
+            self.assertEqual(snapshot.reasons, reasons)
+
+    def test_elements_of_wrong_type_are_invalid(self):
+        for elements in ({"element_id": "e-1"}, "e-1"):
+            snapshot = freeze_observation(
+                make_observation(elements),
+                make_ref(),
+                coverage=[complete_coverage()],
+            )
+            self.assertEqual(snapshot.elements, ())
+            self.assertEqual(snapshot.reasons, ("elements_invalid",))
+            self.assertEqual(snapshot.status, SnapshotStatus.PARTIAL)
+
 
 if __name__ == "__main__":
     unittest.main()

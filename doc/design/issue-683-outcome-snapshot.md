@@ -75,10 +75,22 @@
 3. 座標系が `screen` 以外なら `UNKNOWN` / `coordinate_space_unknown`。
 4. 要素を `DetectedElement.from_dict` で検査し、通ったものだけ `ElementSnapshot` にする。範囲外bbox・不正な確信度は捨て `PARTIAL`。
 5. 同じ `ref` で位置が違う要素は両方捨てる（`PARTIAL` / `ref_collision`）。同じ位置の重複は1件にする。
-6. 数値は `features["state"]` と、数値を持つ要素の `value` から作る。同じキーで値が違えば両方残し `PARTIAL` / `scalar_conflict`。OCR文字から数値を作らない。
-7. coverage が空なら `UNKNOWN` / `coverage_unknown`。`COMPLETE` の coverage は、能力ID・根拠参照を持ち、遮蔽を `False` と確認できた時だけ作れる（遮蔽ありの `COMPLETE` は `ValueError`）。
+6. 数値は `features["state"]` と、数値を持つ要素の `value` から作る。同じキーで値が違えば両方残し `PARTIAL` / `scalar_conflict`。OCR文字から数値を作らない。候補は state のキー昇順、続けて要素の採用順に並べ、先頭128件だけを生成する（不正な候補も枠を使う）。候補が128件を超えたら `PARTIAL` / `capacity`。
+7. coverage が空か全件 `UNKNOWN` なら `UNKNOWN` / `coverage_unknown`。`COMPLETE` の coverage は、能力ID・根拠参照を持ち、遮蔽を `False` と確認できた時だけ作れる（遮蔽ありの `COMPLETE` は `ValueError`）。
 8. 全体の表現が 64KiB を超えたら `UNKNOWN` / `capacity`。
-9. 全 coverage が `COMPLETE` で捨てた事実が無ければ `COMPLETE`。捨てた事実があるか coverage が一部だけなら `PARTIAL`。
+9. 全体の `status` は次の「coverageの集約」と、捨てた事実の有無で決める。`UNKNOWN` の理由が1件でもあれば `UNKNOWN`、次に捨てた事実か一部の coverage があれば `PARTIAL`、どちらも無ければ `COMPLETE`。
+
+### coverageの集約
+
+画面外などで捨てた後に残った coverage で判定します。
+
+| 残った coverage | status への影響 | reason |
+| --- | --- | --- |
+| 0件、または全件 `UNKNOWN` | `UNKNOWN` | `coverage_unknown` |
+| `COMPLETE` 以外が混ざり、全件 `UNKNOWN` ではない（`UNKNOWN` と `COMPLETE` の混在を含む） | `PARTIAL` | `coverage_partial` |
+| 全件 `COMPLETE` | 影響なし | なし |
+
+確認できた範囲が1件も無い場合は、空と同じ「不明」にします。一部でも確認できた場合は、残りを「無い」と確定できないため「一部」にします。
 
 ## テスト
 
@@ -94,6 +106,9 @@
 - freeze 後に元の dict を変えても結果は変わらない。
 - 同じ ref で位置が違う要素は双方捨てる。
 - 位置の無い数値は `bbox` が `None`。型付き要素の数値と競合すれば `PARTIAL`。
+- coverage の混在（`COMPLETE`+`UNKNOWN`、全件 `PARTIAL`）は `PARTIAL` / `coverage_partial`、全件 `UNKNOWN` は `UNKNOWN`。
+- 数値は128件が合法、129件は超過し、キー昇順の先頭128件だけが残る。
+- 文字257文字、座標系の不明、寸法の不一致、要素一覧の型不正は、理由つきで記録する。
 - coverage が無ければ `UNKNOWN`。遮蔽ありの `COMPLETE` は拒否。
 - 生の画素（BGRA）は結果に含まれない。
 

@@ -1,5 +1,6 @@
 from dataclasses import asdict, dataclass, field
 from enum import Enum
+from heapq import nsmallest
 from json import dumps
 from math import isfinite
 from typing import Any, Iterable
@@ -39,7 +40,7 @@ class TimingStatus(str, Enum):
 
 # {
 #   責務: [SnapshotStatus: 変換結果の全体的な信頼度を示す]
-#   フィールド: [COMPLETE: 全coverageが完全で捨てた事実が無い, PARTIAL: 一部の事実を捨てたかcoverageが一部, UNKNOWN: 署名・座標系・coverage・上限超過で判断できない]
+#   フィールド: [COMPLETE: 全coverageが完全で捨てた事実が無い, PARTIAL: 一部の事実を捨てたかcoverageが一部, UNKNOWN: 署名・座標系・寸法・coverageが空か全件不明・全体の上限超過で判断できない]
 # }
 class SnapshotStatus(str, Enum):
     COMPLETE = "COMPLETE"
@@ -305,7 +306,7 @@ class ChangeSnapshot:
 
 # {
 #   責務: [freeze_observation: ScreenObservationを不変のChangeSnapshotへ正規化する]
-#   処理: [署名・座標系・寸法を照合し、要素・数値・coverageを上限と検証に従って写す。欠けた情報は補わずreasonsへ残す]
+#   処理: [署名・座標系・寸法を照合し、要素・数値・coverageを上限と検証に従って写す。coverageは全件COMPLETEならCOMPLETE、空か全件UNKNOWNならUNKNOWN、それ以外の混在はPARTIAL（coverage_partial）。欠けた情報は補わずreasonsへ残す]
 #   引数: [
 #     observation: 変換元の観測,
 #     ref: host が決める観測の参照,
@@ -343,8 +344,11 @@ def freeze_observation(
     scalars = _freeze_scalars(features.get("state", {}), elements, ref, partial_reasons)
     records = _freeze_coverage(coverage, ref, partial_reasons)
 
-    if not records:
+    # 確認できた範囲が1件も無ければ不明、COMPLETE以外が混ざれば一部として扱う
+    if all(record.status is CoverageStatus.UNKNOWN for record in records):
         unknown_reasons.append("coverage_unknown")
+    elif any(record.status is not CoverageStatus.COMPLETE for record in records):
+        partial_reasons.append("coverage_partial")
 
     snapshot = ChangeSnapshot(
         ref=ref,
@@ -365,10 +369,8 @@ def freeze_observation(
         status = SnapshotStatus.UNKNOWN
     elif partial_reasons:
         status = SnapshotStatus.PARTIAL
-    elif all(record.status is CoverageStatus.COMPLETE for record in records):
-        status = SnapshotStatus.COMPLETE
     else:
-        status = SnapshotStatus.PARTIAL
+        status = SnapshotStatus.COMPLETE
 
     return ChangeSnapshot(
         ref=ref,
@@ -453,7 +455,7 @@ def _element_from(detected: DetectedElement, item: dict[str, Any]) -> ElementSna
 
 # {
 #   責務: [_freeze_scalars: 状態の数値と要素の数値を不変のObservedScalarの列へ写す]
-#   処理: [状態の有限な数値と、意味キー付き要素の数値を集め、上限で切る。同じキーの値が異なれば両方残して競合を記録する]
+#   処理: [状態の有限な数値をキー昇順、続けて意味キー付き要素の数値を採用順に並べ、上限件数の候補だけを生成する（不正な候補も枠を使う）。同じキーの値が異なれば両方残して競合を記録する]
 #   引数: [state: 状態の辞書, elements: 採用済みの要素, ref: 観測参照, partial_reasons: 捨てた事実の理由を追記する列]
 #   戻り値: [list[ObservedScalar]: 採用された数値]
 # }
@@ -464,25 +466,34 @@ def _freeze_scalars(
     partial_reasons: list[str],
 ) -> list[ObservedScalar]:
     scalars: list[ObservedScalar] = []
-    # 候補ごとに生成し、不正なキー（空や上限超過）は捨てて理由を残す
+    # 生成前に候補を上限件数へ絞る。辞書の挿入順に依存しないようキー昇順にする
     candidates: list[
         tuple[str, Any, str | None, tuple[int, int, int, int] | None, str]
     ] = []
+    state_count = 0
     if isinstance(state, dict):
-        for key, value in state.items():
-            if isinstance(key, str) and _is_number(value):
-                candidates.append((key, value, None, None, "state"))
-    for element in elements:
-        if element.semantic_key is not None and element.value is not None:
-            candidates.append(
-                (
-                    element.semantic_key,
-                    element.value,
-                    element.ref,
-                    element.bbox,
-                    element.source,
-                )
-            )
+        state_keys = [
+            key
+            for key, value in state.items()
+            if isinstance(key, str) and _is_number(value)
+        ]
+        state_count = len(state_keys)
+        for key in nsmallest(MAX_ITEMS, state_keys):
+            candidates.append((key, state[key], None, None, "state"))
+    element_candidates = [
+        (
+            element.semantic_key,
+            element.value,
+            element.ref,
+            element.bbox,
+            element.source,
+        )
+        for element in elements
+        if element.semantic_key is not None and element.value is not None
+    ]
+    if state_count + len(element_candidates) > MAX_ITEMS:
+        partial_reasons.append("capacity")
+    candidates.extend(element_candidates[: MAX_ITEMS - len(candidates)])
     for key, value, element_ref, bbox, source in candidates:
         try:
             evidence = (
@@ -495,9 +506,6 @@ def _freeze_scalars(
             )
         except ValueError:
             partial_reasons.append("scalar_invalid")
-    if len(scalars) > MAX_ITEMS:
-        partial_reasons.append("capacity")
-        scalars = scalars[:MAX_ITEMS]
 
     values_by_key: dict[str, set[int | float]] = {}
     for scalar in scalars:
