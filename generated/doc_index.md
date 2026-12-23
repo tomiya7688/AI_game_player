@@ -110,6 +110,7 @@
 | [`doc/design/issue-599-e2e-isolation.md`](../doc/design/issue-599-e2e-isolation.md) | Issue 599: WindowsサンプルE2Eの状態・ログ・対象ウィンドウを実行単位で分離する | 賢者ミスクが、観測した画面の対象を取り違えずに操作し、完了結果を正しく学べるようにします。 | - | - |
 | [`doc/design/issue-602-link-labels.md`](../doc/design/issue-602-link-labels.md) | Issue 602 角括弧を含むリンクラベルを相対リンク検査の対象にする | 公開ガイドのリンク切れを機械的に検出し、利用者が案内を辿って迷わないようにします。 | - | - |
 | [`doc/design/issue-681-packet-parser.md`](../doc/design/issue-681-packet-parser.md) | Issue 681 実装Packetの状態・依存・必要欄をpure parserで検証する | 中立。 | - | - |
+| [`doc/design/issue-683-outcome-snapshot.md`](../doc/design/issue-683-outcome-snapshot.md) | Issue 683 変更前後の観測参照・要素・coverageを不変Snapshotへ正規化する | 操作の前後を比べる時に、「どの画面を、いつ、どこまで見て比べたか」を型で固定します。 | - | - |
 | [`doc/design/issue-695-core-ipc.md`](../doc/design/issue-695-core-ipc.md) | core-ipc/v1の厳密codec（Issue 695） | 人間の「止めて」という声が、壊れた入力や古い指示と混ざらず、確実に届くための土台です。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
