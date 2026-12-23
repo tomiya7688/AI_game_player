@@ -1149,7 +1149,8 @@ class RuntimeRetentionAdapter:
 
     # {
     #   責務: [maybe_collect: 条件を満たす時だけGCを1回実行する]
-    #   処理: [closedなら何もせず、実行中なら畳み、取得できたら条件判定→GCを行う]
+    #   処理: [openでなければ何もせず、実行中なら畳み、取得できたら条件判定→GCを行う。
+    #     skipの計数は_state_lock（非再入）を放してから行う（保持したまま数えると自己deadlockする）]
     #   引数: [trigger: 起動理由]
     #   戻り値: [RuntimeRetentionReport | SkippedRetention: 実行結果または見送り理由（削除0）]
     # }
@@ -1157,8 +1158,9 @@ class RuntimeRetentionAdapter:
         self, trigger: RetentionTrigger
     ) -> RuntimeRetentionReport | SkippedRetention:
         with self._state_lock:
-            if self._state != _STATE_OPEN:
-                return self._count_skip(SkippedRetention(trigger, "closed"))
+            is_open = self._state == _STATE_OPEN
+        if not is_open:
+            return self._count_skip(SkippedRetention(trigger, "closed"))
         if not self._run_lock.acquire(blocking=False):
             return self._count_skip(SkippedRetention(trigger, "already_running"))
         try:

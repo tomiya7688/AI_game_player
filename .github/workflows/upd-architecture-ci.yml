@@ -8,10 +8,16 @@ on:
 permissions:
   contents: read
 
+# Issue #1096: 同じworkflow・event・refの古い実行は取り消す。mainの実行中runは取り消さない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   upd-checker:
     name: UPD Commander architecture checker
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
