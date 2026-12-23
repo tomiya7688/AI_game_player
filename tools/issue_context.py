@@ -793,11 +793,24 @@ def main(argv=None):
         default=8000,
         help="Pack character limit (2000-16000, not a token count).",
     )
+    parser.add_argument(
+        "--ready",
+        action="store_true",
+        help="Select an implementable READY Issue (tools/ready_issue_cli.py); default behavior is unchanged.",
+    )
+    parser.add_argument(
+        "--cursor",
+        help="cursor JSON file from a previous --ready run that returned INCOMPLETE_SEARCH.",
+    )
     args = parser.parse_args(argv)
     if args.issue is not None and args.issue <= 0:
         parser.error("--issue must be positive")
     if not 2000 <= args.max_chars <= 16000:
         parser.error("--max-chars must be between 2000 and 16000")
+    if args.ready or args.cursor:
+        from tools import ready_issue_cli
+
+        return ready_issue_cli.run(args.issue, args.cursor, args.max_chars)
     try:
         selected = (
             {"number": args.issue}

@@ -287,5 +287,20 @@ class TestDigest(unittest.TestCase):
         self.assertEqual(64, len(rs._metadata_digest(first)))
 
 
+class TestReadCounts(unittest.TestCase):
+    def test_body_read_once_per_candidate_in_one_run(self):
+        meta = [_meta(1), _meta(2), _meta(3)]
+        fake = _Fake({1: "no packet", 2: "no packet", 3: _packet()})
+        report = _select(meta, fake)
+        self.assertEqual(report.selected_issue, 3)
+        self.assertEqual(sorted(fake.issue_calls), [1, 2, 3])
+        self.assertEqual(len(fake.issue_calls), len(set(fake.issue_calls)))
+        self.assertEqual(3, report.body_reads)
+        self.assertEqual(
+            sum(len(b) for b in [fake.bodies[1], fake.bodies[2]]),
+            report.body_bytes - len(fake.bodies[3].encode("utf-8")),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

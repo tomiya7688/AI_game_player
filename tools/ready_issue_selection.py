@@ -65,6 +65,7 @@ class SelectionReport:
     body_sha256: str | None
     body_reads: int
     dependency_reads: int
+    body_bytes: int = 0
 
 
 # {"責務":"上限到達を探索の打切りとして伝える例外",
@@ -95,6 +96,7 @@ class _Reader:
         self._dependencies = {}
         self.body_reads = 0
         self.dependency_reads = 0
+        self.body_bytes = 0
 
     # {"責務":"候補本文を1件読む（上限内で、読取済みならキャッシュを返す）",
     #  "処理":["キャッシュにあれば返す","上限に達していれば_BudgetExceededを投げる","読取関数を1回呼ぶ"],
@@ -112,6 +114,7 @@ class _Reader:
         except Exception as exc:
             raise _Unverified(f"READ_FAILED:{type(exc).__name__}:#{number}") from exc
         self._issues[number] = value
+        self.body_bytes += len((value.get("body") or "").encode("utf-8"))
         return value
 
     # {"責務":"本文を読んだ番号を、読んだ順に返す",
@@ -375,6 +378,7 @@ def _report(
         body_sha256=digest,
         body_reads=reader.body_reads,
         dependency_reads=reader.dependency_reads,
+        body_bytes=reader.body_bytes,
     )
 
 

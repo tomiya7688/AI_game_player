@@ -117,24 +117,52 @@
    9. 全条件を満たしたら `SELECTED`。
 4. 最後まで読み終えて選択がなければ `EXHAUSTED`。
 
+## 実装モジュール
+
+- `tools/ready_issue_selection.py`: 純粋な選択器（`select_ready_issue`）、pack（`render_ready_pack`）、原子的な書込み（`write_pack_atomic`、`invalidate_pack`）、判定（`is_pack_current`、`exit_code_for`）。I/Oを持たない。
+- `tools/ready_issue_live.py`: 実読取器（`LiveReader`）。GitHub API（`gh api`）と git を注入して使う。本文・依存（merge済みPRの merge commit、承認コメント）・祖先判定（`git merge-base --is-ancestor`）・origin/main の取得を行う。ページ上限10を超える一覧は一部だけを返さず、検証不能として止める。
+- `tools/ready_issue_cli.py`: CLI本体（`run`）。`tools/issue_context.py` の `--ready` と `--cursor` から呼ばれる。既定の挙動（`--ready` なし）は変えない。
+- `tools/issue_context.py`: `QUERY` と REST の写像に `state` / `updated_at` を追加し、`--ready` / `--cursor` の引数を足すだけ。
+
+## CLIの手順
+
+1. `origin/main` を取得し、SHAを `pinned_main` とする（失敗は終了コード1）。
+2. open Issueの一覧と占有番号（branch）を全件取る。`--issue N` なら対象をそのIssueだけに絞る。
+3. `--cursor` があれば読む（壊れたJSONは空として扱い、選択器が `STALE_CURSOR` にする）。
+4. 選択する。着手コメント（`has_claim_comment`）があれば占有に加えて選び直す（最大5回）。
+5. SELECTEDなら、本文・更新時刻・`origin/main` を読み直して一致を確かめる。変わっていれば `RECHECK_CHANGED` で旧packを無効にし、終了コード2。
+6. 一致すれば pack を原子的に書く。本文が8000字を超えるなら `implementation_allowed=false`（終了コード2）。
+7. INCOMPLETE_SEARCH なら `.codex/next_issue.cursor.json` に cursor を書き、旧packを無効にする。
+8. 失敗（API・git・ファイル）は旧packを無効にして終了コード1。前のpackを使ってはいけない。
+9. 要約を表示する: `completeness`・`selected`・`body_reads`・`body_bytes`・`dependency_reads`・理由。
+
+終了コード: 0 は実装可能な pack を書いた時、1 は検証不能（API・git の失敗）、2 は実装不可・続きあり・非Ready（`DO_NOT_IMPLEMENT` を表示）。
+
 ## テスト
 
-- 正規化: `Depends-On: none` で即READYなら選ばれる。
-- 依存: Parent依存は `NEEDS_DEPENDENCY_REVIEW`。closed・非merged・承認なしは不採用。closedでcompleted・merged・祖先ならSELECTED。
-- 優先: P1 Blocked / P2 Ready → P2 を選ぶ。
-- 上限: 20件目まで非Readyで21件目がReady → 1回目は `INCOMPLETE_SEARCH` と cursor、2回目のcursorで21件目を選ぶ。
-- 変動: 途中でIssueの `updated_at` が変わる → `STALE_CURSOR` で先頭から読み直す。
-- main更新: `pinned_main` が変わったpackは `is_pack_current` が `False`。
-- 承認: 信頼されない作者のコメントは承認として数えない。
-- 失敗: 読取で例外 → `UNVERIFIED`。`write_pack_atomic` の失敗で旧packが残らない。
-- 上限: 8001文字の本文 → `TRUNCATED` / `implementation_allowed=False`。
-- 重複: 1起動内で、同じ番号の `read_issue` / `read_dependency` を2回呼ばない（呼び出し回数を数える）。
-- 既存回帰: `python -m unittest discover -s tests -p 'test_*issue*.py'` と `tests/test_spec_readiness.py`。
+Issue #682 の「テスト」節と試験の対応（`tests/test_ready_issue_selection.py` は選択器、`tests/test_ready_issue_live.py` は読取器とCLI）。
+
+| Issueのテスト項目 | 試験 |
+| --- | --- |
+| Parent READY #1 / child READY #2 → #2 | `TestSelection.test_parent_issue_is_not_selected` |
+| P1 Blocked / P2 Ready → P2 | `TestSelection.test_blocked_higher_priority_is_skipped` |
+| closed非merged → 不可 | `TestSelection.test_closed_non_merged_dependency_is_rejected` |
+| 20件目まで非Ready / 21件目Ready → cursor、次回21を選ぶ | `TestCursor.test_limit_returns_cursor_and_next_run_selects_21st`、`TestCli.test_incomplete_search_writes_cursor_and_next_run_continues` |
+| 途中Issue更新 → STALE_CURSOR | `TestCursor.test_changed_issue_makes_cursor_stale` |
+| Parent依存 → NEEDS_DEPENDENCY_REVIEW | `TestSelection.test_parent_dependency_needs_review` |
+| main更新 → pack無効 | `TestCursor.test_changed_main_makes_cursor_stale`、`TestPackAndWrite.test_atomic_write_then_current_check`、`TestCli.test_changed_issue_before_write_invalidates_pack` |
+| trusted承認以外のコメント → 無効 | `TestSelection.test_design_dependency_needs_trusted_approval` |
+| API失敗 → 終了コード1、旧pack禁止 | `TestSelection.test_read_failure_is_unverified`、`TestCli.test_api_failure_exits_one_and_removes_old_pack`、`TestLiveReader.test_incomplete_pagination_is_refused` |
+| 8001字の必須本文 → TRUNCATED / False | `TestPackAndWrite.test_oversized_body_is_truncated`、`TestCli.test_truncated_body_is_not_implementable` |
+| 読取callbackを数え、1起動内の重複fetchが0 | `TestSelection.test_dependency_read_once_per_run`、`TestReadCounts.test_body_read_once_per_candidate_in_one_run` |
+| 既存の `test_*issue*.py` と #681 の回帰 | `python -m unittest discover -s tests -p 'test_*issue*.py'`、`tests/test_spec_readiness.py` |
+
+追加の試験: 祖先判定と merge commit の取得（`TestLiveReader`）、承認コメントの取得、`--issue` が非Readyの時の `DO_NOT_IMPLEMENT`（`TestCli.test_issue_not_ready_is_do_not_implement_and_invalidates_old_pack`）、占有された候補の除外（`TestCli.test_claimed_candidate_is_skipped`）、`issue_context.main --ready` の委譲。
 
 ## 制約・未決事項
 
-- 未実装: live GitHub API reader、git祖先判定の実装、CLI（`main`）への配線、`--issue` 指定時の `DO_NOT_IMPLEMENT`（終了コード2）、`--cursor` のCLI引数。後続で、`fetch_issues` と同じ方法で注入する。
-- 作業中の確認: 呼び出し側が `claimed`（占有中の番号の集合）を渡す。着手コメントの確認（`has_claim_comment`）は呼び出し側の読取器で行う。
-- 試験は偽の読取器で行う（`tests/test_ready_issue_selection.py`、22件）。
+- 実GitHubへの接続試験は未実施。API・gitは偽物で試験しており、実際の `gh api` の応答形式（timeline の cross-referenced など）は実環境で1回確かめる必要がある。
+- 作業中PRの確認は、占有branch（`fetch_claimed_issue_numbers`）と着手コメントだけで行う。PRの存在の直接確認は行わない。
 - CI Gate、モデル切替、Issue自動編集、全件の監査はしない。
-- 本Issueの本文は `Spec-Status: BLOCKED` だが、依頼により実装する。Issue本文の編集は範囲外。
+- 本Issueの本文は `Spec-Status: BLOCKED` だが、依頼により実装した。Issue本文の編集は範囲外。
+- `generated/repo_map.json` の差分は、git の既定の差分（Myers）では約3.6万行に見えるが、実際の変更は `git diff --histogram` で約2000行の追加。既定の差分は読みにくいので、レビューでは `--histogram` を使う。

@@ -206,7 +206,7 @@ plugin_manifest_schema          1
 
 ## Unreleased
 
-- Ready判定（#681）を使い、依存が完了して`pinned_main`の祖先にある実装Packetだけを選ぶ選択器と、8000文字のpackの原子的な書込みを`tools/ready_issue_selection.py`に追加しました（#682）。読取回数は本文・依存とも1起動20件で打ち切り、続きはcursorで返します。CLIへの配線とlive APIの読取りは未実装です。試験は偽の読取器で確かめます。
+- Ready判定（#681）を使い、依存が完了して`pinned_main`の祖先にある実装Packetだけを選ぶ選択器と、8000文字のpackの原子的な書込みを`tools/ready_issue_selection.py`に追加しました（#682）。読取回数は本文・依存とも1起動20件で打ち切り、続きはcursorで返します。`issue_context.py`に`--ready`と`--cursor`を追加しました（既定の挙動は変えません）。GitHub APIとgitの読取りを`tools/ready_issue_live.py`に、CLIを`tools/ready_issue_cli.py`に置きました。実GitHubでの接続試験は未実施で、試験は偽のAPIとgitで確かめます。
 - 入力の動きの設定と、揺らぎのあるマウスの経路の計算を追加しました（#980 段階1）。外部コマンドには触れず、試験は偽物で確かめます。
 - 入力を、賢者ミスク（おばけ）らしい動かし方にする設計を書きました（#980）。ゆっくり・ゆらぎの動きと、利用者のPlayer向けの操作経路のプリセットを定めます。段階1以降の実装と、実機での確認は未実施です。
 
