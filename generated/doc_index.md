@@ -112,7 +112,9 @@
 | [`doc/design/issue-681-packet-parser.md`](../doc/design/issue-681-packet-parser.md) | Issue 681 実装Packetの状態・依存・必要欄をpure parserで検証する | 中立。 | - | - |
 | [`doc/design/issue-682-ready-selection.md`](../doc/design/issue-682-ready-selection.md) | Issue 682 Ready検査を自動Issue選択と8k Context Packへ接続する | 中立。 | - | - |
 | [`doc/design/issue-683-outcome-snapshot.md`](../doc/design/issue-683-outcome-snapshot.md) | Issue 683 変更前後の観測参照・要素・coverageを不変Snapshotへ正規化する | 操作の前後を比べる時に、「どの画面を、いつ、どこまで見て比べたか」を型で固定します。 | - | - |
+| [`doc/design/issue-685-expected-effect.md`](../doc/design/issue-685-expected-effect.md) | Issue 685 操作前の予測（Before仮説）を不変のExpectedEffectSnapshotとして固定する | 賢者ミスクが「次に何が起きると思ったか」を、操作の前に固定します。 | - | - |
 | [`doc/design/issue-695-core-ipc.md`](../doc/design/issue-695-core-ipc.md) | core-ipc/v1の厳密codec（Issue 695） | 人間の「止めて」という声が、壊れた入力や古い指示と混ざらず、確実に届くための土台です。 | - | - |
+| [`doc/design/issue-696-runtime-state.md`](../doc/design/issue-696-runtime-state.md) | 停止を最優先にするCoreの純粋状態機械（Issue 696） | 人間の「止めて」が、古い指示や重複した通知に負けないようにする土台です。 | - | - |
 | [`doc/design/issue-705-input-broker.md`](../doc/design/issue-705-input-broker.md) | Issue 705 実入力のBroker/Guardian・台帳の生存・Stop順序 | 結論は次のとおりです。 | - | - |
 | [`doc/design/issue-714-benchmark-manifest.md`](../doc/design/issue-714-benchmark-manifest.md) | Issue 714 能力評価Manifestと比較集計器 | 賢者ミスクの能力を測るとき、比較の条件を結果の後から変えられないようにします。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
