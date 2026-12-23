@@ -351,7 +351,10 @@ class ForecastMetadata:
                 raise ValueError("distribution entries must be (branch_id, p) pairs")
             branch_id, probability = item
             _require_id("distribution branch_id", branch_id)
-            _require_probability("distribution probability", probability)
+            # 分布の確率はNoneを許さない（_require_probabilityはNoneを通すため、数値を先に確かめる）
+            _require_number("distribution probability", probability)
+            if not 0 <= probability <= 1:
+                raise ValueError("distribution probability must be within [0, 1]")
             pairs.append((branch_id, probability))
         if not pairs:
             raise ValueError("distribution must not be empty")
@@ -383,6 +386,66 @@ class ExpectedEffectSnapshot:
     status: ExpectedStatus
     reasons: tuple
     content_digest: str
+
+    # {
+    #   "責務": {"__post_init__": "直接構築されたSnapshotも、freeze_expectedと同じ不変条件（型・タプル・status/reasonsの整合・digest一致）を満たすか確かめる"},
+    #   "処理": ["型とタプル性を検査し、時刻の検証状態と述語・分岐の有無から期待されるstatus/reasonsを再計算して一致を確かめる。最後に内容からdigestを再計算して content_digest と比べる"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": {"型・タプル性・status/reasons・digestの不一致": "ValueError"}
+    # }
+    def __post_init__(self) -> None:
+        if not isinstance(self.before, ObservationRef):
+            raise ValueError("before must be an ObservationRef")
+        # 可変リストを持たせないため、タプルであることを必須にする
+        for name in ("predicates", "branches", "reasons"):
+            if type(getattr(self, name)) is not tuple:
+                raise ValueError(f"{name} must be a tuple")
+        if not all(isinstance(item, ExpectedPredicate) for item in self.predicates):
+            raise ValueError("predicates must contain ExpectedPredicate items")
+        if not all(isinstance(item, ExpectedBranch) for item in self.branches):
+            raise ValueError("branches must contain ExpectedBranch items")
+        if self.forecast is not None and not isinstance(
+            self.forecast, ForecastMetadata
+        ):
+            raise ValueError("forecast must be a ForecastMetadata or None")
+        if not isinstance(self.status, ExpectedStatus):
+            raise ValueError("status must be an ExpectedStatus")
+        if type(self.content_digest) is not str:
+            raise ValueError("content_digest must be a str")
+
+        # freeze_expectedと同じ規則で、期待されるreasonsとstatusを再計算する
+        expected_reasons: list[str] = []
+        if self.before.timing_status is not TimingStatus.VERIFIED:
+            expected_reasons.append(REASON_TIME_UNVERIFIED)
+        if not self.predicates and not self.branches:
+            expected_reasons.append(REASON_NO_PREDICATE)
+        expected_status = (
+            ExpectedStatus.UNKNOWN if expected_reasons else ExpectedStatus.SPECIFIED
+        )
+        if (
+            self.status is not expected_status
+            or tuple(expected_reasons) != self.reasons
+        ):
+            raise ValueError("status and reasons do not match the snapshot content")
+
+        # 内容からdigestを再計算し、保持している値と一致することを確かめる
+        recomputed = _compute_digest(
+            before=self.before,
+            snapshot_id=self.snapshot_id,
+            action_id=self.action_id,
+            predicates=self.predicates,
+            branches=self.branches,
+            source_id=self.source_id,
+            source_version=self.source_version,
+            created_ns=self.created_ns,
+            deadline_ns=self.deadline_ns,
+            forecast=self.forecast,
+            status=self.status,
+            reasons=self.reasons,
+        )
+        if recomputed != self.content_digest:
+            raise ValueError("content_digest does not match the snapshot content")
 
 
 # {

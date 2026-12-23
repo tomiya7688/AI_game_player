@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 from ai_game_player import expected_effect as ee
@@ -81,6 +82,10 @@ def make_args(before=None, **overrides):
     return args
 
 
+# {
+#   "責務": {"ExpectedEffectValidationTest": "ExpectedEffect（操作前の予測の固定）の検査規則を、正常系と拒否系の両方で確かめる"},
+#   "フィールド": {"試験方針": "各試験は1つの規則だけを確かめ、拒否される場合はValueErrorを期待する"}
+# }
 class ExpectedEffectValidationTest(unittest.TestCase):
     # {
     #   "責務": {"test_single_increase_is_specified": "単一のscore+10の予測がSPECIFIEDになることを確かめる"},
@@ -522,6 +527,93 @@ class ExpectedEffectValidationTest(unittest.TestCase):
         self.assertEqual(len(snap.snapshot_id), 256)
         with self.assertRaisesRegex(ValueError, "256 bytes"):
             freeze_expected(**make_args(snapshot_id="a" * 257))
+
+    # {
+    #   "責務": {"test_distribution_none_probability_is_rejected": "分布の確率にNoneを渡すと、TypeErrorではなくValueErrorで拒否されることを確かめる"},
+    #   "処理": ["確率Noneの分布で来歴を作り、ValueErrorを確かめる。TypeErrorにならないことも確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_distribution_none_probability_is_rejected(self):
+        with self.assertRaises(ValueError) as caught:
+            ForecastMetadata(
+                goal_id="g",
+                producer_version="v",
+                calibration_ref="c",
+                distribution=[("A", None), ("B", 1.0)],
+            )
+        self.assertNotIsInstance(caught.exception, TypeError)
+
+    # {
+    #   "責務": {"test_none_confidence_and_distribution_are_allowed": "確信度と分布がNoneの来歴は従来どおり許可されることを確かめる"},
+    #   "処理": ["confidence=None、distribution=Noneの来歴を作り、例外が出ないことと値を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_none_confidence_and_distribution_are_allowed(self):
+        forecast = ForecastMetadata(goal_id="g", producer_version="v")
+        self.assertIsNone(forecast.confidence)
+        self.assertIsNone(forecast.distribution)
+
+    # {
+    #   "責務": {"test_direct_snapshot_construction_is_checked": "Snapshotを直接構築しても、可変リスト・digest不一致・status/reasons不整合が拒否されることを確かめる"},
+    #   "処理": ["freeze_expectedで作った正しいSnapshotを基に、各項目を1つずつ壊してdataclasses.replaceで再構築し、ValueErrorを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_direct_snapshot_construction_is_checked(self):
+        snap = freeze_expected(**make_args())
+        with self.assertRaisesRegex(ValueError, "must be a tuple"):
+            replace(snap, predicates=list(snap.predicates))
+        with self.assertRaisesRegex(ValueError, "must be a tuple"):
+            replace(snap, branches=list(snap.branches))
+        with self.assertRaisesRegex(ValueError, "content_digest"):
+            replace(snap, content_digest="0" * 64)
+        with self.assertRaisesRegex(ValueError, "status and reasons"):
+            replace(snap, status=ExpectedStatus.UNKNOWN)
+        with self.assertRaisesRegex(ValueError, "status and reasons"):
+            replace(snap, reasons=("time_unverified",))
+        with self.assertRaisesRegex(ValueError, "ObservationRef"):
+            replace(snap, before=None)
+
+    # {
+    #   "責務": {"test_direct_snapshot_matching_content_is_accepted": "内容とdigestが一致する直接構築は受け入れられることを確かめる"},
+    #   "処理": ["freeze_expectedの結果と同じ値をdataclasses.replaceで再構築し、同じdigestとstatusを持つことを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_direct_snapshot_matching_content_is_accepted(self):
+        snap = freeze_expected(**make_args())
+        rebuilt = replace(snap)
+        self.assertEqual(rebuilt.content_digest, snap.content_digest)
+        self.assertIs(rebuilt.status, ExpectedStatus.SPECIFIED)
+
+    # {
+    #   "責務": {"test_unknown_status_must_match_time_and_predicates": "時刻不明の理由が無いSPECIFIEDや、時刻検証済みなのにtime_unverifiedを持つ直接構築を拒否することを確かめる"},
+    #   "処理": ["時刻不明のSnapshotを作り、reasonsを空にして拒否されることを確かめる。検証済みのSnapshotにtime_unverifiedを付けても拒否されることを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_unknown_status_must_match_time_and_predicates(self):
+        unknown = freeze_expected(
+            **make_args(
+                before=make_ref(
+                    timing_status=TimingStatus.UNKNOWN,
+                    clock_id=None,
+                    captured_ns=None,
+                    frame_sequence=None,
+                )
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "status and reasons"):
+            replace(unknown, status=ExpectedStatus.SPECIFIED, reasons=())
+        verified = freeze_expected(**make_args())
+        with self.assertRaisesRegex(ValueError, "status and reasons"):
+            replace(
+                verified,
+                status=ExpectedStatus.UNKNOWN,
+                reasons=("time_unverified",),
+            )
 
 
 if __name__ == "__main__":

@@ -80,13 +80,16 @@ flowchart TD
    - EQUALS: value 必須。数値なら許容差は0以上、文字列なら許容差は0。
    - UNCHANGED: value、low、high を持たない。許容差は0以上。
    - TRANSITION: `semantic_key='scene'` 必須。
-5. 確率: 分布は分岐IDと1対1で一致し、重複が無く、各値が有限で [0, 1]、総和と1の差が 1e-9 以下、校正参照（`calibration_ref`）が非空。確信度は [0, 1]。
+5. 確率: 分布は分岐IDと1対1で一致し、重複が無く、各値が有限で [0, 1]、総和と1の差が 1e-9 以下、校正参照（`calibration_ref`）が非空。確信度は [0, 1]。分布の確率に None を渡した場合は TypeError ではなく ValueError で拒否する（確信度と分布の None は許可）。
 6. 不変性: 入力のリストは組へ複製する。呼び出し元が後から変えても、Snapshotとdigestは変わらない。
+   - Snapshotを直接構築（`ExpectedEffectSnapshot(...)`、`dataclasses.replace` を含む）した場合も、`__post_init__` で同じ不変条件を検査する。`predicates`・`branches`・`reasons` はタプルのみ許し、リストは拒否する。
+   - `status` と `reasons` は、時刻の検証状態（`time_unverified`）と述語・分岐の有無（`no_prediction`）から再計算した値と一致しなければ拒否する。
+   - `content_digest` は内容から再計算した値と一致しなければ拒否する。
 7. digest: `schema='expected-effect/v1'` を含む辞書を、キー順・区切りを固定したUTF-8のJSONにし、NaNを禁止して SHA-256 を取る。直列化後が64KiBを超える場合は ValueError（fail-closed）。
 
 ## テスト
 
-`tests/test_expected_effect.py`（24件）で、受入条件ごとに次を確かめます。
+`tests/test_expected_effect.py`（29件）で、受入条件ごとに次を確かめます。
 
 - 単一のscore+10（INCREASE、low=high=10）が `SPECIFIED` になる。
 - A=(x=2 AND y=0)、B=(x=0 AND y=2) を保存し、混合された OR 群へ変換されない。
@@ -97,6 +100,8 @@ flowchart TD
 - 確率 A=0.9、B=0.1 を保持する。分岐が欠ける、総和が1.1、校正参照が無い場合は拒否する。
 - 同じ内容は同じdigest、値を変えると別のdigest。digestの上限超過は拒否する。
 - 呼び出し元が後から元のリストを変えても、Snapshotは変わらない。
+- 分布の確率にNoneを渡すと ValueError。確信度と分布のNoneは許可のまま。
+- Snapshotを直接構築し、リスト・改ざんしたdigest・status/reasonsの不整合を入れると ValueError。内容が一致する直接構築は受け入れる。
 
 既存の回帰として `tests/test_change_snapshot.py`（19件）と `tests/test_execution_outcome_attribution.py`（16件）も通すことを確認しています。
 
