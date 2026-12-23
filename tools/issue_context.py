@@ -58,7 +58,7 @@ QUERY = """
 query($owner: String!, $name: String!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
     issues(states: OPEN, first: 100, after: $endCursor) {
-      nodes { number title url labels(first: 100) { nodes { name } } }
+      nodes { number title url state updatedAt labels(first: 100) { nodes { name } } }
       pageInfo { hasNextPage endCursor }
     }
   }
@@ -107,6 +107,8 @@ def fetch_issues_rest():
                     "number": node["number"],
                     "title": node["title"],
                     "url": node["html_url"],
+                    "state": node.get("state"),
+                    "updated_at": node.get("updated_at"),
                     "labels": [{"name": label["name"]} for label in node["labels"]],
                 }
             )
@@ -147,7 +149,13 @@ def fetch_issues_graphql():
             raise ValueError("GitHub returned GraphQL errors; metadata is incomplete.")
         connection = page["data"]["repository"]["issues"]
         for node in connection["nodes"]:
-            issues.append({**node, "labels": node["labels"]["nodes"]})
+            issues.append(
+                {
+                    **node,
+                    "labels": node["labels"]["nodes"],
+                    "updated_at": node.get("updatedAt"),
+                }
+            )
     if pages and connection["pageInfo"]["hasNextPage"]:
         raise ValueError("GitHub pagination is incomplete; refusing partial selection.")
     return issues
