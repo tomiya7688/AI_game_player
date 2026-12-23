@@ -93,6 +93,8 @@
 | [`doc/design/issue-1045-release-ledger-guard.md`](../doc/design/issue-1045-release-ledger-guard.md) | Issue 1045 _release_ledger の台帳値の不正で例外を外へ出さない | 採用案は、既存の _note_suppressed(site, error) を使い、次の site 名で診断を残す方法である。 | - | - |
 | [`doc/design/issue-1078-profile-cleanup.md`](../doc/design/issue-1078-profile-cleanup.md) | 2048の一時プロファイル削除の安定化（Issue 1078） | 後片付けの失敗でcampaignが止まると、試行の記録が欠けます。 | - | - |
 | [`doc/design/issue-1080-admission-concurrency-test.md`](../doc/design/issue-1080-admission-concurrency-test.md) | Issue 1080 並行試験 test_admit_waits_for_a_collect_in_progress を安定させる | 案Bを採用する。 | - | - |
+| [`doc/design/issue-1092-ledger-release.md`](../doc/design/issue-1092-ledger-release.md) | Issue 1092 解放の失敗と競合で押下が台帳から消えないようにする | 試験は tests/test_fail_safe_ledger_release.py です。 | - | - |
+| [`doc/design/issue-1096-ci-queue.md`](../doc/design/issue-1096-ci-queue.md) | Issue 1096 CI の停止と順番待ちを防ぐ | CI が止まると、人間に近い判断を作る変更の検証が進みません。 | - | - |
 | [`doc/design/issue-152-capability-manifest.md`](../doc/design/issue-152-capability-manifest.md) | Issue 152 設計：Plugin Capability Manifest / Enforcement Contract | 今回のスライスは「宣言の契約（schema・参照validator・適合ケース）」と「in-process Hook runtimeでのdeny-by-default判定」まで。 | #58（関連: #42 Optional Parent、#235 Isolation、#224 Data Inventory） | - |
 | [`doc/design/issue-170-challenger-update.md`](../doc/design/issue-170-challenger-update.md) | Issue 170 設計：Challenger Update Pipeline（今回のスライス） | 今回のスライス: proposal schema、strategy選択（calibration / threshold / prototype の3 baseline）、Champion/Chall… | #36（兄弟: #171 Promotion / Rollback Gate、#173 Candidate Evaluation Runner。関連: #647、#712、#426、#427） | - |
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
@@ -107,6 +109,7 @@
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
 | [`doc/design/issue-599-e2e-isolation.md`](../doc/design/issue-599-e2e-isolation.md) | Issue 599: WindowsサンプルE2Eの状態・ログ・対象ウィンドウを実行単位で分離する | 賢者ミスクが、観測した画面の対象を取り違えずに操作し、完了結果を正しく学べるようにします。 | - | - |
 | [`doc/design/issue-602-link-labels.md`](../doc/design/issue-602-link-labels.md) | Issue 602 角括弧を含むリンクラベルを相対リンク検査の対象にする | 公開ガイドのリンク切れを機械的に検出し、利用者が案内を辿って迷わないようにします。 | - | - |
+| [`doc/design/issue-681-packet-parser.md`](../doc/design/issue-681-packet-parser.md) | Issue 681 実装Packetの状態・依存・必要欄をpure parserで検証する | 中立。 | - | - |
 | [`doc/design/issue-695-core-ipc.md`](../doc/design/issue-695-core-ipc.md) | core-ipc/v1の厳密codec（Issue 695） | 人間の「止めて」という声が、壊れた入力や古い指示と混ざらず、確実に届くための土台です。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
