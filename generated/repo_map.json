@@ -203910,6 +203910,944 @@
     {
       "dependencies": [
         "tools",
+        "tools.gameplay_capability_report"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "copy",
+          "names": [
+            {
+              "alias": null,
+              "name": "copy"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "importlib.util",
+          "names": [
+            {
+              "alias": null,
+              "name": "importlib.util"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "tools",
+            "tools.gameplay_capability_report"
+          ],
+          "module": "tools",
+          "names": [
+            {
+              "alias": "report",
+              "name": "gameplay_capability_report"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 392,
+          "local_dependencies": [],
+          "module": "jsonschema",
+          "names": [
+            {
+              "alias": null,
+              "name": "jsonschema"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_gameplay_capability_report",
+      "path": "tests/test_gameplay_capability_report.py",
+      "source_location": {
+        "end_line": 407,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_condition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_condition",
+          "return_annotation": null,
+          "signature": "(**overrides)",
+          "source_location": {
+            "column": 0,
+            "end_line": 30,
+            "start_line": 20
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_manifest",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "seeds"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "games"
+            }
+          ],
+          "qualified_name": "_manifest",
+          "return_annotation": null,
+          "signature": "(seeds = …, games = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 56,
+            "start_line": 39
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_episode",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "agent"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_episode",
+          "return_annotation": null,
+          "signature": "(seed, agent, value, **overrides)",
+          "source_location": {
+            "column": 0,
+            "end_line": 82,
+            "start_line": 65
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_paired_episodes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "seeds"
+            }
+          ],
+          "qualified_name": "_paired_episodes",
+          "return_annotation": null,
+          "signature": "(seeds = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 91
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "match_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_match",
+          "return_annotation": null,
+          "signature": "(match_id, result = …, **overrides)",
+          "source_location": {
+            "column": 0,
+            "end_line": 127,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "GenericReportTest",
+          "parameters": [],
+          "qualified_name": "GenericReportTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 274,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_twenty_seed_paired_delta_is_invariant_to_input_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_twenty_seed_paired_delta_is_invariant_to_input_order",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 148,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_removed_timeout_is_reported_as_missing_cell",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_removed_timeout_is_reported_as_missing_cell",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_timeout_record_is_a_failure_counted_in_denominator",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_timeout_record_is_a_failure_counted_in_denominator",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 174,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_different_hardware_is_non_comparable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_different_hardware_is_non_comparable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 184,
+            "start_line": 176
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_different_training_budget_observation_api_is_non_comparable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_different_training_budget_observation_api_is_non_comparable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 196,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_game_with_other_seed_is_not_unseen",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_same_game_with_other_seed_is_not_unseen",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 204,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_new_holdout_game_is_unseen",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_new_holdout_game_is_unseen",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 212,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_all_abstain_makes_no_quality_claim",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_all_abstain_makes_no_quality_claim",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 220,
+            "start_line": 214
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_two_failures_out_of_twenty_keep_denominator_twenty",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_two_failures_out_of_twenty_keep_denominator_twenty",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 231,
+            "start_line": 222
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_nan_and_duplicate_ids_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_nan_and_duplicate_ids_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 239,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_null_memory_is_not_counted_as_zero",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_null_memory_is_not_counted_as_zero",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 249,
+            "start_line": 241
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_holdout_leaked_into_training_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_holdout_leaked_into_training_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 255,
+            "start_line": 251
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fixed_seed_bootstrap_is_reproducible_and_one_seed_is_unreliable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_fixed_seed_bootstrap_is_reproducible_and_one_seed_is_unreliable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 268,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_key_such_as_a_person_name_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GenericReportTest.test_unknown_key_such_as_a_person_name_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 274,
+            "start_line": 270
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MatchReportTest",
+          "parameters": [],
+          "qualified_name": "MatchReportTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 354,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_opening_pair_counts_as_one_cluster",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_opening_pair_counts_as_one_cluster",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 292,
+            "start_line": 284
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_model_in_both_slots_is_non_comparable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_same_model_in_both_slots_is_non_comparable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 313,
+            "start_line": 294
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_referee_digest_is_invalid",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_missing_referee_digest_is_invalid",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 317,
+            "start_line": 315
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_win_draw_loss_gives_one_and_a_half_out_of_three",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_win_draw_loss_gives_one_and_a_half_out_of_three",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 323,
+            "start_line": 319
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_infra_invalid_is_not_a_win_and_is_counted_separately",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_infra_invalid_is_not_a_win_and_is_counted_separately",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 330,
+            "start_line": 325
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_raw_name_field_is_rejected_and_public_report_has_no_name",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_raw_name_field_is_rejected_and_public_report_has_no_name",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 338,
+            "start_line": 332
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_different_checkpoint_clock_or_input_mode_are_separate_tracks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_different_checkpoint_clock_or_input_mode_are_separate_tracks",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 347,
+            "start_line": 340
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_holdout_online_adaptation_is_a_separate_track",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchReportTest.test_holdout_online_adaptation_is_a_separate_track",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 354,
+            "start_line": 349
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SchemaConsistencyTest",
+          "parameters": [],
+          "qualified_name": "SchemaConsistencyTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 403,
+            "start_line": 361
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SchemaConsistencyTest.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 371,
+            "start_line": 370
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_required_fields_match_the_validator",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SchemaConsistencyTest.test_required_fields_match_the_validator",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 379,
+            "start_line": 373
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_enums_match_the_validator",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SchemaConsistencyTest.test_enums_match_the_validator",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 387,
+            "start_line": 381
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_manifest_and_records_validate_when_jsonschema_is_installed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SchemaConsistencyTest.test_manifest_and_records_validate_when_jsonschema_is_installed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 403,
+            "start_line": 389
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "tools",
         "tools.generate_docs"
       ],
       "imports": [
@@ -339499,6 +340437,898 @@
             "column": 0,
             "end_line": 1054,
             "start_line": 1036
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "Counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        }
+      ],
+      "module": "tools.gameplay_capability_report",
+      "path": "tools/gameplay_capability_report.py",
+      "source_location": {
+        "end_line": 951,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ValidationError",
+          "parameters": [],
+          "qualified_name": "ValidationError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 139,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "EpisodeRecord",
+          "parameters": [],
+          "qualified_name": "EpisodeRecord",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 174,
+            "start_line": 160
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "MatchRecord",
+          "parameters": [],
+          "qualified_name": "MatchRecord",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 217,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_keys",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            },
+            {
+              "annotation": "frozenset",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "required"
+            },
+            {
+              "annotation": "frozenset",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "optional"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "_check_keys",
+          "return_annotation": "None",
+          "signature": "(raw: Any, required: frozenset, optional: frozenset, where: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 237,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_number",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "nullable"
+            }
+          ],
+          "qualified_name": "_number",
+          "return_annotation": "float | None",
+          "signature": "(value: Any, where: str, nullable: bool = …) -> float | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 259,
+            "start_line": 246
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_int",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "_int",
+          "return_annotation": "int",
+          "signature": "(value: Any, where: str) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 272,
+            "start_line": 268
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_text",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "nullable"
+            }
+          ],
+          "qualified_name": "_text",
+          "return_annotation": "str | None",
+          "signature": "(value: Any, where: str, nullable: bool = …) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 287,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_enum",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "Sequence[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "allowed"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "nullable"
+            }
+          ],
+          "qualified_name": "_enum",
+          "return_annotation": "str | None",
+          "signature": "(value: Any, allowed: Sequence[str], where: str, nullable: bool = …) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 306,
+            "start_line": 296
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_unique",
+          "parameters": [
+            {
+              "annotation": "Sequence[Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "_unique",
+          "return_annotation": "None",
+          "signature": "(values: Sequence[Any], where: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 318,
+            "start_line": 315
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_condition",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "_condition",
+          "return_annotation": "dict[str, str]",
+          "signature": "(raw: Any, where: str) -> dict[str, str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 330,
+            "start_line": 327
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_condition_key",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "condition"
+            }
+          ],
+          "qualified_name": "_condition_key",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(condition: Mapping[str, str]) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 341,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_manifest",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            }
+          ],
+          "qualified_name": "parse_manifest",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(raw: Any) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 421,
+            "start_line": 350
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_items",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "_items",
+          "return_annotation": "list[Any]",
+          "signature": "(value: Any, where: str) -> list[Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 434,
+            "start_line": 430
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_episode",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "parse_episode",
+          "return_annotation": "EpisodeRecord",
+          "signature": "(raw: Any, where: str = …) -> EpisodeRecord",
+          "source_location": {
+            "column": 0,
+            "end_line": 473,
+            "start_line": 443
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_match",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "where"
+            }
+          ],
+          "qualified_name": "parse_match",
+          "return_annotation": "MatchRecord",
+          "signature": "(raw: Any, where: str = …) -> MatchRecord",
+          "source_location": {
+            "column": 0,
+            "end_line": 535,
+            "start_line": 482
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_match_ids",
+          "parameters": [
+            {
+              "annotation": "Sequence[MatchRecord]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "matches"
+            }
+          ],
+          "qualified_name": "_check_match_ids",
+          "return_annotation": "None",
+          "signature": "(matches: Sequence[MatchRecord]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 546,
+            "start_line": 544
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_bootstrap_mean_interval",
+          "parameters": [
+            {
+              "annotation": "Sequence[float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            }
+          ],
+          "qualified_name": "_bootstrap_mean_interval",
+          "return_annotation": "tuple[float, float]",
+          "signature": "(values: Sequence[float], seed: int) -> tuple[float, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 568,
+            "start_line": 555
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_agent_summary",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "agent_id"
+            },
+            {
+              "annotation": "Sequence[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seeds"
+            },
+            {
+              "annotation": "Mapping[tuple, EpisodeRecord]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cells"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "unseen"
+            }
+          ],
+          "qualified_name": "_agent_summary",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(game_id: str, agent_id: str, seeds: Sequence[int], cells: Mapping[tuple, EpisodeRecord], unseen: bool) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 612,
+            "start_line": 577
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_compare_pair",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "Sequence[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seeds"
+            },
+            {
+              "annotation": "Mapping[tuple, EpisodeRecord]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cells"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "margin"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bootstrap_seed"
+            }
+          ],
+          "qualified_name": "_compare_pair",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(game_id: str, base: str, candidate: str, seeds: Sequence[int], cells: Mapping[tuple, EpisodeRecord], margin: float, bootstrap_seed: int) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 682,
+            "start_line": 621
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_overall_claim",
+          "parameters": [
+            {
+              "annotation": "Sequence[Mapping[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "comparisons"
+            },
+            {
+              "annotation": "Sequence[Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "missing"
+            }
+          ],
+          "qualified_name": "_overall_claim",
+          "return_annotation": "str",
+          "signature": "(comparisons: Sequence[Mapping[str, Any]], missing: Sequence[Any]) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 702,
+            "start_line": 691
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "build_generic_report",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "manifest_raw"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "episode_raws"
+            }
+          ],
+          "qualified_name": "build_generic_report",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(manifest_raw: Any, episode_raws: Any) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 798,
+            "start_line": 711
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_track_summary",
+          "parameters": [
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "Sequence[MatchRecord]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "matches"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bootstrap_seed"
+            }
+          ],
+          "qualified_name": "_track_summary",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(key: tuple[str, ...], matches: Sequence[MatchRecord], bootstrap_seed: int) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 864,
+            "start_line": 807
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "build_match_report",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "match_raws"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bootstrap_seed"
+            }
+          ],
+          "qualified_name": "build_match_report",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(match_raws: Any, bootstrap_seed: int = …) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 903,
+            "start_line": 873
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "Sequence[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: Sequence[str] | None = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 947,
+            "start_line": 912
           }
         }
       ]

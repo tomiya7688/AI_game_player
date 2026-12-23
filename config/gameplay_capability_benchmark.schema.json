@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tomiya7688/AI_game_player/config/gameplay_capability_benchmark.schema.json",
+  "title": "能力評価Manifestと記録（gameplay-capability-benchmark/v1、gameplay-match/v1）",
+  "description": "tools/gameplay_capability_report.py の検査と一致させる版付き契約です。未定義のキーは拒否します（個人名を入れないため）。",
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "required": ["hardware", "training_budget", "observation_api", "input_mode", "clock_profile"],
+      "properties": {
+        "hardware": { "type": "string", "minLength": 1 },
+        "training_budget": { "type": "string", "minLength": 1 },
+        "observation_api": { "type": "string", "minLength": 1 },
+        "input_mode": { "type": "string", "minLength": 1 },
+        "clock_profile": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "manifest_version",
+        "source_sha",
+        "primary_metric",
+        "games",
+        "training_games",
+        "seeds",
+        "agents",
+        "comparisons",
+        "decision_thresholds",
+        "bootstrap_seed",
+        "pre_registered_at"
+      ],
+      "properties": {
+        "schema": { "const": "gameplay-capability-benchmark/v1" },
+        "manifest_version": { "type": "string", "minLength": 1 },
+        "source_sha": { "type": "string", "minLength": 1 },
+        "primary_metric": { "type": "string", "minLength": 1 },
+        "games": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["game_id", "split", "rule_version"],
+            "properties": {
+              "game_id": { "type": "string", "minLength": 1 },
+              "split": { "enum": ["dev", "calibration", "holdout"] },
+              "rule_version": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "training_games": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "seeds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer" } },
+        "agents": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "decision_thresholds": {
+          "type": "object",
+          "required": ["margin"],
+          "properties": { "margin": { "type": "number", "minimum": 0 } },
+          "additionalProperties": false
+        },
+        "bootstrap_seed": { "type": "integer" },
+        "pre_registered_at": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "episode_record": {
+      "type": "object",
+      "required": [
+        "episode_id",
+        "game_id",
+        "split",
+        "seed",
+        "agent_id",
+        "outcome",
+        "return_value",
+        "elapsed_sec",
+        "memory_mb",
+        "failed_reason",
+        "condition",
+        "trained_on_splits"
+      ],
+      "properties": {
+        "episode_id": { "type": "string", "minLength": 1 },
+        "game_id": { "type": "string", "minLength": 1 },
+        "split": { "enum": ["dev", "calibration", "holdout"] },
+        "seed": { "type": "integer" },
+        "agent_id": { "type": "string", "minLength": 1 },
+        "outcome": { "enum": ["COMPLETED", "FAILED", "TIMEOUT", "ABSTAIN"] },
+        "return_value": { "type": ["number", "null"] },
+        "elapsed_sec": { "type": ["number", "null"] },
+        "memory_mb": { "type": ["number", "null"], "description": "未測定はnull。0で代用しない。" },
+        "failed_reason": { "type": ["string", "null"] },
+        "condition": { "$ref": "#/$defs/condition" },
+        "trained_on_splits": {
+          "type": "array",
+          "items": { "enum": ["dev", "calibration"] },
+          "description": "holdoutを含む記録は拒否する（漏洩）。"
+        }
+      },
+      "additionalProperties": false
+    },
+    "match_record": {
+      "type": "object",
+      "required": [
+        "match_id",
+        "game_id",
+        "referee_record_digest",
+        "opponent_slot",
+        "opponent_opaque_id",
+        "opponent_kind",
+        "opponent_model_id",
+        "mist_checkpoint_sha",
+        "mist_mode",
+        "side",
+        "paired_opening_id",
+        "result",
+        "rule_version",
+        "clock_profile_id",
+        "input_mode"
+      ],
+      "properties": {
+        "match_id": { "type": "string", "minLength": 1 },
+        "game_id": { "type": "string", "minLength": 1 },
+        "referee_record_digest": { "type": "string", "minLength": 1 },
+        "opponent_slot": { "enum": ["A", "B"] },
+        "opponent_opaque_id": { "type": "string", "minLength": 1 },
+        "opponent_kind": { "enum": ["human", "frozen_llm"] },
+        "opponent_model_id": { "type": ["string", "null"] },
+        "mist_checkpoint_sha": { "type": "string", "minLength": 1 },
+        "mist_mode": { "enum": ["ZERO_ADAPTATION", "TRAINED_FROZEN", "ONLINE_ADAPTATION"] },
+        "side": { "enum": ["FIRST", "SECOND"] },
+        "paired_opening_id": { "type": ["string", "null"] },
+        "result": { "enum": ["WIN", "DRAW", "LOSS", "INFRA_INVALID", "UNRESOLVED"] },
+        "rule_version": { "type": "string", "minLength": 1 },
+        "clock_profile_id": { "type": "string", "minLength": 1 },
+        "input_mode": { "enum": ["GUI_REALTIME", "STRUCTURED_PUBLIC_STATE"] },
+        "result_reason": { "type": ["string", "null"] },
+        "infra_retry_of": { "type": ["string", "null"] },
+        "elapsed_sec": { "type": ["number", "null"] },
+        "train_compute_cost": { "type": ["number", "null"] },
+        "infer_compute_cost": { "type": ["number", "null"] },
+        "illegal": { "type": ["integer", "null"] },
+        "timeouts": { "type": ["integer", "null"] },
+        "no_action": { "type": ["integer", "null"] },
+        "board_exact_accuracy": { "type": ["number", "null"] },
+        "board_coverage": { "type": ["number", "null"] },
+        "ckpt_hash": { "type": ["string", "null"] },
+        "external_engine_sha": { "type": ["string", "null"] },
+        "external_weights_sha": { "type": ["string", "null"] },
+        "external_book_sha": { "type": ["string", "null"] },
+        "method_source": {
+          "enum": [
+            "RUST_SEARCH",
+            "EXTERNAL_USI",
+            "LEARNED_POLICY",
+            "LEARNED_PUCT",
+            "GENERAL_REASONER",
+            null
+          ]
+        },
+        "training_source": {
+          "enum": ["SELF_PLAY_ONLY", "TEACHER_DISTILLATION", "EXTERNAL_PRETRAINED", null]
+        },
+        "board_origin": { "enum": ["VISION", "STRUCTURED_PUBLIC_TEST", null] }
+      },
+      "additionalProperties": false
+    }
+  }
+}
