@@ -10,10 +10,11 @@ from ai_game_player.ui.tooltip import ToolTip
 
 
 # {
-#   責務: [_place_test_window: 試験用Tk窓の大きさを、ホスト画面の既定上限に依存せず固定する]
-#   処理: [wm_maxsizeで既定の上限（小さい画面では幅が狭まる）を指定サイズへ置き換え、画面外の位置へgeometryを設定してupdateで配置を確定する]
-#   引数: [root: 試験用のTk窓, width: 窓の幅ピクセル, height: 窓の高さピクセル]
-#   戻り値: [None: 窓は指定サイズで配置される。Tkのpackが末尾のボタンを非表示にする状態を避ける]
+#   "責務": "試験用Tk窓の大きさを、ホスト画面の既定上限に依存せず固定する",
+#   "処理": "wm_maxsizeで既定の上限を指定サイズへ置き換え、画面外の位置へgeometryを設定してupdateで配置を確定する",
+#   "引数": ["root: 試験用のTk窓", "width: 窓の幅ピクセル", "height: 窓の高さピクセル"],
+#   "戻り値": [],
+#   "補足": "高さが足りないと表示倍率が上がった環境で下段の操作ボタン行がpackで1pxに潰れ、非表示になる。呼出し側は操作ボタンが収まる高さ（960px以上）を指定する"
 # }
 def _place_test_window(root, width, height):
     root.wm_maxsize(width, height)
@@ -46,7 +47,7 @@ class LiveInputToolTipTests(unittest.TestCase):
             patch("ai_game_player.app.ToolTip", side_effect=attach_tooltip),
         ):
             application = Application(root, observation_service=SimpleNamespace())
-            _place_test_window(root, 1120, 760)
+            _place_test_window(root, 1120, 960)
             root.update()
             self.assertEqual(len(tooltips), 6)
             for tip in tooltips:
