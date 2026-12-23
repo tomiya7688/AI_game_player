@@ -553,6 +553,23 @@ class TriggerAndLimitTest(RetentionHarness):
         self.assertEqual(1000, threaded.stats.requests)
         self.assertIsNotNone(adapter)
 
+    # {"責務": "close後のmaybe_collectが自己deadlockせず見送りを返すことを固定する。", "処理": "close後の呼出しを別のdaemon threadで行い、期限内の終了と理由を確かめる。", "引数": {}, "戻り値": []}
+    def test_t7_collect_after_close_returns_without_deadlock(self) -> None:
+        self.adapter.close_session()
+        results: list = []
+        # deadlockが再発してもtest runが止まらないようdaemon threadで呼ぶ
+        caller = threading.Thread(
+            target=lambda: results.append(
+                self.adapter.maybe_collect(RetentionTrigger.PERSIST_COUNT)
+            ),
+            daemon=True,
+        )
+        caller.start()
+        caller.join(5)
+
+        self.assertFalse(caller.is_alive(), "maybe_collect deadlocked")
+        self.assertEqual("closed", results[0].reason)
+
     def test_t9_work_limit_defers_the_rest_without_counting_it_as_blocked(self) -> None:
         # Collectorの計画は索引全件のmetadataを読むため、件数を縮小して同じ分岐を試す
         total = 30
