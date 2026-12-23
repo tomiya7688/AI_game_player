@@ -1,3 +1,6 @@
+## 2026-12-24 実装準備のIssue Form・PR Template（Issue #575）
+
+- Issue Formに `spec_status`（既定 DESIGN_NEEDED）と実装Packet9欄を、PR Templateに Method Fidelity 表を追加した。記入規則は[実装準備の記入と移行](contributor/implementation_readiness.md)、設計は[設計](design/issue-575-readiness-templates.md)。機械的な強制は #576。
 ## 2026-12-24 操作前の予測を不変のExpectedEffectSnapshotとして固定（Issue #685）
 
 - 予測の述語・分岐・来歴・確率分布を検査し、生成後に変えられない`ExpectedEffectSnapshot`にする`freeze_expected`を追加した。分岐内はAND・分岐間はORを保ち、時刻が検証できない時はUNKNOWN（time_unverified）にする。不正な入力は拒否し、digestは`expected-effect/v1`のcanonical JSONのSHA-256。予測モデル・比較・Sessionは含まない。[設計](design/issue-685-expected-effect.md)。
@@ -210,6 +213,7 @@ plugin_manifest_schema          1
 
 ## Unreleased
 
+- Ready判定（#681）を使い、依存が完了して`pinned_main`の祖先にある実装Packetだけを選ぶ選択器と、8000文字のpackの原子的な書込みを`tools/ready_issue_selection.py`に追加しました（#682）。読取回数は本文・依存とも1起動20件で打ち切り、続きはcursorで返します。`issue_context.py`に`--ready`と`--cursor`を追加しました（既定の挙動は変えません）。GitHub APIとgitの読取りを`tools/ready_issue_live.py`に、CLIを`tools/ready_issue_cli.py`に置きました。実GitHubでの接続試験は未実施で、試験は偽のAPIとgitで確かめます。
 - 入力の動きの設定と、揺らぎのあるマウスの経路の計算を追加しました（#980 段階1）。外部コマンドには触れず、試験は偽物で確かめます。
 - 入力を、賢者ミスク（おばけ）らしい動かし方にする設計を書きました（#980）。ゆっくり・ゆらぎの動きと、利用者のPlayer向けの操作経路のプリセットを定めます。段階1以降の実装と、実機での確認は未実施です。
 
