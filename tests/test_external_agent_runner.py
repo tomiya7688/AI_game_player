@@ -355,7 +355,7 @@ class RunnerBehaviourTest(FakeCliTestCase):
 
     # {
     #   "責務": "スレッド開始の失敗がspawn_failedになり、子が残らないことを確かめる",
-    #   "処理": ["Thread.startをRuntimeErrorにして実行する", "結果と子プロセスの停止を調べる"],
+    #   "処理": ["Thread.startをRuntimeErrorにして仮想時計で実行する", "結果、仮想時刻0で停止へ移ったこと、戻りが停止処理の上限内で子が残らないことを調べる"],
     #   "引数": [],
     #   "戻り値": []
     # }

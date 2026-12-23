@@ -573,7 +573,7 @@ class IntegrationObservationTest(unittest.TestCase):
         # {
         #   "責務": "標本を数え、必要数で子へ停止を指示する観測器",
         #   "フィールド": {},
-        #   "補足": "読取り値は本物のProcessTreeGaugesのまま"
+        #   "補足": "読取り値は本物のProcessTreeGaugesのまま。lockstepでは標本ごとに子の応答を待つ"
         # }
         class CountingGauges(cli.resource_probes.ProcessTreeGauges):
             # {
