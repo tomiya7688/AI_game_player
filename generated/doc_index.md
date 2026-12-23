@@ -108,6 +108,7 @@
 | [`doc/design/issue-599-e2e-isolation.md`](../doc/design/issue-599-e2e-isolation.md) | Issue 599: WindowsサンプルE2Eの状態・ログ・対象ウィンドウを実行単位で分離する | 賢者ミスクが、観測した画面の対象を取り違えずに操作し、完了結果を正しく学べるようにします。 | - | - |
 | [`doc/design/issue-602-link-labels.md`](../doc/design/issue-602-link-labels.md) | Issue 602 角括弧を含むリンクラベルを相対リンク検査の対象にする | 公開ガイドのリンク切れを機械的に検出し、利用者が案内を辿って迷わないようにします。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
+| [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
 | [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |
 | [`doc/design/issue-787-long-session-resource-stability-gate.md`](../doc/design/issue-787-long-session-resource-stability-gate.md) | Issue 787 Long-session Resource Stability Gate | 長時間のSessionで資源使用量が単調増加し続けないことを、peakだけでなくwarmup後の傾き・Session終了後の回収・複数Session反復のbaselineで判定するHarness /… | #785 | - |

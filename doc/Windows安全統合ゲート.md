@@ -20,7 +20,7 @@ GitHub ActionsのWindows runnerで、Windows固有のCapture・Window targeting�
 
 ### 既知の除外
 
-- `test_live_input_tooltip`: Tk窓へ`<Enter>`/`<FocusIn>`を`event_generate`してtooltip表示を確かめる試験が、hosted Windows runnerではhover/focusを得られずに失敗します（PR #730の初回runで`AssertionError: unexpectedly None`、センチネルの遮断は0件）。入力の安全性とは無関係のため本gateの対象から外し、Ubuntuの全体テストでは引き続き実行します。Windows runnerで決定論的にする作業は#731で扱い、完了後に対象へ戻します。
+既知の除外はありません。`test_live_input_tooltip`は#731で、Windows runnerで決定論的にするため、gateの対象へ戻しました（原因と対処は[設計書](design/issue-731-tooltip-test.md)）。
 
 ### センチネルの範囲外
 

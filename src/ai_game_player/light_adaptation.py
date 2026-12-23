@@ -41,6 +41,9 @@ from ai_game_player.runtime_mode_controller import (
 from ai_game_player.run_control import ExecutionCancelled
 from ai_game_player.knowledge_update_sample import KnowledgeUpdateSample
 from ai_game_player.light_pending_store import read_pending_deltas, write_pending_deltas
+from typing import Callable
+from ai_game_player.models import ScreenObservation
+from ai_game_player.strategic_prior import EphemeralEvidence, MacroBinding
 
 
 # {
@@ -69,11 +72,11 @@ class LightAdaptationMetrics:
 # }
 class LightAdaptationRunner:
     # {
-    #   責務: [__init__: 静的版を読むだけで推論経路と独立したworkerを準備する]
-    #   処理: [bounded queue・Builder・cached snapshotを初期化。外部callbackやhistory scanはしない]
-    #   引数: [scope: 信頼済みSession scope, root: ローカル保存先, mode: 共通Mode gate,
-    #     identity: profileの識別保証, budget: 有限予算, initial_snapshot: 選択済み版, gate: #532公開gate]
-    #   戻り値: [なし] エラー: [ValueError: 不整合なscope/profile/予算]
+    #   "責務": "静的版を読むだけで、推論経路と独立したworkerを準備する。",
+    #   "処理": ["bounded queue・Builder・cached snapshotを初期化する", "マクロ判断の取得元はAdapterへ渡すだけにする", "外部callbackやhistory scanはしない"],
+    #   "引数": {"scope": "信頼済みSession scope", "root": "ローカル保存先", "mode": "共通Mode gate", "identity": "profileの識別保証", "budget": "有限予算", "initial_snapshot": "選択済み版", "gate": "#532公開gate", "ephemeral_source": "一時evidenceの取得元。省略時は反映しない", "binding_source": "現在のMacroBindingの取得元"},
+    #   "戻り値": [],
+    #   "エラー": {"ValueError": "不整合なscope/profile/予算"}
     # }
     def __init__(
         self,
@@ -85,6 +88,12 @@ class LightAdaptationRunner:
         budget: LightAdaptationBudget | None = None,
         initial_snapshot: KnowledgeSnapshot | None = None,
         gate: KnowledgePromotionGate | None = None,
+        ephemeral_source: (
+            Callable[[MacroBinding | None], EphemeralEvidence | None] | None
+        ) = None,
+        binding_source: (
+            Callable[[ScreenObservation], MacroBinding | None] | None
+        ) = None,
     ) -> None:
         self.scope = scope
         self.mode = mode
@@ -158,7 +167,11 @@ class LightAdaptationRunner:
         self._checkpoint_retry = False
         self._last_mode_flush = time.monotonic()
         self.adapter = KnowledgeFeatureAdapter(
-            self.capture, lambda _: self.scope, identity_policy=self.identity
+            self.capture,
+            lambda _: self.scope,
+            identity_policy=self.identity,
+            ephemeral_source=ephemeral_source,
+            binding_source=binding_source,
         )
         if self._admitted():
             try:

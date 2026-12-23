@@ -41,28 +41,11 @@ class RuleProvider:
         )
 
     # {
-    #   責務: [
-    #     choose_context: 許可候補の目的寄与を比べ、選択理由と判断時の画面参照を付けて返す
-    #   ]
-    #   処理: [
-    #     1: 判断材料に含まれる許可候補だけを選択対象にする
-    #     2: 目的寄与、寄与予測の確信度、画面認識の確信度、候補IDの順に比較する
-    #     2a: 同stepの有効Knowledgeがある時だけ既存Baselineのsoft scoreを比較値に使う。
-    #         RuleProvider自身に新しいabstain/thresholdを追加せず、許可候補を維持する
-    #     2b: 同stepの6軸候補仮説がある時も同じBaseline scoreを使い、previous actualを流用しない
-    #     3: 選択理由と画面観測ID・画面ID・状態照合値を返し、後段の検証に使えるようにする
-    #   ]
-    #   引数: [
-    #     context: 現在画面、候補ごとの許可状態、目的寄与、過去の結果を含む判断材料
-    #     personality: 共通の判断元APIとの互換用。現在の規則選択では参照しない
-    #   ]
-    #   戻り値: [
-    #     ActionDecision: 選択候補・比較値を含む理由・画面観測ID・画面ID・状態照合値
-    #   ]
-    #   エラー: [
-    #     NoAllowedCandidatesError: 判断材料の候補自体が空で、入力実行前に判断を中止した場合。ValueErrorとしても捕捉できる
-    #     ValueError: 候補は存在するが、全件が実行不許可の場合。完了再確認の対象にしない
-    #   ]
+    #   "責務": "DecisionContextの許可候補を、固定した投影と評価を反映して1件選ぶ。",
+    #   "処理": ["許可候補が無ければ中止する", "Knowledgeが適用状態か、マクロ判断の合成値があればBaselineの採点を使う", "評価があればBaselineの採点を使う", "それ以外はutilityと確信度で選ぶ"],
+    #   "引数": {"context": "許可状態と評価値を含む判断材料", "personality": "共通API互換用"},
+    #   "戻り値": {"ActionDecision": "選択候補・理由・画面参照。実行前に別の検証器へ渡す"},
+    #   "エラー": {"NoAllowedCandidatesError": "候補自体が空", "ValueError": "候補はあるが全件が実行不許可"}
     # }
     def choose_context(
         self, context: DecisionContext, personality: str = ""
@@ -83,7 +66,9 @@ class RuleProvider:
         )
         if context.knowledge_projection is not None:
             projection = context.knowledge_projection.to_dict()
-            if projection.get("status") == "applied" and projection.get("priors"):
+            if (
+                projection.get("status") == "applied" and projection.get("priors")
+            ) or context.knowledge_projection.effective_priors:
                 from ai_game_player.baseline_provider import BaselineDecisionProvider
 
                 scored = BaselineDecisionProvider().decide(context)
