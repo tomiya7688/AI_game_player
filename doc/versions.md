@@ -1,3 +1,6 @@
+## 2026-12-24 停止を優先する常駐Core（Issue #699）
+
+- `core/rust`に`runtime`と実行file `ai-game-player-core`を追加した。認証済みCommandを128件のqueueで処理し、Stopは別経路で先にlatchする。backendはFakeBackendだけで`input_authorized=false`。`ipc_windows`に受信済みbyte数の確認を足した。新しい依存はない。worker用の接続、切断後の再接続、Qtのclient、OS入力は未実装。[設計](design/issue-699-rust-runtime.md)。
 ## 2026-12-24 期待と実結果の比較を6状態の決定表で実装（Issue #686）
 
 - `effect_comparator.compare`を追加した。分岐内はAND・分岐間はORで比べ、照合の不成立・曖昧・観測不能は`UNKNOWN`のまま返し、想定外の変化は一致した時も残す。予測の生成、因果の判定、Runtimeへの接続は含まない。[設計](design/issue-686-effect-comparator.md)。
