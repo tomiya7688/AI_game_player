@@ -28212,6 +28212,461 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.candidate_identity",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "ceil"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "valid_bbox"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.click_target_resolver",
+      "path": "src/ai_game_player/click_target_resolver.py",
+      "source_location": {
+        "end_line": 369,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ClickPointResolution",
+          "parameters": [],
+          "qualified_name": "ClickPointResolution",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 79,
+            "start_line": 49
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickPointResolution.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 79,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "resolve_click_point",
+          "parameters": [
+            {
+              "annotation": "Rect",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "seed"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "margin_px"
+            },
+            {
+              "annotation": "Sequence[Rect]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "exclusions"
+            },
+            {
+              "annotation": "Rect | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "client_area"
+            }
+          ],
+          "qualified_name": "resolve_click_point",
+          "return_annotation": "ClickPointResolution",
+          "signature": "(bbox: Rect, *, seed: int, margin_px: int = …, exclusions: Sequence[Rect] = …, client_area: Rect | None = …) -> ClickPointResolution",
+          "source_location": {
+            "column": 0,
+            "end_line": 165,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "resolve_candidate_click",
+          "parameters": [
+            {
+              "annotation": "ActionCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "seed"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "margin_px"
+            },
+            {
+              "annotation": "Sequence[Rect]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "exclusions"
+            },
+            {
+              "annotation": "Rect | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "client_area"
+            }
+          ],
+          "qualified_name": "resolve_candidate_click",
+          "return_annotation": "ClickPointResolution",
+          "signature": "(candidate: ActionCandidate, *, seed: int, margin_px: int = …, exclusions: Sequence[Rect] = …, client_area: Rect | None = …) -> ClickPointResolution",
+          "source_location": {
+            "column": 0,
+            "end_line": 213,
+            "start_line": 188
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_blocked",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "margin_px"
+            },
+            {
+              "annotation": "Rect | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "region"
+            },
+            {
+              "annotation": "Rect | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "inner"
+            }
+          ],
+          "qualified_name": "_blocked",
+          "return_annotation": "ClickPointResolution",
+          "signature": "(reason: str, seed: int, margin_px: int, region: Rect | None = …, inner: Rect | None = …) -> ClickPointResolution",
+          "source_location": {
+            "column": 0,
+            "end_line": 243,
+            "start_line": 234
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_int",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_int",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 261,
+            "start_line": 259
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_rect",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_is_rect",
+          "return_annotation": "bool",
+          "signature": "(value: object) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 279,
+            "start_line": 278
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_rect_contains",
+          "parameters": [
+            {
+              "annotation": "Rect",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outer"
+            },
+            {
+              "annotation": "Rect",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "inner"
+            }
+          ],
+          "qualified_name": "_rect_contains",
+          "return_annotation": "bool",
+          "signature": "(outer: Rect, inner: Rect) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 300,
+            "start_line": 297
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_point_in_rect",
+          "parameters": [
+            {
+              "annotation": "tuple[int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "point"
+            },
+            {
+              "annotation": "Rect",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rect"
+            }
+          ],
+          "qualified_name": "_point_in_rect",
+          "return_annotation": "bool",
+          "signature": "(point: tuple[int, int], rect: Rect) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 321,
+            "start_line": 318
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_point_excluded",
+          "parameters": [
+            {
+              "annotation": "tuple[int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "point"
+            },
+            {
+              "annotation": "Sequence[tuple[int, int, int, int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expanded"
+            }
+          ],
+          "qualified_name": "_point_excluded",
+          "return_annotation": "bool",
+          "signature": "(point: tuple[int, int], expanded: Sequence[tuple[int, int, int, int]]) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 346,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_axis_samples",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "low"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "high"
+            }
+          ],
+          "qualified_name": "_axis_samples",
+          "return_annotation": "list[int]",
+          "signature": "(low: int, high: int) -> list[int]",
+          "source_location": {
+            "column": 0,
+            "end_line": 369,
+            "start_line": 365
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.condition_list_model"
       ],
       "imports": [
@@ -46436,6 +46891,404 @@
             "column": 0,
             "end_line": 234,
             "start_line": 227
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_safety",
+        "ai_game_player.candidate_identity",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "exp"
+            },
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_CANDIDATES"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.exploration_randomizer",
+      "path": "src/ai_game_player/exploration_randomizer.py",
+      "source_location": {
+        "end_line": 310,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ExplorationStrength",
+          "parameters": [],
+          "qualified_name": "ExplorationStrength",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 41,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "StrengthPolicy",
+          "parameters": [],
+          "qualified_name": "StrengthPolicy",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 60,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ExplorationContext",
+          "parameters": [],
+          "qualified_name": "ExplorationContext",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 105,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationContext.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 105,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ExplorationResult",
+          "parameters": [],
+          "qualified_name": "ExplorationResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 126,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "exploration_probability",
+          "parameters": [
+            {
+              "annotation": "ExplorationStrength",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "strength"
+            },
+            {
+              "annotation": "ExplorationContext",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            }
+          ],
+          "qualified_name": "exploration_probability",
+          "return_annotation": "tuple[float, str]",
+          "signature": "(strength: ExplorationStrength, context: ExplorationContext) -> tuple[float, str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 156,
+            "start_line": 145
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "choose_exploration",
+          "parameters": [
+            {
+              "annotation": "Sequence[ActionCandidate]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidates"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "baseline_action_id"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "allowed_action_ids"
+            },
+            {
+              "annotation": "Mapping[str, SafetyStatus]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "safety"
+            },
+            {
+              "annotation": "Mapping[str, float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scores"
+            },
+            {
+              "annotation": "ExplorationStrength",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "strength"
+            },
+            {
+              "annotation": "ExplorationContext",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "context"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "min_reliability"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "seed"
+            }
+          ],
+          "qualified_name": "choose_exploration",
+          "return_annotation": "ExplorationResult",
+          "signature": "(candidates: Sequence[ActionCandidate], baseline_action_id: str, allowed_action_ids: frozenset[str], safety: Mapping[str, SafetyStatus], scores: Mapping[str, float], *, strength: ExplorationStrength = …, context: ExplorationContext = …, min_reliability: float, seed: int) -> ExplorationResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 277,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_result",
+          "parameters": [
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action_id"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "explored"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            },
+            {
+              "annotation": "ExplorationStrength",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "strength"
+            }
+          ],
+          "qualified_name": "_result",
+          "return_annotation": "ExplorationResult",
+          "signature": "(action_id: str | None, explored: bool, reason: str, seed: int, strength: ExplorationStrength) -> ExplorationResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 310,
+            "start_line": 296
           }
         }
       ]
@@ -174634,6 +175487,495 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.click_target_resolver",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.click_target_resolver"
+          ],
+          "module": "ai_game_player.click_target_resolver",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_EXCLUSIONS"
+            },
+            {
+              "alias": null,
+              "name": "REASON_INVALID_EXCLUSION"
+            },
+            {
+              "alias": null,
+              "name": "REASON_INVALID_REGION"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_SAFE_POINT"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_TARGET"
+            },
+            {
+              "alias": null,
+              "name": "REASON_OUTSIDE_CLIENT_AREA"
+            },
+            {
+              "alias": null,
+              "name": "REASON_REGION_TOO_SMALL"
+            },
+            {
+              "alias": null,
+              "name": "REASON_TOO_MANY_EXCLUSIONS"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_BLOCKED"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_LEGACY_XY"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_RESOLVED"
+            },
+            {
+              "alias": null,
+              "name": "resolve_candidate_click"
+            },
+            {
+              "alias": null,
+              "name": "resolve_click_point"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_click_target_resolver",
+      "path": "tests/test_click_target_resolver.py",
+      "source_location": {
+        "end_line": 238,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_candidate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "_candidate",
+          "return_annotation": null,
+          "signature": "(bbox = …, x = …, y = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 32,
+            "start_line": 31
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ClickTargetResolverTest",
+          "parameters": [],
+          "qualified_name": "ClickTargetResolverTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 234,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bbox_is_not_collapsed_to_center",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_bbox_is_not_collapsed_to_center",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 51,
+            "start_line": 47
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_point_keeps_margin_from_region_edge",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_point_keeps_margin_from_region_edge",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 66,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_input_and_seed_give_same_result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_same_input_and_seed_give_same_result",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 78,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_exclusion_is_avoided",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_exclusion_is_avoided",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_full_coverage_has_no_safe_point",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_full_coverage_has_no_safe_point",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 105,
+            "start_line": 101
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_region_too_small_is_blocked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_region_too_small_is_blocked",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 117,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_region_is_blocked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_invalid_region_is_blocked",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_region_outside_client_area_is_blocked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_region_outside_client_area_is_blocked",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 142,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_exclusion_limits",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_exclusion_limits",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 159,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_argument_type_errors_raise",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_argument_type_errors_raise",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 173,
+            "start_line": 167
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_legacy_xy_candidate_is_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_legacy_xy_candidate_is_kept",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 185,
+            "start_line": 181
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_candidate_without_target_is_blocked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_candidate_without_target_is_blocked",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 196,
+            "start_line": 193
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_candidate_with_bbox_uses_region",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_candidate_with_bbox_uses_region",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 210,
+            "start_line": 204
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_records_region_and_point",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickTargetResolverTest.test_result_records_region_and_point",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 234,
+            "start_line": 218
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.screen_capture",
         "tools",
         "tools.compare_2048_windows_planning",
@@ -195897,6 +197239,620 @@
             "column": 4,
             "end_line": 309,
             "start_line": 270
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_safety",
+        "ai_game_player.candidate_identity",
+        "ai_game_player.exploration_randomizer",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "inspect",
+          "names": [
+            {
+              "alias": null,
+              "name": "inspect"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_CANDIDATES"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.exploration_randomizer"
+          ],
+          "module": "ai_game_player.exploration_randomizer",
+          "names": [
+            {
+              "alias": null,
+              "name": "DEFAULT_STRENGTH"
+            },
+            {
+              "alias": null,
+              "name": "POLICY_VERSION"
+            },
+            {
+              "alias": null,
+              "name": "REASON_BASELINE_INELIGIBLE"
+            },
+            {
+              "alias": null,
+              "name": "REASON_EXPLORED"
+            },
+            {
+              "alias": null,
+              "name": "REASON_HIGH_RISK"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_ALTERNATIVE"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_TRIGGER"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NOT_DRAWN"
+            },
+            {
+              "alias": null,
+              "name": "REASON_OFF"
+            },
+            {
+              "alias": null,
+              "name": "REASON_STABLE_PROGRESS"
+            },
+            {
+              "alias": null,
+              "name": "STRENGTH_POLICIES"
+            },
+            {
+              "alias": null,
+              "name": "ExplorationContext"
+            },
+            {
+              "alias": null,
+              "name": "ExplorationStrength"
+            },
+            {
+              "alias": null,
+              "name": "choose_exploration"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_exploration_randomizer",
+      "path": "tests/test_exploration_randomizer.py",
+      "source_location": {
+        "end_line": 511,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_cand",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action_id"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "dangerous"
+            }
+          ],
+          "qualified_name": "_cand",
+          "return_annotation": "ActionCandidate",
+          "signature": "(action_id: str, confidence: float = …, dangerous: bool = …) -> ActionCandidate",
+          "source_location": {
+            "column": 0,
+            "end_line": 67,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_standard_fixture",
+          "parameters": [],
+          "qualified_name": "_standard_fixture",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 85,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_choose",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "strength"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            }
+          ],
+          "qualified_name": "_choose",
+          "return_annotation": null,
+          "signature": "(strength, context, seed)",
+          "source_location": {
+            "column": 0,
+            "end_line": 114,
+            "start_line": 102
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ExplorationRandomizerTest",
+          "parameters": [],
+          "qualified_name": "ExplorationRandomizerTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 511,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_strength_has_four_levels_in_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_strength_has_four_levels_in_order",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 134,
+            "start_line": 130
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_default_strength_is_low",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_default_strength_is_low",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 147,
+            "start_line": 144
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_strength_policies_grow_with_strength",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_strength_policies_grow_with_strength",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 172,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_off_and_untriggered_return_baseline_for_all_seeds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_off_and_untriggered_return_baseline_for_all_seeds",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 192,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_seed_gives_same_result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_same_seed_gives_same_result",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 205,
+            "start_line": 202
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeated_failure_enables_exploration_only_with_trigger",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_repeated_failure_enables_exploration_only_with_trigger",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 223,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stable_progress_and_high_risk_suppress_exploration",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_stable_progress_and_high_risk_suppress_exploration",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 251,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeated_failure_can_try_other_safe_action",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_repeated_failure_can_try_other_safe_action",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 267,
+            "start_line": 261
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_weighted_sampling_reaches_each_alternative",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_weighted_sampling_reaches_each_alternative",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 282,
+            "start_line": 277
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unsafe_or_disallowed_candidates_are_never_chosen",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_unsafe_or_disallowed_candidates_are_never_chosen",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 349,
+            "start_line": 292
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_eligible_alternative_returns_baseline",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_no_eligible_alternative_returns_baseline",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 377,
+            "start_line": 359
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ineligible_baseline_returns_no_action_even_when_off",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_ineligible_baseline_returns_no_action_even_when_off",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 404,
+            "start_line": 387
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_reports_reason_seed_and_policy_version",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_result_reports_reason_seed_and_policy_version",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 419,
+            "start_line": 414
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_inputs_raise_value_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_invalid_inputs_raise_value_error",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 497,
+            "start_line": 429
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_context_rejects_invalid_values",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExplorationRandomizerTest.test_context_rejects_invalid_values",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 511,
+            "start_line": 507
           }
         }
       ]

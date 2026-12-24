@@ -1,3 +1,6 @@
+## 2026-12-24 クリック候補の操作点を領域の内側から一点決める純粋な解決器を追加（Issue #392）
+
+- `bbox` と除外矩形と `seed` から、領域の縁を避けた内側の一点を決める `resolve_click_point` を追加した。bbox を持つ候補は中央 x/y へ縮退させず、bbox の無い候補は既存の x/y を互換として返す。不正・狭い・領域外・安全な点が無い場合は `blocked` で止める。入力・実クリック・SafetyGuard・Trace・既存の中央固定経路は未接続。[設計](design/issue-392-click-target.md)。
 ## 2026-12-24 キー入力を時間構造つきで実行（Issue #391）
 
 - tapに非ゼロの押下時間、上限つきのhold、キー操作の間隔、`CTRL+S`形式のchord（逆順解放、危険な組合せは拒否）、Executor内のrepeatを追加した。Actionからのrepeat指定と実ゲームでの確認は未実施。[設計](design/issue-391-timed-keys.md)。
@@ -623,3 +626,6 @@ Key acceptance:
 ## 2026-12-25 比較の事前確認の期限を固定時計で決める（Issue #1119）
 
 - `test_comparison_preflight`の`setUp`で盤面取得側の時計を固定時計へ差し替え、高負荷の実時間に依存する期限切れを防いだ。製品の期限・合格条件は変えていない。[設計](design/issue-1119-preflight-deadline.md)。
+## 2026-12-24 Exploration Randomizerの選択core（Issue #428）
+
+- Issue #428: 候補集合の中の有界な探索の最初のスライスを追加した。純粋な選択関数`exploration_randomizer.choose_exploration`（強さOFF/LOW/STANDARD/HIGH、既定LOW、安全・許可・危険・信頼度・窓の適格候補だけを抽選、seedは引数）。実行経路・Journal・#419/#409への接続とAdvanced設定は未実装。[設計](design/issue-428-exploration.md)。

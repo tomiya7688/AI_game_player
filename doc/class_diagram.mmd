@@ -672,6 +672,9 @@ classDiagram
         +_probe()
         +_lookup_registration()
     }
+    class ClickPointResolution {
+        +to_dict()
+    }
     class SessionSignals {
     }
     class RuleState {
@@ -1155,6 +1158,17 @@ classDiagram
         +_load()
         +_validate_checkpoint()
         +_validate_artifacts()
+    }
+    str <|-- ExplorationStrength
+    Enum <|-- ExplorationStrength
+    class ExplorationStrength {
+    }
+    class StrengthPolicy {
+    }
+    class ExplorationContext {
+        +__post_init__()
+    }
+    class ExplorationResult {
     }
     str <|-- TransportKind
     Enum <|-- TransportKind
