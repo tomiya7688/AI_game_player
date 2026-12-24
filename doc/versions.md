@@ -1,3 +1,6 @@
+## 2026-12-25 Fitts則でマウス移動時間を距離と対象の有効幅から決める機能を追加（Issue #401）
+
+- `MouseMotionProfile` に `fitts_enabled`（既定は偽）、`fitts_a_seconds`、`fitts_b_seconds_per_bit` を追加した。有効時は `MT = a + b * log2(1 + D / W)` で移動時間を決め、既存の最短と最長に収める。`W` は目標を通る移動方向の線分の、矩形内の長さ。対象の大きさが不明・不正な時は距離比例の既存の時間に戻し、根拠（`MovementTiming`）を `InputPlan.movement` に残す。`windows_input` は window内の座標へ移すときに矩形も移す。Trace（Event）への書出し、マスク・多角形の有効幅、実マウス入力での確認は未実施。[設計](design/issue-401-fitts-timing.md)。
 ## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
 
 - `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。

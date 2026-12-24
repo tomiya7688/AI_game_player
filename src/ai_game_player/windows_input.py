@@ -350,8 +350,13 @@ class WindowsInputExecutor:
             foreground = int(user32.GetForegroundWindow() or 0)
             x, y = x + rect[0], y + rect[1]
         start = self._read_cursor(user32)
+        # 対象の矩形も x・y と同じ座標系へ移す（Fitts則の有効幅は矩形から求めるため）。
+        bbox = candidate.bbox
+        if bbox is not None and self.window_handle is not None:
+            assert rect is not None
+            bbox = (bbox[0] + rect[0], bbox[1] + rect[1], bbox[2], bbox[3])
         plan = expand_action(
-            replace(candidate, x=x, y=y),
+            replace(candidate, x=x, y=y, bbox=bbox),
             start,
             self.motion_profile,
             hold_ttl_seconds=self.hold_ttl_seconds,
