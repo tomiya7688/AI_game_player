@@ -1,6 +1,18 @@
 ## 2026-12-24 クリック候補の操作点を領域の内側から一点決める純粋な解決器を追加（Issue #392）
 
 - `bbox` と除外矩形と `seed` から、領域の縁を避けた内側の一点を決める `resolve_click_point` を追加した。bbox を持つ候補は中央 x/y へ縮退させず、bbox の無い候補は既存の x/y を互換として返す。不正・狭い・領域外・安全な点が無い場合は `blocked` で止める。入力・実クリック・SafetyGuard・Trace・既存の中央固定経路は未接続。[設計](design/issue-392-click-target.md)。
+## 2026-12-24 キー入力を時間構造つきで実行（Issue #391）
+
+- tapに非ゼロの押下時間、上限つきのhold、キー操作の間隔、`CTRL+S`形式のchord（逆順解放、危険な組合せは拒否）、Executor内のrepeatを追加した。Actionからのrepeat指定と実ゲームでの確認は未実施。[設計](design/issue-391-timed-keys.md)。
+## 2026-12-24 終了・再起動条件のlistを評価するCoreを追加（Issue #384）
+
+- `condition_list_model.py`で条件listをversion 1のJSONとして読込・検証し、`condition_list_evaluator.py`で信号と前回の状態から成立したActionを決める純粋な評価を追加した。実入力、Session接続、アプリ再起動は未接続（#386）。[設計](design/issue-384-condition-list.md)。
+## 2026-12-24 停止を優先する常駐Core（Issue #699）
+
+- `core/rust`に`runtime`と実行file `ai-game-player-core`を追加した。認証済みCommandを128件のqueueで処理し、Stopは別経路で先にlatchする。backendはFakeBackendだけで`input_authorized=false`。`ipc_windows`に受信済みbyte数の確認を足した。新しい依存はない。worker用の接続、切断後の再接続、Qtのclient、OS入力は未実装。[設計](design/issue-699-rust-runtime.md)。
+## 2026-12-24 期待と実結果の比較を6状態の決定表で実装（Issue #686）
+
+- `effect_comparator.compare`を追加した。分岐内はAND・分岐間はORで比べ、照合の不成立・曖昧・観測不能は`UNKNOWN`のまま返し、想定外の変化は一致した時も残す。予測の生成、因果の判定、Runtimeへの接続は含まない。[設計](design/issue-686-effect-comparator.md)。
 
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 

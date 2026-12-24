@@ -29,6 +29,7 @@ stop用の通り道はcontrol用と別なので、control側が止まってい�
 | `PipeChannel::accept(deadline)` | 1 peerの接続を待ちます |
 | `read_frame(deadline)` / `write_frame(envelope, deadline)` | #695のframeを1件読み書きします |
 | `handshake_complete()` | auth層が認証後に呼び、2秒の期限を外します |
+| `available()` | 待たずに受信済みのbyte数を返します（`PeekNamedPipe`）。失敗は切断です（[#699](issue-699-rust-runtime.md)） |
 | `peer()` / `server_peer(handle)` | 相手processのhandle、token、SID |
 | `canceller()` / `disconnect()` / `close()` | 別threadからの中断、切断、終了 |
 
