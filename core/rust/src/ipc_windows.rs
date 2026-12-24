@@ -34,8 +34,8 @@ use windows_sys::Win32::Storage::FileSystem::{
 };
 use windows_sys::Win32::System::Pipes::{
     ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, GetNamedPipeClientProcessId,
-    GetNamedPipeServerProcessId, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE,
-    PIPE_WAIT,
+    GetNamedPipeServerProcessId, PeekNamedPipe, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS,
+    PIPE_TYPE_BYTE, PIPE_WAIT,
 };
 use windows_sys::Win32::System::Threading::{
     CreateEventW, GetCurrentProcess, OpenProcess, OpenProcessToken, SetEvent,
@@ -564,6 +564,33 @@ impl PipeChannel {
         }
         self.handshake_deadline = None;
         Ok(())
+    }
+
+    // {
+    //   "責務": "待たずに受信済みのbyte数を返す。1つのthreadで読込みと送信を交互にするために使う",
+    //   "処理": ["PeekNamedPipeで調べる", "失敗は切断にする"],
+    //   "引数": {},
+    //   "戻り値": {"available": "受信済みのbyte数。切断や中断はError"}
+    // }
+    pub fn available(&mut self) -> Result<u32> {
+        self.check_usable()?;
+        let mut total = 0;
+        // SAFETY: pipeは有効。bufferは渡さず、件数の出力先はlocal変数。
+        let peeked = unsafe {
+            PeekNamedPipe(
+                self.pipe.as_raw_handle(),
+                null_mut(),
+                0,
+                null_mut(),
+                &mut total,
+                null_mut(),
+            )
+        };
+        if peeked == 0 {
+            self.reset();
+            return Err(Error::Disconnected);
+        }
+        Ok(total)
     }
 
     // {

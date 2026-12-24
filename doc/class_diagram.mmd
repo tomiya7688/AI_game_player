@@ -672,6 +672,37 @@ classDiagram
         +_probe()
         +_lookup_registration()
     }
+    class SessionSignals {
+    }
+    class RuleState {
+    }
+    class ConditionState {
+    }
+    class RuleJudgement {
+    }
+    class ConditionDecision {
+        +to_journal_event()
+    }
+    str <|-- ConditionAction
+    Enum <|-- ConditionAction
+    class ConditionAction {
+    }
+    str <|-- ConditionKind
+    Enum <|-- ConditionKind
+    class ConditionKind {
+    }
+    class MatchResult {
+    }
+    class ConditionSpec {
+    }
+    class ConditionRule {
+    }
+    class ConditionList {
+    }
+    ValueError <|-- ConditionListError
+    class ConditionListError {
+        +__init__()
+    }
     class AppConfig {
     }
     class ConfigStore {
@@ -809,6 +840,22 @@ classDiagram
         +__init__()
         +publish()
         +discard()
+    }
+    str <|-- Truth
+    Enum <|-- Truth
+    class Truth {
+    }
+    str <|-- EffectStatus
+    Enum <|-- EffectStatus
+    class EffectStatus {
+    }
+    class PredicateResult {
+    }
+    class BranchResult {
+    }
+    class EffectComparisonBatch {
+    }
+    class _Judged {
     }
     class GamePlayerEngine {
         +__init__()

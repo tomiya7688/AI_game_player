@@ -29,6 +29,7 @@
 | Pluginが使うHook接続点・mode・payload契約の宣言とdeny-by-defaultの判定 | [Plugin Capability Manifest v1](plugin_capability_manifest.md) |
 | Session内resource（Frame/GPU cache/capture等）のlease・解放順序・pressure eviction | [Runtime Resource Lifecycle](runtime_resource_lifecycle.md) |
 | 長時間Sessionで資源量が増え続けないことの判定（傾き・回収・反復baseline・unsupported扱い） | [Resource Stability Gate](resource_stability_gate.md) |
+| Session終了・再起動の条件（順序付きlist、評価のみ。接続は未実施） | [Condition List Core](../design/issue-384-condition-list.md) |
 | 画面・OCR・Trace等のdata classと保存・送信の1.0既定 | [Privacy Data Inventory](privacy_data_inventory.md) |
 | 候補統合で、同一IDでも別対象を統合せず理由付きで保留する条件 | [候補の同一性ガード](../design/issue-495-candidate-identity.md) |
 | 賢者ミスクが経験から自分で賢くなる全体設計・方針適合の評価・追加手法（設計、#800） | [自己成長ループ](self_improvement_loop.md) |

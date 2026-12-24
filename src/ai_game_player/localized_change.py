@@ -199,16 +199,20 @@ def _precondition_reasons(before: ChangeSnapshot, after: ChangeSnapshot) -> list
 
 # {
 #   "責務": {"_input_reasons": "入力Snapshotの不完全さを理由へ写す"},
-#   "処理": ["COMPLETEでない側を before_partial・after_unknown などの形で残す"],
+#   "処理": ["COMPLETEでない側を before_partial・after_unknown などの形で残し、観測の打ち切りはcapacityで引き継ぐ"],
 #   "引数": {"before": "操作前", "after": "操作後"},
 #   "戻り値": {"list[str]": "理由の列"}
 # }
 def _input_reasons(before: ChangeSnapshot, after: ChangeSnapshot) -> list[str]:
-    return [
+    reasons = [
         f"{side}_{snapshot.status.value.lower()}"
         for side, snapshot in (("before", before), ("after", after))
         if snapshot.status is not SnapshotStatus.COMPLETE
     ]
+    # 打ち切られた観測は、後段が対象の一意性を確定しないよう理由を引き継ぐ
+    if "capacity" in before.reasons or "capacity" in after.reasons:
+        reasons.append("capacity")
+    return reasons
 
 
 # {
