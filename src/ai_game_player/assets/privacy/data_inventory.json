@@ -276,7 +276,7 @@
     {"site": "ai_game_player.event_journal:EventJournal", "data_class": "trace", "paths": ["session_events", ".sqlite3"]},
     {"site": "ai_game_player.execution_history:ExecutionHistory", "data_class": "history", "paths": ["execution_history.json"]},
     {"site": "ai_game_player.fail_safe_runtime:AtomicJsonStore", "data_class": "safety_audit", "paths": ["fail_safe", "journal.json", "lease.json", "input_ledger.json"]},
-    {"site": "ai_game_player.challenger_promotion:ChampionRegistry", "data_class": "challenger_artifact", "paths": []},
+    {"site": "ai_game_player.challenger_promotion:ChampionRegistry", "data_class": "challenger_artifact", "paths": ["improvement", "champions.json", "artifacts"], "note": "Sessionの改善(#1015)はlight_adaptation/improvement/にChampion登録簿を置く。artifacts/はChallengerと評価EventのArtifact Storeのrootで、classはartifact_typesで決まる。"},
     {"site": "ai_game_player.history:HistoryStore", "data_class": "history", "paths": ["history.json"]},
     {"site": "ai_game_player.knowledge:KnowledgeStore", "data_class": "knowledge", "paths": ["knowledge.json"]},
     {"site": "ai_game_player.knowledge_promotion:KnowledgePromotionGate", "data_class": "challenger_artifact", "paths": ["reports", "state.json"]},

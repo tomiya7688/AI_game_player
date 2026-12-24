@@ -1471,6 +1471,25 @@ classDiagram
         +_revalidate()
         +_check_provenance()
     }
+    class ImprovementRequest {
+    }
+    class ImprovementOutcome {
+    }
+    class ImprovementTicket {
+        +__init__()
+        +outcome()
+        +wait()
+        +complete()
+    }
+    class ImprovementPath {
+        +__init__()
+        +active()
+        +submit()
+        +_run()
+        +_stages()
+        +_restore()
+        +close()
+    }
     class StagedJournalAppend {
         +__init__()
         +publish()
@@ -1728,6 +1747,7 @@ classDiagram
     class SessionLightAdaptation {
         +__init__()
         +_held_inputs()
+        +start_improvement()
         +begin_step()
         +finish_step()
         +observe_execution()

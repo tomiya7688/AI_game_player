@@ -1,8 +1,11 @@
-//! 賢者ミスクのRust Core。core-ipc/v1のcodec、停止優先の純粋状態機械、Windowsのbyte transportを持ち、認証・入力は行いません。
+//! 賢者ミスクのRust Core。core-ipc/v1のcodec、停止優先の純粋状態機械、Windowsのbyte transport、接続の相互認証を持ち、入力は行いません。
 
-// unsafeはWin32 bindingを呼ぶipc_windowsだけに許し、他のmoduleは禁止を保つ。
+// unsafeはWin32 bindingを呼ぶipc_windowsとbootstrapの内側のwindows moduleだけに許し、他は禁止を保つ。
 #![deny(unsafe_code)]
 
+pub mod bootstrap;
+#[forbid(unsafe_code)]
+pub mod ipc_auth;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub mod ipc_windows;

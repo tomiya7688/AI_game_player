@@ -13,7 +13,7 @@ Parent: #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner�
 | 入口 | 役割 |
 |---|---|
 | `ChampionRegistry(path).initialize(champion, at=)` | component×scopeの初回Championを登録 |
-| `.decide(artifact, evaluation, criteria, at=)` | 採否を計算し、昇格ならpointerを切替。結果は`PromotionDecision` |
+| `.decide(artifact, evaluation, criteria, at=, publish_guard=)` | 採否を計算し、昇格ならpointerを切替。結果は`PromotionDecision`。任意の`publish_guard`には状態ファイルの置換だけを渡し、許可された時に呼ぶ |
 | `.rollback(component, scope, reason=, at=)` | 直前のChampionへ戻す。reasonは`operator_request`/`regression_detected`/`safety_stop` |
 | `.champion(component, scope)` / `.audit_events()` | 現在のChampion・監査の読取り |
 
@@ -33,6 +33,8 @@ Parent: #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner�
 指標の差は9桁へ丸めて基準と比べる（浮動小数の誤差で境界値の昇格を落とさないため。基準との差が4e-10未満の改善は基準を満たすとみなす許容誤差）。全て満たした時だけ昇格し、旧Championを履歴（最大32）へ積んでpointerを切り替える。却下もaudit eventに残る。
 
 ## 状態と監査
+
+`publish_guard`は却下の監査の公開にも通ります。guardが拒否した場合は、却下の監査も記録されません（#1015）。
 
 1ファイルのJSON（`schema: challenger-champion-registry`）。targetごとにChampion・rollback履歴・`last_change_at`を持つ。評価の再利用防止は監査ログではなくこの`last_change_at`（targetごとに1つの単調な時刻）で行うので、監査の保持上限(128件)に依存せず永続的に効き、状態は増えない。各操作は`cross_process_file_lock`内で状態を読み直し、検証し、一時ファイル経由で原子的に置換する（失敗時は旧状態）。audit eventは`prev_digest`/`digest`のhash連鎖で、保持上限128件。切り詰めた分は`audit_base_digest`に連鎖を引き継ぐ。rollbackの`at`は直前の`last_change_at`より前にできない（時刻の巻戻しで使用済みの評価を再利用させないため、`invalid_input`で拒否。同じ秒は許すが、評価は`last_change_at`より厳密に後でなければ使えないので再利用はできない）。各audit event（却下を含む）は`state_digest`として、確定直後の全targetのChampion・rollback履歴(全要素)・`last_change_at`へのcommitmentを持つ。読込時は最新eventの`state_digest`を現在の状態から再計算して照合するので、最新が`reject`でも、昇格eventが監査の保持上限から落ちた後でも、rollback履歴の差し替え・差し込みを検出する（保存形式はschema_version 2）。読込時にkeyとparameterの整合、連鎖、重複key、NaNを検査し、不整合は`PromotionError(invalid_state)`にする。
 
