@@ -1,3 +1,7 @@
+## 2026-12-24 クリック候補の操作点を領域の内側から一点決める純粋な解決器を追加（Issue #392）
+
+- `bbox` と除外矩形と `seed` から、領域の縁を避けた内側の一点を決める `resolve_click_point` を追加した。bbox を持つ候補は中央 x/y へ縮退させず、bbox の無い候補は既存の x/y を互換として返す。不正・狭い・領域外・安全な点が無い場合は `blocked` で止める。入力・実クリック・SafetyGuard・Trace・既存の中央固定経路は未接続。[設計](design/issue-392-click-target.md)。
+
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 
 - `SessionLightAdaptation.start_improvement` から、診断・Challenger作成（LEARN）、比較評価（EVALUATE）、Gateの採否（PROMOTE）を非同期に起動できるようにした。改善の実行中は推論のStepを拒否する。起動の契機（UI・CLI）とChampionの初回登録は未接続。[設計](design/issue-1015-improvement-path.md)。
