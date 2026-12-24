@@ -645,3 +645,7 @@ Key acceptance:
 ## 2026-12-25 クリック前の連続カーソル移動（Issue #390）
 
 - mouse方式のクリックを、距離に応じた時間の連続移動へ置き換えた（`cursor_trajectory`、`expand_action`と`spd_motion`の経路の式を再利用）。停止・対象の喪失や移動・前面や最前面の変化・手動のマウス移動・`SetCursorPos`失敗ではクリックせず、押下中の入力は解放する。停止監視は経路全体を自動移動とみなす。Player Profileとの接続と実画面の確認は未実施。[設計](design/issue-390-cursor-trajectory.md)。
+
+## 2026-12-25 有界なChallenger探索Controller（Issue #427）
+
+- Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。

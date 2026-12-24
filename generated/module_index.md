@@ -14,7 +14,7 @@
 | [artifact_*](#group-pfx-artifact) | 4 | 直下の`artifact_`で始まるモジュール |
 | [belief_*](#group-pfx-belief) | 7 | 直下の`belief_`で始まるモジュール |
 | [campaign_*](#group-pfx-campaign) | 5 | 直下の`campaign_`で始まるモジュール |
-| [challenger_*](#group-pfx-challenger) | 8 | 直下の`challenger_`で始まるモジュール |
+| [challenger_*](#group-pfx-challenger) | 9 | 直下の`challenger_`で始まるモジュール |
 | [decision_*](#group-pfx-decision) | 5 | 直下の`decision_`で始まるモジュール |
 | [evaluation_*](#group-pfx-evaluation) | 7 | 直下の`evaluation_`で始まるモジュール |
 | [frame_*](#group-pfx-frame) | 4 | 直下の`frame_`で始まるモジュール |
@@ -61,7 +61,7 @@ flowchart LR
     group_pfx_artifact["artifact_* (4)"]
     group_pfx_belief["belief_* (7)"]
     group_pfx_campaign["campaign_* (5)"]
-    group_pfx_challenger["challenger_* (8)"]
+    group_pfx_challenger["challenger_* (9)"]
     group_pfx_decision["decision_* (5)"]
     group_pfx_evaluation["evaluation_* (7)"]
     group_pfx_frame["frame_* (4)"]
@@ -223,13 +223,14 @@ flowchart LR
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
 | [`challenger_evaluation`](../src/ai_game_player/challenger_evaluation.py) | - | parameterで較正した信号が閾値以上なら採用(True)と判定する | 4: `artifact_store`, `challenger_evaluation_models`, `challenger_promotion_models`, `challenger_update_models` | 2: `challenger_prototype_evaluator`, `improvement_path` |
-| [`challenger_evaluation_models`](../src/ai_game_player/challenger_evaluation_models.py) | `PredictionInput`, `EvaluationError`, `EvaluationCase` | 採点関数(predictor)に渡す予測用の入力。正解ラベル(outcome/label_status等)を含めず、予測と正解を分ける | 1: `training_diagnosis_models` | 3: `challenger_evaluation`, `challenger_prototype_evaluator`, `improvement_path` |
+| [`challenger_evaluation_models`](../src/ai_game_player/challenger_evaluation_models.py) | `PredictionInput`, `EvaluationError`, `EvaluationCase` | 採点関数(predictor)に渡す予測用の入力。正解ラベル(outcome/label_status等)を含めず、予測と正解を分ける | 1: `training_diagnosis_models` | 4: `challenger_evaluation`, `challenger_prototype_evaluator`, `challenger_search`, `improvement_path` |
 | [`challenger_promotion`](../src/ai_game_player/challenger_promotion.py) | `ChampionRegistry`, `_StateSession` | component×scopeごとのChampion pointer・rollback履歴・監査を1ファイルで所有し、採否とrollbackを原子的に確定する | 6: `atomic_json`, `bounded_file`, `challenger_promotion_models`, `challenger_update_models`, `cross_process_lock` 他1 | 2: `improvement_path`, `light_session` |
 | [`challenger_promotion_models`](../src/ai_game_player/challenger_promotion_models.py) | `PromotionError`, `PromotionCriteria`, `CandidateEvaluation` | Gateの入力・状態・保存内容が契約に反することを機械可読な理由付きで伝える | - | 4: `challenger_evaluation`, `challenger_promotion`, `challenger_prototype_evaluator`, `improvement_path` |
 | [`challenger_prototype_evaluator`](../src/ai_game_player/challenger_prototype_evaluator.py) | `PrototypeEvaluator` | #900 prototype戦略の専用Evaluator。負例prototypeの参照を採点へ反映し、prototypeだけ違う候補を改善0と測らない。 | 4: `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion_models`, `challenger_update_models` | - |
+| [`challenger_search`](../src/ai_game_player/challenger_search.py) | `SearchPlan`, `SearchCandidate`, `SearchResult` | #427 Championの周辺を、小さい更新量から有界に探索する純粋なController。 | 2: `challenger_evaluation_models`, `challenger_update_policy` | - |
 | [`challenger_update`](../src/ai_game_player/challenger_update.py) | - | 診断報告のcandidate targetから型付き更新提案を作り、仮説targetを観測要求へ分ける | 5: `artifact_store`, `challenger_update_models`, `challenger_update_policy`, `learning_dataset`, `training_diagnosis_models` | 1: `improvement_path` |
 | [`challenger_update_models`](../src/ai_game_player/challenger_update_models.py) | `ChallengerUpdateError`, `Prototype`, `ComponentParameters` | 更新提案・Challenger生成・読込の拒否を固定codeで伝える | 4: `challenger_update_policy`, `knowledge_scope`, `learning_dataset`, `training_diagnosis_models` | 4: `challenger_evaluation`, `challenger_promotion`, `challenger_prototype_evaluator`, `challenger_update` |
-| [`challenger_update_policy`](../src/ai_game_player/challenger_update_policy.py) | `ChallengerUpdatePolicy` | 更新提案のstrategy選択・更新量・件数上限を一つの指紋へ固定する | - | 3: `challenger_update`, `challenger_update_models`, `improvement_path` |
+| [`challenger_update_policy`](../src/ai_game_player/challenger_update_policy.py) | `ChallengerUpdatePolicy` | 更新提案のstrategy選択・更新量・件数上限を一つの指紋へ固定する | - | 4: `challenger_search`, `challenger_update`, `challenger_update_models`, `improvement_path` |
 
 <a id="group-pfx-decision"></a>
 ## decision_*
