@@ -672,6 +672,37 @@ classDiagram
         +_probe()
         +_lookup_registration()
     }
+    class SessionSignals {
+    }
+    class RuleState {
+    }
+    class ConditionState {
+    }
+    class RuleJudgement {
+    }
+    class ConditionDecision {
+        +to_journal_event()
+    }
+    str <|-- ConditionAction
+    Enum <|-- ConditionAction
+    class ConditionAction {
+    }
+    str <|-- ConditionKind
+    Enum <|-- ConditionKind
+    class ConditionKind {
+    }
+    class MatchResult {
+    }
+    class ConditionSpec {
+    }
+    class ConditionRule {
+    }
+    class ConditionList {
+    }
+    ValueError <|-- ConditionListError
+    class ConditionListError {
+        +__init__()
+    }
     class AppConfig {
     }
     class ConfigStore {
