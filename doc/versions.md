@@ -619,3 +619,7 @@ Key acceptance:
 ## 2026-12-24 意味付きDeltaの決定論的fallback（Issue #645）
 
 - `semantic_change.interpret`を追加した。host登録の`SemanticProfile`で分かる事実だけに分類と良し悪しを付け、profileが無い・曖昧・遮蔽・単位矛盾は`UNKNOWN`と追加要求にする。実モデルによる意味理解（#711）とRuntimeへの接続は未実装。[設計](design/issue-645-semantic-change.md)。
+
+## 2026-12-25 比較の事前確認の期限を固定時計で決める（Issue #1119）
+
+- `test_comparison_preflight`の`setUp`で盤面取得側の時計を固定時計へ差し替え、高負荷の実時間に依存する期限切れを防いだ。製品の期限・合格条件は変えていない。[設計](design/issue-1119-preflight-deadline.md)。
