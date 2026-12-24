@@ -23,7 +23,7 @@ stop用の通り道はcontrol用と別なので、control側が止まってい�
 | 型・関数 | 内容 |
 |---|---|
 | `LogonSid::current()` / `LogonSid::parse(text)` | 現在のtokenのlogon SID。`parse`は`S-1-5-5-X-Y`の形だけを受けます |
-| `BootNonce::generate()` | OSのCSPRNG（`BCryptGenRandom`）から128 bit |
+| `BootNonce::generate()` / `from_bytes(bytes)` | OSのCSPRNG（`BCryptGenRandom`）から128 bit。`from_bytes`はlauncherが引数で伝えた値を使います（#698） |
 | `pipe_name(nonce, channel)` | `\\.\pipe\Kadoka.<32桁hex>.control` または `.stop` |
 | `PipePair::bind(sid, nonce)` | 2本とも作れた時だけ成功し、`control`と`stop`を返します |
 | `PipeChannel::accept(deadline)` | 1 peerの接続を待ちます |

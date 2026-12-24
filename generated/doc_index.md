@@ -120,6 +120,7 @@
 | [`doc/design/issue-695-core-ipc.md`](../doc/design/issue-695-core-ipc.md) | core-ipc/v1の厳密codec（Issue 695） | 人間の「止めて」という声が、壊れた入力や古い指示と混ざらず、確実に届くための土台です。 | - | - |
 | [`doc/design/issue-696-runtime-state.md`](../doc/design/issue-696-runtime-state.md) | 停止を最優先にするCoreの純粋状態機械（Issue 696） | 人間の「止めて」が、古い指示や重複した通知に負けないようにする土台です。 | - | - |
 | [`doc/design/issue-697-ipc-named-pipe.md`](../doc/design/issue-697-ipc-named-pipe.md) | 制御用と停止用のローカルNamed Pipe（Issue 697） | 人間の「止めて」がCoreへ届くための土台です。 | - | - |
+| [`doc/design/issue-698-ipc-auth.md`](../doc/design/issue-698-ipc-auth.md) | 非公開bootstrapと役割別・系統別の相互認証（Issue 698） | 人間の「止めて」と「始めて」を、正しい相手からだけ受け取るための土台です。 | - | - |
 | [`doc/design/issue-705-input-broker.md`](../doc/design/issue-705-input-broker.md) | Issue 705 実入力のBroker/Guardian・台帳の生存・Stop順序 | 結論は次のとおりです。 | - | - |
 | [`doc/design/issue-714-benchmark-manifest.md`](../doc/design/issue-714-benchmark-manifest.md) | Issue 714 能力評価Manifestと比較集計器 | 賢者ミスクの能力を測るとき、比較の条件を結果の後から変えられないようにします。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
