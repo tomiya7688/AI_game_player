@@ -1,8 +1,8 @@
 # 場所ごとの実装状況と、完成までの残作業
 
-[完成図と現状図へ戻る](target_and_current.md) ｜ [全体案内へ戻る](README.md)
+戻り先: [完成図と現状図](target_and_current.md) ｜ [全体案内](README.md)
 
-**確認日：2026-12-20。統合ソース基準：`59ec19aee1b4ec4e42360ad95f7fd39c6d2a6651`。** 前回の基準`77a8995e`から、Challenger/昇格、SPD、Retention adapter、Resource lifecycleの行を足しました。この基準の古さは`tools/generate_docs.py --check`が検査します（[設計](../design/issue-953-status-freshness.md)）。このページは全プラグインを網羅した監査ではなく、標準GUIと主要な拡張部品の確認表です。
+**確認日：2026-12-25。統合ソース基準：`f9e997e1570529e1caa912ae15578f002625eec7`。** 前回の基準`59ec19ae`から、接続状況が変わった行を直し、Rust Coreと未接続の部品の行を足しました。今回の根拠は`src`内のimportの調査と各設計書の記述で、実機やWindows上の動作は確かめていません。この基準の古さは`tools/generate_docs.py --check`が検査します（[設計](../design/issue-953-status-freshness.md)）。このページは全プラグインを網羅した監査ではなく、標準GUIと主要な拡張部品の確認表です。
 
 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。「実環境の証拠」は、その版・機材・ゲーム・設定で試した記録を指します。テストファイルへのリンクは試験の入口であり、その試験を今回すべて実行したという意味ではありません。
 
@@ -13,24 +13,27 @@
 | 画面取得 | Windows取得、範囲指定、共有フレームあり | 接続あり。WGC（Windowsの新しい方式による画面取得）の利用条件と、GDI（従来の描画機能による画面取得）への代替あり | 対象環境・取得方式ごとの確認が必要 | 取得失敗・古い画面・再開を含む安定性の確認 |
 | 画像の特徴 | 色・明るさ・画像比較・明るい領域の検出あり | Pythonが標準 | ボタンの意味認識まで証明しない | 認識器の選択と場面別の比較 |
 | 文字認識 | Tesseractへの接続部品あり | 依存が利用できる場合だけ | 言語データの版と、この利用者PCでの動作は未確認 | 導入状態・失敗理由・実行証拠の整理 |
-| 候補整理・評価 | 重複整理、入力元、拒否理由あり | 接続あり | 明るさだけの確信度0.0候補は許可されない | 複数手法・複数画面の根拠の扱いを拡充 |
+| 候補整理・評価 | 重複整理、入力元、拒否理由あり。高度な認識を非同期に実行する`PerceptionStage`あり | 接続あり。`PerceptionStage`はPipelineの任意指定で、標準Sessionは指定しない（[設計](../design/issue-1013-perception-wiring.md)） | 明るさだけの確信度0.0候補は許可されない | 複数手法・複数画面の根拠の扱いを拡充 |
 | 操作判断 | RuleProviderとOllamaProviderあり | 初期設定は規則。Ollamaは選択時 | モデル欄の名前から実推論を断定できない | 共通契約・選択方針・実モデルの証拠 |
 | 追加のモデルなし判断 | BaselineDecisionProvider、NoisyLanguageProviderあり | 標準GUIの二択とは別の部品・検証用途 | 試験用の乱数選択は学習済み言語モデルではない | 能力別の基準判断と選択経路への接続 |
 | 評価の統合 | EvaluationFusion、OutcomeDetectorあり | 判断材料・前回結果の評価に接続 | 固定の重み付き計算は、自動学習された重みではない | 状況別の重み、所要時間・改善期待値の更新 |
-| 分からなさの測定 | UnknownnessMonitorのコアAPIあり | 自動の信号入力と標準パイプライン接続は未実装 | APIの試験と、ゲーム上の判断は別 | 再観測・保留・探索の方針を接続 |
-| 安全と入力 | 回答照合、安全評価、停止、期限付き実行制御あり | 実入力は明示許可時だけ。確認運転が既定 | OS・入力方式・ゲームごとの条件付き | 対象消失・失敗・復旧の検証を継続 |
+| 分からなさの測定 | UnknownnessMonitorと、回復Adapterへの橋渡しあり | Pipelineの任意指定（[設計](../design/issue-1014-unknownness-recovery-wiring.md)）。標準Sessionは指定せず、根拠を作る生成元は未接続 | APIの試験と、ゲーム上の判断は別 | 再観測・保留・探索の方針を接続 |
+| 安全と入力 | 回答照合、安全評価、停止、期限付き実行制御あり。mouse方式の連続カーソル移動、時間指定のキー操作、クリック点の解決coreあり | 実入力は明示許可時だけ。確認運転が既定。連続移動（[設計](../design/issue-390-cursor-trajectory.md)）とtap・hold・chord（[設計](../design/issue-391-timed-keys.md)）はExecutorに接続。repeatをActionから指定する経路と、クリック点の解決（[設計](../design/issue-392-click-target.md)）は未接続 | OS・入力方式・ゲームごとの条件付き。移動や押下の時間の既定値は実機で未測定 | 対象消失・失敗・復旧の検証を継続 |
 | 記録と知識 | Session Journal、知識保存、Experience契約、Artifact Storeあり | 判断・実行・安全・ログのSession記録は接続 | すべての画像の自動録画を意味しない | Session横断参照、動画とイベントの対応 |
 | 学習用データ | 変換、重複整理、出所保持、固定条件での分割あり | 対応イベントを渡す別処理 | データ作成はモデル更新ではない | 実データ収集から学習工程への接続 |
-| 軽量な数値知識の改善 | 不変保存・集計・一判断中の版固定・検証/公開/復帰あり | #422の有限workerを実Sessionへ接続。既定の識別方針は無効で、効果不明は保留 | verified効果を与える結合fixtureで選択変化。Windows実ゲームの改善は未確認 | 一般の因果検証・安定識別、#433/#402等 |
+| 軽量な数値知識の改善 | 不変保存・集計・一判断中の版固定・検証/公開/復帰あり。マクロ判断のprior（事前の見立て）の保持と反映あり（[設計](../design/issue-882-prior-adapter.md)） | #422の有限workerを実Sessionへ接続。既定の識別方針は無効で、効果不明は保留。priorはSession設定の`prior_holder`を渡した場合だけ（既定はなし） | verified効果を与える結合fixtureで選択変化。Windows実ゲームの改善は未確認 | 一般の因果検証・安定識別、#433/#402等 |
 | モデル重学習 | 学習能力・互換性・成果物の由来を表す契約あり | GPU学習器の自動運転は未実装 | モデル重学習の成果は未確認 | #183等で学習器・評価・採用を接続 |
 | 複数の状態仮説 | 型付き不変Store、有限仮説のBayesian予測・観測更新Coreあり | Recognition/Journal/Decisionへの自動接続は未実施 | 整数/曖昧2048のCPU fixtureと有理数oracle照合。ゲーム認識精度ではない | #405/#407の校正済み根拠、#567のRuntime接続 |
 | 起動失敗の診断 | 所有PID窓の有界metadata/画素保存あり | campaignの既定OFF flagを明示した場合だけ | Linux fake回帰。自然失敗時のWindows captureは未確認 | #637の診断から#459の原因を特定・修正 |
-| Retention adapter（保存物の整理） | `runtime/retention_adapter.py`の`RuntimeRetentionAdapter`と、`retention_collector.py`・`orphan_reconciler.py`・`artifact_trash.py`あり | `session_composition.py`が`SessionRetentionConfig`（既定で有効）からSessionごとに生成して接続 | CPUの試験（`tests/test_runtime_retention_adapter.py`）まで。長時間の実Sessionでの容量推移は未確認 | 実Sessionでの上限・削除の計測（[設計](../design/issue-788-runtime-retention-adapter.md)） |
+| Retention adapter（保存物の整理） | `runtime/retention_adapter.py`の`RuntimeRetentionAdapter`と、`retention_collector.py`・`orphan_reconciler.py`・`artifact_trash.py`あり。破損objectの隔離（[設計](../design/issue-840-corrupt-quarantine.md)）と保存価値の計算`retention_value.py`（[設計](../design/issue-793-retention-value.md)）を追加 | `session_composition.py`が`SessionRetentionConfig`（既定で有効）からSessionごとに生成して接続。隔離の`quarantine_corrupt`は`src`内に呼ぶ側がなく、`retention_value.py`も未接続 | CPUの試験（`tests/test_runtime_retention_adapter.py`）まで。長時間の実Sessionでの容量推移は未確認 | 実Sessionでの上限・削除の計測（[設計](../design/issue-788-runtime-retention-adapter.md)） |
 | Resource lifecycle（資源の解放） | `runtime/resource_lifecycle.py`の`SessionResourceRegistry`・`CleanupCoordinator`あり | Sessionが`resources`として保持し、終了・世代切替の解放経路に使う | CPUの試験（`tests/test_runtime_resource_lifecycle.py`）まで。実ゲームでの解放量は未確認 | 各資源の実解放Adapterの登録を広げる（[契約](../architecture/runtime_resource_lifecycle.md)） |
-| Challenger／昇格 | `challenger_evaluation.py`の`evaluate_candidate`、`challenger_promotion.py`の`ChampionRegistry`（採否・rollback・監査）あり | 標準のSession・GUIからは呼ばれない（`src`内の呼び出しは両部品どうしのみ） | 合成症例の試験のみ。実Providerでの評価は未実装 | 実runtimeへの配線と評価runner（[評価](../design/issue-173-evaluation-runner.md)、[昇格](../design/issue-171-promotion-gate.md)） |
-| SPD（Shattered Pixel Dungeon） | `spd_host.py`、`spd_adapter.py`、`spd_hud_recognizer.py`、`spd_save_reader.py`など`spd_*`の部品群あり。`spd_session.py`が観測と実入力をSessionへつなぐ（[設計](../design/issue-947-spd-session.md)） | 標準Sessionへは部分接続（代役の試験のみ）。GUI・CLIからは呼ばれない（Linux上のXvfbで動かす前提。Windowsは起動せず`unsupported_platform`） | 実機の一部測定あり（HUDの数字は#933の33組）。CIは実機を動かさない（[保証の表](../design/issue-946-spd-ci-guarantee.md)） | ホスト起動からの組立て、GUI・CLIの入口、実機の周回、数字4・7・8・9の実機測定 |
-| Native画像処理 | C++ FAST_CVと呼び出し契約あり | 前処理部品を明示的に渡した場合だけ | WGC画面取得とは別機能 | 標準接続の選択と実測。汎用batchは未実装 |
+| Challenger／昇格 | `challenger_evaluation.py`の`evaluate_candidate`、`challenger_promotion.py`の`ChampionRegistry`（採否・rollback・監査）、`improvement_path.py`の改善の起動口あり | `LightSession`が改善の起動口を持つが、`start_improvement`を呼ぶUI・CLI・定期実行はない（[設計](../design/issue-1015-improvement-path.md)） | 合成症例の試験のみ。実Providerでの評価は未実装 | 実runtimeへの配線と評価runner（[評価](../design/issue-173-evaluation-runner.md)、[昇格](../design/issue-171-promotion-gate.md)） |
+| SPD（Shattered Pixel Dungeon） | `spd_host.py`、`spd_adapter.py`、`spd_hud_recognizer.py`、`spd_save_reader.py`など`spd_*`の部品群あり。`spd_session.py`が観測と実入力をSessionへつなぐ（[設計](../design/issue-947-spd-session.md)） | 標準Sessionへは部分接続（代役の試験のみ）。GUI・CLIからは呼ばれない（Linux上のXvfbで動かす前提。Windowsは起動せず`unsupported_platform`） | 実機の一部測定あり（HUDの数字は#933の33組）。盾の別項目読み（[設計](../design/issue-943-shield-hud.md)）と1位・2位の差の判定（[設計](../design/issue-944-hud-threshold.md)）は実機で未確認。CIは実機を動かさない（[保証の表](../design/issue-946-spd-ci-guarantee.md)） | ホスト起動からの組立て、GUI・CLIの入口、実機の周回、数字4・7・8・9の実機測定 |
+| Native画像処理 | C++ FAST_CVと呼び出し契約、backendの選択とPythonへの代替あり（[設計](../design/issue-380-native-preprocess.md)） | `observation_service.py`が選択を行う。既定はPythonで、Nativeは環境変数で明示した場合だけ | C++のbuildと実DLLでの検証は未確認。WGC画面取得とは別機能 | 実DLLでの検証と実測。汎用batchは未実装 |
 | 別PC・外部エージェント | Ollamaへの接続と拡張用の契約あり | 外部エージェントの標準接続は未確認 | 別PCでの実推論をこの調査では試していない | Codex参照実装、登録・権限・画像入力・来歴 |
+| Rust Core（停止優先の常駐部） | `core/rust`に通信の型と検査、停止状態機械、Named Pipe、相互認証、常駐runtimeあり（[通信](../design/issue-695-core-ipc.md)、[状態](../design/issue-696-runtime-state.md)、[Pipe](../design/issue-697-ipc-named-pipe.md)、[認証](../design/issue-698-ipc-auth.md)、[runtime](../design/issue-699-rust-runtime.md)） | 未接続。OS入力、Qtのclient、本番のlauncher、workerの接続は未実装 | FakeBackendだけ。実入力での停止は未確認 | 後続Issueで入力backendとclientを接続 |
+| 前後差分・期待効果の比較 | 変更の正規化、局所差分、意味付け、期待の固定、6状態の比較の部品あり（[#683](../design/issue-683-outcome-snapshot.md)、[#686](../design/issue-686-effect-comparator.md)、[#645](../design/issue-645-semantic-change.md)） | 未接続（`src`内のimportは部品どうしだけ） | 合成データの試験まで。実ゲームは未確認 | 観測とReceiptから標準経路へ接続 |
+| その他の判断用core | 条件リスト（[#384](../design/issue-384-condition-list.md)）、曖昧な画面条件（[#385](../design/issue-385-fuzzy-condition.md)）、判断可能性（[#1012](../design/issue-1012-feasibility-layer.md)）、探索選択（[#428](../design/issue-428-exploration.md)）、MacroTrigger（[#877](../design/issue-877-macro-trigger.md)）、評価信号v2（[#761](../design/issue-761-evaluation-signal-v2.md)）、規則の仮説化（[#783](../design/issue-783-rule-hypotheses.md)）、試作戦略の評価器（[#900](../design/issue-900-prototype-evaluator.md)）あり | 標準経路へは未接続 | 実ゲームは未確認 | 各設計書の残件に沿って接続 |
 
 既存一覧の[現在の機能と制約](../../key_info.md)を併用してください。ただし同ファイル末尾のNative画面取得に関する包括的な説明は、`screen_capture.py`の条件付きWGC経路と区別して読む必要があります。WGCがあることから、画像前処理・入力まで全部Nativeへ切り替わるとは言えません。
 
@@ -46,7 +49,7 @@
 
 ## 3．記録とゲーム内の事実は同一ではない
 
-#628以後、`GamePlayerEngine.step()`は判断計画だけを保存します。正常送信の実行受領記録を画面・操作・停止世代へ固定し、`complete_execution_observation()`で明示された入力後の観測を元操作へ一度だけ関連付けます。判断のみ・確認運転・入力前失敗で過去の実操作を上書きせず、送信不明や旧世代の監査記録を因果学習へ混ぜません。[受領記録](../architecture/execution_receipts.md)と[安全境界](safety.md)を参照してください。
+Issue #628以後、`GamePlayerEngine.step()`は判断計画だけを保存します。正常送信の実行受領記録を画面・操作・停止世代へ固定し、`complete_execution_observation()`で明示された入力後の観測を元操作へ一度だけ関連付けます。判断のみ・確認運転・入力前失敗で過去の実操作を上書きせず、送信不明や旧世代の監査記録を因果学習へ混ぜません。[受領記録](../architecture/execution_receipts.md)と[安全境界](safety.md)を参照してください。
 
 受領記録は送信事実であり、ゲームへの有効性の証明ではありません。画面変化、得点表示、モデルの主張だけをverified効果へ変換しません。通常のOutcomeや繰り返し評価は継続しますが、一般的な「無意味だった」という因果的正解ラベルの自動生成は未達です。
 
@@ -76,7 +79,6 @@
 部品の実装、標準経路への接続、対象環境での試験結果の順に、根拠を付けて更新します。CIの成功は、対象コミット・実行回・ゲーム・機材の範囲内の証拠です。以前の失敗を再実行の成功で消したり、PRがマージされたことだけで製品の全機能を完成扱いしたりしません。
 
 残作業の入口は、処理選択が[#13](https://github.com/tomiya7688/AI_game_player/issues/13)、不確かさからの行動方針が[#206](https://github.com/tomiya7688/AI_game_player/issues/206)、共通推論契約が[#174](https://github.com/tomiya7688/AI_game_player/issues/174)、学習が[#180](https://github.com/tomiya7688/AI_game_player/issues/180)、録画が[#201](https://github.com/tomiya7688/AI_game_player/issues/201)、Session横断参照が[#263](https://github.com/tomiya7688/AI_game_player/issues/263)、実行モデルの証拠が[#627](https://github.com/tomiya7688/AI_game_player/issues/627)です。実装作業は各親Issueの子Issue単位で進め、説明資料の[#606](https://github.com/tomiya7688/AI_game_player/issues/606)を製品機能の実装先の代わりにしません。
-
 
 ## 7．統合版で実画面を確かめた範囲
 
