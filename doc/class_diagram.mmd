@@ -1554,6 +1554,11 @@ classDiagram
         +require()
         +declared_names()
     }
+    class KeyTimingProfile {
+        +__post_init__()
+    }
+    class KeyPlan {
+    }
     class KnowledgeStore {
         +__init__()
         +add()
@@ -3598,6 +3603,10 @@ classDiagram
         +_execute_click()
         +_post_click()
         +_execute_key()
+        +_run_key_plan()
+        +_press_and_release()
+        +_virtual_key()
+        +_now()
         +_key_down()
         +_key_up()
         +_mouse_down()

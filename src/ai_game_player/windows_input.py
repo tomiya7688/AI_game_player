@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 from ai_game_player.fail_safe_runtime import InputLedger, _note_suppressed
 from ai_game_player.input_modes import validate_input_mode
+from ai_game_player.key_timing import KeyPlan, KeyTimingProfile, plan_key_action
 from ai_game_player.models import ActionCandidate
 from ai_game_player.windows_abi import configure_user32_prototypes
 
@@ -30,6 +31,13 @@ SPECIAL_KEYS = {
     "CTRL": 0x11,
     "ALT": 0x12,
     "F12": 0x7B,
+}
+
+# release_allでの解放順。小さいほど先に解放する（主キーは0）。
+MODIFIER_RELEASE_RANK = {
+    SPECIAL_KEYS["ALT"]: 1,
+    SPECIAL_KEYS["SHIFT"]: 2,
+    SPECIAL_KEYS["CTRL"]: 3,
 }
 
 WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE = (
@@ -59,6 +67,8 @@ def _user32_with_prototypes() -> Any:
 #     window_process_id: ウィンドウ選択時の所有PID
 #     input_mode: window_messageまたはグローバルmouse方式
 #     automated_cursor_position_callback: 自動カーソル移動の進行状態を通知する関数
+#     key_timing: キー操作の時間の設定と上限
+#     last_key_trace: 直前のキー操作の(事象, 仮想キー, 時刻)
 #   ]
 #   処理: [
 #     1: 入力対象の現行PIDを実行直前に検証する
@@ -86,6 +96,9 @@ class WindowsInputExecutor:
     #     input_admission: 実OS押下/カーソルAPI直前のI/O無し一手検査。解放APIは対象外
     #     input_ledger: held入力状態の記録先
     #     automated_cursor_position_callback: 自動クリックの開始・完了を停止監視へ通知する関数
+    #     key_timing: キー操作の時間の設定（省略時は既定のProfile）
+    #     clock: 単調時計（試験用の注入。省略時はtime.monotonic）
+    #     sleep: 待ち関数（試験用の注入。省略時はtime.sleep）
     #   ]
     #   戻り値: []
     #   エラー: [
@@ -106,6 +119,9 @@ class WindowsInputExecutor:
             [tuple[int, int] | None, bool], None
         ]
         | None = None,
+        key_timing: KeyTimingProfile | None = None,
+        clock: Callable[[], float] | None = None,
+        sleep: Callable[[float], None] | None = None,
     ) -> None:
         self.window_handle = window_handle
         self.input_mode = validate_input_mode(input_mode)
@@ -119,6 +135,11 @@ class WindowsInputExecutor:
         )
         if self.hold_ttl_seconds <= 0:
             raise ValueError("hold TTL must be positive")
+        self.key_timing = key_timing or KeyTimingProfile()
+        self._clock = clock
+        self._sleep = sleep
+        self._last_key_release_at: float | None = None
+        self.last_key_trace: list[tuple[str, int, float]] = []
         self.input_dispatch_started = False
         self.input_dispatch_started_at_ns: int | None = None
         self._held_keys: set[int] = set()
@@ -245,7 +266,7 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": "このExecutorが保持する入力をすべて解放する",
-    #   "処理": "1件が失敗しても全件のOS解放を先に送り、解放できた分の台帳記録を後で1回の排他区間で消す。排他区間に入れなければ記録を残し、待ちは1回にする",
+    #   "処理": "修飾キーを最後にする順で、1件が失敗しても全件のOS解放を先に送り、解放できた分の台帳記録を後で1回の排他区間で消す。排他区間に入れなければ記録を残し、待ちは1回にする",
     #   "引数": "なし",
     #   "戻り値": "なし",
     #   "エラー": "OS解放の失敗は全件を送った後に最初の例外を送出し、解放できていない記録は保持状態と台帳に残す。各失敗はWARNING logに残す"
@@ -265,7 +286,10 @@ class WindowsInputExecutor:
         buttons: list[str] = []
         first_error: Exception | None = None
         try:
-            for virtual_key in tuple(self._held_keys):
+            # 修飾キーは主キーの後に、押した順の逆（ALT、SHIFT、CTRL）で解放する。
+            for virtual_key in sorted(
+                self._held_keys, key=lambda code: MODIFIER_RELEASE_RANK.get(code, 0)
+            ):
                 try:
                     self._key_up(virtual_key, record=False)
                 except Exception as error:
@@ -398,28 +422,109 @@ class WindowsInputExecutor:
                 self._ledger_release_mouse("left")
 
     # {
-    #   責務: [_execute_key: key Actionのlabelを仮想キーへ変換して選択中の入力方式で実行する]
-    #   処理: [定義済みkey名を優先し、それ以外は1文字のWCHARをVkKeyScanWへ渡す。hold中だけ押下しfinallyで解放する]
+    #   責務: [_execute_key: key Actionを上限内の時間計画にして実行する]
+    #   処理: [labelのchordと押下時間を検査して計画を作り、_run_key_planへ渡す。検査に失敗した場合は何も送らない]
     #   引数: [candidate: key labelとhold_secondsを持つ安全評価済みAction]
     #   戻り値: []
-    #   エラー: [labelから仮想キーを解決できない場合ValueError。Win32入力失敗時は入力APIのRuntimeError]
+    #   エラー: [ValueError: 未対応label・禁止chord・上限超過。RuntimeError: 停止や入力APIの失敗]
     # }
     def _execute_key(self, candidate: ActionCandidate) -> None:
-        user32 = _user32_with_prototypes()
-        key_name = candidate.label.strip().upper()
-        key_code = SPECIAL_KEYS.get(key_name)
+        self._run_key_plan(
+            plan_key_action(
+                candidate.label,
+                candidate.hold_seconds,
+                self.key_timing,
+                hold_ttl_seconds=self.hold_ttl_seconds,
+                known_keys=frozenset(SPECIAL_KEYS),
+            )
+        )
+
+    # {
+    #   責務: [_run_key_plan: 検査済みの時間計画を、停止可能な押下・解放の列として実行する]
+    #   処理: [
+    #     1: 全キーを仮想キーへ解決してから、直前のキー操作との間隔とrepeat間隔を待つ
+    #     2: 待った後は対象の同一性を確認し直し、修飾キー、主キーの順に押して待つ
+    #     3: 成否にかかわらず押した逆順で解放し、停止中なら残りもrelease_allする
+    #   ]
+    #   引数: [plan: plan_key_actionが作った計画]
+    #   戻り値: []
+    #   エラー: [ValueError: 仮想キーを解決できない。RuntimeError: 停止・対象変化・入力APIの失敗]
+    # }
+    def _run_key_plan(self, plan: KeyPlan) -> None:
+        keys = [self._virtual_key(name) for name in (*plan.modifiers, plan.key)]
+        self.last_key_trace = []
+        for index in range(plan.repeat_count):
+            gap = (
+                plan.repeat_interval_seconds
+                if index
+                else self.key_timing.inter_key_seconds
+            )
+            if self._last_key_release_at is not None:
+                remaining = self._last_key_release_at + gap - self._now()
+                if remaining > 0:
+                    self._interruptible_sleep(remaining)
+                    if self.window_process_id is not None:
+                        self._verify_target_identity()
+            self._press_and_release(keys, plan.press_seconds)
+
+    # {
+    #   責務: [_press_and_release: 1打分の押下と、必ず行う逆順の解放]
+    #   処理: [
+    #     1: 押下を順に送り、押下時間を待つ
+    #     2: finallyで押せたキーを逆順に解放し、1件の失敗で残りを止めない
+    #     3: 解放失敗は保持状態と台帳に残したまま最初の例外を送出する
+    #   ]
+    #   引数: [keys: 押す順の仮想キー, seconds: 押下時間]
+    #   戻り値: []
+    #   エラー: [RuntimeError: 停止・admission拒否・入力APIの失敗]
+    # }
+    def _press_and_release(self, keys: list[int], seconds: float) -> None:
+        pressed: list[int] = []
+        release_error: Exception | None = None
+        try:
+            for virtual_key in keys:
+                self._key_down(virtual_key)
+                pressed.append(virtual_key)
+                self.last_key_trace.append(("down", virtual_key, self._now()))
+            self._interruptible_sleep(seconds)
+        finally:
+            for virtual_key in reversed(pressed):
+                # Stop側のrelease_allが先に解放したキーは、二重に解放しない。
+                if virtual_key not in self._held_keys:
+                    continue
+                try:
+                    self._key_up(virtual_key)
+                except Exception as error:
+                    _note_suppressed("key_plan_release", error)
+                    release_error = release_error or error
+                else:
+                    self.last_key_trace.append(("up", virtual_key, self._now()))
+            if pressed:
+                self._last_key_release_at = self._now()
+            if release_error is not None:
+                raise release_error
+
+    # {
+    #   責務: [_virtual_key: キー名または1文字を仮想キーへ解決する]
+    #   処理: [定義済みkey名を優先し、それ以外は先頭のWCHARをVkKeyScanWへ渡す]
+    #   引数: [name: キー名またはlabel]
+    #   戻り値: [int: 仮想キーコード]
+    #   エラー: [ValueError: 解決できない]
+    # }
+    def _virtual_key(self, name: str) -> int:
+        key_code = SPECIAL_KEYS.get(name.strip().upper())
         if key_code is None:
-            key_code = user32.VkKeyScanW(candidate.label[0]) if candidate.label else -1
+            key_code = _user32_with_prototypes().VkKeyScanW(name[0]) if name else -1
         if key_code < 0:
             raise ValueError("key action requires a supported key label")
-        virtual_key = key_code & 0xFF
-        self._key_down(virtual_key)
-        try:
-            hold_seconds = float(candidate.hold_seconds or 0.0)
-            if hold_seconds:
-                self._interruptible_sleep(hold_seconds)
-        finally:
-            self._key_up(virtual_key)
+        return key_code & 0xFF
+
+    # {
+    #   責務: [_now: 注入された時計、なければtime.monotonicで現在時刻を返す]
+    #   処理: [呼出し時に解決する] 引数: [] 戻り値: [float: 単調秒]
+    # }
+    def _now(self) -> float:
+        return self._clock() if self._clock is not None else time.monotonic()
 
     # {
     #   責務: [_key_down: 選択した入力方式でキー押下を送り、成功したheld状態を記録する]
@@ -570,13 +675,20 @@ class WindowsInputExecutor:
             except Exception:
                 pass
 
+    # {
+    #   責務: [_interruptible_sleep: 停止を確認しながら指定秒を待つ]
+    #   処理: [0.02秒以下に区切り、停止なら保持入力を解放して例外にする。時計とsleepは注入可能]
+    #   引数: [duration: 待つ秒数]
+    #   戻り値: []
+    #   エラー: [RuntimeError: 停止]
+    # }
     def _interruptible_sleep(self, duration: float) -> None:
-        deadline = time.monotonic() + duration
+        deadline = self._now() + duration
         while True:
             if self.stop_checker():
                 self.release_all()
                 raise RuntimeError("emergency stop interrupted Windows input")
-            remaining = deadline - time.monotonic()
+            remaining = deadline - self._now()
             if remaining <= 0:
                 return
-            time.sleep(min(remaining, 0.02))
+            (self._sleep or time.sleep)(min(remaining, 0.02))
