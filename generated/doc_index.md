@@ -108,11 +108,13 @@
 | [`doc/design/issue-380-native-preprocess.md`](../doc/design/issue-380-native-preprocess.md) | Issue 380 Native Frame Preprocess Runtime Selection（通常Sessionでのbackend選択とfallback） | 通常のObservation生成経路（LiveObservationService）が、FAST_CVのNative前処理を選べるようにします。 | #380 | 2026-12-25 |
 | [`doc/design/issue-384-condition-list.md`](../doc/design/issue-384-condition-list.md) | Issue 384 Condition List Core: 終了・再起動ルールを versioned list として評価する | 範囲外: 曖昧画面の認識本体（385）、プロセス起動・再起動本体（386）、GUI エディタ（387）、SafetyGuard、ファイルの読み書き、ネットワーク送信。 | - | - |
 | [`doc/design/issue-385-fuzzy-condition.md`](../doc/design/issue-385-fuzzy-condition.md) | Issue 385 Fuzzy Screen Condition Matcher: 曖昧な画面条件を3値で判定する | 入力はScreenConditionとScreenObservation、任意のSceneCandidateです。 | - | - |
+| [`doc/design/issue-386-transition-actions.md`](../doc/design/issue-386-transition-actions.md) | Issue 386 Transition Actions: 条件成立時の完了・停止・再起動を安全に実行する | 入力はexecute(action, rule_id)だけです。 | - | - |
 | [`doc/design/issue-389-motion-profile.md`](../doc/design/issue-389-motion-profile.md) | Issue 389 Player Input Motion Profile（共通契約と時間列への展開） | マウスとキーボードの操作感（速さ、加減速、押下時間、連打の間隔）を、1つの版付きの設定にまとめる契約を作ります。 | #388 | 2026-12-25 |
 | [`doc/design/issue-390-cursor-trajectory.md`](../doc/design/issue-390-cursor-trajectory.md) | Issue 390 連続カーソル移動と安全なクリック | mouse方式のクリックを、1回のSetCursorPosの瞬間移動から、距離に応じた連続移動へ置き換えます。 | - | - |
 | [`doc/design/issue-391-timed-keys.md`](../doc/design/issue-391-timed-keys.md) | Issue 391 キー入力を時間構造つきで実行する | これまでのWindowsInputExecutorは、hold_secondsが無いとキーを押した直後に離していました。 | #388 | 2026-12-24 |
 | [`doc/design/issue-392-click-target.md`](../doc/design/issue-392-click-target.md) | Issue 392 クリック候補を操作可能領域として扱う Click Target Resolver（最初のスライス） | ボタンを認識した後に、機械的に矩形中央を押すのではなく、領域の内側の安全な位置を一点選ぶ土台を作る。 | - | - |
 | [`doc/design/issue-402-target-stabilizer.md`](../doc/design/issue-402-target-stabilizer.md) | Issue 402 Temporal Target Stabilizer（追跡器の最初のスライス） | 対応付け（update）: | - | - |
+| [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
@@ -216,7 +218,7 @@
 | [`doc/design/issue-989-stop-not-blocked-by-io.md`](../doc/design/issue-989-stop-not-blocked-by-io.md) | Issue 989 停止要求をロック保持下の I/O の完了から切り離す（C-002） | 案Bを採用する。 | - | - |
 | [`doc/design/wgc-capture-test-flake.md`](../doc/design/wgc-capture-test-flake.md) | WGC契約試験の間欠失敗の診断 | 署名はTomiyaです。 | - | - |
 | [`doc/guide/README.md`](../doc/guide/README.md) | AI Game Player：まず全体を知る | READMEへ戻る ｜ 目指す完成図と現在の実装図 ｜ 場所ごとの実装状況と根拠 ｜ 用語集 | - | - |
-| [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 「部品あり」はコードが存在すること、「接続あり」は標準の操作から呼ばれることです。 | - | - |
+| [`doc/guide/implementation_status.md`](../doc/guide/implementation_status.md) | 場所ごとの実装状況と、完成までの残作業 | 戻り先: 完成図と現状図 ｜ 全体案内 | - | - |
 | [`doc/guide/judgment.md`](../doc/guide/judgment.md) | 次の操作をどう決める？ 前回の結果をどう確かめる？ | このページは、候補を評価すること、前回の操作結果を調べること、今回の操作を選ぶこと、回答を検証することを別々の仕事として説明します。 | - | - |
 | [`doc/guide/orchestration.md`](../doc/guide/orchestration.md) | 処理を選ぶ調整役と、精度・時間の配分 | 実装したい調整役は、候補の処理時間を見積もり、追加したときに判断がどの程度改善しそうかを比較します。 | - | - |
 | [`doc/guide/recognition.md`](../doc/guide/recognition.md) | 画面をどう読み取り、操作候補に変えるの？ | 古い画像は捨て、待ち時間の期限まで新しい画像を待ちます。 | - | - |
