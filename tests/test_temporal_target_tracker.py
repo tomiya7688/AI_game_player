@@ -42,6 +42,10 @@ def _element(bbox, element_id="btn", element_type="button", text=None, confidenc
     return DetectedElement(element_id, element_type, bbox, "test", confidence, text)
 
 
+# {
+#   "責務": {"TemporalTargetTrackerTest": "Temporal Target Stabilizer の追跡・平滑化・判定を検証する"},
+#   "フィールド": {}
+# }
 class TemporalTargetTrackerTest(unittest.TestCase):
     # {
     #   "責務": {"test_same_element_keeps_track_id": "同じ要素は連続フレームで同じtrack_idになる"},
