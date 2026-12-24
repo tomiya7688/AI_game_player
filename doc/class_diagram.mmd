@@ -1551,6 +1551,31 @@ classDiagram
         +_restore()
         +close()
     }
+    Enum <|-- Easing
+    class Easing {
+    }
+    Enum <|-- PathStyle
+    class PathStyle {
+    }
+    class MouseMotionProfile {
+        +__post_init__()
+    }
+    class InputMotionProfile {
+        +__post_init__()
+    }
+    class InputStep {
+    }
+    Enum <|-- StepKind
+    class StepKind {
+    }
+    class InputPlan {
+    }
+    Protocol <|-- MotionScheduler
+    class MotionScheduler {
+        +now()
+        +sleep()
+        +should_stop()
+    }
     class StagedJournalAppend {
         +__init__()
         +publish()

@@ -1,3 +1,7 @@
+## 2026-12-25 Player Input Motion Profileと意味Actionの入力時間列への展開を追加（Issue #389）
+
+- 版付きの`InputMotionProfile`（マウスの速さ・移動時間・加減速・経路の形・押下時間、キーは`KeyTimingProfile`を再利用、1操作の総時間の上限）を追加した。`expand_action`がclick・double_click・keyを時刻つきの`InputPlan`へ展開し、`run_input_plan`が注入した時計と待ちで段階を渡す（停止・例外時は押したままの入力を逆順に離す）。実入力の送信、`WindowsInputExecutor`への接続、経路の点の生成は未接続。[設計](design/issue-389-motion-profile.md)。
+
 ## 2026-12-24 クリック候補の操作点を領域の内側から一点決める純粋な解決器を追加（Issue #392）
 
 - `bbox` と除外矩形と `seed` から、領域の縁を避けた内側の一点を決める `resolve_click_point` を追加した。bbox を持つ候補は中央 x/y へ縮退させず、bbox の無い候補は既存の x/y を互換として返す。不正・狭い・領域外・安全な点が無い場合は `blocked` で止める。入力・実クリック・SafetyGuard・Trace・既存の中央固定経路は未接続。[設計](design/issue-392-click-target.md)。
