@@ -1,7 +1,7 @@
 //! 常駐Coreの停止優先、容量、切断、解放失敗の試験です（Issue #699）。OSの入力は行いません。
 
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Barrier};
+use std::sync::{Arc, Barrier, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -10,7 +10,7 @@ use ai_game_player_core::protocol::{
     BackendKind, Channel, CoreState, Empty, Hex32, Message, Role, TicketPurpose, WireId,
     WorkerResult,
 };
-use ai_game_player_core::runtime::{FakeBackend, Reply, Runtime, QUEUE_CAPACITY};
+use ai_game_player_core::runtime::{Backend, FakeBackend, Reply, Runtime, QUEUE_CAPACITY};
 use ai_game_player_core::runtime_state::{AuthorizedCommand, Command, CoreTick};
 
 /// ownerを止める合図を置くthread名。
@@ -65,9 +65,9 @@ impl Clock for FakeClock {
 //   "責務": "1つのCoreと、その認証済みclient役",
 //   "フィールド": {"core": "Core", "backend": "偽backend", "sequence": "次の連番"}
 // }
-struct Client {
-    core: Arc<Runtime<FakeBackend, FakeClock>>,
-    backend: FakeBackend,
+struct Client<B = FakeBackend> {
+    core: Arc<Runtime<B, FakeClock>>,
+    backend: B,
     sequence: AtomicU64,
 }
 
@@ -99,13 +99,7 @@ impl Client {
     //   "戻り値": {"client": "client役"}
     // }
     fn with_clock(clock: FakeClock) -> Self {
-        let backend = FakeBackend::default();
-        let core = Runtime::new(hex("1"), hex("2"), backend.clone(), clock);
-        Self {
-            core: Arc::new(core),
-            backend,
-            sequence: AtomicU64::new(3),
-        }
+        Self::with(FakeBackend::default(), clock)
     }
 
     // {
@@ -116,6 +110,23 @@ impl Client {
     // }
     fn new() -> Self {
         Self::with_clock(FakeClock::new())
+    }
+}
+
+impl<B: Backend + Clone> Client<B> {
+    // {
+    //   "責務": "指定のbackendと時計でCoreを起動する",
+    //   "処理": ["boot 1、session 2で作る"],
+    //   "引数": {"backend": "効果の渡し先", "clock": "時計"},
+    //   "戻り値": {"client": "client役"}
+    // }
+    fn with(backend: B, clock: FakeClock) -> Self {
+        let core = Runtime::new(hex("1"), hex("2"), backend.clone(), clock);
+        Self {
+            core: Arc::new(core),
+            backend,
+            sequence: AtomicU64::new(3),
+        }
     }
 
     // {
@@ -370,9 +381,9 @@ fn fenced_start_and_rearm_are_dropped() {
 }
 
 // {
-//   "責務": "停止とRearm、Startの12通りの順序を1000回繰り返し、停止の後に開始しないことを確認する",
+//   "責務": "停止とRearm、Startの15通りの順序を1000回繰り返し、停止の後に開始しないことを確認する",
 //   "処理": [
-//     "停止の位置（送信前、送信後、fenceだけ、適用後）と命令の種類を順に変える",
+//     "停止の位置（送信前、送信後、送信後のfence、送信前のfence、適用後）と命令の種類を順に変える",
 //     "停止より後に適用した命令で開始が増えないこと、古い世代の開始が無いことを確認する",
 //     "明示のRearmの後だけ新しい世代で開始できることを確認する"
 //   ],
@@ -395,7 +406,7 @@ fn thousand_interleavings_never_start_after_stop() {
         let before = client.backend.starts();
         let generation = client.generation();
         let mut started_before_stop = false;
-        match round / 3 % 4 {
+        match round / 3 % 5 {
             0 => {
                 client.stop();
                 client.send(command);
@@ -409,6 +420,12 @@ fn thousand_interleavings_never_start_after_stop() {
             2 => {
                 client.send(command);
                 client.core.fence();
+                client.core.step();
+                client.stop();
+            }
+            3 => {
+                client.core.fence();
+                client.send(command);
                 client.core.step();
                 client.stop();
             }
@@ -434,6 +451,89 @@ fn thousand_interleavings_never_start_after_stop() {
     let start = client.start_command();
     assert!(matches!(client.run(start), Message::CommandAccepted(_)));
     assert_eq!(client.backend.starts().last(), Some(&generation));
+}
+
+// {
+//   "責務": "fenceの後に積まれ、停止の反映より先にownerが取り出すStartを捨てることを確認する",
+//   "処理": ["fence、送信、stepの順に行う。反映済み番号との比較を外すと失敗する"],
+//   "引数": {},
+//   "戻り値": []
+// }
+#[test]
+fn start_sent_after_fence_is_dropped_until_stop_is_applied() {
+    let client = Client::new();
+    client.rearm();
+    let start = client.start_command();
+    client.core.fence();
+    assert!(client.send(start).is_empty());
+    assert!(client.core.step());
+    assert_eq!(reason(&client.core.take_replies()[0].message), "stopped");
+    assert!(client.backend.starts().is_empty());
+}
+
+// {
+//   "責務": "解放を止めて呼出し回数を数えるbackend",
+//   "フィールド": {"calls": "解放の呼出し回数", "open": "解放を進める合図"}
+// }
+#[derive(Clone, Default)]
+struct GateBackend {
+    calls: Arc<AtomicU64>,
+    open: Arc<(Mutex<bool>, Condvar)>,
+}
+
+impl Backend for GateBackend {
+    // {
+    //   "責務": "開始は何もしない",
+    //   "処理": ["無視する"],
+    //   "引数": {"_run_generation": "実行世代"},
+    //   "戻り値": []
+    // }
+    fn start(&self, _run_generation: u64) {}
+
+    // {
+    //   "責務": "呼出しを数えて合図まで待つ",
+    //   "処理": ["回数を足し、条件変数で待つ"],
+    //   "引数": {"_stop_sequence": "停止番号"},
+    //   "戻り値": {"released": "常にtrue"}
+    // }
+    fn release(&self, _stop_sequence: u64) -> bool {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let (open, changed) = &*self.open;
+        let guard = open.lock().unwrap();
+        drop(changed.wait_while(guard, |open| !*open).unwrap());
+        true
+    }
+}
+
+// {
+//   "責務": "並行する解放が同じ停止番号を2回解放しないことを確認する",
+//   "処理": ["1つ目の解放をbackendで止め、2つ目を呼んでも回数が増えないことを確認する"],
+//   "引数": {},
+//   "戻り値": []
+// }
+#[test]
+fn concurrent_release_calls_backend_once() {
+    let client = Client::with(GateBackend::default(), FakeClock::new());
+    client.rearm();
+    client.core.stop(&client.command_at(Command::Stop, 0));
+    let release = || {
+        let core = client.core.clone();
+        thread::spawn(move || core.release())
+    };
+    let first = release();
+    while client.backend.calls.load(Ordering::SeqCst) == 0 {
+        thread::yield_now();
+    }
+    let second = release();
+    // 直列化が無ければ、2つ目はこの間にbackendへ届く。
+    thread::sleep(Duration::from_millis(100));
+    assert_eq!(client.backend.calls.load(Ordering::SeqCst), 1);
+    let (open, changed) = &*client.backend.open;
+    *open.lock().unwrap() = true;
+    changed.notify_all();
+    assert_eq!(first.join().unwrap(), Some(1));
+    assert_eq!(second.join().unwrap(), Some(1));
+    assert_eq!(client.backend.calls.load(Ordering::SeqCst), 1);
 }
 
 // {

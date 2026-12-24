@@ -4,22 +4,27 @@ use std::ffi::{OsStr, OsString};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::os::windows::fs::OpenOptionsExt;
-use std::os::windows::io::BorrowedHandle;
-use std::sync::{Mutex, MutexGuard};
+use std::os::windows::io::{AsRawHandle, BorrowedHandle};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use ai_game_player_core::bootstrap::{launch, LaunchKey, LaunchedCore};
+use ai_game_player_core::bootstrap::{launch, process_create_time, LaunchKey, LaunchedCore};
 use ai_game_player_core::ipc_auth::{
-    from_hex, mac, to_hex, verify_mac, Binding, Channels, Secret, Side,
+    from_hex, mac, to_hex, verify_mac, Binding, Channels, IpcAuthority, OsEntropy, PeerKey,
+    PeerProcess, Secret, Side, SystemClock,
 };
-use ai_game_player_core::ipc_windows::{pipe_name, BootNonce, Channel as PipeKind, CLIENT_ACCESS};
+use ai_game_player_core::ipc_windows::{
+    pipe_name, BootNonce, Channel as PipeKind, LogonSid, PipePair, CLIENT_ACCESS,
+};
 use ai_game_player_core::protocol::{
     decode_frame, encode_frame, Auth, BudgetMs, Channel, Code, CoreState, Empty, Envelope, Hello,
     Hex32, Hex64, Message, RequestRearm, RequestStart, RequestStop, RequestTicket, Role,
     TicketPurpose, U64Text, WireId,
 };
+use ai_game_player_core::runtime::{AuthenticatedPipePair, Backend, Runtime};
 use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY};
+use windows_sys::Win32::System::Pipes::PeekNamedPipe;
 use windows_sys::Win32::System::Threading::GetCurrentProcess;
 
 const PATIENCE_MS: u32 = 60_000;
@@ -83,12 +88,12 @@ impl Link {
     }
 
     // {
-    //   "責務": "1件を送る",
-    //   "処理": ["現在のbootとsessionと連番を付けて書く"],
+    //   "責務": "次に送るEnvelopeを作る",
+    //   "処理": ["現在のbootとsessionと連番を付ける"],
     //   "引数": {"message": "本文"},
-    //   "戻り値": []
+    //   "戻り値": {"envelope": "Envelope"}
     // }
-    fn send(&mut self, message: Message) {
+    fn envelope(&mut self, message: Message) -> Envelope {
         let envelope = Envelope {
             message,
             boot_id: self.ids.as_ref().and_then(|e| e.boot_id.clone()),
@@ -101,9 +106,18 @@ impl Link {
             deadline_budget_ms: BudgetMs::try_from(10_000).unwrap(),
         };
         self.sequence += 1;
-        self.pipe
-            .write_all(&encode_frame(&envelope).unwrap())
-            .unwrap();
+        envelope
+    }
+
+    // {
+    //   "責務": "1件を送る",
+    //   "処理": ["Envelopeを作って書く"],
+    //   "引数": {"message": "本文"},
+    //   "戻り値": []
+    // }
+    fn send(&mut self, message: Message) {
+        let frame = encode_frame(&self.envelope(message)).unwrap();
+        self.pipe.write_all(&frame).unwrap();
     }
 
     // {
@@ -253,6 +267,207 @@ fn status(control: &mut Link) -> (CoreState, u64) {
 }
 
 // {
+//   "責務": "REARMとSTARTを行ってRunningにする",
+//   "処理": ["ticketを取り、受理を確認する"],
+//   "引数": {"control": "control系"},
+//   "戻り値": []
+// }
+fn run_fake(control: &mut Link) {
+    let ticket =
+        |control: &mut Link, purpose| match control.ask(Message::RequestTicket(RequestTicket {
+            purpose,
+            budget_ms: BudgetMs::try_from(10_000).unwrap(),
+        })) {
+            Message::Ticket(ticket) => ticket.ticket_id,
+            other => panic!("{other:?}"),
+        };
+    let ticket_id = ticket(control, TicketPurpose::Rearm);
+    let rearm = Message::RequestRearm(RequestRearm {
+        ticket_id,
+        expected_stop_sequence: U64Text(0),
+    });
+    assert!(matches!(control.ask(rearm), Message::CommandAccepted(_)));
+    let ticket_id = ticket(control, TicketPurpose::Start);
+    let start = Message::RequestStart(RequestStart { ticket_id });
+    assert!(matches!(control.ask(start), Message::CommandAccepted(_)));
+}
+
+// {
+//   "責務": "Stopの受付、latch、解放完了の3件を確認する",
+//   "処理": ["順に受ける"],
+//   "引数": {"stop": "停止系"},
+//   "戻り値": []
+// }
+fn stopped(stop: &mut Link) {
+    assert!(matches!(stop.recv().message, Message::CommandAccepted(_)));
+    assert!(matches!(stop.recv().message, Message::StopLatched(_)));
+    assert!(matches!(stop.recv().message, Message::BackendReleased(_)));
+}
+
+// {
+//   "責務": "読まれていない受信byte数を返す",
+//   "処理": ["PeekNamedPipeで調べる"],
+//   "引数": {"pipe": "接続"},
+//   "戻り値": {"bytes": "byte数"}
+// }
+fn unread(pipe: &File) -> u32 {
+    let mut total = 0;
+    // SAFETY: handleは借用中は有効。bufferは渡さず、出力先はlocal変数。
+    let ok = unsafe {
+        PeekNamedPipe(
+            pipe.as_raw_handle(),
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null_mut(),
+            &mut total,
+            std::ptr::null_mut(),
+        )
+    };
+    assert_ne!(ok, 0);
+    total
+}
+
+// {
+//   "責務": "control系の送信が詰まってもStopが効くことを確認する",
+//   "処理": [
+//     "応答を読まずにGET_STATUSを送り続けて、応答が増えなくなるまで待つ",
+//     "Stopの受付がcontrolの書込み期限より十分早いことを確認する",
+//     "controlを開いたまま終了コード0になること（詰まった書込みの期限切れ）を確認する"
+//   ],
+//   "引数": {},
+//   "戻り値": []
+// }
+#[test]
+fn stop_is_accepted_while_control_is_clogged() {
+    const REQUESTS: u32 = 300;
+    let _serial = serial();
+    let (core, mut control, mut stop) = resident();
+    run_fake(&mut control);
+    for _ in 0..REQUESTS {
+        control.send(Message::GetStatus(Empty {}));
+    }
+    let mut last = 0;
+    loop {
+        thread::sleep(Duration::from_millis(100));
+        let now = unread(&control.pipe);
+        if now > 0 && now == last {
+            break;
+        }
+        last = now;
+    }
+    let asked = Instant::now();
+    stop.send(request_stop());
+    stopped(&mut stop);
+    assert!(asked.elapsed() < Duration::from_secs(1));
+    assert_eq!(core.wait(PATIENCE_MS).unwrap(), Some(0));
+}
+
+// {
+//   "責務": "停止系のframeが1秒を超えて分かれて届いても受け付けることを確認する",
+//   "処理": ["frameの前半だけを送り、1.2秒後に残りを送る"],
+//   "引数": {},
+//   "戻り値": []
+// }
+#[test]
+fn split_stop_frame_is_still_accepted() {
+    let _serial = serial();
+    let (core, control, mut stop) = resident();
+    let frame = encode_frame(&stop.envelope(request_stop())).unwrap();
+    stop.pipe.write_all(&frame[..10]).unwrap();
+    thread::sleep(Duration::from_millis(1200));
+    stop.pipe.write_all(&frame[10..]).unwrap();
+    stopped(&mut stop);
+    drop(control);
+    assert_eq!(core.wait(PATIENCE_MS).unwrap(), Some(0));
+}
+
+// {
+//   "責務": "解放がどのthreadから呼ばれたかを記録するbackend",
+//   "フィールド": {"releases": "停止番号と呼出しthread"}
+// }
+#[derive(Clone, Default)]
+struct ThreadBackend {
+    releases: Arc<Mutex<Vec<(u64, thread::ThreadId)>>>,
+}
+
+impl Backend for ThreadBackend {
+    // {
+    //   "責務": "開始は何もしない",
+    //   "処理": ["無視する"],
+    //   "引数": {"_run_generation": "実行世代"},
+    //   "戻り値": []
+    // }
+    fn start(&self, _run_generation: u64) {}
+
+    // {
+    //   "責務": "解放を記録する",
+    //   "処理": ["停止番号と現在のthreadを足す"],
+    //   "引数": {"stop_sequence": "停止番号"},
+    //   "戻り値": {"released": "常にtrue"}
+    // }
+    fn release(&self, stop_sequence: u64) -> bool {
+        let caller = thread::current().id();
+        self.releases.lock().unwrap().push((stop_sequence, caller));
+        true
+    }
+}
+
+// {
+//   "責務": "Running中のcontrolの切断が、切断を検知したthreadで解放することを確認する",
+//   "処理": [
+//     "このprocess内でRuntime::runを動かし、Startの後にcontrolだけを閉じる",
+//     "解放が1回で、runを呼んだthreadの終了処理より前に行われたことを確認する"
+//   ],
+//   "引数": {},
+//   "戻り値": []
+// }
+#[test]
+fn control_disconnect_releases_on_the_serving_thread() {
+    let _serial = serial();
+    let (mut nonce, mut boot) = ([0; 16], [0; 16]);
+    getrandom::fill(&mut nonce).unwrap();
+    getrandom::fill(&mut boot).unwrap();
+    // SAFETY: 疑似handleは常に有効で閉じない。
+    let me = unsafe { BorrowedHandle::borrow_raw(GetCurrentProcess()) };
+    let logon = LogonSid::current().unwrap();
+    let key = PeerKey {
+        role: Role::Control,
+        key_id: [0x33; 16],
+        secret: Secret::new(SECRET),
+        channels: Channels {
+            control: true,
+            stop: true,
+        },
+        expected: PeerProcess::new(
+            std::process::id(),
+            process_create_time(me).unwrap(),
+            logon.as_str(),
+        ),
+    };
+    let authority = IpcAuthority::new(boot, vec![key], OsEntropy).unwrap();
+    let pipes = PipePair::bind(&logon, &BootNonce::from_bytes(nonce)).unwrap();
+    let backend = ThreadBackend::default();
+    let served = backend.clone();
+    let server = thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_millis(u64::from(PATIENCE_MS));
+        let pair = AuthenticatedPipePair::accept(pipes, authority, &SystemClock, deadline).unwrap();
+        Runtime::run(pair, served, SystemClock)
+    });
+    let runner = server.thread().id();
+    let mut control = Link::open(nonce, PipeKind::Control);
+    let session = control.authenticate(Channel::Control, None);
+    let mut stop = Link::open(nonce, PipeKind::Stop);
+    stop.authenticate(Channel::Stop, Some(session));
+    run_fake(&mut control);
+    drop(control);
+    assert!(server.join().unwrap().safe());
+    let releases = backend.releases.lock().unwrap();
+    assert_eq!(releases.len(), 1);
+    assert_eq!(releases[0].0, 1);
+    assert_ne!(releases[0].1, runner);
+}
+
+// {
 //   "責務": "実processで認証からStop、切断後の終了までと、未認証Stopの拒否を確認する",
 //   "処理": [
 //     "Rearm、Start、Stopをpipeで行い、2段の応答を確認する",
@@ -266,31 +481,11 @@ fn resident_process_smoke() {
     let _serial = serial();
     let (core, mut control, mut stop) = resident();
     assert_eq!(status(&mut control), (CoreState::SafeIdle, 0));
-    let ticket =
-        |control: &mut Link, purpose| match control.ask(Message::RequestTicket(RequestTicket {
-            purpose,
-            budget_ms: BudgetMs::try_from(10_000).unwrap(),
-        })) {
-            Message::Ticket(ticket) => ticket.ticket_id,
-            other => panic!("{other:?}"),
-        };
-    let ticket_id = ticket(&mut control, TicketPurpose::Rearm);
-    let rearm = Message::RequestRearm(RequestRearm {
-        ticket_id,
-        expected_stop_sequence: U64Text(0),
-    });
-    assert!(matches!(control.ask(rearm), Message::CommandAccepted(_)));
-    let ticket_id = ticket(&mut control, TicketPurpose::Start);
-    let start = Message::RequestStart(RequestStart { ticket_id });
-    assert!(matches!(control.ask(start), Message::CommandAccepted(_)));
+    run_fake(&mut control);
     assert_eq!(status(&mut control), (CoreState::Running, 0));
 
-    assert!(matches!(
-        stop.ask(request_stop()),
-        Message::CommandAccepted(_)
-    ));
-    assert!(matches!(stop.recv().message, Message::StopLatched(_)));
-    assert!(matches!(stop.recv().message, Message::BackendReleased(_)));
+    stop.send(request_stop());
+    stopped(&mut stop);
     assert_eq!(status(&mut control), (CoreState::Stopped, 1));
     drop(control);
     assert_eq!(core.wait(PATIENCE_MS).unwrap(), Some(0));

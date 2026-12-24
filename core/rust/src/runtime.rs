@@ -227,7 +227,7 @@ fn accepted(correlation_id: &WireId, run_generation: u64) -> Reply {
 //     "boot_id": "Core起動ID", "session_id": "Session ID", "clock": "時計", "origin": "Core時刻の原点",
 //     "backend": "効果の渡し先", "core": "状態の正本", "queue": "有界queue", "ready": "queueの通知",
 //     "outbox": "送信待ちの応答", "replied": "outboxの通知", "overflowed": "outboxが溢れた",
-//     "snapshot": "最新の状態", "stop_epoch": "受けた停止の番号", "applied_epoch": "状態へ反映した番号",
+//     "snapshot": "最新の状態", "releasing": "解放の呼出しを1つずつにする", "stop_epoch": "受けた停止の番号", "applied_epoch": "状態へ反映した番号",
 //     "worker_result": "読むだけの最新worker結果"
 //   }
 // }
@@ -244,6 +244,7 @@ pub struct Runtime<B, C> {
     replied: Condvar,
     overflowed: AtomicBool,
     snapshot: Mutex<Snapshot>,
+    releasing: Mutex<()>,
     stop_epoch: AtomicU64,
     applied_epoch: AtomicU64,
     worker_result: Mutex<Option<WorkerResult>>,
@@ -274,6 +275,7 @@ impl<B: Backend, C: Clock> Runtime<B, C> {
             outbox: Mutex::default(),
             replied: Condvar::new(),
             overflowed: AtomicBool::new(false),
+            releasing: Mutex::new(()),
             stop_epoch: AtomicU64::new(0),
             applied_epoch: AtomicU64::new(0),
             worker_result: Mutex::new(None),
@@ -374,7 +376,7 @@ impl<B: Backend, C: Clock> Runtime<B, C> {
     //   "責務": "ownerとして待ちCommandを1件適用する",
     //   "処理": [
     //     "取り出して現在時刻で遷移を計算する",
-    //     "確定とFakeStartの直前に停止番号を比べ、進んでいれば何も反映しない",
+    //     "確定とFakeStartの直前に停止番号を比べ、受付後に進んだか未反映の停止があれば何も反映しない",
     //     "反映した通知を応答にする"
     //   ],
     //   "引数": {},
@@ -389,7 +391,9 @@ impl<B: Backend, C: Clock> Runtime<B, C> {
         let mut core = lock(&self.core);
         let next = transition(&core, &item.command, now);
         // 停止はStateのlockより先に番号を進めるので、ここで比べれば待っている停止を追い越さない。
-        if item.epoch != self.stop_epoch.load(Ordering::SeqCst) {
+        // 番号を進めた後に積まれたCommandは新しい番号を持つため、反映済みの番号とも比べる。
+        let epoch = self.stop_epoch.load(Ordering::SeqCst);
+        if item.epoch != epoch || epoch != self.applied_epoch.load(Ordering::SeqCst) {
             let generation = core.run_generation;
             drop(core);
             self.push_reply(rejected(correlation_id, generation, "stopped"));
@@ -530,13 +534,15 @@ impl<B: Backend, C: Clock> Runtime<B, C> {
     // {
     //   "責務": "latch中のbackendを解放して状態へ反映する",
     //   "処理": [
-    //     "解放済みなら呼ばない",
+    //     "並行する呼出しは順に待たせ、解放済みなら呼ばない",
     //     "lockの外でbackendを解放し、同じ停止番号の時だけ解放済みにする"
     //   ],
     //   "引数": {},
     //   "戻り値": {"stop_sequence": "解放が完了した停止番号。未latch・失敗はNone"}
     // }
     pub fn release(&self) -> Option<u64> {
+        // 同じ停止番号を2回解放しないため、判定から反映まで持つ。Stateのlockとは別にする。
+        let _releasing = lock(&self.releasing);
         let stop_sequence = {
             let core = lock(&self.core);
             if !core.stop_latched {

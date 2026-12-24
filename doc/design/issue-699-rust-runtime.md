@@ -98,7 +98,9 @@ flowchart LR
 
 - 1 process 1 sessionにします。切断後の再接続は受けず、新しいbootで起動し直します。古いticket、命令、解放状態を持ち越す経路が無くなります。
 - 停止番号は`State`のlockより先にatomicで進めます。ownerがlockを持っていても、停止の意思が失われません。
-- ownerは確定の直前にepochを比べます。停止がatomicだけ進んでlock待ちの間に、開始やRearmが通らないようにするためです。
+- ownerは確定の直前に、受付時のepoch、現在のepoch、反映済みのepochを比べます。停止がatomicだけ進んでlock待ちの間は、その後に積んだCommandも含めて開始やRearmを通しません。
+- 解放の呼出しは専用のlockで1つずつにします。同じ停止番号を2回解放しないためです。
+- 停止系はframeを実質無期限で待ち、終了は中断で伝えます。短い期限では、分かれて届いたframeで接続が切れるためです。
 - 受信の確認は`PeekNamedPipe`にします。短い期限で読むと、frameの途中で期限が切れて接続を壊すためです。
 - 応答の待ちは1 msの条件変数です。Windowsの時計の刻みにより、controlの往復は十数msになり得ます。stop系はblocking readなので影響しません。
 - queueはpipeの受信順を保ち、ownerは1件ずつ処理します。
@@ -118,7 +120,12 @@ cargo test --locked --test runtime_faults -- --ignored --nocapture measure
 | 起動、SAFE_IDLE、Rearm、Start、Stop、2段の応答、`input_authorized=false` | `boot_rearm_start_stop` |
 | queue 128満杯、ownerが固まった状態でのStop、FakeStart 0 | `full_queue_and_hung_owner_do_not_delay_stop` |
 | 停止番号の再確認 | `fenced_start_and_rearm_are_dropped` |
-| Stop/Rearm/Startの12通りの順序を1000回 | `thousand_interleavings_never_start_after_stop` |
+| Stop/Rearm/Startの15通りの順序を1000回 | `thousand_interleavings_never_start_after_stop` |
+| fenceの後に積んだStart | `start_sent_after_fence_is_dropped_until_stop_is_applied` |
+| 並行する解放が1回 | `concurrent_release_calls_backend_once` |
+| controlの送信が詰まった時のStop | `stop_is_accepted_while_control_is_clogged` |
+| 分かれて届くStop | `split_stop_frame_is_still_accepted` |
+| controlの切断を検知したthreadでの解放 | `control_disconnect_releases_on_the_serving_thread` |
 | 期限100、now100 | `expired_command_is_rejected_but_stop_is_accepted` |
 | 違う相手のStop、workerの結果 | `foreign_stop_and_worker_result_change_nothing` |
 | 切断、workerの失敗、再起動後の旧命令 | `disconnect_latches_and_restart_rejects_old_ticket` |

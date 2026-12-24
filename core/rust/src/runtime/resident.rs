@@ -15,8 +15,8 @@ use crate::runtime_state::CoreTick;
 
 /// 応答1件の書込み期限と、受信が始まったframeの読込み期限。
 const IO_BUDGET: Duration = Duration::from_secs(2);
-/// 停止系がframeを待つ1回の長さ。終了の確認の間隔になります。
-const STOP_WAIT: Duration = Duration::from_secs(1);
+/// 停止系がframeを待つ期限。短い期限は部分到着したframeで接続を切るため、実質無期限にして終了は中断で伝える。
+const STOP_WAIT: Duration = Duration::from_secs(365 * 24 * 60 * 60);
 /// controlが受信と応答を確認する間隔。
 const CONTROL_POLL: Duration = Duration::from_millis(1);
 /// 終了時にthreadを待つ上限。
