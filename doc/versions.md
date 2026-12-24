@@ -1,3 +1,6 @@
+## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
+
+- `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。
 ## 2026-12-25 Player Input Motion Profileと意味Actionの入力時間列への展開を追加（Issue #389）
 
 - 版付きの`InputMotionProfile`（マウスの速さ・移動時間・加減速・経路の形・押下時間、キーは`KeyTimingProfile`を再利用、1操作の総時間の上限）を追加した。`expand_action`がclick・double_click・keyを時刻つきの`InputPlan`へ展開し、`run_input_plan`が注入した時計と待ちで段階を渡す（停止・例外時は押したままの入力を逆順に離す）。実入力の送信、`WindowsInputExecutor`への接続、経路の点の生成は未接続。[設計](design/issue-389-motion-profile.md)。
@@ -17,6 +20,11 @@
 ## 2026-12-24 期待と実結果の比較を6状態の決定表で実装（Issue #686）
 
 - `effect_comparator.compare`を追加した。分岐内はAND・分岐間はORで比べ、照合の不成立・曖昧・観測不能は`UNKNOWN`のまま返し、想定外の変化は一致した時も残す。予測の生成、因果の判定、Runtimeへの接続は含まない。[設計](design/issue-686-effect-comparator.md)。
+
+## 2026-12-25 WGC契約試験の間欠失敗へ待ち合わせと診断を追加（Issue #1123）
+
+- 診断の追加後の失敗で、`CreateForWindow` が `0x80070057`（E_INVALIDARG）を返すことを確認しました。返る理由は未確定です。
+- 試験は、openの前にmessageを処理して `DwmFlush` を待ちます（仮説に基づく対処）。open失敗時はwindowの状態と診断用の2回目の結果を出力し、失敗のまま終了します。実装は変更していません。[設計](design/issue-1123-wgc-capture-flaky.md)。
 
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 

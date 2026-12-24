@@ -2,6 +2,7 @@
 
 #define NOMINMAX
 #include <windows.h>
+#include <dwmapi.h>
 
 #include <cassert>
 #include <cstddef>
@@ -51,11 +52,54 @@ LONG WINAPI report_unhandled_exception(EXCEPTION_POINTERS* exception) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+// {
+//   責務: [settle_test_window: 作成や変更の直後のtest windowを、capture対象にできる状態まで待ち合わせる]
+//   処理: [main threadのmessage queueを空になるまで処理し、DwmFlushでdesktop合成の反映を待ってそのHRESULTをstderrへ出力する]
+//   引数: []
+//   戻り値: []
+// }
+void settle_test_window() {
+    MSG message{};
+    while (PeekMessageW(&message, nullptr, 0u, 0u, PM_REMOVE)) {
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+    const HRESULT flushed = DwmFlush();
+    std::fprintf(stderr, "WGC stage: window settled dwm_flush=0x%08lX\n", static_cast<unsigned long>(flushed));
+}
+
+// {
+//   責務: [report_window_state: open失敗の原因を見分けるためにtest windowの状態を出力する]
+//   処理: [HWND値、有効性、可視、最小化、top-levelか、style、矩形、DWMのcloaked値をstderrへ出力する]
+//   引数: [window: 調べるtest window]
+//   戻り値: []
+// }
+void report_window_state(HWND window) {
+    RECT rect{};
+    const bool rect_available = GetWindowRect(window, &rect) != 0;
+    DWORD cloaked = 0u;
+    const HRESULT cloaked_result = DwmGetWindowAttribute(window, DWMWA_CLOAKED, &cloaked, sizeof(cloaked));
+    std::fprintf(stderr,
+        "WGC window: hwnd=%p valid=%d visible=%d iconic=%d root=%d style=0x%08lX exstyle=0x%08lX "
+        "rect=%d,%ld,%ld,%ld,%ld cloaked=%lu cloaked_hr=0x%08lX\n",
+        static_cast<void*>(window),
+        IsWindow(window) ? 1 : 0,
+        IsWindowVisible(window) ? 1 : 0,
+        IsIconic(window) ? 1 : 0,
+        GetAncestor(window, GA_ROOT) == window ? 1 : 0,
+        static_cast<unsigned long>(GetWindowLongPtrW(window, GWL_STYLE)),
+        static_cast<unsigned long>(GetWindowLongPtrW(window, GWL_EXSTYLE)),
+        rect_available ? 1 : 0,
+        rect.left, rect.top, rect.right, rect.bottom,
+        cloaked,
+        static_cast<unsigned long>(cloaked_result));
+}
+
 }  // namespace
 
 // {
 //   責務: [main: 実windowに対するWGCの取得とresize追従をC ABI経由で検証する]
-//   処理: [runtimeとtest windowを用意して最初のframeとresize後のframeを確認し、失敗した段階とstatusをstderrへ出力する]
+//   処理: [runtimeとtest windowを用意し、windowの反映を待ってから最初のframeとresize後のframeを確認する。失敗した段階とstatusをstderrへ出力し、open失敗時はwindowの状態と診断用の2回目のopen結果も出力して失敗のまま終了する]
 //   引数: []
 //   戻り値: [int: 成功は0、WGC非対応は77、失敗は段階ごとの非0値]
 // }
@@ -104,6 +148,8 @@ int main() {
     ShowWindow(target_window, SW_SHOWNOACTIVATE);
     UpdateWindow(target_window);
     std::fprintf(stderr, "WGC stage: test window created\n");
+    // 作成直後のwindowは合成に反映されていない可能性があるため、openの前に待ち合わせる(Issue #1123の仮説)。
+    settle_test_window();
 
     kadoka_wgc_session* session = nullptr;
     const int32_t open_status = kadoka_wgc_open_window(
@@ -114,6 +160,19 @@ int main() {
     if (open_status != KADOKA_RUNTIME_STATUS_OK || session == nullptr) {
         std::fprintf(stderr, "WGC failure: open_window status=%d visible=%d\n",
             open_status, IsWindowVisible(target_window) ? 1 : 0);
+        report_window_state(target_window);
+        // 診断専用の2回目のopen。一時的な失敗か持続する失敗かを見分けるだけで、結果に関係なく試験は失敗させる。
+        settle_test_window();
+        kadoka_wgc_session* diagnostic_session = nullptr;
+        const int32_t diagnostic_status = kadoka_wgc_open_window(
+            runtime,
+            static_cast<uint64_t>(reinterpret_cast<uintptr_t>(target_window)),
+            &diagnostic_session
+        );
+        std::fprintf(stderr, "WGC diagnostic: second open status=%d\n", diagnostic_status);
+        if (diagnostic_session != nullptr) {
+            kadoka_wgc_close(&diagnostic_session);
+        }
         DestroyWindow(target_window);
         kadoka_runtime_shutdown(&runtime);
         return 4;
