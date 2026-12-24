@@ -3269,6 +3269,85 @@ classDiagram
     }
     class _Side {
     }
+    Exception <|-- _Abort
+    class _Abort {
+        +__init__()
+    }
+    class _Run {
+        +__init__()
+    }
+    class TransitionExecutor {
+        +__init__()
+        +halted()
+        +cancel()
+        +reset()
+        +execute()
+        +_execute_locked()
+        +_perform()
+        +_release()
+        +_restart()
+        +_attached_target()
+        +_relaunch()
+        +_close()
+        +_verify_target()
+        +_checkpoint()
+        +_consume_budget()
+        +_stop_safely()
+        +_disarm()
+        +_result()
+        +_record()
+    }
+    class LaunchProfile {
+        +__post_init__()
+    }
+    class ProcessRef {
+    }
+    class WindowRef {
+    }
+    class RestartBudget {
+        +__post_init__()
+    }
+    str <|-- TransitionStatus
+    Enum <|-- TransitionStatus
+    class TransitionStatus {
+    }
+    class TransitionResult {
+    }
+    Protocol <|-- InputGate
+    class InputGate {
+        +disarm()
+        +release_all()
+        +arm()
+    }
+    Protocol <|-- SessionAdapter
+    class SessionAdapter {
+        +end()
+        +create()
+    }
+    Protocol <|-- ProcessAdapter
+    class ProcessAdapter {
+        +current()
+        +is_running()
+        +verify()
+        +request_close()
+        +wait_exit()
+        +force_terminate()
+        +launch()
+    }
+    Protocol <|-- WindowAdapter
+    class WindowAdapter {
+        +current()
+        +acquire()
+        +verify()
+    }
+    Protocol <|-- LaunchProfileStore
+    class LaunchProfileStore {
+        +load()
+    }
+    Protocol <|-- TransitionJournal
+    class TransitionJournal {
+        +append()
+    }
     class SharedFrameProducer {
         +__init__()
         +metrics()

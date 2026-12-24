@@ -108,6 +108,7 @@
 | [`doc/design/issue-380-native-preprocess.md`](../doc/design/issue-380-native-preprocess.md) | Issue 380 Native Frame Preprocess Runtime Selection（通常Sessionでのbackend選択とfallback） | 通常のObservation生成経路（LiveObservationService）が、FAST_CVのNative前処理を選べるようにします。 | #380 | 2026-12-25 |
 | [`doc/design/issue-384-condition-list.md`](../doc/design/issue-384-condition-list.md) | Issue 384 Condition List Core: 終了・再起動ルールを versioned list として評価する | 範囲外: 曖昧画面の認識本体（385）、プロセス起動・再起動本体（386）、GUI エディタ（387）、SafetyGuard、ファイルの読み書き、ネットワーク送信。 | - | - |
 | [`doc/design/issue-385-fuzzy-condition.md`](../doc/design/issue-385-fuzzy-condition.md) | Issue 385 Fuzzy Screen Condition Matcher: 曖昧な画面条件を3値で判定する | 入力はScreenConditionとScreenObservation、任意のSceneCandidateです。 | - | - |
+| [`doc/design/issue-386-transition-actions.md`](../doc/design/issue-386-transition-actions.md) | Issue 386 Transition Actions: 条件成立時の完了・停止・再起動を安全に実行する | 入力はexecute(action, rule_id)だけです。 | - | - |
 | [`doc/design/issue-389-motion-profile.md`](../doc/design/issue-389-motion-profile.md) | Issue 389 Player Input Motion Profile（共通契約と時間列への展開） | マウスとキーボードの操作感（速さ、加減速、押下時間、連打の間隔）を、1つの版付きの設定にまとめる契約を作ります。 | #388 | 2026-12-25 |
 | [`doc/design/issue-390-cursor-trajectory.md`](../doc/design/issue-390-cursor-trajectory.md) | Issue 390 連続カーソル移動と安全なクリック | mouse方式のクリックを、1回のSetCursorPosの瞬間移動から、距離に応じた連続移動へ置き換えます。 | - | - |
 | [`doc/design/issue-391-timed-keys.md`](../doc/design/issue-391-timed-keys.md) | Issue 391 キー入力を時間構造つきで実行する | これまでのWindowsInputExecutorは、hold_secondsが無いとキーを押した直後に離していました。 | #388 | 2026-12-24 |
