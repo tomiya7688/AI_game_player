@@ -66,12 +66,6 @@ def available_probe(runtime: SimpleNamespace) -> Mock:
 
 # {
 #   "責務": {
-#     "FramePreprocessSelectionTests": "select_frame_preprocessorとpolicy解決の単体試験を集める"
-#   },
-#   "フィールド": {}
-# }
-# {
-#   "責務": {
 #     "without_backend_env": "既定policyの試験で環境変数KADOKA_FRAME_PREPROCESS_BACKENDを除去し、終了時に元へ戻す"
 #   },
 #   "処理": [
@@ -91,6 +85,12 @@ def without_backend_env():
     return patcher
 
 
+# {
+#   "責務": {
+#     "FramePreprocessSelectionTests": "select_frame_preprocessorとpolicy解決の単体試験を集める"
+#   },
+#   "フィールド": {}
+# }
 class FramePreprocessSelectionTests(unittest.TestCase):
     def test_python_policy_never_probes_native(self):
         probe = Mock()
