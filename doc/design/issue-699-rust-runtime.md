@@ -87,6 +87,7 @@ flowchart LR
 | 認証していない接続 | 接続を閉じ、processは非0で終了します |
 | 認可の失敗（役割外、古い連番） | 接続を閉じて停止します |
 | 解放の失敗 | `BACKEND_RELEASED`を返しません。Rearmは`not_released`です。終了コードは1です |
+| 認可の状態のlockが壊れた | 認可を拒否して切断し、停止します |
 | threadが2秒以内に終わらない | 安全な完了とは扱わず、終了コードは1です |
 
 終了コードは、0が解放とjoinの完了、1が未解放かjoinの失敗、2が引数、bootstrap、pipe、認証の失敗です。
@@ -117,10 +118,10 @@ cargo test --locked --test runtime_faults -- --ignored --nocapture measure
 | 起動、SAFE_IDLE、Rearm、Start、Stop、2段の応答、`input_authorized=false` | `boot_rearm_start_stop` |
 | queue 128満杯、ownerが固まった状態でのStop、FakeStart 0 | `full_queue_and_hung_owner_do_not_delay_stop` |
 | 停止番号の再確認 | `fenced_start_and_rearm_are_dropped` |
-| Stop/Rearm/Startの1000通りの交差 | `thousand_interleavings_never_start_after_stop` |
+| Stop/Rearm/Startの12通りの順序を1000回 | `thousand_interleavings_never_start_after_stop` |
 | 期限100、now100 | `expired_command_is_rejected_but_stop_is_accepted` |
 | 違う相手のStop、workerの結果 | `foreign_stop_and_worker_result_change_nothing` |
-| 切断、workerの失敗、再起動後の旧ticket | `disconnect_latches_and_restart_rejects_old_ticket` |
+| 切断、workerの失敗、再起動後の旧命令 | `disconnect_latches_and_restart_rejects_old_ticket` |
 | 解放の失敗、終了後のCommand | `failed_release_is_never_reported_safe` |
 | Windowsの実processで認証、Rearm、Start、Stop、切断後の正常終了、未認証Stopの拒否 | `resident_process_smoke` |
 | 100回の計測（手動、CI対象外） | `measure_boot_rss_rtt_stop` |

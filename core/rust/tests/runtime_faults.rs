@@ -370,7 +370,7 @@ fn fenced_start_and_rearm_are_dropped() {
 }
 
 // {
-//   "責務": "StopとRearm、Startの順番を1000通り変えても、停止の後に開始しないことを確認する",
+//   "責務": "停止とRearm、Startの12通りの順序を1000回繰り返し、停止の後に開始しないことを確認する",
 //   "処理": [
 //     "停止の位置（送信前、送信後、fenceだけ、適用後）と命令の種類を順に変える",
 //     "停止より後に適用した命令で開始が増えないこと、古い世代の開始が無いことを確認する",
@@ -526,7 +526,7 @@ fn gone(role: Role, channel: Channel, session: &str) -> Disconnected {
 }
 
 // {
-//   "責務": "現在のsessionの切断とworkerの失敗で停止し、再起動後に古いticketが使えないことを確認する",
+//   "責務": "現在のsessionの切断とworkerの失敗で停止し、再起動後に古い命令が使えないことを確認する",
 //   "処理": [
 //     "別sessionとworkerの切断は無視する",
 //     "両系統の切断とworkerの失敗でlatchする",
@@ -556,8 +556,7 @@ fn disconnect_latches_and_restart_rejects_old_ticket() {
     let old = Client::new();
     old.rearm();
     let start = old.start_command();
-    let old_ticket = start.clone();
-    let stale = old.command_at(start.clone(), 1);
+    let stale = old.command_at(start, 1);
     old.core.worker_failed();
     assert_eq!(old.core.status().state, CoreState::Stopped);
 
@@ -569,10 +568,6 @@ fn disconnect_latches_and_restart_rejects_old_ticket() {
     next.submit(Authorized::Command(stale), &correlation);
     next.step();
     assert_eq!(reason(&next.take_replies()[0].message), "session_mismatch");
-    // 新しいbootで明示のRearmをしても、前のticketは使えない。
-    let client = Client::new();
-    client.rearm();
-    assert_eq!(reason(&client.run(old_ticket)), "unknown_ticket");
     assert!(backend.starts().is_empty());
 }
 

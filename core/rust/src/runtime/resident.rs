@@ -1,16 +1,17 @@
 //! 認証済みの2系統pipeで`Runtime`を常駐させます。control、stop、ownerは別のthreadです。
 
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use super::{lock, Backend, Reply, Runtime};
+use super::{Backend, Reply, Runtime};
 use crate::ipc_auth::{
-    authenticate, AuthError, AuthenticatedPeer, Authorized, Clock, Entropy, IpcAuthority,
-    OsEntropy, PipeConnection,
+    authenticate, AuthError, AuthenticatedPeer, Authorized, Clock, Disconnected, Entropy,
+    IpcAuthority, OsEntropy, PipeConnection,
 };
 use crate::ipc_windows::{PipeChannel, PipePair};
-use crate::protocol::{BudgetMs, Envelope, Role, U64Text};
+use crate::protocol::{BudgetMs, Channel, Envelope, Role, U64Text};
+use crate::runtime_state::CoreTick;
 
 /// 応答1件の書込み期限と、受信が始まったframeの読込み期限。
 const IO_BUDGET: Duration = Duration::from_secs(2);
@@ -162,6 +163,48 @@ impl Sender {
 }
 
 // {
+//   "責務": "認可する。authorityのlockが壊れていれば拒否する（Issue #698のfail-closed）",
+//   "処理": ["lockして認可する"],
+//   "引数": {"authority": "認可の状態", "peer": "相手", "envelope": "受信", "now": "Core時刻"},
+//   "戻り値": {"authorized": "認可結果。拒否とpoisonはNone"}
+// }
+fn authorize(
+    authority: &Mutex<IpcAuthority<OsEntropy>>,
+    peer: &mut AuthenticatedPeer,
+    envelope: &Envelope,
+    now: CoreTick,
+) -> Option<Authorized> {
+    let mut guard: MutexGuard<'_, IpcAuthority<OsEntropy>> = authority.lock().ok()?;
+    guard.authorize(peer, envelope, now).ok()
+}
+
+// {
+//   "責務": "接続を失効させて停止へ反映する。lockが壊れていても停止は必ず効かせる",
+//   "処理": [
+//     "authorityで失効させる",
+//     "poisonなら相手の値から切断の内容を作り、停止をlatchする"
+//   ],
+//   "引数": {"runtime": "Core", "peer": "切断した相手", "authority": "認可の状態"},
+//   "戻り値": []
+// }
+fn release_peer<B: Backend, C: Clock>(
+    runtime: &Runtime<B, C>,
+    peer: AuthenticatedPeer,
+    authority: &Mutex<IpcAuthority<OsEntropy>>,
+) {
+    let disconnected = match authority.lock() {
+        Ok(mut guard) => guard.disconnect(peer),
+        Err(_) => Disconnected {
+            role: peer.role(),
+            channel: peer.channel(),
+            session_id: peer.session_id().clone(),
+            session_revoked: peer.channel() == Channel::Control,
+        },
+    };
+    runtime.disconnect(&disconnected);
+}
+
+// {
 //   "責務": "control系のthread。受信と、ownerの応答の送信を交互に行う",
 //   "処理": [
 //     "応答を送り、受信byteがある時だけframeを読んで認可して渡す",
@@ -198,7 +241,7 @@ fn serve_control<B: Backend, C: Clock>(
             break;
         };
         let now = runtime.now();
-        let Ok(authorized) = lock(authority).authorize(&mut peer, &envelope, now) else {
+        let Some(authorized) = authorize(authority, &mut peer, &envelope, now) else {
             break;
         };
         for reply in runtime.submit(authorized, &envelope.correlation_id) {
@@ -207,8 +250,7 @@ fn serve_control<B: Backend, C: Clock>(
             }
         }
     }
-    let disconnected = lock(authority).disconnect(peer);
-    runtime.disconnect(&disconnected);
+    release_peer(runtime, peer, authority);
 }
 
 // {
@@ -234,7 +276,7 @@ fn serve_stop<B: Backend, C: Clock>(
             Err(_) => break,
         };
         let now = runtime.now();
-        let Ok(authorized) = lock(authority).authorize(&mut peer, &envelope, now) else {
+        let Some(authorized) = authorize(authority, &mut peer, &envelope, now) else {
             break;
         };
         let correlation_id = &envelope.correlation_id;
@@ -258,8 +300,7 @@ fn serve_stop<B: Backend, C: Clock>(
             break;
         }
     }
-    let disconnected = lock(authority).disconnect(peer);
-    runtime.disconnect(&disconnected);
+    release_peer(runtime, peer, authority);
 }
 
 // {
