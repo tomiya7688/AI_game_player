@@ -1,3 +1,6 @@
+## 2026-12-24 キー入力を時間構造つきで実行（Issue #391）
+
+- tapに非ゼロの押下時間、上限つきのhold、キー操作の間隔、`CTRL+S`形式のchord（逆順解放、危険な組合せは拒否）、Executor内のrepeatを追加した。Actionからのrepeat指定と実ゲームでの確認は未実施。[設計](design/issue-391-timed-keys.md)。
 ## 2026-12-24 終了・再起動条件のlistを評価するCoreを追加（Issue #384）
 
 - `condition_list_model.py`で条件listをversion 1のJSONとして読込・検証し、`condition_list_evaluator.py`で信号と前回の状態から成立したActionを決める純粋な評価を追加した。実入力、Session接続、アプリ再起動は未接続（#386）。[設計](design/issue-384-condition-list.md)。
