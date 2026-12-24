@@ -1,0 +1,239 @@
+import os
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from ai_game_player.observation_service import LiveObservationService
+from ai_game_player.runtime.contracts import RuntimeCapability
+from ai_game_player.runtime.frame_preprocess_selection import (
+    BACKEND_NATIVE_FAST_CV,
+    BACKEND_PYTHON,
+    FRAME_PREPROCESS_BACKEND_ENV,
+    FramePreprocessPolicy,
+    FramePreprocessReason,
+    resolve_frame_preprocess_policy,
+    select_frame_preprocessor,
+)
+from ai_game_player.runtime.native import NativeLoadResult, NativeLoadStatus
+from ai_game_player.frame_preprocessor import PythonFramePreprocessor
+
+
+# {
+#   責務: [fake_runtime: 実DLLなしでNative runtimeの必要な面（descriptor・preprocess・close）を模す]
+#   引数: [fast_cv: FAST_CVを持つか]
+#   戻り値: [SimpleNamespace: descriptor、preprocess、closeを持つ偽runtime]
+# }
+def fake_runtime(fast_cv: bool = True) -> SimpleNamespace:
+    capabilities = frozenset({RuntimeCapability.FAST_CV}) if fast_cv else frozenset()
+    return SimpleNamespace(
+        descriptor=SimpleNamespace(capabilities=capabilities),
+        preprocess=Mock(name="preprocess"),
+        close=Mock(name="close"),
+    )
+
+
+# {
+#   責務: [available_probe: AVAILABLEの読込結果を返す偽のdiscoverを作る]
+#   引数: [runtime: 返すruntime]
+#   戻り値: [Mock: 呼出し回数を数えられる読込関数]
+# }
+def available_probe(runtime: SimpleNamespace) -> Mock:
+    return Mock(
+        return_value=NativeLoadResult(
+            NativeLoadStatus.AVAILABLE, runtime, Path("kadoka_native_runtime.dll")
+        )
+    )
+
+
+class FramePreprocessSelectionTests(unittest.TestCase):
+    def test_python_policy_never_probes_native(self):
+        probe = Mock()
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.PYTHON, discover=probe
+        )
+        probe.assert_not_called()
+        self.assertEqual(selection.backend, BACKEND_PYTHON)
+        self.assertEqual(selection.reason, FramePreprocessReason.POLICY_PYTHON)
+        self.assertIsInstance(selection.preprocessor, PythonFramePreprocessor)
+
+    def test_default_policy_without_environment_is_python(self):
+        probe = Mock()
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(FRAME_PREPROCESS_BACKEND_ENV, None)
+            selection = select_frame_preprocessor(discover=probe)
+        probe.assert_not_called()
+        self.assertEqual(selection.backend, BACKEND_PYTHON)
+
+    def test_unknown_environment_value_falls_back_to_python(self):
+        self.assertIs(
+            resolve_frame_preprocess_policy("bogus"), FramePreprocessPolicy.PYTHON
+        )
+        self.assertIs(
+            resolve_frame_preprocess_policy(" NATIVE "),
+            FramePreprocessPolicy.PREFER_NATIVE,
+        )
+        self.assertIs(
+            resolve_frame_preprocess_policy(None), FramePreprocessPolicy.PYTHON
+        )
+
+    def test_prefer_native_selects_native_when_fast_cv_is_available(self):
+        runtime = fake_runtime()
+        probe = available_probe(runtime)
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.PREFER_NATIVE, discover=probe
+        )
+        probe.assert_called_once_with()
+        self.assertEqual(selection.backend, BACKEND_NATIVE_FAST_CV)
+        self.assertEqual(selection.reason, FramePreprocessReason.SELECTED)
+        self.assertIs(selection.preprocessor, runtime)
+        self.assertEqual(
+            selection.diagnostics()["library_path"],
+            str(Path("kadoka_native_runtime.dll")),
+        )
+        runtime.close.assert_not_called()
+        selection.close()
+        runtime.close.assert_called_once_with()
+
+    def test_close_is_idempotent_and_keeps_reference_when_close_fails(self):
+        runtime = fake_runtime()
+        runtime.close.side_effect = [RuntimeError("shutdown failed"), None]
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.PREFER_NATIVE, discover=available_probe(runtime)
+        )
+        with self.assertRaises(RuntimeError):
+            selection.close()
+        selection.close()
+        selection.close()
+        self.assertEqual(runtime.close.call_count, 2)
+
+    def test_missing_fast_cv_capability_closes_runtime_and_uses_python(self):
+        runtime = fake_runtime(fast_cv=False)
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.PREFER_NATIVE, discover=available_probe(runtime)
+        )
+        self.assertEqual(selection.backend, BACKEND_PYTHON)
+        self.assertEqual(selection.reason, FramePreprocessReason.CAPABILITY_MISSING)
+        runtime.close.assert_called_once_with()
+        selection.close()
+        runtime.close.assert_called_once_with()
+
+    def test_unusable_load_results_fall_back_with_their_reason(self):
+        cases = {
+            NativeLoadStatus.UNAVAILABLE: FramePreprocessReason.UNAVAILABLE,
+            NativeLoadStatus.INCOMPATIBLE: FramePreprocessReason.INCOMPATIBLE,
+            NativeLoadStatus.LOAD_FAILED: FramePreprocessReason.LOAD_FAILED,
+        }
+        for status, reason in cases.items():
+            with self.subTest(status=status):
+                probe = Mock(return_value=NativeLoadResult(status, None, None, "why"))
+                selection = select_frame_preprocessor(
+                    FramePreprocessPolicy.PREFER_NATIVE, discover=probe
+                )
+                self.assertEqual(selection.backend, BACKEND_PYTHON)
+                self.assertEqual(selection.reason, reason)
+                self.assertEqual(selection.detail, "why")
+
+    def test_probe_exception_falls_back_to_python(self):
+        probe = Mock(side_effect=OSError("dll探索で失敗"))
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.PREFER_NATIVE, discover=probe
+        )
+        self.assertEqual(selection.backend, BACKEND_PYTHON)
+        self.assertEqual(selection.reason, FramePreprocessReason.PROBE_ERROR)
+        self.assertIn("OSError", selection.detail)
+
+    def test_descriptor_failure_closes_runtime_and_uses_python(self):
+        runtime = fake_runtime()
+        del runtime.descriptor
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.PREFER_NATIVE, discover=available_probe(runtime)
+        )
+        self.assertEqual(selection.backend, BACKEND_PYTHON)
+        self.assertEqual(selection.reason, FramePreprocessReason.PROBE_ERROR)
+        runtime.close.assert_called_once_with()
+
+    def test_gated_policy_requires_a_passed_parity_gate(self):
+        for gate in (None, False):
+            with self.subTest(gate=gate):
+                probe = Mock()
+                selection = select_frame_preprocessor(
+                    FramePreprocessPolicy.GATED, parity_gate_passed=gate, discover=probe
+                )
+                probe.assert_not_called()
+                self.assertEqual(
+                    selection.reason, FramePreprocessReason.GATE_NOT_PASSED
+                )
+        runtime = fake_runtime()
+        selection = select_frame_preprocessor(
+            FramePreprocessPolicy.GATED,
+            parity_gate_passed=True,
+            discover=available_probe(runtime),
+        )
+        self.assertEqual(selection.backend, BACKEND_NATIVE_FAST_CV)
+
+
+class LiveObservationServiceFramePreprocessTests(unittest.TestCase):
+    def service(self, probe, policy=FramePreprocessPolicy.PREFER_NATIVE):
+        return LiveObservationService(
+            capture_frame=Mock(),
+            frame_preprocess_policy=policy,
+            frame_preprocess_discover=probe,
+        )
+
+    def test_native_selection_is_made_once_and_reused_by_every_analyzer(self):
+        runtime = fake_runtime()
+        probe = available_probe(runtime)
+        service = self.service(probe)
+        first = service._create_frame_analyzer(None)
+        second = service._create_frame_analyzer(None)
+        probe.assert_called_once_with()
+        self.assertIs(first.frame_preprocessor, runtime)
+        self.assertIs(second.frame_preprocessor, runtime)
+        self.assertEqual(
+            service.frame_preprocess_diagnostics()["backend"], BACKEND_NATIVE_FAST_CV
+        )
+
+    def test_default_service_does_not_probe_native_before_first_analysis(self):
+        probe = Mock()
+        service = self.service(probe, policy=None)
+        self.assertIsNone(service.frame_preprocess_diagnostics())
+        service._create_frame_analyzer(None)
+        probe.assert_not_called()
+        self.assertEqual(
+            service.frame_preprocess_diagnostics()["backend"], BACKEND_PYTHON
+        )
+
+    def test_close_releases_native_runtime_once(self):
+        runtime = fake_runtime()
+        service = self.service(available_probe(runtime))
+        service._create_frame_analyzer(None)
+        self.assertTrue(service.close())
+        self.assertTrue(service.close())
+        runtime.close.assert_called_once_with()
+        self.assertIsNone(service.frame_preprocess_diagnostics())
+
+    def test_analyzer_creation_after_close_does_not_reload_native(self):
+        probe = Mock()
+        service = self.service(probe)
+        service.close()
+        with self.assertRaises(RuntimeError):
+            service._create_frame_analyzer(None)
+        probe.assert_not_called()
+
+    def test_custom_analyzer_factory_skips_frame_preprocess_selection(self):
+        probe = Mock()
+        factory = Mock(return_value=SimpleNamespace(analyze=Mock()))
+        service = LiveObservationService(
+            capture_frame=Mock(),
+            analyzer_factory=factory,
+            frame_preprocess_policy=FramePreprocessPolicy.PREFER_NATIVE,
+            frame_preprocess_discover=probe,
+        )
+        service.analyzer_factory(None)
+        probe.assert_not_called()
+        self.assertIsNone(service.frame_preprocess_diagnostics())
+
+
+if __name__ == "__main__":
+    unittest.main()

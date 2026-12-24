@@ -1,3 +1,7 @@
+## 2026-12-25 通常SessionのFrame前処理backendを1か所で選び、Native利用不可時はPythonへ戻すようにした（Issue #380）
+
+- `select_frame_preprocessor`を追加し、policy（`python`が既定、`native`、`gated`）、環境変数`KADOKA_FRAME_PREPROCESS_BACKEND`、読込状態・FAST_CVの有無から前処理器を1回選ぶ。Native不可（読込失敗、ABI不一致、FAST_CVなし、例外）はすべてPythonへ戻し、理由を診断に残す。`LiveObservationService`は既定factoryの時だけ選択結果をservice寿命で再利用し、`close()`でNative runtimeを解放する。既定はPythonのまま（#264のParity Gate未合格のため）。実DLLでの確認、使用中のNative失敗からの切替、`captured_source`の評価経路は未接続。[設計](design/issue-380-native-preprocess.md)。
+
 ## 2026-12-25 Player Input Motion Profileと意味Actionの入力時間列への展開を追加（Issue #389）
 
 - 版付きの`InputMotionProfile`（マウスの速さ・移動時間・加減速・経路の形・押下時間、キーは`KeyTimingProfile`を再利用、1操作の総時間の上限）を追加した。`expand_action`がclick・double_click・keyを時刻つきの`InputPlan`へ展開し、`run_input_plan`が注入した時計と待ちで段階を渡す（停止・例外時は押したままの入力を逆順に離す）。実入力の送信、`WindowsInputExecutor`への接続、経路の点の生成は未接続。[設計](design/issue-389-motion-profile.md)。
