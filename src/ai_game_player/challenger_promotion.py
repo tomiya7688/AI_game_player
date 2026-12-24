@@ -170,7 +170,7 @@ class ChampionRegistry:
     #   "処理": ["履歴の最後を現在のChampionにし、固定理由を監査へ残す"],
     #   "引数": {"component": "部品名", "scope": "対象scope", "reason": "ROLLBACK_REASONSの一つ", "at": "UTC Z時刻"},
     #   "戻り値": {"PromotionDecision": "status=promoted（戻した版を本番にした）、reasonsは空"},
-    #   "エラー": {"PromotionError": "not_initialized、no_rollback_target、invalid_input"}
+    #   "エラー": {"PromotionError": "not_initialized、no_rollback_target、invalid_input（atが直前の変更時刻より前の場合を含む）"}
     # }
     def rollback(
         self, component: str, scope: KnowledgeScope, *, reason: str, at: str
