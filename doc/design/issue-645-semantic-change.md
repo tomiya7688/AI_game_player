@@ -107,7 +107,7 @@ HP の減少を一律に悪い操作とはしません。損失を受け入れ�
 | 出現・消失で role が `text`／`numeric` | `UI_PRESENCE`。`appeared`／`disappeared` |
 | 出現・消失で role が無いか `unknown` | `UNKNOWN`（`role_unknown`） |
 | 数値として読まない文字の変化 | `TEXT`（`text_changed`）。勝敗を単語で決めない |
-| `SCENE_CHANGED` | `SCENE`。#684 が返した場面 ID を値にする |
+| `SCENE_CHANGED` | `SCENE`。前後の観測参照の `scene_id` を値にする |
 | 移動だけ | 数値キーがあれば差 0。無ければ `UNKNOWN`（`moved_only`） |
 
 ### 7. 確信度
@@ -152,6 +152,7 @@ HP の減少を一律に悪い操作とはしません。損失を受け入れ�
 | alias | 完全一致だけを解決する |
 | 上限 | 128件は打切りなし、129件は `PARTIAL` |
 | 英日ラベル、2配置、partial | golden の位置と値に一致 |
+| 元画像由来の位置 | #659 の実画像の盤面矩形と得点の差を保持 |
 | 不変性 | profile の元の辞書を変えても結果が同じ |
 
 回帰は `test_localized_change.py`、`test_change_snapshot.py` です。
@@ -172,7 +173,7 @@ coverage は、golden のうち `COMPLETE` が2事例、`PARTIAL` が1事例で�
 
 ## 制約と残件
 
-- golden の位置は手書きの値です。元画像から切り出した位置との照合は未実施です。
+- golden の位置は手書きの値です。元画像由来の位置は #659 の 2048 実画像の盤面矩形だけで照合します。得点などの個別の表示位置を元画像から記録した資料はありません。
 - 手書き fixture の結果は、実画面の precision と recall を示しません。全て `UNKNOWN` にして誤確定が 0 件でも、精度を達成したとは言いません。
 - profile が無い画面の意味理解、数値の locale と単位の解釈、証拠の fusion は #711 が担当します。
 - profile の分割、ROI の再配分による上限超過の解消は #406、#425 が担当します。

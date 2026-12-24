@@ -299433,7 +299433,7 @@
       "module": "tests.test_semantic_change",
       "path": "tests/test_semantic_change.py",
       "source_location": {
-        "end_line": 477,
+        "end_line": 508,
         "start_line": 1
       },
       "symbols": [
@@ -299480,8 +299480,8 @@
           "signature": "(ref = …, text = …, value = …, key = …, bbox = …)",
           "source_location": {
             "column": 0,
-            "end_line": 37,
-            "start_line": 34
+            "end_line": 39,
+            "start_line": 36
           }
         },
         {
@@ -299521,8 +299521,8 @@
           "signature": "(*elements, after = …, covered = …, **ref_overrides)",
           "source_location": {
             "column": 0,
-            "end_line": 81,
-            "start_line": 46
+            "end_line": 83,
+            "start_line": 48
           }
         },
         {
@@ -299556,8 +299556,8 @@
           "signature": "(before, after, profile)",
           "source_location": {
             "column": 0,
-            "end_line": 93,
-            "start_line": 90
+            "end_line": 95,
+            "start_line": 92
           }
         },
         {
@@ -299591,8 +299591,8 @@
           "signature": "(old, new, profile = …)",
           "source_location": {
             "column": 0,
-            "end_line": 103,
-            "start_line": 102
+            "end_line": 105,
+            "start_line": 104
           }
         },
         {
@@ -299613,8 +299613,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 473,
-            "start_line": 110
+            "end_line": 504,
+            "start_line": 112
           }
         },
         {
@@ -299642,8 +299642,8 @@
           "signature": "(self, batch)",
           "source_location": {
             "column": 4,
-            "end_line": 119,
-            "start_line": 117
+            "end_line": 121,
+            "start_line": 119
           }
         },
         {
@@ -299665,8 +299665,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 134,
-            "start_line": 127
+            "end_line": 136,
+            "start_line": 129
           }
         },
         {
@@ -299688,8 +299688,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 142
+            "end_line": 170,
+            "start_line": 144
           }
         },
         {
@@ -299711,8 +299711,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 176
+            "end_line": 186,
+            "start_line": 178
           }
         },
         {
@@ -299734,8 +299734,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 208,
-            "start_line": 192
+            "end_line": 210,
+            "start_line": 194
           }
         },
         {
@@ -299757,8 +299757,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 216
+            "end_line": 232,
+            "start_line": 218
           }
         },
         {
@@ -299780,8 +299780,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 245,
-            "start_line": 238
+            "end_line": 247,
+            "start_line": 240
           }
         },
         {
@@ -299803,8 +299803,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 253
+            "end_line": 275,
+            "start_line": 255
           }
         },
         {
@@ -299826,8 +299826,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 298,
-            "start_line": 281
+            "end_line": 300,
+            "start_line": 283
           }
         },
         {
@@ -299849,8 +299849,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 316,
-            "start_line": 306
+            "end_line": 318,
+            "start_line": 308
           }
         },
         {
@@ -299872,8 +299872,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 332,
-            "start_line": 324
+            "end_line": 334,
+            "start_line": 326
           }
         },
         {
@@ -299895,8 +299895,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 344,
-            "start_line": 340
+            "end_line": 346,
+            "start_line": 342
           }
         },
         {
@@ -299918,8 +299918,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 359,
-            "start_line": 352
+            "end_line": 361,
+            "start_line": 354
           }
         },
         {
@@ -299941,8 +299941,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 385,
-            "start_line": 367
+            "end_line": 387,
+            "start_line": 369
           }
         },
         {
@@ -299964,8 +299964,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 427,
-            "start_line": 393
+            "end_line": 429,
+            "start_line": 395
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_image_derived_position",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticChangeTest.test_image_derived_position",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 458,
+            "start_line": 437
           }
         },
         {
@@ -299987,8 +300010,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 473,
-            "start_line": 435
+            "end_line": 504,
+            "start_line": 466
           }
         }
       ]

@@ -21,8 +21,10 @@ from ai_game_player.semantic_change import (
     interpret,
 )
 
-FULL = (0, 0, 1000, 1000)
 GOLDEN = Path(__file__).parent / "fixtures" / "semantic_change" / "golden.json"
+IMAGES = Path(__file__).parent / "fixtures" / "2048"
+# 2枚の画像で読んだ得点の差（1824 から 1808）
+SCORE_GAIN = -16
 
 
 # {
@@ -65,7 +67,7 @@ def snap(*elements, after=False, covered="COMPLETE", **ref_overrides):
     values.update(ref_overrides)
     complete = covered == "COMPLETE"
     record = CoverageRecord(
-        FULL,
+        (0, 0, values["width"], values["height"]),
         CoverageStatus(covered),
         "cap" if complete else None,
         "ev" if complete else None,
@@ -425,6 +427,35 @@ class SemanticChangeTest(unittest.TestCase):
                 ValueJudgement.UNKNOWN,
                 "r",
             )
+
+    # {
+    #   "責務": {"test_image_derived_position": "元画像から読んだ盤面の位置と得点を差分へ保つ"},
+    #   "処理": ["#659の実画像2枚の記録から要素を作る。得点表示自体の位置は記録に無いため盤面の矩形を使う"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_image_derived_position(self):
+        records = [
+            json.loads((IMAGES / f"{name}.json").read_text(encoding="utf-8"))
+            for name in ("glow-256", "glow-256-seed480")
+        ]
+        before, after = (
+            snap(
+                el(
+                    value=record["visible_score"],
+                    key="score",
+                    bbox=tuple(record["expected_board_bbox"]),
+                ),
+                after=index == 1,
+                width=record["width"],
+                height=record["height"],
+            )
+            for index, record in enumerate(records)
+        )
+        delta = self.only(run(before, after, SemanticProfile()))
+        self.assertEqual(delta.before_bbox, (75, 274, 500, 500))
+        self.assertEqual(delta.after_bbox, (75, 274, 500, 500))
+        self.assertEqual(delta.delta, SCORE_GAIN)
 
     # {
     #   "責務": {"test_golden": "英日ラベル、2配置、partialの合成fixtureと照合する"},
