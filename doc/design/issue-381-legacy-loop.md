@@ -30,7 +30,7 @@ Issueが挙げた旧loopの3メソッドは、#32（コミット6b3d4d7）で削
 | 開始前の実入力検証とカーソル基準位置の初期化 | `Application.start_loop` |
 | `LoopGuard`の初期化 | `GameSessionController.start_loop` |
 
-対応先のない停止条件はありません。差が1つあります。旧経路は`after_cancel`の`TclError`をログに残しましたが、`_cancel_scheduled`は無視します。停止の成否には影響しません。
+対応先のない停止条件はありません。差が1つあります。旧経路は`after_cancel`の`TclError`をログに残しましたが、`_cancel_scheduled`は無視します。停止の成否には影響しません。また、旧経路はcapture失敗などをSTOPPEDと旧理由文字列で記録しましたが、Controller経路はCOMPLETEDと別の理由文字列です。旧経路は#145以降の本番では到達しないため、今回の変更で観測できる振る舞いは変わりません。
 
 今回残っていた分岐は次の3つです。
 
@@ -59,4 +59,6 @@ Issueが挙げた旧loopの3メソッドは、#32（コミット6b3d4d7）で削
 
 - `_closing`、`_execution_in_progress`、`_session_dry_run`、`shell`の`getattr`は、部分初期化したApplicationのテスト向けです。loopの状態機械ではないため、#340の責務分離で扱います。
 - F12と手動マウスの監視は`Application._poll_global_stop`のままです。
+- `_poll_background_results`は候補や評価結果が不正な時にApplication側から`stop`を呼びます。停止はController経由ですが、判断の移設は残件です。
+- F12の判定は`GetAsyncKeyState`の最下位ビットだけを見るため、押下を見逃す可能性があります。既存の挙動で、今回は変えていません。
 - 実ゲームと実入力での確認はしていません。
