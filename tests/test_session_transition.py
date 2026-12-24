@@ -211,6 +211,10 @@ def build(world, budget=None, journal=None):
     )
 
 
+# {
+#   "責務": "TransitionExecutorTest: 遷移の順序と安全条件をfakeで確認する",
+#   "フィールド": "なし"
+# }
 class TransitionExecutorTest(unittest.TestCase):
     # {"責務": "assert_blocked: 失敗後に入力が遮断されprocess操作が無いことを確認する", "処理": "状態を照合する。", "引数": "world: 共有状態, result: 結果, reason: 理由", "戻り値": []}
     def assert_blocked(self, world, result, reason):

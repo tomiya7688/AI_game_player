@@ -1,7 +1,7 @@
 # Issue #386 Transition Actions: 条件成立時の完了・停止・再起動を安全に実行する
 
 - Spec-Status: READY
-- Depends-On: #384（Condition List Coreの`ConditionAction`と`rule_id`）。#385（曖昧な画面条件）は直接は使いません。Launch Profileと#145の再起動経路は未実装です
+- Depends-On: #384（Condition List Coreの`ConditionAction`と`rule_id`）。#385（曖昧な画面条件）の直接利用はありません。Launch Profileと#145の再起動経路は未実装です
 - Decision-Gaps: 下の「範囲外・残件」を参照
 - Parent: Session Completion Parent
 - 最終確認日: 2026-12-25
