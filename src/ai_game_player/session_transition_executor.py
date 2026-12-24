@@ -173,11 +173,28 @@ class TransitionExecutor:
 
     # {
     #   "責務": "_execute_locked: 安全な解放の後に行動ごとの遷移を行う",
-    #   "処理": "遮断・解放・Session終了を行い、COMPLETEとSTOPはそこで終える。再起動は失敗や停止要求を結果へ変換する。",
+    #   "処理": "行動を実行し、結果を返せず抜ける時（割込みなど。失敗処理中を含む）は、失敗状態を保持して入力を遮断し、例外はそのまま伝える。",
     #   "引数": "run: 実行中の状態",
     #   "戻り値": "TransitionResult: 結果"
     # }
     def _execute_locked(self, run: _Run) -> TransitionResult:
+        returned = False
+        try:
+            result = self._perform(run)
+            returned = True
+            return result
+        finally:
+            if not returned:
+                self._halted = True
+                self._disarm()
+
+    # {
+    #   "責務": "_perform: 安全な解放の後に行動ごとの遷移を行う",
+    #   "処理": "遮断・解放・Session終了を行い、COMPLETEとSTOPはそこで終える。再起動は失敗や停止要求を結果へ変換する。",
+    #   "引数": "run: 実行中の状態",
+    #   "戻り値": "TransitionResult: 結果"
+    # }
+    def _perform(self, run: _Run) -> TransitionResult:
         self._record(run, "requested", "ok", "condition_met")
         try:
             self._release(run)
@@ -192,10 +209,6 @@ class TransitionExecutor:
         except Exception:
             # 例外文はpathなどを含み得るため、段階名だけを理由にする。
             return self._stop_safely(run, f"adapter_error_{run.phase}")
-        except BaseException:
-            self._halted = True
-            self._disarm()
-            raise
 
     # {
     #   "責務": "_release: 入力の遮断、押下の解放、Sessionの終了を行う",

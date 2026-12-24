@@ -463,6 +463,18 @@ class TransitionExecutorTest(unittest.TestCase):
         self.assertTrue(executor.halted)
         self.assertFalse(world.armed)
 
+    def test_interrupt_during_failure_handling_halts(self):
+        world = World()
+        executor = build(world)
+        # 停止要求の後始末は失敗状態にしないため、割込みだけが失敗状態の理由になる。
+        answers = iter((True, KeyboardInterrupt()))
+        world.hooks["end"] = lambda: world.returns.update(end=next(answers))
+        world.hooks["create"] = executor.cancel
+        with self.assertRaises(KeyboardInterrupt):
+            executor.execute(ConditionAction.RESTART_SESSION, "r")
+        self.assertTrue(executor.halted)
+        self.assertFalse(world.armed)
+
     def test_journal_failure_blocks_restart_but_not_release(self):
         world = World()
         world.returns["journal"] = RuntimeError("full")
