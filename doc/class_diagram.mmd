@@ -3078,6 +3078,36 @@ classDiagram
         +__post_init__()
         +to_dict()
     }
+    str <|-- ElementRole
+    Enum <|-- ElementRole
+    class ElementRole {
+    }
+    str <|-- GoalDirection
+    Enum <|-- GoalDirection
+    class GoalDirection {
+    }
+    str <|-- Category
+    Enum <|-- Category
+    class Category {
+    }
+    str <|-- ValueJudgement
+    Enum <|-- ValueJudgement
+    class ValueJudgement {
+    }
+    class SemanticProfile {
+        +__post_init__()
+    }
+    class SemanticDelta {
+        +__post_init__()
+    }
+    class ObservedField {
+    }
+    class UnresolvedRequest {
+    }
+    class SemanticChangeBatch {
+    }
+    class _Side {
+    }
     class SharedFrameProducer {
         +__init__()
         +metrics()

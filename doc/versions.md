@@ -2,6 +2,9 @@
 
 - `SessionLightAdaptation.start_improvement` から、診断・Challenger作成（LEARN）、比較評価（EVALUATE）、Gateの採否（PROMOTE）を非同期に起動できるようにした。改善の実行中は推論のStepを拒否する。起動の契機（UI・CLI）とChampionの初回登録は未接続。[設計](design/issue-1015-improvement-path.md)。
 
+## 2026-12-24 継承handle bootstrapとrole別・系統別の相互認証（Issue #698）
+
+- `core/rust`に`bootstrap`（匿名pipeとSTARTUPINFOEXのhandle一覧で鍵を渡す）と`ipc_auth`（HMAC-SHA256の相互認証、session参加、roleと系統の認可表、切断時の失効）を追加した。OS入力、Coreの実行file、本番のlauncherは未実装。依存は`hmac 0.13.0`、`sha2 0.11.3`、`getrandom 0.4.4`。[設計](design/issue-698-ipc-auth.md)。
 ## 2026-12-24 WGC契約試験の間欠失敗の診断を追加
 
 - CIの失敗4件は、すべて2回目以降の `kadoka_wgc_open_window` で起きていました。失敗したAPIは未特定です。起動の各段階、`open_window` の例外、試験のクラッシュ位置を出力するようにしました。
@@ -599,3 +602,7 @@ Key acceptance:
 ## 2026-12-24 Coreのローカル Named Pipe（Issue #697）
 
 - `core/rust`に`ipc_windows`（control用とstop用の2本、現在のlogon SIDとSYSTEMだけの明示DACL、遠隔拒否、期限と中断）を追加した。byte transportだけで、認証・状態機械との接続・OS入力は未実装。依存は`windows-sys 0.61.2`。[設計](design/issue-697-ipc-named-pipe.md)。
+
+## 2026-12-24 意味付きDeltaの決定論的fallback（Issue #645）
+
+- `semantic_change.interpret`を追加した。host登録の`SemanticProfile`で分かる事実だけに分類と良し悪しを付け、profileが無い・曖昧・遮蔽・単位矛盾は`UNKNOWN`と追加要求にする。実モデルによる意味理解（#711）とRuntimeへの接続は未実装。[設計](design/issue-645-semantic-change.md)。
