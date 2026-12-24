@@ -587,6 +587,21 @@ classDiagram
     class PrototypeEvaluator {
         +evaluate()
     }
+    class SearchPlan {
+        +__post_init__()
+        +from_aggressiveness()
+        +fingerprint()
+    }
+    class SearchCandidate {
+    }
+    class SearchResult {
+        +__post_init__()
+    }
+    class SearchState {
+        +best()
+    }
+    class SearchStep {
+    }
     ValueError <|-- ChallengerUpdateError
     class ChallengerUpdateError {
         +__init__()
@@ -1981,6 +1996,9 @@ classDiagram
         +_stop_frame_producer()
         +close()
         +_create_frame_analyzer()
+        +_ensure_frame_preprocessor()
+        +frame_preprocess_diagnostics()
+        +_close_frame_preprocess()
         +_create_ocr_recognizer()
     }
     Protocol <|-- ObservationSource
@@ -2641,6 +2659,18 @@ classDiagram
     class RuntimeBackend {
         +descriptor()
         +is_healthy()
+    }
+    str <|-- FramePreprocessPolicy
+    Enum <|-- FramePreprocessPolicy
+    class FramePreprocessPolicy {
+    }
+    str <|-- FramePreprocessReason
+    Enum <|-- FramePreprocessReason
+    class FramePreprocessReason {
+    }
+    class FramePreprocessorSelection {
+        +diagnostics()
+        +close()
     }
     str <|-- FeatureLifecycle
     Enum <|-- FeatureLifecycle

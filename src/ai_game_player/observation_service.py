@@ -3,7 +3,7 @@ from dataclasses import replace
 from math import isfinite
 from threading import Lock
 from time import monotonic
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import uuid4
 
 from ai_game_player.capture_geometry import crop_screen_frame
@@ -17,6 +17,13 @@ from ai_game_player.shared_frame_producer import (
     FrameSubscriber,
     SharedFrameProducer,
 )
+
+if TYPE_CHECKING:
+    from ai_game_player.runtime.frame_preprocess_selection import (
+        FramePreprocessorSelection,
+        FramePreprocessPolicy,
+    )
+    from ai_game_player.runtime.native import NativeLoadResult
 
 DEFAULT_FRAME_CAPTURE_INTERVAL_SECONDS = 1 / 15
 DEFAULT_FRAME_WAIT_TIMEOUT_SECONDS = 2.0
@@ -97,6 +104,8 @@ class LiveObservationService:
         capture_interval_seconds: float = DEFAULT_FRAME_CAPTURE_INTERVAL_SECONDS,
         frame_wait_timeout_seconds: float = DEFAULT_FRAME_WAIT_TIMEOUT_SECONDS,
         maximum_frame_age_seconds: float = DEFAULT_MAXIMUM_FRAME_AGE_SECONDS,
+        frame_preprocess_policy: "FramePreprocessPolicy | str | None" = None,
+        frame_preprocess_discover: "Callable[[], NativeLoadResult] | None" = None,
     ) -> None:
         for value, field_name in (
             (capture_interval_seconds, "capture_interval_seconds"),
@@ -121,7 +130,13 @@ class LiveObservationService:
             if analyzer_factory is not None
             else self._create_frame_analyzer
         )
-        self.ocr_factory = ocr_factory if ocr_factory is not None else self._create_ocr_recognizer
+        self._frame_preprocess_policy = frame_preprocess_policy
+        self._frame_preprocess_discover = frame_preprocess_discover
+        self._frame_preprocess_selection: "FramePreprocessorSelection | None" = None
+        self._frame_preprocess_lock = Lock()
+        self.ocr_factory = (
+            ocr_factory if ocr_factory is not None else self._create_ocr_recognizer
+        )
         self.capture_region = capture_region
         self.capture_interval_seconds = capture_interval_seconds
         self.frame_wait_timeout_seconds = frame_wait_timeout_seconds
@@ -142,7 +157,9 @@ class LiveObservationService:
     def set_capture_region(self, capture_region: CaptureRegion) -> None:
         with self._lock:
             if self._closed:
-                raise RuntimeError("LiveObservationService is closed and cannot change its capture region")
+                raise RuntimeError(
+                    "LiveObservationService is closed and cannot change its capture region"
+                )
             if self.capture_region == capture_region:
                 return
             if self._producer is not None:
@@ -188,29 +205,50 @@ class LiveObservationService:
     ) -> FrameSubscriber:
         with self._lock:
             if self._closed:
-                raise RuntimeError("LiveObservationService is closed and cannot create a frame subscription")
+                raise RuntimeError(
+                    "LiveObservationService is closed and cannot create a frame subscription"
+                )
             self._ensure_frame_producer(window_handle)
             producer = self._producer
             if producer is None:
-                raise RuntimeError("LiveObservationService did not create a frame producer")
+                raise RuntimeError(
+                    "LiveObservationService did not create a frame producer"
+                )
             return producer.subscribe(mode, max_pending)
 
     # {
-    #   責務: [_get_latest_frame_packet: 選択windowのbounded latest subscriptionから期限内のframeを得る]
-    #   処理: [window変更時はproducer sourceを交換し、stale frameを捨てながらtimeoutまで最新frameを待つ]
-    #   引数: [window_handle: frameを取得する対象window、省略時はdesktop]
-    #   戻り値: [tuple[FramePacket, str]: producer識別子付きframe packet]
-    #   エラー: [producer停止・capture失敗・期限内にfresh frameを取得できない場合: 呼び出し元が失敗を処理できるよう送出]
+    #   "責務": {
+    #     "_get_latest_frame_packet": "選択windowのbounded latest subscriptionから期限内のframeを得る"
+    #   },
+    #   "処理": [
+    #     "window変更時はproducer sourceを交換する",
+    #     "stale frameを捨てながらtimeoutまで最新frameを待つ"
+    #   ],
+    #   "引数": {
+    #     "window_handle": "frameを取得する対象window。省略時はdesktop"
+    #   },
+    #   "戻り値": {
+    #     "tuple[FramePacket, str]": "producer識別子付きframe packet"
+    #   },
+    #   "エラー": {
+    #     "producer停止・capture失敗・期限内にfresh frameなし": "呼び出し元が失敗を処理できるよう送出"
+    #   }
     # }
-    def _get_latest_frame_packet(self, window_handle: int | None) -> tuple[FramePacket, str]:
+    def _get_latest_frame_packet(
+        self, window_handle: int | None
+    ) -> tuple[FramePacket, str]:
         with self._lock:
             if self._closed:
-                raise RuntimeError("LiveObservationService is closed and cannot capture another frame")
+                raise RuntimeError(
+                    "LiveObservationService is closed and cannot capture another frame"
+                )
             self._ensure_frame_producer(window_handle)
             subscriber = self._subscriber
             stream_id = self._stream_id
             if subscriber is None or stream_id is None:
-                raise RuntimeError("LiveObservationService did not create a frame subscription")
+                raise RuntimeError(
+                    "LiveObservationService did not create a frame subscription"
+                )
 
             deadline = monotonic() + self.frame_wait_timeout_seconds
             stale_frame_seen = False
@@ -252,11 +290,16 @@ class LiveObservationService:
     #   エラー: [producerが停止中またはsourceを交換できない場合: capture失敗として呼び出し元へ送出]
     # }
     def _ensure_frame_producer(self, window_handle: int | None) -> None:
-        if self._producer is not None and self._producer.metrics.error_message is not None:
+        if (
+            self._producer is not None
+            and self._producer.metrics.error_message is not None
+        ):
             self._stop_frame_producer()
         if self._producer is None:
             source = self._create_capture_source(window_handle)
-            producer = SharedFrameProducer(source, interval_seconds=self.capture_interval_seconds)
+            producer = SharedFrameProducer(
+                source, interval_seconds=self.capture_interval_seconds
+            )
             subscriber = producer.subscribe(FrameDeliveryMode.LATEST)
             try:
                 producer.start()
@@ -316,7 +359,11 @@ class LiveObservationService:
         producer = self._producer
         if subscriber is not None:
             subscriber.close()
-        stopped = producer.stop(timeout=self.frame_wait_timeout_seconds) if producer is not None else True
+        stopped = (
+            producer.stop(timeout=self.frame_wait_timeout_seconds)
+            if producer is not None
+            else True
+        )
         if not stopped:
             return False
         self._producer = None
@@ -326,10 +373,21 @@ class LiveObservationService:
         return True
 
     # {
-    #   責務: [close: ObservationServiceのframe subscription、capture thread、Native WGC資源を終了する]
-    #   処理: [producer停止後にWindowsScreenCaptureのWGC sessionとNative Runtimeを解放し、終了失敗時は後続呼び出しで再試行する]
-    #   戻り値: [bool: frame producerが期限内に停止した場合はTrue]
-    #   エラー: [WGC sessionまたはNative Runtimeの終了失敗: 次回closeで解放を再試行できる状態を保って送出]
+    #   "責務": {
+    #     "close": "ObservationServiceのframe subscription、capture thread、Native WGC資源、Native前処理runtimeを終了する"
+    #   },
+    #   "処理": [
+    #     "producer停止後にWindowsScreenCaptureのWGC sessionを解放する",
+    #     "選択済みのframe前処理（Native runtime）を解放する",
+    #     "終了失敗時は後続呼び出しで再試行する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "bool": "frame producerが期限内に停止した場合はTrue"
+    #   },
+    #   "エラー": {
+    #     "WGC sessionまたはNative runtimeの終了失敗": "次回closeで解放を再試行できる状態を保って送出"
+    #   }
     # }
     def close(self) -> bool:
         with self._lock:
@@ -340,19 +398,108 @@ class LiveObservationService:
                 stopped = self._stop_frame_producer()
             if stopped and self._windows_capture is not None:
                 self._windows_capture.close()
+            if stopped:
+                self._close_frame_preprocess()
             return stopped
 
     # {
-    #   責務: [_create_frame_analyzer: OCR recognizerを持つFrameAnalyzerを遅延importで作る]
-    #   処理: [capture依存の読込を画面分析の実行時まで遅らせる]
-    #   引数: [ocr_recognizer: frame analyzerへ注入するoptional OCR recognizer]
-    #   戻り値: [FrameAnalyzer: frameをScreenObservationへ変換するanalyzer]
+    #   "責務": {
+    #     "_create_frame_analyzer": "OCR recognizerと、service寿命で選ばれた前処理器を持つFrameAnalyzerを作る"
+    #   },
+    #   "処理": [
+    #     "FrameAnalyzerを遅延importする",
+    #     "初回だけframe前処理backendを選び、以後は同じ選択結果を使う",
+    #     "解析器の生成のたびにNative runtimeを読み直さない"
+    #   ],
+    #   "引数": {
+    #     "ocr_recognizer": "frame analyzerへ注入するoptional OCR recognizer"
+    #   },
+    #   "戻り値": {
+    #     "FrameAnalyzer": "frameをScreenObservationへ変換するanalyzer"
+    #   },
+    #   "エラー": {
+    #     "closed後の生成": "RuntimeErrorを送出し、解放済みNative runtimeを再作成しない"
+    #   }
     # }
-    @staticmethod
-    def _create_frame_analyzer(ocr_recognizer: object | None) -> FrameAnalyzer:
+    def _create_frame_analyzer(self, ocr_recognizer: object | None) -> FrameAnalyzer:
         from ai_game_player.frame_analyzer import FrameAnalyzer
 
-        return FrameAnalyzer(ocr_recognizer)
+        selection = self._ensure_frame_preprocessor()
+        return FrameAnalyzer(ocr_recognizer, frame_preprocessor=selection.preprocessor)
+
+    # {
+    #   "責務": {
+    #     "_ensure_frame_preprocessor": "frame前処理backendを1回だけ選び、service寿命で保持する"
+    #   },
+    #   "処理": [
+    #     "_frame_preprocess_lockの中で未選択なら選択関数を呼ぶ",
+    #     "結果を保存して返す",
+    #     "closed後は新規選択しない"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "FramePreprocessorSelection": "保持中のbackend選択結果"
+    #   },
+    #   "エラー": {
+    #     "closed後の呼出し": "RuntimeErrorを送出する"
+    #   }
+    # }
+    def _ensure_frame_preprocessor(self) -> "FramePreprocessorSelection":
+        with self._frame_preprocess_lock:
+            if self._closed:
+                raise RuntimeError(
+                    "LiveObservationService is closed and cannot select a frame preprocessor"
+                )
+            if self._frame_preprocess_selection is None:
+                from ai_game_player.runtime.frame_preprocess_selection import (
+                    select_frame_preprocessor,
+                )
+
+                self._frame_preprocess_selection = select_frame_preprocessor(
+                    self._frame_preprocess_policy,
+                    discover=self._frame_preprocess_discover,
+                )
+            return self._frame_preprocess_selection
+
+    # {
+    #   "責務": {
+    #     "frame_preprocess_diagnostics": "選ばれたframe前処理backendと理由を診断用に返す"
+    #   },
+    #   "処理": [
+    #     "未選択ならNoneを返す",
+    #     "選択済みなら診断値の辞書を返す"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "dict | None": "選択済みの診断値。未選択ならNone"
+    #   }
+    # }
+    def frame_preprocess_diagnostics(self) -> dict[str, str | None] | None:
+        with self._frame_preprocess_lock:
+            selection = self._frame_preprocess_selection
+        return selection.diagnostics() if selection is not None else None
+
+    # {
+    #   "責務": {
+    #     "_close_frame_preprocess": "選択済みのNative前処理runtimeを解放する"
+    #   },
+    #   "処理": [
+    #     "選択がなければ何もしない",
+    #     "closeに成功したら選択参照を外す"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "runtime close失敗": "選択参照を残したまま送出し、次回closeで再試行する"
+    #   }
+    # }
+    def _close_frame_preprocess(self) -> None:
+        with self._frame_preprocess_lock:
+            selection = self._frame_preprocess_selection
+            if selection is None:
+                return
+            selection.close()
+            self._frame_preprocess_selection = None
 
     # {
     #   責務: [_create_ocr_recognizer: 利用可能なTesseract OCR recognizerをoptionalに生成する]

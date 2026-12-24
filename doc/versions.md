@@ -1,6 +1,10 @@
 ## 2026-12-25 Fitts則でマウス移動時間を距離と対象の有効幅から決める機能を追加（Issue #401）
 
 - `MouseMotionProfile` に `fitts_enabled`（既定は偽）、`fitts_a_seconds`、`fitts_b_seconds_per_bit` を追加した。有効時は `MT = a + b * log2(1 + D / W)` で移動時間を決め、既存の最短と最長に収める。`W` は目標を通る移動方向の線分の、矩形内の長さ。対象の大きさが不明・不正な時は距離比例の既存の時間に戻し、根拠（`MovementTiming`）を `InputPlan.movement` に残す。`windows_input` は window内の座標へ移すときに矩形も移す。Trace（Event）への書出し、マスク・多角形の有効幅、実マウス入力での確認は未実施。[設計](design/issue-401-fitts-timing.md)。
+## 2026-12-25 通常SessionのFrame前処理backendを1か所で選び、Native利用不可時はPythonへ戻すようにした（Issue #380）
+
+- `select_frame_preprocessor`を追加し、policy（`python`が既定、`native`、`gated`）、環境変数`KADOKA_FRAME_PREPROCESS_BACKEND`、読込状態・FAST_CVの有無から前処理器を1回選ぶ。Native不可（読込失敗、ABI不一致、FAST_CVなし、例外）はすべてPythonへ戻し、理由を診断に残す。`LiveObservationService`は既定factoryの時だけ選択結果をservice寿命で再利用し、`close()`でNative runtimeを解放する。既定はPythonのまま（#264のParity Gate未合格のため）。実DLLでの確認、使用中のNative失敗からの切替、`captured_source`の評価経路は未接続。[設計](design/issue-380-native-preprocess.md)。
+
 ## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
 
 - `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。
@@ -648,3 +652,7 @@ Key acceptance:
 ## 2026-12-25 クリック前の連続カーソル移動（Issue #390）
 
 - mouse方式のクリックを、距離に応じた時間の連続移動へ置き換えた（`cursor_trajectory`、`expand_action`と`spd_motion`の経路の式を再利用）。停止・対象の喪失や移動・前面や最前面の変化・手動のマウス移動・`SetCursorPos`失敗ではクリックせず、押下中の入力は解放する。停止監視は経路全体を自動移動とみなす。Player Profileとの接続と実画面の確認は未実施。[設計](design/issue-390-cursor-trajectory.md)。
+
+## 2026-12-25 有界なChallenger探索Controller（Issue #427）
+
+- Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
