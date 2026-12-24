@@ -34112,7 +34112,7 @@
       "module": "ai_game_player.effect_comparator",
       "path": "src/ai_game_player/effect_comparator.py",
       "source_location": {
-        "end_line": 730,
+        "end_line": 731,
         "start_line": 1
       },
       "symbols": [
@@ -34492,7 +34492,7 @@
           "signature": "(predicate: ExpectedPredicate, actual: SemanticChangeBatch, after: ChangeSnapshot, hold: str) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 417,
+            "end_line": 418,
             "start_line": 368
           }
         },
@@ -34521,8 +34521,8 @@
           "signature": "(delta: SemanticDelta, key: str) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 429,
-            "start_line": 426
+            "end_line": 430,
+            "start_line": 427
           }
         },
         {
@@ -34550,8 +34550,8 @@
           "signature": "(delta: SemanticDelta, after: ChangeSnapshot) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 441,
-            "start_line": 438
+            "end_line": 442,
+            "start_line": 439
           }
         },
         {
@@ -34609,8 +34609,8 @@
           "signature": "(predicate: ExpectedPredicate, truth: Truth | None, reason: str = …, deltas: list[int] | None = …, seen: bool = …, actual: tuple[Any, ...] | None = …, evidence: tuple[str, ...] = …) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 471,
-            "start_line": 450
+            "end_line": 472,
+            "start_line": 451
           }
         },
         {
@@ -34632,8 +34632,8 @@
           "signature": "(condition: bool) -> Truth",
           "source_location": {
             "column": 0,
-            "end_line": 481,
-            "start_line": 480
+            "end_line": 482,
+            "start_line": 481
           }
         },
         {
@@ -34661,8 +34661,8 @@
           "signature": "(predicate: ExpectedPredicate, actual: SemanticChangeBatch) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 507,
-            "start_line": 490
+            "end_line": 508,
+            "start_line": 491
           }
         },
         {
@@ -34690,8 +34690,8 @@
           "signature": "(predicate: ExpectedPredicate, item: ObservedField) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 543,
-            "start_line": 516
+            "end_line": 544,
+            "start_line": 517
           }
         },
         {
@@ -34725,8 +34725,8 @@
           "signature": "(predicate: ExpectedPredicate, delta: SemanticDelta, indexes: list[int]) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 581,
-            "start_line": 552
+            "end_line": 582,
+            "start_line": 553
           }
         },
         {
@@ -34754,8 +34754,8 @@
           "signature": "(predicate: ExpectedPredicate, delta: SemanticDelta) -> Truth | None",
           "source_location": {
             "column": 0,
-            "end_line": 605,
-            "start_line": 590
+            "end_line": 606,
+            "start_line": 591
           }
         },
         {
@@ -34783,8 +34783,8 @@
           "signature": "(predicate: ExpectedPredicate, value: Any) -> Truth | None",
           "source_location": {
             "column": 0,
-            "end_line": 622,
-            "start_line": 614
+            "end_line": 623,
+            "start_line": 615
           }
         },
         {
@@ -34818,8 +34818,8 @@
           "signature": "(branch_id: str, predicate_ids: tuple[str, ...], judged: dict[str, _Judged]) -> BranchResult",
           "source_location": {
             "column": 0,
-            "end_line": 661,
-            "start_line": 631
+            "end_line": 662,
+            "start_line": 632
           }
         },
         {
@@ -34859,8 +34859,8 @@
           "signature": "(expected: ExpectedEffectSnapshot, actual: SemanticChangeBatch, judged: dict[str, _Judged], matched: tuple[str, ...]) -> tuple[SemanticDelta, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 689,
-            "start_line": 670
+            "end_line": 690,
+            "start_line": 671
           }
         },
         {
@@ -34894,8 +34894,8 @@
           "signature": "(branches: tuple[BranchResult, ...], judged: dict[str, _Judged], unexpected: tuple[SemanticDelta, ...]) -> EffectStatus",
           "source_location": {
             "column": 0,
-            "end_line": 714,
-            "start_line": 698
+            "end_line": 715,
+            "start_line": 699
           }
         },
         {
@@ -34917,8 +34917,8 @@
           "signature": "(unexpected: tuple[SemanticDelta, ...]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 730,
-            "start_line": 723
+            "end_line": 731,
+            "start_line": 724
           }
         }
       ]

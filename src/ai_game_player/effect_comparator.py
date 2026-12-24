@@ -372,7 +372,8 @@ def _judge(
     hold: str,
 ) -> _Judged:
     if hold:
-        return _judged(predicate, None, hold)
+        # 対象を選んでいないので、差分が無関係だとは言えない
+        return _judged(predicate, None, hold, seen=True)
     if predicate.operation is ExpectedOperation.TRANSITION:
         return _judge_transition(predicate, actual)
 

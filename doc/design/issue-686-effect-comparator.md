@@ -85,7 +85,7 @@ flowchart TD
 - `element_ref` が無い述語で、`after.elements` に同じ `semantic_key` が2件以上: `ambiguous`。
 - 候補が0件: `unobservable`。差分が無い事は、不変や消失の証拠にしない。
 
-次の時は、対象を選ばず全述語を `UNKNOWN` にします。
+次の時は、対象を選ばず全述語を `UNKNOWN` にします。対象を選んでいないので、この場合は `UNRELATED_CHANGE` にしません。
 
 | 条件 | reason |
 | --- | --- |
