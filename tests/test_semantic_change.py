@@ -458,6 +458,110 @@ class SemanticChangeTest(unittest.TestCase):
         self.assertEqual(delta.delta, SCORE_GAIN)
 
     # {
+    #   "責務": {"test_float_precision": "floatで区別できない表記を差0にしない"},
+    #   "処理": ["長い小数と整数小数の混在を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_float_precision(self):
+        cases = (
+            (
+                "0.1000000000000000055511151231257827",
+                "0.1000000000000000055511151231257828",
+                "numeric_unparsed",
+            ),
+            ("9007199254740993", "9007199254740992.0", "numeric_precision"),
+        )
+        for old, new, reason in cases:
+            with self.subTest(reason=reason):
+                delta = self.only(
+                    pair(dict(text=old, key="score"), dict(text=new, key="score"))
+                )
+                self.assertEqual(delta.category, Category.UNKNOWN)
+                self.assertEqual((delta.delta, delta.reason), (None, reason))
+        ok = self.only(
+            pair(dict(text="1.50", key="score"), dict(text="1.75", key="score"))
+        )
+        self.assertEqual(ok.delta, 0.25)
+
+    # {
+    #   "責務": {"test_long_observed_key": "長い観測キーは例外にせず未解決にする"},
+    #   "処理": ["差分がある組と変化の無い組を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_long_observed_key(self):
+        long_key = "x" * 257
+        batch = pair(dict(text="60", key="hp"), dict(text="45", key=long_key))
+        delta = self.only(batch)
+        self.assertEqual(
+            (delta.category, delta.semantic_key, delta.reason),
+            (Category.UNKNOWN, None, "key_too_long"),
+        )
+        same = pair(dict(value=1, key=long_key), dict(value=1, key=long_key))
+        self.assertEqual(same.observed_fields, ())
+        self.assertEqual([r.reason for r in same.unresolved_requests], ["key_too_long"])
+
+    # {
+    #   "責務": {"test_alias_raw_unit_is_declared": "観測キーの単位登録も登録済みと扱う"},
+    #   "処理": ["別名の観測キーだけに単位がある時を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_alias_raw_unit_is_declared(self):
+        profile = SemanticProfile(
+            semantic_key_aliases={"energy": "mana"}, units_by_key={"energy": "J"}
+        )
+        old = dict(text="100", key="energy")
+        bad = self.only(pair(old, dict(text="1O", key="energy"), profile))
+        self.assertEqual(bad.reason, "numeric_unparsed")
+        good = pair(old, dict(text="110", key="energy"), profile)
+        self.assertEqual(self.only(good).delta, 10)
+        self.assertEqual(good.unresolved_requests, ())
+
+    # {
+    #   "責務": {"test_observed_number_condition": "キーもroleも無い文字は数値にしない"},
+    #   "処理": ["番号の文字とnumericのroleを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_observed_number_condition(self):
+        for profile, expected in (
+            (SemanticProfile(), None),
+            (SemanticProfile(role_by_element={"a": "numeric"}), 7),
+        ):
+            with self.subTest(expected=expected):
+                batch = pair(dict(text="007"), dict(text="007"), profile)
+                self.assertEqual(batch.observed_fields[0].value, expected)
+
+    # {
+    #   "責務": {"test_unchanged_meaning_conflict": "値が無くても意味の食い違いを残す"},
+    #   "処理": ["キー違いと単位違いと別名一致を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_unchanged_meaning_conflict(self):
+        profile = SemanticProfile(
+            semantic_key_aliases={"life": "hp", "rate": "hp"},
+            units_by_key={"rate": "percent"},
+        )
+        for key, reason in (("score", "key_conflict"), ("rate", "unit_conflict")):
+            with self.subTest(key=key):
+                batch = pair(
+                    dict(text="100", key="hp"), dict(text="100", key=key), profile
+                )
+                self.assertEqual(batch.observed_fields, ())
+                self.assertEqual(
+                    [r.reason for r in batch.unresolved_requests], [reason]
+                )
+                self.assertEqual(batch.status, BatchStatus.PARTIAL)
+        aliased = pair(
+            dict(text="100", key="hp"), dict(text="100", key="life"), profile
+        )
+        self.assertEqual(aliased.status, BatchStatus.COMPLETE)
+        self.assertEqual(aliased.observed_fields[0].semantic_key, "hp")
+
+    # {
     #   "責務": {"test_golden": "英日ラベル、2配置、partialの合成fixtureと照合する"},
     #   "処理": ["分類、キー、差、判定、位置、観測フィールド、statusを比較する"],
     #   "引数": [],

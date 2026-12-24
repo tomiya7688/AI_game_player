@@ -7,6 +7,7 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 from enum import Enum
 from math import isfinite
 from types import MappingProxyType
@@ -254,21 +255,21 @@ def interpret(
         groups.setdefault(pair, []).append((f"change:{index}", change))
 
     scenes = (before.ref.scene_id, after.ref.scene_id)
-    requests: list[UnresolvedRequest] = []
+    unresolved: list[UnresolvedRequest] = []
     if profile is None:
-        requests.append(UnresolvedRequest("profile_missing"))
+        unresolved.append(UnresolvedRequest("profile_missing"))
     if untrusted:
-        requests.append(UnresolvedRequest("input_unknown"))
+        unresolved.append(UnresolvedRequest("input_unknown"))
     over_capacity = len(groups) > MAX_DELTAS or "capacity" in changes.reasons
     if over_capacity:
-        requests.append(UnresolvedRequest("capacity"))
+        unresolved.append(UnresolvedRequest("capacity"))
 
     deltas: list[SemanticDelta] = []
     for items in list(groups.values())[:MAX_DELTAS]:
         delta, reason = _interpret_group(items, olds, news, profile, untrusted, scenes)
         deltas.append(delta)
         if reason is not None:
-            requests.append(UnresolvedRequest(reason, delta.change_refs))
+            unresolved.append(UnresolvedRequest(reason, delta.change_refs))
 
     observed: tuple[ObservedField, ...] = ()
     if not (
@@ -278,21 +279,22 @@ def interpret(
         or len(after.elements) > MAX_ELEMENTS
         or any(c.kind is ChangeKind.SCENE_CHANGED for c in changes.changes)
     ):
-        observed = _observed(changes, before, after, profile)
+        observed, conflicts = _observed(changes, before, after, profile)
+        unresolved.extend(conflicts)
 
     if untrusted:
         status = BatchStatus.UNKNOWN
-    elif requests or changes.status is BatchStatus.PARTIAL:
+    elif unresolved or changes.status is BatchStatus.PARTIAL:
         status = BatchStatus.PARTIAL
     else:
         status = BatchStatus.COMPLETE
-    return _result(before, after, tuple(deltas), observed, status, requests)
+    return _result(before, after, tuple(deltas), observed, status, unresolved)
 
 
 # {
 #   "責務": {"_result": "観測参照と範囲を添えて結果を組み立てる"},
 #   "処理": ["前後のSnapshotから参照とcoverageを写す"],
-#   "引数": {"before": "操作前", "after": "操作後", "deltas": "差分", "observed": "変化の無い要素", "status": "信頼度", "requests": "要求"},
+#   "引数": {"before": "操作前", "after": "操作後", "deltas": "差分", "observed": "変化の無い要素", "status": "信頼度", "unresolved": "要求"},
 #   "戻り値": {"SemanticChangeBatch": "結果"}
 # }
 def _result(
@@ -301,7 +303,7 @@ def _result(
     deltas: tuple[SemanticDelta, ...],
     observed: tuple[ObservedField, ...],
     status: BatchStatus,
-    requests: list[UnresolvedRequest],
+    unresolved: list[UnresolvedRequest],
 ) -> SemanticChangeBatch:
     return SemanticChangeBatch(
         before.ref,
@@ -311,7 +313,7 @@ def _result(
         before.coverage,
         after.coverage,
         status,
-        tuple(requests),
+        tuple(unresolved),
     )
 
 
@@ -382,7 +384,7 @@ def _role_of(element: ElementSnapshot | None, profile: SemanticProfile) -> Eleme
 
 # {
 #   "責務": {"_number": "要素の数値を読む"},
-#   "処理": ["型付きのvalueを優先し、無ければ前後の空白を除いた全体が書式に一致し有限な時だけ数値にする。表記は修正しない"],
+#   "処理": ["型付きのvalueを優先し、無ければ前後の空白を除いた全体が書式に一致する時だけ数値にする。小数はfloatで値が変わらない表記だけを読み、表記は修正しない"],
 #   "引数": {"element": "要素かNone"},
 #   "戻り値": {"int | float | None": "数値。読めなければNone"}
 # }
@@ -392,9 +394,15 @@ def _number(element: ElementSnapshot | None) -> int | float | None:
     if element.value is not None:
         return element.value
     text = (element.text or "").strip()
-    if not _NUMBER.fullmatch(text) or not isfinite(float(text)):
+    if not _NUMBER.fullmatch(text):
         return None
-    return float(text) if "." in text else int(text)
+    if "." not in text:
+        return int(text)
+    # floatに丸まると異なる表記が同じ値になり、差0と誤るため読まない
+    number = float(text)
+    if not isfinite(number) or Decimal(repr(number)) != Decimal(text):
+        return None
+    return number
 
 
 # {
@@ -475,6 +483,8 @@ def _interpret_group(
         first.after_ref is not None and new.element is None
     ):
         return held("element_missing")
+    if _too_long(old.key) or _too_long(new.key):
+        return held("key_too_long", semantic_key=None)
     # value_unobserved だけは、別名解決後に両側の数値が揃えば下で比較できる
     if any(
         change.kind is ChangeKind.UNOBSERVABLE and change.reason != "value_unobserved"
@@ -515,7 +525,7 @@ def _interpret_group(
             "value_unobserved" in reasons
             or numeric_role
             or old.key in _RESOURCE_KEYS | _PROGRESS_KEYS
-            or old.key in profile.units_by_key
+            or old.unit is not None
             or old.key in profile.goal_direction_by_key
         ):
             return held("numeric_unparsed")
@@ -543,9 +553,12 @@ def _numeric(make, held, side: _Side, values: tuple, profile: SemanticProfile):
         finite = False
     if not finite:
         return held("numeric_overflow")
+    # 整数と小数の演算の丸めで、異なる値が差0になる場合は断定しない
+    if difference == 0 and values[0] != values[1]:
+        return held("numeric_precision")
 
     key = side.key
-    declared = key in profile.units_by_key or key in profile.goal_direction_by_key
+    declared = side.unit is not None or key in profile.goal_direction_by_key
     request = None
     if key in _RESOURCE_KEYS:
         category = Category.NUMERIC_RESOURCE
@@ -577,59 +590,96 @@ def _numeric(make, held, side: _Side, values: tuple, profile: SemanticProfile):
 
 # {
 #   "責務": {"_observed": "どの差分にも現れない可視要素を変化の無いフィールドとして記録する"},
-#   "処理": ["後の未参照要素と、位置・種類・文字・数値・正規キーが同じ前の未参照要素が1件だけの時に記録する。IDでは対応付けない"],
+#   "処理": ["後の未参照要素と内容が同じ前の未参照要素を探し、正規キーと単位も一致する1件がある時に記録する", "意味が食い違う組と長すぎるキーは記録せず追加要求にする。IDでは対応付けない"],
 #   "引数": {"changes": "差分", "before": "操作前", "after": "操作後", "profile": "登録内容"},
-#   "戻り値": {"tuple[ObservedField, ...]": "変化の無いフィールド"}
+#   "戻り値": {"tuple": "(変化の無いフィールド, 追加要求)"}
 # }
 def _observed(
     changes: LocalizedChangeBatch,
     before: ChangeSnapshot,
     after: ChangeSnapshot,
     profile: SemanticProfile | None,
-) -> tuple[ObservedField, ...]:
+) -> tuple[tuple[ObservedField, ...], list[UnresolvedRequest]]:
     used_old = {c.before_ref for c in changes.changes}
     used_new = {c.after_ref for c in changes.changes}
     unmatched: dict[tuple, list[ElementSnapshot]] = {}
     for element in before.elements:
         if element.ref not in used_old:
-            unmatched.setdefault(_identity(element, profile), []).append(element)
+            unmatched.setdefault(_content(element), []).append(element)
 
-    fields = []
+    fields: list[ObservedField] = []
+    reasons: list[str] = []
     for element in after.elements:
         if element.ref in used_new:
             continue
-        identity = _identity(element, profile)
-        candidates = unmatched.get(identity, [])
-        if len(candidates) != 1:
+        candidates = unmatched.get(_content(element), [])
+        if not candidates:
             continue
-        fields.append(
-            ObservedField(
-                candidates.pop().ref,
-                element.ref,
-                _side(element, profile).key,
-                _number(element),
-                element.text,
-                element.bbox,
+        new = _side(element, profile)
+        olds = [_side(item, profile) for item in candidates]
+        same = [o for o in olds if (o.key, o.unit) == (new.key, new.unit)]
+        if _too_long(new.key) or any(_too_long(o.key) for o in olds):
+            reasons.append("key_too_long")
+        elif not same:
+            keys_differ = all(o.key != new.key for o in olds)
+            reasons.append("key_conflict" if keys_differ else "unit_conflict")
+        elif len(same) == 1:
+            old = same[0].element
+            candidates.remove(old)
+            fields.append(
+                ObservedField(
+                    old.ref,
+                    element.ref,
+                    new.key,
+                    _observed_number(element, profile),
+                    element.text,
+                    element.bbox,
+                )
             )
-        )
-    return tuple(fields)
+    return tuple(fields), [UnresolvedRequest(r) for r in dict.fromkeys(reasons)]
 
 
 # {
-#   "責務": {"_identity": "変化の無い組を照合するための内容の値を作る"},
-#   "処理": ["位置・種類・正規化した文字・数値を並べ、数値がある時は正規キーも含める"],
-#   "引数": {"element": "要素", "profile": "登録内容"},
+#   "責務": {"_content": "変化の無い組を照合するための観測内容を作る"},
+#   "処理": ["位置・種類・正規化した文字・数値を並べる"],
+#   "引数": {"element": "要素"},
 #   "戻り値": {"tuple": "比較できる値"}
 # }
-def _identity(element: ElementSnapshot, profile: SemanticProfile | None) -> tuple:
+def _content(element: ElementSnapshot) -> tuple:
     return (
         element.bbox,
         element.kind,
         element.element_type,
         " ".join((element.text or "").casefold().split()),
         element.value,
-        None if element.value is None else _side(element, profile).key,
     )
+
+
+# {
+#   "責務": {"_observed_number": "変化の無い要素の数値を差分と同じ条件で読む"},
+#   "処理": ["型付きの数値は保持し、文字から読むのは意味キーかnumericのroleがある要素だけにする"],
+#   "引数": {"element": "要素", "profile": "登録内容"},
+#   "戻り値": {"int | float | None": "数値。読まない時はNone"}
+# }
+def _observed_number(
+    element: ElementSnapshot, profile: SemanticProfile | None
+) -> int | float | None:
+    numeric_role = (
+        profile is not None and _role_of(element, profile) is ElementRole.NUMERIC
+    )
+    if element.value is None and element.semantic_key is None and not numeric_role:
+        return None
+    return _number(element)
+
+
+# {
+#   "責務": {"_too_long": "観測キーが出力の文字数上限を超えるかを判定する"},
+#   "処理": ["Noneは超えないとする"],
+#   "引数": {"key": "意味キー"},
+#   "戻り値": {"bool": "超えればTrue"}
+# }
+def _too_long(key: str | None) -> bool:
+    return key is not None and len(key) > MAX_TEXT
 
 
 # {
