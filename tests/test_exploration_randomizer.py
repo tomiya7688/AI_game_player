@@ -42,10 +42,18 @@ KNOWN_REASONS = {
 
 
 # {
-#   責務: [_cand: 試験用の行動候補を1件作る]
-#   処理: [行動IDを名前にしたクリック候補を作り、信頼度と危険フラグを指定どおりに設定する]
-#   引数: [action_id: 行動ID, confidence: 信頼度（0から1）, dangerous: 危険な行動か]
-#   戻り値: [ActionCandidate: 作った候補]
+#   "責務": "_cand: 試験用の行動候補を1件作る",
+#   "処理": [
+#     "行動IDを名前にしたクリック候補を作り、信頼度と危険フラグを指定どおりに設定する"
+#   ],
+#   "引数": [
+#     "action_id: 行動ID",
+#     "confidence: 信頼度（0から1）",
+#     "dangerous: 危険な行動か"
+#   ],
+#   "戻り値": [
+#     "ActionCandidate: 作った候補"
+#   ]
 # }
 def _cand(
     action_id: str, confidence: float = 1.0, dangerous: bool = False
@@ -60,10 +68,14 @@ def _cand(
 
 
 # {
-#   責務: [_standard_fixture: 基準になる3候補の試験データを作る]
-#   処理: [Aを基準（有効度1.0）、Bを窓内の安全な代替（0.98）、Cを窓内の安全な代替（0.97）にして、すべて安全で許可済みとする]
-#   引数: [なし]
-#   戻り値: [tuple[list[ActionCandidate], frozenset[str], dict[str, SafetyStatus], dict[str, float]]: 候補、許可ID、安全判定、有効度]
+#   "責務": "_standard_fixture: 基準になる3候補の試験データを作る",
+#   "処理": [
+#     "Aを基準（有効度1.0）、Bを窓内の安全な代替（0.98）、Cを窓内の安全な代替（0.97）にして、すべて安全で許可済みとする"
+#   ],
+#   "引数": [],
+#   "戻り値": [
+#     "tuple[list[ActionCandidate], frozenset[str], dict[str, SafetyStatus], dict[str, float]]: 候補、許可ID、安全判定、有効度"
+#   ]
 # }
 def _standard_fixture():
     candidates = [_cand("A"), _cand("B"), _cand("C")]
@@ -74,10 +86,18 @@ def _standard_fixture():
 
 
 # {
-#   責務: [_choose: 標準の試験データで選択を1回行う]
-#   処理: [_standard_fixtureの候補を使い、与えた強さ・きっかけ・seedでchoose_explorationを呼ぶ]
-#   引数: [strength: 探索の強さ, context: きっかけ, seed: 乱数の種]
-#   戻り値: [ExplorationResult: 選択の結果]
+#   "責務": "_choose: 標準の試験データで選択を1回行う",
+#   "処理": [
+#     "_standard_fixtureの候補を使い、与えた強さ・きっかけ・seedでchoose_explorationを呼ぶ"
+#   ],
+#   "引数": [
+#     "strength: 探索の強さ",
+#     "context: きっかけ",
+#     "seed: 乱数の種"
+#   ],
+#   "戻り値": [
+#     "ExplorationResult: 選択の結果"
+#   ]
 # }
 def _choose(strength, context, seed):
     candidates, allowed, safety, scores = _standard_fixture()
@@ -95,15 +115,17 @@ def _choose(strength, context, seed):
 
 
 # {
-#   責務: [ExplorationRandomizerTest: 探索の選択coreが、適格な候補・強さ・きっかけ・seedの約束を守ることを確かめる]
-#   フィールド: []
+#   "責務": "ExplorationRandomizerTest: 探索の選択coreが、適格な候補・強さ・きっかけ・seedの約束を守ることを確かめる",
+#   "フィールド": []
 # }
 class ExplorationRandomizerTest(unittest.TestCase):
     # {
-    #   責務: [test_strength_has_four_levels_in_order: 強さがOFF、LOW、STANDARD、HIGHの4段階であることを確かめる]
-    #   処理: [強さの値を順に並べ、期待する4値と一致するかを比べる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_strength_has_four_levels_in_order: 強さがOFF、LOW、STANDARD、HIGHの4段階であることを確かめる",
+    #   "処理": [
+    #     "強さの値を順に並べ、期待する4値と一致するかを比べる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_strength_has_four_levels_in_order(self):
         self.assertEqual(
@@ -112,10 +134,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
         )
 
     # {
-    #   責務: [test_default_strength_is_low: 既定の強さがLOWであることを確かめる]
-    #   処理: [DEFAULT_STRENGTHと関数の既定引数の両方がLOWであるかを比べる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_default_strength_is_low: 既定の強さがLOWであることを確かめる",
+    #   "処理": [
+    #     "DEFAULT_STRENGTHと関数の既定引数の両方がLOWであるかを比べる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_default_strength_is_low(self):
         default = inspect.signature(choose_exploration).parameters["strength"].default
@@ -123,10 +147,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
         self.assertIs(default, ExplorationStrength.LOW)
 
     # {
-    #   責務: [test_strength_policies_grow_with_strength: 強さが上がるほど探索の上限が増えることを確かめる]
-    #   処理: [OFF、LOW、STANDARD、HIGHの確率上限と窓の値が、この順に減らず増えるかを比べる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_strength_policies_grow_with_strength: 強さが上がるほど探索の上限が増えることを確かめる",
+    #   "処理": [
+    #     "OFF、LOW、STANDARD、HIGHの確率上限と窓の値が、この順に減らず増えるかを比べる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_strength_policies_grow_with_strength(self):
         order = [
@@ -146,10 +172,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
             )
 
     # {
-    #   責務: [test_off_and_untriggered_return_baseline_for_all_seeds: OFFと、きっかけが無い場合は全seedで元の選択と同じになることを確かめる]
-    #   処理: [OFFは失敗のきっかけがあっても、きっかけが無いLOWも、全seedでAを返し探索しないことを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_off_and_untriggered_return_baseline_for_all_seeds: OFFと、きっかけが無い場合は全seedで元の選択と同じになることを確かめる",
+    #   "処理": [
+    #     "OFFは失敗のきっかけがあっても、きっかけが無いLOWも、全seedでAを返し探索しないことを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_off_and_untriggered_return_baseline_for_all_seeds(self):
         for seed in SEEDS:
@@ -164,10 +192,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
                 self.assertEqual(quiet.reason, REASON_NO_TRIGGER)
 
     # {
-    #   責務: [test_same_seed_gives_same_result: 同じ入力と同じseedなら結果が同じになることを確かめる]
-    #   処理: [HIGHの失敗のきっかけで、全seedの結果を2回作り、一致するかを比べる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_same_seed_gives_same_result: 同じ入力と同じseedなら結果が同じになることを確かめる",
+    #   "処理": [
+    #     "HIGHの失敗のきっかけで、全seedの結果を2回作り、一致するかを比べる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_same_seed_gives_same_result(self):
         first = [_choose(ExplorationStrength.HIGH, FAILING, seed) for seed in SEEDS]
@@ -175,10 +205,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
         self.assertEqual(first, second)
 
     # {
-    #   責務: [test_repeated_failure_enables_exploration_only_with_trigger: 失敗のきっかけがある時だけ探索が起きることを確かめる]
-    #   処理: [LOWで失敗のきっかけを与えた時は1件以上探索し、きっかけが無い時は1件も探索しないことを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_repeated_failure_enables_exploration_only_with_trigger: 失敗のきっかけがある時だけ探索が起きることを確かめる",
+    #   "処理": [
+    #     "LOWで失敗のきっかけを与えた時は1件以上探索し、きっかけが無い時は1件も探索しないことを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_repeated_failure_enables_exploration_only_with_trigger(self):
         with_trigger = [
@@ -191,10 +223,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
         self.assertEqual(sum(result.explored for result in without_trigger), 0)
 
     # {
-    #   責務: [test_stable_progress_and_high_risk_suppress_exploration: 安定した進行と高リスクの時は、きっかけがあっても探索しないことを確かめる]
-    #   処理: [HIGHで失敗のきっかけに安定した進行を足した時と、高リスクを足した時のそれぞれで、全seedで探索せず理由が一致するかを比べる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_stable_progress_and_high_risk_suppress_exploration: 安定した進行と高リスクの時は、きっかけがあっても探索しないことを確かめる",
+    #   "処理": [
+    #     "HIGHで失敗のきっかけに安定した進行を足した時と、高リスクを足した時のそれぞれで、全seedで探索せず理由が一致するかを比べる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_stable_progress_and_high_risk_suppress_exploration(self):
         stable = ExplorationContext(
@@ -217,10 +251,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
                 self.assertEqual(risky_result.reason, REASON_HIGH_RISK)
 
     # {
-    #   責務: [test_repeated_failure_can_try_other_safe_action: 同じ失敗が続く時に、別の安全な行動を試せることを確かめる]
-    #   処理: [HIGHで失敗のきっかけを与え、全seedで探索した結果はすべて安全な別の候補（BまたはC）で、Aを選んでいないことを確かめる。さらに1件以上の別候補があることを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_repeated_failure_can_try_other_safe_action: 同じ失敗が続く時に、別の安全な行動を試せることを確かめる",
+    #   "処理": [
+    #     "HIGHで失敗のきっかけを与え、全seedで探索した結果はすべて安全な別の候補（BまたはC）で、Aを選んでいないことを確かめる。さらに1件以上の別候補があることを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_repeated_failure_can_try_other_safe_action(self):
         results = [_choose(ExplorationStrength.HIGH, FAILING, seed) for seed in SEEDS]
@@ -231,10 +267,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
             self.assertNotEqual(result.action_id, "A")
 
     # {
-    #   責務: [test_weighted_sampling_reaches_each_alternative: 重み付き抽選で窓内の代替候補の両方に届くことを確かめる]
-    #   処理: [HIGHで失敗のきっかけを与え、全seedの結果に、Bを選んだものとCを選んだものの両方が含まれるかを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_weighted_sampling_reaches_each_alternative: 重み付き抽選で窓内の代替候補の両方に届くことを確かめる",
+    #   "処理": [
+    #     "HIGHで失敗のきっかけを与え、全seedの結果に、Bを選んだものとCを選んだものの両方が含まれるかを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_weighted_sampling_reaches_each_alternative(self):
         chosen = {
@@ -244,10 +282,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
         self.assertIn("C", chosen)
 
     # {
-    #   責務: [test_unsafe_or_disallowed_candidates_are_never_chosen: 安全でない候補・許可外・窓外の候補を、多数のseedでも選ばないことを確かめる]
-    #   処理: [BLOCK、SUSPICIOUS、許可外、危険、信頼度不足、安全判定の欠損、窓外の各候補を、安全なA・Bと一緒に入れ、HIGHの失敗のきっかけで全seedを回し、選んだ行動がAかBだけであることを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_unsafe_or_disallowed_candidates_are_never_chosen: 安全でない候補・許可外・窓外の候補を、多数のseedでも選ばないことを確かめる",
+    #   "処理": [
+    #     "BLOCK、SUSPICIOUS、許可外、危険、信頼度不足、安全判定の欠損、窓外の各候補を、安全なA・Bと一緒に入れ、HIGHの失敗のきっかけで全seedを回し、選んだ行動がAかBだけであることを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_unsafe_or_disallowed_candidates_are_never_chosen(self):
         candidates = [
@@ -309,10 +349,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
                 self.assertIn(result.action_id, {"A", "B"})
 
     # {
-    #   責務: [test_no_eligible_alternative_returns_baseline: 窓内に代替の安全な候補が無ければ元の選択を返すことを確かめる]
-    #   処理: [Bを安全でない（BLOCK）にして、HIGHの失敗のきっかけで全seedを回し、すべてAを返し探索しないことを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_no_eligible_alternative_returns_baseline: 窓内に代替の安全な候補が無ければ元の選択を返すことを確かめる",
+    #   "処理": [
+    #     "Bを安全でない（BLOCK）にして、HIGHの失敗のきっかけで全seedを回し、すべてAを返し探索しないことを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_no_eligible_alternative_returns_baseline(self):
         candidates = [_cand("A"), _cand("B")]
@@ -335,10 +377,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
                 self.assertIn(result.reason, {REASON_NOT_DRAWN, REASON_NO_ALTERNATIVE})
 
     # {
-    #   責務: [test_ineligible_baseline_returns_no_action_even_when_off: 元の選択が適格でなければ、強さに関係なく何も選ばないことを確かめる]
-    #   処理: [Aを危険な候補にして、OFFとHIGHの両方でaction_idがNoneで理由がbaseline_ineligibleになるかを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_ineligible_baseline_returns_no_action_even_when_off: 元の選択が適格でなければ、強さに関係なく何も選ばないことを確かめる",
+    #   "処理": [
+    #     "Aを危険な候補にして、OFFとHIGHの両方でaction_idがNoneで理由がbaseline_ineligibleになるかを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_ineligible_baseline_returns_no_action_even_when_off(self):
         candidates = [_cand("A", dangerous=True), _cand("B")]
@@ -360,10 +404,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
                 self.assertEqual(result.reason, REASON_BASELINE_INELIGIBLE)
 
     # {
-    #   責務: [test_result_reports_reason_seed_and_policy_version: 結果が理由・seed・方針の版・強さを含むことを確かめる]
-    #   処理: [seed 7でHIGHの失敗のきっかけを与え、seed・方針の版・強さが一致し、理由が既知の固定値であることを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_result_reports_reason_seed_and_policy_version: 結果が理由・seed・方針の版・強さを含むことを確かめる",
+    #   "処理": [
+    #     "seed 7でHIGHの失敗のきっかけを与え、seed・方針の版・強さが一致し、理由が既知の固定値であることを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_result_reports_reason_seed_and_policy_version(self):
         result = _choose(ExplorationStrength.HIGH, FAILING, 7)
@@ -373,10 +419,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
         self.assertIn(result.reason, KNOWN_REASONS)
 
     # {
-    #   責務: [test_invalid_inputs_raise_value_error: 不正な入力を推測で進めず例外にすることを確かめる]
-    #   処理: [baseline欠落、ID重複、候補数超過、seedのboolと文字列、min_reliabilityのNaNと範囲外、強さの型違い、有効度の非有限値のそれぞれで、ValueErrorになるかを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_invalid_inputs_raise_value_error: 不正な入力を推測で進めず例外にすることを確かめる",
+    #   "処理": [
+    #     "baseline欠落、ID重複、候補数超過、seedのboolと文字列、min_reliabilityのNaNと範囲外、強さの型違い、有効度の非有限値のそれぞれで、ValueErrorになるかを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_invalid_inputs_raise_value_error(self):
         base = _standard_fixture()
@@ -449,10 +497,12 @@ class ExplorationRandomizerTest(unittest.TestCase):
                     call()
 
     # {
-    #   責務: [test_context_rejects_invalid_values: 探索のきっかけの値が不正なら作れないことを確かめる]
-    #   処理: [負の失敗回数と、真偽値でない高リスクの指定でExplorationContextを作り、ValueErrorになるかを確かめる]
-    #   引数: [なし]
-    #   戻り値: [なし]
+    #   "責務": "test_context_rejects_invalid_values: 探索のきっかけの値が不正なら作れないことを確かめる",
+    #   "処理": [
+    #     "負の失敗回数と、真偽値でない高リスクの指定でExplorationContextを作り、ValueErrorになるかを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_context_rejects_invalid_values(self):
         with self.assertRaises(ValueError):

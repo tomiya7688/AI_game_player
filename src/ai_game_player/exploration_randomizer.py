@@ -26,8 +26,13 @@ REASON_EXPLORED = "explored"
 
 
 # {
-#   責務: [ExplorationStrength: 探索の最大許容量を4段階で表す。確率そのものではない]
-#   フィールド: [OFF: 探索しない, LOW: 失敗や反復の時だけ小さく探索する（既定）, STANDARD: 通常の探索, HIGH: 安全な候補の中で広く探索する]
+#   "責務": "ExplorationStrength: 探索の最大許容量を4段階で表す。確率そのものではない",
+#   "フィールド": [
+#     "OFF: 探索しない",
+#     "LOW: 失敗や反復の時だけ小さく探索する（既定）",
+#     "STANDARD: 通常の探索",
+#     "HIGH: 安全な候補の中で広く探索する"
+#   ]
 # }
 class ExplorationStrength(str, Enum):
     OFF = "OFF"
@@ -41,8 +46,12 @@ DEFAULT_STRENGTH = ExplorationStrength.LOW
 
 
 # {
-#   責務: [StrengthPolicy: 強さ1段階ごとの探索の上限を表す]
-#   フィールド: [probability_ceiling: きっかけがある時の探索確率の上限（0から1）, score_window: 最大有効度からこの差以内の候補だけを探索対象にする, temperature: softmax抽選の温度（正の値）]
+#   "責務": "StrengthPolicy: 強さ1段階ごとの探索の上限を表す",
+#   "フィールド": [
+#     "probability_ceiling: きっかけがある時の探索確率の上限（0から1）",
+#     "score_window: 最大有効度からこの差以内の候補だけを探索対象にする",
+#     "temperature: softmax抽選の温度（正の値）"
+#   ]
 # }
 @dataclass(frozen=True)
 class StrengthPolicy:
@@ -61,8 +70,14 @@ STRENGTH_POLICIES: Mapping[ExplorationStrength, StrengthPolicy] = {
 
 
 # {
-#   責務: [ExplorationContext: 探索を増やすか減らすかを決める事実を保持する]
-#   フィールド: [repeated_failures: 同じ行動で連続して失敗した回数, no_effect_streak: 行動したのに変化が無かった連続回数, high_risk: 高リスクまたは取り消せない行動の判断か, stable_progress: 進行が安定しているか, failed_action_ids: 最近失敗した行動ID]
+#   "責務": "ExplorationContext: 探索を増やすか減らすかを決める事実を保持する",
+#   "フィールド": [
+#     "repeated_failures: 同じ行動で連続して失敗した回数",
+#     "no_effect_streak: 行動したのに変化が無かった連続回数",
+#     "high_risk: 高リスクまたは取り消せない行動の判断か",
+#     "stable_progress: 進行が安定しているか",
+#     "failed_action_ids: 最近失敗した行動ID"
+#   ]
 # }
 @dataclass(frozen=True)
 class ExplorationContext:
@@ -91,8 +106,15 @@ class ExplorationContext:
 
 
 # {
-#   責務: [ExplorationResult: 選択の結果と、探索したかどうか・理由・再現に必要な値を呼び出し元へ返す]
-#   フィールド: [action_id: 選んだ行動ID（実行しない時はNone）, explored: 元の選択と違う行動を選んだか, reason: 固定の理由, seed: 使った乱数の種, policy_version: 使った方針の版, strength: 使った強さの値]
+#   "責務": "ExplorationResult: 選択の結果と、探索したかどうか・理由・再現に必要な値を呼び出し元へ返す",
+#   "フィールド": [
+#     "action_id: 選んだ行動ID（実行しない時はNone）",
+#     "explored: 元の選択と違う行動を選んだか",
+#     "reason: 固定の理由",
+#     "seed: 使った乱数の種",
+#     "policy_version: 使った方針の版",
+#     "strength: 使った強さの値"
+#   ]
 # }
 @dataclass(frozen=True)
 class ExplorationResult:
@@ -105,10 +127,20 @@ class ExplorationResult:
 
 
 # {
-#   責務: [exploration_probability: 今回の判断で探索確率と、その理由を決める]
-#   処理: [OFFなら0。高リスク・安定した進行なら0で抑制する。きっかけ（失敗・無効果の回数）が0なら0。それ以外は強さの確率の上限を返す]
-#   引数: [strength: 探索の強さ, context: 探索を増減する事実]
-#   戻り値: [tuple[float, str]: 探索確率（0から1）と、確率が0の時の理由（確率が正なら理由は空文字）]
+#   "責務": "exploration_probability: 今回の判断で探索確率と、その理由を決める",
+#   "処理": [
+#     "OFFなら0。",
+#     "高リスク・安定した進行なら0で抑制する。",
+#     "きっかけ（失敗・無効果の回数）が0なら0。",
+#     "それ以外は強さの確率の上限を返す。"
+#   ],
+#   "引数": [
+#     "strength: 探索の強さ",
+#     "context: 探索を増減する事実"
+#   ],
+#   "戻り値": [
+#     "tuple[float, str]: 探索確率（0から1）と、確率が0の時の理由（確率が正なら理由は空文字）"
+#   ]
 # }
 def exploration_probability(
     strength: ExplorationStrength, context: ExplorationContext
@@ -125,11 +157,32 @@ def exploration_probability(
 
 
 # {
-#   責務: [choose_exploration: 元の選択（baseline）を、安全で有効な候補の中で探索するか決め、選んだ行動を返す]
-#   処理: [入力を検査して不正なら例外にする。baselineが適格でなければ何も選ばない。適格な候補をallowedとsafetyとdangerousとmin_reliabilityで絞る。OFFやきっかけ無しや抑制ならbaselineを返す。乱数で探索するか決め、探索するなら最大有効度から窓内の候補を、softmaxと失敗の係数の重みで抽選する。抽選の結果がbaselineならbaselineを返す]
-#   引数: [candidates: 行動候補の一覧（最大MAX_CANDIDATES件）, baseline_action_id: 元の選択の行動ID, allowed_action_ids: 許可された行動IDの集合, safety: 行動IDごとの安全判定, scores: 行動IDごとの有効度（大きいほど良い）。欠損の行動は適格にならない, strength: 探索の強さ（既定LOW）, context: 探索を増減する事実, min_reliability: 候補のconfidenceがこれ未満なら選ばない（0から1）, seed: 乱数の種（bool不可）]
-#   戻り値: [ExplorationResult: 選んだ行動ID（選べない時はNone）と、探索の有無・理由・seed・方針の版・強さ]
-#   エラー: [ValueError: 入力が不正な時（候補にないbaseline、行動IDの重複、候補数の超過、seedがint以外またはbool、min_reliabilityが範囲外、強さが型違い、有効度が有限でない値）]
+#   "責務": "choose_exploration: 元の選択（baseline）を、安全で有効な候補の中で探索するか決め、選んだ行動を返す",
+#   "処理": [
+#     "入力を検査して不正なら例外にする。",
+#     "baselineが適格でなければ何も選ばない。",
+#     "適格な候補をallowedとsafetyとdangerousとmin_reliabilityで絞る。",
+#     "OFFやきっかけ無しや抑制ならbaselineを返す。",
+#     "乱数で探索するか決め、探索するなら最大有効度から窓内の候補を、softmaxと失敗の係数の重みで抽選する。",
+#     "抽選の結果がbaselineならbaselineを返す。"
+#   ],
+#   "引数": [
+#     "candidates: 行動候補の一覧（最大MAX_CANDIDATES件）",
+#     "baseline_action_id: 元の選択の行動ID",
+#     "allowed_action_ids: 許可された行動IDの集合",
+#     "safety: 行動IDごとの安全判定",
+#     "scores: 行動IDごとの有効度（大きいほど良い）。欠損の行動は適格にならない",
+#     "strength: 探索の強さ（既定LOW）",
+#     "context: 探索を増減する事実",
+#     "min_reliability: 候補のconfidenceがこれ未満なら選ばない（0から1）",
+#     "seed: 乱数の種（bool不可）"
+#   ],
+#   "戻り値": [
+#     "ExplorationResult: 選んだ行動ID（選べない時はNone）と、探索の有無・理由・seed・方針の版・強さ"
+#   ],
+#   "エラー": [
+#     "ValueError: 入力が不正な時（候補にないbaseline、行動IDの重複、候補数の超過、seedがint以外またはbool、min_reliabilityが範囲外、強さが型違い、有効度が有限でない値）"
+#   ]
 # }
 def choose_exploration(
     candidates: Sequence[ActionCandidate],
@@ -225,10 +278,20 @@ def choose_exploration(
 
 
 # {
-#   責務: [_result: 選択結果の型を、方針の版と一緒に組み立てる]
-#   処理: [固定の方針の版と強さの値を添えてExplorationResultを作る]
-#   引数: [action_id: 選んだ行動ID（Noneは選べない）, explored: 探索したか, reason: 固定の理由, seed: 乱数の種, strength: 探索の強さ]
-#   戻り値: [ExplorationResult: 組み立てた結果]
+#   "責務": "_result: 選択結果の型を、方針の版と一緒に組み立てる",
+#   "処理": [
+#     "固定の方針の版と強さの値を添えてExplorationResultを作る"
+#   ],
+#   "引数": [
+#     "action_id: 選んだ行動ID（Noneは選べない）",
+#     "explored: 探索したか",
+#     "reason: 固定の理由",
+#     "seed: 乱数の種",
+#     "strength: 探索の強さ"
+#   ],
+#   "戻り値": [
+#     "ExplorationResult: 組み立てた結果"
+#   ]
 # }
 def _result(
     action_id: str | None,
