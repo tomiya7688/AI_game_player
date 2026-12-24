@@ -1,3 +1,6 @@
+## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
+
+- `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。
 ## 2026-12-24 クリック候補の操作点を領域の内側から一点決める純粋な解決器を追加（Issue #392）
 
 - `bbox` と除外矩形と `seed` から、領域の縁を避けた内側の一点を決める `resolve_click_point` を追加した。bbox を持つ候補は中央 x/y へ縮退させず、bbox の無い候補は既存の x/y を互換として返す。不正・狭い・領域外・安全な点が無い場合は `blocked` で止める。入力・実クリック・SafetyGuard・Trace・既存の中央固定経路は未接続。[設計](design/issue-392-click-target.md)。
