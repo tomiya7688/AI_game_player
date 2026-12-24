@@ -107,6 +107,7 @@
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-384-condition-list.md`](../doc/design/issue-384-condition-list.md) | Issue 384 Condition List Core: 終了・再起動ルールを versioned list として評価する | 範囲外: 曖昧画面の認識本体（385）、プロセス起動・再起動本体（386）、GUI エディタ（387）、SafetyGuard、ファイルの読み書き、ネットワーク送信。 | - | - |
 | [`doc/design/issue-385-fuzzy-condition.md`](../doc/design/issue-385-fuzzy-condition.md) | Issue 385 Fuzzy Screen Condition Matcher: 曖昧な画面条件を3値で判定する | 入力はScreenConditionとScreenObservation、任意のSceneCandidateです。 | - | - |
+| [`doc/design/issue-386-transition-actions.md`](../doc/design/issue-386-transition-actions.md) | Issue 386 Transition Actions: 条件成立時の完了・停止・再起動を安全に実行する | 入力はexecute(action, rule_id)だけです。 | - | - |
 | [`doc/design/issue-389-motion-profile.md`](../doc/design/issue-389-motion-profile.md) | Issue 389 Player Input Motion Profile（共通契約と時間列への展開） | マウスとキーボードの操作感（速さ、加減速、押下時間、連打の間隔）を、1つの版付きの設定にまとめる契約を作ります。 | #388 | 2026-12-25 |
 | [`doc/design/issue-391-timed-keys.md`](../doc/design/issue-391-timed-keys.md) | Issue 391 キー入力を時間構造つきで実行する | これまでのWindowsInputExecutorは、hold_secondsが無いとキーを押した直後に離していました。 | #388 | 2026-12-24 |
 | [`doc/design/issue-392-click-target.md`](../doc/design/issue-392-click-target.md) | Issue 392 クリック候補を操作可能領域として扱う Click Target Resolver（最初のスライス） | ボタンを認識した後に、機械的に矩形中央を押すのではなく、領域の内側の安全な位置を一点選ぶ土台を作る。 | - | - |

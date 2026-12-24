@@ -1,3 +1,6 @@
+## 2026-12-25 終了・再起動の行動を安全に実行するTransition Executorを追加（Issue #386）
+
+- `session_transition_executor.py`で`COMPLETE` / `STOP` / `RESTART_SESSION` / `RESTART_APP`を実行する状態遷移を追加し、入力の解放とSessionの終了を確認してからprocess操作へ進み、対象を再検証してから入力を許可する。再起動には回数と時間の予算がある。実process・実window・実入力のAdapter、Launch Profileの保存、`GameSessionController`への接続は未実装。試験はfakeだけ。[設計](design/issue-386-transition-actions.md)。
 ## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
 
 - `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。
