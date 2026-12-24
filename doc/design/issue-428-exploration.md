@@ -63,7 +63,7 @@ choose_exploration(
   - `context`: `ExplorationContext`。探索のきっかけ・抑制の事実。
   - `min_reliability`: 0から1の値。これ未満の候補は選ばない。
   - `seed`: `int`（bool不可）。乱数の種。
-- 戻り値: `ExplorationResult`（`action_id: str | None`、`explored: bool`、`reason: str`、`seed: int`、`policy_version: str`）。
+- 戻り値: `ExplorationResult`（`action_id: str | None`、`explored: bool`、`reason: str`、`seed: int`、`policy_version: str`、`strength: str`）。
 
 ### 上限
 
