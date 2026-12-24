@@ -19,25 +19,25 @@ from ai_game_player.ui.shell import ShellState
 
 
 # {
-#   責務: [FakeScheduler: loopの予約と取消を記録する]
-#   フィールド: [pending: 予約tokenごとのcallback]
+#   "責務": "FakeScheduler: loopの予約と取消を記録する",
+#   "フィールド": "pending: 予約tokenごとのcallback"
 # }
 class FakeScheduler:
     # {
-    #   責務: [__init__: 空の予約表を作る]
-    #   処理: [予約表と連番を初期化する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "__init__: 空の予約表を作る",
+    #   "処理": "予約表と連番を初期化する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def __init__(self):
         self.pending = {}
         self._next = 0
 
     # {
-    #   責務: [schedule: callbackを予約する]
-    #   処理: [連番tokenへcallbackを登録する]
-    #   引数: [delay_ms: 待ち時間, callback: 実行する処理]
-    #   戻り値: [int: 予約token]
+    #   "責務": "schedule: callbackを予約する",
+    #   "処理": "連番tokenへcallbackを登録する",
+    #   "引数": "delay_ms: 待ち時間, callback: 実行する処理",
+    #   "戻り値": "int: 予約token"
     # }
     def schedule(self, delay_ms, callback):
         self._next += 1
@@ -45,19 +45,19 @@ class FakeScheduler:
         return self._next
 
     # {
-    #   責務: [cancel: 予約を取り消す]
-    #   処理: [tokenを予約表から除く]
-    #   引数: [token: 予約token]
-    #   戻り値: []
+    #   "責務": "cancel: 予約を取り消す",
+    #   "処理": "tokenを予約表から除く",
+    #   "引数": "token: 予約token",
+    #   "戻り値": []
     # }
     def cancel(self, token):
         self.pending.pop(token, None)
 
     # {
-    #   責務: [run_pending: 予約済みのcallbackを実行する]
-    #   処理: [現在の予約を取り出して順に呼ぶ]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "run_pending: 予約済みのcallbackを実行する",
+    #   "処理": "現在の予約を取り出して順に呼ぶ",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def run_pending(self):
         pending, self.pending = self.pending, {}
@@ -66,10 +66,10 @@ class FakeScheduler:
 
 
 # {
-#   責務: [_make_looping_application: 実Controllerで連続実行中のApplicationを組み立てる]
-#   処理: [UIを作らずにControllerとApplicationの停止・step処理を接続し、実入力modeで連続実行を始める]
-#   引数: []
-#   戻り値: [tuple: ApplicationとFakeScheduler]
+#   "責務": "_make_looping_application: 実Controllerで連続実行中のApplicationを組み立てる",
+#   "処理": "UIを作らずにControllerとApplicationの停止・step処理を接続し、実入力modeで連続実行を始める",
+#   "引数": [],
+#   "戻り値": "tuple: ApplicationとFakeScheduler"
 # }
 def _make_looping_application():
     app = Application.__new__(Application)
@@ -90,6 +90,10 @@ def _make_looping_application():
     return app, scheduler
 
 
+# {
+#   "責務": "ApplicationStopPathTests: F12・Escape・対象喪失の停止がController経路で効くことを検証する",
+#   "フィールド": []
+# }
 class ApplicationStopPathTests(unittest.TestCase):
     def test_f12_stops_the_controller_loop_and_cancels_the_timer(self):
         app, scheduler = _make_looping_application()
