@@ -9,7 +9,7 @@ Decision-Gaps: none
 ## 要約
 
 - 目的: Windows CIの `kadoka_wgc_capture_test` が間欠的に失敗する原因を特定できるようにします。
-- 状態: 失敗する段階は特定しました。失敗するAPIとHRESULTは未特定です。診断の出力を追加しました。
+- 状態: 診断の追加後に、失敗するAPIとHRESULTを確認しました。続きは[Issue #1123の設計](issue-1123-wgc-capture-flaky.md)に書きます。
 - 最終確認日: 2026-12-24
 - 関連: `native/src/wgc_capture.cpp`、`native/tests/wgc_capture_test.cpp`、`.github/workflows/language-ci.yml`
 
@@ -55,7 +55,7 @@ access violationは、worker threadの終了後、`DestroyWindow` の完了を�
 
 ## 次の手順
 
-次に失敗したCIログの `WGC operation` の行を読み、失敗した段階に合わせて実装か試験を直します。
+[Issue #1123の設計](issue-1123-wgc-capture-flaky.md)に移しました。
 
 ## 検証
 
