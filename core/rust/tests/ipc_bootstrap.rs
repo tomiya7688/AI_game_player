@@ -15,8 +15,8 @@ use std::time::{Duration, Instant};
 
 use ai_game_player_core::bootstrap::{self, launch, receive, LaunchKey, LaunchedCore};
 use ai_game_player_core::ipc_auth::{
-    authenticate, from_hex, mac, to_hex, verify_mac, Authorized, Binding, Channels, IpcAuthority,
-    OsEntropy, PipeConnection, Secret, Side, SystemClock,
+    authenticate, from_hex, mac, to_hex, verify_mac, AuthError, Authorized, Binding, Channels,
+    IpcAuthority, OsEntropy, PipeConnection, Secret, Side, SystemClock,
 };
 use ai_game_player_core::ipc_windows::{
     pipe_name, BootNonce, Channel as PipeKind, LogonSid, PipePair, CLIENT_ACCESS,
@@ -26,12 +26,17 @@ use ai_game_player_core::protocol::{
     Message, RequestStop, Role, U64Text, WireId,
 };
 use ai_game_player_core::runtime_state::CoreTick;
-use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY};
-use windows_sys::Win32::System::Pipes::CreatePipe;
+use windows_sys::Win32::Foundation::{
+    SetHandleInformation, ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY, HANDLE_FLAG_INHERIT,
+};
+use windows_sys::Win32::System::Console::{GetStdHandle, STD_OUTPUT_HANDLE};
+use windows_sys::Win32::System::Pipes::{CreatePipe, PeekNamedPipe};
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessHandleCount};
 
 const NONCE_ARGUMENT: &str = "--pipe-nonce";
 const CRASH_ARGUMENT: &str = "--crash";
+const UNLISTED_ARGUMENT: &str = "--unlisted-handle";
+const MARKER: &[u8] = b"unlisted-marker";
 // 失敗時に無期限で待たないための上限。合否は時間に依存しない。
 const PATIENCE_MS: u32 = 60_000;
 
@@ -62,8 +67,10 @@ fn argument(name: &str) -> Option<String> {
 //   "責務": "子processとして起動された時だけCoreの役を行う",
 //   "処理": [
 //     "通常の試験実行では何もしない",
+//     "標準handleが無いことと、一覧に無いhandleが継承されないことを確認する",
 //     "継承handleから鍵を受け取り、秘密がargvと環境変数に無いことを確認する",
-//     "2系統を認証し、STOPを認可する。失敗はpanicで終了codeにする"
+//     "2系統を認証し、STOPを認可する",
+//     "controlを切断して旧stopの失効を確認し、新しいsessionを認証する。失敗はpanicで終了codeにする"
 //   ],
 //   "引数": {},
 //   "戻り値": []
@@ -74,6 +81,11 @@ fn core_child() {
         return;
     };
     let handle: u64 = handle.parse().unwrap();
+    // SAFETY: 引数は定数で、戻り値は比較だけに使う。
+    assert!(unsafe { GetStdHandle(STD_OUTPUT_HANDLE) }.is_null());
+    if let Some(unlisted) = argument(UNLISTED_ARGUMENT) {
+        assert!(!holds_marker(unlisted.parse().unwrap()));
+    }
     // SAFETY: 親のlaunchがこのhandleを継承させ、起動後にここで1回だけ受け取る。
     let received = unsafe { receive(handle) }.unwrap();
     let visible: String = std::env::args()
@@ -112,6 +124,54 @@ fn core_child() {
         .authorize(&mut stop, &request, CoreTick(0))
         .unwrap();
     assert!(matches!(authorized, Authorized::Command(_)));
+
+    pair.control.disconnect();
+    let old_session = control.session_id().clone();
+    assert!(
+        authority
+            .lock()
+            .unwrap()
+            .disconnect(control)
+            .session_revoked
+    );
+    assert_eq!(
+        authority
+            .lock()
+            .unwrap()
+            .authorize(&mut stop, &request, CoreTick(0)),
+        Err(AuthError::Revoked)
+    );
+    pair.control.accept(deadline).unwrap();
+    let next = authenticate(
+        &mut PipeConnection::control(&mut pair.control),
+        &authority,
+        &SystemClock,
+    )
+    .unwrap();
+    assert_ne!(next.session_id(), &old_session);
+}
+
+// {
+//   "責務": "指定の番号が目印入りのpipeかを調べる",
+//   "処理": ["pipeで、待たずに読める内容が目印と一致するかを見る"],
+//   "引数": {"handle": "親が一覧に入れなかったhandleの番号"},
+//   "戻り値": {"found": "継承されていればtrue"}
+// }
+fn holds_marker(handle: u64) -> bool {
+    let mut bytes = [0_u8; MARKER.len()];
+    let mut read = 0;
+    // SAFETY: PeekNamedPipeは無効な番号やpipe以外では失敗を返し、handleを消費しない。
+    let ok = unsafe {
+        PeekNamedPipe(
+            handle as usize as *mut _,
+            bytes.as_mut_ptr().cast(),
+            bytes.len() as u32,
+            &mut read,
+            null_mut(),
+            null_mut(),
+        )
+    };
+    ok != 0 && read as usize == bytes.len() && bytes == MARKER
 }
 
 // {
@@ -224,11 +284,11 @@ fn envelope(message: Message, from: Option<&Envelope>, sequence: u64) -> Envelop
 // {
 //   "責務": "client側のhandshakeを行い、serverも秘密を持つことを確認する",
 //   "処理": ["HELLOを送り、server MACを検証してAUTHを送る"],
-//   "引数": {"pipe": "接続", "channel": "系統", "join": "参加先"},
+//   "引数": {"pipe": "接続", "channel": "系統", "join": "参加先", "nonce": "client nonceの値"},
 //   "戻り値": {"ok": "AUTH_OK"}
 // }
-fn handshake(pipe: &mut File, channel: Channel, join: Option<Hex32>) -> Envelope {
-    let client_nonce = [if join.is_some() { 2 } else { 1 }; 32];
+fn handshake(pipe: &mut File, channel: Channel, join: Option<Hex32>, nonce: u8) -> Envelope {
+    let client_nonce = [nonce; 32];
     let hello = Message::Hello(Hello {
         client_nonce: Hex64::try_from(to_hex(&client_nonce)).unwrap(),
         role: Role::Control,
@@ -266,7 +326,11 @@ fn handshake(pipe: &mut File, channel: Channel, join: Option<Hex32>) -> Envelope
 #[test]
 // {
 //   "責務": "継承した鍵で子のCoreと起動元が相互認証できることを確認する",
-//   "処理": ["2系統を認証してSTOPを送り、子の終了code 0を確認する"],
+//   "処理": [
+//     "一覧に無い継承可能pipeを用意して子を起動する",
+//     "2系統を認証してSTOPを送る",
+//     "controlを開き直して新しいsessionになることと、子の終了code 0を確認する"
+//   ],
 //   "引数": {},
 //   "戻り値": []
 // }
@@ -274,16 +338,35 @@ fn inherited_bootstrap_authenticates_the_launching_process() {
     let _serial = serial();
     let mut nonce = [0; 16];
     getrandom::fill(&mut nonce).unwrap();
-    let core = spawn(nonce, [0x11; 16], &[]);
+    let unlisted = pipe_with(MARKER);
+    // SAFETY: 所有中のhandleに継承flagを付けるだけ。
+    assert_ne!(
+        unsafe {
+            SetHandleInformation(
+                unlisted.as_raw_handle(),
+                HANDLE_FLAG_INHERIT,
+                HANDLE_FLAG_INHERIT,
+            )
+        },
+        0
+    );
+    let number = (unlisted.as_raw_handle() as usize).to_string();
+    assert!(holds_marker(number.parse().unwrap()));
+    let core = spawn(nonce, [0x11; 16], &[UNLISTED_ARGUMENT, &number]);
     let mut control = open(nonce, PipeKind::Control);
-    let ok = handshake(&mut control, Channel::Control, None);
+    let ok = handshake(&mut control, Channel::Control, None, 1);
     let mut stop = open(nonce, PipeKind::Stop);
-    let stop_ok = handshake(&mut stop, Channel::Stop, ok.session_id.clone());
+    let stop_ok = handshake(&mut stop, Channel::Stop, ok.session_id.clone(), 2);
     assert_eq!(stop_ok.session_id, ok.session_id);
     let request = Message::RequestStop(RequestStop {
         reason_code: Code::try_from("user".to_owned()).unwrap(),
     });
     send(&mut stop, &envelope(request, Some(&stop_ok), 3));
+    drop(control);
+    // 子がacceptし直すまではERROR_PIPE_BUSYになり、openが再試行する。
+    let mut control = open(nonce, PipeKind::Control);
+    let next = handshake(&mut control, Channel::Control, None, 3);
+    assert_ne!(next.session_id, ok.session_id);
     assert_eq!(core.wait(PATIENCE_MS).unwrap(), Some(0));
 }
 

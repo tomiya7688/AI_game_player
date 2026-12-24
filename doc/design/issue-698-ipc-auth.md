@@ -62,6 +62,7 @@ flowchart LR
 1. 子の起動より前にrecordを書いて書込み端を閉じます。Coreの読込みは待ちません。
 2. bootstrapが起動引数へ足すのはhandle番号だけです。パイプ名の非秘密の乱数は、launcherが引数で渡し`BootNonce::from_bytes`で使います。秘密はargv、環境変数、disk、logへ出しません。
 3. Coreは受け取ったhandleを非継承にし、読み終えたpipeを閉じます。
+4. 子の標準handleは無しにします。Coreの出力は子の側で別に用意します。
 
 ### handshake
 
@@ -149,6 +150,23 @@ crates.ioから取得し、`=`で版を固定します。
 | sha2 | 0.11.3 | SHA-256 |
 | getrandom | 0.4.4 | OSの乱数 |
 
+次は上の3件の推移依存です。版は`Cargo.lock`で固定します。
+
+| crate | 版 |
+|---|---|
+| block-buffer | 0.12.3 |
+| cfg-if | 1.0.5 |
+| cmov | 0.5.4 |
+| const-oid | 0.10.3 |
+| cpufeatures | 0.3.2 |
+| crypto-common | 0.2.2 |
+| ctutils | 0.4.9 |
+| digest | 0.11.3 |
+| hybrid-array | 0.4.16 |
+| libc | 0.2.192 |
+| r-efi | 7.2.0 |
+| typenum | 1.20.1 |
+
 ## テスト
 
 goldenは[fixture](../../core/rust/tests/fixtures/ipc_auth_v1_golden.json)に置き、QtとRustで共用します。
@@ -175,7 +193,8 @@ cargo test --locked
 | transportを通す認証と失敗時の切断 | `authenticate_closes_the_connection_on_failure` |
 | 秘密の非表示 | `debug_output_never_contains_the_secret` |
 | recordの不足と余り | `bootstrap_records_are_strict` |
-| 実際の子processへの継承と相互認証 | `inherited_bootstrap_authenticates_the_launching_process` |
+| stopだけの切断で停止し、sessionは残る | `losing_the_stop_channel_latches_but_keeps_the_session` |
+| 実際の子processへの継承と相互認証、一覧外handleの非継承、切断後の再接続と失効 | `inherited_bootstrap_authenticates_the_launching_process` |
 | EOFと途中終了 | `bootstrap_eof_and_child_crash_grant_nothing` |
 
 ## 残件
@@ -185,6 +204,7 @@ cargo test --locked
 - pipeは系統ごとに1 instanceです。workerが`control`を使うとUIと同時に接続できません。worker用の経路は後続で決めます。
 - 同じprocessの別threadが、handle一覧を使わずに子を起動すると、継承可能なhandleが漏れる可能性があります。本番のlauncherは全ての起動で一覧を指定してください。
 - 秘密をmemoryから消去する処理は入れていません。
+- `ipc_bootstrap`の認証だけは、製品の2秒の期限を実時間で使います。期限の境界は偽の時計の試験で確認します。
 
 ## 完了条件
 

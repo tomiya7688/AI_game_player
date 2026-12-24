@@ -766,6 +766,61 @@ fn each_role_and_channel_has_its_own_allow_list() {
 
 #[test]
 // {
+//   "責務": "stopだけの切断がsessionを残したまま停止をlatchすることを確認する",
+//   "処理": ["Rearm後にstopを切断し、ticketの失効とRearm拒否とcontrolの認可継続を見る"],
+//   "引数": {},
+//   "戻り値": []
+// }
+fn losing_the_stop_channel_latches_but_keeps_the_session() {
+    let mut authority = authority(FakeEntropy::default());
+    let mut control = connect(&mut authority, Role::Control, Channel::Control, None, 1).unwrap();
+    let session = Some(control.session_id().clone());
+    let stop = connect(
+        &mut authority,
+        Role::Control,
+        Channel::Stop,
+        session.clone(),
+        2,
+    )
+    .unwrap();
+    let mut state = State::new(control.boot_id().clone(), control.session_id().clone());
+    state = set_channel(&state, Channel::Control, true).state;
+    state = set_channel(&state, Channel::Stop, true).state;
+    let mut sequence = 3;
+    let mut apply = |authority: &mut IpcAuthority<FakeEntropy>, state: &State, message| {
+        let mut request = envelope(message, session.clone(), sequence);
+        request.correlation_id = WireId::try_from(format!("c-{sequence}")).unwrap();
+        request.run_generation = U64Text(state.run_generation);
+        sequence += 1;
+        match authority.authorize(&mut control, &request, CoreTick(0)) {
+            Ok(Authorized::Command(command)) => transition(state, &command, CoreTick(0)),
+            other => panic!("not a command: {other:?}"),
+        }
+    };
+    let rearm = |state: &State| {
+        Message::RequestRearm(RequestRearm {
+            ticket_id: state.tickets[0].id.clone(),
+            expected_stop_sequence: U64Text(state.stop_sequence),
+        })
+    };
+    let issued = apply(&mut authority, &state, requests()[2].clone()).state;
+    let armed = apply(&mut authority, &issued, rearm(&issued)).state;
+    assert!(armed.armed);
+    let ticketed = apply(&mut authority, &armed, requests()[2].clone()).state;
+
+    let gone = authority.disconnect(stop);
+    assert!(!gone.session_revoked);
+    let stopped = set_channel(&ticketed, gone.channel, false).state;
+    assert!(stopped.stop_latched && !stopped.armed && stopped.tickets.is_empty());
+    let issued = apply(&mut authority, &stopped, requests()[2].clone()).state;
+    let refused = apply(&mut authority, &issued, rearm(&issued));
+    assert!(refused.events.contains(&Event::Rejected {
+        reason: Reason::NotConnected
+    }));
+}
+
+#[test]
+// {
 //   "責務": "stop未接続のRearm拒否、片側切断の停止と失効を状態機械とつないで確認する",
 //   "処理": [
 //     "controlだけではRearmがNotConnected、両方でRearmできる",

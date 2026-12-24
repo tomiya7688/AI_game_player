@@ -20,7 +20,7 @@ use windows_sys::Win32::System::Threading::{
     GetProcessId, GetProcessTimes, InitializeProcThreadAttributeList, TerminateProcess,
     UpdateProcThreadAttribute, WaitForSingleObject, EXTENDED_STARTUPINFO_PRESENT,
     LPPROC_THREAD_ATTRIBUTE_LIST, PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION,
-    PROC_THREAD_ATTRIBUTE_HANDLE_LIST, STARTUPINFOEXW,
+    PROC_THREAD_ATTRIBUTE_HANDLE_LIST, STARTF_USESTDHANDLES, STARTUPINFOEXW,
 };
 
 use super::{encode, parse, Error, Record, HANDLE_ARGUMENT, MAX_BYTES};
@@ -333,6 +333,7 @@ impl Drop for Attributes {
 //     "相手handleの継承可能な複製と生成時刻を用意する",
 //     "recordを書いて書込み端を閉じてから起動する",
 //     "STARTUPINFOEXの一覧に読取り端と相手handleだけを入れる",
+//     "子の標準handleは無しにする",
 //     "起動引数の末尾にhandle番号だけを足す"
 //   ],
 //   "引数": {"program": "実行file", "arguments": "秘密を含まない引数", "boot": "Core起動ID", "keys": "1件か2件"},
@@ -426,6 +427,8 @@ pub fn launch(
     let mut startup: STARTUPINFOEXW = unsafe { std::mem::zeroed() };
     startup.StartupInfo.cb = std::mem::size_of::<STARTUPINFOEXW>() as u32;
     startup.lpAttributeList = attributes.list();
+    // 標準handleはnullにする。指定しないと親の番号だけが写り、子が後で作るhandleと重なり得る。
+    startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
     // SAFETY: 整数とhandleだけの構造体で、全0が初期値。
     let mut information: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
     // SAFETY: applicationとlineはNUL終端で、startupは拡張構造体としてflagと一致する。
