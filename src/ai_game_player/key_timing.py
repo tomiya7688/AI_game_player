@@ -92,7 +92,7 @@ class KeyPlan:
 # {
 #   責務: [parse_key_label: labelを修飾キーと主キーに分け、危険な組合せを拒否する]
 #   処理: [
-#     1: 「+」区切りで修飾キーを含まないlabelは、単独キーとしてそのまま返す
+#     1: 修飾キーを含まないlabelは単独キーとし、WIN系と未定義の複数文字は拒否する
 #     2: WIN系、主キーの欠落や複数、未定義の主キー名、禁止の組合せを拒否する
 #   ]
 #   引数: [label: Actionのkey label, known_keys: 定義済みのキー名]
@@ -109,7 +109,13 @@ def parse_key_label(
         # 修飾キーのない「A+B」は、先頭の1文字だけを送らないよう拒否する。
         if len(tokens) > 1 and all(tokens):
             raise ValueError(f"unsupported key chord: {label}")
-        return (), label
+        name = label.strip()
+        # 未定義の名前は、先頭の1文字だけを送らないよう拒否する。
+        if present & _WINDOWS_KEYS or (
+            len(name) > 1 and name.upper() not in known_keys
+        ):
+            raise ValueError(f"unsupported key label: {label}")
+        return (), name or label
     if present & _WINDOWS_KEYS or not all(tokens) or len(present) != len(tokens):
         raise ValueError(f"unsupported key chord: {label}")
     _reject_denied(present)

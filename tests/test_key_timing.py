@@ -190,6 +190,13 @@ class ProfileAndPlanTest(unittest.TestCase):
             "CTRL+A+B",
             "CTRL+CTRL+A",
             "A+B",
+            "WIN",
+            "LWIN",
+            "rwin",
+            "WINDOWS",
+            "PageDown",
+            "F5",
+            "+1",
         ):
             with self.subTest(label=label), self.assertRaises(ValueError):
                 parse_key_label(label, KNOWN)
@@ -280,6 +287,43 @@ class ExecutionTest(unittest.TestCase):
         self.assertEqual(pairs(user32), [(CTRL, 0), (S, 0), (CTRL, 2)])
         self.assertEqual(executor._held_keys, {S})
         self.assertEqual(list(ledger.snapshot()["held_keys"]), [str(S)])
+
+    def test_stop_reason_survives_release_failure(self):
+        stopped = []
+        executor, user32, clock, _ = make(stop_checker=lambda: bool(stopped))
+        user32.failures = {(RIGHT, 2)}
+        clock.hooks.append((100.1, lambda: stopped.append(1)))
+        with (
+            fake_windows(user32),
+            self.assertRaisesRegex(RuntimeError, "interrupted") as caught,
+        ):
+            executor._execute_key(key("RIGHT", 0.5))
+        self.assertIn("fake key", str(caught.exception.__cause__))
+        self.assertEqual(executor._held_keys, {RIGHT})
+
+    def test_changed_target_pid_stops_the_next_repeat(self):
+        for interval in (0.2, 0.0):
+            with self.subTest(interval=interval):
+                pid = [7]
+                executor, user32, clock, _ = make(window_process_id=7)
+                del executor._verify_target_identity
+
+                def process_id(_handle, pointer, pid=pid):
+                    ctypes.cast(
+                        pointer, ctypes.POINTER(ctypes.c_ulong)
+                    ).contents.value = pid[0]
+                    return 1
+
+                user32.IsWindow = lambda _handle: 1
+                user32.GetWindowThreadProcessId = process_id
+                clock.hooks.append((100.04, lambda pid=pid: pid.__setitem__(0, 8)))
+                with (
+                    fake_windows(user32),
+                    patch.object(windows_input, "configure_user32_prototypes"),
+                    self.assertRaisesRegex(RuntimeError, "different process"),
+                ):
+                    executor._run_key_plan(KeyPlan((), "RIGHT", 0.05, 3, interval))
+                self.assertEqual(pairs(user32), [(RIGHT, 0), (RIGHT, 2)])
 
     def test_stop_or_lease_expiry_during_hold_leaves_no_key_held(self):
         for reason in ("stop button", "lease expired"):

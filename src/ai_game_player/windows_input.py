@@ -443,7 +443,7 @@ class WindowsInputExecutor:
     #   責務: [_run_key_plan: 検査済みの時間計画を、停止可能な押下・解放の列として実行する]
     #   処理: [
     #     1: 全キーを仮想キーへ解決してから、直前のキー操作との間隔とrepeat間隔を待つ
-    #     2: 待った後は対象の同一性を確認し直し、修飾キー、主キーの順に押して待つ
+    #     2: 待った後と2打目以降は対象の同一性を確認し直し、修飾キー、主キーの順に押して待つ
     #     3: 成否にかかわらず押した逆順で解放し、停止中なら残りもrelease_allする
     #   ]
     #   引数: [plan: plan_key_actionが作った計画]
@@ -459,12 +459,15 @@ class WindowsInputExecutor:
                 if index
                 else self.key_timing.inter_key_seconds
             )
+            waited = False
             if self._last_key_release_at is not None:
                 remaining = self._last_key_release_at + gap - self._now()
                 if remaining > 0:
                     self._interruptible_sleep(remaining)
-                    if self.window_process_id is not None:
-                        self._verify_target_identity()
+                    waited = True
+            # 2打目以降は、待ち時間が無くても前の打鍵の間に対象が変わり得る。
+            if (index or waited) and self.window_process_id is not None:
+                self._verify_target_identity()
             self._press_and_release(keys, plan.press_seconds)
 
     # {
@@ -472,7 +475,7 @@ class WindowsInputExecutor:
     #   処理: [
     #     1: 押下を順に送り、押下時間を待つ
     #     2: finallyで押せたキーを逆順に解放し、1件の失敗で残りを止めない
-    #     3: 解放失敗は保持状態と台帳に残したまま最初の例外を送出する
+    #     3: 解放失敗は保持状態と台帳に残す。先に停止などの例外があれば、それを保ち解放失敗を原因に連結する
     #   ]
     #   引数: [keys: 押す順の仮想キー, seconds: 押下時間]
     #   戻り値: []
@@ -481,12 +484,16 @@ class WindowsInputExecutor:
     def _press_and_release(self, keys: list[int], seconds: float) -> None:
         pressed: list[int] = []
         release_error: Exception | None = None
+        primary: BaseException | None = None
         try:
             for virtual_key in keys:
                 self._key_down(virtual_key)
                 pressed.append(virtual_key)
                 self.last_key_trace.append(("down", virtual_key, self._now()))
             self._interruptible_sleep(seconds)
+        except BaseException as error:
+            primary = error
+            raise
         finally:
             for virtual_key in reversed(pressed):
                 # Stop側のrelease_allが先に解放したキーは、二重に解放しない。
@@ -502,7 +509,10 @@ class WindowsInputExecutor:
             if pressed:
                 self._last_key_release_at = self._now()
             if release_error is not None:
-                raise release_error
+                if primary is None:
+                    raise release_error
+                if primary.__cause__ is None:
+                    raise primary from release_error
 
     # {
     #   責務: [_virtual_key: キー名または1文字を仮想キーへ解決する]
@@ -677,7 +687,7 @@ class WindowsInputExecutor:
 
     # {
     #   責務: [_interruptible_sleep: 停止を確認しながら指定秒を待つ]
-    #   処理: [0.02秒以下に区切り、停止なら保持入力を解放して例外にする。時計とsleepは注入可能]
+    #   処理: [0.02秒以下に区切り、停止なら保持入力を解放して例外にする。解放失敗は停止例外の原因に連結する。時計とsleepは注入可能]
     #   引数: [duration: 待つ秒数]
     #   戻り値: []
     #   エラー: [RuntimeError: 停止]
@@ -686,8 +696,12 @@ class WindowsInputExecutor:
         deadline = self._now() + duration
         while True:
             if self.stop_checker():
-                self.release_all()
-                raise RuntimeError("emergency stop interrupted Windows input")
+                stopped = RuntimeError("emergency stop interrupted Windows input")
+                try:
+                    self.release_all()
+                except Exception as error:
+                    raise stopped from error
+                raise stopped
             remaining = deadline - self._now()
             if remaining <= 0:
                 return
