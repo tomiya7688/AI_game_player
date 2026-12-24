@@ -1,0 +1,44 @@
+{
+  "note": "手書きの合成fixture。位置は元画像から切り出した値ではない",
+  "profile": {
+    "semantic_key_aliases": {"体力": "hp"},
+    "units_by_key": {"hp": "point", "score": "point"},
+    "goal_direction_by_key": {"score": "INCREASE"}
+  },
+  "cases": [
+    {
+      "name": "english_top_bar",
+      "before": [["hp", [10, 10, 80, 20], "HP 60", 60, "hp"], ["score", [900, 10, 80, 20], "SCORE 100", 100, "score"]],
+      "after": [["hp", [10, 10, 80, 20], "HP 45", 45, "hp"], ["score", [900, 10, 80, 20], "SCORE 110", 110, "score"]],
+      "covered": "COMPLETE",
+      "status": "COMPLETE",
+      "deltas": [
+        ["NUMERIC_RESOURCE", "hp", -15, "UNKNOWN", [10, 10, 80, 20], [10, 10, 80, 20]],
+        ["NUMERIC_PROGRESS", "score", 10, "PROGRESS", [900, 10, 80, 20], [900, 10, 80, 20]]
+      ],
+      "observed": []
+    },
+    {
+      "name": "japanese_bottom_bar",
+      "before": [["a", [20, 950, 120, 30], "体力 60", 60, "体力"], ["b", [400, 950, 120, 30], "得点 100", 100, "score"]],
+      "after": [["a", [20, 950, 120, 30], "体力 45", 45, "体力"], ["b", [400, 950, 120, 30], "得点 100", 100, "score"]],
+      "covered": "COMPLETE",
+      "status": "COMPLETE",
+      "deltas": [
+        ["NUMERIC_RESOURCE", "hp", -15, "UNKNOWN", [20, 950, 120, 30], [20, 950, 120, 30]]
+      ],
+      "observed": [["score", 100, [400, 950, 120, 30]]]
+    },
+    {
+      "name": "partial_coverage",
+      "before": [["score", [500, 500, 80, 20], "100", null, "score"]],
+      "after": [["score", [500, 500, 80, 20], "110", null, "score"]],
+      "covered": "PARTIAL",
+      "status": "PARTIAL",
+      "deltas": [
+        ["NUMERIC_PROGRESS", "score", 10, "PROGRESS", [500, 500, 80, 20], [500, 500, 80, 20]]
+      ],
+      "observed": []
+    }
+  ]
+}
