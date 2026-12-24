@@ -159,6 +159,17 @@ class ProfileAndPlanTest(unittest.TestCase):
                     repeat_count=count,
                 )
 
+    def test_chord_press_leaves_margin_before_modifier_ttl(self):
+        profile = KeyTimingProfile()
+        with self.assertRaises(ValueError):
+            plan_key_action(
+                "CTRL+S", 0.95, profile, hold_ttl_seconds=1.0, known_keys=KNOWN
+            )
+        plan = plan_key_action(
+            "CTRL+S", 0.9, profile, hold_ttl_seconds=1.0, known_keys=KNOWN
+        )
+        self.assertEqual(plan.press_seconds, 0.9)
+
     def test_dangerous_and_unknown_chords_are_rejected_in_any_order(self):
         for label in (
             "ALT+TAB",
@@ -178,6 +189,7 @@ class ProfileAndPlanTest(unittest.TestCase):
             "CTRL+",
             "CTRL+A+B",
             "CTRL+CTRL+A",
+            "A+B",
         ):
             with self.subTest(label=label), self.assertRaises(ValueError):
                 parse_key_label(label, KNOWN)
@@ -281,7 +293,7 @@ class ExecutionTest(unittest.TestCase):
                     fake_windows(user32),
                     self.assertRaisesRegex(RuntimeError, "interrupted"),
                 ):
-                    executor._execute_key(key("CTRL+RIGHT", 1.0))
+                    executor._execute_key(key("CTRL+RIGHT", 0.9))
                 self.assertEqual(pairs(user32)[2:], [(RIGHT, 2), (CTRL, 2)])
                 self.assertLess(user32.events[-1][2], 0.3)
                 self.assertFalse(executor.has_held_inputs)

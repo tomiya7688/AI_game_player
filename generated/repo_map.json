@@ -59736,7 +59736,7 @@
       "module": "ai_game_player.key_timing",
       "path": "src/ai_game_player/key_timing.py",
       "source_location": {
-        "end_line": 190,
+        "end_line": 196,
         "start_line": 1
       },
       "symbols": [
@@ -59758,8 +59758,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 71,
-            "start_line": 42
+            "end_line": 73,
+            "start_line": 44
           }
         },
         {
@@ -59781,8 +59781,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 71,
-            "start_line": 55
+            "end_line": 73,
+            "start_line": 57
           }
         },
         {
@@ -59803,8 +59803,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 87,
-            "start_line": 82
+            "end_line": 89,
+            "start_line": 84
           }
         },
         {
@@ -59832,8 +59832,8 @@
           "signature": "(label: str, known_keys: frozenset[str]) -> tuple[tuple[str, ...], str]",
           "source_location": {
             "column": 0,
-            "end_line": 117,
-            "start_line": 100
+            "end_line": 122,
+            "start_line": 102
           }
         },
         {
@@ -59885,8 +59885,8 @@
           "signature": "(label: str, hold_seconds: float | None, profile: KeyTimingProfile, *, hold_ttl_seconds: float, known_keys: frozenset[str], repeat_count: int = …) -> KeyPlan",
           "source_location": {
             "column": 0,
-            "end_line": 156,
-            "start_line": 134
+            "end_line": 162,
+            "start_line": 139
           }
         },
         {
@@ -59908,8 +59908,8 @@
           "signature": "(keys: set[str]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 167,
-            "start_line": 165
+            "end_line": 173,
+            "start_line": 171
           }
         },
         {
@@ -59943,8 +59943,8 @@
           "signature": "(name: str, value: float, bounds: tuple[float, float]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 179,
-            "start_line": 176
+            "end_line": 185,
+            "start_line": 182
           }
         },
         {
@@ -59978,8 +59978,8 @@
           "signature": "(name: str, value: int, limit: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 190,
-            "start_line": 188
+            "end_line": 196,
+            "start_line": 194
           }
         }
       ]
@@ -220390,7 +220390,7 @@
       "module": "tests.test_key_timing",
       "path": "tests/test_key_timing.py",
       "source_location": {
-        "end_line": 307,
+        "end_line": 319,
         "start_line": 1
       },
       "symbols": [
@@ -220827,7 +220827,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 189,
+            "end_line": 201,
             "start_line": 121
           }
         },
@@ -220882,6 +220882,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_chord_press_leaves_margin_before_modifier_ttl",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ProfileAndPlanTest.test_chord_press_leaves_margin_before_modifier_ttl",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 171,
+            "start_line": 162
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_dangerous_and_unknown_chords_are_rejected_in_any_order",
           "parameters": [
             {
@@ -220896,8 +220919,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 183,
-            "start_line": 162
+            "end_line": 195,
+            "start_line": 173
           }
         },
         {
@@ -220919,8 +220942,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 185
+            "end_line": 201,
+            "start_line": 197
           }
         },
         {
@@ -220941,8 +220964,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 303,
-            "start_line": 192
+            "end_line": 315,
+            "start_line": 204
           }
         },
         {
@@ -220964,8 +220987,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 201,
-            "start_line": 193
+            "end_line": 213,
+            "start_line": 205
           }
         },
         {
@@ -220987,8 +221010,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 212,
-            "start_line": 203
+            "end_line": 224,
+            "start_line": 215
           }
         },
         {
@@ -221010,8 +221033,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 221,
-            "start_line": 214
+            "end_line": 233,
+            "start_line": 226
           }
         },
         {
@@ -221033,8 +221056,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 223
+            "end_line": 242,
+            "start_line": 235
           }
         },
         {
@@ -221056,8 +221079,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 240,
-            "start_line": 232
+            "end_line": 252,
+            "start_line": 244
           }
         },
         {
@@ -221079,8 +221102,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 261,
-            "start_line": 242
+            "end_line": 273,
+            "start_line": 254
           }
         },
         {
@@ -221095,8 +221118,8 @@
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 248,
-            "start_line": 245
+            "end_line": 260,
+            "start_line": 257
           }
         },
         {
@@ -221118,8 +221141,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 270,
-            "start_line": 263
+            "end_line": 282,
+            "start_line": 275
           }
         },
         {
@@ -221141,8 +221164,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 288,
-            "start_line": 272
+            "end_line": 300,
+            "start_line": 284
           }
         },
         {
@@ -221164,8 +221187,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 290
+            "end_line": 307,
+            "start_line": 302
           }
         },
         {
@@ -221187,8 +221210,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 303,
-            "start_line": 297
+            "end_line": 315,
+            "start_line": 309
           }
         }
       ]

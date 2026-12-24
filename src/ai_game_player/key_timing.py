@@ -12,6 +12,8 @@ from ai_game_player.spd_motion import KEY_HOLD_RANGE_S, REPEAT_INTERVAL_RANGE_S
 INTER_KEY_RANGE_S = (0.0, 2.0)
 ACTION_SECONDS_LIMIT_S = 5.0
 REPEAT_COUNT_LIMIT = 100
+# chordは先に押した修飾キーの台帳期限が主キーの解放前に切れないよう、この秒数を残す。
+CHORD_TTL_MARGIN_S = 0.1
 # 修飾キーは押す順をこの並びに固定する。
 MODIFIER_ORDER = ("CTRL", "SHIFT", "ALT")
 _WINDOWS_KEYS = frozenset({"WIN", "WINDOWS", "LWIN", "RWIN"})
@@ -103,7 +105,10 @@ def parse_key_label(
     tokens = [token.strip().upper() for token in label.split("+")]
     present = {token for token in tokens if token}
     if len(tokens) < 2 or not present & (set(MODIFIER_ORDER) | _WINDOWS_KEYS):
-        _reject_denied({label.strip().upper()})
+        _reject_denied(present)
+        # 修飾キーのない「A+B」は、先頭の1文字だけを送らないよう拒否する。
+        if len(tokens) > 1 and all(tokens):
+            raise ValueError(f"unsupported key chord: {label}")
         return (), label
     if present & _WINDOWS_KEYS or not all(tokens) or len(present) != len(tokens):
         raise ValueError(f"unsupported key chord: {label}")
@@ -121,7 +126,7 @@ def parse_key_label(
 #   責務: [plan_key_action: 意味Actionの指定から上限内のKeyPlanを作る]
 #   処理: [
 #     1: holdが未指定か0ならtapの押下時間を使う
-#     2: 押下時間をProfileの上限と台帳TTLで検査する
+#     2: 押下時間をProfileの上限と台帳TTL（chordは余裕を引いた値）で検査する
 #     3: repeat回数と総時間を検査する。丸めずに拒否する
 #   ]
 #   引数: [
@@ -142,7 +147,8 @@ def plan_key_action(
 ) -> KeyPlan:
     modifiers, key = parse_key_label(label, known_keys)
     press = float(hold_seconds or 0.0) or profile.tap_seconds
-    limit = min(profile.max_hold_seconds, hold_ttl_seconds)
+    ttl_limit = hold_ttl_seconds - CHORD_TTL_MARGIN_S if modifiers else hold_ttl_seconds
+    limit = min(profile.max_hold_seconds, ttl_limit)
     if not math.isfinite(press) or press < 0 or press > limit:
         raise ValueError(
             f"key press duration must be within {limit} seconds, got {press}"
