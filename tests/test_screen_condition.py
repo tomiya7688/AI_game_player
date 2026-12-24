@@ -9,6 +9,7 @@ from ai_game_player.condition_list_evaluator import (
     evaluate_condition_list,
 )
 from ai_game_player.condition_list_model import parse_condition_list
+from ai_game_player.frame_analyzer import FrameAnalyzer
 from ai_game_player.models import ScreenObservation
 from ai_game_player.screen_capture import ScreenFrame
 from ai_game_player.screen_condition_matcher import ScreenConditionMatcher
@@ -215,6 +216,9 @@ class ScreenConditionTest(unittest.TestCase):
             observe(perceptual_hash=example.perceptual_hash), examples=(example,)
         )
         self.assertIs(result.status, MatchStatus.MATCHED)
+        # 実際の観測が作るhashと同じ方式であることを確かめる
+        analyzed = judge(FrameAnalyzer().analyze(frame), examples=(example,))
+        self.assertIs(analyzed.status, MatchStatus.MATCHED)
         with self.assertRaises(ValueError):
             ScreenExample.from_frame("flat", ScreenFrame(9, 8, bytes(9 * 8 * 4)))
 
