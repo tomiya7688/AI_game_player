@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from tools.comparison_page_readiness import classify_page_frame, probe_page_frame  # noqa: F401
 from tools.reference_game_seed import seeded_index
 from tools.reference_game_http_server import ReferenceGameHTTPServer
 from pathlib import Path
@@ -43,9 +44,6 @@ NETLOG_HEAD_BYTES = 8 * 1024 * 1024
 COPY_CHUNK_BYTES = 1024 * 1024
 BROWSER_LOG_MANIFEST_SCHEMA = "2048-startup-evidence/v1"
 _LOGGER = logging.getLogger(__name__)
-# 描画済みと見なす、標本画素の異なる色数の下限。空白ページは1色になる。
-PAGE_RENDERED_MIN_DISTINCT_COLORS = 4
-PAGE_PROBE_SAMPLE_PIXELS = 4096
 HWND_TOP = 0
 SWP_NOSIZE = 0x0001
 SWP_NOMOVE = 0x0002
@@ -883,30 +881,6 @@ class BrowserWindowSession:
             process.wait(timeout=5.0)
 
 
-# {
-#   "責務": {"classify_page_frame": "生frameの標本画素から、空白か描画済みかを判定する"},
-#   "処理": ["全体へ均等に最大約4096画素を取り、BGRA4バイトの異なる色数を数える", "盤面認識・OCRはしない"],
-#   "引数": {"frame": "width/height/bgraを持つ画面frame"},
-#   "戻り値": {"state": "rendered または blank", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]"}
-# }
-def classify_page_frame(frame) -> dict[str, object]:
-    pixel_count = len(frame.bgra) // 4
-    if frame.width <= 0 or frame.height <= 0 or pixel_count <= 0:
-        return {"state": "blank", "distinct_colors": 0, "frame_size": [0, 0]}
-    stride = max(1, pixel_count // PAGE_PROBE_SAMPLE_PIXELS)
-    colors = {
-        bytes(frame.bgra[offset * 4 : offset * 4 + 4])
-        for offset in range(0, pixel_count, stride)
-    }
-    return {
-        "state": "rendered"
-        if len(colors) >= PAGE_RENDERED_MIN_DISTINCT_COLORS
-        else "blank",
-        "distinct_colors": len(colors),
-        "frame_size": [frame.width, frame.height],
-    }
-
-
 class ReferenceGame2048Launcher:
     """Compose source verification, local serving, and browser-window lifecycle for 2048."""
 
@@ -935,11 +909,12 @@ class ReferenceGame2048Launcher:
 
     # {
     #   "責務": {"probe_page_render": "所有windowが描画済みかを、入力を送らず1回だけ判定する"},
-    #   "処理": ["launcher専用のWindowsScreenCaptureで生frameを1枚取り、classify_page_frameで判定する",
+    #   "処理": ["launcher専用のWindowsScreenCaptureで生frameを1枚取り、probe_page_frameで判定する",
+    #     "最後のframeと取得参照値は失敗header用にpage_probe_evidenceへ保持する",
     #     "観測source・lease・cacheとは共有せず、入力経路・盤面認識・OCRは呼ばない",
     #     "取得例外は状態に変換する"],
     #   "引数": {"capture": "テスト用のcapture差し替え。省略時はlauncher専用のWindowsScreenCapture"},
-    #   "戻り値": {"state": "rendered、blank、capture_unavailableのいずれか", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]", "failure_type": "取得失敗時の例外種別"}
+    #   "戻り値": {"state": "rendered、blank、capture_unavailableのいずれか", "distinct_colors": "異なる色数", "frame_size": "[幅, 高さ]", "capture_backend": "取得経路と失敗理由(probe_page_frameを参照)", "failure_type": "取得失敗時の例外種別"}
     # }
     def probe_page_render(self, capture=None) -> dict[str, object]:
         window = self.window_info
@@ -952,7 +927,9 @@ class ReferenceGame2048Launcher:
 
                     self._page_capture = WindowsScreenCapture(wgc_timeout_ms=250)
                 capture = self._page_capture
-            return classify_page_frame(capture.capture(window.handle))
+            result, frame, reference = probe_page_frame(capture, window.handle)
+            self.page_probe_evidence = (frame, reference)
+            return result
         except Exception as error:
             return {
                 "state": "capture_unavailable",
