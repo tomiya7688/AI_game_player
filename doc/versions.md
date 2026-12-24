@@ -627,6 +627,9 @@ Key acceptance:
 
 - `semantic_change.interpret`を追加した。host登録の`SemanticProfile`で分かる事実だけに分類と良し悪しを付け、profileが無い・曖昧・遮蔽・単位矛盾は`UNKNOWN`と追加要求にする。実モデルによる意味理解（#711）とRuntimeへの接続は未実装。[設計](design/issue-645-semantic-change.md)。
 
+## 2026-12-25 比較の事前確認の期限を固定時計で決める（Issue #1119）
+
+- `test_comparison_preflight`の`setUp`で盤面取得側の時計を固定時計へ差し替え、高負荷の実時間に依存する期限切れを防いだ。製品の期限・合格条件は変えていない。[設計](design/issue-1119-preflight-deadline.md)。
 ## 2026-12-24 Exploration Randomizerの選択core（Issue #428）
 
 - Issue #428: 候補集合の中の有界な探索の最初のスライスを追加した。純粋な選択関数`exploration_randomizer.choose_exploration`（強さOFF/LOW/STANDARD/HIGH、既定LOW、安全・許可・危険・信頼度・窓の適格候補だけを抽選、seedは引数）。実行経路・Journal・#419/#409への接続とAdvanced設定は未実装。[設計](design/issue-428-exploration.md)。
