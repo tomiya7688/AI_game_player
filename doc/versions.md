@@ -18,6 +18,11 @@
 
 - `effect_comparator.compare`を追加した。分岐内はAND・分岐間はORで比べ、照合の不成立・曖昧・観測不能は`UNKNOWN`のまま返し、想定外の変化は一致した時も残す。予測の生成、因果の判定、Runtimeへの接続は含まない。[設計](design/issue-686-effect-comparator.md)。
 
+## 2026-12-25 WGC契約試験の間欠失敗へ待ち合わせと診断を追加（Issue #1123）
+
+- 診断の追加後の失敗で、`CreateForWindow` が `0x80070057`（E_INVALIDARG）を返すことを確認しました。返る理由は未確定です。
+- 試験は、openの前にmessageを処理して `DwmFlush` を待ちます（仮説に基づく対処）。open失敗時はwindowの状態と診断用の2回目の結果を出力し、失敗のまま終了します。実装は変更していません。[設計](design/issue-1123-wgc-capture-flaky.md)。
+
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 
 - `SessionLightAdaptation.start_improvement` から、診断・Challenger作成（LEARN）、比較評価（EVALUATE）、Gateの採否（PROMOTE）を非同期に起動できるようにした。改善の実行中は推論のStepを拒否する。起動の契機（UI・CLI）とChampionの初回登録は未接続。[設計](design/issue-1015-improvement-path.md)。

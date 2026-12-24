@@ -62,7 +62,7 @@ if(BUILD_TESTING)
 
     if(WIN32)
         add_executable(kadoka_wgc_capture_test tests/wgc_capture_test.cpp)
-        target_link_libraries(kadoka_wgc_capture_test PRIVATE kadoka_native_runtime user32)
+        target_link_libraries(kadoka_wgc_capture_test PRIVATE kadoka_native_runtime user32 dwmapi)
         target_compile_features(kadoka_wgc_capture_test PRIVATE cxx_std_20)
         if(MSVC)
             target_compile_options(kadoka_wgc_capture_test PRIVATE /UNDEBUG)
