@@ -587,6 +587,21 @@ classDiagram
     class PrototypeEvaluator {
         +evaluate()
     }
+    class SearchPlan {
+        +__post_init__()
+        +from_aggressiveness()
+        +fingerprint()
+    }
+    class SearchCandidate {
+    }
+    class SearchResult {
+        +__post_init__()
+    }
+    class SearchState {
+        +best()
+    }
+    class SearchStep {
+    }
     ValueError <|-- ChallengerUpdateError
     class ChallengerUpdateError {
         +__init__()
