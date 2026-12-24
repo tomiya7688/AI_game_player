@@ -1979,6 +1979,9 @@ classDiagram
         +_stop_frame_producer()
         +close()
         +_create_frame_analyzer()
+        +_ensure_frame_preprocessor()
+        +frame_preprocess_diagnostics()
+        +_close_frame_preprocess()
         +_create_ocr_recognizer()
     }
     Protocol <|-- ObservationSource
@@ -2639,6 +2642,18 @@ classDiagram
     class RuntimeBackend {
         +descriptor()
         +is_healthy()
+    }
+    str <|-- FramePreprocessPolicy
+    Enum <|-- FramePreprocessPolicy
+    class FramePreprocessPolicy {
+    }
+    str <|-- FramePreprocessReason
+    Enum <|-- FramePreprocessReason
+    class FramePreprocessReason {
+    }
+    class FramePreprocessorSelection {
+        +diagnostics()
+        +close()
     }
     str <|-- FeatureLifecycle
     Enum <|-- FeatureLifecycle
@@ -3806,6 +3821,12 @@ classDiagram
         +_verify_target_identity()
         +release_all()
         +_execute_click()
+        +_execute_mouse_click()
+        +_move_cursor()
+        +_verify_unchanged()
+        +_window_rect()
+        +_read_cursor()
+        +_release_click()
         +_post_click()
         +_execute_key()
         +_run_key_plan()

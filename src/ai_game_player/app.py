@@ -7,6 +7,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, ttk
 
+from ai_game_player.cursor_trajectory import cursor_matches
 from ai_game_player.decision_withheld import DecisionDisposition
 from ai_game_player.action_executor import ExecutionResult
 from ai_game_player.application_workflow import (
@@ -98,6 +99,7 @@ class TkAfterScheduler:
 #     _active_capture_region: capture serviceへ最後に適用したROI設定
 #     _latest_assessment_task_id: 結果を適用できる最新の画面評価worker ID
 #     _automated_cursor_position: 入力workerが通知した自動移動の予定座標と進行状態
+#     _automated_cursor_path: 未確認の自動移動で通知された経路上の座標
 #   ]
 #   処理: [
 #     1: UI commandの入力を検証する
@@ -655,11 +657,14 @@ class Application:
             return None
         return int(point[0]), int(point[1])
 
+    # 通知のない状態の既定値。通知のたびに新しい集合へ置き換える。
+    _automated_cursor_path: frozenset[tuple[int, int]] = frozenset()
+
     # {
-    #   責務: [_record_automated_cursor_position: 実入力workerの自動移動予定と状態を停止監視へ通知する]
-    #   処理: [予定座標と移動中状態をlockで保護し、Noneなら未処理の自動移動記録を消去する]
-    #   引数: [position: SetCursorPosへ渡す画面座標または記録消去用None, move_in_progress: API呼び出し前はTrue、成功・失敗後はFalse]
-    #   戻り値: []
+    #   "責務": ["_record_automated_cursor_position: 実入力workerの自動移動予定と状態を停止監視へ通知する"],
+    #   "処理": ["予定座標・経路・移動中状態をlockで保護し、新しい移動の開始では未確認の前回の最終点を残して経路を作り直し、Noneなら未処理の自動移動記録を消去する"],
+    #   "引数": ["position: SetCursorPosへ渡す画面座標または記録消去用None, move_in_progress: API呼び出し前はTrue、成功・失敗後はFalse"],
+    #   "戻り値": []
     # }
     def _record_automated_cursor_position(
         self,
@@ -667,33 +672,52 @@ class Application:
         move_in_progress: bool,
     ) -> None:
         with self._automated_cursor_position_lock:
+            if move_in_progress and not self._automated_cursor_move_in_progress:
+                # 新しい移動では経路を作り直し、監視が未確認の前回の最終点だけを残す。
+                previous = self._automated_cursor_position
+                self._automated_cursor_path = (
+                    frozenset() if previous is None else frozenset({previous})
+                )
             self._automated_cursor_position = position
             self._automated_cursor_move_in_progress = move_in_progress
+            self._automated_cursor_path = (
+                frozenset()
+                if position is None
+                else self._automated_cursor_path | {position}
+            )
 
     # {
-    #   責務: [_poll_global_stop: UIを塞がずF12と手動カーソル移動による停止を検出する]
-    #   処理: [F12を確認し、自動クリック先以外への連続実行中のカーソル移動で停止を要求する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": ["_poll_global_stop: UIを塞がずF12と手動カーソル移動による停止を検出する"],
+    #   "処理": ["F12を確認する。移動中は通知済みの経路上、完了後は最終点だけを自動移動とみなし、それ以外の連続実行中のカーソル移動で停止を要求する"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def _poll_global_stop(self) -> None:
-        if os.name == "nt" and ctypes.windll.user32.GetAsyncKeyState(WINDOWS_F12_VIRTUAL_KEY_CODE) & WINDOWS_KEY_PRESSED_FLAG:
+        if (
+            os.name == "nt"
+            and ctypes.windll.user32.GetAsyncKeyState(WINDOWS_F12_VIRTUAL_KEY_CODE)
+            & WINDOWS_KEY_PRESSED_FLAG
+        ):
             self.stop("F12")
-        current = self._cursor_position()
         automated_move = False
-        if self._is_looping() and current is not None:
-            with self._automated_cursor_position_lock:
+        # 読取りもlock内で行い、読取り後の完了通知で判定がずれないようにする。
+        with self._automated_cursor_position_lock:
+            current = self._cursor_position()
+            if self._is_looping() and current is not None:
                 expected_position = self._automated_cursor_position
-                if current == expected_position and expected_position is not None:
-                    self._last_cursor_position = current
-                    automated_move = True
-                    if not self._automated_cursor_move_in_progress:
-                        self._automated_cursor_position = None
-                elif (
-                    self._automated_cursor_move_in_progress
-                    and current == self._last_cursor_position
+                if self._automated_cursor_move_in_progress:
+                    automated_move = current == self._last_cursor_position or any(
+                        cursor_matches(current, point)
+                        for point in self._automated_cursor_path
+                    )
+                elif expected_position is not None and cursor_matches(
+                    current, expected_position
                 ):
                     automated_move = True
+                    self._automated_cursor_position = None
+                    self._automated_cursor_path = frozenset()
+                if automated_move:
+                    self._last_cursor_position = current
         if (
             self._is_looping()
             and not automated_move
