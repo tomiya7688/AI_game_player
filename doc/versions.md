@@ -1,3 +1,6 @@
+## 2026-12-25 終了・再起動の行動を安全に実行するTransition Executorを追加（Issue #386）
+
+- `session_transition_executor.py`で`COMPLETE` / `STOP` / `RESTART_SESSION` / `RESTART_APP`を実行する状態遷移を追加し、入力の解放とSessionの終了を確認してからprocess操作へ進み、対象を再検証してから入力を許可する。再起動には回数と時間の予算がある。実process・実window・実入力のAdapter、Launch Profileの保存、`GameSessionController`への接続は未実装。試験はfakeだけ。[設計](design/issue-386-transition-actions.md)。
 ## 2026-12-25 通常SessionのFrame前処理backendを1か所で選び、Native利用不可時はPythonへ戻すようにした（Issue #380）
 
 - `select_frame_preprocessor`を追加し、policy（`python`が既定、`native`、`gated`）、環境変数`KADOKA_FRAME_PREPROCESS_BACKEND`、読込状態・FAST_CVの有無から前処理器を1回選ぶ。Native不可（読込失敗、ABI不一致、FAST_CVなし、例外）はすべてPythonへ戻し、理由を診断に残す。`LiveObservationService`は既定factoryの時だけ選択結果をservice寿命で再利用し、`close()`でNative runtimeを解放する。既定はPythonのまま（#264のParity Gate未合格のため）。実DLLでの確認、使用中のNative失敗からの切替、`captured_source`の評価経路は未接続。[設計](design/issue-380-native-preprocess.md)。
@@ -652,3 +655,7 @@ Key acceptance:
 ## 2026-12-25 旧loop互換の分岐を削除し、実行状態機械をGameSessionControllerだけにした（Issue #381）
 
 - 旧loopの3メソッドは#32で削除済みだった。残っていたController欠落向けの分岐（操作表示、状態評価、step前の検証）を削除し、操作表示の初回反映をController生成後へ移した。F12・Escape・対象喪失の停止をテストで固定した。[設計](design/issue-381-legacy-loop.md)。
+
+## 2026-12-25 有界なChallenger探索Controller（Issue #427）
+
+- Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
