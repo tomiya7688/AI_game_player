@@ -105492,7 +105492,7 @@
       "module": "ai_game_player.runtime.frame_preprocess_selection",
       "path": "src/ai_game_player/runtime/frame_preprocess_selection.py",
       "source_location": {
-        "end_line": 390,
+        "end_line": 386,
         "start_line": 1
       },
       "symbols": [
@@ -105583,8 +105583,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 194,
-            "start_line": 142
+            "end_line": 190,
+            "start_line": 138
           }
         },
         {
@@ -105606,8 +105606,8 @@
           "signature": "(self) -> dict[str, str | None]",
           "source_location": {
             "column": 4,
-            "end_line": 170,
-            "start_line": 162
+            "end_line": 166,
+            "start_line": 158
           }
         },
         {
@@ -105629,8 +105629,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 190
+            "end_line": 190,
+            "start_line": 186
           }
         },
         {
@@ -105676,8 +105676,8 @@
           "signature": "(reason: FramePreprocessReason, perceptual_hasher: PerceptualHasher | None, bright_region_detector: BrightRegionDetector | None, library_path: Path | None = …, detail: str = …) -> FramePreprocessorSelection",
           "source_location": {
             "column": 0,
-            "end_line": 230,
-            "start_line": 216
+            "end_line": 226,
+            "start_line": 212
           }
         },
         {
@@ -105699,8 +105699,8 @@
           "signature": "(runtime: Any) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 256,
-            "start_line": 251
+            "end_line": 252,
+            "start_line": 247
           }
         },
         {
@@ -105746,8 +105746,8 @@
           "signature": "(policy: FramePreprocessPolicy | str | None = …, *, parity_gate_passed: bool | None = …, perceptual_hasher: PerceptualHasher | None = …, bright_region_detector: BrightRegionDetector | None = …, discover: Callable[[], NativeLoadResult] | None = …) -> FramePreprocessorSelection",
           "source_location": {
             "column": 0,
-            "end_line": 378,
-            "start_line": 284
+            "end_line": 374,
+            "start_line": 280
           }
         }
       ]

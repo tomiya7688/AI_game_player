@@ -122,11 +122,6 @@ def resolve_frame_preprocess_policy(value: str | None) -> FramePreprocessPolicy:
 
 
 # {
-#   責務: [FramePreprocessorSelection: 選ばれたpreprocessorと診断、Native runtimeの所有を1つにまとめる]
-#   フィールド: [preprocessor: FrameAnalyzerへ注入する前処理器, backend: python または native_fast_cv, reason: 選択理由, library_path: 読込を試みたDLL/so、未読込ならNone, detail: 理由の補足文, _owned_runtime: この選択が所有するNative runtime（Pythonならnone）]
-# }
-@dataclass
-# {
 #   "責務": {
 #     "FramePreprocessorSelection": "選ばれたpreprocessorと診断、Native runtimeの所有を1つにまとめる"
 #   },
@@ -139,6 +134,7 @@ def resolve_frame_preprocess_policy(value: str | None) -> FramePreprocessPolicy:
 #     "_owned_runtime": "この選択が所有するNative runtime。Pythonならnone"
 #   }
 # }
+@dataclass
 class FramePreprocessorSelection:
     preprocessor: FramePreprocessor
     backend: str
