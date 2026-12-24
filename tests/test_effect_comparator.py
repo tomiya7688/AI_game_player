@@ -275,6 +275,20 @@ class BranchCorrelationTest(unittest.TestCase):
         )
         self.assertEqual(len(result.unexpected_changes), 1)
 
+    # {
+    #   "責務": {"test_unreadable_targets_are_not_observed": "値が読めない対象とtimerの変化だけの場合を確かめる"},
+    #   "処理": ["前後ともx,yの値を読めなくしてtimerを変える"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_unreadable_targets_are_not_observed(self):
+        hidden = [el("x"), el("y")]
+        result = run(hidden + [el("timer", 9)], hidden + [el("timer", 8)], *CORRELATED)
+        self.assertIs(result.status, EffectStatus.UNRELATED_CHANGE)
+        self.assertEqual(
+            {item.status for item in result.items}, {EffectStatus.UNOBSERVABLE}
+        )
+
 
 # {
 #   "責務": {"OperationTest": "操作ごとの述語の判定を確かめる"},
@@ -390,7 +404,7 @@ class TargetTest(unittest.TestCase):
         cases = (
             (news, "score", None, EffectStatus.MATCH),
             (news, "other", None, EffectStatus.UNRELATED_CHANGE),
-            (news, "score", "hp", EffectStatus.UNRELATED_CHANGE),
+            (news, "score", "hp", EffectStatus.UNKNOWN),
             ([], "score", None, unseen),
         )
         for after, ref, key, status in cases:
@@ -487,6 +501,54 @@ class GateTest(unittest.TestCase):
         result = compare(expected, actual, after=after, receipt=receipt, now_ns=NOW_NS)
         self.assertIs(result.status, EffectStatus.UNKNOWN)
         self.assertEqual(result.reasons, ("expected_unknown",))
+
+    # {
+    #   "責務": {"test_capacity_boundary": "差分の候補128件と129件の境界を確かめる"},
+    #   "処理": ["実経路の差分を複製して件数を作る"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_capacity_boundary(self):
+        before = snap([el("score", 100)])
+        after = snap([el("score", 110)], after=True)
+        actual = interpret(
+            localize(before, after),
+            before=before,
+            after=after,
+            profile=SemanticProfile(),
+        )
+        predicate = pred("p", "score", value=110)
+        expected = freeze_expected(
+            before.ref,
+            "d",
+            "a",
+            [predicate],
+            [ExpectedBranch("A", ("p",))],
+            "s",
+            "1",
+            CREATED_NS,
+            DEADLINE_NS,
+        )
+        receipt = ExecutionReceipt("d", "a", 3, "screen", "sig1", "executed", True)
+        other = replace(actual.deltas[0], semantic_key="other")
+        for total, status in (
+            (128, EffectStatus.MATCH),
+            (129, EffectStatus.UNOBSERVABLE),
+        ):
+            batch = replace(actual, deltas=actual.deltas + (other,) * (total - 1))
+            result = compare(
+                expected, batch, after=after, receipt=receipt, now_ns=NOW_NS
+            )
+            self.assertIs(result.status, status, total)
+            self.assertEqual("capacity" in result.reasons, total == 129)
+        with self.assertRaises(ValueError):
+            compare(
+                expected,
+                replace(actual, status="UNKNOWN"),
+                after=after,
+                receipt=receipt,
+                now_ns=NOW_NS,
+            )
 
 
 if __name__ == "__main__":

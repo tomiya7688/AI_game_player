@@ -81,6 +81,7 @@ flowchart TD
 - `observed_fields` の `element_ref`: `before_ref` が一致。`after_ref` だけが一致し `before_ref` が違う場合は `ambiguous`。
 - `deltas` の `element_ref`: `after_bbox` と完全一致する `after.elements` がちょうど1件で、その ref が一致。同じ bbox が複数あれば `ambiguous`。位置の近さでは対応付けない。
 - 候補が2件以上: `ambiguous`。
+- `element_ref` が一致する要素の意味キーが述語と違う: 矛盾した根拠として `ambiguous`。
 - `element_ref` が無い述語で、`after.elements` に同じ `semantic_key` が2件以上: `ambiguous`。
 - 候補が0件: `unobservable`。差分が無い事は、不変や消失の証拠にしない。
 
@@ -130,6 +131,8 @@ flowchart TD
 | 5 | `FALSE` でない分岐に `ambiguous` の述語がある | `UNKNOWN` |
 | 6 | どの述語にも候補が無く、無関係の変化がある | `UNRELATED_CHANGE` |
 | 7 | その他 | `UNOBSERVABLE` |
+
+「候補が無い」には、値も文字も読めない変化の無い要素だけの場合を含みます。
 
 「無関係の変化」は、想定外の差分の中に確定した変化（差が0でない数値、文字、出現、消失、場面）が1件以上あり、保留された差分が1件も無い場合です。保留があれば関係を否定できないので、行7にします。`element_ref` の述語で、後の要素へ結び付かない差分（消失など）がある場合も行7です。
 
@@ -197,6 +200,6 @@ flowchart TD
 | `receipt` に source、時計が無い | 観測参照どうしで照合し、receipt は操作、世代、画面、署名を照合する |
 | 予測の固定より前に撮った After | `UNKNOWN`。本文の「matched しない古い画面」を落とす安全側の追加 |
 | 「関連source曖昧」の範囲 | `FALSE` でない分岐の述語に限る |
-| 「期待対象の観測がゼロ」 | 全述語に候補が無い事。保留の差分があれば `UNRELATED_CHANGE` にしない |
+| 「期待対象の観測がゼロ」 | 全述語に候補が無い事（値も文字も読めない要素は候補に数えない）。保留の差分があれば `UNRELATED_CHANGE` にしない |
 | 出現した要素の値 | #645 が値を持たせないので、値の述語は `unobservable` |
 | Spec-Status | 依存がマージ済みのため、本文の BLOCKED は解消と判断した |

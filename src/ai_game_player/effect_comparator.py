@@ -200,7 +200,7 @@ def compare(
 
 # {
 #   "責務": {"_check_inputs": "host入力の型と数値を検査する"},
-#   "処理": ["引数の型を確かめ、差分と変化の無い要素の数値がboolやNaNや無限大でないことを確かめる"],
+#   "処理": ["引数の型と列挙値とタプルを確かめ、差分と変化の無い要素の数値がboolやNaNや無限大でないことを確かめる"],
 #   "引数": {"expected": "予測", "actual": "差分", "after": "操作後", "receipt": "受領記録", "now_ns": "現在時刻"},
 #   "戻り値": [],
 #   "エラー": {"不正": "ValueError"}
@@ -222,6 +222,16 @@ def _check_inputs(
         raise ValueError("actual.deltas must contain SemanticDelta items")
     if not all(isinstance(item, ObservedField) for item in actual.observed_fields):
         raise ValueError("actual.observed_fields must contain ObservedField items")
+    if not isinstance(actual.status, BatchStatus) or not isinstance(
+        after.status, SnapshotStatus
+    ):
+        raise ValueError("actual.status and after.status must be enum values")
+    for name in ("deltas", "observed_fields", "unresolved_requests"):
+        if type(getattr(actual, name)) is not tuple:
+            raise ValueError(f"actual.{name} must be a tuple")
+    for delta in actual.deltas:
+        if type(delta.reason) is not str or type(delta.change_refs) is not tuple:
+            raise ValueError("delta reason and change_refs have invalid types")
     values = [f.value for f in actual.observed_fields]
     for delta in actual.deltas:
         values.extend((delta.before_value, delta.after_value, delta.delta))
@@ -373,23 +383,27 @@ def _judge(
     # 後の要素へ結び付かない差分（消失など）は、対象と無関係だと言えない
     unbound = False
     for index, delta in enumerate(actual.deltas):
-        if key is not None and not _delta_has_key(delta, key):
-            continue
+        matched_key = key is None or _delta_has_key(delta, key)
         if ref is not None:
             refs = _after_refs(delta, after)
             if ref not in refs:
-                unbound = unbound or not refs
+                unbound = unbound or (matched_key and not refs)
                 continue
+            # 同じ要素なのに別の意味キーは、矛盾した根拠なので確定しない
             unclear = unclear or len(refs) > 1
-        deltas.append(index)
+            unclear = unclear or (not matched_key and delta.semantic_key is not None)
+        if matched_key:
+            deltas.append(index)
     for item in actual.observed_fields:
-        if key is not None and item.semantic_key != key:
-            continue
-        if ref is not None and item.before_ref != ref:
-            # 後のIDだけが一致するのはIDの振り直しで、対象を確定できない
-            unclear = unclear or item.after_ref == ref
-            continue
-        fields.append(item)
+        matched_key = key is None or item.semantic_key == key
+        if ref is not None:
+            if item.before_ref != ref:
+                # 後のIDだけが一致するのはIDの振り直しで、対象を確定できない
+                unclear = unclear or (matched_key and item.after_ref == ref)
+                continue
+            unclear = unclear or (not matched_key and item.semantic_key is not None)
+        if matched_key:
+            fields.append(item)
 
     if ref is None:
         unclear = unclear or sum(e.semantic_key == key for e in after.elements) > 1
@@ -522,7 +536,8 @@ def _judge_field(predicate: ExpectedPredicate, item: ObservedField) -> _Judged:
         predicate,
         truth,
         "" if truth else REASON_UNOBSERVABLE,
-        seen=True,
+        # 値も文字も読めない要素は、期待対象を観測した事にしない
+        seen=truth is not None or value is not None,
         actual=(value, value),
         evidence=(f"observed:{item.before_ref}:{item.after_ref}",),
     )
