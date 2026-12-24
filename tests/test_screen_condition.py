@@ -61,6 +61,10 @@ def judge(observation, scene=None, **clues):
     )
 
 
+# {
+#   "責務": "ScreenConditionTest: 曖昧画面条件の入力契約と3値判定を確かめる試験群",
+#   "フィールド": []
+# }
 class ScreenConditionTest(unittest.TestCase):
     def test_description_only_is_unknown(self):
         result = judge(observe([("RESULT", 0.99, 0)]), description="リザルト画面")
