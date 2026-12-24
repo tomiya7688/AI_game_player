@@ -203,7 +203,8 @@ class FramePreprocessorSelection:
 #     "perceptual_hasher": "Python前処理へ渡すhasher",
 #     "bright_region_detector": "Python前処理へ渡す検出器",
 #     "library_path": "読込を試みたpath",
-#     "detail": "補足文"
+#     "detail": "補足文",
+#     "owned_runtime": "閉じられなかった時だけ保持するNative runtime。通常はNone"
 #   },
 #   "戻り値": {
 #     "FramePreprocessorSelection": "backend=pythonの選択結果"
@@ -215,6 +216,7 @@ def _python_selection(
     bright_region_detector: BrightRegionDetector | None,
     library_path: Path | None = None,
     detail: str = "",
+    owned_runtime: Any | None = None,
 ) -> FramePreprocessorSelection:
     preprocessor = PythonFramePreprocessor(perceptual_hasher, bright_region_detector)
     return FramePreprocessorSelection(
@@ -223,33 +225,67 @@ def _python_selection(
         reason=reason,
         library_path=library_path,
         detail=detail,
+        _owned_runtime=owned_runtime,
     )
 
 
 # {
 #   "責務": {
-#     "_close_runtime_after_fallback": "fallback中に確保したNative runtimeを閉じ、閉じる失敗を診断文へ残す"
+#     "_fallback_to_python_closing_runtime": "Python fallbackを返す前に確保済みNative runtimeを閉じ、閉じられない時は所有を残す"
 #   },
 #   "処理": [
 #     "runtime.close()を試す",
-#     "例外は送出せず文字列にして返す"
+#     "成功したらruntimeを所有せずPython選択を返す",
+#     "失敗したらruntimeを選択結果に残し、後のclose()で再試行できるようにしてPython選択を返す"
 #   ],
 #   "引数": {
-#     "runtime": "fallbackで破棄するNative runtime"
+#     "reason": "Pythonを選んだ理由",
+#     "perceptual_hasher": "Python前処理用hasher",
+#     "bright_region_detector": "Python前処理用検出器",
+#     "runtime": "fallbackで閉じるNative runtime",
+#     "library_path": "読込を試みたpath",
+#     "detail": "補足文"
 #   },
 #   "戻り値": {
-#     "str": "閉じる際のエラー文。成功時は空文字"
+#     "FramePreprocessorSelection": "backend=pythonの選択結果。閉じられなかったruntimeを所有する"
+#   },
+#   "エラー": {
+#     "runtime.close()の失敗": "例外は送出せず、診断detailに残して所有を保持する"
 #   },
 #   "補足": [
-#     "Python fallbackを優先するため例外を外へ出さない"
+#     "Python fallbackの結果は変えない。解放だけを後で再試行できるようにする"
 #   ]
 # }
-def _close_runtime_after_fallback(runtime: Any) -> str:
+def _fallback_to_python_closing_runtime(
+    reason: FramePreprocessReason,
+    perceptual_hasher: PerceptualHasher | None,
+    bright_region_detector: BrightRegionDetector | None,
+    runtime: Any,
+    library_path: Path | None,
+    detail: str,
+) -> FramePreprocessorSelection:
     try:
         runtime.close()
-    except Exception as exc:  # 安全側: fallbackを優先し、失敗は診断に残す
-        return f"runtime close failed: {type(exc).__name__}: {exc}"
-    return ""
+    except (
+        Exception
+    ) as exc:  # 安全側: fallbackは保ち、解放失敗はruntimeの所有として残す
+        logger.warning(
+            "native runtime close failed during fallback; will retry on close: %s", exc
+        )
+        close_note = (
+            f"runtime close failed (kept for retry): {type(exc).__name__}: {exc}"
+        )
+        return _python_selection(
+            reason,
+            perceptual_hasher,
+            bright_region_detector,
+            library_path,
+            "; ".join(part for part in (detail, close_note) if part),
+            owned_runtime=runtime,
+        )
+    return _python_selection(
+        reason, perceptual_hasher, bright_region_detector, library_path, detail
+    )
 
 
 # {
@@ -342,26 +378,24 @@ def select_frame_preprocessor(
     try:
         has_fast_cv = RuntimeCapability.FAST_CV in runtime.descriptor.capabilities
     except Exception as exc:  # 安全側: descriptorが読めないruntimeは使わない
-        close_error = _close_runtime_after_fallback(runtime)
         logger.warning("native runtime descriptor check failed; using python: %s", exc)
-        return _python_selection(
+        return _fallback_to_python_closing_runtime(
             FramePreprocessReason.PROBE_ERROR,
             perceptual_hasher,
             bright_region_detector,
+            runtime,
             load.library_path,
-            "; ".join(
-                part for part in (f"{type(exc).__name__}: {exc}", close_error) if part
-            ),
+            f"{type(exc).__name__}: {exc}",
         )
     if not has_fast_cv:
-        close_error = _close_runtime_after_fallback(runtime)
         logger.warning("native runtime has no FAST_CV capability; using python")
-        return _python_selection(
+        return _fallback_to_python_closing_runtime(
             FramePreprocessReason.CAPABILITY_MISSING,
             perceptual_hasher,
             bright_region_detector,
+            runtime,
             load.library_path,
-            close_error,
+            "",
         )
 
     return FramePreprocessorSelection(

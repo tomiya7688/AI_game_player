@@ -70,6 +70,27 @@ def available_probe(runtime: SimpleNamespace) -> Mock:
 #   },
 #   "フィールド": {}
 # }
+# {
+#   "責務": {
+#     "without_backend_env": "既定policyの試験で環境変数KADOKA_FRAME_PREPROCESS_BACKENDを除去し、終了時に元へ戻す"
+#   },
+#   "処理": [
+#     "patch.dictで環境変数の辞書を複製する",
+#     "複製から対象の環境変数を除去する",
+#     "呼出し側がpatcher.stop()を呼ぶと元の環境を復元する"
+#   ],
+#   "引数": {},
+#   "戻り値": {
+#     "_patch.dict": "開始済みのpatcher。stop()で環境を戻す"
+#   }
+# }
+def without_backend_env():
+    patcher = patch.dict(os.environ)
+    patcher.start()
+    os.environ.pop(FRAME_PREPROCESS_BACKEND_ENV, None)
+    return patcher
+
+
 class FramePreprocessSelectionTests(unittest.TestCase):
     def test_python_policy_never_probes_native(self):
         probe = Mock()
@@ -83,9 +104,11 @@ class FramePreprocessSelectionTests(unittest.TestCase):
 
     def test_default_policy_without_environment_is_python(self):
         probe = Mock()
-        with patch.dict(os.environ, {}, clear=False):
-            os.environ.pop(FRAME_PREPROCESS_BACKEND_ENV, None)
+        patcher = without_backend_env()
+        try:
             selection = select_frame_preprocessor(discover=probe)
+        finally:
+            patcher.stop()
         probe.assert_not_called()
         self.assertEqual(selection.backend, BACKEND_PYTHON)
 
@@ -167,6 +190,25 @@ class FramePreprocessSelectionTests(unittest.TestCase):
         self.assertEqual(selection.reason, FramePreprocessReason.PROBE_ERROR)
         self.assertIn("OSError", selection.detail)
 
+    def test_fallback_close_failure_keeps_runtime_for_retry(self):
+        for case in ("capability_missing", "descriptor_error"):
+            with self.subTest(case=case):
+                runtime = fake_runtime(fast_cv=False)
+                if case == "descriptor_error":
+                    del runtime.descriptor
+                runtime.close.side_effect = [RuntimeError("shutdown failed"), None]
+                selection = select_frame_preprocessor(
+                    FramePreprocessPolicy.PREFER_NATIVE,
+                    discover=available_probe(runtime),
+                )
+                self.assertEqual(selection.backend, BACKEND_PYTHON)
+                self.assertIn("kept for retry", selection.detail)
+                runtime.close.assert_called_once_with()
+                selection.close()
+                self.assertEqual(runtime.close.call_count, 2)
+                selection.close()
+                self.assertEqual(runtime.close.call_count, 2)
+
     def test_descriptor_failure_closes_runtime_and_uses_python(self):
         runtime = fake_runtime()
         del runtime.descriptor
@@ -241,9 +283,13 @@ class LiveObservationServiceFramePreprocessTests(unittest.TestCase):
 
     def test_default_service_does_not_probe_native_before_first_analysis(self):
         probe = Mock()
-        service = self.service(probe, policy=None)
-        self.assertIsNone(service.frame_preprocess_diagnostics())
-        service._create_frame_analyzer(None)
+        patcher = without_backend_env()
+        try:
+            service = self.service(probe, policy=None)
+            self.assertIsNone(service.frame_preprocess_diagnostics())
+            service._create_frame_analyzer(None)
+        finally:
+            patcher.stop()
         probe.assert_not_called()
         self.assertEqual(
             service.frame_preprocess_diagnostics()["backend"], BACKEND_PYTHON
