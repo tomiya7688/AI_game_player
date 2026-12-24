@@ -1,3 +1,7 @@
+## 2026-12-24 終了・再起動条件のlistを評価するCoreを追加（Issue #384）
+
+- `condition_list_model.py`で条件listをversion 1のJSONとして読込・検証し、`condition_list_evaluator.py`で信号と前回の状態から成立したActionを決める純粋な評価を追加した。実入力、Session接続、アプリ再起動は未接続（#386）。[設計](design/issue-384-condition-list.md)。
+
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 
 - `SessionLightAdaptation.start_improvement` から、診断・Challenger作成（LEARN）、比較評価（EVALUATE）、Gateの採否（PROMOTE）を非同期に起動できるようにした。改善の実行中は推論のStepを拒否する。起動の契機（UI・CLI）とChampionの初回登録は未接続。[設計](design/issue-1015-improvement-path.md)。

@@ -10,6 +10,8 @@
 
 - 目的: 1つのSessionを終える・止める・作り直す条件を、順序付きの versioned list として読み込み、検証し、評価する純粋な Core を作る。
 - 状態: 今回のスライスは core だけである。実入力（プロセス・窓・画面）の取得、アプリ再起動、Session への接続は範囲外（#386）。
+- 実装: [条件listの型と読込](../../src/ai_game_player/condition_list_model.py)、[評価](../../src/ai_game_player/condition_list_evaluator.py)。
+- 試験: [tests/test_condition_list.py](../../tests/test_condition_list.py)。
 - 関連: [判断パイプライン](../判断パイプライン機能説明書.md)、[Session制御](../../src/ai_game_player/game_session.py)（接続は #386）。
 
 ## 目的と範囲
