@@ -49,11 +49,11 @@ class ChampionRegistry:
         self._thread_lock = threading.Lock()
 
     # {
-    #   責務: [initialize: 初回のChampionを登録する]
-    #   処理: [未登録であることを確認し、世代1以降として登録と監査を確定する]
-    #   引数: [champion: 初回Champion, at: UTC Z時刻]
-    #   戻り値: [PromotionDecision: status=promoted, reasons=空]
-    #   エラー: [PromotionError: already_initializedまたはinvalid_input]
+    #   "責務": "初回のChampionを登録する。",
+    #   "処理": ["未登録を確認し、登録と監査を確定する"],
+    #   "引数": {"champion": "初回Champion", "at": "UTC Z時刻"},
+    #   "戻り値": {"PromotionDecision": "status=promoted、reasonsは空"},
+    #   "エラー": {"PromotionError": "already_initializedまたはinvalid_input"}
     # }
     def initialize(
         self, champion: ComponentParameters, *, at: str
@@ -83,12 +83,11 @@ class ChampionRegistry:
             )
 
     # {
-    #   責務: [decide: 評価結果から昇格または却下を決め、昇格ならpointerを原子的に切り替える]
-    #   処理: [1: 前提Championの一致を確認, 2: 評価の対象一致を確認, 3: 件数・改善・回帰・資源を基準で計算, 4: 昇格か却下かを監査付きで確定]
-    #   引数: [artifact: #170のChallenger, evaluation: 比較評価の結果, criteria: 昇格基準, at: UTC Z時刻,
-    #     publish_guard: 状態ファイルの置換だけを受け取り、実行を許可する時に呼ぶ任意の関数(呼ばず例外なら公開しない)]
-    #   戻り値: [PromotionDecision]
-    #   エラー: [PromotionError: not_initializedまたはinvalid_input]
+    #   "責務": "評価結果から昇格または却下を決め、昇格ならpointerを原子的に切り替える。",
+    #   "処理": ["前提Championの一致を確認する", "評価の対象一致を確認する", "件数・改善・回帰・資源を基準で計算する", "昇格か却下かを監査付きで確定する"],
+    #   "引数": {"artifact": "#170のChallenger", "evaluation": "比較評価の結果", "criteria": "昇格基準", "at": "UTC Z時刻", "publish_guard": "状態ファイルの置換だけを受け取り、許可する時に呼ぶ任意の関数。例外なら公開しない"},
+    #   "戻り値": {"PromotionDecision": "昇格または却下"},
+    #   "エラー": {"PromotionError": "not_initializedまたはinvalid_input"}
     # }
     def decide(
         self,
@@ -167,11 +166,11 @@ class ChampionRegistry:
             )
 
     # {
-    #   責務: [rollback: 直前のChampionへpointerを戻す]
-    #   処理: [履歴の最後を現在のChampionにし、戻した事実と固定理由を監査へ残す]
-    #   引数: [component: 部品名, scope: 対象scope, reason: ROLLBACK_REASONSの一つ, at: UTC Z時刻]
-    #   戻り値: [PromotionDecision: status=promoted(=戻した版を本番にした), reasons=空]
-    #   エラー: [PromotionError: not_initialized / no_rollback_target / invalid_input(atが直前の変更時刻より前の場合を含む)]
+    #   "責務": "直前のChampionへpointerを戻す。",
+    #   "処理": ["履歴の最後を現在のChampionにし、固定理由を監査へ残す"],
+    #   "引数": {"component": "部品名", "scope": "対象scope", "reason": "ROLLBACK_REASONSの一つ", "at": "UTC Z時刻"},
+    #   "戻り値": {"PromotionDecision": "status=promoted（戻した版を本番にした）、reasonsは空"},
+    #   "エラー": {"PromotionError": "not_initialized、no_rollback_target、invalid_input"}
     # }
     def rollback(
         self, component: str, scope: KnowledgeScope, *, reason: str, at: str
@@ -218,9 +217,10 @@ class ChampionRegistry:
             )
 
     # {
-    #   責務: [champion: 現在のChampion parameterを返す]
-    #   処理: [lock内で状態を読み、検証済みのpointerを返す]
-    #   引数: [component: 部品名, scope: 対象scope] 戻り値: [ComponentParameters | None: 未登録ならNone]
+    #   "責務": "現在のChampion parameterを返す。",
+    #   "処理": ["lock内で状態を読み、検証済みのpointerを返す"],
+    #   "引数": {"component": "部品名", "scope": "対象scope"},
+    #   "戻り値": {"ComponentParameters": "未登録ならNone"}
     # }
     def champion(
         self, component: str, scope: KnowledgeScope
@@ -245,10 +245,11 @@ class ChampionRegistry:
         return _StateSession(self)
 
     # {
-    #   責務: [_commit: 検証済みの状態を一時ファイル経由で公開する]
-    #   処理: [世代と監査の上限を更新し、大きさを検査してから置換する。guardがあれば置換だけをguardに実行させる]
-    #   引数: [state: 公開する状態, publish_guard: 置換の実行を許可する任意の関数] 戻り値: [なし]
-    #   エラー: [PromotionError: invalid_state, Exception: guardの拒否]
+    #   "責務": "検証済みの状態を一時ファイル経由で公開する。",
+    #   "処理": ["世代と監査の上限を更新する", "大きさを検査して置換する。guardがあれば置換だけをguardに実行させる"],
+    #   "引数": {"state": "公開する状態", "publish_guard": "置換の実行を許可する任意の関数"},
+    #   "戻り値": [],
+    #   "エラー": {"PromotionError": "invalid_state", "Exception": "guardの拒否"}
     # }
     def _commit(
         self,

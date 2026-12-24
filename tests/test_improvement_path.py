@@ -77,6 +77,12 @@ def cases(regression_signal=0.9):
     )
 
 
+# {
+#   "責務": "改善の入力を作る。",
+#   "処理": ["既定値を引数で上書きする"],
+#   "引数": {"changes": "上書きする項目"},
+#   "戻り値": {"ImprovementRequest": "入力"}
+# }
 def request(**changes):
     values = {
         "episodes": episodes(),
@@ -101,7 +107,17 @@ class Ticks:
         return f"2026-12-24T00:00:{self.second:02d}Z"
 
 
+# {
+#   "責務": {"ImprovementPathTest": "改善の起動口の受入条件を確かめる。"},
+#   "フィールド": {"registry": "Champion登録簿", "store": "保存先", "queued": "起動待ちの処理", "phases": "遷移した段階"}
+# }
 class ImprovementPathTest(unittest.TestCase):
+    # {
+    #   "責務": "Champion登録済みの一時保存先を用意する。",
+    #   "処理": ["一時ディレクトリと登録簿を作る"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -141,9 +157,21 @@ class ImprovementPathTest(unittest.TestCase):
             evaluator=evaluator or partial(evaluate_candidate, clock=lambda: 0.0),
         )
 
+    # {
+    #   "責務": "現在の判断Championを返す。",
+    #   "処理": ["登録簿から読む"],
+    #   "引数": {},
+    #   "戻り値": {"ComponentParameters": "現在のChampion"}
+    # }
     def champion(self):
         return self.registry.champion("decision", SCOPE)
 
+    # {
+    #   "責務": "積まれた改善を実行する。",
+    #   "処理": ["処理を取り出して実行する"],
+    #   "引数": {"ticket": "受付"},
+    #   "戻り値": {"ImprovementOutcome": "結果"}
+    # }
     def run_queued(self, ticket):
         self.queued.pop()()
         return ticket.outcome
