@@ -21,20 +21,28 @@ CTRL, SHIFT, RIGHT, S = 0x11, 0x10, 0x27, ord("s")
 
 
 # {
-#   責務: [FakeClock: sleepで進む単調時計]
-#   フィールド: [now: 現在秒, hooks: 指定時刻を過ぎたら1回呼ぶ関数]
+#   "責務": ["FakeClock: sleepで進む単調時計"],
+#   "フィールド": ["now: 現在秒, hooks: 指定時刻を過ぎたら1回呼ぶ関数"]
 # }
 class FakeClock:
     def __init__(self):
         self.now = 100.0
         self.hooks = []
 
+    # {
+    #   "責務": ["time: 偽の現在秒を返す"],
+    #   "処理": ["保持している秒を返す"],
+    #   "引数": [],
+    #   "戻り値": ["float: 現在秒"]
+    # }
     def time(self):
         return self.now
 
     # {
-    #   責務: [sleep: 時計を進め、期限に達したhookを実行する]
-    #   処理: [実時間は待たない] 引数: [seconds: 進める秒] 戻り値: []
+    #   "責務": ["sleep: 時計を進め、期限に達したhookを実行する"],
+    #   "処理": ["実時間は待たない"],
+    #   "引数": ["seconds: 進める秒"],
+    #   "戻り値": []
     # }
     def sleep(self, seconds):
         self.now += seconds
@@ -45,8 +53,8 @@ class FakeClock:
 
 
 # {
-#   責務: [FakeUser32: 実OSへ送らずキー事象と時刻を記録する]
-#   フィールド: [events: (vk, flags, 時刻), failures: 失敗させる(vk, flags)]
+#   "責務": ["FakeUser32: 実OSへ送らずキー事象と時刻を記録する"],
+#   "フィールド": ["events: (vk, flags, 時刻), failures: 失敗させる(vk, flags)"]
 # }
 class FakeUser32:
     def __init__(self, clock):
@@ -54,30 +62,59 @@ class FakeUser32:
         self.events = []
         self.failures = set()
 
+    # {
+    #   "責務": ["VkKeyScanW: 文字を仮想キーにする"],
+    #   "処理": ["文字コードをそのまま返す"],
+    #   "引数": ["character: 1文字"],
+    #   "戻り値": ["int: 仮想キー"]
+    # }
     def VkKeyScanW(self, character):
         return ord(character)
 
+    # {
+    #   "責務": ["keybd_event: キー事象を記録する"],
+    #   "処理": ["失敗指定なら例外、それ以外は時刻つきで記録する"],
+    #   "引数": ["virtual_key: キー, _scan: 未使用, flags: 押下か解放, _extra: 未使用"],
+    #   "戻り値": []
+    # }
     def keybd_event(self, virtual_key, _scan, flags, _extra):
         if (virtual_key, flags) in self.failures:
             raise RuntimeError("fake key event failed")
         self.events.append((virtual_key, flags, round(self.clock.now - 100.0, 3)))
 
 
+# {
+#   "責務": ["MemoryStore: 台帳をメモリに保持する"],
+#   "フィールド": ["data: 台帳の内容"]
+# }
 class MemoryStore:
     def __init__(self):
         self.data = {}
 
+    # {
+    #   "責務": ["read: 台帳の複製を返す"],
+    #   "処理": ["dataを複製する"],
+    #   "引数": [],
+    #   "戻り値": ["dict: 台帳"]
+    # }
     def read(self):
         return self.data.copy()
 
+    # {
+    #   "責務": ["write: 台帳を置き換える"],
+    #   "処理": ["値を複製して保存する"],
+    #   "引数": ["value: 台帳"],
+    #   "戻り値": []
+    # }
     def write(self, value):
         self.data = value.copy()
 
 
 # {
-#   責務: [fake_windows: Windows APIをfakeへ差し替える]
-#   処理: [os.nameとctypes.windllを一時的に置き換える]
-#   引数: [user32: fake] 戻り値: [context manager]
+#   "責務": ["fake_windows: Windows APIをfakeへ差し替える"],
+#   "処理": ["os.nameとctypes.windllを一時的に置き換える"],
+#   "引数": ["user32: fake"],
+#   "戻り値": ["context manager"]
 # }
 @contextmanager
 def fake_windows(user32):
@@ -89,9 +126,10 @@ def fake_windows(user32):
 
 
 # {
-#   責務: [make: fake時計とledgerを持つExecutorを作る]
-#   処理: [対象検証は差し替える] 引数: [kwargs: Executorへ追加する引数]
-#   戻り値: [tuple: (executor, user32, clock, ledger)]
+#   "責務": ["make: fake時計とledgerを持つExecutorを作る"],
+#   "処理": ["対象検証は差し替える"],
+#   "引数": ["kwargs: Executorへ追加する引数"],
+#   "戻り値": ["tuple: (executor, user32, clock, ledger)"]
 # }
 def make(**kwargs):
     clock = FakeClock()
@@ -110,14 +148,30 @@ def make(**kwargs):
     return executor, user32, clock, ledger
 
 
+# {
+#   "責務": ["key: 試験用のkey Actionを作る"],
+#   "処理": ["ActionCandidateを組み立てる"],
+#   "引数": ["label: キーlabel, hold: 押下秒"],
+#   "戻り値": ["ActionCandidate: key Action"]
+# }
 def key(label, hold=None):
     return ActionCandidate("k", "key", label, hold_seconds=hold)
 
 
+# {
+#   "責務": ["pairs: 記録から時刻を除く"],
+#   "処理": ["(キー, flags)の列にする"],
+#   "引数": ["user32: fake"],
+#   "戻り値": ["list: キー事象"]
+# }
 def pairs(user32):
     return [(vk, flags) for vk, flags, _ in user32.events]
 
 
+# {
+#   "責務": ["ProfileAndPlanTest: 時間の上限とlabelの解析を確かめる"],
+#   "フィールド": []
+# }
 class ProfileAndPlanTest(unittest.TestCase):
     def test_profile_rejects_out_of_range_values(self):
         for field, value in (
@@ -208,6 +262,10 @@ class ProfileAndPlanTest(unittest.TestCase):
         self.assertEqual(parse_key_label("+", KNOWN), ((), "+"))
 
 
+# {
+#   "責務": ["ExecutionTest: 偽のAPIと時計でキーの実行と解放を確かめる"],
+#   "フィールド": []
+# }
 class ExecutionTest(unittest.TestCase):
     def test_tap_has_nonzero_press_duration_and_clears_ledger(self):
         executor, user32, _, ledger = make()

@@ -31,14 +31,10 @@ _DENIED_CHORDS = (
 
 
 # {
-#   責務: [KeyTimingProfile: キー操作の既定の時間と上限を保持する]
-#   フィールド: [
-#     tap_seconds: tapの押下時間, inter_key_seconds: キー操作どうしの最小間隔,
-#     repeat_interval_seconds: repeatの離してから次に押すまでの時間, max_hold_seconds: 1打の押下時間の上限,
-#     max_repeat_count: repeat回数の上限, max_action_seconds: 1操作の総時間の上限
-#   ]
-#   エラー: [ValueError: 有限でない、または範囲外の値]
-#   補足: [既定値は実機で測る前の暫定値]
+#   "責務": ["KeyTimingProfile: キー操作の既定の時間と上限を保持する"],
+#   "フィールド": ["tap_seconds: tapの押下時間, inter_key_seconds: キー操作どうしの最小間隔, repeat_interval_seconds: repeatの離してから次に押すまでの時間, max_hold_seconds: 1打の押下時間の上限, max_repeat_count: repeat回数の上限, max_action_seconds: 1操作の総時間の上限"],
+#   "エラー": ["ValueError: 有限でない、または範囲外の値"],
+#   "補足": ["既定値は実機で測る前の暫定値"]
 # }
 @dataclass(frozen=True)
 class KeyTimingProfile:
@@ -50,9 +46,10 @@ class KeyTimingProfile:
     max_action_seconds: float = 1.5
 
     # {
-    #   責務: [__post_init__: 全ての値が範囲内かを確かめる]
-    #   処理: [時間は有限かつ範囲内、回数は範囲内の整数、tapは上限以下を要求する]
-    #   引数: [] 戻り値: []
+    #   "責務": ["__post_init__: 全ての値が範囲内かを確かめる"],
+    #   "処理": ["時間は有限かつ範囲内、回数は範囲内の整数、tapは上限以下を要求する"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def __post_init__(self) -> None:
         _check("tap_seconds", self.tap_seconds, KEY_HOLD_RANGE_S)
@@ -74,11 +71,8 @@ class KeyTimingProfile:
 
 
 # {
-#   責務: [KeyPlan: 検査済みの1操作の時間構造を保持する]
-#   フィールド: [
-#     modifiers: 押す順の修飾キー名, key: 主キー名またはlabel, press_seconds: 1打の押下時間,
-#     repeat_count: 打つ回数, repeat_interval_seconds: 打鍵の間隔
-#   ]
+#   "責務": ["KeyPlan: 検査済みの1操作の時間構造を保持する"],
+#   "フィールド": ["modifiers: 押す順の修飾キー名, key: 主キー名またはlabel, press_seconds: 1打の押下時間, repeat_count: 打つ回数, repeat_interval_seconds: 打鍵の間隔"]
 # }
 @dataclass(frozen=True)
 class KeyPlan:
@@ -90,14 +84,11 @@ class KeyPlan:
 
 
 # {
-#   責務: [parse_key_label: labelを修飾キーと主キーに分け、危険な組合せを拒否する]
-#   処理: [
-#     1: 修飾キーを含まないlabelは単独キーとし、WIN系と未定義の複数文字は拒否する
-#     2: WIN系、主キーの欠落や複数、未定義の主キー名、禁止の組合せを拒否する
-#   ]
-#   引数: [label: Actionのkey label, known_keys: 定義済みのキー名]
-#   戻り値: [tuple: (押す順の修飾キー名, 主キー名)]
-#   エラー: [ValueError: 解決できない、または禁止のchord]
+#   "責務": ["parse_key_label: labelを修飾キーと主キーに分け、危険な組合せを拒否する"],
+#   "処理": ["1: 修飾キーを含まないlabelは単独キーとし、WIN系と未定義の複数文字は拒否する", "2: WIN系、主キーの欠落や複数、未定義の主キー名、禁止の組合せを拒否する"],
+#   "引数": ["label: Actionのkey label, known_keys: 定義済みのキー名"],
+#   "戻り値": ["tuple: (押す順の修飾キー名, 主キー名)"],
+#   "エラー": ["ValueError: 解決できない、または禁止のchord"]
 # }
 def parse_key_label(
     label: str, known_keys: frozenset[str]
@@ -129,18 +120,11 @@ def parse_key_label(
 
 
 # {
-#   責務: [plan_key_action: 意味Actionの指定から上限内のKeyPlanを作る]
-#   処理: [
-#     1: holdが未指定か0ならtapの押下時間を使う
-#     2: 押下時間をProfileの上限と台帳TTL（chordは余裕を引いた値）で検査する
-#     3: repeat回数と総時間を検査する。丸めずに拒否する
-#   ]
-#   引数: [
-#     label: key label, hold_seconds: 明示の押下時間, profile: 時間の設定,
-#     hold_ttl_seconds: 台帳の自動解放までの秒, known_keys: 定義済みのキー名, repeat_count: 打つ回数
-#   ]
-#   戻り値: [KeyPlan: 検査済みの計画]
-#   エラー: [ValueError: chordまたは時間が上限に反する]
+#   "責務": ["plan_key_action: 意味Actionの指定から上限内のKeyPlanを作る"],
+#   "処理": ["1: holdが未指定か0ならtapの押下時間を使う", "2: 押下時間をProfileの上限と台帳TTL（chordは余裕を引いた値）で検査する", "3: repeat回数と総時間を検査する。丸めずに拒否する"],
+#   "引数": ["label: key label, hold_seconds: 明示の押下時間, profile: 時間の設定, hold_ttl_seconds: 台帳の自動解放までの秒, known_keys: 定義済みのキー名, repeat_count: 打つ回数"],
+#   "戻り値": ["KeyPlan: 検査済みの計画"],
+#   "エラー": ["ValueError: chordまたは時間が上限に反する"]
 # }
 def plan_key_action(
     label: str,
@@ -169,10 +153,11 @@ def plan_key_action(
 
 
 # {
-#   責務: [_reject_denied: 禁止の組合せを含むキー集合を拒否する]
-#   処理: [禁止集合のいずれかが部分集合なら例外にする]
-#   引数: [keys: 大文字のキー名の集合] 戻り値: []
-#   エラー: [ValueError: 禁止の組合せ]
+#   "責務": ["_reject_denied: 禁止の組合せを含むキー集合を拒否する"],
+#   "処理": ["禁止集合のいずれかが部分集合なら例外にする"],
+#   "引数": ["keys: 大文字のキー名の集合"],
+#   "戻り値": [],
+#   "エラー": ["ValueError: 禁止の組合せ"]
 # }
 def _reject_denied(keys: set[str]) -> None:
     if any(denied <= keys for denied in _DENIED_CHORDS):
@@ -180,10 +165,11 @@ def _reject_denied(keys: set[str]) -> None:
 
 
 # {
-#   責務: [_check: 時間の値が有限で範囲内かを確かめる]
-#   処理: [boolと非数値と範囲外を拒否する]
-#   引数: [name: 項目名, value: 値, bounds: (下限, 上限)] 戻り値: []
-#   エラー: [ValueError: 不正な値]
+#   "責務": ["_check: 時間の値が有限で範囲内かを確かめる"],
+#   "処理": ["boolと非数値と範囲外を拒否する"],
+#   "引数": ["name: 項目名, value: 値, bounds: (下限, 上限)"],
+#   "戻り値": [],
+#   "エラー": ["ValueError: 不正な値"]
 # }
 def _check(name: str, value: float, bounds: tuple[float, float]) -> None:
     low, high = bounds
@@ -192,10 +178,11 @@ def _check(name: str, value: float, bounds: tuple[float, float]) -> None:
 
 
 # {
-#   責務: [_check_count: 回数が1以上上限以下の整数かを確かめる]
-#   処理: [boolと整数以外と範囲外を拒否する]
-#   引数: [name: 項目名, value: 値, limit: 上限] 戻り値: []
-#   エラー: [ValueError: 不正な値]
+#   "責務": ["_check_count: 回数が1以上上限以下の整数かを確かめる"],
+#   "処理": ["boolと整数以外と範囲外を拒否する"],
+#   "引数": ["name: 項目名, value: 値, limit: 上限"],
+#   "戻り値": [],
+#   "エラー": ["ValueError: 不正な値"]
 # }
 def _check_count(name: str, value: int, limit: int) -> None:
     if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= limit:

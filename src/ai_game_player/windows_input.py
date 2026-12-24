@@ -59,51 +59,19 @@ def _user32_with_prototypes() -> Any:
 
 
 # {
-#   責務: [
-#     WindowsInputExecutor: HWND・PIDが一致した対象へWindows入力を送る
-#   ]
-#   フィールド: [
-#     window_handle: 選択済みウィンドウハンドル
-#     window_process_id: ウィンドウ選択時の所有PID
-#     input_mode: window_messageまたはグローバルmouse方式
-#     automated_cursor_position_callback: 自動カーソル移動の進行状態を通知する関数
-#     key_timing: キー操作の時間の設定と上限
-#     last_key_trace: 直前のキー操作の(事象, 仮想キー, 時刻)
-#   ]
-#   処理: [
-#     1: 入力対象の現行PIDを実行直前に検証する
-#     2: 選択された入力方式に限定して操作する
-#     3: held状態をfail-safe ledgerと同期する
-#   ]
+#   "責務": ["WindowsInputExecutor: HWND・PIDが一致した対象へWindows入力を送る"],
+#   "フィールド": ["window_handle: 選択済みウィンドウハンドル", "window_process_id: ウィンドウ選択時の所有PID", "input_mode: window_messageまたはグローバルmouse方式", "automated_cursor_position_callback: 自動カーソル移動の進行状態を通知する関数", "key_timing: キー操作の時間の設定と上限", "last_key_trace: 直前のキー操作の(事象, 仮想キー, 時刻)"],
+#   "処理": ["1: 入力対象の現行PIDを実行直前に検証する", "2: 選択された入力方式に限定して操作する", "3: held状態をfail-safe ledgerと同期する"]
 # }
 class WindowsInputExecutor:
     """Executes already-guarded Windows input and mirrors held state to the fail-safe ledger."""
 
     # {
-    #   責務: [
-    #     __init__: 対象ウィンドウの識別情報と停止・ledger設定を保持する
-    #   ]
-    #   処理: [
-    #     1: HWND・入力方式・期待PIDを保存する
-    #     2: stop checker・ledger・カーソル移動通知関数を保持する
-    #     3: 不正な入力方式とhold TTLを拒否する
-    #   ]
-    #   引数: [
-    #     window_handle: 選択対象のHWND
-    #     input_mode: 入力方式
-    #     window_process_id: 選択時の対象プロセスID
-    #     stop_checker: 緊急停止状態を確認する関数,
-    #     input_admission: 実OS押下/カーソルAPI直前のI/O無し一手検査。解放APIは対象外
-    #     input_ledger: held入力状態の記録先
-    #     automated_cursor_position_callback: 自動クリックの開始・完了を停止監視へ通知する関数
-    #     key_timing: キー操作の時間の設定（省略時は既定のProfile）
-    #     clock: 単調時計（試験用の注入。省略時はtime.monotonic）
-    #     sleep: 待ち関数（試験用の注入。省略時はtime.sleep）
-    #   ]
-    #   戻り値: []
-    #   エラー: [
-    #     未対応入力方式または非正数hold TTLでValueError
-    #   ]
+    #   "責務": ["__init__: 対象ウィンドウの識別情報と停止・ledger設定を保持する"],
+    #   "処理": ["1: HWND・入力方式・期待PIDを保存する", "2: stop checker・ledger・カーソル移動通知関数を保持する", "3: 不正な入力方式とhold TTLを拒否する"],
+    #   "引数": ["window_handle: 選択対象のHWND", "input_mode: 入力方式", "window_process_id: 選択時の対象プロセスID", "stop_checker: 緊急停止状態を確認する関数", "input_admission: 実OS押下/カーソルAPI直前のI/O無し一手検査。解放APIは対象外", "input_ledger: held入力状態の記録先", "automated_cursor_position_callback: 自動クリックの開始・完了を停止監視へ通知する関数", "key_timing: キー操作の時間の設定（省略時は既定のProfile）", "clock: 単調時計（試験用の注入。省略時はtime.monotonic）", "sleep: 待ち関数（試験用の注入。省略時はtime.sleep）"],
+    #   "戻り値": [],
+    #   "エラー": ["未対応入力方式または非正数hold TTLでValueError"]
     # }
     def __init__(
         self,
@@ -422,11 +390,11 @@ class WindowsInputExecutor:
                 self._ledger_release_mouse("left")
 
     # {
-    #   責務: [_execute_key: key Actionを上限内の時間計画にして実行する]
-    #   処理: [labelのchordと押下時間を検査して計画を作り、_run_key_planへ渡す。検査に失敗した場合は何も送らない]
-    #   引数: [candidate: key labelとhold_secondsを持つ安全評価済みAction]
-    #   戻り値: []
-    #   エラー: [ValueError: 未対応label・禁止chord・上限超過。RuntimeError: 停止や入力APIの失敗]
+    #   "責務": ["_execute_key: key Actionを上限内の時間計画にして実行する"],
+    #   "処理": ["labelのchordと押下時間を検査して計画を作り、_run_key_planへ渡す。検査に失敗した場合は何も送らない"],
+    #   "引数": ["candidate: key labelとhold_secondsを持つ安全評価済みAction"],
+    #   "戻り値": [],
+    #   "エラー": ["ValueError: 未対応label・禁止chord・上限超過。RuntimeError: 停止や入力APIの失敗"]
     # }
     def _execute_key(self, candidate: ActionCandidate) -> None:
         self._run_key_plan(
@@ -440,15 +408,11 @@ class WindowsInputExecutor:
         )
 
     # {
-    #   責務: [_run_key_plan: 検査済みの時間計画を、停止可能な押下・解放の列として実行する]
-    #   処理: [
-    #     1: 全キーを仮想キーへ解決してから、直前のキー操作との間隔とrepeat間隔を待つ
-    #     2: 待った後と2打目以降は対象の同一性を確認し直し、修飾キー、主キーの順に押して待つ
-    #     3: 成否にかかわらず押した逆順で解放し、停止中なら残りもrelease_allする
-    #   ]
-    #   引数: [plan: plan_key_actionが作った計画]
-    #   戻り値: []
-    #   エラー: [ValueError: 仮想キーを解決できない。RuntimeError: 停止・対象変化・入力APIの失敗]
+    #   "責務": ["_run_key_plan: 検査済みの時間計画を、停止可能な押下・解放の列として実行する"],
+    #   "処理": ["1: 全キーを仮想キーへ解決してから、直前のキー操作との間隔とrepeat間隔を待つ", "2: 待った後と2打目以降は対象の同一性を確認し直し、修飾キー、主キーの順に押して待つ", "3: 成否にかかわらず押した逆順で解放し、停止中なら残りもrelease_allする"],
+    #   "引数": ["plan: plan_key_actionが作った計画"],
+    #   "戻り値": [],
+    #   "エラー": ["ValueError: 仮想キーを解決できない。RuntimeError: 停止・対象変化・入力APIの失敗"]
     # }
     def _run_key_plan(self, plan: KeyPlan) -> None:
         keys = [self._virtual_key(name) for name in (*plan.modifiers, plan.key)]
@@ -471,15 +435,11 @@ class WindowsInputExecutor:
             self._press_and_release(keys, plan.press_seconds)
 
     # {
-    #   責務: [_press_and_release: 1打分の押下と、必ず行う逆順の解放]
-    #   処理: [
-    #     1: 押下を順に送り、押下時間を待つ
-    #     2: finallyで押せたキーを逆順に解放し、1件の失敗で残りを止めない
-    #     3: 解放失敗は保持状態と台帳に残す。先に停止などの例外があれば、それを保ち解放失敗を原因に連結する
-    #   ]
-    #   引数: [keys: 押す順の仮想キー, seconds: 押下時間]
-    #   戻り値: []
-    #   エラー: [RuntimeError: 停止・admission拒否・入力APIの失敗]
+    #   "責務": ["_press_and_release: 1打分の押下と、必ず行う逆順の解放"],
+    #   "処理": ["1: 押下を順に送り、押下時間を待つ", "2: finallyで押せたキーを逆順に解放し、1件の失敗で残りを止めない", "3: 解放失敗は保持状態と台帳に残す。先に停止などの例外があれば、それを保ち解放失敗を原因に連結する"],
+    #   "引数": ["keys: 押す順の仮想キー, seconds: 押下時間"],
+    #   "戻り値": [],
+    #   "エラー": ["RuntimeError: 停止・admission拒否・入力APIの失敗"]
     # }
     def _press_and_release(self, keys: list[int], seconds: float) -> None:
         pressed: list[int] = []
@@ -515,11 +475,11 @@ class WindowsInputExecutor:
                     raise primary from release_error
 
     # {
-    #   責務: [_virtual_key: キー名または1文字を仮想キーへ解決する]
-    #   処理: [定義済みkey名を優先し、それ以外は先頭のWCHARをVkKeyScanWへ渡す]
-    #   引数: [name: キー名またはlabel]
-    #   戻り値: [int: 仮想キーコード]
-    #   エラー: [ValueError: 解決できない]
+    #   "責務": ["_virtual_key: キー名または1文字を仮想キーへ解決する"],
+    #   "処理": ["定義済みkey名を優先し、それ以外は先頭のWCHARをVkKeyScanWへ渡す"],
+    #   "引数": ["name: キー名またはlabel"],
+    #   "戻り値": ["int: 仮想キーコード"],
+    #   "エラー": ["ValueError: 解決できない"]
     # }
     def _virtual_key(self, name: str) -> int:
         key_code = SPECIAL_KEYS.get(name.strip().upper())
@@ -530,8 +490,10 @@ class WindowsInputExecutor:
         return key_code & 0xFF
 
     # {
-    #   責務: [_now: 注入された時計、なければtime.monotonicで現在時刻を返す]
-    #   処理: [呼出し時に解決する] 引数: [] 戻り値: [float: 単調秒]
+    #   "責務": ["_now: 注入された時計、なければtime.monotonicで現在時刻を返す"],
+    #   "処理": ["呼出し時に解決する"],
+    #   "引数": [],
+    #   "戻り値": ["float: 単調秒"]
     # }
     def _now(self) -> float:
         return self._clock() if self._clock is not None else time.monotonic()
@@ -686,11 +648,11 @@ class WindowsInputExecutor:
                 pass
 
     # {
-    #   責務: [_interruptible_sleep: 停止を確認しながら指定秒を待つ]
-    #   処理: [0.02秒以下に区切り、停止なら保持入力を解放して例外にする。解放失敗は停止例外の原因に連結する。時計とsleepは注入可能]
-    #   引数: [duration: 待つ秒数]
-    #   戻り値: []
-    #   エラー: [RuntimeError: 停止]
+    #   "責務": ["_interruptible_sleep: 停止を確認しながら指定秒を待つ"],
+    #   "処理": ["0.02秒以下に区切り、停止なら保持入力を解放して例外にする。解放失敗は停止例外の原因に連結する。時計とsleepは注入可能"],
+    #   "引数": ["duration: 待つ秒数"],
+    #   "戻り値": [],
+    #   "エラー": ["RuntimeError: 停止"]
     # }
     def _interruptible_sleep(self, duration: float) -> None:
         deadline = self._now() + duration
