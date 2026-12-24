@@ -9,7 +9,59 @@
 #include <cstdio>
 #include <vector>
 
+namespace {
+
+DWORD main_thread_id = 0u;
+
+// {
+//   責務: [report_unhandled_exception: access violation等で試験が落ちた場所をstderrへ残す]
+//   処理: [例外code、faulting address、所属module内のoffset、main threadか否かをstack bufferからWriteFileで出力する]
+//   引数: [exception: OSが渡す例外情報]
+//   戻り値: [LONG: 失敗のまま終了させるEXCEPTION_CONTINUE_SEARCH]
+// }
+LONG WINAPI report_unhandled_exception(EXCEPTION_POINTERS* exception) {
+    const void* address = exception->ExceptionRecord->ExceptionAddress;
+    HMODULE module = nullptr;
+    char module_path[MAX_PATH] = "unknown";
+    unsigned long long offset = 0u;
+    if (GetModuleHandleExA(
+            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            static_cast<LPCSTR>(address),
+            &module
+        )) {
+        GetModuleFileNameA(module, module_path, MAX_PATH);
+        offset = reinterpret_cast<uintptr_t>(address) - reinterpret_cast<uintptr_t>(module);
+    }
+    char message[512];
+    const int length = std::snprintf(
+        message,
+        sizeof(message),
+        "WGC crash: code=0x%08lX address=%p module=%s offset=0x%llX main_thread=%d\n",
+        exception->ExceptionRecord->ExceptionCode,
+        address,
+        module_path,
+        offset,
+        GetCurrentThreadId() == main_thread_id ? 1 : 0
+    );
+    if (length > 0) {
+        DWORD written = 0u;
+        const DWORD size = static_cast<DWORD>(length < 511 ? length : 511);
+        WriteFile(GetStdHandle(STD_ERROR_HANDLE), message, size, &written, nullptr);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+}  // namespace
+
+// {
+//   責務: [main: 実windowに対するWGCの取得とresize追従をC ABI経由で検証する]
+//   処理: [runtimeとtest windowを用意して最初のframeとresize後のframeを確認し、失敗した段階とstatusをstderrへ出力する]
+//   引数: []
+//   戻り値: [int: 成功は0、WGC非対応は77、失敗は段階ごとの非0値]
+// }
 int main() {
+    main_thread_id = GetCurrentThreadId();
+    SetUnhandledExceptionFilter(report_unhandled_exception);
     kadoka_runtime_options options{};
     options.struct_size = sizeof(options);
     options.requested_abi_version = KADOKA_RUNTIME_ABI_VERSION;
@@ -45,6 +97,7 @@ int main() {
         nullptr
     );
     if (target_window == nullptr) {
+        std::fprintf(stderr, "WGC failure: CreateWindowExW error=%lu\n", GetLastError());
         kadoka_runtime_shutdown(&runtime);
         return 3;
     }
@@ -53,11 +106,14 @@ int main() {
     std::fprintf(stderr, "WGC stage: test window created\n");
 
     kadoka_wgc_session* session = nullptr;
-    if (kadoka_wgc_open_window(
-            runtime,
-            static_cast<uint64_t>(reinterpret_cast<uintptr_t>(target_window)),
-            &session
-        ) != KADOKA_RUNTIME_STATUS_OK || session == nullptr) {
+    const int32_t open_status = kadoka_wgc_open_window(
+        runtime,
+        static_cast<uint64_t>(reinterpret_cast<uintptr_t>(target_window)),
+        &session
+    );
+    if (open_status != KADOKA_RUNTIME_STATUS_OK || session == nullptr) {
+        std::fprintf(stderr, "WGC failure: open_window status=%d visible=%d\n",
+            open_status, IsWindowVisible(target_window) ? 1 : 0);
         DestroyWindow(target_window);
         kadoka_runtime_shutdown(&runtime);
         return 4;
@@ -65,7 +121,9 @@ int main() {
     std::fprintf(stderr, "WGC stage: capture session opened\n");
 
     kadoka_wgc_frame* first_frame = nullptr;
-    if (kadoka_wgc_next_frame(session, 5000u, &first_frame) != KADOKA_RUNTIME_STATUS_OK || first_frame == nullptr) {
+    const int32_t first_status = kadoka_wgc_next_frame(session, 5000u, &first_frame);
+    if (first_status != KADOKA_RUNTIME_STATUS_OK || first_frame == nullptr) {
+        std::fprintf(stderr, "WGC failure: first frame status=%d\n", first_status);
         kadoka_wgc_close(&session);
         DestroyWindow(target_window);
         kadoka_runtime_shutdown(&runtime);
@@ -153,6 +211,7 @@ int main() {
     kadoka_wgc_close(&session);
     std::fprintf(stderr, "WGC stage: capture session closed\n");
     const bool window_destroyed = DestroyWindow(target_window) != 0;
+    std::fprintf(stderr, "WGC stage: test window destroyed=%d\n", window_destroyed ? 1 : 0);
     const bool runtime_closed = kadoka_runtime_shutdown(&runtime) == KADOKA_RUNTIME_STATUS_OK && runtime == nullptr;
     std::fprintf(stderr, "WGC stage: resize=%d window_closed=%d runtime_closed=%d\n",
         resize_succeeded ? 1 : 0, window_destroyed ? 1 : 0, runtime_closed ? 1 : 0);

@@ -1,3 +1,7 @@
+## 2026-12-24 WGC契約試験の間欠失敗の診断を追加
+
+- CIの失敗4件は、すべて2回目以降の `kadoka_wgc_open_window` で起きていました。失敗したAPIは未特定です。起動の各段階、`open_window` の例外、試験のクラッシュ位置を出力するようにしました。
+- 失敗そのものは未修正です。ローカルではaccess violationとframeのtimeoutも確認しました。[設計](design/wgc-capture-test-flake.md)。
 ## 2026-12-24 実装準備のIssue Form・PR Template（Issue #575）
 
 - Issue Formに `spec_status`（既定 DESIGN_NEEDED）と実装Packet9欄を、PR Templateに Method Fidelity 表を追加した。記入規則は[実装準備の記入と移行](contributor/implementation_readiness.md)、設計は[設計](design/issue-575-readiness-templates.md)。機械的な強制は #576。
