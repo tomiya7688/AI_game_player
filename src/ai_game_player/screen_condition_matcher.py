@@ -52,6 +52,40 @@ class MatchProfile:
     scene_contradiction_at_least: float = 0.8
     corroboration_bonus: float = 0.05
 
+    # {
+    #   "責務": "__post_init__: 閾値と強さの範囲を検査し、根拠なしで成立するprofileを拒否する",
+    #   "処理": [
+    #     "版が空でないことを確かめる",
+    #     "判定の閾値と未成立の確信度は0より大きく1以下、強さと加点は0以上1以下を要求する",
+    #     "別の画面とみなす上限は、一致とみなす下限より小さいことを要求する"
+    #   ],
+    #   "引数": "self: 構築中のprofile",
+    #   "戻り値": [],
+    #   "エラー": "ValueError: 型・範囲・大小関係が不正"
+    # }
+    def __post_init__(self) -> None:
+        if type(self.version) is not str or not self.version.strip():
+            raise ValueError("version must not be empty")
+        for name in (
+            "accept_confidence",
+            "similar_at_least",
+            "different_confidence",
+            "scene_contradiction_at_least",
+        ):
+            if not _unit(getattr(self, name)):
+                raise ValueError(f"{name} must be greater than 0 and at most 1")
+        for name in (
+            "different_at_most",
+            "ocr_strength",
+            "ocr_text_only_strength",
+            "ui_strength",
+            "corroboration_bonus",
+        ):
+            if _unit(getattr(self, name)) is None:
+                raise ValueError(f"{name} must be between 0 and 1")
+        if self.different_at_most >= self.similar_at_least:
+            raise ValueError("different_at_most must be below similar_at_least")
+
 
 # {
 #   "責務": "ScreenConditionMatcher: 1観測と1条件を照合して、確信度と根拠つきの判定を返す",
@@ -257,7 +291,7 @@ class ScreenConditionMatcher:
 
     # {
     #   "責務": "_scene: 外部のScene候補がhintと合うかを根拠にする",
-    #   "処理": "一致は候補の確信度を強さにする。確信度の高い別Sceneだけを反証にする。",
+    #   "処理": "一致は候補の確信度を強さにする（0は中立）。確信度の高い別Sceneだけを反証にする。",
     #   "引数": "condition: 条件, scene: Scene候補",
     #   "戻り値": "ScreenEvidence: sceneの根拠"
     # }
@@ -289,7 +323,7 @@ class ScreenConditionMatcher:
 
 # {
 #   "責務": "_item: 根拠1件を作る",
-#   "処理": "引数をScreenEvidenceへ詰める。",
+#   "処理": "引数をScreenEvidenceへ詰める。強さ0の正・負の根拠は中立にし、件数に数えさせない。",
 #   "引数": "source: 種類, polarity: 向き, detail: 理由, provenance: 出所, strength: 強さ",
 #   "戻り値": "ScreenEvidence: 根拠"
 # }
@@ -300,6 +334,9 @@ def _item(
     provenance: str,
     strength: float = 0.0,
 ) -> ScreenEvidence:
+    counted = (EvidencePolarity.POSITIVE, EvidencePolarity.NEGATIVE)
+    if polarity in counted and strength <= 0:
+        polarity = EvidencePolarity.NEUTRAL
     return ScreenEvidence(source, polarity, strength, detail, provenance)
 
 
@@ -319,7 +356,7 @@ def _unit(value: object) -> float | None:
 #   "責務": "_items_in_roi: 観測の辞書列から、ROI内に中心がある項目を取り出す",
 #   "処理": [
 #     "listでない値と辞書でない要素は捨てる",
-#     "ROIがある時は、bboxまたはx/y/width/heightを持つ項目の中心だけを判定する"
+#     "ROIがある時は、幅と高さが正のbboxまたはx/y/width/heightを持つ項目の中心だけを判定する"
 #   ],
 #   "引数": "observation: 観測, key: featuresのキー, roi: 矩形（無ければ全件）",
 #   "戻り値": "list[dict[str, Any]]: 対象の項目"
@@ -348,6 +385,7 @@ def _items_in_roi(
                 type(value) not in (int, float) or not math.isfinite(value)
                 for value in box
             )
+            or min(box[2], box[3]) <= 0
         ):
             continue
         center_x = box[0] + box[2] / 2

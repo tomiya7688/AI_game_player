@@ -120830,7 +120830,7 @@
       "module": "ai_game_player.screen_condition_matcher",
       "path": "src/ai_game_player/screen_condition_matcher.py",
       "source_location": {
-        "end_line": 357,
+        "end_line": 395,
         "start_line": 1
       },
       "symbols": [
@@ -120852,8 +120852,31 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 53,
+            "end_line": 87,
             "start_line": 43
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchProfile.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 87,
+            "start_line": 66
           }
         },
         {
@@ -120872,8 +120895,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 287,
-            "start_line": 60
+            "end_line": 321,
+            "start_line": 94
           }
         },
         {
@@ -120907,8 +120930,8 @@
           "signature": "(self, profile: MatchProfile | None = …, hasher: PerceptualHasher | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 73,
-            "start_line": 67
+            "end_line": 107,
+            "start_line": 101
           }
         },
         {
@@ -120948,8 +120971,8 @@
           "signature": "(self, condition: ScreenCondition, observation: ScreenObservation, scene: SceneCandidate | None = …) -> ScreenMatch",
           "source_location": {
             "column": 4,
-            "end_line": 145,
-            "start_line": 87
+            "end_line": 179,
+            "start_line": 121
           }
         },
         {
@@ -120983,8 +121006,8 @@
           "signature": "(self, condition: ScreenCondition, observation: ScreenObservation) -> ScreenEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 183,
-            "start_line": 153
+            "end_line": 217,
+            "start_line": 187
           }
         },
         {
@@ -121018,8 +121041,8 @@
           "signature": "(self, condition: ScreenCondition, observation: ScreenObservation) -> ScreenEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 194
+            "end_line": 260,
+            "start_line": 228
           }
         },
         {
@@ -121053,8 +121076,8 @@
           "signature": "(self, condition: ScreenCondition, observation: ScreenObservation) -> ScreenEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 256,
-            "start_line": 234
+            "end_line": 290,
+            "start_line": 268
           }
         },
         {
@@ -121088,8 +121111,8 @@
           "signature": "(self, condition: ScreenCondition, scene: SceneCandidate | None) -> ScreenEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 287,
-            "start_line": 264
+            "end_line": 321,
+            "start_line": 298
           }
         },
         {
@@ -121135,8 +121158,8 @@
           "signature": "(source: str, polarity: EvidencePolarity, detail: str, provenance: str, strength: float = …) -> ScreenEvidence",
           "source_location": {
             "column": 0,
-            "end_line": 303,
-            "start_line": 296
+            "end_line": 340,
+            "start_line": 330
           }
         },
         {
@@ -121158,8 +121181,8 @@
           "signature": "(value: object) -> float | None",
           "source_location": {
             "column": 0,
-            "end_line": 315,
-            "start_line": 312
+            "end_line": 352,
+            "start_line": 349
           }
         },
         {
@@ -121193,8 +121216,8 @@
           "signature": "(observation: ScreenObservation, key: str, roi: tuple[int, int, int, int] | None) -> list[dict[str, Any]]",
           "source_location": {
             "column": 0,
-            "end_line": 357,
-            "start_line": 327
+            "end_line": 395,
+            "start_line": 364
           }
         }
       ]
@@ -309923,6 +309946,10 @@
           "names": [
             {
               "alias": null,
+              "name": "MatchProfile"
+            },
+            {
+              "alias": null,
               "name": "ScreenConditionMatcher"
             }
           ]
@@ -309930,7 +309957,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.screen_condition_model"
@@ -309959,7 +309986,7 @@
       "module": "tests.test_screen_condition",
       "path": "tests/test_screen_condition.py",
       "source_location": {
-        "end_line": 272,
+        "end_line": 318,
         "start_line": 1
       },
       "symbols": [
@@ -309988,8 +310015,8 @@
           "signature": "(texts = …, **features)",
           "source_location": {
             "column": 0,
-            "end_line": 50,
-            "start_line": 37
+            "end_line": 53,
+            "start_line": 40
           }
         },
         {
@@ -310023,8 +310050,8 @@
           "signature": "(observation, scene = …, **clues)",
           "source_location": {
             "column": 0,
-            "end_line": 62,
-            "start_line": 59
+            "end_line": 65,
+            "start_line": 62
           }
         },
         {
@@ -310045,8 +310072,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 268,
-            "start_line": 69
+            "end_line": 314,
+            "start_line": 72
           }
         },
         {
@@ -310068,8 +310095,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 75,
-            "start_line": 70
+            "end_line": 78,
+            "start_line": 73
           }
         },
         {
@@ -310091,8 +310118,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 77
+            "end_line": 84,
+            "start_line": 80
           }
         },
         {
@@ -310114,8 +310141,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 89,
-            "start_line": 83
+            "end_line": 92,
+            "start_line": 86
           }
         },
         {
@@ -310137,8 +310164,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 94,
-            "start_line": 91
+            "end_line": 97,
+            "start_line": 94
           }
         },
         {
@@ -310160,8 +310187,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 96
+            "end_line": 101,
+            "start_line": 99
           }
         },
         {
@@ -310183,8 +310210,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 103,
-            "start_line": 100
+            "end_line": 106,
+            "start_line": 103
           }
         },
         {
@@ -310206,8 +310233,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 105
+            "end_line": 114,
+            "start_line": 108
           }
         },
         {
@@ -310229,8 +310256,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 113
+            "end_line": 119,
+            "start_line": 116
           }
         },
         {
@@ -310252,8 +310279,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 131,
-            "start_line": 118
+            "end_line": 134,
+            "start_line": 121
           }
         },
         {
@@ -310275,8 +310302,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 145,
-            "start_line": 133
+            "end_line": 148,
+            "start_line": 136
           }
         },
         {
@@ -310298,8 +310325,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 157,
-            "start_line": 147
+            "end_line": 160,
+            "start_line": 150
           }
         },
         {
@@ -310321,8 +310348,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 169,
-            "start_line": 159
+            "end_line": 172,
+            "start_line": 162
           }
         },
         {
@@ -310344,8 +310371,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 177,
-            "start_line": 171
+            "end_line": 180,
+            "start_line": 174
           }
         },
         {
@@ -310367,8 +310394,77 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 186,
-            "start_line": 179
+            "end_line": 189,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_profile_rejects_unsafe_thresholds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScreenConditionTest.test_profile_rejects_unsafe_thresholds",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 206,
+            "start_line": 191
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_zero_confidence_evidence_does_not_corroborate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScreenConditionTest.test_zero_confidence_evidence_does_not_corroborate",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 222,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_roi_rejects_non_positive_boxes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ScreenConditionTest.test_roi_rejects_non_positive_boxes",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 232,
+            "start_line": 224
           }
         },
         {
@@ -310390,8 +310486,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 200,
-            "start_line": 188
+            "end_line": 246,
+            "start_line": 234
           }
         },
         {
@@ -310413,8 +310509,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 208,
-            "start_line": 202
+            "end_line": 254,
+            "start_line": 248
           }
         },
         {
@@ -310436,8 +310532,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 210
+            "end_line": 269,
+            "start_line": 256
           }
         },
         {
@@ -310459,8 +310555,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 243,
-            "start_line": 225
+            "end_line": 289,
+            "start_line": 271
           }
         },
         {
@@ -310482,8 +310578,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 245
+            "end_line": 314,
+            "start_line": 291
           }
         }
       ]

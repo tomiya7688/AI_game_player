@@ -12,7 +12,10 @@ from ai_game_player.condition_list_model import parse_condition_list
 from ai_game_player.frame_analyzer import FrameAnalyzer
 from ai_game_player.models import ScreenObservation
 from ai_game_player.screen_capture import ScreenFrame
-from ai_game_player.screen_condition_matcher import ScreenConditionMatcher
+from ai_game_player.screen_condition_matcher import (
+    MatchProfile,
+    ScreenConditionMatcher,
+)
 from ai_game_player.screen_condition_model import (
     MatchStatus,
     SceneCandidate,
@@ -184,6 +187,49 @@ class ScreenConditionTest(unittest.TestCase):
             ocr_hints=("RESULT",),
         )
         self.assertIs(result.status, MatchStatus.UNKNOWN)
+
+    def test_profile_rejects_unsafe_thresholds(self):
+        invalid = (
+            {"accept_confidence": 0.0},
+            {"accept_confidence": 1.1},
+            {"accept_confidence": float("nan")},
+            {"similar_at_least": 0.0},
+            {"different_confidence": 0.0},
+            {"scene_contradiction_at_least": 0.0},
+            {"different_at_most": 0.9},
+            {"ui_strength": -0.1},
+            {"corroboration_bonus": True},
+            {"version": " "},
+        )
+        for values in invalid:
+            with self.assertRaises(ValueError, msg=values):
+                MatchProfile(**values)
+
+    def test_zero_confidence_evidence_does_not_corroborate(self):
+        button = [{"element_type": "button", "confidence": 0, "bbox": [0, 0, 1, 1]}]
+        observation = observe([("RESULT", 0.86, 0)], detected_elements=button)
+        clues = {"ocr_hints": ("RESULT",), "ui_hints": ("button",)}
+        ui_zero = judge(observation, **clues)
+        self.assertIs(ui_zero.status, MatchStatus.UNKNOWN)
+        clues = {"ocr_hints": ("RESULT",), "scene_hints": ("ending",)}
+        scene_zero = judge(observation, SceneCandidate("ending", 0), **clues)
+        self.assertIs(scene_zero.status, MatchStatus.UNKNOWN)
+        ocr_zero = judge(
+            observe([("RESULT", 0, 0)]),
+            SceneCandidate("ending", 0.77),
+            **clues,
+        )
+        self.assertIs(ocr_zero.status, MatchStatus.UNKNOWN)
+
+    def test_roi_rejects_non_positive_boxes(self):
+        for size in ((0, 10), (10, 0), (-10, 10), (10, -10)):
+            observation = observe(
+                ocr_candidates=[
+                    {"text": "RESULT", "confidence": 1.0, "bbox": [50, 50, *size]}
+                ]
+            )
+            result = judge(observation, ocr_hints=("RESULT",), roi=(0, 0, 100, 100))
+            self.assertIs(result.status, MatchStatus.UNKNOWN, size)
 
     def test_broken_features_are_unknown(self):
         observation = ScreenObservation(
