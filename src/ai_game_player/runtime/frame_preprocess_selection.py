@@ -35,6 +35,16 @@ BACKEND_PYTHON = "python"
 BACKEND_NATIVE_FAST_CV = "native_fast_cv"
 
 
+# {
+#   "責務": {
+#     "FramePreprocessPolicy": "選択方針を3値で表し、環境変数の値と対応付ける"
+#   },
+#   "フィールド": {
+#     "PYTHON": "常にPython前処理を使う",
+#     "PREFER_NATIVE": "FAST_CVが利用可能ならNative前処理を使う",
+#     "GATED": "#264のgate合格かつFAST_CV利用可能な時だけNative前処理を使う"
+#   }
+# }
 class FramePreprocessPolicy(str, Enum):
     """Backend選択の方針。
 
@@ -49,6 +59,21 @@ class FramePreprocessPolicy(str, Enum):
     GATED = "gated"
 
 
+# {
+#   "責務": {
+#     "FramePreprocessReason": "backend選択の理由コードを列挙し、診断とlogで同じ語彙を使う"
+#   },
+#   "フィールド": {
+#     "POLICY_PYTHON": "policyがPythonを指定した",
+#     "GATE_NOT_PASSED": "GATEDでparity gateが未合格だった",
+#     "SELECTED": "Native FAST_CVを選んだ",
+#     "UNAVAILABLE": "Native libraryが見つからなかった",
+#     "INCOMPATIBLE": "ABIが一致しなかった",
+#     "LOAD_FAILED": "libraryの読込または初期化に失敗した",
+#     "CAPABILITY_MISSING": "読込んだruntimeにFAST_CVがなかった",
+#     "PROBE_ERROR": "読込確認中に例外が起きた"
+#   }
+# }
 class FramePreprocessReason(str, Enum):
     """選択結果の理由。Python選択時はfallback理由を示す。
 
@@ -68,10 +93,20 @@ class FramePreprocessReason(str, Enum):
 
 
 # {
-#   責務: [resolve_frame_preprocess_policy: 環境変数の値を選択方針へ変換し、未設定・不正値は安全側のPythonにする]
-#   処理: [未設定なら既定PYTHON、既知の値なら対応するpolicy、未知の値はwarningを出してPYTHON]
-#   引数: [value: 環境変数の文字列またはNone]
-#   戻り値: [FramePreprocessPolicy: 適用するbackend選択方針]
+#   "責務": {
+#     "resolve_frame_preprocess_policy": "環境変数の値を選択方針へ変換する"
+#   },
+#   "処理": [
+#     "未設定または空ならPYTHONを返す",
+#     "既知の値なら対応するpolicyを返す",
+#     "未知の値はwarningを出してPYTHONを返す"
+#   ],
+#   "引数": {
+#     "value": "環境変数の文字列、またはNone"
+#   },
+#   "戻り値": {
+#     "FramePreprocessPolicy": "適用するbackend選択方針"
+#   }
 # }
 def resolve_frame_preprocess_policy(value: str | None) -> FramePreprocessPolicy:
     if value is None or not value.strip():
@@ -91,6 +126,19 @@ def resolve_frame_preprocess_policy(value: str | None) -> FramePreprocessPolicy:
 #   フィールド: [preprocessor: FrameAnalyzerへ注入する前処理器, backend: python または native_fast_cv, reason: 選択理由, library_path: 読込を試みたDLL/so、未読込ならNone, detail: 理由の補足文, _owned_runtime: この選択が所有するNative runtime（Pythonならnone）]
 # }
 @dataclass
+# {
+#   "責務": {
+#     "FramePreprocessorSelection": "選ばれたpreprocessorと診断、Native runtimeの所有を1つにまとめる"
+#   },
+#   "フィールド": {
+#     "preprocessor": "FrameAnalyzerへ注入する前処理器（Pythonまたはruntime）",
+#     "backend": "python または native_fast_cv",
+#     "reason": "選択理由（FramePreprocessReason）",
+#     "library_path": "読込を試みたlibrary。未読込ならNone",
+#     "detail": "理由の補足文",
+#     "_owned_runtime": "この選択が所有するNative runtime。Pythonならnone"
+#   }
+# }
 class FramePreprocessorSelection:
     preprocessor: FramePreprocessor
     backend: str
@@ -100,10 +148,16 @@ class FramePreprocessorSelection:
     _owned_runtime: Any | None = field(default=None, repr=False)
 
     # {
-    #   責務: [diagnostics: backend選択の結果を、Observation featuresに入れない診断値として返す]
-    #   処理: [backend・reason・library_path・detailを文字列へ変換した辞書を作る]
-    #   引数: []
-    #   戻り値: [dict: 診断用の値]
+    #   "責務": {
+    #     "diagnostics": "backend選択の結果を診断用の値として返す"
+    #   },
+    #   "処理": [
+    #     "backend・reason・library_path・detailを文字列へ変換した辞書を作る"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "dict": "診断用の値（Observation featuresには入れない）"
+    #   }
     # }
     def diagnostics(self) -> dict[str, str | None]:
         return {
@@ -116,11 +170,22 @@ class FramePreprocessorSelection:
         }
 
     # {
-    #   責務: [close: この選択が所有するNative runtimeを解放する]
-    #   処理: [所有runtimeがあればclose()を呼び、成功後に参照を外す。失敗時は参照を残して次回closeで再試行できるようにする。Pythonなら何もしない]
-    #   引数: []
-    #   戻り値: []
-    #   エラー: [runtime.close()の失敗: 参照を残したまま送出する]
+    #   "責務": {
+    #     "close": "この選択が所有するNative runtimeを解放する"
+    #   },
+    #   "処理": [
+    #     "所有runtimeがあればclose()を呼ぶ",
+    #     "成功後に参照を外す",
+    #     "失敗時は参照を残し、次回closeで再試行できるようにする"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "runtime.close()の失敗": "参照を残したまま送出する"
+    #   },
+    #   "補足": [
+    #     "Pythonの選択では何もしない"
+    #   ]
     # }
     def close(self) -> None:
         if self._owned_runtime is None:
@@ -130,9 +195,23 @@ class FramePreprocessorSelection:
 
 
 # {
-#   責務: [_python_selection: Python前処理の選択結果を作る]
-#   引数: [reason: Pythonを選んだ理由, perceptual_hasher: Python前処理へ渡すhasher, bright_region_detector: Python前処理へ渡す検出器, library_path: 読込を試みたpath, detail: 補足文]
-#   戻り値: [FramePreprocessorSelection: backend=pythonの選択結果（runtimeは所有しない）]
+#   "責務": {
+#     "_python_selection": "Python前処理の選択結果を作る"
+#   },
+#   "処理": [
+#     "PythonFramePreprocessorを作る",
+#     "runtimeを所有しない選択結果を返す"
+#   ],
+#   "引数": {
+#     "reason": "Pythonを選んだ理由",
+#     "perceptual_hasher": "Python前処理へ渡すhasher",
+#     "bright_region_detector": "Python前処理へ渡す検出器",
+#     "library_path": "読込を試みたpath",
+#     "detail": "補足文"
+#   },
+#   "戻り値": {
+#     "FramePreprocessorSelection": "backend=pythonの選択結果"
+#   }
 # }
 def _python_selection(
     reason: FramePreprocessReason,
@@ -152,10 +231,22 @@ def _python_selection(
 
 
 # {
-#   責務: [_close_runtime_after_fallback: fallback中に確保したNative runtimeを閉じ、閉じる失敗を診断文へ残す]
-#   処理: [runtime.close()を試み、例外は握りつぶさず文字列にして返す（Python fallbackを優先するため）]
-#   引数: [runtime: fallbackで破棄するNative runtime]
-#   戻り値: [str: 閉じる際のエラー文、成功時は空文字]
+#   "責務": {
+#     "_close_runtime_after_fallback": "fallback中に確保したNative runtimeを閉じ、閉じる失敗を診断文へ残す"
+#   },
+#   "処理": [
+#     "runtime.close()を試す",
+#     "例外は送出せず文字列にして返す"
+#   ],
+#   "引数": {
+#     "runtime": "fallbackで破棄するNative runtime"
+#   },
+#   "戻り値": {
+#     "str": "閉じる際のエラー文。成功時は空文字"
+#   },
+#   "補足": [
+#     "Python fallbackを優先するため例外を外へ出さない"
+#   ]
 # }
 def _close_runtime_after_fallback(runtime: Any) -> str:
     try:
@@ -166,11 +257,29 @@ def _close_runtime_after_fallback(runtime: Any) -> str:
 
 
 # {
-#   責務: [select_frame_preprocessor: policy・gate結果・Native読込結果からFrame Preprocess backendを1回選ぶ]
-#   処理: [PYTHONは即Python。GATEDでgate未合格ならPython。discoverを呼び、利用不可・非互換・例外はPythonへfallbackする。FAST_CVがなければ読込んだruntimeを閉じてPythonへ戻す。全て成功時だけNative runtimeを所有して返す]
-#   引数: [policy: 選択方針（Noneなら環境変数を読む）, parity_gate_passed: #264 gate結果（未確認はNone）, perceptual_hasher: Python前処理用hasher, bright_region_detector: Python前処理用検出器, discover: Native読込関数（Noneならdiscover_native_runtimeを呼び出し時に参照）]
-#   戻り値: [FramePreprocessorSelection: 選ばれたpreprocessorと理由、Nativeを選んだ時はそのruntimeを所有する]
-#   エラー: [なし: 読込・確認の失敗はすべてPython選択として表す]
+#   "責務": {
+#     "select_frame_preprocessor": "policy・gate結果・Native読込結果からFrame前処理backendを1回選ぶ"
+#   },
+#   "処理": [
+#     "PYTHONは即Pythonを返す",
+#     "GATEDでgate未合格ならPythonを返す",
+#     "discoverを呼び、例外・利用不可・非互換・読込失敗はPythonへfallbackする",
+#     "FAST_CVがなければ読込んだruntimeを閉じてPythonへ戻す",
+#     "全て成功した時だけNative runtimeを所有して返す"
+#   ],
+#   "引数": {
+#     "policy": "選択方針。Noneなら環境変数を読む",
+#     "parity_gate_passed": "#264のgate結果。未確認はNone",
+#     "perceptual_hasher": "Python前処理用hasher",
+#     "bright_region_detector": "Python前処理用検出器",
+#     "discover": "Native読込関数。Noneなら呼び出し時にdiscover_native_runtimeを参照する"
+#   },
+#   "戻り値": {
+#     "FramePreprocessorSelection": "選ばれたpreprocessorと理由"
+#   },
+#   "エラー": {
+#     "なし": "読込・確認の失敗はすべてPython選択として表す"
+#   }
 # }
 def select_frame_preprocessor(
     policy: FramePreprocessPolicy | str | None = None,

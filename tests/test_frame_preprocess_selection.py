@@ -20,9 +20,18 @@ from ai_game_player.frame_preprocessor import PythonFramePreprocessor
 
 
 # {
-#   責務: [fake_runtime: 実DLLなしでNative runtimeの必要な面（descriptor・preprocess・close）を模す]
-#   引数: [fast_cv: FAST_CVを持つか]
-#   戻り値: [SimpleNamespace: descriptor、preprocess、closeを持つ偽runtime]
+#   "責務": {
+#     "fake_runtime": "実DLLなしでNative runtimeの必要な面（descriptor・preprocess・close）を模す"
+#   },
+#   "処理": [
+#     "capabilitiesを作り、descriptor・preprocess・closeを持つSimpleNamespaceを返す"
+#   ],
+#   "引数": {
+#     "fast_cv": "FAST_CVを持つかどうか"
+#   },
+#   "戻り値": {
+#     "SimpleNamespace": "偽runtime"
+#   }
 # }
 def fake_runtime(fast_cv: bool = True) -> SimpleNamespace:
     capabilities = frozenset({RuntimeCapability.FAST_CV}) if fast_cv else frozenset()
@@ -34,9 +43,18 @@ def fake_runtime(fast_cv: bool = True) -> SimpleNamespace:
 
 
 # {
-#   責務: [available_probe: AVAILABLEの読込結果を返す偽のdiscoverを作る]
-#   引数: [runtime: 返すruntime]
-#   戻り値: [Mock: 呼出し回数を数えられる読込関数]
+#   "責務": {
+#     "available_probe": "AVAILABLEの読込結果を返す偽のdiscoverを作る"
+#   },
+#   "処理": [
+#     "NativeLoadResultをAVAILABLEで包み、呼出し回数を数えられるMockに入れる"
+#   ],
+#   "引数": {
+#     "runtime": "返すruntime"
+#   },
+#   "戻り値": {
+#     "Mock": "呼出し回数を数えられる読込関数"
+#   }
 # }
 def available_probe(runtime: SimpleNamespace) -> Mock:
     return Mock(
@@ -46,6 +64,12 @@ def available_probe(runtime: SimpleNamespace) -> Mock:
     )
 
 
+# {
+#   "責務": {
+#     "FramePreprocessSelectionTests": "select_frame_preprocessorとpolicy解決の単体試験を集める"
+#   },
+#   "フィールド": {}
+# }
 class FramePreprocessSelectionTests(unittest.TestCase):
     def test_python_policy_never_probes_native(self):
         probe = Mock()
@@ -173,7 +197,28 @@ class FramePreprocessSelectionTests(unittest.TestCase):
         self.assertEqual(selection.backend, BACKEND_NATIVE_FAST_CV)
 
 
+# {
+#   "責務": {
+#     "LiveObservationServiceFramePreprocessTests": "LiveObservationServiceのframe前処理選択と解放の試験を集める"
+#   },
+#   "フィールド": {}
+# }
 class LiveObservationServiceFramePreprocessTests(unittest.TestCase):
+    # {
+    #   "責務": {
+    #     "service": "実capture無しのLiveObservationServiceを、指定のdiscoverとpolicyで作る"
+    #   },
+    #   "処理": [
+    #     "capture_frameにMockを渡し、frame前処理の引数だけを設定する"
+    #   ],
+    #   "引数": {
+    #     "probe": "読込関数",
+    #     "policy": "選択方針"
+    #   },
+    #   "戻り値": {
+    #     "LiveObservationService": "試験用のservice"
+    #   }
+    # }
     def service(self, probe, policy=FramePreprocessPolicy.PREFER_NATIVE):
         return LiveObservationService(
             capture_frame=Mock(),

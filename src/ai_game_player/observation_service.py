@@ -217,11 +217,22 @@ class LiveObservationService:
             return producer.subscribe(mode, max_pending)
 
     # {
-    #   責務: [_get_latest_frame_packet: 選択windowのbounded latest subscriptionから期限内のframeを得る]
-    #   処理: [window変更時はproducer sourceを交換し、stale frameを捨てながらtimeoutまで最新frameを待つ]
-    #   引数: [window_handle: frameを取得する対象window、省略時はdesktop]
-    #   戻り値: [tuple[FramePacket, str]: producer識別子付きframe packet]
-    #   エラー: [producer停止・capture失敗・期限内にfresh frameを取得できない場合: 呼び出し元が失敗を処理できるよう送出]
+    #   "責務": {
+    #     "_get_latest_frame_packet": "選択windowのbounded latest subscriptionから期限内のframeを得る"
+    #   },
+    #   "処理": [
+    #     "window変更時はproducer sourceを交換する",
+    #     "stale frameを捨てながらtimeoutまで最新frameを待つ"
+    #   ],
+    #   "引数": {
+    #     "window_handle": "frameを取得する対象window。省略時はdesktop"
+    #   },
+    #   "戻り値": {
+    #     "tuple[FramePacket, str]": "producer識別子付きframe packet"
+    #   },
+    #   "エラー": {
+    #     "producer停止・capture失敗・期限内にfresh frameなし": "呼び出し元が失敗を処理できるよう送出"
+    #   }
     # }
     def _get_latest_frame_packet(
         self, window_handle: int | None
@@ -362,10 +373,21 @@ class LiveObservationService:
         return True
 
     # {
-    #   責務: [close: ObservationServiceのframe subscription、capture thread、Native WGC資源、Native前処理runtimeを終了する]
-    #   処理: [producer停止後にWindowsScreenCaptureのWGC sessionと選択済みframe前処理（Native runtime）を解放し、終了失敗時は後続呼び出しで再試行する]
-    #   戻り値: [bool: frame producerが期限内に停止した場合はTrue]
-    #   エラー: [WGC sessionまたはNative Runtimeの終了失敗: 次回closeで解放を再試行できる状態を保って送出]
+    #   "責務": {
+    #     "close": "ObservationServiceのframe subscription、capture thread、Native WGC資源、Native前処理runtimeを終了する"
+    #   },
+    #   "処理": [
+    #     "producer停止後にWindowsScreenCaptureのWGC sessionを解放する",
+    #     "選択済みのframe前処理（Native runtime）を解放する",
+    #     "終了失敗時は後続呼び出しで再試行する"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "bool": "frame producerが期限内に停止した場合はTrue"
+    #   },
+    #   "エラー": {
+    #     "WGC sessionまたはNative runtimeの終了失敗": "次回closeで解放を再試行できる状態を保って送出"
+    #   }
     # }
     def close(self) -> bool:
         with self._lock:
@@ -381,11 +403,23 @@ class LiveObservationService:
             return stopped
 
     # {
-    #   責務: [_create_frame_analyzer: OCR recognizerと、service寿命で選ばれたframe前処理器を持つFrameAnalyzerを遅延importで作る]
-    #   処理: [初回だけframe前処理backendを選び、以後は同じ選択結果を再利用する。解析器の生成のたびにNative runtimeを読み直さない]
-    #   引数: [ocr_recognizer: frame analyzerへ注入するoptional OCR recognizer]
-    #   戻り値: [FrameAnalyzer: frameをScreenObservationへ変換するanalyzer]
-    #   エラー: [closed後の生成: RuntimeErrorを送出し、解放済みNative runtimeを再作成しない]
+    #   "責務": {
+    #     "_create_frame_analyzer": "OCR recognizerと、service寿命で選ばれた前処理器を持つFrameAnalyzerを作る"
+    #   },
+    #   "処理": [
+    #     "FrameAnalyzerを遅延importする",
+    #     "初回だけframe前処理backendを選び、以後は同じ選択結果を使う",
+    #     "解析器の生成のたびにNative runtimeを読み直さない"
+    #   ],
+    #   "引数": {
+    #     "ocr_recognizer": "frame analyzerへ注入するoptional OCR recognizer"
+    #   },
+    #   "戻り値": {
+    #     "FrameAnalyzer": "frameをScreenObservationへ変換するanalyzer"
+    #   },
+    #   "エラー": {
+    #     "closed後の生成": "RuntimeErrorを送出し、解放済みNative runtimeを再作成しない"
+    #   }
     # }
     def _create_frame_analyzer(self, ocr_recognizer: object | None) -> FrameAnalyzer:
         from ai_game_player.frame_analyzer import FrameAnalyzer
@@ -394,10 +428,21 @@ class LiveObservationService:
         return FrameAnalyzer(ocr_recognizer, frame_preprocessor=selection.preprocessor)
 
     # {
-    #   責務: [_ensure_frame_preprocessor: frame前処理backendを1回だけ選び、service寿命で保持する]
-    #   処理: [_frame_preprocess_lockの中で未選択なら選択関数を呼び、結果を保存する。closed後は新規選択しない]
-    #   戻り値: [FramePreprocessorSelection: 保持中のbackend選択結果]
-    #   エラー: [closed後の呼出し: RuntimeErrorを送出する]
+    #   "責務": {
+    #     "_ensure_frame_preprocessor": "frame前処理backendを1回だけ選び、service寿命で保持する"
+    #   },
+    #   "処理": [
+    #     "_frame_preprocess_lockの中で未選択なら選択関数を呼ぶ",
+    #     "結果を保存して返す",
+    #     "closed後は新規選択しない"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "FramePreprocessorSelection": "保持中のbackend選択結果"
+    #   },
+    #   "エラー": {
+    #     "closed後の呼出し": "RuntimeErrorを送出する"
+    #   }
     # }
     def _ensure_frame_preprocessor(self) -> "FramePreprocessorSelection":
         with self._frame_preprocess_lock:
@@ -417,9 +462,17 @@ class LiveObservationService:
             return self._frame_preprocess_selection
 
     # {
-    #   責務: [frame_preprocess_diagnostics: 選ばれたframe前処理backendと理由を診断用に返す]
-    #   処理: [未選択なら何も選ばず、選択済みならbackend・reason・library_path・detailを辞書で返す]
-    #   戻り値: [dict | None: 選択済みの診断値、未選択ならNone]
+    #   "責務": {
+    #     "frame_preprocess_diagnostics": "選ばれたframe前処理backendと理由を診断用に返す"
+    #   },
+    #   "処理": [
+    #     "未選択ならNoneを返す",
+    #     "選択済みなら診断値の辞書を返す"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": {
+    #     "dict | None": "選択済みの診断値。未選択ならNone"
+    #   }
     # }
     def frame_preprocess_diagnostics(self) -> dict[str, str | None] | None:
         with self._frame_preprocess_lock:
@@ -427,10 +480,18 @@ class LiveObservationService:
         return selection.diagnostics() if selection is not None else None
 
     # {
-    #   責務: [_close_frame_preprocess: 選択済みのNative前処理runtimeを解放する]
-    #   処理: [選択がなければ何もしない。close失敗時は選択を残し、次回closeで再試行できるようにする]
-    #   戻り値: []
-    #   エラー: [runtime close失敗: 選択参照を残したまま送出する]
+    #   "責務": {
+    #     "_close_frame_preprocess": "選択済みのNative前処理runtimeを解放する"
+    #   },
+    #   "処理": [
+    #     "選択がなければ何もしない",
+    #     "closeに成功したら選択参照を外す"
+    #   ],
+    #   "引数": {},
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "runtime close失敗": "選択参照を残したまま送出し、次回closeで再試行する"
+    #   }
     # }
     def _close_frame_preprocess(self) -> None:
         with self._frame_preprocess_lock:
