@@ -1,3 +1,7 @@
+## 2026-12-25 通常SessionのFrame前処理backendを1か所で選び、Native利用不可時はPythonへ戻すようにした（Issue #380）
+
+- `select_frame_preprocessor`を追加し、policy（`python`が既定、`native`、`gated`）、環境変数`KADOKA_FRAME_PREPROCESS_BACKEND`、読込状態・FAST_CVの有無から前処理器を1回選ぶ。Native不可（読込失敗、ABI不一致、FAST_CVなし、例外）はすべてPythonへ戻し、理由を診断に残す。`LiveObservationService`は既定factoryの時だけ選択結果をservice寿命で再利用し、`close()`でNative runtimeを解放する。既定はPythonのまま（#264のParity Gate未合格のため）。実DLLでの確認、使用中のNative失敗からの切替、`captured_source`の評価経路は未接続。[設計](design/issue-380-native-preprocess.md)。
+
 ## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
 
 - `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。
