@@ -1,3 +1,7 @@
+## 2026-12-25 既知UIの照合をfingerprint・dHash・未実装SSIM段のcascadeで判定する純粋関数を追加（Issue #403）
+
+- `known_ui_cascade.py`で、4x4明るさfingerprintを下限で除外し、bbox単位のdHash（`PerceptualHasher.hash_region`を追加）で一致・不一致を確定する`KnownUiCascade`を追加した。fingerprintだけでは一致にせず、中間値はSSIM段（未実装）としてundecidedを返す。`UiRecognitionMemory`と既存の判定経路は変えていない。試験は合成画面のみ。同一ゲームfixtureでのprecision/recall、latency、SSIM段は未実施。[設計](design/issue-403-similarity.md)。
+
 ## 2026-12-25 終了・再起動の行動を安全に実行するTransition Executorを追加（Issue #386）
 
 - `session_transition_executor.py`で`COMPLETE` / `STOP` / `RESTART_SESSION` / `RESTART_APP`を実行する状態遷移を追加し、入力の解放とSessionの終了を確認してからprocess操作へ進み、対象を再検証してから入力を許可する。再起動には回数と時間の予算がある。実process・実window・実入力のAdapter、Launch Profileの保存、`GameSessionController`への接続は未実装。試験はfakeだけ。[設計](design/issue-386-transition-actions.md)。

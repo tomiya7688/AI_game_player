@@ -1761,6 +1761,19 @@ classDiagram
     class KnowledgeUpdateSample {
         +from_event()
     }
+    class CascadeStage {
+        +to_dict()
+    }
+    class UiCascadeReference {
+        +__post_init__()
+    }
+    class UiCascadeDecision {
+        +to_dict()
+    }
+    class KnownUiCascade {
+        +__init__()
+        +decide()
+    }
     class LearningCapabilityManifest {
         +__post_init__()
         +from_dict()
@@ -2192,6 +2205,7 @@ classDiagram
     }
     class PerceptualHasher {
         +hash()
+        +hash_region()
         +similarity()
         +_brightness()
         +_hash_value()
