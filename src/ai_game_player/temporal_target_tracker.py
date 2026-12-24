@@ -367,6 +367,43 @@ def _pair_score(track: _Track, element: DetectedElement) -> float | None:
 
 # {
 #   "責務": {
+#     "_contested_pairs": "同じ track または同じ検出を取り合い、スコア差が AMBIGUITY_MARGIN 未満の候補を競合として集める"
+#   },
+#   "処理": [
+#     "track ごと・検出ごとに候補をスコア順に並べる",
+#     "隣り合う候補のスコア差が AMBIGUITY_MARGIN 未満なら、その2候補を競合にする",
+#     "スコア順で並べた隣接比較だけで、競合する候補を全件見つける（全組の二重走査をしない）"
+#   ],
+#   "引数": {
+#     "pairs": "(スコア, track の添字, 検出の添字) の候補列。同じ (track, 検出) は重複しない"
+#   },
+#   "戻り値": {
+#     "set[tuple[int, int]]": "競合に関係する (track の添字, 検出の添字) の集合"
+#   }
+# }
+def _contested_pairs(
+    pairs: Sequence[tuple[float, int, int]],
+) -> set[tuple[int, int]]:
+    contested: set[tuple[int, int]] = set()
+    for key_index in (1, 2):
+        groups: dict[int, list[tuple[float, int, int]]] = {}
+        for pair in pairs:
+            groups.setdefault(pair[key_index], []).append(pair)
+        for group in groups.values():
+            group.sort()
+            for (score, track_index, det_index), (
+                next_score,
+                next_track,
+                next_det,
+            ) in zip(group, group[1:]):
+                if next_score - score < AMBIGUITY_MARGIN:
+                    contested.add((track_index, det_index))
+                    contested.add((next_track, next_det))
+    return contested
+
+
+# {
+#   "責務": {
 #     "TemporalTargetTracker": "複数フレームの検出要素を短期の track として対応付け、平滑化し、安定性を判定する"
 #   },
 #   "フィールド": {
@@ -397,7 +434,7 @@ class TemporalTargetTracker:
     #     "引数の型と検出要素の幾何を検査し、不正なら ValueError にする",
     #     "フレームIDか単調時刻が前回以下なら全 track を捨て、このフレームの検出から新しく始める（reset_reason を残す）",
     #     "検出要素が MAX_DETECTIONS を超えるなら全 track を捨てて検出を採用しない",
-    #     "一致候補を作り、スコア順に一対一で割り当てる。競合する候補は曖昧として割り当てない",
+    #     "一致候補を作り、スコア順に一対一で割り当てる。競合に関係する track と検出は、残りの候補も含めて割り当てない",
     #     "一致した track を更新し、未一致の track は見失いとして数える。MAX_MISSED_FRAMES を超えたら捨てる",
     #     "未一致で曖昧でない検出は新しい track にする",
     #     "各 track の状態（ambiguous、lost、moving、stable、tentative）を決め、track_id 昇順で返す"
@@ -450,17 +487,9 @@ class TemporalTargetTracker:
                 if score is not None:
                     pairs.append((score, track_index, det_index))
 
-        # 競合: 同じ検出を別の track と取り合う、または同じ track が別の検出と取り合う候補は割り当てない
-        contested: set[tuple[int, int]] = set()
-        for score, track_index, det_index in pairs:
-            for other_score, other_track, other_det in pairs:
-                if other_track == track_index and other_det == det_index:
-                    continue
-                if abs(other_score - score) < AMBIGUITY_MARGIN and (
-                    other_track == track_index or other_det == det_index
-                ):
-                    contested.add((track_index, det_index))
-                    contested.add((other_track, other_det))
+        # 競合: 同じ検出を別の track と取り合う、または同じ track が別の検出と取り合う候補は割り当てない。
+        # 競合に関係する track と検出は、残りの候補も含めて割り当てない（状態は ambiguous を優先する）
+        contested = _contested_pairs(pairs)
         ambiguous_tracks = {t for t, _ in contested}
         ambiguous_dets = {d for _, d in contested}
 
@@ -469,7 +498,7 @@ class TemporalTargetTracker:
         for score, track_index, det_index in sorted(
             pairs, key=lambda p: (-p[0], p[1], p[2])
         ):
-            if (track_index, det_index) in contested:
+            if track_index in ambiguous_tracks or det_index in ambiguous_dets:
                 continue
             if track_index in assigned_tracks or det_index in used_dets:
                 continue
@@ -545,7 +574,7 @@ class TemporalTargetTracker:
 #     "track が無い、曖昧、見失い、移動中、未確定の場合は observe_more にする",
 #     "信頼度が MIN_CLICK_CONFIDENCE 未満なら observe_more にする",
 #     "平滑化した中心と最新の中心の差が STILL_TOLERANCE_PX を超える（まだ落ち着いていない）なら observe_more にする",
-#     "上記を全て満たす stable だけ、平滑化した中心を四捨五入した点で click にする"
+#     "上記を全て満たす stable だけ、平滑化した中心を四捨五入し、最新の矩形の内側に収めた点で click にする"
 #   ],
 #   "引数": {
 #     "state": "判断する track の状態。track が無いときは None"
@@ -573,7 +602,12 @@ def decide_click(state: TrackState | None) -> ClickDecision:
         > STILL_TOLERANCE_PX
     ):
         return _observe(state, REASON_SETTLING)
-    point = (round(state.center[0]), round(state.center[1]))
+    # 丸めた点が最新の矩形の外に出ないよう、x は [x, x+幅-1]、y は [y, y+高さ-1] に収める
+    x, y, width, height = state.bbox
+    point = (
+        min(max(round(state.center[0]), x), x + width - 1),
+        min(max(round(state.center[1]), y), y + height - 1),
+    )
     return ClickDecision(ACTION_CLICK, REASON_STABLE, state.track_id, point, state.bbox)
 
 

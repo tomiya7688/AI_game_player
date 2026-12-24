@@ -1,10 +1,12 @@
 import json
+import random
 import unittest
 
 from ai_game_player.models import DetectedElement
 from ai_game_player.temporal_target_tracker import (
     ACTION_CLICK,
     ACTION_OBSERVE,
+    AMBIGUITY_MARGIN,
     MAX_DETECTIONS,
     MAX_MISSED_FRAMES,
     MIN_CLICK_CONFIDENCE,
@@ -25,6 +27,7 @@ from ai_game_player.temporal_target_tracker import (
     STATUS_TENTATIVE,
     TemporalTargetTracker,
     TrackState,
+    _contested_pairs,
     decide_click,
 )
 
@@ -326,6 +329,95 @@ class TemporalTargetTrackerTest(unittest.TestCase):
         tracker.update(1, 0.0, [_element(BUTTON)])
         update = tracker.update(2, FRAME_DT, [_element(BUTTON)])
         self.assertEqual(decide_click(update.tracks[0]).action, ACTION_CLICK)
+
+    # {
+    #   "責務": {"test_contested_track_gets_no_other_candidate": "競合したtrackには競合外の候補も割り当てず、ambiguousにする"},
+    #   "処理": ["4px矩形で2フレーム安定させ、同じ矩形2件と1px ずれた矩形1件を入れ、trackがambiguousになりobserve_moreになることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_contested_track_gets_no_other_candidate(self):
+        small = (100, 200, 4, 4)
+        tracker = TemporalTargetTracker()
+        tracker.update(1, 0.0, [_element(small)])
+        tracker.update(2, FRAME_DT, [_element(small)])
+        update = tracker.update(
+            3,
+            2 * FRAME_DT,
+            [
+                _element(small, element_id="a"),
+                _element(small, element_id="b"),
+                _element((101, 200, 4, 4), element_id="c"),
+            ],
+        )
+        state = next(t for t in update.tracks if t.track_id == 1)
+        self.assertEqual(state.status, STATUS_AMBIGUOUS)
+        decision = decide_click(state)
+        self.assertEqual(
+            (decision.action, decision.reason), (ACTION_OBSERVE, REASON_AMBIGUOUS)
+        )
+
+    # {
+    #   "責務": {"test_click_point_stays_inside_bbox": "丸めたクリック点が最新の矩形の外に出ない"},
+    #   "処理": ["1pxの矩形で中心が右下へ丸まる場合と、4pxの矩形で中心が右端を超える場合に、点が矩形の内側へ収まることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_click_point_stays_inside_bbox(self):
+        # {
+        #   "責務": {"stable_state": "安定したtrackの状態を、矩形と中心を指定して作る"},
+        #   "処理": ["TrackStateを安定・一致2回の値で組み立てる"],
+        #   "引数": {"bbox": "最新の矩形", "center": "平滑化した中心"},
+        #   "戻り値": {"TrackState": "テスト用の安定した状態"}
+        # }
+        def stable_state(bbox, center):
+            return TrackState(
+                track_id=1,
+                element_id="dot",
+                element_type="button",
+                status=STATUS_STABLE,
+                bbox=bbox,
+                center=center,
+                size=(float(bbox[2]), float(bbox[3])),
+                velocity_px_s=(0.0, 0.0),
+                matched_frames=2,
+                missed_frames=0,
+                confidence=1.0,
+                frame_id=2,
+                monotonic_s=FRAME_DT,
+            )
+
+        one_px = decide_click(stable_state((101, 201, 1, 1), (101.5, 201.5)))
+        self.assertEqual((one_px.action, one_px.point), (ACTION_CLICK, (101, 201)))
+        four_px = decide_click(stable_state((100, 200, 4, 4), (104.0, 202.0)))
+        self.assertEqual((four_px.action, four_px.point), (ACTION_CLICK, (103, 202)))
+
+    # {
+    #   "責務": {"test_contested_pairs_matches_pairwise_definition": "競合の隣接比較が全組の比較と同じ結果になる"},
+    #   "処理": ["乱数（固定シード）で候補を作り、全組を比べる定義どおりの結果と_contested_pairsの結果が一致することを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_contested_pairs_matches_pairwise_definition(self):
+        rng = random.Random(402)
+        for _ in range(200):
+            keys = {
+                (rng.randrange(6), rng.randrange(6)) for _ in range(rng.randint(0, 30))
+            }
+            pairs = [
+                (rng.randrange(0, 26) * 0.02, track, det) for track, det in sorted(keys)
+            ]
+            expected = set()
+            for score, track, det in pairs:
+                for other_score, other_track, other_det in pairs:
+                    if (other_track, other_det) == (track, det):
+                        continue
+                    if abs(other_score - score) < AMBIGUITY_MARGIN and (
+                        other_track == track or other_det == det
+                    ):
+                        expected.add((track, det))
+                        expected.add((other_track, other_det))
+            self.assertEqual(_contested_pairs(pairs), expected)
 
     # {
     #   "責務": {"test_invalid_inputs_are_rejected": "不正な引数はValueErrorにする"},

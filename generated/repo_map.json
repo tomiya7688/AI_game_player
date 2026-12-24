@@ -137441,7 +137441,7 @@
       "module": "ai_game_player.temporal_target_tracker",
       "path": "src/ai_game_player/temporal_target_tracker.py",
       "source_location": {
-        "end_line": 596,
+        "end_line": 630,
         "start_line": 1
       },
       "symbols": [
@@ -137771,6 +137771,29 @@
         },
         {
           "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_contested_pairs",
+          "parameters": [
+            {
+              "annotation": "Sequence[tuple[float, int, int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pairs"
+            }
+          ],
+          "qualified_name": "_contested_pairs",
+          "return_annotation": "set[tuple[int, int]]",
+          "signature": "(pairs: Sequence[tuple[float, int, int]]) -> set[tuple[int, int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 402,
+            "start_line": 384
+          }
+        },
+        {
+          "bases": [],
           "data_model": {
             "dataclass": false,
             "enum": false,
@@ -137785,8 +137808,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 537,
-            "start_line": 379
+            "end_line": 566,
+            "start_line": 416
           }
         },
         {
@@ -137808,8 +137831,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 390,
-            "start_line": 380
+            "end_line": 427,
+            "start_line": 417
           }
         },
         {
@@ -137849,8 +137872,8 @@
           "signature": "(self, frame_id: int, monotonic_s: float, detections: Sequence[DetectedElement]) -> TrackingUpdate",
           "source_location": {
             "column": 4,
-            "end_line": 537,
-            "start_line": 414
+            "end_line": 566,
+            "start_line": 451
           }
         },
         {
@@ -137872,8 +137895,8 @@
           "signature": "(state: TrackState | None) -> ClickDecision",
           "source_location": {
             "column": 0,
-            "end_line": 577,
-            "start_line": 557
+            "end_line": 611,
+            "start_line": 586
           }
         },
         {
@@ -137901,8 +137924,8 @@
           "signature": "(state: TrackState, reason: str) -> ClickDecision",
           "source_location": {
             "column": 0,
-            "end_line": 596,
-            "start_line": 595
+            "end_line": 630,
+            "start_line": 629
           }
         }
       ]
@@ -339374,6 +339397,19 @@
           "level": 0,
           "line": 2,
           "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
           "module": "unittest",
           "names": [
             {
@@ -339385,7 +339421,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 4,
+          "line": 5,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -339401,7 +339437,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 5,
+          "line": 6,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.temporal_target_tracker"
@@ -339415,6 +339451,10 @@
             {
               "alias": null,
               "name": "ACTION_OBSERVE"
+            },
+            {
+              "alias": null,
+              "name": "AMBIGUITY_MARGIN"
             },
             {
               "alias": null,
@@ -339498,6 +339538,10 @@
             },
             {
               "alias": null,
+              "name": "_contested_pairs"
+            },
+            {
+              "alias": null,
               "name": "decide_click"
             }
           ]
@@ -339506,7 +339550,7 @@
       "module": "tests.test_temporal_target_tracker",
       "path": "tests/test_temporal_target_tracker.py",
       "source_location": {
-        "end_line": 368,
+        "end_line": 460,
         "start_line": 1
       },
       "symbols": [
@@ -339553,8 +339597,8 @@
           "signature": "(bbox, element_id = …, element_type = …, text = …, confidence = …)",
           "source_location": {
             "column": 0,
-            "end_line": 42,
-            "start_line": 41
+            "end_line": 45,
+            "start_line": 44
           }
         },
         {
@@ -339575,8 +339619,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 364,
-            "start_line": 49
+            "end_line": 456,
+            "start_line": 52
           }
         },
         {
@@ -339598,8 +339642,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 62,
-            "start_line": 56
+            "end_line": 65,
+            "start_line": 59
           }
         },
         {
@@ -339621,8 +339665,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 70
+            "end_line": 86,
+            "start_line": 73
           }
         },
         {
@@ -339644,8 +339688,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 110,
-            "start_line": 91
+            "end_line": 113,
+            "start_line": 94
           }
         },
         {
@@ -339667,8 +339711,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 126,
-            "start_line": 118
+            "end_line": 129,
+            "start_line": 121
           }
         },
         {
@@ -339690,8 +339734,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 141,
-            "start_line": 134
+            "end_line": 144,
+            "start_line": 137
           }
         },
         {
@@ -339713,8 +339757,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 165,
-            "start_line": 149
+            "end_line": 168,
+            "start_line": 152
           }
         },
         {
@@ -339736,8 +339780,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 173
+            "end_line": 187,
+            "start_line": 176
           }
         },
         {
@@ -339759,8 +339803,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 197,
-            "start_line": 192
+            "end_line": 200,
+            "start_line": 195
           }
         },
         {
@@ -339782,8 +339826,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 217,
-            "start_line": 205
+            "end_line": 220,
+            "start_line": 208
           }
         },
         {
@@ -339805,8 +339849,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 240,
-            "start_line": 225
+            "end_line": 243,
+            "start_line": 228
           }
         },
         {
@@ -339828,8 +339872,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 255,
-            "start_line": 248
+            "end_line": 258,
+            "start_line": 251
           }
         },
         {
@@ -339851,8 +339895,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 272,
-            "start_line": 263
+            "end_line": 275,
+            "start_line": 266
           }
         },
         {
@@ -339874,8 +339918,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 289,
-            "start_line": 280
+            "end_line": 292,
+            "start_line": 283
           }
         },
         {
@@ -339897,8 +339941,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 316,
-            "start_line": 297
+            "end_line": 319,
+            "start_line": 300
           }
         },
         {
@@ -339920,8 +339964,106 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 328,
-            "start_line": 324
+            "end_line": 331,
+            "start_line": 327
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_contested_track_gets_no_other_candidate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_contested_track_gets_no_other_candidate",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 358,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_click_point_stays_inside_bbox",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_click_point_stays_inside_bbox",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 393,
+            "start_line": 366
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "stable_state",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "center"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_click_point_stays_inside_bbox.stable_state",
+          "return_annotation": null,
+          "signature": "(bbox, center)",
+          "source_location": {
+            "column": 8,
+            "end_line": 388,
+            "start_line": 373
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_contested_pairs_matches_pairwise_definition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_contested_pairs_matches_pairwise_definition",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 420,
+            "start_line": 401
           }
         },
         {
@@ -339943,8 +340085,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 346,
-            "start_line": 336
+            "end_line": 438,
+            "start_line": 428
           }
         },
         {
@@ -339966,8 +340108,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 364,
-            "start_line": 354
+            "end_line": 456,
+            "start_line": 446
           }
         }
       ]
