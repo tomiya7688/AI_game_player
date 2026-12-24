@@ -98,6 +98,7 @@
 | [`doc/design/issue-1092-ledger-release.md`](../doc/design/issue-1092-ledger-release.md) | Issue 1092 解放の失敗と競合で押下が台帳から消えないようにする | 試験は tests/test_fail_safe_ledger_release.py です。 | - | - |
 | [`doc/design/issue-1096-ci-queue.md`](../doc/design/issue-1096-ci-queue.md) | Issue 1096 CI の停止と順番待ちを防ぐ | CI が止まると、人間に近い判断を作る変更の検証が進みません。 | - | - |
 | [`doc/design/issue-1111-page-readiness.md`](../doc/design/issue-1111-page-readiness.md) | Issue 1111 描画準備の期限切れを、次の失敗で原因が分かる形にする | 対象は run 51483885276 の attempt 1（planner、seed 479）。 | - | - |
+| [`doc/design/issue-1119-preflight-deadline.md`](../doc/design/issue-1119-preflight-deadline.md) | Issue 1119 比較の事前確認の期限を実時間から切り離す | - | - | - |
 | [`doc/design/issue-152-capability-manifest.md`](../doc/design/issue-152-capability-manifest.md) | Issue 152 設計：Plugin Capability Manifest / Enforcement Contract | 今回のスライスは「宣言の契約（schema・参照validator・適合ケース）」と「in-process Hook runtimeでのdeny-by-default判定」まで。 | #58（関連: #42 Optional Parent、#235 Isolation、#224 Data Inventory） | - |
 | [`doc/design/issue-170-challenger-update.md`](../doc/design/issue-170-challenger-update.md) | Issue 170 設計：Challenger Update Pipeline（今回のスライス） | 今回のスライス: proposal schema、strategy選択（calibration / threshold / prototype の3 baseline）、Champion/Chall… | #36（兄弟: #171 Promotion / Rollback Gate、#173 Candidate Evaluation Runner。関連: #647、#712、#426、#427） | - |
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
@@ -105,6 +106,7 @@
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-384-condition-list.md`](../doc/design/issue-384-condition-list.md) | Issue 384 Condition List Core: 終了・再起動ルールを versioned list として評価する | 範囲外: 曖昧画面の認識本体（385）、プロセス起動・再起動本体（386）、GUI エディタ（387）、SafetyGuard、ファイルの読み書き、ネットワーク送信。 | - | - |
 | [`doc/design/issue-385-fuzzy-condition.md`](../doc/design/issue-385-fuzzy-condition.md) | Issue 385 Fuzzy Screen Condition Matcher: 曖昧な画面条件を3値で判定する | 入力はScreenConditionとScreenObservation、任意のSceneCandidateです。 | - | - |
+| [`doc/design/issue-389-motion-profile.md`](../doc/design/issue-389-motion-profile.md) | Issue 389 Player Input Motion Profile（共通契約と時間列への展開） | マウスとキーボードの操作感（速さ、加減速、押下時間、連打の間隔）を、1つの版付きの設定にまとめる契約を作ります。 | #388 | 2026-12-25 |
 | [`doc/design/issue-391-timed-keys.md`](../doc/design/issue-391-timed-keys.md) | Issue 391 キー入力を時間構造つきで実行する | これまでのWindowsInputExecutorは、hold_secondsが無いとキーを押した直後に離していました。 | #388 | 2026-12-24 |
 | [`doc/design/issue-392-click-target.md`](../doc/design/issue-392-click-target.md) | Issue 392 クリック候補を操作可能領域として扱う Click Target Resolver（最初のスライス） | ボタンを認識した後に、機械的に矩形中央を押すのではなく、領域の内側の安全な位置を一点選ぶ土台を作る。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |

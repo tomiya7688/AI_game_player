@@ -60848,6 +60848,957 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.key_timing",
+        "ai_game_player.models",
+        "ai_game_player.spd_motion"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "field"
+            },
+            {
+              "alias": null,
+              "name": "fields"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Protocol"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.key_timing"
+          ],
+          "module": "ai_game_player.key_timing",
+          "names": [
+            {
+              "alias": null,
+              "name": "ACTION_SECONDS_LIMIT_S"
+            },
+            {
+              "alias": null,
+              "name": "KeyTimingProfile"
+            },
+            {
+              "alias": null,
+              "name": "plan_key_action"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_motion"
+          ],
+          "module": "ai_game_player.spd_motion",
+          "names": [
+            {
+              "alias": null,
+              "name": "KEY_HOLD_RANGE_S"
+            },
+            {
+              "alias": null,
+              "name": "SPEED_RANGE_PX_PER_S"
+            },
+            {
+              "alias": null,
+              "name": "WOBBLE_RANGE_PX"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.input_motion_profile",
+      "path": "src/ai_game_player/input_motion_profile.py",
+      "source_location": {
+        "end_line": 615,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Easing",
+          "parameters": [],
+          "qualified_name": "Easing",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 46,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PathStyle",
+          "parameters": [],
+          "qualified_name": "PathStyle",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 56,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_number",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "tuple[float, float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bounds"
+            }
+          ],
+          "qualified_name": "_check_number",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object, bounds: tuple[float, float]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 74,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_enum",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "type[Enum]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "enum_type"
+            }
+          ],
+          "qualified_name": "_check_enum",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object, enum_type: type[Enum]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 87,
+            "start_line": 84
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_total",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "total_seconds"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit_seconds"
+            }
+          ],
+          "qualified_name": "_check_total",
+          "return_annotation": "None",
+          "signature": "(total_seconds: float, limit_seconds: float) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 101,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "MouseMotionProfile",
+          "parameters": [],
+          "qualified_name": "MouseMotionProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 158,
+            "start_line": 111
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MouseMotionProfile.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 128
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "InputMotionProfile",
+          "parameters": [],
+          "qualified_name": "InputMotionProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 202,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputMotionProfile.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 202,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "load_input_motion_profile",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "load_input_motion_profile",
+          "return_annotation": "InputMotionProfile",
+          "signature": "(data: Mapping[str, object]) -> InputMotionProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 228,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_mouse_from_mapping",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "_mouse_from_mapping",
+          "return_annotation": "MouseMotionProfile",
+          "signature": "(data: object) -> MouseMotionProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 252,
+            "start_line": 238
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_keyboard_from_mapping",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "_keyboard_from_mapping",
+          "return_annotation": "KeyTimingProfile",
+          "signature": "(data: object) -> KeyTimingProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 269,
+            "start_line": 262
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_enum_from_value",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "type[Enum]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "enum_type"
+            }
+          ],
+          "qualified_name": "_enum_from_value",
+          "return_annotation": "Enum",
+          "signature": "(name: str, value: object, enum_type: type[Enum]) -> Enum",
+          "source_location": {
+            "column": 0,
+            "end_line": 283,
+            "start_line": 279
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "mouse_travel_seconds",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "distance_px"
+            },
+            {
+              "annotation": "MouseMotionProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "mouse"
+            }
+          ],
+          "qualified_name": "mouse_travel_seconds",
+          "return_annotation": "float",
+          "signature": "(distance_px: float, mouse: MouseMotionProfile) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 305,
+            "start_line": 293
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "InputStep",
+          "parameters": [],
+          "qualified_name": "InputStep",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 324,
+            "start_line": 314
+          }
+        },
+        {
+          "bases": [
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StepKind",
+          "parameters": [],
+          "qualified_name": "StepKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 338,
+            "start_line": 331
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "InputPlan",
+          "parameters": [],
+          "qualified_name": "InputPlan",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 349,
+            "start_line": 347
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "expand_action",
+          "parameters": [
+            {
+              "annotation": "ActionCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "tuple[float, float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "start_xy"
+            },
+            {
+              "annotation": "InputMotionProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "hold_ttl_seconds"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "known_keys"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "repeat_count"
+            }
+          ],
+          "qualified_name": "expand_action",
+          "return_annotation": "InputPlan",
+          "signature": "(candidate: ActionCandidate, start_xy: tuple[float, float], profile: InputMotionProfile, *, hold_ttl_seconds: float, known_keys: frozenset[str], repeat_count: int = …) -> InputPlan",
+          "source_location": {
+            "column": 0,
+            "end_line": 375,
+            "start_line": 360
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_expand_click",
+          "parameters": [
+            {
+              "annotation": "ActionCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "tuple[float, float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "start_xy"
+            },
+            {
+              "annotation": "InputMotionProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hold_ttl_seconds"
+            }
+          ],
+          "qualified_name": "_expand_click",
+          "return_annotation": "InputPlan",
+          "signature": "(candidate: ActionCandidate, start_xy: tuple[float, float], profile: InputMotionProfile, hold_ttl_seconds: float) -> InputPlan",
+          "source_location": {
+            "column": 0,
+            "end_line": 429,
+            "start_line": 385
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_expand_key",
+          "parameters": [
+            {
+              "annotation": "ActionCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "InputMotionProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hold_ttl_seconds"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "known_keys"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "repeat_count"
+            }
+          ],
+          "qualified_name": "_expand_key",
+          "return_annotation": "InputPlan",
+          "signature": "(candidate: ActionCandidate, profile: InputMotionProfile, hold_ttl_seconds: float, known_keys: frozenset[str], repeat_count: int) -> InputPlan",
+          "source_location": {
+            "column": 0,
+            "end_line": 475,
+            "start_line": 439
+          }
+        },
+        {
+          "bases": [
+            "Protocol"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": true
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MotionScheduler",
+          "parameters": [],
+          "qualified_name": "MotionScheduler",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 505,
+            "start_line": 482
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "now",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MotionScheduler.now",
+          "return_annotation": "float",
+          "signature": "(self) -> float",
+          "source_location": {
+            "column": 4,
+            "end_line": 489,
+            "start_line": 489
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "sleep",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seconds"
+            }
+          ],
+          "qualified_name": "MotionScheduler.sleep",
+          "return_annotation": "None",
+          "signature": "(self, seconds: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 497,
+            "start_line": 497
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "should_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MotionScheduler.should_stop",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 505,
+            "start_line": 505
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run_input_plan",
+          "parameters": [
+            {
+              "annotation": "InputPlan",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plan"
+            },
+            {
+              "annotation": "MotionScheduler",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scheduler"
+            },
+            {
+              "annotation": "Callable[[InputStep], None]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "emit"
+            }
+          ],
+          "qualified_name": "run_input_plan",
+          "return_annotation": "bool",
+          "signature": "(plan: InputPlan, scheduler: MotionScheduler, emit: Callable[[InputStep], None]) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 535,
+            "start_line": 516
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_wait_until",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            },
+            {
+              "annotation": "MotionScheduler",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scheduler"
+            }
+          ],
+          "qualified_name": "_wait_until",
+          "return_annotation": "bool",
+          "signature": "(target: float, scheduler: MotionScheduler) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 551,
+            "start_line": 544
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_track_held",
+          "parameters": [
+            {
+              "annotation": "list[InputStep]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "held"
+            },
+            {
+              "annotation": "InputStep",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "step"
+            }
+          ],
+          "qualified_name": "_track_held",
+          "return_annotation": "None",
+          "signature": "(held: list[InputStep], step: InputStep) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 578,
+            "start_line": 568
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_release_held",
+          "parameters": [
+            {
+              "annotation": "list[InputStep]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "held"
+            },
+            {
+              "annotation": "Callable[[InputStep], None]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "emit"
+            }
+          ],
+          "qualified_name": "_release_held",
+          "return_annotation": "None",
+          "signature": "(held: list[InputStep], emit: Callable[[InputStep], None]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 597,
+            "start_line": 587
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.event_journal"
       ],
       "imports": [
@@ -178810,10 +179761,105 @@
       "module": "tests.test_comparison_preflight",
       "path": "tests/test_comparison_preflight.py",
       "source_location": {
-        "end_line": 636,
+        "end_line": 693,
         "start_line": 1
       },
       "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_FrozenClock",
+          "parameters": [],
+          "qualified_name": "_FrozenClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 63,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "start"
+            }
+          ],
+          "qualified_name": "_FrozenClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self, start: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 45,
+            "start_line": 44
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "seconds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_FrozenClock.seconds",
+          "return_annotation": "float",
+          "signature": "(self) -> float",
+          "source_location": {
+            "column": 4,
+            "end_line": 54,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "nanoseconds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_FrozenClock.nanoseconds",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 63,
+            "start_line": 62
+          }
+        },
         {
           "bases": [
             "unittest.TestCase"
@@ -178832,8 +179878,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 636,
-            "start_line": 32
+            "end_line": 693,
+            "start_line": 66
           }
         },
         {
@@ -178855,8 +179901,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 122,
-            "start_line": 33
+            "end_line": 171,
+            "start_line": 74
           }
         },
         {
@@ -178884,8 +179930,8 @@
           "signature": "(self, handle)",
           "source_location": {
             "column": 4,
-            "end_line": 128,
-            "start_line": 124
+            "end_line": 185,
+            "start_line": 180
           }
         },
         {
@@ -178907,8 +179953,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 133,
-            "start_line": 130
+            "end_line": 190,
+            "start_line": 187
           }
         },
         {
@@ -178930,8 +179976,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 138,
-            "start_line": 135
+            "end_line": 195,
+            "start_line": 192
           }
         },
         {
@@ -178953,8 +179999,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 143,
-            "start_line": 140
+            "end_line": 200,
+            "start_line": 197
           }
         },
         {
@@ -178976,8 +180022,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 145
+            "end_line": 217,
+            "start_line": 202
           }
         },
         {
@@ -178999,8 +180045,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 162
+            "end_line": 229,
+            "start_line": 219
           }
         },
         {
@@ -179022,8 +180068,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 185,
-            "start_line": 174
+            "end_line": 242,
+            "start_line": 231
           }
         },
         {
@@ -179045,8 +180091,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 187
+            "end_line": 253,
+            "start_line": 244
           }
         },
         {
@@ -179068,8 +180114,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 214,
-            "start_line": 198
+            "end_line": 271,
+            "start_line": 255
           }
         },
         {
@@ -179091,8 +180137,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 216
+            "end_line": 283,
+            "start_line": 273
           }
         },
         {
@@ -179114,8 +180160,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 248,
-            "start_line": 228
+            "end_line": 305,
+            "start_line": 285
           }
         },
         {
@@ -179137,8 +180183,8 @@
           "signature": "(*args)",
           "source_location": {
             "column": 8,
-            "end_line": 236,
-            "start_line": 231
+            "end_line": 293,
+            "start_line": 288
           }
         },
         {
@@ -179160,8 +180206,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 250
+            "end_line": 321,
+            "start_line": 307
           }
         },
         {
@@ -179183,8 +180229,8 @@
           "signature": "(*args)",
           "source_location": {
             "column": 8,
-            "end_line": 256,
-            "start_line": 253
+            "end_line": 313,
+            "start_line": 310
           }
         },
         {
@@ -179206,8 +180252,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 279,
-            "start_line": 266
+            "end_line": 336,
+            "start_line": 323
           }
         },
         {
@@ -179222,8 +180268,8 @@
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 273,
-            "start_line": 267
+            "end_line": 330,
+            "start_line": 324
           }
         },
         {
@@ -179245,8 +180291,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 299,
-            "start_line": 281
+            "end_line": 356,
+            "start_line": 338
           }
         },
         {
@@ -179268,8 +180314,8 @@
           "signature": "(*args)",
           "source_location": {
             "column": 8,
-            "end_line": 287,
-            "start_line": 284
+            "end_line": 344,
+            "start_line": 341
           }
         },
         {
@@ -179291,8 +180337,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 322,
-            "start_line": 301
+            "end_line": 379,
+            "start_line": 358
           }
         },
         {
@@ -179314,8 +180360,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 8,
-            "end_line": 308,
-            "start_line": 305
+            "end_line": 365,
+            "start_line": 362
           }
         },
         {
@@ -179337,8 +180383,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 335,
-            "start_line": 324
+            "end_line": 392,
+            "start_line": 381
           }
         },
         {
@@ -179360,8 +180406,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 344,
-            "start_line": 337
+            "end_line": 401,
+            "start_line": 394
           }
         },
         {
@@ -179383,8 +180429,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 361,
-            "start_line": 346
+            "end_line": 418,
+            "start_line": 403
           }
         },
         {
@@ -179406,8 +180452,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 8,
-            "end_line": 353,
-            "start_line": 350
+            "end_line": 410,
+            "start_line": 407
           }
         },
         {
@@ -179429,8 +180475,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 379,
-            "start_line": 363
+            "end_line": 436,
+            "start_line": 420
           }
         },
         {
@@ -179452,8 +180498,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 8,
-            "end_line": 370,
-            "start_line": 367
+            "end_line": 427,
+            "start_line": 424
           }
         },
         {
@@ -179475,8 +180521,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 388,
-            "start_line": 381
+            "end_line": 445,
+            "start_line": 438
           }
         },
         {
@@ -179498,8 +180544,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 396,
-            "start_line": 390
+            "end_line": 453,
+            "start_line": 447
           }
         },
         {
@@ -179521,8 +180567,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 407,
-            "start_line": 398
+            "end_line": 464,
+            "start_line": 455
           }
         },
         {
@@ -179544,8 +180590,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 416,
-            "start_line": 409
+            "end_line": 473,
+            "start_line": 466
           }
         },
         {
@@ -179567,8 +180613,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 441,
-            "start_line": 418
+            "end_line": 498,
+            "start_line": 475
           }
         },
         {
@@ -179590,8 +180636,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 8,
-            "end_line": 424,
-            "start_line": 422
+            "end_line": 481,
+            "start_line": 479
           }
         },
         {
@@ -179613,8 +180659,8 @@
           "signature": "(_reason)",
           "source_location": {
             "column": 8,
-            "end_line": 428,
-            "start_line": 426
+            "end_line": 485,
+            "start_line": 483
           }
         },
         {
@@ -179636,8 +180682,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 455,
-            "start_line": 443
+            "end_line": 512,
+            "start_line": 500
           }
         },
         {
@@ -179659,8 +180705,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 486,
-            "start_line": 457
+            "end_line": 543,
+            "start_line": 514
           }
         },
         {
@@ -179682,8 +180728,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 12,
-            "end_line": 474,
-            "start_line": 469
+            "end_line": 531,
+            "start_line": 526
           }
         },
         {
@@ -179705,8 +180751,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 517,
-            "start_line": 488
+            "end_line": 574,
+            "start_line": 545
           }
         },
         {
@@ -179728,8 +180774,8 @@
           "signature": "(_handle)",
           "source_location": {
             "column": 12,
-            "end_line": 502,
-            "start_line": 500
+            "end_line": 559,
+            "start_line": 557
           }
         },
         {
@@ -179751,8 +180797,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 12,
-            "end_line": 507,
-            "start_line": 504
+            "end_line": 564,
+            "start_line": 561
           }
         },
         {
@@ -179774,8 +180820,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 572,
-            "start_line": 519
+            "end_line": 629,
+            "start_line": 576
           }
         },
         {
@@ -179797,8 +180843,8 @@
           "signature": "(**kwargs)",
           "source_location": {
             "column": 24,
-            "end_line": 545,
-            "start_line": 543
+            "end_line": 602,
+            "start_line": 600
           }
         },
         {
@@ -179826,8 +180872,8 @@
           "signature": "(token, commit)",
           "source_location": {
             "column": 24,
-            "end_line": 550,
-            "start_line": 547
+            "end_line": 607,
+            "start_line": 604
           }
         },
         {
@@ -179849,8 +180895,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 604,
-            "start_line": 574
+            "end_line": 661,
+            "start_line": 631
           }
         },
         {
@@ -179878,8 +180924,8 @@
           "signature": "(token, commit)",
           "source_location": {
             "column": 12,
-            "end_line": 591,
-            "start_line": 588
+            "end_line": 648,
+            "start_line": 645
           }
         },
         {
@@ -179901,8 +180947,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 636,
-            "start_line": 606
+            "end_line": 693,
+            "start_line": 663
           }
         },
         {
@@ -179930,8 +180976,8 @@
           "signature": "(token, commit)",
           "source_location": {
             "column": 20,
-            "end_line": 621,
-            "start_line": 618
+            "end_line": 678,
+            "start_line": 675
           }
         }
       ]
@@ -221990,6 +223036,775 @@
             "column": 4,
             "end_line": 343,
             "start_line": 310
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.input_motion_profile",
+        "ai_game_player.key_timing",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.input_motion_profile"
+          ],
+          "module": "ai_game_player.input_motion_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "Easing"
+            },
+            {
+              "alias": null,
+              "name": "InputMotionProfile"
+            },
+            {
+              "alias": null,
+              "name": "MouseMotionProfile"
+            },
+            {
+              "alias": null,
+              "name": "PathStyle"
+            },
+            {
+              "alias": null,
+              "name": "StepKind"
+            },
+            {
+              "alias": null,
+              "name": "expand_action"
+            },
+            {
+              "alias": null,
+              "name": "load_input_motion_profile"
+            },
+            {
+              "alias": null,
+              "name": "mouse_travel_seconds"
+            },
+            {
+              "alias": null,
+              "name": "run_input_plan"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.key_timing"
+          ],
+          "module": "ai_game_player.key_timing",
+          "names": [
+            {
+              "alias": null,
+              "name": "KeyTimingProfile"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_input_motion_profile",
+      "path": "tests/test_input_motion_profile.py",
+      "source_location": {
+        "end_line": 493,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeScheduler",
+          "parameters": [],
+          "qualified_name": "FakeScheduler",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 58,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "stop_at"
+            }
+          ],
+          "qualified_name": "FakeScheduler.__init__",
+          "return_annotation": "None",
+          "signature": "(self, stop_at: float | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 30,
+            "start_line": 27
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "now",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeScheduler.now",
+          "return_annotation": "float",
+          "signature": "(self) -> float",
+          "source_location": {
+            "column": 4,
+            "end_line": 39,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "sleep",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seconds"
+            }
+          ],
+          "qualified_name": "FakeScheduler.sleep",
+          "return_annotation": "None",
+          "signature": "(self, seconds: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 49,
+            "start_line": 47
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "should_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeScheduler.should_stop",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 58,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_click",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            }
+          ],
+          "qualified_name": "_click",
+          "return_annotation": "ActionCandidate",
+          "signature": "(x: int, y: int, kind: str = …) -> ActionCandidate",
+          "source_location": {
+            "column": 0,
+            "end_line": 68,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_key",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "hold"
+            }
+          ],
+          "qualified_name": "_key",
+          "return_annotation": "ActionCandidate",
+          "signature": "(label: str, hold: float | None = …) -> ActionCandidate",
+          "source_location": {
+            "column": 0,
+            "end_line": 78,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "InputMotionProfileTest",
+          "parameters": [],
+          "qualified_name": "InputMotionProfileTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 186,
+            "start_line": 85
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_default_profile_is_valid_and_versioned",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputMotionProfileTest.test_default_profile_is_valid_and_versioned",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_profiles_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputMotionProfileTest.test_invalid_profiles_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 137,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_load_accepts_known_keys_and_rejects_others",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputMotionProfileTest.test_load_accepts_known_keys_and_rejects_others",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 145
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_mouse_travel_seconds_follows_distance_and_is_clamped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputMotionProfileTest.test_mouse_travel_seconds_follows_distance_and_is_clamped",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 186,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ExpandActionTest",
+          "parameters": [],
+          "qualified_name": "ExpandActionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 378,
+            "start_line": 193
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_click_expands_to_move_press_hold_release",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_click_expands_to_move_press_hold_release",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 225,
+            "start_line": 200
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_double_click_without_travel",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_double_click_without_travel",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_click_rejections",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_click_rejections",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 267,
+            "start_line": 253
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unsupported_kind_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_unsupported_kind_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 286,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_key_tap_and_explicit_hold",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_key_tap_and_explicit_hold",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 311,
+            "start_line": 294
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_chord_orders_modifiers_down_then_up_reversed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_chord_orders_modifiers_down_then_up_reversed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 337,
+            "start_line": 319
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeat_inserts_interval_between_presses",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_repeat_inserts_interval_between_presses",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 359,
+            "start_line": 345
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_key_rejections",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpandActionTest.test_key_rejections",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 378,
+            "start_line": 367
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RunInputPlanTest",
+          "parameters": [],
+          "qualified_name": "RunInputPlanTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 489,
+            "start_line": 385
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_completed_plan_emits_every_step_on_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RunInputPlanTest.test_completed_plan_emits_every_step_on_time",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 409,
+            "start_line": 392
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_releases_held_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RunInputPlanTest.test_stop_releases_held_input",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 439,
+            "start_line": 417
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_emit_error_releases_then_propagates",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RunInputPlanTest.test_emit_error_releases_then_propagates",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 464,
+            "start_line": 447
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "emit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "step"
+            }
+          ],
+          "qualified_name": "RunInputPlanTest.test_emit_error_releases_then_propagates.emit",
+          "return_annotation": "None",
+          "signature": "(step) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 460,
+            "start_line": 457
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_chord_stop_releases_in_reverse",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RunInputPlanTest.test_chord_stop_releases_in_reverse",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 489,
+            "start_line": 472
           }
         }
       ]
