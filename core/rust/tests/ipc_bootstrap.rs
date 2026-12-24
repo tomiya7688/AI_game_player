@@ -13,7 +13,9 @@ use std::sync::{Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use ai_game_player_core::bootstrap::{self, launch, receive, LaunchKey, LaunchedCore};
+use ai_game_player_core::bootstrap::{
+    self, launch, process_create_time, receive, LaunchKey, LaunchedCore,
+};
 use ai_game_player_core::ipc_auth::{
     authenticate, from_hex, mac, to_hex, verify_mac, AuthError, Authorized, Binding, Channels,
     IpcAuthority, OsEntropy, PipeConnection, Secret, Side, SystemClock,
@@ -27,7 +29,8 @@ use ai_game_player_core::protocol::{
 };
 use ai_game_player_core::runtime_state::CoreTick;
 use windows_sys::Win32::Foundation::{
-    SetHandleInformation, ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY, HANDLE_FLAG_INHERIT,
+    DuplicateHandle, GetHandleInformation, SetHandleInformation, DUPLICATE_SAME_ACCESS,
+    ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY, HANDLE, HANDLE_FLAG_INHERIT,
 };
 use windows_sys::Win32::System::Console::{GetStdHandle, STD_OUTPUT_HANDLE};
 use windows_sys::Win32::System::Pipes::{CreatePipe, PeekNamedPipe};
@@ -408,6 +411,109 @@ fn handle_count() -> u32 {
         0
     );
     count
+}
+
+// {
+//   "責務": "継承を想定した複製handleを作り、番号として所有権を手放す",
+//   "処理": ["継承可能なDuplicateHandleを呼ぶ"],
+//   "引数": {"source": "複製元"},
+//   "戻り値": {"handle": "receiveが所有する番号"}
+// }
+fn duplicate_for_receive(source: HANDLE) -> u64 {
+    let mut copy = null_mut();
+    // SAFETY: 複製元は呼び出し中有効で、出力先はlocal変数。
+    assert_ne!(
+        unsafe {
+            DuplicateHandle(
+                GetCurrentProcess(),
+                source,
+                GetCurrentProcess(),
+                &mut copy,
+                0,
+                1,
+                DUPLICATE_SAME_ACCESS,
+            )
+        },
+        0
+    );
+    copy as usize as u64
+}
+
+// {
+//   "責務": "handleの継承flagを読む",
+//   "処理": ["GetHandleInformationを呼ぶ"],
+//   "引数": {"handle": "有効なhandle"},
+//   "戻り値": {"inheritable": "継承可能ならtrue"}
+// }
+fn is_inheritable(handle: HANDLE) -> bool {
+    let mut flags = 0;
+    // SAFETY: 出力先はlocal変数。無効なhandleは失敗を返す。
+    assert_ne!(unsafe { GetHandleInformation(handle, &mut flags) }, 0);
+    flags & HANDLE_FLAG_INHERIT != 0
+}
+
+// {
+//   "責務": "1件のrecordを入れたpipeを作り、receiveへ渡す",
+//   "処理": ["符号化してpipeへ書き、読取り端の所有権を手放して渡す"],
+//   "引数": {"peer_handle": "相手handleの番号", "peer_create_time": "recordに書く生成時刻"},
+//   "戻り値": {"bootstrap": "receiveの結果"}
+// }
+fn receive_record(
+    peer_handle: u64,
+    peer_create_time: u64,
+) -> Result<bootstrap::Bootstrap, bootstrap::Error> {
+    let bytes = bootstrap::encode(&[bootstrap::Record {
+        boot: [0x11; 16],
+        key_id: [0x33; 16],
+        role: Role::Control,
+        channels: Channels {
+            control: true,
+            stop: true,
+        },
+        secret: Secret::new([0x5a; 32]),
+        peer_handle,
+        peer_create_time,
+    }])
+    .unwrap();
+    let raw = pipe_with(&bytes).into_raw_handle() as usize as u64;
+    // SAFETY: pipeと相手handleは所有権を手放した直後で、ここで1回だけ渡す。
+    unsafe { receive(raw) }
+}
+
+#[test]
+// {
+//   "責務": "相手handleの生成時刻と種別の検査と、受け取り後の非継承を確認する",
+//   "処理": [
+//     "自processの複製と正しい生成時刻は成功し、handleは非継承になる",
+//     "生成時刻が1違うrecordと、processでないhandleのrecordはHandleになる"
+//   ],
+//   "引数": {},
+//   "戻り値": []
+// }
+fn receive_checks_the_peer_handle_and_stops_inheritance() {
+    let _serial = serial();
+    // SAFETY: GetCurrentProcessの疑似handleは常に有効。
+    let me = unsafe { GetCurrentProcess() };
+    // SAFETY: 同じ疑似handleを借用する。
+    let created = process_create_time(unsafe { BorrowedHandle::borrow_raw(me) }).unwrap();
+
+    let peer = duplicate_for_receive(me);
+    assert!(is_inheritable(peer as usize as HANDLE));
+    let received = receive_record(peer, created).unwrap();
+    // 番号は受け取り側が所有したままなので、flagを直接読める。
+    assert!(!is_inheritable(peer as usize as HANDLE));
+    drop(received);
+
+    assert_eq!(
+        receive_record(duplicate_for_receive(me), created + 1).unwrap_err(),
+        bootstrap::Error::Handle
+    );
+    let other = pipe_with(b"");
+    let not_process = duplicate_for_receive(other.as_raw_handle());
+    assert_eq!(
+        receive_record(not_process, created).unwrap_err(),
+        bootstrap::Error::Handle
+    );
 }
 
 #[test]

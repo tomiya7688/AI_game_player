@@ -196,6 +196,7 @@ cargo test --locked
 | stopだけの切断で停止し、sessionは残る | `losing_the_stop_channel_latches_but_keeps_the_session` |
 | 実際の子processへの継承と相互認証、一覧外handleの非継承、切断後の再接続と失効 | `inherited_bootstrap_authenticates_the_launching_process` |
 | EOFと途中終了 | `bootstrap_eof_and_child_crash_grant_nothing` |
+| 相手handleの生成時刻と種別、受け取り後の非継承 | `receive_checks_the_peer_handle_and_stops_inheritance` |
 
 ## 残件
 

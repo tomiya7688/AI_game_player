@@ -353,7 +353,8 @@ fn authority_reproduces_the_golden_exchange() {
 // }
 fn any_tampered_binding_fails() {
     let mut authority = authority(FakeEntropy::default());
-    let changes: [fn(&mut Binding); 7] = [
+    let changes: [fn(&mut Binding); 8] = [
+        |b| b.client_nonce[0] ^= 1,
         |b| b.session[0] ^= 1,
         |b| b.role = Role::WorkerResult,
         |b| b.channel = Channel::Stop,
@@ -389,6 +390,26 @@ fn any_tampered_binding_fails() {
             AuthError::UnknownHandshake
         );
     }
+
+    // serverのMACを写しただけのAUTHは、向きのlabelが違うので通らない。
+    let echoed = hello(Role::Control, Channel::Control, None, 101);
+    let (id, challenge) = authority
+        .begin(
+            Channel::Control,
+            parent(),
+            &echoed,
+            now + HANDSHAKE_BUDGET,
+            now,
+        )
+        .unwrap();
+    let Message::Challenge(body) = &challenge.message else {
+        panic!("not a challenge");
+    };
+    let reflected = auth_with(&challenge, from_hex(body.server_mac.as_str()).unwrap());
+    assert_eq!(
+        authority.finish(id, &reflected, now).unwrap_err(),
+        AuthError::BadMac
+    );
 
     let hello = hello(Role::Control, Channel::Control, None, 100);
     let (id, challenge) = authority
