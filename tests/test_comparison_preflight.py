@@ -29,11 +29,60 @@ from tools.run_2048_campaign import (
 )
 
 
+# {
+#   "責務": "試験内の単調時計を、実時間に依存しない固定値として提供する",
+#   "フィールド": {"now": "現在の単調時計の値（秒）。試験が必要な時だけ書き換える"},
+#   "補足": "実時間では進まず、試験が now を書き換えた時だけ値が変わる。高負荷で実時間が進んでも期限の判定は試験の操作だけで決まる（Issue #1119）。tools.run_2048_campaign の time.monotonic / monotonic_ns の代わりに差し替える"
+# }
+class _FrozenClock:
+    # {
+    #   "責務": "固定時計の初期値を保持する",
+    #   "処理": "開始時刻を now に保存する",
+    #   "引数": {"start": "開始時刻（秒）"},
+    #   "戻り値": []
+    # }
+    def __init__(self, start: float) -> None:
+        self.now = start
+
+    # {
+    #   "責務": "固定時刻を秒で返す",
+    #   "処理": "保持している now をそのまま返す",
+    #   "引数": [],
+    #   "戻り値": {"型": "float", "意味": "固定時刻（秒）"}
+    # }
+    def seconds(self) -> float:
+        return self.now
+
+    # {
+    #   "責務": "固定時刻をナノ秒で返す",
+    #   "処理": "now を10億倍して整数に変換する",
+    #   "引数": [],
+    #   "戻り値": {"型": "int", "意味": "固定時刻（ナノ秒）"}
+    # }
+    def nanoseconds(self) -> int:
+        return int(self.now * 1_000_000_000)
+
+
 class ComparisonPreflightTests(unittest.TestCase):
+    # {
+    #   "責務": "各試験の前に、固定時計と試験用の期限を用意する",
+    #   "処理": "盤面取得側の monotonic / monotonic_ns を固定時計へ差し替え、期限を固定時刻+30秒に設定する。差し替えは cleanup で戻す",
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": "SCREEN_READY_TIMEOUT_SECONDS(45秒)以内に収まり、実時間の負荷では期限が変わらない"
+    # }
     def setUp(self):
-        # Real wall clock: keep well inside SCREEN_READY_TIMEOUT_SECONDS (45s) but far from
-        # the 5s that a loaded full-suite run on Windows exceeded; expiry is tested with a patched clock.
-        self.deadline = time.monotonic() + 30
+        self.clock = _FrozenClock(100.0)
+        for clock_patch in (
+            patch("tools.run_2048_campaign.time.monotonic", new=self.clock.seconds),
+            patch(
+                "tools.run_2048_campaign.time.monotonic_ns",
+                new=self.clock.nanoseconds,
+            ),
+        ):
+            clock_patch.start()
+            self.addCleanup(clock_patch.stop)
+        self.deadline = self.clock.now + 30
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.global_stop, self.local_stop = EmergencyStop(), EmergencyStop()
@@ -121,10 +170,18 @@ class ComparisonPreflightTests(unittest.TestCase):
         self.episode = episode
         self.addCleanup(episode.close)
 
+    # {
+    #   "責務": "固定時計上で、取得ごとに新しい時刻を持つ画面フレームを返す",
+    #   "処理": "取得回数を数え、任意の捕捉フックを実行し、時計を1ミリ秒進めてから現在時刻を付けたフレームを返す",
+    #   "引数": {"handle": "取得対象のウィンドウハンドル（未使用）"},
+    #   "戻り値": {"型": "ScreenFrame", "意味": "captured_at が直前の取得より新しいフレーム"},
+    #   "補足": "取得ごとに時刻を進めないと、鮮度判定（strictly newer）が同一時刻の再取得を拒否する"
+    # }
     def capture(self, handle):
         self.captures += 1
         if self.capture_hook:
             self.capture_hook()
+        self.clock.now += 0.001
         return replace(self.frame, captured_at=time.monotonic())
 
     def preflight(self):
