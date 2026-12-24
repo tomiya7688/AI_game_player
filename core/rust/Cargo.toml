@@ -13,6 +13,10 @@ path = "src/lib.rs"
 [dependencies]
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
+# Issue #698: HMAC-SHA256、定数時間比較、OSの乱数は保守されているcrateを使う。
+hmac = "=0.13.0"
+sha2 = "=0.11.3"
+getrandom = "=0.4.4"
 
 # Issue #697: Named Pipeの薄いbinding。Windows以外ではcompileしない。
 [target.'cfg(windows)'.dependencies]

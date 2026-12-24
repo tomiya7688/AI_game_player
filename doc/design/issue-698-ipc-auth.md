@@ -60,7 +60,7 @@ flowchart LR
 ```
 
 1. 子の起動より前にrecordを書いて書込み端を閉じます。Coreの読込みは待ちません。
-2. argvに出すのはhandle番号だけです。秘密はargv、環境変数、disk、logへ出しません。
+2. bootstrapが起動引数へ足すのはhandle番号だけです。パイプ名の非秘密の乱数は、launcherが引数で渡し`BootNonce::from_bytes`で使います。秘密はargv、環境変数、disk、logへ出しません。
 3. Coreは受け取ったhandleを非継承にし、読み終えたpipeを閉じます。
 
 ### handshake
@@ -94,7 +94,8 @@ MACの比較は`hmac` crateの`verify_slice`（定数時間）を使います。
 - 同じ鍵・同じ系統のactiveは1件です。
 - 使った`client_nonce`を直近32件記録して拒否します。再送の拒否はこれだけに頼りません。古い`AUTH`は新しい`server_nonce`と合わないため失敗します。
 - controlの切断はsessionを失効させ、同じsessionのstop接続も失効させます。
-- stopの切断はstopの枠だけを空けます。どちらの切断でも、呼び出し側は`set_channel(false)`で停止をlatchします。
+- stopの切断はstopの枠だけを空けます。CONTROLの切断では、同じsessionを持つ呼び出し側が`set_channel(false)`で停止をlatchします。
+- RESULTの切断は状態機械の接続状態へ反映しません。`disconnect`はroleとsessionを返し、呼び出し側が区別します。
 
 ### 認証後の認可
 
@@ -179,7 +180,7 @@ cargo test --locked
 
 ## 残件
 
-- OS境界と暗号境界の独立レビューは、Pull Requestで実施します。
+- OS境界と暗号境界の独立レビューは未実施です。Pull Requestで実施します。
 - 本番のlauncher、Coreの実行file、Qtのclientは後続です。
 - pipeは系統ごとに1 instanceです。workerが`control`を使うとUIと同時に接続できません。worker用の経路は後続で決めます。
 - 同じprocessの別threadが、handle一覧を使わずに子を起動すると、継承可能なhandleが漏れる可能性があります。本番のlauncherは全ての起動で一覧を指定してください。

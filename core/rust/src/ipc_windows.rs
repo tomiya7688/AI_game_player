@@ -223,6 +223,16 @@ impl BootNonce {
         }
         Ok(Self(bytes))
     }
+
+    // {
+    //   "責務": "launcherが起動引数で伝えた非秘密の乱数からnonceを作る",
+    //   "処理": ["値を包む"],
+    //   "引数": {"bytes": "launcherがCSPRNGで作った16 byte"},
+    //   "戻り値": {"nonce": "pipe名の乱数"}
+    // }
+    pub fn from_bytes(bytes: [u8; 16]) -> Self {
+        Self(bytes)
+    }
 }
 
 impl fmt::Debug for BootNonce {
