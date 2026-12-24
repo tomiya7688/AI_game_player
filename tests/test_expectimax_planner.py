@@ -26,6 +26,7 @@ from ai_game_player.belief_contract import (
     BeliefWeight,
     BeliefWeightKind,
 )
+from ai_game_player import bounded_planner
 from ai_game_player.bounded_planner import BoundedExpectimaxPlanner
 from ai_game_player.expectimax_search import (
     ExpectimaxSearch,
@@ -1007,6 +1008,12 @@ class ExpectimaxPlannerTests(unittest.TestCase):
         self.assertIsNone(result.selected_action_id)
         self.assertEqual(result.limit_enforcement, enforcement)
 
+    # {
+    #   責務: [test_stop_and_rearm_reject_results_without_waiting_for_model: stop/rearmがモデル完了を待たずに結果を棄却することを確かめる]
+    #   処理: [子の後始末をgateで保留し、返却時点で子が稼働中かと上限内の返却を確認して、gate解放後に棄却結果を確かめる]
+    #   引数: []
+    #   戻り値: []
+    # }
     def test_stop_and_rearm_reject_results_without_waiting_for_model(self):
         for rearm in (False, True):
             controller = RunController()
@@ -1031,20 +1038,43 @@ class ExpectimaxPlannerTests(unittest.TestCase):
                     )
                 )
 
+            # 子の後始末を gate で保留し、stop/rearm の返却時点で子が稼働中かを見る。
+            gate = threading.Event()
+            real_stop_owned_process = bounded_planner._stop_owned_process
+
+            def gated_stop_owned_process(process):
+                gate.wait(30)
+                return real_stop_owned_process(process)
+
             with (
                 self.subTest(rearm=rearm),
                 patch("ai_game_player.bounded_planner.subprocess.Popen", launch),
+                patch(
+                    "ai_game_player.bounded_planner._stop_owned_process",
+                    gated_stop_owned_process,
+                ),
             ):
                 worker = threading.Thread(target=run)
                 worker.start()
-                self.assertTrue(started_process.wait(1))
+                # 子プロセスの起動は負荷で遅れうるため、実時間の短い上限にはしない。
+                self.assertTrue(started_process.wait(30))
                 before = time.monotonic()
-                if rearm:
-                    controller.start()
-                else:
-                    controller.stop()
-                self.assertLess(time.monotonic() - before, 0.1)
-                worker.join(1)
+                try:
+                    if rearm:
+                        controller.start()
+                    else:
+                        controller.stop()
+                    # 挙動の検査: 子の後始末(kill)をgateで保留したまま stop/rearm が返ることを確かめる。
+                    # gateが閉じている間は子は終了できないため、子が稼働中(None)であれば
+                    # stop/rearm はモデル完了を待たずに返ったことになる。
+                    # 待つ実装では子が自然終了(0)しているか、gate待ちの上限後になる。
+                    self.assertTrue(created)
+                    self.assertTrue(all(process.poll() is None for process in created))
+                    # 固まり防止の大きい上限(30秒)だけで確認する。
+                    self.assertLess(time.monotonic() - before, 30)
+                finally:
+                    gate.set()
+                worker.join(30)
                 self.assertFalse(worker.is_alive())
                 self.assertEqual(results[0].reason, "stopped_or_rearmed")
                 self.assertIsNone(results[0].selected_action_id)
