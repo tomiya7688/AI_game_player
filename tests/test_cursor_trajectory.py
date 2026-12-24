@@ -313,6 +313,18 @@ class CursorTrajectoryTest(unittest.TestCase):
         poll((10, 10))  # 完了後は過去の経路上でも手動操作
         self.assertEqual(stopped, ["手動マウス移動"])
 
+    def test_new_move_discards_past_trajectory_points(self):
+        application = Application.__new__(Application)
+        application._automated_cursor_position_lock = threading.Lock()
+        application._automated_cursor_position = None
+        application._automated_cursor_move_in_progress = False
+        # 監視が読まないまま1回目が終わり、次の移動が始まる。
+        application._record_automated_cursor_position((10, 10), True)
+        application._record_automated_cursor_position((20, 20), True)
+        application._record_automated_cursor_position((20, 20), False)
+        application._record_automated_cursor_position((50, 50), True)
+        self.assertEqual(application._automated_cursor_path, {(20, 20), (50, 50)})
+
 
 if __name__ == "__main__":
     unittest.main()

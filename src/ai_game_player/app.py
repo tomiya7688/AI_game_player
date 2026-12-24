@@ -662,7 +662,7 @@ class Application:
 
     # {
     #   "責務": ["_record_automated_cursor_position: 実入力workerの自動移動予定と状態を停止監視へ通知する"],
-    #   "処理": ["予定座標・経路・移動中状態をlockで保護し、Noneなら未処理の自動移動記録を消去する"],
+    #   "処理": ["予定座標・経路・移動中状態をlockで保護し、新しい移動の開始では未確認の前回の最終点を残して経路を作り直し、Noneなら未処理の自動移動記録を消去する"],
     #   "引数": ["position: SetCursorPosへ渡す画面座標または記録消去用None, move_in_progress: API呼び出し前はTrue、成功・失敗後はFalse"],
     #   "戻り値": []
     # }
@@ -672,6 +672,12 @@ class Application:
         move_in_progress: bool,
     ) -> None:
         with self._automated_cursor_position_lock:
+            if move_in_progress and not self._automated_cursor_move_in_progress:
+                # 新しい移動では経路を作り直し、監視が未確認の前回の最終点だけを残す。
+                previous = self._automated_cursor_position
+                self._automated_cursor_path = (
+                    frozenset() if previous is None else frozenset({previous})
+                )
             self._automated_cursor_position = position
             self._automated_cursor_move_in_progress = move_in_progress
             self._automated_cursor_path = (
