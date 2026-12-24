@@ -30,13 +30,13 @@
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 119 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 120 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
 | モジュール | 依存元の数 | 責務 |
 |---|---|---|
-| [`ai_game_player.models`](../src/ai_game_player/models.py) | 61 | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す |
+| [`ai_game_player.models`](../src/ai_game_player/models.py) | 62 | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す |
 | [`ai_game_player.knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | 29 | 自由文やパスを含まない有界の不透明識別子だけを受理する |
 | [`ai_game_player.belief_contract`](../src/ai_game_player/belief_contract.py) | 20 | 確率と比較score、確率が分からない状態を区別する |
 | [`ai_game_player.experience`](../src/ai_game_player/experience.py) | 19 | (責務コメントなし) |
@@ -76,7 +76,7 @@ flowchart LR
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (119)"]
+    group_misc_top["(その他の直下) (120)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|6| group_pfx_challenger
@@ -91,7 +91,7 @@ flowchart LR
     group_misc_top -->|5| group_pfx_retention
     group_misc_top -->|4| group_pkg_runtime
     group_misc_top -->|11| group_pfx_runtime
-    group_misc_top -->|2| group_pfx_spd
+    group_misc_top -->|3| group_pfx_spd
     group_misc_top -->|4| group_pkg_ui
     group_pkg_applications -->|8| group_misc_top
     group_pkg_applications -->|1| group_pfx_decision
@@ -417,7 +417,7 @@ flowchart LR
 | [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 2: `spd_hud_recognizer`, `spd_session` |
 | [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度・差の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
 | [`spd_hud_templates`](../src/ai_game_player/spd_hud_templates.py) | `SpdGlyphTemplates` | 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする | 1: `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
-| [`spd_motion`](../src/ai_game_player/spd_motion.py) | `MotionSettings` | 入力の動きの設定（速さ・揺らぎ・クリック前の待ち・キーの押下時間と連打間隔）を保持する | - | 1: `key_timing` |
+| [`spd_motion`](../src/ai_game_player/spd_motion.py) | `MotionSettings` | 入力の動きの設定（速さ・揺らぎ・クリック前の待ち・キーの押下時間と連打間隔）を保持する | - | 2: `input_motion_profile`, `key_timing` |
 | [`spd_save_check`](../src/ai_game_player/spd_save_check.py) | `SpdFieldVerdict` | 1項目の照合の結果 | 1: `spd_save_models` | - |
 | [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 2: `spd_save_freshness`, `spd_save_reader` |
 | [`spd_save_freshness`](../src/ai_game_player/spd_save_freshness.py) | `SpdSaveFreshness` | セーブファイルの更新時刻（ナノ秒）を返す。freshの判定の入力に使う | 1: `spd_save_failure` | 1: `spd_hud_recognizer` |
@@ -499,10 +499,11 @@ flowchart LR
 | [`history`](../src/ai_game_player/history.py) | `HistoryStore` | 画面観測と選択判断を追記形式のJSON履歴として管理する | 3: `atomic_json`, `journal_adapters`, `models` | 1: `engine` |
 | [`improvement_path`](../src/ai_game_player/improvement_path.py) | `ImprovementRequest`, `ImprovementOutcome`, `ImprovementTicket` | 改善の部品を、ModeのLEARN/EVALUATE/PROMOTE段階で非同期に起動する口。 | 14: `artifact_store`, `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion`, `challenger_promotion_models` 他9 | 1: `light_session` |
 | [`input_modes`](../src/ai_game_player/input_modes.py) | - | (責務コメントなし) | - | 2: `action_executor`, `windows_input` |
+| [`input_motion_profile`](../src/ai_game_player/input_motion_profile.py) | `Easing`, `PathStyle`, `MouseMotionProfile` | Player Input Motion Profile（操作感の時間設定）と、意味Actionの入力時間列への展開（Issue #389）。 | 3: `key_timing`, `models`, `spd_motion` | - |
 | [`journal_adapters`](../src/ai_game_player/journal_adapters.py) | `StagedJournalAppend`, `LegacyEventAdapter` | 旧JSON storeの公開時点を保ちながらSession Journal appendを遅延する | 1: `event_journal` | 7: `action_safety`, `decision_context`, `engine`, `execution_history`, `history` 他2 |
 | [`judge_fallback`](../src/ai_game_player/judge_fallback.py) | `StageCall`, `JudgeStageResult`, `JudgeFallbackRequest` | 判断機のフォールバック連鎖（Claude CLI -> BazaarLink -> 降格）。 | 5: `bazaarlink_provider`, `bazaarlink_settings`, `consent_store`, `external_agent_registration`, `models` | - |
 | [`judge_layer`](../src/ai_game_player/judge_layer.py) | `JudgeLayer`, `SyncMode`, `GameProfile` | (責務コメントなし) | - | 3: `feasibility`, `improvement_path`, `perception_stage` |
-| [`key_timing`](../src/ai_game_player/key_timing.py) | `KeyTimingProfile`, `KeyPlan` | キー操作（tap・hold・chord・repeat）の時間の上限と実行計画（Issue #391）。 | 1: `spd_motion` | 1: `windows_input` |
+| [`key_timing`](../src/ai_game_player/key_timing.py) | `KeyTimingProfile`, `KeyPlan` | キー操作（tap・hold・chord・repeat）の時間の上限と実行計画（Issue #391）。 | 1: `spd_motion` | 2: `input_motion_profile`, `windows_input` |
 | [`learning`](../src/ai_game_player/learning.py) | `LearningCapabilityManifest`, `LearningArtifactProvenance`, `LearningCapabilityRegistry` | (責務コメントなし) | - | 1: `learning_dataset` |
 | [`learning_dataset`](../src/ai_game_player/learning_dataset.py) | `DatasetSource`, `TrainingSample`, `ExperienceTrainingDataset` | (責務コメントなし) | 2: `experience`, `learning` | 4: `challenger_update`, `challenger_update_models`, `training_diagnosis`, `training_diagnosis_models` |
 | [`learning_identity`](../src/ai_game_player/learning_identity.py) | `LearningIdentityKind`, `LearningIdentityPolicy` | 未実装の意味追跡を仮定せず、profileが保証する再対応だけを区別する | 2: `decision_context`, `knowledge_scope` | 5: `knowledge_feature_adapter`, `light_adaptation`, `light_execution_projection`, `light_session`, `runtime.session_composition` |
@@ -511,7 +512,7 @@ flowchart LR
 | [`macro_trigger`](../src/ai_game_player/macro_trigger.py) | `TriggerReason`, `GoalEvent`, `TriggerEvidence` | (責務コメントなし) | 1: `state_class` | - |
 | [`method_reliability`](../src/ai_game_player/method_reliability.py) | `TaskCategory`, `ReliabilityKind`, `MethodKey` | Issue #553: 認識手法の信頼度プロファイルと、証拠の相関グループ化。 | 1: `knowledge_scope` | 3: `evidence_fusion`, `fusion_context`, `runtime.session_composition` |
 | [`metrics`](../src/ai_game_player/metrics.py) | `ExecutionMetrics`, `MetricsCalculator` | (責務コメントなし) | 1: `action_executor` | 1: `app` |
-| [`models`](../src/ai_game_player/models.py) | `ScreenObservation`, `DetectedElement`, `ActionCandidate` | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す | - | 61: `action_executor`, `action_safety`, `app`, `application_workflow`, `applications.quality.process.performance_processing` 他56 |
+| [`models`](../src/ai_game_player/models.py) | `ScreenObservation`, `DetectedElement`, `ActionCandidate` | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す | - | 62: `action_executor`, `action_safety`, `app`, `application_workflow`, `applications.quality.process.performance_processing` 他57 |
 | [`no_allowed_candidates_error`](../src/ai_game_player/no_allowed_candidates_error.py) | `NoAllowedCandidatesError` | 許可候補が空で、入力実行前の意思決定を中止した状態を表すValueErrorの派生型 | - | 2: `e2e_runner`, `provider` |
 | [`noisy_provider`](../src/ai_game_player/noisy_provider.py) | `NoisyLanguageProvider` | 固定seedで許可候補を擬似ランダム選択し、意味を持たない理由と低確信Outcomeを返す | 3: `decision_context`, `models`, `outcome` | - |
 | [`observation_freshness`](../src/ai_game_player/observation_freshness.py) | `ObservationFreshness` | 実capture metadataの有界な順序参照を固定する | 1: `models` | 5: `decision_orchestrator`, `pipeline`, `planner_2048_observation`, `planner_provider`, `planning_selection_guard` |
