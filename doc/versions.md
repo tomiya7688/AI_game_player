@@ -598,3 +598,7 @@ Key acceptance:
 ## 2026-12-24 Coreのローカル Named Pipe（Issue #697）
 
 - `core/rust`に`ipc_windows`（control用とstop用の2本、現在のlogon SIDとSYSTEMだけの明示DACL、遠隔拒否、期限と中断）を追加した。byte transportだけで、認証・状態機械との接続・OS入力は未実装。依存は`windows-sys 0.61.2`。[設計](design/issue-697-ipc-named-pipe.md)。
+
+## 2026-12-24 意味付きDeltaの決定論的fallback（Issue #645）
+
+- `semantic_change.interpret`を追加した。host登録の`SemanticProfile`で分かる事実だけに分類と良し悪しを付け、profileが無い・曖昧・遮蔽・単位矛盾は`UNKNOWN`と追加要求にする。実モデルによる意味理解（#711）とRuntimeへの接続は未実装。[設計](design/issue-645-semantic-change.md)。

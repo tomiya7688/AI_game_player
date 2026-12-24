@@ -69,6 +69,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | WGC／GDI | Windowsで画面を取得する方式。WGCは新しい画面取得の仕組み、GDIは従来の描画機能を使う仕組み。このアプリは利用条件に応じて方式を選びます。 |
 | 予測（ExpectedEffect） | 操作の前に「こうなるはず」と立てた予測を、いつ・どの観測を基にしたかとともに変えられない形で残したもの。分岐内はAND、分岐間はORで書き、時刻が確かめられない時は不明とする。設計は[issue-685の設計書](../design/issue-685-expected-effect.md)、ソースは`src/ai_game_player/expected_effect.py`。 |
 | 局所差分（LocalizedChange） | 操作の前後の観測を比べ、どの部品が動いた・文字や数値が変わった・現れた・消えたかを固定規則で示したもの。確かめられない時は不明とする。設計は[issue-684の設計書](../design/issue-684-localized-change.md)、ソースは`src/ai_game_player/localized_change.py`。 |
+| 意味付き差分（SemanticChange） | 局所差分へ、登録済みの事実で分かる範囲の分類と良し悪しを付けたもの。分からない時は不明とする。設計は[issue-645の設計書](../design/issue-645-semantic-change.md)、ソースは`src/ai_game_player/semantic_change.py`。 |
 | 画面観測 | 今のゲーム画面を取得し、いつ・どの画面を見たかも含めて扱うこと。 |
 | 操作候補 | 「この位置を押す」「このキーを入力する」など、次にできそうな操作の案。候補になっただけでは実行できません。 |
 | 統合の文脈（MergeContext） | 複数の入力元（自動操作・文字認識・画像）の候補を一つにまとめる時、「同じ画面・同じ座標系・同じ世代の候補か」を確かめるための情報。観測から`merge_context_from_features`で作り、食い違う候補は統合せず保留します。詳しくは[候補の同一性](../design/issue-495-candidate-identity.md)、ソースは`src/ai_game_player/candidate_identity.py`です。 |
