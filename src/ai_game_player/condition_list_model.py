@@ -17,8 +17,8 @@ from typing import Any, Mapping
 #   責務: [SCHEMA_VERSION: 読込と保存で受け付けるcondition listのschema version]
 # }
 SCHEMA_VERSION = 1
-# 入力JSONの上限（文字数）。超えた入力は解析せずに拒否する。
-MAX_TEXT_CHARACTERS = 65536
+# 入力JSONの上限（UTF-8のバイト数）。超えた入力は解析せずに拒否する。
+MAX_TEXT_BYTES = 65536
 # rule数の上限。
 MAX_RULES = 64
 # rule_id の上限（文字数）。
@@ -185,14 +185,18 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 # {
 #   責務: [_is_number: 値が有限な数（bool を除く）かを判定する]
-#   処理: bool は数として扱わない。int と float のうち NaN と無限大を除く。
+#   処理: bool は数として扱わない。int は桁数によらず数として受理する（float へ変換しないので桁あふれしない）。float は NaN と無限大を除く。
 #   引数: [value: 判定する値]
 #   戻り値: [bool: 有限な数なら True]
 # }
 def _is_number(value: object) -> bool:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if isinstance(value, bool):
         return False
-    return math.isfinite(float(value))
+    if isinstance(value, int):
+        return True
+    if isinstance(value, float):
+        return math.isfinite(value)
+    return False
 
 
 # {
@@ -344,6 +348,7 @@ def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | 
     if not isinstance(raw, dict):
         problems.append(f"{path}: オブジェクトが必要です")
         return None
+    start = len(problems)
     required = frozenset({"rule_id", "when", "then"})
     optional = frozenset(
         {
@@ -356,36 +361,51 @@ def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | 
             "cooldown_seconds",
         }
     )
-    if not _check_keys(raw, path, required, optional, problems):
-        return None
-    rule_id = raw["rule_id"]
-    if (
-        not isinstance(rule_id, str)
-        or not RULE_ID_PATTERN.fullmatch(rule_id)
-        or len(rule_id) > MAX_ID_LENGTH
-    ):
+    # キーの誤りがあっても、独立した他の項目の検証を続けて問題を全件集める。
+    _check_keys(raw, path, required, optional, problems)
+    rule_id_raw = raw.get("rule_id")
+    rule_id_ok = (
+        isinstance(rule_id_raw, str)
+        and RULE_ID_PATTERN.fullmatch(rule_id_raw) is not None
+        and len(rule_id_raw) <= MAX_ID_LENGTH
+    )
+    if not rule_id_ok:
         problems.append(
             f"{path}.rule_id: 英小文字で始まり {MAX_ID_LENGTH} 文字以内の識別子が必要です"
         )
-        return None
-    display_name = raw.get("display_name", rule_id)
-    if not _check_text(
-        display_name, f"{path}.display_name", MAX_DISPLAY_NAME_LENGTH, problems
-    ):
-        return None
-    enabled = raw.get("enabled", True)
+    rule_id = rule_id_raw if rule_id_ok else None
+    display_name: str | None
+    if "display_name" in raw:
+        display_name = (
+            raw["display_name"]
+            if _check_text(
+                raw["display_name"],
+                f"{path}.display_name",
+                MAX_DISPLAY_NAME_LENGTH,
+                problems,
+            )
+            else None
+        )
+    else:
+        display_name = rule_id
+    enabled: bool | None = raw.get("enabled", True)
     if type(enabled) is not bool:
         problems.append(f"{path}.enabled: true か false が必要です")
-        return None
-    try:
-        then = ConditionAction(raw["then"])
-    except ValueError:
-        problems.append(f"{path}.then: 未知の行動です: {raw['then']!r}")
-        return None
-    spec = _parse_when(raw["when"], f"{path}.when", problems)
-    if spec is None:
-        return None
-    is_external = spec.kind is ConditionKind.MATCHER and not spec.deterministic
+        enabled = None
+    then: ConditionAction | None = None
+    if "then" in raw:
+        try:
+            then = ConditionAction(raw["then"])
+        except ValueError:
+            problems.append(f"{path}.then: 未知の行動です: {raw['then']!r}")
+    spec: ConditionSpec | None = None
+    if "when" in raw:
+        spec = _parse_when(raw["when"], f"{path}.when", problems)
+    is_external = (
+        spec is not None
+        and spec.kind is ConditionKind.MATCHER
+        and not spec.deterministic
+    )
     default_confidence = EXTERNAL_DEFAULT_MIN_CONFIDENCE if is_external else 1.0
     default_persistence = EXTERNAL_DEFAULT_PERSISTENCE_FRAMES if is_external else 1
     priority = _bounded_int(
@@ -395,28 +415,45 @@ def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | 
         raw, "persistence_frames", default_persistence, 1, MAX_FRAMES, path, problems
     )
     release = _bounded_int(raw, "release_frames", 1, 1, MAX_FRAMES, path, problems)
-    min_confidence = raw.get("min_confidence", default_confidence)
-    if not _is_number(min_confidence) or not 0 <= min_confidence <= 1:
+    min_confidence: float | None = None
+    raw_confidence = raw.get("min_confidence", default_confidence)
+    if _is_number(raw_confidence) and 0 <= raw_confidence <= 1:
+        min_confidence = float(raw_confidence)
+    else:
         problems.append(f"{path}.min_confidence: 0 以上 1 以下の数が必要です")
-        return None
-    cooldown = raw.get("cooldown_seconds", 0.0)
-    if not _is_number(cooldown) or not 0 <= cooldown <= MAX_COOLDOWN_SECONDS:
+    cooldown: float | None = None
+    raw_cooldown = raw.get("cooldown_seconds", 0.0)
+    if _is_number(raw_cooldown) and 0 <= raw_cooldown <= MAX_COOLDOWN_SECONDS:
+        cooldown = float(raw_cooldown)
+    else:
         problems.append(
             f"{path}.cooldown_seconds: 0 以上 {MAX_COOLDOWN_SECONDS} 以下の数が必要です"
         )
-        return None
-    if priority is None or persistence is None or release is None:
-        return None
     # 曖昧判定の一回だけの一致で、終了や再起動を発火させない（既定の安全側）。
     if (
         is_external
         and then in (ConditionAction.COMPLETE, ConditionAction.RESTART_APP)
+        and persistence is not None
         and persistence < EXTERNAL_MIN_PERSISTENCE_FOR_TERMINAL_ACTION
     ):
         problems.append(
             f"{path}.persistence_frames: 外部 matcher で {then.value} を採るには "
             f"{EXTERNAL_MIN_PERSISTENCE_FOR_TERMINAL_ACTION} 以上が必要です"
         )
+    if len(problems) > start:
+        return None
+    if (
+        rule_id is None
+        or display_name is None
+        or enabled is None
+        or then is None
+        or spec is None
+        or priority is None
+        or persistence is None
+        or release is None
+        or min_confidence is None
+        or cooldown is None
+    ):
         return None
     return ConditionRule(
         rule_id=rule_id,
@@ -425,16 +462,16 @@ def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | 
         when=spec,
         then=then,
         priority=priority,
-        min_confidence=float(min_confidence),
+        min_confidence=min_confidence,
         persistence_frames=persistence,
         release_frames=release,
-        cooldown_seconds=float(cooldown),
+        cooldown_seconds=cooldown,
     )
 
 
 # {
 #   責務: [parse_condition_list: JSON文字列を ConditionList へ読み込み、全問題を検証する]
-#   処理: 上限・JSON解析（重複キー拒否）・schema version・rule数を確認し、各 rule を検証する。rule_id の重複も検出する。問題が1つでもあれば部分結果を返さない。
+#   処理: UTF-8のバイト上限・JSON解析（重複キー拒否、深すぎる入れ子の RecursionError も拒否）・schema version・rule数を確認し、各 rule を検証する。rule_id の重複も検出する。問題が1つでもあれば部分結果を返さない。
 #   引数: [text: condition list のJSON文字列]
 #   戻り値: [ConditionList: 検証済みの list]
 #   エラー: [ConditionListError: 問題を全件含む]
@@ -442,13 +479,17 @@ def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | 
 def parse_condition_list(text: str) -> ConditionList:
     if not isinstance(text, str):
         raise ConditionListError(["入力は文字列が必要です"])
-    if len(text) > MAX_TEXT_CHARACTERS:
+    try:
+        size = len(text.encode("utf-8"))
+    except UnicodeEncodeError as error:
+        raise ConditionListError(["UTF-8として読めない文字があります"]) from error
+    if size > MAX_TEXT_BYTES:
         raise ConditionListError(
-            [f"入力は {MAX_TEXT_CHARACTERS} 文字以内にしてください"]
+            [f"入力は UTF-8 で {MAX_TEXT_BYTES} バイト以内にしてください"]
         )
     try:
         document = json.loads(text, object_pairs_hook=_reject_duplicate_keys)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise ConditionListError([f"JSONとして読めません: {error}"]) from error
     problems: list[str] = []
     if not isinstance(document, dict):

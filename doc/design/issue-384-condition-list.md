@@ -25,7 +25,7 @@
 
 ## 入出力と schema version
 
-入力（JSON 文字列。UTF-8。上限 64 KiB、重複キーは拒否）:
+入力（JSON 文字列。UTF-8 のバイト数で上限 65536 バイト。重複キーと深すぎる入れ子は拒否）:
 
 ```json
 {
@@ -59,13 +59,13 @@
   - `matcher`（`matcher_id`、`deterministic`: bool、`expect`: bool 既定 `true`）: 外部 matcher の `matched` が `expect` と一致する。
 - `then`（Action）: `COMPLETE`（目的達成として終了）、`STOP`（完了扱いにせず停止）、`RESTART_SESSION`（同じ対象で runtime を作り直す）、`RESTART_APP`（アプリを再起動して新 Session へ移る）。`COMPLETE` と `STOP` は別の値であり、混同しない。
 
-出力: `ConditionDecision`（成立した行動 `action` と `rule_id`、判定の根拠 `evidence`）と、更新された `ConditionState`。Journal 用の `JournalEvent.to_dict()`。
+出力: `ConditionDecision`（成立した行動 `action` と `rule_id`、判定の根拠 `evidence`）と、更新された `ConditionState`。Journal 用の値の辞書は `ConditionDecision.to_journal_event(now, frame_index)` が返す（クラスは作らない）。
 
 ## 上限
 
 | 項目 | 上限 |
 |---|---|
-| 入力 JSON | 64 KiB |
+| 入力 JSON | UTF-8 で 65536 バイト（文字数ではなくバイト数で数える） |
 | rule 数 | 64 |
 | `rule_id` | 英小文字始まり、英小文字・数字・`_`、64 文字以内 |
 | `display_name` | 80 文字以内 |
@@ -82,7 +82,7 @@
 - 読込（fail-loud）: 全 rule を検証し、問題を全部まとめて `ConditionListError` で返す。不正な rule を黙って無視しない。部分的な list を返さない。
 - 不正の例: 未知の schema version、重複 `rule_id`、未知の `then` や `when.kind`、範囲外の値、必須キーの欠落、追加キー、重複キーの JSON、`matcher` の `persistence_frames` が 1 で `then` が `COMPLETE` または `RESTART_APP`（曖昧判定の一回だけの一致で終了させない）。
 - 評価（fail-closed）: 信号が無い（`None`）、matcher の結果が無い、`matched` が `None`、`confidence` が有限でない、または 0〜1 の外、未知の条件種別。これらはすべて「不成立」として扱う。成立にしない。判定の理由（`reason`）を `evidence` に残す。
-- deterministic の扱い: `deterministic: true` の matcher は、`matched` が `True` / `False` のとき confidence を 1.0 とみなす。`deterministic: false`（外部）は `min_confidence` と比べる。既定の `min_confidence` は外部 0.8、deterministic 1.0。既定の `persistence_frames` は外部 3、deterministic 1。
+- deterministic の扱い: `deterministic: true` の matcher は、`matched` が `True` / `False` のとき confidence を 1.0 とみなす。`deterministic: false`（外部）は `min_confidence` と比べる。既定の `min_confidence` は外部 0.8、deterministic 1.0。既定の `persistence_frames` は外部 3、deterministic 1。外部 matcher の既定は3回で、`STOP` と `RESTART_SESSION` は `persistence_frames=1` も設定できる（一回の一致で採用）。`COMPLETE` と `RESTART_APP` は外部 matcher で最低2回が必須（1回の設定は読込時に拒否）。
 
 ## 手順（評価）
 
@@ -90,7 +90,8 @@
 2. 各 rule の条件を信号から判定し、成立と根拠を得る。
 3. 成立が連続 `persistence_frames` 回に達し、冷却が終わっている（`now >= cooldown_until`）rule を発火させる。発火後は同じ rule を `fired` として記録し、解除（不成立が連続 `release_frames` 回）まで再発火させない。発火時に `cooldown_until = now + cooldown_seconds` を設定する。
 4. 同じ frame で発火した rule の中から、並べ順で最初の rule の `then` を採用する（first match）。採用されなかった発火は、その frame で発火したものとして状態に残し、評価の結果（`evidence`）には含める。
-5. 時間（`now`）と frame は引数で受け取る。`time` 系の関数は呼ばない。評価は新しい状態を返し、入力の状態を変更しない。
+5. 時刻（`now`）だけを引数で受け取る。`time` 系の関数は呼ばない。評価は新しい状態を返し、入力の状態を変更しない。
+6. frame 番号は呼出し側が管理し、`to_journal_event(now, frame_index)` に渡す。`evaluate_condition_list` は同じ frame に対して1回だけ呼ぶ。同じ frame を複数回評価すると連続回数が重複して数えられるため、呼出し側がこの規則を守る。
 
 ## 受入条件と試験
 
@@ -103,19 +104,19 @@
 | 同時成立時の解決順が決定論的 | 優先度が同じ場合は入力順、違う場合は priority の小さい順で、入力の並びを変えても結果が変わらないこと |
 | COMPLETE と STOP を区別できる | 同じ条件で `then` だけ変えると `action` が変わること |
 | RESTART_SESSION / RESTART_APP を Policy 結果として返せる | 両方の `action` が `ConditionDecision` に入ること |
-| match evidence / rule ID / action を Journal 用 event へ渡せる | `JournalEvent.to_dict()` に `rule_id`、`action`、`evidence` が入ること |
+| match evidence / rule ID / action を Journal 用 event へ渡せる | `ConditionDecision.to_journal_event()` の辞書に `rule_id`、`action`、`judgements` の `evidence` が入ること |
 | 上限の境界 | 各上限の境界値は通り、境界を 1 超えると拒否されること |
 | fail-closed | 信号 `None`、`matched` `None`、NaN confidence、範囲外 confidence、未知の kind が不成立になること |
 | 曖昧判定の既定 | 外部 matcher の一回だけの一致では `COMPLETE` / `RESTART_APP` が発火しないこと |
 
-試験は実時間・ネットワーク・ファイル I/O に依存しない。`now` と frame 番号は試験が直接与える。
+試験は実時間・ネットワーク・ファイル I/O に依存しない。`now` と frame 番号は試験が直接与える。巨大な整数・深い入れ子・UTF-8 のバイト上限・規則内の独立した問題の収集も試験する。
 
 ## 残件（今回の範囲外）
 
 - 実入力（プロセス終了、窓喪失、Outcome、経過時間、Step 数）から `SessionSignals` を作る処理は #386 で行う。
 - `ConditionDecision` を `GameSessionController` へ渡す接続は #386。
 - 曖昧画面判定の `MatchResult` を作る処理は #385。
-- Journal への実際の書き込みは未接続。`JournalEvent` の形だけを定義する。
+- Journal への実際の書き込みは未接続。`to_journal_event` が返す値の辞書だけを定義する。
 - 実際のゲームでの動作は未確認。
 
 ## 賢者ミスクへの寄与

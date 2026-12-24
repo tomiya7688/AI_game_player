@@ -177,6 +177,89 @@ class ParseTest(unittest.TestCase):
 
 
 # {
+#   責務: [RobustnessTest: 巨大な整数・深い入れ子・UTF-8のバイト上限・規則内の問題の収集を確認する試験群]
+#   フィールド: []
+# }
+class RobustnessTest(unittest.TestCase):
+    # {
+    #   責務: [test_huge_integers_are_validation_errors_not_exceptions: 桁の多い整数が例外でなくConditionListErrorになることを確認する]
+    #   処理: 400桁の整数を経過秒数・確信度・冷却秒数へ入れ、いずれも ConditionListError になることを確認する。
+    #   引数: []
+    #   戻り値: []
+    # }
+    def test_huge_integers_are_validation_errors_not_exceptions(self):
+        huge = int("9" * 400)
+        cases = [
+            {"kind": "elapsed_at_least", "seconds": huge},
+        ]
+        for when in cases:
+            with self.subTest(when=when):
+                with self.assertRaises(ConditionListError):
+                    parse_condition_list(_document(_rule("a", when)))
+        with self.assertRaises(ConditionListError):
+            parse_condition_list(
+                _document(_rule("a", EXTERNAL, then="STOP", min_confidence=huge))
+            )
+        with self.assertRaises(ConditionListError):
+            parse_condition_list(
+                _document(_rule("a", {"kind": "process_exited"}, cooldown_seconds=huge))
+            )
+
+    # {
+    #   責務: [test_deep_nesting_is_a_validation_error: 深すぎる入れ子のJSONがConditionListErrorになることを確認する]
+    #   処理: 2000段の配列を含む入力を読み込み、ConditionListError になることを確認する。
+    #   引数: []
+    #   戻り値: []
+    # }
+    def test_deep_nesting_is_a_validation_error(self):
+        text = '{"schema_version": 1, "rules": ' + "[" * 2000 + "]" * 2000 + "}"
+        with self.assertRaises(ConditionListError):
+            parse_condition_list(text)
+
+    # {
+    #   責務: [test_size_limit_counts_utf8_bytes: 上限をUTF-8のバイト数で数えることを確認する]
+    #   処理: 文字数は上限以内でも、UTF-8で上限を超える入力を拒否し、ASCIIの同じ文字数の入力は受理されることを確認する。
+    #   引数: []
+    #   戻り値: []
+    # }
+    def test_size_limit_counts_utf8_bytes(self):
+        base = _document(_rule("a", {"kind": "process_exited"}, display_name="名" * 80))
+        padded = base + " " * (65536 - len(base))
+        self.assertEqual(len(padded), 65536)
+        self.assertGreater(len(padded.encode("utf-8")), 65536)
+        with self.assertRaises(ConditionListError):
+            parse_condition_list(padded)
+        ascii_base = _document(
+            _rule("a", {"kind": "process_exited"}, display_name="a" * 80)
+        )
+        ascii_padded = ascii_base + " " * (65536 - len(ascii_base))
+        self.assertEqual(len(parse_condition_list(ascii_padded).rules), 1)
+
+    # {
+    #   責務: [test_all_independent_problems_in_one_rule_are_collected: 1つの規則内の独立した問題を全件集めることを確認する]
+    #   処理: 未知の行動と未知の条件種別と不正な優先度を同じ規則に入れ、3件すべてが報告されることを確認する。
+    #   引数: []
+    #   戻り値: []
+    # }
+    def test_all_independent_problems_in_one_rule_are_collected(self):
+        with self.assertRaises(ConditionListError) as caught:
+            parse_condition_list(
+                _document(
+                    _rule(
+                        "a",
+                        {"kind": "unknown_kind"},
+                        then="EXPLODE",
+                        priority=5000,
+                    )
+                )
+            )
+        problems = " ".join(caught.exception.problems)
+        self.assertIn("未知の条件種別", problems)
+        self.assertIn("未知の行動", problems)
+        self.assertIn("priority", problems)
+
+
+# {
 #   {
 #     "責務": "各上限の境界値（上限ちょうどは通り、1超えは拒否）を確認する試験群",
 #     "戻り値": "[]"

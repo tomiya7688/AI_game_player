@@ -117,7 +117,7 @@ class ConditionDecision:
     def to_journal_event(self, now: float, frame_index: int) -> dict[str, Any]:
         return {
             "event": "condition_decision",
-            "now": float(now),
+            "now": _finite_float(now),
             "frame_index": int(frame_index),
             "action": self.action.value if self.action is not None else None,
             "rule_id": self.rule_id,
@@ -133,6 +133,22 @@ class ConditionDecision:
                 for item in self.judgements
             ],
         }
+
+
+# {
+#   責務: [_finite_float: 値を有限な float として取り出す（取り出せなければ None）]
+#   処理: bool と数以外は None にする。桁あふれ（巨大な int）と NaN・無限大も None にする。
+#   引数: [value: 取り出す値]
+#   戻り値: [float | None: 有限な値。取り出せなければ None]
+# }
+def _finite_float(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
+    return number if math.isfinite(number) else None
 
 
 # {
@@ -168,15 +184,10 @@ def _judge_matcher(rule: ConditionRule, signals: SessionSignals) -> RuleJudgemen
     if spec.deterministic:
         confidence = 1.0
     else:
-        confidence = result.confidence
-        if (
-            isinstance(confidence, bool)
-            or not isinstance(confidence, (int, float))
-            or not math.isfinite(float(confidence))
-            or not 0.0 <= float(confidence) <= 1.0
-        ):
+        finite = _finite_float(result.confidence)
+        if finite is None or not 0.0 <= finite <= 1.0:
             return _unknown(rule.rule_id, "invalid_confidence", evidence)
-        confidence = float(confidence)
+        confidence = finite
     if bool(result.matched) != spec.expect:
         return RuleJudgement(
             rule.rule_id, False, "expect_mismatch", confidence, evidence
@@ -204,8 +215,8 @@ def _judge(rule: ConditionRule, signals: SessionSignals) -> RuleJudgement:
             return _unknown(rule.rule_id, "signal_unknown")
         matched = signals.outcome_status == spec.status
     elif kind is ConditionKind.ELAPSED_AT_LEAST:
-        elapsed = signals.elapsed_seconds
-        if elapsed is None or not math.isfinite(elapsed):
+        elapsed = _finite_float(signals.elapsed_seconds)
+        if elapsed is None:
             return _unknown(rule.rule_id, "signal_unknown")
         matched = elapsed >= (spec.seconds or 0.0)
     elif kind is ConditionKind.STEPS_AT_LEAST:
@@ -262,11 +273,8 @@ def evaluate_condition_list(
     state: ConditionState,
     now: float,
 ) -> tuple[ConditionDecision, ConditionState]:
-    if (
-        isinstance(now, bool)
-        or not isinstance(now, (int, float))
-        or not math.isfinite(now)
-    ):
+    now_value = _finite_float(now)
+    if now_value is None:
         raise ValueError("now は有限な数で渡してください")
     ordered = sorted(
         enumerate(condition_list.rules),
@@ -281,7 +289,7 @@ def evaluate_condition_list(
         judgement = _judge(rule, signals)
         judgements[rule.rule_id] = judgement
         previous = state.rules.get(rule.rule_id, RuleState())
-        new_state, did_fire = _advance(rule, judgement, previous, float(now))
+        new_state, did_fire = _advance(rule, judgement, previous, now_value)
         new_rules[rule.rule_id] = new_state
         if did_fire:
             fired.append(rule.rule_id)
