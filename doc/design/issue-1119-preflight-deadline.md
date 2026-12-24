@@ -28,7 +28,7 @@
 
 ## テスト
 
-- 通常の確認: `PYTHONPATH="src;.;tools;tests" PYTHONUTF8=1 python -m unittest test_comparison_preflight` の終了コードが0であること。
+- 通常の確認: `PYTHONPATH="src;.;tools;tests" PYTHONUTF8=1 python -m unittest test_comparison_preflight` の終了コードが0であること（Windows の Git Bash 向け。Linux では区切りをコロンにして `src:.:tools:tests` とします）。
 - 依存の確認: `test_preflight_failure_debug` と `test_reference_episode_failure_diagnostics` も終了コード0であること。
 - 負荷の模擬: `time.monotonic` を呼ぶたびに実時間へ60秒ずつ加える補助実行（試験の外で差し替える）を使う。修正前の `setUp` では `ValueError: preflight requires the existing bounded ready deadline` で失敗し、修正後は全件が成功する。
 
