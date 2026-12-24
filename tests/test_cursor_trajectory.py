@@ -98,10 +98,10 @@ class CursorTrajectoryTest(unittest.TestCase):
     # {
     #   "責務": ["run_click: fakeの下でクリックを実行する"],
     #   "処理": ["時計と待ちを注入した実行器でexecuteする"],
-    #   "引数": ["kind: click種類, x: ウィンドウ内x, sleep: 待ちで追加する処理"],
+    #   "引数": ["kind: click種類, x: ウィンドウ内x, sleep: 待ちで追加する処理, admission: 送信直前の検査"],
     #   "戻り値": ["WindowsInputExecutor: 実行後の実行器"]
     # }
-    def run_click(self, kind="click", x=400, sleep=None):
+    def run_click(self, kind="click", x=400, sleep=None, admission=None):
         def advance(seconds):
             self.clock[0] += seconds
             if sleep is not None:
@@ -112,6 +112,7 @@ class CursorTrajectoryTest(unittest.TestCase):
             "mouse",
             456,
             stop_checker=lambda: self.stopped,
+            input_admission=admission,
             automated_cursor_position_callback=lambda *args: self.notifications.append(
                 args
             ),
@@ -206,6 +207,17 @@ class CursorTrajectoryTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "emergency stop"):
             self.run_click()
         self.assertEqual(len(self.user32.moves), 3)
+        self.assert_no_click()
+        self.assertEqual(self.notifications[-1], (self.user32.moves[-1][1], False))
+
+    def test_admission_rejection_during_move_aborts_without_click(self):
+        def admission():
+            if len(self.user32.moves) == 2:
+                raise RuntimeError("plan expired")
+
+        with self.assertRaisesRegex(RuntimeError, "plan expired"):
+            self.run_click(admission=admission)
+        self.assertEqual(len(self.user32.moves), 2)
         self.assert_no_click()
         self.assertEqual(self.notifications[-1], (self.user32.moves[-1][1], False))
 

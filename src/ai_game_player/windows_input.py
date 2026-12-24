@@ -136,7 +136,7 @@ class WindowsInputExecutor:
     # }
     def _admit_input(self) -> None:
         if self.stop_checker():
-            raise RuntimeError("input stopped before OS dispatch")
+            raise RuntimeError("emergency stop: input stopped before OS dispatch")
         if self.input_admission is not None:
             self.input_admission()
 
