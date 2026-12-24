@@ -1159,6 +1159,17 @@ classDiagram
         +_validate_checkpoint()
         +_validate_artifacts()
     }
+    str <|-- ExplorationStrength
+    Enum <|-- ExplorationStrength
+    class ExplorationStrength {
+    }
+    class StrengthPolicy {
+    }
+    class ExplorationContext {
+        +__post_init__()
+    }
+    class ExplorationResult {
+    }
     str <|-- TransportKind
     Enum <|-- TransportKind
     class TransportKind {
