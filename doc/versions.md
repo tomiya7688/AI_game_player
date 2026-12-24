@@ -1,3 +1,7 @@
+## 2026-12-24 期待と実結果の比較を6状態の決定表で実装（Issue #686）
+
+- `effect_comparator.compare`を追加した。分岐内はAND・分岐間はORで比べ、照合の不成立・曖昧・観測不能は`UNKNOWN`のまま返し、想定外の変化は一致した時も残す。予測の生成、因果の判定、Runtimeへの接続は含まない。[設計](design/issue-686-effect-comparator.md)。
+
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 
 - `SessionLightAdaptation.start_improvement` から、診断・Challenger作成（LEARN）、比較評価（EVALUATE）、Gateの採否（PROMOTE）を非同期に起動できるようにした。改善の実行中は推論のStepを拒否する。起動の契機（UI・CLI）とChampionの初回登録は未接続。[設計](design/issue-1015-improvement-path.md)。
