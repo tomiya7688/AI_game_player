@@ -273,7 +273,7 @@ fn reason(message: &Message) -> String {
 
 // {
 //   "責務": "起動からStopまでの経路と2段の応答を確認する",
-//   "処理": ["SafeIdle、Rearm、Start、Stop、重複Stopを順に確認する"],
+//   "処理": ["SafeIdle、Rearm、Start、Stop、重複Stopを順に確認し、停止の反映後は再びStartできることを確認する"],
 //   "引数": {},
 //   "戻り値": []
 // }
@@ -306,6 +306,12 @@ fn boot_rearm_start_stop() {
     assert_eq!(status.state, CoreState::Stopped);
     assert_eq!(status.stop_sequence.0, 1);
     assert_eq!(client.backend.releases(), [1]);
+
+    // 反映済みの停止が、次のCommandを捨て続けないことを確認する。
+    client.rearm();
+    let start = client.start_command();
+    assert!(matches!(client.run(start), Message::CommandAccepted(_)));
+    assert_eq!(client.backend.starts().len(), 2);
 }
 
 // {

@@ -86,6 +86,7 @@ flowchart LR
 | boot、session、role、channelの違うStop | 拒否します。queueもlatchも変えません |
 | 認証していない接続 | 接続を閉じ、processは非0で終了します |
 | 認可の失敗（役割外、古い連番） | 接続を閉じて停止します |
+| 停止系のframeが途中で止まる | 接続が開いている間は待ち続け、切断もlatchもしません。controlの終了で停止系を中断します |
 | 解放の失敗 | `BACKEND_RELEASED`を返しません。Rearmは`not_released`です。終了コードは1です |
 | 認可の状態のlockが壊れた | 認可を拒否して切断し、停止します |
 | threadが2秒以内に終わらない | 安全な完了とは扱わず、終了コードは1です |
@@ -156,6 +157,7 @@ cargo test --locked --test runtime_faults -- --ignored --nocapture measure
 - 切断後の再接続は未対応です。起動し直します。
 - `STATUS`の変化の配信、`DISPATCH_FENCED`、`RELEASE_SUBMITTED`の送信は未実装です。FakeBackendの解放は同期で終わります。
 - 本番のlauncher、Qtのclient、実OS入力の安全（#667の子）は後続です。
+- 停止系のframeが途中で止まった場合の打ち切りはありません。以前の1秒の期限は、分かれて届いた正しいStopも切断するため外しました。
 - `Backend`の呼び出しが戻らない場合の打ち切りはありません。実backendを足す時に扱います。
 - OS境界の独立レビューはPull Requestで行います。
 
