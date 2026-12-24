@@ -23101,6 +23101,19 @@
           "level": 0,
           "line": 7,
           "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
           "module": "hashlib",
           "names": [
             {
@@ -23112,7 +23125,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "json",
           "names": [
@@ -23125,7 +23138,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -23138,7 +23151,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "threading",
           "names": [
@@ -23151,7 +23164,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -23164,7 +23177,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.atomic_json"
@@ -23180,7 +23193,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.bounded_file"
@@ -23196,7 +23209,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 16,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.challenger_promotion_models"
@@ -23236,7 +23249,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 24,
+          "line": 25,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.challenger_update_models"
@@ -23264,7 +23277,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 30,
+          "line": 31,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.cross_process_lock"
@@ -23280,7 +23293,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 31,
+          "line": 32,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_scope"
@@ -23297,7 +23310,7 @@
       "module": "ai_game_player.challenger_promotion",
       "path": "src/ai_game_player/challenger_promotion.py",
       "source_location": {
-        "end_line": 431,
+        "end_line": 550,
         "start_line": 1
       },
       "symbols": [
@@ -23317,8 +23330,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 186,
-            "start_line": 45
+            "end_line": 277,
+            "start_line": 46
           }
         },
         {
@@ -23346,8 +23359,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 48,
-            "start_line": 46
+            "end_line": 49,
+            "start_line": 47
           }
         },
         {
@@ -23381,8 +23394,8 @@
           "signature": "(self, champion: ComponentParameters, *, at: str) -> PromotionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 57
+            "end_line": 83,
+            "start_line": 58
           }
         },
         {
@@ -23421,15 +23434,21 @@
               "has_default": false,
               "kind": "keyword_only",
               "name": "at"
+            },
+            {
+              "annotation": "Callable[[Callable[[], None]], None] | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "publish_guard"
             }
           ],
           "qualified_name": "ChampionRegistry.decide",
           "return_annotation": "PromotionDecision",
-          "signature": "(self, artifact: ChallengerArtifact, evaluation: CandidateEvaluation, criteria: PromotionCriteria, *, at: str) -> PromotionDecision",
+          "signature": "(self, artifact: ChallengerArtifact, evaluation: CandidateEvaluation, criteria: PromotionCriteria, *, at: str, publish_guard: Callable[[Callable[[], None]], None] | None = …) -> PromotionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 117,
-            "start_line": 77
+            "end_line": 166,
+            "start_line": 92
           }
         },
         {
@@ -23475,8 +23494,8 @@
           "signature": "(self, component: str, scope: KnowledgeScope, *, reason: str, at: str) -> PromotionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 149,
-            "start_line": 126
+            "end_line": 217,
+            "start_line": 175
           }
         },
         {
@@ -23510,8 +23529,8 @@
           "signature": "(self, component: str, scope: KnowledgeScope) -> ComponentParameters | None",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 156
+            "end_line": 234,
+            "start_line": 225
           }
         },
         {
@@ -23533,8 +23552,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 167,
-            "start_line": 165
+            "end_line": 242,
+            "start_line": 240
           }
         },
         {
@@ -23556,8 +23575,8 @@
           "signature": "(self) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 170,
-            "start_line": 169
+            "end_line": 245,
+            "start_line": 244
           }
         },
         {
@@ -23578,15 +23597,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "state"
+            },
+            {
+              "annotation": "Callable[[Callable[[], None]], None] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "publish_guard"
             }
           ],
           "qualified_name": "ChampionRegistry._commit",
           "return_annotation": "None",
-          "signature": "(self, state: dict[str, Any]) -> None",
+          "signature": "(self, state: dict[str, Any], publish_guard: Callable[[Callable[[], None]], None] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 186,
-            "start_line": 172
+            "end_line": 277,
+            "start_line": 254
           }
         },
         {
@@ -23605,8 +23630,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 216,
-            "start_line": 189
+            "end_line": 309,
+            "start_line": 280
           }
         },
         {
@@ -23634,8 +23659,8 @@
           "signature": "(self, registry: ChampionRegistry) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 192
+            "end_line": 285,
+            "start_line": 283
           }
         },
         {
@@ -23657,8 +23682,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 205,
-            "start_line": 196
+            "end_line": 298,
+            "start_line": 287
           }
         },
         {
@@ -23686,8 +23711,8 @@
           "signature": "(self, *exc_info: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 208,
-            "start_line": 207
+            "end_line": 301,
+            "start_line": 300
           }
         },
         {
@@ -23715,8 +23740,8 @@
           "signature": "(self, exc_info: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 216,
-            "start_line": 210
+            "end_line": 309,
+            "start_line": 303
           }
         },
         {
@@ -23768,8 +23793,8 @@
           "signature": "(artifact: ChallengerArtifact, evaluation: CandidateEvaluation, criteria: PromotionCriteria, current: ComponentParameters, last_change_at: str, decided_at: str) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 258,
-            "start_line": 219
+            "end_line": 363,
+            "start_line": 312
           }
         },
         {
@@ -23797,8 +23822,8 @@
           "signature": "(larger: float, smaller: float) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 263,
-            "start_line": 261
+            "end_line": 368,
+            "start_line": 366
           }
         },
         {
@@ -23874,8 +23899,8 @@
           "signature": "(state: dict[str, Any], action: str, subject: ComponentParameters, artifact: ChallengerArtifact | None, to_sha256: str, evaluation: CandidateEvaluation | None, criteria: PromotionCriteria | None, reasons: tuple[str, ...], at: str, *, from_sha256: str | None = …) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 296,
-            "start_line": 266
+            "end_line": 403,
+            "start_line": 371
           }
         },
         {
@@ -23897,8 +23922,8 @@
           "signature": "(state: dict[str, Any]) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 313,
-            "start_line": 299
+            "end_line": 422,
+            "start_line": 406
           }
         },
         {
@@ -23920,8 +23945,8 @@
           "signature": "(event: dict[str, Any]) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 318,
-            "start_line": 316
+            "end_line": 427,
+            "start_line": 425
           }
         },
         {
@@ -23943,8 +23968,8 @@
           "signature": "(parameters: ComponentParameters) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 322,
-            "start_line": 321
+            "end_line": 431,
+            "start_line": 430
           }
         },
         {
@@ -23966,8 +23991,8 @@
           "signature": "(value: object) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 325
+            "end_line": 438,
+            "start_line": 434
           }
         },
         {
@@ -23982,8 +24007,8 @@
           "signature": "() -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 341,
-            "start_line": 332
+            "end_line": 450,
+            "start_line": 441
           }
         },
         {
@@ -24005,8 +24030,8 @@
           "signature": "(path: Path) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 353,
-            "start_line": 344
+            "end_line": 466,
+            "start_line": 453
           }
         },
         {
@@ -24028,8 +24053,8 @@
           "signature": "(state: Any) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 393,
-            "start_line": 356
+            "end_line": 509,
+            "start_line": 469
           }
         },
         {
@@ -24051,8 +24076,8 @@
           "signature": "(state: dict[str, Any]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 417,
-            "start_line": 396
+            "end_line": 537,
+            "start_line": 512
           }
         },
         {
@@ -24074,8 +24099,8 @@
           "signature": "(pairs: list[tuple[str, Any]]) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 426,
-            "start_line": 420
+            "end_line": 546,
+            "start_line": 540
           }
         },
         {
@@ -24097,8 +24122,8 @@
           "signature": "(value: str) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 430,
-            "start_line": 429
+            "end_line": 550,
+            "start_line": 549
           }
         }
       ]
@@ -57029,6 +57054,831 @@
       ]
     },
     {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.artifact_store",
+        "ai_game_player.challenger_evaluation",
+        "ai_game_player.challenger_evaluation_models",
+        "ai_game_player.challenger_promotion",
+        "ai_game_player.challenger_promotion_models",
+        "ai_game_player.challenger_update",
+        "ai_game_player.challenger_update_policy",
+        "ai_game_player.experience",
+        "ai_game_player.judge_layer",
+        "ai_game_player.run_control",
+        "ai_game_player.runtime_mode_config",
+        "ai_game_player.runtime_mode_controller",
+        "ai_game_player.training_diagnosis",
+        "ai_game_player.training_diagnosis_policy"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "datetime",
+          "names": [
+            {
+              "alias": null,
+              "name": "datetime"
+            },
+            {
+              "alias": null,
+              "name": "timezone"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "threading",
+          "names": [
+            {
+              "alias": null,
+              "name": "threading"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_store"
+          ],
+          "module": "ai_game_player.artifact_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "FileSystemArtifactStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_evaluation"
+          ],
+          "module": "ai_game_player.challenger_evaluation",
+          "names": [
+            {
+              "alias": null,
+              "name": "evaluate_candidate"
+            },
+            {
+              "alias": null,
+              "name": "save_evaluation_event"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_evaluation_models"
+          ],
+          "module": "ai_game_player.challenger_evaluation_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "EvaluationCase"
+            },
+            {
+              "alias": null,
+              "name": "EvaluationPolicy"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_promotion"
+          ],
+          "module": "ai_game_player.challenger_promotion",
+          "names": [
+            {
+              "alias": null,
+              "name": "ChampionRegistry"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_promotion_models"
+          ],
+          "module": "ai_game_player.challenger_promotion_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "PromotionCriteria"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_update"
+          ],
+          "module": "ai_game_player.challenger_update",
+          "names": [
+            {
+              "alias": null,
+              "name": "build_challenger"
+            },
+            {
+              "alias": null,
+              "name": "propose_updates"
+            },
+            {
+              "alias": null,
+              "name": "save_challenger"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 24,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_update_policy"
+          ],
+          "module": "ai_game_player.challenger_update_policy",
+          "names": [
+            {
+              "alias": null,
+              "name": "ChallengerUpdatePolicy"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 25,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.experience"
+          ],
+          "module": "ai_game_player.experience",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExperienceEpisode"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.judge_layer"
+          ],
+          "module": "ai_game_player.judge_layer",
+          "names": [
+            {
+              "alias": null,
+              "name": "JudgeDeclaration"
+            },
+            {
+              "alias": null,
+              "name": "JudgeLayer"
+            },
+            {
+              "alias": null,
+              "name": "JudgeRegistry"
+            },
+            {
+              "alias": null,
+              "name": "SyncMode"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 32,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.run_control"
+          ],
+          "module": "ai_game_player.run_control",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionCancelled"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 33,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime_mode_config"
+          ],
+          "module": "ai_game_player.runtime_mode_config",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeOperation"
+            },
+            {
+              "alias": null,
+              "name": "RuntimePhase"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 34,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime_mode_controller"
+          ],
+          "module": "ai_game_player.runtime_mode_controller",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeModeController"
+            },
+            {
+              "alias": null,
+              "name": "RuntimeModeTransitionError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 38,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.training_diagnosis"
+          ],
+          "module": "ai_game_player.training_diagnosis",
+          "names": [
+            {
+              "alias": null,
+              "name": "diagnose_episodes"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 39,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.training_diagnosis_policy"
+          ],
+          "module": "ai_game_player.training_diagnosis_policy",
+          "names": [
+            {
+              "alias": null,
+              "name": "TrainingDiagnosisPolicy"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.improvement_path",
+      "path": "src/ai_game_player/improvement_path.py",
+      "source_location": {
+        "end_line": 330,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ImprovementRequest",
+          "parameters": [],
+          "qualified_name": "ImprovementRequest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 65
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ImprovementOutcome",
+          "parameters": [],
+          "qualified_name": "ImprovementOutcome",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 82,
+            "start_line": 79
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ImprovementTicket",
+          "parameters": [],
+          "qualified_name": "ImprovementTicket",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 116,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementTicket.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 92,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "outcome",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementTicket.outcome",
+          "return_annotation": "ImprovementOutcome | None",
+          "signature": "(self) -> ImprovementOutcome | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 96,
+            "start_line": 95
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "wait",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timeout"
+            }
+          ],
+          "qualified_name": "ImprovementTicket.wait",
+          "return_annotation": "ImprovementOutcome | None",
+          "signature": "(self, timeout: float | None = …) -> ImprovementOutcome | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 106,
+            "start_line": 104
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "complete",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ImprovementOutcome",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outcome"
+            }
+          ],
+          "qualified_name": "ImprovementTicket.complete",
+          "return_annotation": "None",
+          "signature": "(self, outcome: ImprovementOutcome) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 116,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_start_thread",
+          "parameters": [
+            {
+              "annotation": "Callable[[], None]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "work"
+            }
+          ],
+          "qualified_name": "_start_thread",
+          "return_annotation": "None",
+          "signature": "(work: Callable[[], None]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 126,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_utc_now",
+          "parameters": [],
+          "qualified_name": "_utc_now",
+          "return_annotation": "str",
+          "signature": "() -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 136,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ImprovementPath",
+          "parameters": [],
+          "qualified_name": "ImprovementPath",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 330,
+            "start_line": 143
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "RuntimeModeController",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            },
+            {
+              "annotation": "ChampionRegistry",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "registry"
+            },
+            {
+              "annotation": "FileSystemArtifactStore",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "store"
+            },
+            {
+              "annotation": "Callable[[], str]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "clock"
+            },
+            {
+              "annotation": "Callable[[Callable[[], None]], None]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "spawn"
+            },
+            {
+              "annotation": "Callable",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "evaluator"
+            }
+          ],
+          "qualified_name": "ImprovementPath.__init__",
+          "return_annotation": "None",
+          "signature": "(self, mode: RuntimeModeController, registry: ChampionRegistry, store: FileSystemArtifactStore, *, clock: Callable[[], str] = …, spawn: Callable[[Callable[[], None]], None] = …, evaluator: Callable = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 171,
+            "start_line": 151
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "active",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPath.active",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 181,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "submit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ImprovementRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            }
+          ],
+          "qualified_name": "ImprovementPath.submit",
+          "return_annotation": "ImprovementTicket",
+          "signature": "(self, request: ImprovementRequest) -> ImprovementTicket",
+          "source_location": {
+            "column": 4,
+            "end_line": 224,
+            "start_line": 189
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "work",
+          "parameters": [],
+          "qualified_name": "ImprovementPath.submit.work",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 218,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ImprovementRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": "RuntimePhase",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "origin"
+            }
+          ],
+          "qualified_name": "ImprovementPath._run",
+          "return_annotation": "ImprovementOutcome",
+          "signature": "(self, request: ImprovementRequest, origin: RuntimePhase) -> ImprovementOutcome",
+          "source_location": {
+            "column": 4,
+            "end_line": 243,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_stages",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ImprovementRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            }
+          ],
+          "qualified_name": "ImprovementPath._stages",
+          "return_annotation": "ImprovementOutcome",
+          "signature": "(self, request: ImprovementRequest) -> ImprovementOutcome",
+          "source_location": {
+            "column": 4,
+            "end_line": 305,
+            "start_line": 252
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_restore",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "RuntimePhase",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "origin"
+            }
+          ],
+          "qualified_name": "ImprovementPath._restore",
+          "return_annotation": "None",
+          "signature": "(self, origin: RuntimePhase) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 320,
+            "start_line": 313
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "close",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timeout"
+            }
+          ],
+          "qualified_name": "ImprovementPath.close",
+          "return_annotation": "None",
+          "signature": "(self, timeout: float = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 330,
+            "start_line": 328
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [],
       "imports": [
         {
@@ -68263,7 +69113,10 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.artifact_store",
+        "ai_game_player.challenger_promotion",
         "ai_game_player.execution_receipt",
+        "ai_game_player.improvement_path",
         "ai_game_player.knowledge_scope",
         "ai_game_player.learning_identity",
         "ai_game_player.light_adaptation",
@@ -68339,6 +69192,38 @@
           "line": 8,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.artifact_store"
+          ],
+          "module": "ai_game_player.artifact_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "FileSystemArtifactStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_promotion"
+          ],
+          "module": "ai_game_player.challenger_promotion",
+          "names": [
+            {
+              "alias": null,
+              "name": "ChampionRegistry"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.execution_receipt"
           ],
           "module": "ai_game_player.execution_receipt",
@@ -68352,7 +69237,31 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.improvement_path"
+          ],
+          "module": "ai_game_player.improvement_path",
+          "names": [
+            {
+              "alias": null,
+              "name": "ImprovementPath"
+            },
+            {
+              "alias": null,
+              "name": "ImprovementRequest"
+            },
+            {
+              "alias": null,
+              "name": "ImprovementTicket"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_scope"
@@ -68368,7 +69277,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.learning_identity"
@@ -68384,7 +69293,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_adaptation"
@@ -68400,7 +69309,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_adaptation_budget"
@@ -68416,7 +69325,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 20,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_execution_projection"
@@ -68436,7 +69345,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 17,
+          "line": 24,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.light_utility"
@@ -68452,7 +69361,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 25,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.pipeline"
@@ -68468,7 +69377,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 26,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.run_control"
@@ -68484,7 +69393,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 20,
+          "line": 27,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_mode_config"
@@ -68504,7 +69413,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 21,
+          "line": 28,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_mode_controller"
@@ -68514,13 +69423,17 @@
             {
               "alias": null,
               "name": "RuntimeModeController"
+            },
+            {
+              "alias": null,
+              "name": "RuntimeModeTransitionError"
             }
           ]
         },
         {
           "kind": "from",
           "level": 0,
-          "line": 22,
+          "line": 32,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_mode_state"
@@ -68536,7 +69449,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 23,
+          "line": 33,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -68549,7 +69462,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 24,
+          "line": 34,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -68565,7 +69478,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 35,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.prior_holder"
@@ -68581,7 +69494,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 26,
+          "line": 36,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.strategic_prior"
@@ -68597,7 +69510,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 97,
+          "line": 112,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.windows_input"
@@ -68614,7 +69527,7 @@
       "module": "ai_game_player.light_session",
       "path": "src/ai_game_player/light_session.py",
       "source_location": {
-        "end_line": 175,
+        "end_line": 205,
         "start_line": 1
       },
       "symbols": [
@@ -68634,8 +69547,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 175,
-            "start_line": 33
+            "end_line": 205,
+            "start_line": 43
           }
         },
         {
@@ -68711,8 +69624,8 @@
           "signature": "(self, pipeline: DecisionPipeline, root: Path, controller: RunController, *, config: RuntimeModeConfig | None = …, scope: KnowledgeScope | None = …, identity: LearningIdentityPolicy | None = …, budget: LightAdaptationBudget | None = …, prior_holder: PriorHolder | None = …, binding_source: Callable[[ScreenObservation], MacroBinding | None] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 41
+            "end_line": 96,
+            "start_line": 51
           }
         },
         {
@@ -68734,8 +69647,37 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 101,
-            "start_line": 88
+            "end_line": 116,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "start_improvement",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ImprovementRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            }
+          ],
+          "qualified_name": "SessionLightAdaptation.start_improvement",
+          "return_annotation": "ImprovementTicket",
+          "signature": "(self, request: ImprovementRequest) -> ImprovementTicket",
+          "source_location": {
+            "column": 4,
+            "end_line": 125,
+            "start_line": 124
           }
         },
         {
@@ -68757,8 +69699,8 @@
           "signature": "(self) -> RuntimeStepToken",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 108
+            "end_line": 145,
+            "start_line": 133
           }
         },
         {
@@ -68786,8 +69728,8 @@
           "signature": "(self, token: RuntimeStepToken) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 138,
-            "start_line": 123
+            "end_line": 167,
+            "start_line": 152
           }
         },
         {
@@ -68821,8 +69763,8 @@
           "signature": "(self, observation: ExecutionObservation, evidence: VerifiedActionEffect | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 146
+            "end_line": 181,
+            "start_line": 175
           }
         },
         {
@@ -68850,8 +69792,8 @@
           "signature": "(self, terminal: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 162,
-            "start_line": 160
+            "end_line": 191,
+            "start_line": 189
           }
         },
         {
@@ -68873,8 +69815,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 175,
-            "start_line": 170
+            "end_line": 205,
+            "start_line": 199
           }
         }
       ]
@@ -211951,6 +212893,1017 @@
             "column": 4,
             "end_line": 239,
             "start_line": 237
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.artifact_store",
+        "ai_game_player.challenger_evaluation",
+        "ai_game_player.challenger_evaluation_models",
+        "ai_game_player.challenger_promotion",
+        "ai_game_player.challenger_promotion_models",
+        "ai_game_player.improvement_path",
+        "ai_game_player.judge_layer",
+        "ai_game_player.learning_identity",
+        "ai_game_player.light_session",
+        "ai_game_player.run_control",
+        "ai_game_player.runtime_mode_config",
+        "ai_game_player.runtime_mode_controller",
+        "tests.test_challenger_update",
+        "tests.test_training_diagnosis"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "threading",
+          "names": [
+            {
+              "alias": null,
+              "name": "threading"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "functools",
+          "names": [
+            {
+              "alias": null,
+              "name": "partial"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "SimpleNamespace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.artifact_store"
+          ],
+          "module": "ai_game_player.artifact_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "FileSystemArtifactStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_evaluation"
+          ],
+          "module": "ai_game_player.challenger_evaluation",
+          "names": [
+            {
+              "alias": null,
+              "name": "evaluate_candidate"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_evaluation_models"
+          ],
+          "module": "ai_game_player.challenger_evaluation_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "EvaluationCase"
+            },
+            {
+              "alias": null,
+              "name": "EvaluationPolicy"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_promotion"
+          ],
+          "module": "ai_game_player.challenger_promotion",
+          "names": [
+            {
+              "alias": null,
+              "name": "ChampionRegistry"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.challenger_promotion_models"
+          ],
+          "module": "ai_game_player.challenger_promotion_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "PromotionCriteria"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.improvement_path"
+          ],
+          "module": "ai_game_player.improvement_path",
+          "names": [
+            {
+              "alias": null,
+              "name": "IMPROVEMENT_DECLARATIONS"
+            },
+            {
+              "alias": null,
+              "name": "ImprovementPath"
+            },
+            {
+              "alias": null,
+              "name": "ImprovementRequest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.judge_layer"
+          ],
+          "module": "ai_game_player.judge_layer",
+          "names": [
+            {
+              "alias": null,
+              "name": "JudgeLayer"
+            },
+            {
+              "alias": null,
+              "name": "SyncMode"
+            },
+            {
+              "alias": null,
+              "name": "validate_declaration"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.learning_identity"
+          ],
+          "module": "ai_game_player.learning_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "LearningIdentityKind"
+            },
+            {
+              "alias": null,
+              "name": "LearningIdentityPolicy"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.light_session"
+          ],
+          "module": "ai_game_player.light_session",
+          "names": [
+            {
+              "alias": null,
+              "name": "SessionLightAdaptation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 27,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.run_control"
+          ],
+          "module": "ai_game_player.run_control",
+          "names": [
+            {
+              "alias": null,
+              "name": "RunController"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 28,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime_mode_config"
+          ],
+          "module": "ai_game_player.runtime_mode_config",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeMode"
+            },
+            {
+              "alias": null,
+              "name": "RuntimeModeConfig"
+            },
+            {
+              "alias": null,
+              "name": "RuntimePhase"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 33,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime_mode_controller"
+          ],
+          "module": "ai_game_player.runtime_mode_controller",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeModeController"
+            },
+            {
+              "alias": null,
+              "name": "RuntimeModeTransitionError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 37,
+          "local_dependencies": [
+            "tests.test_challenger_update"
+          ],
+          "module": "tests.test_challenger_update",
+          "names": [
+            {
+              "alias": null,
+              "name": "DECISION"
+            },
+            {
+              "alias": null,
+              "name": "SCOPE"
+            },
+            {
+              "alias": null,
+              "name": "case"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 38,
+          "local_dependencies": [
+            "tests.test_training_diagnosis"
+          ],
+          "module": "tests.test_training_diagnosis",
+          "names": [
+            {
+              "alias": null,
+              "name": "context_event"
+            },
+            {
+              "alias": null,
+              "name": "episode"
+            },
+            {
+              "alias": null,
+              "name": "outcome_event"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_improvement_path",
+      "path": "tests/test_improvement_path.py",
+      "source_location": {
+        "end_line": 347,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "episodes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "count"
+            }
+          ],
+          "qualified_name": "episodes",
+          "return_annotation": null,
+          "signature": "(count = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 55,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "cases",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "regression_signal"
+            }
+          ],
+          "qualified_name": "cases",
+          "return_annotation": null,
+          "signature": "(regression_signal = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 77,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "request",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "request",
+          "return_annotation": null,
+          "signature": "(**changes)",
+          "source_location": {
+            "column": 0,
+            "end_line": 94,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Ticks",
+          "parameters": [],
+          "qualified_name": "Ticks",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 107,
+            "start_line": 101
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Ticks.__init__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 103,
+            "start_line": 102
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Ticks.__call__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 107,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ImprovementPathTest",
+          "parameters": [],
+          "qualified_name": "ImprovementPathTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 343,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "path",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "evaluator"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.path",
+          "return_annotation": null,
+          "signature": "(self, mode = …, evaluator = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "phase"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.path.record",
+          "return_annotation": null,
+          "signature": "(phase)",
+          "source_location": {
+            "column": 8,
+            "end_line": 148,
+            "start_line": 146
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "champion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.champion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 167,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run_queued",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ticket"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.run_queued",
+          "return_annotation": null,
+          "signature": "(self, ticket)",
+          "source_location": {
+            "column": 4,
+            "end_line": 177,
+            "start_line": 175
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_declarations_are_valid_async_improvement",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_declarations_are_valid_async_improvement",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 187,
+            "start_line": 179
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_submit_does_not_run_and_stages_follow_mode",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_submit_does_not_run_and_stages_follow_mode",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 207,
+            "start_line": 189
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_default_spawn_runs_off_the_calling_thread",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_default_spawn_runs_off_the_calling_thread",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 231,
+            "start_line": 209
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "evaluator",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_default_spawn_runs_off_the_calling_thread.evaluator",
+          "return_annotation": null,
+          "signature": "(*args, **kwargs)",
+          "source_location": {
+            "column": 8,
+            "end_line": 216,
+            "start_line": 213
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_refuses_modes_without_heavy_training",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_refuses_modes_without_heavy_training",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 243,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_refuses_active_step_and_second_request",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_refuses_active_step_and_second_request",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 254,
+            "start_line": 245
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failed_evaluation_never_reaches_promote",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_failed_evaluation_never_reaches_promote",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 264,
+            "start_line": 256
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_gate_rejection_keeps_champion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_gate_rejection_keeps_champion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 275,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_just_before_publication_keeps_champion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_stop_just_before_publication_keeps_champion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 292,
+            "start_line": 277
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "stopping_decide",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "publish_guard"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_stop_just_before_publication_keeps_champion.stopping_decide",
+          "return_annotation": null,
+          "signature": "(*args, publish_guard, **kwargs)",
+          "source_location": {
+            "column": 8,
+            "end_line": 286,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "guard",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "publish"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_stop_just_before_publication_keeps_champion.stopping_decide.guard",
+          "return_annotation": null,
+          "signature": "(publish)",
+          "source_location": {
+            "column": 12,
+            "end_line": 284,
+            "start_line": 282
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_before_start_cancels_without_changes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_stop_before_start_cancels_without_changes",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 299,
+            "start_line": 294
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_proposal_and_errors_return_to_origin",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_no_proposal_and_errors_return_to_origin",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 308,
+            "start_line": 301
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_session_launches_and_blocks_steps_while_improving",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ImprovementPathTest.test_session_launches_and_blocks_steps_while_improving",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 343,
+            "start_line": 310
           }
         }
       ]

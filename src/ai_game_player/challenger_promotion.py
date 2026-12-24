@@ -4,6 +4,7 @@
 このGateが計算し、外部の`passed`は受け付けない。実runtimeへの接続と#173の評価runnerは本Issueの範囲外。
 """
 
+from collections.abc import Callable
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -48,31 +49,45 @@ class ChampionRegistry:
         self._thread_lock = threading.Lock()
 
     # {
-    #   責務: [initialize: 初回のChampionを登録する]
-    #   処理: [未登録であることを確認し、世代1以降として登録と監査を確定する]
-    #   引数: [champion: 初回Champion, at: UTC Z時刻]
-    #   戻り値: [PromotionDecision: status=promoted, reasons=空]
-    #   エラー: [PromotionError: already_initializedまたはinvalid_input]
+    #   "責務": "初回のChampionを登録する。",
+    #   "処理": ["未登録を確認し、登録と監査を確定する"],
+    #   "引数": {"champion": "初回Champion", "at": "UTC Z時刻"},
+    #   "戻り値": {"PromotionDecision": "status=promoted、reasonsは空"},
+    #   "エラー": {"PromotionError": "already_initializedまたはinvalid_input"}
     # }
-    def initialize(self, champion: ComponentParameters, *, at: str) -> PromotionDecision:
+    def initialize(
+        self, champion: ComponentParameters, *, at: str
+    ) -> PromotionDecision:
         _check_time(at)
         if type(champion) is not ComponentParameters:
-            raise PromotionError("invalid_input", "champion must be ComponentParameters")
+            raise PromotionError(
+                "invalid_input", "champion must be ComponentParameters"
+            )
         with self._locked() as state:
             key = _key(champion)
             if key in state["targets"]:
-                raise PromotionError("already_initialized", "champion already registered")
-            state["targets"][key] = {"champion": champion.to_dict(), "history": [], "last_change_at": at}
-            _append_audit(state, "initialize", champion, None, champion.sha256, None, None, (), at)
+                raise PromotionError(
+                    "already_initialized", "champion already registered"
+                )
+            state["targets"][key] = {
+                "champion": champion.to_dict(),
+                "history": [],
+                "last_change_at": at,
+            }
+            _append_audit(
+                state, "initialize", champion, None, champion.sha256, None, None, (), at
+            )
             self._commit(state)
-            return PromotionDecision("promoted", (), state["generation"], champion.version, "")
+            return PromotionDecision(
+                "promoted", (), state["generation"], champion.version, ""
+            )
 
     # {
-    #   責務: [decide: 評価結果から昇格または却下を決め、昇格ならpointerを原子的に切り替える]
-    #   処理: [1: 前提Championの一致を確認, 2: 評価の対象一致を確認, 3: 件数・改善・回帰・資源を基準で計算, 4: 昇格か却下かを監査付きで確定]
-    #   引数: [artifact: #170のChallenger, evaluation: 比較評価の結果, criteria: 昇格基準, at: UTC Z時刻]
-    #   戻り値: [PromotionDecision]
-    #   エラー: [PromotionError: not_initializedまたはinvalid_input]
+    #   "責務": "評価結果から昇格または却下を決め、昇格ならpointerを原子的に切り替える。",
+    #   "処理": ["前提Championの一致を確認する", "評価の対象一致を確認する", "件数・改善・回帰・資源を基準で計算する", "昇格か却下かを監査付きで確定する"],
+    #   "引数": {"artifact": "#170のChallenger", "evaluation": "比較評価の結果", "criteria": "昇格基準", "at": "UTC Z時刻", "publish_guard": "状態ファイルの置換だけを受け取り、許可する時に呼ぶ任意の関数。例外なら公開しない"},
+    #   "戻り値": {"PromotionDecision": "昇格または却下"},
+    #   "エラー": {"PromotionError": "not_initializedまたはinvalid_input"}
     # }
     def decide(
         self,
@@ -81,6 +96,7 @@ class ChampionRegistry:
         criteria: PromotionCriteria,
         *,
         at: str,
+        publish_guard: Callable[[Callable[[], None]], None] | None = None,
     ) -> PromotionDecision:
         _check_time(at)
         if (
@@ -88,75 +104,134 @@ class ChampionRegistry:
             or type(evaluation) is not CandidateEvaluation
             or type(criteria) is not PromotionCriteria
         ):
-            raise PromotionError("invalid_input", "artifact, evaluation and criteria must be typed values")
+            raise PromotionError(
+                "invalid_input",
+                "artifact, evaluation and criteria must be typed values",
+            )
         with self._locked() as state:
             key = _key(artifact.parent)
             target = state["targets"].get(key)
             if target is None:
-                raise PromotionError("not_initialized", "no champion registered for this target")
+                raise PromotionError(
+                    "not_initialized", "no champion registered for this target"
+                )
             current = ComponentParameters.from_dict(target["champion"])
             reasons = _reject_reasons(
                 artifact, evaluation, criteria, current, target["last_change_at"], at
             )
             if reasons:
                 _append_audit(
-                    state, "reject", current, artifact, current.sha256, evaluation, criteria, reasons, at
+                    state,
+                    "reject",
+                    current,
+                    artifact,
+                    current.sha256,
+                    evaluation,
+                    criteria,
+                    reasons,
+                    at,
                 )
-                self._commit(state)
-                return PromotionDecision("rejected", reasons, state["generation"], current.version, criteria.fingerprint)
-            target["history"] = (target["history"] + [target["champion"]])[-MAX_ROLLBACK_VERSIONS:]
+                self._commit(state, publish_guard)
+                return PromotionDecision(
+                    "rejected",
+                    reasons,
+                    state["generation"],
+                    current.version,
+                    criteria.fingerprint,
+                )
+            target["history"] = (target["history"] + [target["champion"]])[
+                -MAX_ROLLBACK_VERSIONS:
+            ]
             target["champion"] = artifact.challenger.to_dict()
             target["last_change_at"] = at
             _append_audit(
-                state, "promote", artifact.challenger, artifact, artifact.challenger.sha256,
-                evaluation, criteria, (), at, from_sha256=current.sha256,
+                state,
+                "promote",
+                artifact.challenger,
+                artifact,
+                artifact.challenger.sha256,
+                evaluation,
+                criteria,
+                (),
+                at,
+                from_sha256=current.sha256,
             )
-            self._commit(state)
+            self._commit(state, publish_guard)
             return PromotionDecision(
-                "promoted", (), state["generation"], artifact.challenger.version, criteria.fingerprint
+                "promoted",
+                (),
+                state["generation"],
+                artifact.challenger.version,
+                criteria.fingerprint,
             )
 
     # {
-    #   責務: [rollback: 直前のChampionへpointerを戻す]
-    #   処理: [履歴の最後を現在のChampionにし、戻した事実と固定理由を監査へ残す]
-    #   引数: [component: 部品名, scope: 対象scope, reason: ROLLBACK_REASONSの一つ, at: UTC Z時刻]
-    #   戻り値: [PromotionDecision: status=promoted(=戻した版を本番にした), reasons=空]
-    #   エラー: [PromotionError: not_initialized / no_rollback_target / invalid_input(atが直前の変更時刻より前の場合を含む)]
+    #   "責務": "直前のChampionへpointerを戻す。",
+    #   "処理": ["履歴の最後を現在のChampionにし、固定理由を監査へ残す"],
+    #   "引数": {"component": "部品名", "scope": "対象scope", "reason": "ROLLBACK_REASONSの一つ", "at": "UTC Z時刻"},
+    #   "戻り値": {"PromotionDecision": "status=promoted（戻した版を本番にした）、reasonsは空"},
+    #   "エラー": {"PromotionError": "not_initialized、no_rollback_target、invalid_input（atが直前の変更時刻より前の場合を含む）"}
     # }
-    def rollback(self, component: str, scope: KnowledgeScope, *, reason: str, at: str) -> PromotionDecision:
+    def rollback(
+        self, component: str, scope: KnowledgeScope, *, reason: str, at: str
+    ) -> PromotionDecision:
         _check_time(at)
         if reason not in ROLLBACK_REASONS or type(scope) is not KnowledgeScope:
             raise PromotionError("invalid_input", "rollback reason or scope is invalid")
         with self._locked() as state:
             target = state["targets"].get(f"{component}:{scope.key}")
             if target is None:
-                raise PromotionError("not_initialized", "no champion registered for this target")
+                raise PromotionError(
+                    "not_initialized", "no champion registered for this target"
+                )
             if not target["history"]:
-                raise PromotionError("no_rollback_target", "no previous champion to restore")
+                raise PromotionError(
+                    "no_rollback_target", "no previous champion to restore"
+                )
             # 時刻の巻戻しで評価の鮮度基準(last_change_at)を過去へ戻し、使用済みの評価を再利用させない。
             # 同じ秒は許す(評価はlast_change_atより厳密に後でなければ使えないので、同秒でも再利用できない)。
             if at < target["last_change_at"]:
-                raise PromotionError("invalid_input", "at must not precede the last change of this target")
+                raise PromotionError(
+                    "invalid_input",
+                    "at must not precede the last change of this target",
+                )
             current = ComponentParameters.from_dict(target["champion"])
             previous = ComponentParameters.from_dict(target["history"].pop())
             target["champion"] = previous.to_dict()
             target["last_change_at"] = at
             _append_audit(
-                state, "rollback", previous, None, previous.sha256, None, None, (reason,), at,
+                state,
+                "rollback",
+                previous,
+                None,
+                previous.sha256,
+                None,
+                None,
+                (reason,),
+                at,
                 from_sha256=current.sha256,
             )
             self._commit(state)
-            return PromotionDecision("promoted", (), state["generation"], previous.version, "")
+            return PromotionDecision(
+                "promoted", (), state["generation"], previous.version, ""
+            )
 
     # {
-    #   責務: [champion: 現在のChampion parameterを返す]
-    #   処理: [lock内で状態を読み、検証済みのpointerを返す]
-    #   引数: [component: 部品名, scope: 対象scope] 戻り値: [ComponentParameters | None: 未登録ならNone]
+    #   "責務": "現在のChampion parameterを返す。",
+    #   "処理": ["lock内で状態を読み、検証済みのpointerを返す"],
+    #   "引数": {"component": "部品名", "scope": "対象scope"},
+    #   "戻り値": {"ComponentParameters": "未登録ならNone"}
     # }
-    def champion(self, component: str, scope: KnowledgeScope) -> ComponentParameters | None:
+    def champion(
+        self, component: str, scope: KnowledgeScope
+    ) -> ComponentParameters | None:
         with self._locked() as state:
             target = state["targets"].get(f"{component}:{scope.key}")
-            return None if target is None else ComponentParameters.from_dict(target["champion"])
+            return (
+                None
+                if target is None
+                else ComponentParameters.from_dict(target["champion"])
+            )
 
     # {
     #   責務: [audit_events: 保持している監査イベントを古い順に返す]
@@ -169,19 +244,35 @@ class ChampionRegistry:
     def _locked(self) -> "_StateSession":
         return _StateSession(self)
 
-    def _commit(self, state: dict[str, Any]) -> None:
+    # {
+    #   "責務": "検証済みの状態を一時ファイル経由で公開する。",
+    #   "処理": ["世代と監査の上限を更新する", "大きさを検査して置換する。guardがあれば置換だけをguardに実行させる"],
+    #   "引数": {"state": "公開する状態", "publish_guard": "置換の実行を許可する任意の関数"},
+    #   "戻り値": [],
+    #   "エラー": {"PromotionError": "invalid_state", "Exception": "guardの拒否"}
+    # }
+    def _commit(
+        self,
+        state: dict[str, Any],
+        publish_guard: Callable[[Callable[[], None]], None] | None = None,
+    ) -> None:
         state["generation"] += 1
         if len(state["audit"]) > MAX_AUDIT_EVENTS:
             dropped = state["audit"][: len(state["audit"]) - MAX_AUDIT_EVENTS]
             state["audit_base_digest"] = dropped[-1]["digest"]
             state["audit_first_sequence"] += len(dropped)
-            state["audit"] = state["audit"][len(dropped):]
+            state["audit"] = state["audit"][len(dropped) :]
         staged = stage_json_write(self._path, state)
         try:
             # 実際に書いたファイル（インデント込み）が読込上限を超える状態は公開しない（公開すると以後読めなくなる）。
             if staged.temporary_path.stat().st_size > MAX_STATE_BYTES:
-                raise PromotionError("invalid_state", "registry state would exceed the size limit")
-            staged.publish()
+                raise PromotionError(
+                    "invalid_state", "registry state would exceed the size limit"
+                )
+            if publish_guard is None:
+                staged.publish()
+            else:
+                publish_guard(staged.publish)
         finally:
             staged.discard()
 
@@ -197,7 +288,9 @@ class _StateSession:
         registry = self._registry
         registry._thread_lock.acquire()
         try:
-            self._stack = cross_process_file_lock(registry._path.with_suffix(registry._path.suffix + ".lock"))
+            self._stack = cross_process_file_lock(
+                registry._path.with_suffix(registry._path.suffix + ".lock")
+            )
             self._stack.__enter__()
             return _read_state(registry._path)
         except BaseException:
@@ -246,14 +339,26 @@ def _reject_reasons(
     # 故障(例外・時間超過・型違反)がChampionより増えた群は、accuracyが同じでも劣化として却下する。
     if evaluation.target_failures_challenger > evaluation.target_failures_champion:
         reasons.append("target_failures")
-    if evaluation.regression_failures_challenger > evaluation.regression_failures_champion:
+    if (
+        evaluation.regression_failures_challenger
+        > evaluation.regression_failures_champion
+    ):
         reasons.append("regression_failures")
-    if _gap(evaluation.target_candidate, evaluation.target_baseline) < criteria.min_target_gain:
+    if (
+        _gap(evaluation.target_candidate, evaluation.target_baseline)
+        < criteria.min_target_gain
+    ):
         reasons.append("no_target_improvement")
-    if _gap(evaluation.regression_baseline, evaluation.regression_candidate) > criteria.max_regression_drop:
+    if (
+        _gap(evaluation.regression_baseline, evaluation.regression_candidate)
+        > criteria.max_regression_drop
+    ):
         reasons.append("regression")
     cost = artifact.resource_cost
-    if cost.parameter_bytes > criteria.max_parameter_bytes or cost.delta_bytes > criteria.max_delta_bytes:
+    if (
+        cost.parameter_bytes > criteria.max_parameter_bytes
+        or cost.delta_bytes > criteria.max_delta_bytes
+    ):
         reasons.append("resource_exceeded")
     return tuple(sorted(reasons))
 
@@ -276,7 +381,9 @@ def _append_audit(
     *,
     from_sha256: str | None = None,
 ) -> None:
-    previous = state["audit"][-1]["digest"] if state["audit"] else state["audit_base_digest"]
+    previous = (
+        state["audit"][-1]["digest"] if state["audit"] else state["audit_base_digest"]
+    )
     event = {
         "sequence": state["audit_first_sequence"] + len(state["audit"]),
         "generation": state["generation"] + 1,
@@ -305,7 +412,9 @@ def _state_digest(state: dict[str, Any]) -> str:
     body = {
         key: {
             "champion": ComponentParameters.from_dict(target["champion"]).sha256,
-            "history": [ComponentParameters.from_dict(item).sha256 for item in target["history"]],
+            "history": [
+                ComponentParameters.from_dict(item).sha256 for item in target["history"]
+            ],
             "last_change_at": target["last_change_at"],
         }
         for key, target in state["targets"].items()
@@ -346,10 +455,14 @@ def _read_state(path: Path) -> dict[str, Any]:
         return _new_state()
     try:
         raw = read_regular_file(path, max_bytes=MAX_STATE_BYTES)
-        state = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+        state = json.loads(
+            raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant
+        )
         _validate_state(state)
     except (OSError, ValueError, KeyError, TypeError) as error:
-        raise PromotionError("invalid_state", f"registry state is invalid: {error}") from error
+        raise PromotionError(
+            "invalid_state", f"registry state is invalid: {error}"
+        ) from error
     return state
 
 
@@ -373,7 +486,10 @@ def _validate_state(state: Any) -> None:
         _check_time(target["last_change_at"])
         champion = ComponentParameters.from_dict(target["champion"])
         history = [ComponentParameters.from_dict(item) for item in target["history"]]
-        if set(target) != {"champion", "history", "last_change_at"} or len(history) > MAX_ROLLBACK_VERSIONS:
+        if (
+            set(target) != {"champion", "history", "last_change_at"}
+            or len(history) > MAX_ROLLBACK_VERSIONS
+        ):
             raise ValueError("target record does not match the contract")
         if key != _key(champion) or any(_key(item) != key for item in history):
             raise ValueError("target key does not match its parameters")
@@ -408,7 +524,11 @@ def _validate_pointer_binding(state: dict[str, Any]) -> None:
             raise ValueError("last change time does not match the audit trail")
     for key, event in latest.items():
         target = state["targets"].get(key)
-        if target is None or ComponentParameters.from_dict(target["champion"]).sha256 != event["to_sha256"]:
+        if (
+            target is None
+            or ComponentParameters.from_dict(target["champion"]).sha256
+            != event["to_sha256"]
+        ):
             raise ValueError("champion pointer does not match the audit trail")
     if state["audit"] and state["audit"][-1]["generation"] != state["generation"]:
         raise ValueError("generation does not match the audit trail")
@@ -428,4 +548,3 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _reject_constant(value: str) -> Any:
     raise ValueError(f"non-finite number in registry state: {value}")
-
