@@ -1,3 +1,6 @@
+## 2026-12-24 終了・再起動条件のlistを評価するCoreを追加（Issue #384）
+
+- `condition_list_model.py`で条件listをversion 1のJSONとして読込・検証し、`condition_list_evaluator.py`で信号と前回の状態から成立したActionを決める純粋な評価を追加した。実入力、Session接続、アプリ再起動は未接続（#386）。[設計](design/issue-384-condition-list.md)。
 ## 2026-12-24 停止を優先する常駐Core（Issue #699）
 
 - `core/rust`に`runtime`と実行file `ai-game-player-core`を追加した。認証済みCommandを128件のqueueで処理し、Stopは別経路で先にlatchする。backendはFakeBackendだけで`input_authorized=false`。`ipc_windows`に受信済みbyte数の確認を足した。新しい依存はない。worker用の接続、切断後の再接続、Qtのclient、OS入力は未実装。[設計](design/issue-699-rust-runtime.md)。
