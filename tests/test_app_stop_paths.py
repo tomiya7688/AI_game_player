@@ -66,6 +66,48 @@ class FakeScheduler:
 
 
 # {
+#   "責務": "FakeVariable: Tkのvariableの代わりに値だけを保持する",
+#   "フィールド": "value: 保持している値"
+# }
+class FakeVariable:
+    # {
+    #   "責務": "__init__: 初期値を保持する",
+    #   "処理": "valueを保存する",
+    #   "引数": "value: 初期値",
+    #   "戻り値": []
+    # }
+    def __init__(self, value=None):
+        self.value = value
+
+    # {
+    #   "責務": "get: 保持している値を返す",
+    #   "処理": "valueをそのまま返す",
+    #   "引数": [],
+    #   "戻り値": "Any: 保持している値"
+    # }
+    def get(self):
+        return self.value
+
+    # {
+    #   "責務": "set: 値を書き換える",
+    #   "処理": "valueへ新しい値を保存する",
+    #   "引数": "value: 新しい値",
+    #   "戻り値": []
+    # }
+    def set(self, value):
+        self.value = value
+
+    # {
+    #   "責務": "trace_add: 変数監視の登録を受け付ける（表示なし環境では何もしない）",
+    #   "処理": "空の登録名を返す",
+    #   "引数": "*_args: Tkと同じ引数（未使用）",
+    #   "戻り値": "str: 空の登録名"
+    # }
+    def trace_add(self, *_args):
+        return ""
+
+
+# {
 #   "責務": "_make_looping_application: 実Controllerで連続実行中のApplicationを組み立てる",
 #   "処理": "UIを作らずにControllerとApplicationの停止・step処理を接続し、実入力modeで連続実行を始める",
 #   "引数": [],
@@ -135,26 +177,29 @@ class ApplicationStopPathTests(unittest.TestCase):
         self.assertEqual(scheduler.pending, {})
 
     def test_escape_binding_requests_stop_from_the_controller(self):
-        try:
-            root = tk.Tk()
-        except tk.TclError as error:
-            self.skipTest(f"Tk desktop is unavailable: {error}")
-        self.addCleanup(root.destroy)
-        root.withdraw()
+        # Tkの表示を作らず、Mockのrootと偽のvariableでApplicationの初期化を行い、Escape bindを取り出す。
+        root = Mock(name="root")
 
         with (
             patch("ai_game_player.app.ConfigStore.load", return_value=AppConfig()),
             patch("ai_game_player.app.ShellStateStore.load", return_value=ShellState()),
             patch("ai_game_player.app.RuntimeLog"),
+            patch("ai_game_player.app.ApplicationShell"),
+            patch("ai_game_player.app.apply_misk_theme"),
+            patch("ai_game_player.app.ttk"),
+            patch("ai_game_player.app.ToolTip"),
+            patch("ai_game_player.app.StopHelpHint"),
+            patch.multiple(tk, StringVar=FakeVariable, BooleanVar=FakeVariable),
             patch.object(Application, "refresh_windows"),
             patch.object(Application, "_poll_global_stop"),
             patch.object(Application, "_poll_background_results"),
-            patch.object(root, "bind", wraps=root.bind) as bind,
         ):
             application = Application(root, observation_service=SimpleNamespace())
 
         escape = next(
-            call.args[1] for call in bind.call_args_list if call.args[0] == "<Escape>"
+            call.args[1]
+            for call in root.bind.call_args_list
+            if call.args[0] == "<Escape>"
         )
         application.session_controller = Mock()
 
