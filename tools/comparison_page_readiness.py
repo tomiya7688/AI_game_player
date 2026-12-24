@@ -170,6 +170,12 @@ def wait_for_comparison_page_ready(
 #   "戻り値": {"context": "window、server_resources、page_responses、browser_exit_codeを持つdict"}
 # }
 def page_readiness_context(launcher, *, window_snapshot=None):
+    # {
+    #   "責務": {"window": "所有windowの可視・前面・矩形を読む"},
+    #   "処理": ["差し替えが無ければselected_window_snapshotを使う", "所有windowのhandleとpidを渡す"],
+    #   "引数": {},
+    #   "戻り値": {"snapshot": "windowの診断dict"}
+    # }
     def window():
         snapshot = window_snapshot
         if snapshot is None:

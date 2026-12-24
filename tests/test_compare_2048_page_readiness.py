@@ -11,6 +11,7 @@ from tools.comparison_page_readiness import (
     page_readiness_context,
 )
 from tools.planning_failure_header import OwnedGameFailureHeader
+from tools.run_2048_campaign import ReferenceGame2048Episode
 from tools.reference_game_2048_launcher import (
     ReferenceGame2048Launcher,
     classify_page_frame,
@@ -291,15 +292,17 @@ class RunEpisodeOrderTests(unittest.TestCase):
     # {
     #   "責務": {"run_fake": "FakeEpisodeでcompare.run_episodeを実行し、呼出順の記録を返す"},
     #   "処理": ["FakeEpisodeを作る生成関数を差し替える", "計測系の部品を差し替える", "run_episodeを呼ぶ", "記録した呼出順を返す"],
-    #   "引数": {"provider": "比較対象のprovider", "frames": "page_probeが順に返すframe列", "timeout": "観測期限（省略可）"},
+    #   "引数": {"provider": "比較対象のprovider", "frames": "page_probeが順に返すframe列", "timeout": "観測期限（省略可）", "evidence": "描画確認が保持したframeと参照値。指定時は失敗証跡を有効にする"},
     #   "戻り値": {"events": "呼出順の記録のlist"}
     # }
-    def run_fake(self, provider, frames, *, timeout=None):
+    def run_fake(self, provider, frames, *, timeout=None, evidence=None):
         events = []
         episodes = []
 
         def factory(*args, **kwargs):
             episode = FakeEpisode(events, frames)
+            if evidence is not None:
+                episode.launcher.page_probe_evidence = evidence
             episodes.append(episode)
             return episode
 
@@ -340,7 +343,12 @@ class RunEpisodeOrderTests(unittest.TestCase):
                 for item in patches:
                     stack.enter_context(item)
                 result = compare.run_episode(
-                    provider, 479, 1, Path(directory), Path(directory) / "out"
+                    provider,
+                    479,
+                    1,
+                    Path(directory),
+                    Path(directory) / "out",
+                    save_failure_evidence=evidence is not None,
                 )
         return result, events, episodes[0]
 
@@ -422,6 +430,12 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         )
         return launcher, launcher.probe_page_render(capture=capture)
 
+    # {
+    #   "責務": {"test_blank_probe_records_color_and_backend": "空白probeに色値と取得経路が残ることを確かめる"},
+    #   "処理": ["GDIのfake captureでprobeする", "結果と保持frameを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_blank_probe_records_color_and_backend(self):
         launcher, result = self.probed_launcher()
         self.assertEqual(result["solid_color_bgra"], "ffffffff")
@@ -431,6 +445,12 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["backend_error_type"], "NativeRuntimeError")
         self.assertIs(launcher.page_probe_evidence[0], BLANK)
 
+    # {
+    #   "責務": {"test_wait_records_counts_and_bounded_transitions": "件数が残り、変化点が上限で止まることを確かめる"},
+    #   "処理": ["状態を交互に返すprobeで期限まで待つ", "件数と変化点を確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_wait_records_counts_and_bounded_transitions(self):
         clock = FakeClock()
         probe = ScriptedProbe(["blank", "not_ready"] * 20 + ["blank"])
@@ -442,6 +462,12 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         self.assertEqual(len(result["transitions"]), 8)
         self.assertEqual(result["transitions"][1]["elapsed_ms"], 1000.0)
 
+    # {
+    #   "責務": {"test_context_isolates_unavailable_items": "取得できない項目が他の項目を壊さないことを確かめる"},
+    #   "処理": ["一部の読取りを持たないlauncherを渡す", "各項目を確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_context_isolates_unavailable_items(self):
         launcher = SimpleNamespace(
             window_info=SimpleNamespace(handle=5),
@@ -456,6 +482,12 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         self.assertIsNone(context["browser_exit_code"])
         self.assertEqual(context["server_resources"]["error_type"], "AttributeError")
 
+    # {
+    #   "責務": {"test_timeout_keeps_context_and_original_failure": "期限切れでcontextが残り、元の失敗が変わらないことを確かめる"},
+    #   "処理": ["空白frameで期限切れにする", "contextと失敗文言を確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_timeout_keeps_context_and_original_failure(self):
         result, _, _ = RunEpisodeOrderTests().run_fake("cycling", [BLANK], timeout=0.0)
         self.assertIn("server_resources", result["page_ready"]["context"])
@@ -463,6 +495,12 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
             result["failure"]["message"], "comparison page readiness deadline expired"
         )
 
+    # {
+    #   "責務": {"test_probe_frame_produces_failure_header": "保持したframeから失敗headerを作れることを確かめる"},
+    #   "処理": ["probeしたframeと参照値をemitへ渡す", "readyと取得経路を確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_probe_frame_produces_failure_header(self):
         launcher, _ = self.probed_launcher()
         frame, reference = page_failure_frame(SimpleNamespace(launcher=launcher))
@@ -481,6 +519,69 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["status"], "ready")
         self.assertEqual(result["capture"]["backend"], "gdi")
 
+    # {
+    #   "責務": {"test_page_timeout_passes_probe_frame_to_preflight_header": "run_episodeの期限切れがprobeのframeをheaderへ渡すことを確かめる"},
+    #   "処理": ["emitを記録用に差し替える", "frame、参照値、scopeを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_page_timeout_passes_probe_frame_to_preflight_header(self):
+        seen = {}
+
+        def record(header, episode, **kwargs):
+            seen.update(kwargs)
+            return {"status": "ready"}
+
+        reference = {"backend": "gdi"}
+        with patch.object(compare.OwnedGameFailureHeader, "emit", record):
+            RunEpisodeOrderTests().run_fake(
+                "cycling", [BLANK], timeout=0.0, evidence=(BLANK, reference)
+            )
+        self.assertIs(seen["frame"], BLANK)
+        self.assertIs(seen["capture_diagnostics"], reference)
+        self.assertEqual(seen["diagnostic_scope"], "preflight_board")
+
+    # {
+    #   "責務": {"test_header_accepts_episode_in_page_readiness_state": "描画準備中の実episode型でもheaderが出ることを確かめる"},
+    #   "処理": ["構築直後の状態を持つepisodeを作る", "preflight_boardでemitしてreadyを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_header_accepts_episode_in_page_readiness_state(self):
+        launcher, _ = self.probed_launcher()
+        frame, reference = page_failure_frame(SimpleNamespace(launcher=launcher))
+        # 実クラスの型と、構築直後(page_readiness時点)の状態で所有確認を通す。
+        episode = ReferenceGame2048Episode.__new__(ReferenceGame2048Episode)
+        episode._comparison_preflight = True
+        episode._safety_rearmed = False
+        episode.launcher = SimpleNamespace(
+            window_info=SimpleNamespace(handle=77, process_id=9),
+            browser_process=SimpleNamespace(pid=9, poll=lambda: None),
+        )
+        episode.source = SimpleNamespace(window_handle=77)
+        header = OwnedGameFailureHeader(
+            enabled=True,
+            provider="planner",
+            seed=479,
+            write_line=lambda line: None,
+            probe=lambda handle: SimpleNamespace(valid=True, handle=handle, pid=9),
+        )
+        result = header.emit(
+            episode,
+            failed=True,
+            frame=frame,
+            crop_bbox=compare.preflight_failure_bbox(frame),
+            capture_diagnostics=reference,
+            diagnostic_scope="preflight_board",
+        )
+        self.assertEqual(result["status"], "ready")
+
+    # {
+    #   "責務": {"test_header_without_frame_reports_frame_not_captured": "frameなしの理由がframe_not_capturedになることを確かめる"},
+    #   "処理": ["frame=Noneでemitする", "理由を確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def test_header_without_frame_reports_frame_not_captured(self):
         header = OwnedGameFailureHeader(
             enabled=True, provider="planner", seed=479, write_line=lambda line: None

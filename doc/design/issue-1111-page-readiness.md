@@ -63,7 +63,9 @@ launcher と比較ツールは行数上限（1000 行）の制約があるため
 - 単色の色値と取得経路が `probe` に残る。
 - 件数と変化点が残り、件数には上限がある。
 - 期限切れで `context` が記録される。取得できない項目があっても元の失敗は変わらない。
-- 保持した frame が header に渡り、header が出力できる。
+- `run_episode` の期限切れが、保持した frame を `preflight_board` の header へ渡す。
+- 描画準備中の実 episode 型で所有確認を通り、header が出力できる（window probe は fake）。
+- 実際の window と CDP 診断は、次の CI 失敗でしか確かめられない。
 - frame なしの header の理由は `frame_not_captured`。
 
 ## 残件
