@@ -5,7 +5,14 @@ import inspect
 import time
 from uuid import uuid4
 
+from ai_game_player.artifact_store import FileSystemArtifactStore
+from ai_game_player.challenger_promotion import ChampionRegistry
 from ai_game_player.execution_receipt import ExecutionObservation
+from ai_game_player.improvement_path import (
+    ImprovementPath,
+    ImprovementRequest,
+    ImprovementTicket,
+)
 from ai_game_player.knowledge_scope import KnowledgeScope
 from ai_game_player.learning_identity import LearningIdentityPolicy
 from ai_game_player.light_adaptation import LightAdaptationRunner
@@ -18,7 +25,10 @@ from ai_game_player.light_utility import UtilityMeasurement
 from ai_game_player.pipeline import DecisionPipeline
 from ai_game_player.run_control import RunController
 from ai_game_player.runtime_mode_config import RuntimeModeConfig, RuntimePhase
-from ai_game_player.runtime_mode_controller import RuntimeModeController
+from ai_game_player.runtime_mode_controller import (
+    RuntimeModeController,
+    RuntimeModeTransitionError,
+)
 from ai_game_player.runtime_mode_state import RuntimeStepToken
 from typing import Callable
 from ai_game_player.models import ScreenObservation
@@ -28,7 +38,7 @@ from ai_game_player.strategic_prior import MacroBinding
 
 # {
 #   "責務": {"SessionLightAdaptation": "本番SessionのStep境界へModeとlight workerを接続する。"},
-#   "フィールド": {"pipeline": "実Pipeline", "mode": "Session共有RunControlのMode gate", "runner": "bounded worker", "projector": "receiptと学習keyの対応", "prior_holder": "任意のマクロ判断prior保持器", "_step_started/_busy": "所有Stepの測定"}
+#   "フィールド": {"pipeline": "実Pipeline", "mode": "Session共有RunControlのMode gate", "runner": "bounded worker", "projector": "receiptと学習keyの対応", "prior_holder": "任意のマクロ判断prior保持器", "improvement": "改善の起動口", "_step_started/_busy": "所有Stepの測定"}
 # }
 class SessionLightAdaptation:
     # {
@@ -78,6 +88,11 @@ class SessionLightAdaptation:
         self.prior_holder = prior_holder
         self.projector = LightExecutionProjector(selected_scope, self.runner.identity)
         pipeline.engine.knowledge_adapter = self.runner.adapter
+        self.improvement = ImprovementPath(
+            self.mode,
+            ChampionRegistry(Path(root) / "improvement" / "champions.json"),
+            FileSystemArtifactStore(Path(root) / "improvement" / "artifacts"),
+        )
         self.runner.start()
 
     # {
@@ -101,19 +116,33 @@ class SessionLightAdaptation:
         return True
 
     # {
+    #   "責務": "Session共有のModeで改善を非同期に起動する。改善の計算はこの呼出しで実行しない。",
+    #   "処理": ["改善の起動口へ渡す"],
+    #   "引数": {"request": "改善の入力"},
+    #   "戻り値": {"ImprovementTicket": "受付と結果"}
+    # }
+    def start_improvement(self, request: ImprovementRequest) -> ImprovementTicket:
+        return self.improvement.submit(request)
+
+    # {
     #   責務: [begin_step: safe境界でだけpending Modeと知識を切り替え、一版のStepを所有する]
-    #   処理: [公開はmemoryだけ、Artifact版をtokenに固定してからbusyにする]
+    #   処理: [改善の実行中は拒否する。公開はmemoryだけ、Artifact版をtokenに固定してからbusyにする]
     #   引数: [なし] 戻り値: [RuntimeStepToken: 同期Stepの所有token]
+    #   エラー: [RuntimeModeTransitionError: improvement_in_progressや推論不可]
     # }
     def begin_step(self) -> RuntimeStepToken:
-        if self.mode.snapshot.pending_config is not None:
-            self.mode.apply_pending_mode()
-        self.runner.publish_at_boundary()
-        current = self.runner.capture(self.runner.scope)
-        token = self.mode.begin_step(current.version if current else "static")
-        self._busy = True
-        self._step_started = time.monotonic()
-        return token
+        # 軽量適応の公開が改善の段階を動かさないよう、受付と同じlockで先に拒否する。
+        with self.improvement.boundary_lock:
+            if self.improvement.active:
+                raise RuntimeModeTransitionError("improvement_in_progress")
+            if self.mode.snapshot.pending_config is not None:
+                self.mode.apply_pending_mode()
+            self.runner.publish_at_boundary()
+            current = self.runner.capture(self.runner.scope)
+            token = self.mode.begin_step(current.version if current else "static")
+            self._busy = True
+            self._step_started = time.monotonic()
+            return token
 
     # {
     #   責務: [finish_step: 実判断の識別対応と数値時間を有限queueへ渡してStepを解放する]
@@ -163,12 +192,13 @@ class SessionLightAdaptation:
 
     # {
     #   "責務": "停止を要求し、保持中のpriorを破棄してworkerを閉じる。",
-    #   "処理": ["Modeへ停止を要求する", "priorがあれば破棄する", "workerとMode記録を閉じる"],
+    #   "処理": ["Modeへ停止を要求する", "実行中の改善を回収する", "priorがあれば破棄する", "workerとMode記録を閉じる"],
     #   "引数": [],
     #   "戻り値": []
     # }
     def close(self) -> None:
         self.mode.request_stop()
+        self.improvement.close()
         if self.prior_holder is not None:
             self.prior_holder.discard()
         self.runner.close()
