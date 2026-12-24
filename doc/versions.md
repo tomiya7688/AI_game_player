@@ -1,3 +1,6 @@
+## 2026-12-24 クリック候補の操作点を領域の内側から一点決める純粋な解決器を追加（Issue #392）
+
+- `bbox` と除外矩形と `seed` から、領域の縁を避けた内側の一点を決める `resolve_click_point` を追加した。bbox を持つ候補は中央 x/y へ縮退させず、bbox の無い候補は既存の x/y を互換として返す。不正・狭い・領域外・安全な点が無い場合は `blocked` で止める。入力・実クリック・SafetyGuard・Trace・既存の中央固定経路は未接続。[設計](design/issue-392-click-target.md)。
 ## 2026-12-24 キー入力を時間構造つきで実行（Issue #391）
 
 - tapに非ゼロの押下時間、上限つきのhold、キー操作の間隔、`CTRL+S`形式のchord（逆順解放、危険な組合せは拒否）、Executor内のrepeatを追加した。Actionからのrepeat指定と実ゲームでの確認は未実施。[設計](design/issue-391-timed-keys.md)。
