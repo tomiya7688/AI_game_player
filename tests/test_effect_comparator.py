@@ -120,7 +120,7 @@ CORRELATED = (
 # {
 #   "責務": {"run": "前後の要素から実経路で差分を作り、予測と比較する"},
 #   "処理": ["localizeとinterpretで意味付き差分を作り、予測を固定して比較する"],
-#   "引数": {"olds・news": "前後の要素", "predicates": "述語", "branches": "分岐IDから述語IDの組（Noneは全述語の1分岐）", "covered": "coverageの状態", "after_ref": "後の観測参照の上書き", "receipt": "受領記録の上書き", "now_ns": "現在時刻"},
+#   "引数": {"olds・news": "前後の要素", "predicates": "述語", "branches": "分岐IDから述語IDの組（Noneは全述語の1分岐）", "covered": "coverageの状態", "after_ref": "後の観測参照の上書き", "receipt": "受領記録の上書き", "now_ns": "現在時刻", "profile": "意味の登録内容"},
 #   "戻り値": {"EffectComparisonBatch": "比較結果"}
 # }
 def run(
@@ -132,6 +132,7 @@ def run(
     after_ref=None,
     receipt=None,
     now_ns=NOW_NS,
+    profile=None,
 ):
     before = snap(olds, covered=covered)
     after = snap(news, after=True, covered=covered, **(after_ref or {}))
@@ -139,7 +140,7 @@ def run(
         localize(before, after),
         before=before,
         after=after,
-        profile=SemanticProfile(),
+        profile=profile or SemanticProfile(),
     )
     branches = branches or {"A": tuple(p.id for p in predicates)}
     expected = freeze_expected(
@@ -352,6 +353,10 @@ class OperationTest(unittest.TestCase):
         self.check(old, [], pred("p", "msg", Op.DISAPPEAR), match)
         self.check(old, old, pred("p", "msg", Op.APPEAR), no)
         self.check(old, [], pred("p", "msg", Op.UNCHANGED), unseen)
+        upper = [el("msg", text="READY")]
+        self.check(old, upper, pred("p", "msg", Op.UNCHANGED), unseen)
+        kept = run(old, upper, [pred("p", "msg", value="READY")])
+        self.assertEqual(kept.items[0].actual, (None, "READY"))
         scene = pred("p", "scene", Op.TRANSITION)
         for scene_id, status in (("boss", match), ("scene", no), (None, unseen)):
             result = run([], [], [scene], after_ref={"scene_id": scene_id})
@@ -549,6 +554,105 @@ class GateTest(unittest.TestCase):
                 receipt=receipt,
                 now_ns=NOW_NS,
             )
+
+    # {
+    #   "責務": {"test_truncated_or_dropped_observation_is_held": "打ち切りや欠落がある観測でMATCHしないことを確かめる"},
+    #   "処理": ["前後の観測へ理由を付けて比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_truncated_or_dropped_observation_is_held(self):
+        for side, reason in (
+            ("before", "capacity"),
+            ("after", "capacity"),
+            ("after", "element_invalid"),
+        ):
+            snaps = [snap([el("score", 100)]), snap([el("score", 110)], after=True)]
+            index = side == "after"
+            snaps[index] = replace(
+                snaps[index], status=SnapshotStatus.PARTIAL, reasons=(reason,)
+            )
+            before, after = snaps
+            actual = interpret(
+                localize(before, after),
+                before=before,
+                after=after,
+                profile=SemanticProfile(),
+            )
+            expected = freeze_expected(
+                before.ref,
+                "d",
+                "a",
+                [pred("p", "score", value=110)],
+                [ExpectedBranch("A", ("p",))],
+                "s",
+                "1",
+                CREATED_NS,
+                DEADLINE_NS,
+            )
+            receipt = ExecutionReceipt("d", "a", 3, "screen", "sig1", "executed", True)
+            result = compare(
+                expected, actual, after=after, receipt=receipt, now_ns=NOW_NS
+            )
+            with self.subTest(side=side, reason=reason):
+                self.assertIs(result.status, EffectStatus.UNOBSERVABLE)
+
+    # {
+    #   "責務": {"test_unlisted_conflict_blocks_match_and_unrelated": "一覧に無い矛盾した組がある時に確定しないことを確かめる"},
+    #   "処理": ["単位が矛盾する変化の無い組を作り、timerの変化と別のscore要素で比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_unlisted_conflict_blocks_match_and_unrelated(self):
+        profile = SemanticProfile(
+            semantic_key_aliases={"rate": "hp"}, units_by_key={"rate": "percent"}
+        )
+        hidden = el("hp", text="100")
+        renamed = replace(hidden, semantic_key="rate")
+        other = replace(el("hp", 50, ref="other"), bbox=(700, 0, 20, 20))
+        for extra, status in (
+            ([], EffectStatus.UNOBSERVABLE),
+            ([other], EffectStatus.UNKNOWN),
+        ):
+            result = run(
+                [hidden, el("timer", 9)] + extra,
+                [renamed, el("timer", 8)] + extra,
+                [pred("p", "hp", value=50)],
+                profile=profile,
+            )
+            with self.subTest(extra=len(extra)):
+                self.assertIn("unit_conflict", result.reasons)
+                self.assertIs(result.status, status)
+
+    # {
+    #   "責務": {"test_mixed_numbers_and_text_in_numeric_slots": "大きな整数を丸めず、数値欄の文字を拒否することを確かめる"},
+    #   "処理": ["2の53乗付近の値と、差分の数値欄の文字を比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_mixed_numbers_and_text_in_numeric_slots(self):
+        big = 2**53
+        for olds, news in (
+            ([el("score", float(big))], [el("score", float(big))]),
+            ([el("score", 0)], [el("score", float(big))]),
+        ):
+            result = run(olds, news, [pred("p", "score", value=big + 1)])
+            self.assertIs(result.status, EffectStatus.CONTRADICTED)
+        before = snap([el("score", 100)])
+        after = snap([el("score", 110)], after=True)
+        actual = interpret(
+            localize(before, after),
+            before=before,
+            after=after,
+            profile=SemanticProfile(),
+        )
+        expected = freeze_expected(
+            before.ref, "d", "a", [], [], "s", "1", CREATED_NS, DEADLINE_NS
+        )
+        receipt = ExecutionReceipt("d", "a", 3, "screen", "sig1", "executed", True)
+        bad = replace(actual, deltas=(replace(actual.deltas[0], delta="10"),))
+        with self.assertRaises(ValueError):
+            compare(expected, bad, after=after, receipt=receipt, now_ns=NOW_NS)
 
 
 if __name__ == "__main__":

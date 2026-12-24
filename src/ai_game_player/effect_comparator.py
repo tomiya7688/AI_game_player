@@ -6,6 +6,7 @@
 
 from dataclasses import dataclass
 from enum import Enum
+from fractions import Fraction
 from math import isfinite
 from typing import Any
 
@@ -35,6 +36,12 @@ MAX_ACTUAL = 128
 REASON_AMBIGUOUS = "ambiguous"
 REASON_UNOBSERVABLE = "unobservable"
 REASON_CAPACITY = "capacity"
+# 後の観測が要素を捨てた事を示す理由。残った1件だけでは対象を一意にできない
+_DROPPED_ELEMENTS = frozenset(
+    {"element_invalid", "elements_invalid", "text_too_long", "ref_collision"}
+)
+# 差分にも変化の無い要素にも現れない組の理由
+_UNLISTED_PAIRS = frozenset({"key_conflict", "unit_conflict", "key_too_long"})
 # 対象が矛盾している差分の理由
 _AMBIGUOUS_DELTAS = frozenset(
     {"ambiguous_association", "key_conflict", "unit_conflict"}
@@ -181,7 +188,7 @@ def compare(
     )
     matched = tuple(b.branch_id for b in branches if b.truth is Truth.TRUE)
     unexpected = _unexpected(expected, actual, judged, matched)
-    status = _status(branches, judged, unexpected)
+    status = _status(branches, judged, unexpected, actual)
     reasons = [item.reason for item in actual.unresolved_requests]
     if hold:
         reasons.append(hold)
@@ -200,7 +207,7 @@ def compare(
 
 # {
 #   "責務": {"_check_inputs": "host入力の型と数値を検査する"},
-#   "処理": ["引数の型と列挙値とタプルを確かめ、差分と変化の無い要素の数値がboolやNaNや無限大でないことを確かめる"],
+#   "処理": ["引数の型と列挙値とタプルを確かめ、数値専用の欄の文字を拒否し、差分と変化の無い要素の数値がboolやNaNや無限大でないことを確かめる"],
 #   "引数": {"expected": "予測", "actual": "差分", "after": "操作後", "receipt": "受領記録", "now_ns": "現在時刻"},
 #   "戻り値": [],
 #   "エラー": {"不正": "ValueError"}
@@ -232,9 +239,13 @@ def _check_inputs(
     for delta in actual.deltas:
         if type(delta.reason) is not str or type(delta.change_refs) is not tuple:
             raise ValueError("delta reason and change_refs have invalid types")
-    values = [f.value for f in actual.observed_fields]
+    numbers = [f.value for f in actual.observed_fields]
+    numbers.extend(delta.delta for delta in actual.deltas)
+    values = list(numbers)
     for delta in actual.deltas:
-        values.extend((delta.before_value, delta.after_value, delta.delta))
+        values.extend((delta.before_value, delta.after_value))
+    if any(isinstance(value, str) for value in numbers):
+        raise ValueError("actual delta and field value must be numbers or None")
     for value in values:
         if isinstance(value, bool) or not isinstance(
             value, (int, float, str, type(None))
@@ -343,18 +354,23 @@ def _blocked(
 
 # {
 #   "責務": {"_global_hold": "どの述語も対象を選べない共通の理由を返す"},
-#   "処理": ["差分か後の観測がUNKNOWNなら観測不能、容量超過なら容量の理由にする"],
+#   "処理": ["容量超過や打ち切りは容量の理由、差分か後の観測がUNKNOWNか要素の欠落があれば観測不能にする"],
 #   "引数": {"actual": "差分", "after": "操作後"},
 #   "戻り値": {"str": "理由。無ければ空文字"}
 # }
 def _global_hold(actual: SemanticChangeBatch, after: ChangeSnapshot) -> str:
     if (
         any(item.reason == REASON_CAPACITY for item in actual.unresolved_requests)
+        or REASON_CAPACITY in after.reasons
         or len(actual.deltas) + len(actual.observed_fields) > MAX_ACTUAL
         or len(after.elements) > MAX_ACTUAL
     ):
         return REASON_CAPACITY
-    if actual.status is BatchStatus.UNKNOWN or after.status is SnapshotStatus.UNKNOWN:
+    if (
+        actual.status is BatchStatus.UNKNOWN
+        or after.status is SnapshotStatus.UNKNOWN
+        or _DROPPED_ELEMENTS.intersection(after.reasons)
+    ):
         return REASON_UNOBSERVABLE
     return ""
 
@@ -409,6 +425,13 @@ def _judge(
     if ref is None:
         unclear = unclear or sum(e.semantic_key == key for e in after.elements) > 1
     count = len(deltas) + len(fields)
+    # 一覧に現れない矛盾した組は、同じ対象の別の根拠かもしれない
+    unlisted = any(
+        r.reason in _UNLISTED_PAIRS and not r.change_refs
+        for r in actual.unresolved_requests
+    )
+    unclear = unclear or (unlisted and ref is None and count > 0)
+    unbound = unbound or unlisted
     if unclear or count > 1:
         return _judged(predicate, None, REASON_AMBIGUOUS, deltas, count > 0)
     if not count:
@@ -510,7 +533,7 @@ def _judge_transition(
 
 # {
 #   "責務": {"_judge_field": "変化の無い可視要素を根拠に述語を判定する"},
-#   "処理": ["出現と消失は否定し、値は前後同じとして比べる。単位は分からないので単位の指定があれば判定しない"],
+#   "処理": ["出現と消失は否定し、数値は前後同じ、文字は後の値だけとして比べる。文字だけの不変は判定しない。単位は分からないので単位の指定があれば判定しない"],
 #   "引数": {"predicate": "述語", "item": "変化の無い要素"},
 #   "戻り値": {"_Judged": "判定と根拠"}
 # }
@@ -520,6 +543,7 @@ def _judge_field(predicate: ExpectedPredicate, item: ObservedField) -> _Judged:
     if operation is ExpectedOperation.EQUALS and isinstance(predicate.value, str):
         value = item.text
     elif operation is ExpectedOperation.UNCHANGED and value is None:
+        # 上流は大文字小文字と空白の違いを同じ組にするため、文字の不変は証明できない
         value = item.text
 
     truth: Truth | None = None
@@ -529,7 +553,7 @@ def _judge_field(predicate: ExpectedPredicate, item: ObservedField) -> _Judged:
         if operation is ExpectedOperation.EQUALS:
             truth = _equals(predicate, value)
         elif operation is ExpectedOperation.UNCHANGED:
-            truth = Truth.TRUE
+            truth = Truth.TRUE if item.value is not None else None
         elif item.value is not None:
             # 差0は増加にも減少にも一致しない
             truth = Truth.FALSE
@@ -539,7 +563,8 @@ def _judge_field(predicate: ExpectedPredicate, item: ObservedField) -> _Judged:
         "" if truth else REASON_UNOBSERVABLE,
         # 値も文字も読めない要素は、期待対象を観測した事にしない
         seen=truth is not None or value is not None,
-        actual=(value, value),
+        # 文字は後の値だけが分かる。前の文字は作らない
+        actual=(None if isinstance(value, str) else value, value),
         evidence=(f"observed:{item.before_ref}:{item.after_ref}",),
     )
 
@@ -590,7 +615,7 @@ def _judge_delta(
 # }
 def _compare_values(predicate: ExpectedPredicate, delta: SemanticDelta) -> Truth | None:
     operation = predicate.operation
-    difference = delta.delta if delta.reason == "numeric_delta" else None
+    difference = _difference(delta) if delta.reason == "numeric_delta" else None
     textual = delta.reason == "text_changed" and isinstance(delta.after_value, str)
     if operation is ExpectedOperation.EQUALS:
         if isinstance(predicate.value, str):
@@ -608,7 +633,7 @@ def _compare_values(predicate: ExpectedPredicate, delta: SemanticDelta) -> Truth
 
 # {
 #   "責務": {"_equals": "観測値が予測の値と一致するかを判定する"},
-#   "処理": ["文字は完全一致、数値は絶対差が許容差以下。型が違う値と計算できない値は判定しない"],
+#   "処理": ["文字は完全一致、数値は丸め無しの絶対差が許容差以下。型が違う値は判定しない"],
 #   "引数": {"predicate": "EQUALSの述語", "value": "観測値"},
 #   "戻り値": {"Truth | None": "成否。比べられなければNone"}
 # }
@@ -617,10 +642,22 @@ def _equals(predicate: ExpectedPredicate, value: Any) -> Truth | None:
         return _truth(value == predicate.value) if isinstance(value, str) else None
     if not isinstance(value, (int, float)):
         return None
-    try:
-        return _truth(abs(value - predicate.value) <= predicate.abs_tolerance)
-    except OverflowError:
+    # intとfloatの混在をfloatへ丸めないよう、有理数で比べる
+    gap = Fraction(value) - Fraction(predicate.value)
+    return _truth(abs(gap) <= predicate.abs_tolerance)
+
+
+# {
+#   "責務": {"_difference": "数値の差分の前後値から丸め無しの差を求める"},
+#   "処理": ["上流の丸めを含むdeltaは使わず、前後の値を有理数にして引く"],
+#   "引数": {"delta": "数値の差分"},
+#   "戻り値": {"Fraction | None": "差。前後の数値が無ければNone"}
+# }
+def _difference(delta: SemanticDelta) -> Fraction | None:
+    old, new = delta.before_value, delta.after_value
+    if not isinstance(old, (int, float)) or not isinstance(new, (int, float)):
         return None
+    return Fraction(new) - Fraction(old)
 
 
 # {
@@ -693,13 +730,14 @@ def _unexpected(
 # {
 #   "責務": {"_status": "決定表の順で全体の状態を決める"},
 #   "処理": ["一致、全否定、部分一致、曖昧、無関係の変化、観測不能の順に判定する"],
-#   "引数": {"branches": "分岐の結果", "judged": "述語の判定", "unexpected": "想定外の差分"},
+#   "引数": {"branches": "分岐の結果", "judged": "述語の判定", "unexpected": "想定外の差分", "actual": "差分"},
 #   "戻り値": {"EffectStatus": "全体の状態"}
 # }
 def _status(
     branches: tuple[BranchResult, ...],
     judged: dict[str, _Judged],
     unexpected: tuple[SemanticDelta, ...],
+    actual: SemanticChangeBatch,
 ) -> EffectStatus:
     if any(branch.truth is Truth.TRUE for branch in branches):
         return EffectStatus.MATCH
@@ -710,7 +748,10 @@ def _status(
         return EffectStatus.PARTIAL
     if any(branch.ambiguous_ids for branch in open_branches):
         return EffectStatus.UNKNOWN
-    if not any(item.seen for item in judged.values()) and _unrelated(unexpected):
+    # 対象の差分を持たない保留要求がある時は、無関係と確定しない
+    pending = any(not r.change_refs for r in actual.unresolved_requests)
+    seen = any(item.seen for item in judged.values())
+    if not pending and not seen and _unrelated(unexpected):
         return EffectStatus.UNRELATED_CHANGE
     return EffectStatus.UNOBSERVABLE
 

@@ -90,7 +90,8 @@ flowchart TD
 | 条件 | reason |
 | --- | --- |
 | `actual.status` か `after.status` が `UNKNOWN`（coverage 無し、遮蔽を含む） | `unobservable` |
-| 差分に `capacity` の要求がある、`deltas`、`observed_fields`、その合計、`after.elements` のいずれかが128超 | `capacity` |
+| 後の観測が要素を捨てた（`element_invalid`、`elements_invalid`、`text_too_long`、`ref_collision`） | `unobservable` |
+| 差分に `capacity` の要求がある、`after.reasons` に `capacity` がある、`deltas`、`observed_fields`、その合計、`after.elements` のいずれかが128超 | `capacity` |
 
 ### 手順3: 述語の判定
 
@@ -110,9 +111,15 @@ flowchart TD
 | EQUALS（数値） | 後の値との絶対差が許容差以下 | 超える | 数値が無ければ `unobservable` |
 | EQUALS（文字） | 後の文字が完全一致 | 違う | 文字が無ければ `unobservable` |
 | INCREASE／DECREASE | 差の符号が厳密に一致し、絶対差が閉区間内 | 0、逆向き、区間外 | 数値の差が無ければ `unobservable` |
-| UNCHANGED | 前後とも可視で値か文字が同じ、または数値の差が許容差以下 | 数値の差が許容差超、文字の変化 | 値も文字も無い、移動だけは `unobservable` |
+| UNCHANGED | 変化の無い数値、または数値の差が許容差以下 | 数値の差が許容差超、文字の差分 | 文字だけの変化の無い要素、値も文字も無い、移動だけは `unobservable` |
 
 `EQUALS`、`INCREASE`、`DECREASE`、`UNCHANGED` は、出現と消失の差分では `unobservable` です。述語に `unit` がある時、差分の単位が違えば `ambiguous`、単位が分からなければ（`observed_fields` を含む）`unobservable` です。
+
+数値は有理数で比べ、`int` と `float` の混在を丸めません。差は `delta` ではなく前後の値から求めます。`delta` と `observed_fields` の `value` に文字があれば `ValueError` です。
+
+上流は大文字小文字と空白の違いを同じ組にするため、変化の無い要素の文字は前の値が分かりません。`actual` の前の値は `None` にします。
+
+差分にも `observed_fields` にも現れない矛盾した組（`change_refs` の無い `key_conflict`、`unit_conflict`、`key_too_long`）がある時は、`element_ref` の無い述語を `ambiguous` にします（候補がある場合）。`change_refs` の無い要求がある時は `UNRELATED_CHANGE` にしません。
 
 `TRANSITION` は観測参照の `scene_id` を使います。両方既知で異なれば `TRUE`、同じなら `FALSE`、片方でも不明なら `unobservable` です。`element_ref` を併記した場合は `unobservable` です。
 
@@ -146,6 +153,8 @@ flowchart TD
 - 無い時: どの述語の候補でもない差分。
 
 `MATCH` は、許容した予測の分岐が1つ一致した事だけを表します。画面全体の予測、因果、進行の成功は保証しません。
+
+#684 の `compare` は、観測の打ち切り（`capacity`）を理由へ引き継ぎます。前の観測だけが打ち切られた場合も、本層が保留できるようにするためです。
 
 ## 上限
 

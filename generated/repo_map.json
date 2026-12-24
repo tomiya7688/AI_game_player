@@ -33975,6 +33975,19 @@
           "level": 0,
           "line": 9,
           "local_dependencies": [],
+          "module": "fractions",
+          "names": [
+            {
+              "alias": null,
+              "name": "Fraction"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
           "module": "math",
           "names": [
             {
@@ -33986,7 +33999,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -33999,7 +34012,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.change_snapshot"
@@ -34027,7 +34040,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.execution_receipt"
@@ -34043,7 +34056,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 20,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.expected_effect"
@@ -34071,7 +34084,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 26,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.localized_change"
@@ -34087,7 +34100,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 26,
+          "line": 27,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.semantic_change"
@@ -34112,7 +34125,7 @@
       "module": "ai_game_player.effect_comparator",
       "path": "src/ai_game_player/effect_comparator.py",
       "source_location": {
-        "end_line": 731,
+        "end_line": 772,
         "start_line": 1
       },
       "symbols": [
@@ -34135,8 +34148,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 79,
-            "start_line": 76
+            "end_line": 86,
+            "start_line": 83
           }
         },
         {
@@ -34158,8 +34171,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 92,
-            "start_line": 86
+            "end_line": 99,
+            "start_line": 93
           }
         },
         {
@@ -34180,8 +34193,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 107,
-            "start_line": 100
+            "end_line": 114,
+            "start_line": 107
           }
         },
         {
@@ -34202,8 +34215,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 121,
-            "start_line": 115
+            "end_line": 128,
+            "start_line": 122
           }
         },
         {
@@ -34224,8 +34237,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 138,
-            "start_line": 129
+            "end_line": 145,
+            "start_line": 136
           }
         },
         {
@@ -34246,8 +34259,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 149,
-            "start_line": 146
+            "end_line": 156,
+            "start_line": 153
           }
         },
         {
@@ -34293,8 +34306,8 @@
           "signature": "(expected: ExpectedEffectSnapshot, actual: SemanticChangeBatch, *, after: ChangeSnapshot, receipt: ExecutionReceipt, now_ns: int) -> EffectComparisonBatch",
           "source_location": {
             "column": 0,
-            "end_line": 198,
-            "start_line": 159
+            "end_line": 205,
+            "start_line": 166
           }
         },
         {
@@ -34340,8 +34353,8 @@
           "signature": "(expected: Any, actual: Any, after: Any, receipt: Any, now_ns: Any) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 244,
-            "start_line": 208
+            "end_line": 255,
+            "start_line": 215
           }
         },
         {
@@ -34387,8 +34400,8 @@
           "signature": "(expected: ExpectedEffectSnapshot, actual: SemanticChangeBatch, after: ChangeSnapshot, receipt: ExecutionReceipt, now_ns: int) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 309,
-            "start_line": 253
+            "end_line": 320,
+            "start_line": 264
           }
         },
         {
@@ -34422,8 +34435,8 @@
           "signature": "(expected: ExpectedEffectSnapshot, after: ChangeSnapshot, reasons: list[str]) -> EffectComparisonBatch",
           "source_location": {
             "column": 0,
-            "end_line": 341,
-            "start_line": 318
+            "end_line": 352,
+            "start_line": 329
           }
         },
         {
@@ -34451,8 +34464,8 @@
           "signature": "(actual: SemanticChangeBatch, after: ChangeSnapshot) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 359,
-            "start_line": 350
+            "end_line": 375,
+            "start_line": 361
           }
         },
         {
@@ -34492,8 +34505,8 @@
           "signature": "(predicate: ExpectedPredicate, actual: SemanticChangeBatch, after: ChangeSnapshot, hold: str) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 418,
-            "start_line": 368
+            "end_line": 441,
+            "start_line": 384
           }
         },
         {
@@ -34521,8 +34534,8 @@
           "signature": "(delta: SemanticDelta, key: str) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 430,
-            "start_line": 427
+            "end_line": 453,
+            "start_line": 450
           }
         },
         {
@@ -34550,8 +34563,8 @@
           "signature": "(delta: SemanticDelta, after: ChangeSnapshot) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 442,
-            "start_line": 439
+            "end_line": 465,
+            "start_line": 462
           }
         },
         {
@@ -34609,8 +34622,8 @@
           "signature": "(predicate: ExpectedPredicate, truth: Truth | None, reason: str = …, deltas: list[int] | None = …, seen: bool = …, actual: tuple[Any, ...] | None = …, evidence: tuple[str, ...] = …) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 472,
-            "start_line": 451
+            "end_line": 495,
+            "start_line": 474
           }
         },
         {
@@ -34632,8 +34645,8 @@
           "signature": "(condition: bool) -> Truth",
           "source_location": {
             "column": 0,
-            "end_line": 482,
-            "start_line": 481
+            "end_line": 505,
+            "start_line": 504
           }
         },
         {
@@ -34661,8 +34674,8 @@
           "signature": "(predicate: ExpectedPredicate, actual: SemanticChangeBatch) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 508,
-            "start_line": 491
+            "end_line": 531,
+            "start_line": 514
           }
         },
         {
@@ -34690,8 +34703,8 @@
           "signature": "(predicate: ExpectedPredicate, item: ObservedField) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 544,
-            "start_line": 517
+            "end_line": 569,
+            "start_line": 540
           }
         },
         {
@@ -34725,8 +34738,8 @@
           "signature": "(predicate: ExpectedPredicate, delta: SemanticDelta, indexes: list[int]) -> _Judged",
           "source_location": {
             "column": 0,
-            "end_line": 582,
-            "start_line": 553
+            "end_line": 607,
+            "start_line": 578
           }
         },
         {
@@ -34754,8 +34767,8 @@
           "signature": "(predicate: ExpectedPredicate, delta: SemanticDelta) -> Truth | None",
           "source_location": {
             "column": 0,
-            "end_line": 606,
-            "start_line": 591
+            "end_line": 631,
+            "start_line": 616
           }
         },
         {
@@ -34783,8 +34796,31 @@
           "signature": "(predicate: ExpectedPredicate, value: Any) -> Truth | None",
           "source_location": {
             "column": 0,
-            "end_line": 623,
-            "start_line": 615
+            "end_line": 647,
+            "start_line": 640
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_difference",
+          "parameters": [
+            {
+              "annotation": "SemanticDelta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "delta"
+            }
+          ],
+          "qualified_name": "_difference",
+          "return_annotation": "Fraction | None",
+          "signature": "(delta: SemanticDelta) -> Fraction | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 660,
+            "start_line": 656
           }
         },
         {
@@ -34818,8 +34854,8 @@
           "signature": "(branch_id: str, predicate_ids: tuple[str, ...], judged: dict[str, _Judged]) -> BranchResult",
           "source_location": {
             "column": 0,
-            "end_line": 662,
-            "start_line": 632
+            "end_line": 699,
+            "start_line": 669
           }
         },
         {
@@ -34859,8 +34895,8 @@
           "signature": "(expected: ExpectedEffectSnapshot, actual: SemanticChangeBatch, judged: dict[str, _Judged], matched: tuple[str, ...]) -> tuple[SemanticDelta, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 690,
-            "start_line": 671
+            "end_line": 727,
+            "start_line": 708
           }
         },
         {
@@ -34887,15 +34923,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "unexpected"
+            },
+            {
+              "annotation": "SemanticChangeBatch",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "actual"
             }
           ],
           "qualified_name": "_status",
           "return_annotation": "EffectStatus",
-          "signature": "(branches: tuple[BranchResult, ...], judged: dict[str, _Judged], unexpected: tuple[SemanticDelta, ...]) -> EffectStatus",
+          "signature": "(branches: tuple[BranchResult, ...], judged: dict[str, _Judged], unexpected: tuple[SemanticDelta, ...], actual: SemanticChangeBatch) -> EffectStatus",
           "source_location": {
             "column": 0,
-            "end_line": 715,
-            "start_line": 699
+            "end_line": 756,
+            "start_line": 736
           }
         },
         {
@@ -34917,8 +34959,8 @@
           "signature": "(unexpected: tuple[SemanticDelta, ...]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 731,
-            "start_line": 724
+            "end_line": 772,
+            "start_line": 765
           }
         }
       ]
@@ -71074,7 +71116,7 @@
       "module": "ai_game_player.localized_change",
       "path": "src/ai_game_player/localized_change.py",
       "source_location": {
-        "end_line": 542,
+        "end_line": 546,
         "start_line": 1
       },
       "symbols": [
@@ -71251,7 +71293,7 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot) -> list[str]",
           "source_location": {
             "column": 0,
-            "end_line": 211,
+            "end_line": 215,
             "start_line": 206
           }
         },
@@ -71292,8 +71334,8 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot, changes: list[LocalizedChange], reasons: list[str]) -> LocalizedChangeBatch",
           "source_location": {
             "column": 0,
-            "end_line": 234,
-            "start_line": 220
+            "end_line": 238,
+            "start_line": 224
           }
         },
         {
@@ -71339,8 +71381,8 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot, changes: tuple[LocalizedChange, ...], status: BatchStatus, reasons: list[str]) -> LocalizedChangeBatch",
           "source_location": {
             "column": 0,
-            "end_line": 252,
-            "start_line": 243
+            "end_line": 256,
+            "start_line": 247
           }
         },
         {
@@ -71362,8 +71404,8 @@
           "signature": "(element: ElementSnapshot) -> tuple",
           "source_location": {
             "column": 0,
-            "end_line": 277,
-            "start_line": 261
+            "end_line": 281,
+            "start_line": 265
           }
         },
         {
@@ -71385,8 +71427,8 @@
           "signature": "(text: str | None) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 287,
-            "start_line": 286
+            "end_line": 291,
+            "start_line": 290
           }
         },
         {
@@ -71414,8 +71456,8 @@
           "signature": "(old: ElementSnapshot, new: ElementSnapshot) -> tuple[float, float] | None",
           "source_location": {
             "column": 0,
-            "end_line": 313,
-            "start_line": 296
+            "end_line": 317,
+            "start_line": 300
           }
         },
         {
@@ -71437,8 +71479,8 @@
           "signature": "(scores: list[tuple[float, float]]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 322
+            "end_line": 333,
+            "start_line": 326
           }
         },
         {
@@ -71466,8 +71508,8 @@
           "signature": "(olds: list[ElementSnapshot], news: list[ElementSnapshot]) -> tuple[dict[int, int], set[int], set[int]]",
           "source_location": {
             "column": 0,
-            "end_line": 381,
-            "start_line": 338
+            "end_line": 385,
+            "start_line": 342
           }
         },
         {
@@ -71495,8 +71537,8 @@
           "signature": "(snapshot: ChangeSnapshot, element: ElementSnapshot) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 391,
-            "start_line": 390
+            "end_line": 395,
+            "start_line": 394
           }
         },
         {
@@ -71536,8 +71578,8 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot, old: ElementSnapshot, new: ElementSnapshot) -> list[LocalizedChange]",
           "source_location": {
             "column": 0,
-            "end_line": 441,
-            "start_line": 400
+            "end_line": 445,
+            "start_line": 404
           }
         },
         {
@@ -71577,8 +71619,8 @@
           "signature": "(kind: ChangeKind, snapshot: ChangeSnapshot, element: ElementSnapshot, is_before: bool) -> LocalizedChange",
           "source_location": {
             "column": 0,
-            "end_line": 478,
-            "start_line": 450
+            "end_line": 482,
+            "start_line": 454
           }
         },
         {
@@ -71606,8 +71648,8 @@
           "signature": "(before: ChangeSnapshot, after: ChangeSnapshot) -> LocalizedChange",
           "source_location": {
             "column": 0,
-            "end_line": 502,
-            "start_line": 487
+            "end_line": 506,
+            "start_line": 491
           }
         },
         {
@@ -71635,8 +71677,8 @@
           "signature": "(snapshot: ChangeSnapshot, bbox: tuple[int, int, int, int]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 520,
-            "start_line": 511
+            "end_line": 524,
+            "start_line": 515
           }
         },
         {
@@ -71658,8 +71700,8 @@
           "signature": "(change: LocalizedChange) -> LocalizedChange",
           "source_location": {
             "column": 0,
-            "end_line": 532,
-            "start_line": 529
+            "end_line": 536,
+            "start_line": 533
           }
         },
         {
@@ -71681,8 +71723,8 @@
           "signature": "(snapshot: ChangeSnapshot) -> set[tuple[str, int | float]]",
           "source_location": {
             "column": 0,
-            "end_line": 542,
-            "start_line": 541
+            "end_line": 546,
+            "start_line": 545
           }
         }
       ]
@@ -183470,7 +183512,7 @@
       "module": "tests.test_effect_comparator",
       "path": "tests/test_effect_comparator.py",
       "source_location": {
-        "end_line": 555,
+        "end_line": 659,
         "start_line": 1
       },
       "symbols": [
@@ -183651,14 +183693,20 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "now_ns"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "profile"
             }
           ],
           "qualified_name": "run",
           "return_annotation": null,
-          "signature": "(olds, news, predicates, branches = …, covered = …, after_ref = …, receipt = …, now_ns = …)",
+          "signature": "(olds, news, predicates, branches = …, covered = …, after_ref = …, receipt = …, now_ns = …, profile = …)",
           "source_location": {
             "column": 0,
-            "end_line": 172,
+            "end_line": 173,
             "start_line": 126
           }
         },
@@ -183687,8 +183735,8 @@
           "signature": "(x, y)",
           "source_location": {
             "column": 0,
-            "end_line": 182,
-            "start_line": 181
+            "end_line": 183,
+            "start_line": 182
           }
         },
         {
@@ -183710,8 +183758,8 @@
           "signature": "(batch)",
           "source_location": {
             "column": 0,
-            "end_line": 192,
-            "start_line": 191
+            "end_line": 193,
+            "start_line": 192
           }
         },
         {
@@ -183732,8 +183780,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 290,
-            "start_line": 199
+            "end_line": 291,
+            "start_line": 200
           }
         },
         {
@@ -183755,8 +183803,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 210,
-            "start_line": 206
+            "end_line": 211,
+            "start_line": 207
           }
         },
         {
@@ -183778,8 +183826,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 222,
-            "start_line": 218
+            "end_line": 223,
+            "start_line": 219
           }
         },
         {
@@ -183801,8 +183849,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 242,
-            "start_line": 230
+            "end_line": 243,
+            "start_line": 231
           }
         },
         {
@@ -183824,8 +183872,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 262,
-            "start_line": 250
+            "end_line": 263,
+            "start_line": 251
           }
         },
         {
@@ -183847,8 +183895,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 276,
-            "start_line": 270
+            "end_line": 277,
+            "start_line": 271
           }
         },
         {
@@ -183870,8 +183918,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 290,
-            "start_line": 284
+            "end_line": 291,
+            "start_line": 285
           }
         },
         {
@@ -183892,8 +183940,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 387,
-            "start_line": 297
+            "end_line": 392,
+            "start_line": 298
           }
         },
         {
@@ -183939,8 +183987,8 @@
           "signature": "(self, olds, news, predicate, status)",
           "source_location": {
             "column": 4,
-            "end_line": 306,
-            "start_line": 304
+            "end_line": 307,
+            "start_line": 305
           }
         },
         {
@@ -183962,8 +184010,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 334,
-            "start_line": 314
+            "end_line": 335,
+            "start_line": 315
           }
         },
         {
@@ -183985,8 +184033,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 358,
-            "start_line": 342
+            "end_line": 363,
+            "start_line": 343
           }
         },
         {
@@ -184008,8 +184056,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 371,
-            "start_line": 366
+            "end_line": 376,
+            "start_line": 371
           }
         },
         {
@@ -184031,8 +184079,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 387,
-            "start_line": 379
+            "end_line": 392,
+            "start_line": 384
           }
         },
         {
@@ -184053,8 +184101,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 429,
-            "start_line": 394
+            "end_line": 434,
+            "start_line": 399
           }
         },
         {
@@ -184076,8 +184124,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 413,
-            "start_line": 401
+            "end_line": 418,
+            "start_line": 406
           }
         },
         {
@@ -184099,8 +184147,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 429,
-            "start_line": 421
+            "end_line": 434,
+            "start_line": 426
           }
         },
         {
@@ -184121,8 +184169,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 551,
-            "start_line": 436
+            "end_line": 655,
+            "start_line": 441
           }
         },
         {
@@ -184144,8 +184192,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 474,
-            "start_line": 443
+            "end_line": 479,
+            "start_line": 448
           }
         },
         {
@@ -184167,8 +184215,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 503,
-            "start_line": 482
+            "end_line": 508,
+            "start_line": 487
           }
         },
         {
@@ -184190,8 +184238,77 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 551,
-            "start_line": 511
+            "end_line": 556,
+            "start_line": 516
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_truncated_or_dropped_observation_is_held",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GateTest.test_truncated_or_dropped_observation_is_held",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 598,
+            "start_line": 564
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unlisted_conflict_blocks_match_and_unrelated",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GateTest.test_unlisted_conflict_blocks_match_and_unrelated",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 625,
+            "start_line": 606
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_mixed_numbers_and_text_in_numeric_slots",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GateTest.test_mixed_numbers_and_text_in_numeric_slots",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 655,
+            "start_line": 633
           }
         }
       ]
