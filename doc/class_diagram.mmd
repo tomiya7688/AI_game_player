@@ -672,6 +672,40 @@ classDiagram
         +_probe()
         +_lookup_registration()
     }
+    class ClickPointResolution {
+        +to_dict()
+    }
+    class SessionSignals {
+    }
+    class RuleState {
+    }
+    class ConditionState {
+    }
+    class RuleJudgement {
+    }
+    class ConditionDecision {
+        +to_journal_event()
+    }
+    str <|-- ConditionAction
+    Enum <|-- ConditionAction
+    class ConditionAction {
+    }
+    str <|-- ConditionKind
+    Enum <|-- ConditionKind
+    class ConditionKind {
+    }
+    class MatchResult {
+    }
+    class ConditionSpec {
+    }
+    class ConditionRule {
+    }
+    class ConditionList {
+    }
+    ValueError <|-- ConditionListError
+    class ConditionListError {
+        +__init__()
+    }
     class AppConfig {
     }
     class ConfigStore {
@@ -809,6 +843,22 @@ classDiagram
         +__init__()
         +publish()
         +discard()
+    }
+    str <|-- Truth
+    Enum <|-- Truth
+    class Truth {
+    }
+    str <|-- EffectStatus
+    Enum <|-- EffectStatus
+    class EffectStatus {
+    }
+    class PredicateResult {
+    }
+    class BranchResult {
+    }
+    class EffectComparisonBatch {
+    }
+    class _Judged {
     }
     class GamePlayerEngine {
         +__init__()
@@ -1564,6 +1614,11 @@ classDiagram
         +register()
         +require()
         +declared_names()
+    }
+    class KeyTimingProfile {
+        +__post_init__()
+    }
+    class KeyPlan {
     }
     class KnowledgeStore {
         +__init__()
@@ -3609,6 +3664,10 @@ classDiagram
         +_execute_click()
         +_post_click()
         +_execute_key()
+        +_run_key_plan()
+        +_press_and_release()
+        +_virtual_key()
+        +_now()
         +_key_down()
         +_key_up()
         +_mouse_down()

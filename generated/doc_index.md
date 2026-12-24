@@ -103,6 +103,9 @@
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
 | [`doc/design/issue-173-evaluation-runner.md`](../doc/design/issue-173-evaluation-runner.md) | Issue 173 Candidate Evaluation Runner 設計と検証 | Issue 170のChallengerArtifact（Champion=parentとChallenger）を同じ症例で採点し、対象の改善・回帰・latency/資源を分けて測る。 | #37（兄弟: #170 Challenger Update、#171 Promotion Gate）。最終確認日: 2026-12-22。prototypeを採点する専用Evaluatorは#900（[設計](issue-900-prototype-evaluator.md)）。 | - |
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
+| [`doc/design/issue-384-condition-list.md`](../doc/design/issue-384-condition-list.md) | Issue 384 Condition List Core: 終了・再起動ルールを versioned list として評価する | 範囲外: 曖昧画面の認識本体（385）、プロセス起動・再起動本体（386）、GUI エディタ（387）、SafetyGuard、ファイルの読み書き、ネットワーク送信。 | - | - |
+| [`doc/design/issue-391-timed-keys.md`](../doc/design/issue-391-timed-keys.md) | Issue 391 キー入力を時間構造つきで実行する | これまでのWindowsInputExecutorは、hold_secondsが無いとキーを押した直後に離していました。 | #388 | 2026-12-24 |
+| [`doc/design/issue-392-click-target.md`](../doc/design/issue-392-click-target.md) | Issue 392 クリック候補を操作可能領域として扱う Click Target Resolver（最初のスライス） | ボタンを認識した後に、機械的に矩形中央を押すのではなく、領域の内側の安全な位置を一点選ぶ土台を作る。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
@@ -120,10 +123,12 @@
 | [`doc/design/issue-683-outcome-snapshot.md`](../doc/design/issue-683-outcome-snapshot.md) | Issue 683 変更前後の観測参照・要素・coverageを不変Snapshotへ正規化する | 操作の前後を比べる時に、「どの画面を、いつ、どこまで見て比べたか」を型で固定します。 | - | - |
 | [`doc/design/issue-684-localized-change.md`](../doc/design/issue-684-localized-change.md) | Issue 684 局所要素の対応付けとBefore/After差分を固定規則で返す | 賢者ミスクが操作の後に「画面のどこが変わったか」を、見えた事実だけで言えるようにします。 | - | - |
 | [`doc/design/issue-685-expected-effect.md`](../doc/design/issue-685-expected-effect.md) | Issue 685 操作前の予測（Before仮説）を不変のExpectedEffectSnapshotとして固定する | 賢者ミスクが「次に何が起きると思ったか」を、操作の前に固定します。 | - | - |
+| [`doc/design/issue-686-effect-comparator.md`](../doc/design/issue-686-effect-comparator.md) | Issue 686 期待と実結果の比較を6状態の決定表で返す | 賢者ミスクが「思ったとおりになったか」を、操作の前に言ったことだけで答えられるようにします。 | - | - |
 | [`doc/design/issue-695-core-ipc.md`](../doc/design/issue-695-core-ipc.md) | core-ipc/v1の厳密codec（Issue 695） | 人間の「止めて」という声が、壊れた入力や古い指示と混ざらず、確実に届くための土台です。 | - | - |
 | [`doc/design/issue-696-runtime-state.md`](../doc/design/issue-696-runtime-state.md) | 停止を最優先にするCoreの純粋状態機械（Issue 696） | 人間の「止めて」が、古い指示や重複した通知に負けないようにする土台です。 | - | - |
 | [`doc/design/issue-697-ipc-named-pipe.md`](../doc/design/issue-697-ipc-named-pipe.md) | 制御用と停止用のローカルNamed Pipe（Issue 697） | 人間の「止めて」がCoreへ届くための土台です。 | - | - |
 | [`doc/design/issue-698-ipc-auth.md`](../doc/design/issue-698-ipc-auth.md) | 非公開bootstrapと役割別・系統別の相互認証（Issue 698） | 人間の「止めて」と「始めて」を、正しい相手からだけ受け取るための土台です。 | - | - |
+| [`doc/design/issue-699-rust-runtime.md`](../doc/design/issue-699-rust-runtime.md) | 停止を優先する常駐Core（Issue 699） | 人間の「止めて」を、ほかの指示の渋滞や固まった処理より先に効かせます。 | - | - |
 | [`doc/design/issue-705-input-broker.md`](../doc/design/issue-705-input-broker.md) | Issue 705 実入力のBroker/Guardian・台帳の生存・Stop順序 | 結論は次のとおりです。 | - | - |
 | [`doc/design/issue-714-benchmark-manifest.md`](../doc/design/issue-714-benchmark-manifest.md) | Issue 714 能力評価Manifestと比較集計器 | 賢者ミスクの能力を測るとき、比較の条件を結果の後から変えられないようにします。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
