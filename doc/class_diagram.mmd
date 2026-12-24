@@ -810,6 +810,22 @@ classDiagram
         +publish()
         +discard()
     }
+    str <|-- Truth
+    Enum <|-- Truth
+    class Truth {
+    }
+    str <|-- EffectStatus
+    Enum <|-- EffectStatus
+    class EffectStatus {
+    }
+    class PredicateResult {
+    }
+    class BranchResult {
+    }
+    class EffectComparisonBatch {
+    }
+    class _Judged {
+    }
     class GamePlayerEngine {
         +__init__()
         +step()

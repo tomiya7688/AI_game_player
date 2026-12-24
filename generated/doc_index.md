@@ -118,6 +118,7 @@
 | [`doc/design/issue-683-outcome-snapshot.md`](../doc/design/issue-683-outcome-snapshot.md) | Issue 683 変更前後の観測参照・要素・coverageを不変Snapshotへ正規化する | 操作の前後を比べる時に、「どの画面を、いつ、どこまで見て比べたか」を型で固定します。 | - | - |
 | [`doc/design/issue-684-localized-change.md`](../doc/design/issue-684-localized-change.md) | Issue 684 局所要素の対応付けとBefore/After差分を固定規則で返す | 賢者ミスクが操作の後に「画面のどこが変わったか」を、見えた事実だけで言えるようにします。 | - | - |
 | [`doc/design/issue-685-expected-effect.md`](../doc/design/issue-685-expected-effect.md) | Issue 685 操作前の予測（Before仮説）を不変のExpectedEffectSnapshotとして固定する | 賢者ミスクが「次に何が起きると思ったか」を、操作の前に固定します。 | - | - |
+| [`doc/design/issue-686-effect-comparator.md`](../doc/design/issue-686-effect-comparator.md) | Issue 686 期待と実結果の比較を6状態の決定表で返す | 賢者ミスクが「思ったとおりになったか」を、操作の前に言ったことだけで答えられるようにします。 | - | - |
 | [`doc/design/issue-695-core-ipc.md`](../doc/design/issue-695-core-ipc.md) | core-ipc/v1の厳密codec（Issue 695） | 人間の「止めて」という声が、壊れた入力や古い指示と混ざらず、確実に届くための土台です。 | - | - |
 | [`doc/design/issue-696-runtime-state.md`](../doc/design/issue-696-runtime-state.md) | 停止を最優先にするCoreの純粋状態機械（Issue 696） | 人間の「止めて」が、古い指示や重複した通知に負けないようにする土台です。 | - | - |
 | [`doc/design/issue-697-ipc-named-pipe.md`](../doc/design/issue-697-ipc-named-pipe.md) | 制御用と停止用のローカルNamed Pipe（Issue 697） | 人間の「止めて」がCoreへ届くための土台です。 | - | - |
