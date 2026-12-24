@@ -1037,14 +1037,20 @@ class ExpectimaxPlannerTests(unittest.TestCase):
             ):
                 worker = threading.Thread(target=run)
                 worker.start()
-                self.assertTrue(started_process.wait(1))
+                # 子プロセスの起動は負荷で遅れうるため、実時間の短い上限にはしない。
+                self.assertTrue(started_process.wait(30))
                 before = time.monotonic()
                 if rearm:
                     controller.start()
                 else:
                     controller.stop()
-                self.assertLess(time.monotonic() - before, 0.1)
-                worker.join(1)
+                # 挙動の検査: stop/rearm は子のモデル呼出し(2秒sleep)の完了を待たずに返る。
+                # 返った時点で子はまだ稼働中(完了・解放されていない)であるべき。
+                self.assertTrue(created)
+                self.assertTrue(all(process.poll() is None for process in created))
+                # 実時間の閾値ではなく、固まり防止の大きい上限(30秒)だけで確認する。
+                self.assertLess(time.monotonic() - before, 30)
+                worker.join(30)
                 self.assertFalse(worker.is_alive())
                 self.assertEqual(results[0].reason, "stopped_or_rearmed")
                 self.assertIsNone(results[0].selected_action_id)
