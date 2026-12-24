@@ -118,7 +118,7 @@ choose_exploration(
 | allowed/safe candidateだけを探索する | `test_unsafe_or_disallowed_candidates_are_never_chosen`（BLOCK、SUSPICIOUS、allowed外、dangerous、低reliability、safety欠損、スコア窓外を多数のseedで確認） |
 | repetition/no-effectで探索を増やせる | `test_repeated_failure_enables_exploration_only_with_trigger` |
 | progress/high-riskで探索を減らせる | `test_stable_progress_and_high_risk_suppress_exploration` |
-| randomized tie-breakまたはweighted samplingを実装できる | `test_weighted_sampling_reaches_alternative_safe_action` |
+| randomized tie-breakまたはweighted samplingを実装できる | `test_weighted_sampling_reaches_each_alternative`（窓内の代替BとCの両方に届く） |
 | Advancedでepsilon/temperature/score window等を調整できる | 残件（今回は表定数のみ） |
 | exploration reason/seed/policy versionをJournalへ残せる | `test_result_reports_reason_seed_and_policy_version` |
 | #419/#409へexploration outcomeを返せる | 残件（結果型は返却に使える形だが接続は未実装） |
