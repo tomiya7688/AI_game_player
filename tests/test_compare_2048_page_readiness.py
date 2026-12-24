@@ -6,6 +6,11 @@ from unittest.mock import patch
 
 from ai_game_player.screen_capture import ScreenFrame
 from tools import compare_2048_windows_planning as compare
+from tools.comparison_page_readiness import (
+    page_failure_frame,
+    page_readiness_context,
+)
+from tools.planning_failure_header import OwnedGameFailureHeader
 from tools.reference_game_2048_launcher import (
     ReferenceGame2048Launcher,
     classify_page_frame,
@@ -392,6 +397,103 @@ class RunEpisodeOrderTests(unittest.TestCase):
     def test_observation_deadline_constant_is_unchanged(self):
         self.assertEqual(compare.SCREEN_READY_TIMEOUT_SECONDS, 45.0)
         self.assertEqual(compare.PAGE_READY_TIMEOUT_SECONDS, 60.0)
+
+
+# {
+#   "責務": {"PageReadinessDiagnosticsTests": "期限切れの原因を切り分ける診断(Issue #1111)を検証する"},
+#   "フィールド": {}
+# }
+class PageReadinessDiagnosticsTests(unittest.TestCase):
+    # {
+    #   "責務": {"probed_launcher": "fake captureで1回probeしたlauncherを返す"},
+    #   "処理": ["GDIへ落ちた経路を持つfake captureを作る", "実launcherのprobe_page_renderを呼ぶ"],
+    #   "引数": {},
+    #   "戻り値": {"pair": "[launcher, probe結果]"}
+    # }
+    def probed_launcher(self):
+        launcher = ReferenceGame2048Launcher.__new__(ReferenceGame2048Launcher)
+        launcher.browser = SimpleNamespace(window_info=SimpleNamespace(handle=77))
+        capture = SimpleNamespace(
+            capture=lambda handle: BLANK,
+            last_capture_backend="gdi",
+            last_gdi_method="bitblt",
+            last_backend_failure_reason="wgc_timeout",
+            last_backend_error="NativeRuntimeError: detail",
+        )
+        return launcher, launcher.probe_page_render(capture=capture)
+
+    def test_blank_probe_records_color_and_backend(self):
+        launcher, result = self.probed_launcher()
+        self.assertEqual(result["solid_color_bgra"], "ffffffff")
+        self.assertEqual(result["capture_backend"], "gdi")
+        self.assertEqual(result["gdi_method"], "bitblt")
+        self.assertEqual(result["backend_failure_reason"], "wgc_timeout")
+        self.assertEqual(result["backend_error_type"], "NativeRuntimeError")
+        self.assertIs(launcher.page_probe_evidence[0], BLANK)
+
+    def test_wait_records_counts_and_bounded_transitions(self):
+        clock = FakeClock()
+        probe = ScriptedProbe(["blank", "not_ready"] * 20 + ["blank"])
+        result = compare.wait_for_comparison_page_ready(
+            probe, 30.0, clock=clock, sleep=clock.sleep, poll_seconds=1.0
+        )
+        self.assertEqual(result["probe_count"], 31)
+        self.assertEqual(sum(result["state_counts"].values()), 31)
+        self.assertEqual(len(result["transitions"]), 8)
+        self.assertEqual(result["transitions"][1]["elapsed_ms"], 1000.0)
+
+    def test_context_isolates_unavailable_items(self):
+        launcher = SimpleNamespace(
+            window_info=SimpleNamespace(handle=5),
+            browser_process=SimpleNamespace(pid=9, poll=lambda: None),
+            server=SimpleNamespace(page_response_summary=lambda: "ok=1"),
+        )
+        context = page_readiness_context(
+            launcher, window_snapshot=lambda handle, pid: {"hwnd": handle, "pid": pid}
+        )
+        self.assertEqual(context["window"], {"hwnd": 5, "pid": 9})
+        self.assertEqual(context["page_responses"], "ok=1")
+        self.assertIsNone(context["browser_exit_code"])
+        self.assertEqual(context["server_resources"]["error_type"], "AttributeError")
+
+    def test_timeout_keeps_context_and_original_failure(self):
+        result, _, _ = RunEpisodeOrderTests().run_fake("cycling", [BLANK], timeout=0.0)
+        self.assertIn("server_resources", result["page_ready"]["context"])
+        self.assertEqual(
+            result["failure"]["message"], "comparison page readiness deadline expired"
+        )
+
+    def test_probe_frame_produces_failure_header(self):
+        launcher, _ = self.probed_launcher()
+        frame, reference = page_failure_frame(SimpleNamespace(launcher=launcher))
+        lines = []
+        header = OwnedGameFailureHeader(
+            enabled=True, provider="planner", seed=479, write_line=lines.append
+        )
+        with patch.object(header, "_owned_target", lambda episode: (77, 9)):
+            result = header.emit(
+                SimpleNamespace(),
+                failed=True,
+                frame=frame,
+                crop_bbox=compare.preflight_failure_bbox(frame),
+                capture_diagnostics=reference,
+            )
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["capture"]["backend"], "gdi")
+
+    def test_header_without_frame_reports_frame_not_captured(self):
+        header = OwnedGameFailureHeader(
+            enabled=True, provider="planner", seed=479, write_line=lambda line: None
+        )
+        with patch.object(header, "_owned_target", lambda episode: (77, 9)):
+            result = header.emit(
+                SimpleNamespace(),
+                failed=True,
+                frame=None,
+                crop_bbox=None,
+                capture_diagnostics={},
+            )
+        self.assertEqual(result["reason"], "frame_not_captured")
 
 
 if __name__ == "__main__":

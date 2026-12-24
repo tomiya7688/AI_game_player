@@ -84,8 +84,10 @@ class OwnedGameFailureHeader:
                 or getattr(episode, "_safety_rearmed", True) is not False
             ):
                 raise ValueError("ownership_unverified")
+            # frameを持たない失敗と、frameの中身が不正な失敗を分けて残す。
+            if frame is None:
+                raise ValueError("frame_not_captured")
             self._validate_frame(frame)
-            assert frame is not None
             crop = self._validate_crop(frame, crop_bbox, diagnostic_scope)
             capture = self._capture_reference(frame, capture_diagnostics)
             png = self._encode_png(frame, crop)
@@ -136,6 +138,7 @@ class OwnedGameFailureHeader:
             if reason not in {
                 "ownership_unverified",
                 "invalid_frame",
+                "frame_not_captured",
                 "invalid_crop",
                 "invalid_capture_reference",
                 "png_size_limit",

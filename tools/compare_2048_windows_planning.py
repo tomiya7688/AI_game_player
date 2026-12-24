@@ -27,6 +27,13 @@ from ai_game_player.planning_outcome import PlanningOutcome
 from ai_game_player.run_control import ExecutionCancelled
 from ai_game_player.screen_capture import ScreenFrame
 from tools.browser_probe_support import new_probe_directory, publish_validation_report
+from tools.comparison_page_readiness import (
+    PAGE_READY_CAPTURE_FAILURE_LIMIT,  # noqa: F401
+    page_failure_frame,
+    page_probe_for,
+    page_readiness_context,
+    wait_for_comparison_page_ready,
+)
 from tools.planning_comparison_source import source_fingerprint
 from tools.planning_resource_monitor import PlanningResourceMonitor
 from tools.planning_failure_header import OwnedGameFailureHeader
@@ -47,78 +54,6 @@ PLANNER_READY_TIMEOUT_SECONDS = 30.0
 GAME_OVER_FADE_SETTLE_SECONDS = 2.0
 # 描画準備待ちの上限。初回観測の期限SCREEN_READY_TIMEOUT_SECONDSとは別枠で、それを消費しない。
 PAGE_READY_TIMEOUT_SECONDS = 60.0
-PAGE_READY_POLL_SECONDS = 0.25
-# 連続してこの回数、描画済みと判定されたらreadyとする。
-PAGE_READY_CONSECUTIVE_FRAMES = 2
-# キャプチャ取得の失敗(capture_unavailable)が連続してこの回数続いたら、期限を待たずに打ち切る。
-# 値8は poll 0.25秒で約2秒。WGCの起動直後の一時的な取得失敗は許容する。
-PAGE_READY_CAPTURE_FAILURE_LIMIT = 8
-
-
-# {
-#   "責務": {"page_probe_for": "episodeのlauncherが持つ入力なしの描画probeを返す"},
-#   "処理": ["launcher.probe_page_render（所有windowの生frame標本だけを見る）を探す", "無ければNoneを返す"],
-#   "引数": {"episode": "比較episode"},
-#   "戻り値": {"probe": "引数なしで状態dictを返す関数。使えない環境ではNone"}
-# }
-def page_probe_for(episode):
-    probe = getattr(getattr(episode, "launcher", None), "probe_page_render", None)
-    return probe if callable(probe) else None
-
-
-# {
-#   "責務": {"wait_for_comparison_page_ready": "初回観測の前に、描画準備を入力なしで待つ"},
-#   "処理": [
-#     "probeを一定間隔で呼び、probe直後の時刻を取る",
-#     "capture_unavailableがPAGE_READY_CAPTURE_FAILURE_LIMIT回連続したらcapture_unavailableで戻る(期限を待たない)",
-#     "描画済みがPAGE_READY_CONSECUTIVE_FRAMES回連続し、かつprobe直後の時刻が期限より前ならreadyで戻る",
-#     "期限以上ならtimeoutで戻る(期限後に得た連続成功もtimeout)。観測の期限は消費せず、例外は出さない",
-#     "それ以外は次のprobeまでpoll_seconds待つ"
-#   ],
-#   "引数": {
-#     "probe": "引数なしで状態dictを返す関数",
-#     "deadline_monotonic": "待ちの期限(monotonic秒)",
-#     "clock": "時計関数(テスト用に差し替え可能)",
-#     "sleep": "待ち関数(テスト用に差し替え可能)",
-#     "poll_seconds": "確認間隔"
-#   },
-#   "戻り値": {"result": "status(ready/timeout/capture_unavailable)、wait_ms、probe(直近の描画状態。failure_typeを含む)を持つdict"}
-# }
-def wait_for_comparison_page_ready(
-    probe,
-    deadline_monotonic,
-    *,
-    clock=time.monotonic,
-    sleep=time.sleep,
-    poll_seconds=PAGE_READY_POLL_SECONDS,
-):
-    started = clock()
-    streak = 0
-    # capture_unavailableが連続した回数。別の状態を観測したら0に戻し、一時的な失敗だけを許容する。
-    capture_failures = 0
-    last = {"state": "not_probed"}
-    while True:
-        last = probe()
-        # probe完了後の時刻。期限後に得た成功をreadyにしないための判定基準。
-        now = clock()
-        state = last.get("state")
-        streak = streak + 1 if state == "rendered" else 0
-        capture_failures = capture_failures + 1 if state == "capture_unavailable" else 0
-        if capture_failures >= PAGE_READY_CAPTURE_FAILURE_LIMIT:
-            status = "capture_unavailable"
-            break
-        if streak >= PAGE_READY_CONSECUTIVE_FRAMES and now < deadline_monotonic:
-            status = "ready"
-            break
-        if now >= deadline_monotonic:
-            status = "timeout"
-            break
-        sleep(poll_seconds)
-    return {
-        "status": status,
-        "wait_ms": round((clock() - started) * 1000, 3),
-        "probe": last,
-    }
 
 
 def planner_search_budget(episode):
@@ -369,6 +304,8 @@ def run_episode(
             if page_probe is not None
             else {"status": "not_applicable", "wait_ms": 0.0}
         )
+        if result["page_ready"]["status"] in {"timeout", "capture_unavailable"}:
+            result["page_ready"]["context"] = page_readiness_context(episode.launcher)
         if result["page_ready"]["status"] == "timeout":
             raise RuntimeError("comparison page readiness deadline expired")
         if result["page_ready"]["status"] == "capture_unavailable":
@@ -670,6 +607,8 @@ def run_episode(
                     failure_frame, failure_capture, failure_state = snapshot()
                 except Exception:
                     pass
+        if save_failure_evidence and phase == "page_readiness":
+            failure_frame, failure_capture = page_failure_frame(episode)
         result["failure_observation"] = failure_state
         result["failure_header"] = failure_header.emit(
             episode,
@@ -842,6 +781,7 @@ def comparison_summary(result):
         "hold_rate": result.get("hold_rate"),
         "all_attempts_held": result.get("all_attempts_held", False),
         "attempt_profile": result.get("attempt_profile"),
+        "page_ready": result.get("page_ready"),
         "planner_readiness": result.get("planner_readiness"),
         "attempt_records": result.get("attempt_records", [])[-60:],
         "latency_ms": result.get("latency_ms"),
