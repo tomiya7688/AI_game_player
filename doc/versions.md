@@ -1,3 +1,7 @@
+## 2026-12-25 共通の積極度(0..100)を各Adapterの更新量・探索幅の上限へ写す純粋な関数を追加（Issue #426）
+
+- `adaptation_aggressiveness.py`で0..100の`AggressivenessSetting`（既定50=Balanced）を検証し、`map_to_bounds`で更新量上限（最大0.3）・証拠数の下限（10以上）・更新間隔・#427の`SearchPlan`へ単調に写す。`AdapterBounds`と`diagnostic`で安全上限を超えない値と写像内容を示す。`SearchPlan.from_aggressiveness`を再利用し式は重複させない。Adapterへの接続、per-game/per-componentの保存（#279）、UI sliderは未実装。値は初期値で、実ゲームでの効果は未確認。[設計](design/issue-426-aggressiveness.md)。
+
 ## 2026-12-25 終了・再起動の行動を安全に実行するTransition Executorを追加（Issue #386）
 
 - `session_transition_executor.py`で`COMPLETE` / `STOP` / `RESTART_SESSION` / `RESTART_APP`を実行する状態遷移を追加し、入力の解放とSessionの終了を確認してからprocess操作へ進み、対象を再検証してから入力を許可する。再起動には回数と時間の予算がある。実process・実window・実入力のAdapter、Launch Profileの保存、`GameSessionController`への接続は未実装。試験はfakeだけ。[設計](design/issue-386-transition-actions.md)。
