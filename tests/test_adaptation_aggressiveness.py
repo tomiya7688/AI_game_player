@@ -5,7 +5,17 @@ from ai_game_player import adaptation_aggressiveness as adaptation
 from ai_game_player import challenger_search as search
 
 
+# {
+#   "責務": ["AdaptationAggressivenessTest: 積極度の写像・安全上限・fail-closedを決定的に確かめる"],
+#   "フィールド": []
+# }
 class AdaptationAggressivenessTest(unittest.TestCase):
+    # {
+    #   "責務": ["bounds: 試験用の積極度から上限の組を作る"],
+    #   "処理": ["既定の資源費用と指定の評価回数で map_to_bounds を呼ぶ"],
+    #   "引数": ["percent: 0..100の積極度, max_evaluations: 評価回数の予算"],
+    #   "戻り値": ["AdapterBounds"]
+    # }
     def bounds(
         self, percent: float, *, max_evaluations: int = 99
     ) -> adaptation.AdapterBounds:
