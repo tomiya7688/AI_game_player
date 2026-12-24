@@ -125567,6 +125567,19 @@
           "level": 0,
           "line": 10,
           "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "contextlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
           "module": "math",
           "names": [
             {
@@ -125578,7 +125591,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "threading",
           "names": [
@@ -125591,7 +125604,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [],
           "module": "time",
           "names": [
@@ -125604,7 +125617,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [],
           "module": "collections.abc",
           "names": [
@@ -125617,7 +125630,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [],
           "module": "uuid",
           "names": [
@@ -125630,7 +125643,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.condition_list_model"
@@ -125646,7 +125659,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 17,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.session_transition_model"
@@ -125711,7 +125724,7 @@
       "module": "ai_game_player.session_transition_executor",
       "path": "src/ai_game_player/session_transition_executor.py",
       "source_location": {
-        "end_line": 529,
+        "end_line": 545,
         "start_line": 1
       },
       "symbols": [
@@ -125733,8 +125746,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 44,
-            "start_line": 41
+            "end_line": 45,
+            "start_line": 42
           }
         },
         {
@@ -125762,8 +125775,8 @@
           "signature": "(self, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 44,
-            "start_line": 42
+            "end_line": 45,
+            "start_line": 43
           }
         },
         {
@@ -125782,8 +125795,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 67,
-            "start_line": 59
+            "end_line": 68,
+            "start_line": 60
           }
         },
         {
@@ -125817,8 +125830,8 @@
           "signature": "(self, action: ConditionAction, rule_id: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 67,
-            "start_line": 60
+            "end_line": 68,
+            "start_line": 61
           }
         },
         {
@@ -125837,8 +125850,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 529,
-            "start_line": 82
+            "end_line": 545,
+            "start_line": 83
           }
         },
         {
@@ -125914,8 +125927,8 @@
           "signature": "(self, *, profile_id: str, profiles: LaunchProfileStore, input_gate: InputGate, session: SessionAdapter, processes: ProcessAdapter, windows: WindowAdapter, journal: TransitionJournal, budget: RestartBudget | None = …, clock: Callable[[], float] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 89
+            "end_line": 117,
+            "start_line": 90
           }
         },
         {
@@ -125939,8 +125952,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 120,
-            "start_line": 119
+            "end_line": 121,
+            "start_line": 120
           }
         },
         {
@@ -125962,8 +125975,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 131,
-            "start_line": 128
+            "end_line": 132,
+            "start_line": 129
           }
         },
         {
@@ -125985,8 +125998,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 148,
-            "start_line": 139
+            "end_line": 149,
+            "start_line": 140
           }
         },
         {
@@ -126020,8 +126033,8 @@
           "signature": "(self, action: ConditionAction | None, rule_id: str | None) -> TransitionResult",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 156
+            "end_line": 173,
+            "start_line": 157
           }
         },
         {
@@ -126049,8 +126062,8 @@
           "signature": "(self, run: _Run) -> TransitionResult",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 180
+            "end_line": 194,
+            "start_line": 181
           }
         },
         {
@@ -126078,8 +126091,8 @@
           "signature": "(self, run: _Run) -> TransitionResult",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 197
+            "end_line": 216,
+            "start_line": 202
           }
         },
         {
@@ -126107,8 +126120,8 @@
           "signature": "(self, run: _Run) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 249,
-            "start_line": 220
+            "end_line": 254,
+            "start_line": 225
           }
         },
         {
@@ -126136,8 +126149,8 @@
           "signature": "(self, run: _Run) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 258
+            "end_line": 302,
+            "start_line": 263
           }
         },
         {
@@ -126171,8 +126184,8 @@
           "signature": "(self, run: _Run, profile: LaunchProfile) -> tuple[ProcessRef, WindowRef]",
           "source_location": {
             "column": 4,
-            "end_line": 313,
-            "start_line": 304
+            "end_line": 320,
+            "start_line": 311
           }
         },
         {
@@ -126206,8 +126219,8 @@
           "signature": "(self, run: _Run, profile: LaunchProfile) -> tuple[ProcessRef, WindowRef]",
           "source_location": {
             "column": 4,
-            "end_line": 346,
-            "start_line": 322
+            "end_line": 353,
+            "start_line": 329
           }
         },
         {
@@ -126247,8 +126260,8 @@
           "signature": "(self, run: _Run, profile: LaunchProfile, process: ProcessRef) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 396,
-            "start_line": 355
+            "end_line": 405,
+            "start_line": 362
           }
         },
         {
@@ -126288,8 +126301,8 @@
           "signature": "(self, profile: LaunchProfile, process: ProcessRef, window: WindowRef) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 414,
-            "start_line": 405
+            "end_line": 423,
+            "start_line": 414
           }
         },
         {
@@ -126323,8 +126336,8 @@
           "signature": "(self, run: _Run, phase: str) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 430,
-            "start_line": 423
+            "end_line": 439,
+            "start_line": 432
           }
         },
         {
@@ -126346,8 +126359,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 449,
-            "start_line": 439
+            "end_line": 458,
+            "start_line": 448
           }
         },
         {
@@ -126381,8 +126394,8 @@
           "signature": "(self, run: _Run, reason: str) -> TransitionResult",
           "source_location": {
             "column": 4,
-            "end_line": 474,
-            "start_line": 457
+            "end_line": 490,
+            "start_line": 466
           }
         },
         {
@@ -126404,8 +126417,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 487,
-            "start_line": 482
+            "end_line": 503,
+            "start_line": 498
           }
         },
         {
@@ -126451,8 +126464,8 @@
           "signature": "(self, run: _Run, status: TransitionStatus, reason: str, armed: bool = …) -> TransitionResult",
           "source_location": {
             "column": 4,
-            "end_line": 505,
-            "start_line": 495
+            "end_line": 521,
+            "start_line": 511
           }
         },
         {
@@ -126498,8 +126511,8 @@
           "signature": "(self, run: _Run, phase: str, status: str, reason: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 529,
-            "start_line": 513
+            "end_line": 545,
+            "start_line": 529
           }
         }
       ]
@@ -320601,7 +320614,7 @@
       "module": "tests.test_session_transition",
       "path": "tests/test_session_transition.py",
       "source_location": {
-        "end_line": 521,
+        "end_line": 581,
         "start_line": 1
       },
       "symbols": [
@@ -321516,7 +321529,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 517,
+            "end_line": 577,
             "start_line": 218
           }
         },
@@ -322026,6 +322039,150 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_interrupt_at_first_record_disarms",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TransitionExecutorTest.test_interrupt_at_first_record_disarms",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 487,
+            "start_line": 478
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_interrupt_after_create_ends_new_session",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TransitionExecutorTest.test_interrupt_after_create_ends_new_session",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 504,
+            "start_line": 489
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "interrupt",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "world"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "cleanup"
+            }
+          ],
+          "qualified_name": "TransitionExecutorTest.test_interrupt_after_create_ends_new_session.interrupt",
+          "return_annotation": null,
+          "signature": "(world = …, cleanup = …)",
+          "source_location": {
+            "column": 16,
+            "end_line": 495,
+            "start_line": 494
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_after_arm_blocks_and_ends_session",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TransitionExecutorTest.test_deadline_after_arm_blocks_and_ends_session",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 511,
+            "start_line": 506
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_after_identity_recheck_skips_force",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TransitionExecutorTest.test_deadline_after_identity_recheck_skips_force",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 521,
+            "start_line": 513
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unconfirmed_disarm_is_reported_and_recorded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TransitionExecutorTest.test_unconfirmed_disarm_is_reported_and_recorded",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 536,
+            "start_line": 523
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_journal_failure_blocks_restart_but_not_release",
           "parameters": [
             {
@@ -322040,8 +322197,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 485,
-            "start_line": 478
+            "end_line": 545,
+            "start_line": 538
           }
         },
         {
@@ -322063,8 +322220,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 507,
-            "start_line": 487
+            "end_line": 567,
+            "start_line": 547
           }
         },
         {
@@ -322086,8 +322243,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 517,
-            "start_line": 509
+            "end_line": 577,
+            "start_line": 569
           }
         }
       ]

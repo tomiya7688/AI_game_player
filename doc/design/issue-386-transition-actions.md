@@ -74,7 +74,7 @@ stateDiagram-v2
 ## 予算
 
 - 回数: `max_restarts`（時間幅`window_seconds`内、既定3回/600秒）と、総数`max_total_restarts`（既定10回）。最初のprocess操作より前に消費します。両方の再起動で共通です。
-- 時間: `restart_timeout_seconds`（既定120秒）。各段階の前に残り時間を確かめ、Adapterへは段階の上限と残りの短い方を渡します。
+- 時間: `restart_timeout_seconds`（既定120秒）。各段階の前と`arm`の後に残り時間を確かめ、Adapterへは段階の上限と残りの短い方を渡します。
 - 予算はExecutorが持ちます。Sessionを作り直してもExecutorは作り直さない前提です。processをまたぐ保存はしません。
 - Executorは自動で再試行しません。
 
@@ -87,6 +87,8 @@ stateDiagram-v2
 | 予算の超過、期限切れ | `failed_safe` |
 | 同一性の確認、起動、再取得、再検証の失敗 | `failed_safe`。作ったSessionは閉じます。 |
 | Adapterの例外 | 段階名だけの理由コードで`failed_safe` |
+| 失敗後の遮断を確認できない | `failed_safe`（`input_disarm_failed`）。元の理由はJournalの`disarm`段階に残します。 |
+| 割込みなどの`BaseException` | 遮断し、作ったSessionの終了を試みて再送出します。 |
 | `cancel()`（利用者の停止） | `stopped`。入力を許可しません。`reset()`まで再起動しません。 |
 | 実行中の再呼出し | `rejected`（`busy`） |
 

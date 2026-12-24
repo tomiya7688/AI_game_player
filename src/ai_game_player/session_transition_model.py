@@ -195,7 +195,7 @@ class InputGate(Protocol):
 
     # {
     #   "責務": "arm: 再検証済みの対象windowに限って入力を許可する",
-    #   "処理": "渡されたwindow以外への入力は許可しない。",
+    #   "処理": "渡されたwindow以外への入力は許可しない。短い有限時間で戻る。再起動の期限を過ぎて戻った場合、Executorは遮断してSessionを終了する。",
     #   "引数": "window: 再検証済みの対象window",
     #   "戻り値": "bool: 許可できればTrue"
     # }

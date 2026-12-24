@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import math
 import threading
 import time
@@ -173,7 +174,7 @@ class TransitionExecutor:
 
     # {
     #   "責務": "_execute_locked: 安全な解放の後に行動ごとの遷移を行う",
-    #   "処理": "行動を実行し、結果を返せず抜ける時（割込みなど。失敗処理中を含む）は、失敗状態を保持して入力を遮断し、例外はそのまま伝える。",
+    #   "処理": "行動を実行し、結果を返せず抜ける時（割込みなど。失敗処理中を含む）は、失敗状態を保持して入力を遮断し、作成したSessionの終了を試みて、例外はそのまま伝える。",
     #   "引数": "run: 実行中の状態",
     #   "戻り値": "TransitionResult: 結果"
     # }
@@ -187,6 +188,10 @@ class TransitionExecutor:
             if not returned:
                 self._halted = True
                 self._disarm()
+                if run.session_created:
+                    # 後始末中の2回目の例外で、元の例外を置き換えない。
+                    with contextlib.suppress(BaseException):
+                        self._session.end(False, "interrupted")
 
     # {
     #   "責務": "_perform: 安全な解放の後に行動ごとの遷移を行う",
@@ -293,6 +298,8 @@ class TransitionExecutor:
             self._checkpoint(run, "arm_input")
             if self._input.arm(window) is not True:
                 raise _Abort("input_arm_failed")
+            # armは上限時間を受け取らないため、復帰後に期限を確認し直す。
+            self._checkpoint(run, "arm_input")
 
     # {
     #   "責務": "_attached_target: RESTART_SESSION用に、維持する対象を確認する",
@@ -384,6 +391,8 @@ class TransitionExecutor:
         # 待つ間にPIDが再利用され得るため、強制終了の直前に再確認する。
         if self._processes.verify(profile, process) is not True:
             raise _Abort("target_identity_mismatch")
+        # 再確認の間に期限や停止要求が来た場合は、強制終了しない。
+        self._checkpoint(run, "force_terminate")
         self._processes.force_terminate(process)
         timeout = self._checkpoint(run, "wait_forced_exit")
         if (
@@ -450,27 +459,34 @@ class TransitionExecutor:
 
     # {
     #   "責務": "_stop_safely: 失敗または停止要求の後、入力を遮断した状態にする",
-    #   "処理": "入力を遮断し、作りかけのSessionを閉じる。停止要求以外は失敗状態を保持する。起動済みprocessは操作しない。",
+    #   "処理": "入力を遮断し、作りかけのSessionを閉じる。停止要求以外は失敗状態を保持する。遮断を確認できなければ理由をinput_disarm_failedにし、元の理由はJournalに残す。起動済みprocessは操作しない。",
     #   "引数": "run: 実行中の状態, reason: 理由コード",
     #   "戻り値": "TransitionResult: 停止または失敗の結果"
     # }
     def _stop_safely(self, run: _Run, reason: str) -> TransitionResult:
-        cancelled = reason == "cancelled"
-        if not cancelled:
+        if reason != "cancelled":
             self._halted = True
-        self._disarm()
+        disarmed = self._disarm()
         if run.session_created:
+            # 終了の呼出しが割り込まれても、呼出し元の後始末で重ねて呼ばない。
+            run.session_created = False
             try:
                 ended = self._session.end(False, reason) is True
             except Exception:
                 ended = False
             if not ended:
                 self._halted = True
-                self._record(run, "cleanup_session", "failed", "session_cleanup_failed")
-                return self._result(
-                    run, TransitionStatus.FAILED_SAFE, "session_cleanup_failed"
-                )
-        status = TransitionStatus.STOPPED if cancelled else TransitionStatus.FAILED_SAFE
+                reason = "session_cleanup_failed"
+                self._record(run, "cleanup_session", "failed", reason)
+        if not disarmed:
+            self._halted = True
+            self._record(run, "disarm", "failed", reason)
+            reason = "input_disarm_failed"
+        status = (
+            TransitionStatus.STOPPED
+            if reason == "cancelled"
+            else TransitionStatus.FAILED_SAFE
+        )
         return self._result(run, status, reason)
 
     # {

@@ -266,7 +266,7 @@ class TransitionExecutorTest(unittest.TestCase):
         cases = (
             ("release_all", False, "input_release_failed"),
             ("release_all", RuntimeError("x"), "input_release_failed"),
-            ("disarm", RuntimeError("x"), "input_release_failed"),
+            ("disarm", RuntimeError("x"), "input_disarm_failed"),
             ("end", False, "session_cleanup_failed"),
             ("end", RuntimeError("x"), "session_cleanup_failed"),
         )
@@ -474,6 +474,66 @@ class TransitionExecutorTest(unittest.TestCase):
             executor.execute(ConditionAction.RESTART_SESSION, "r")
         self.assertTrue(executor.halted)
         self.assertFalse(world.armed)
+
+    def test_interrupt_at_first_record_disarms(self):
+        world = World()
+        executor = build(world)
+        executor.execute(ConditionAction.RESTART_SESSION, "r")
+        self.assertTrue(world.armed)
+        world.returns["journal"] = KeyboardInterrupt()
+        with self.assertRaises(KeyboardInterrupt):
+            executor.execute(ConditionAction.STOP, "s")
+        self.assertTrue(executor.halted)
+        self.assertFalse(world.armed)
+
+    def test_interrupt_after_create_ends_new_session(self):
+        for cleanup in (True, SystemExit()):
+            with self.subTest(cleanup=cleanup):
+                world = World()
+
+                def interrupt(world=world, cleanup=cleanup):
+                    world.returns.update(verify_window=KeyboardInterrupt(), end=cleanup)
+
+                world.hooks["create"] = interrupt
+                executor = build(world)
+                with self.assertRaises(KeyboardInterrupt):
+                    executor.execute(ConditionAction.RESTART_SESSION, "r")
+                self.assertEqual("end", world.calls[-1])
+                self.assertEqual(2, len(world.ended))
+                self.assertTrue(executor.halted)
+                self.assertFalse(world.armed)
+
+    def test_deadline_after_arm_blocks_and_ends_session(self):
+        world = World(restart_timeout_seconds=20.0)
+        world.hooks["arm"] = lambda: setattr(world, "now", 21.0)
+        result = build(world).execute(ConditionAction.RESTART_SESSION, "r")
+        self.assert_blocked(world, result, "restart_timeout")
+        self.assertEqual("end", world.calls[-1])
+
+    def test_deadline_after_identity_recheck_skips_force(self):
+        world = World(restart_timeout_seconds=20.0, allow_force_terminate=True)
+        world.returns["wait_exit"] = False
+        world.hooks["wait_exit"] = lambda: world.hooks.update(
+            verify_process=lambda: setattr(world, "now", 21.0)
+        )
+        result = build(world).execute(ConditionAction.RESTART_APP, "r")
+        self.assert_blocked(world, result, "restart_timeout")
+        self.assertNotIn("force_terminate", world.calls)
+
+    def test_unconfirmed_disarm_is_reported_and_recorded(self):
+        world = World()
+        world.returns["arm"] = RuntimeError("x")
+        world.hooks["arm"] = lambda: world.returns.update(disarm=RuntimeError("x"))
+        result = build(world).execute(ConditionAction.RESTART_SESSION, "r")
+        self.assertEqual(TransitionStatus.FAILED_SAFE, result.status)
+        self.assertEqual("input_disarm_failed", result.reason)
+        records = [fields["payload"] for _, fields in world.records]
+        self.assertIn(
+            ("disarm", "adapter_error_arm_input"),
+            [(item["phase"], item["reason"]) for item in records],
+        )
+        self.assertEqual("input_disarm_failed", records[-1]["reason"])
+        self.assertEqual("end", world.calls[-1])
 
     def test_journal_failure_blocks_restart_but_not_release(self):
         world = World()
