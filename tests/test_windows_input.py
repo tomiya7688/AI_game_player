@@ -28,6 +28,47 @@ class FakeUser32:
         self.failed_messages = set()
         self.failed_mouse_flags = set()
         self.failed_key_flags = set()
+        self.cursor = (0, 0)
+        self.foreground = 123
+        self.hit_window = 123
+
+    # {
+    #   "責務": ["GetCursorPos: fakeのカーソル位置を返す"],
+    #   "処理": ["保持する座標を出力領域へ書く"],
+    #   "引数": ["point_pointer: 座標の出力先"],
+    #   "戻り値": ["int: 成功値"]
+    # }
+    def GetCursorPos(self, point_pointer):
+        point = ctypes.cast(point_pointer, ctypes.POINTER(ctypes.c_long * 2)).contents
+        point[:] = self.cursor
+        return 1
+
+    # {
+    #   "責務": ["GetForegroundWindow: fakeの前面ウィンドウを返す"],
+    #   "処理": ["保持する値を返す"],
+    #   "引数": [],
+    #   "戻り値": ["int: HWND"]
+    # }
+    def GetForegroundWindow(self):
+        return self.foreground
+
+    # {
+    #   "責務": ["WindowFromPoint: fakeの座標直下のウィンドウを返す"],
+    #   "処理": ["保持する値を返す"],
+    #   "引数": ["_point: 画面座標"],
+    #   "戻り値": ["int: HWND"]
+    # }
+    def WindowFromPoint(self, _point):
+        return self.hit_window
+
+    # {
+    #   "責務": ["GetAncestor: fakeでは指定ウィンドウを最上位として返す"],
+    #   "処理": ["引数をそのまま返す"],
+    #   "引数": ["handle: HWND, _flag: 取得方法"],
+    #   "戻り値": ["int: HWND"]
+    # }
+    def GetAncestor(self, handle, _flag):
+        return handle
 
     def GetWindowRect(self, _handle, rect_pointer):
         rect = ctypes.cast(rect_pointer, ctypes.POINTER(ctypes.c_long * 4)).contents
@@ -63,6 +104,8 @@ class FakeUser32:
 
     def SetCursorPos(self, x, y):
         self.cursor_positions.append((x, y))
+        if self.cursor_position_result:
+            self.cursor = (x, y)
         return self.cursor_position_result
 
     def mouse_event(self, flags, _x, _y, _data, _extra):
@@ -318,7 +361,8 @@ class WindowsInputTest(unittest.TestCase):
         ):
             executor._execute_click(candidate)
 
-        self.assertEqual(user32.cursor_positions, [(130, 245)])
+        self.assertGreater(len(user32.cursor_positions), 1)
+        self.assertEqual(user32.cursor_positions[-1], (130, 245))
         self.assertEqual(user32.mouse_events, [(0x0002, 0, 0), (0x0004, 0, 0)])
 
     def test_mouse_input_reports_automated_cursor_position_before_moving(self):
@@ -339,8 +383,11 @@ class WindowsInputTest(unittest.TestCase):
         ):
             executor._execute_click(ActionCandidate("click", "click", "Play", 30, 45))
 
-        self.assertEqual(notifications, [((130, 245), True), ((130, 245), False)])
-        self.assertEqual(user32.cursor_positions, [(130, 245)])
+        self.assertEqual(
+            notifications,
+            [(point, True) for point in user32.cursor_positions]
+            + [((130, 245), False)],
+        )
 
     def test_failed_automated_cursor_move_clears_stop_monitor_notification(self):
         user32 = FakeUser32()
@@ -366,7 +413,9 @@ class WindowsInputTest(unittest.TestCase):
                     ActionCandidate("click", "click", "Play", 30, 45)
                 )
 
-        self.assertEqual(notifications, [((130, 245), True), (None, False)])
+        self.assertEqual(
+            notifications, [(user32.cursor_positions[0], True), (None, False)]
+        )
         self.assertEqual(user32.mouse_events, [])
 
     def test_execute_does_not_report_success_when_cursor_move_fails(self):
@@ -385,7 +434,7 @@ class WindowsInputTest(unittest.TestCase):
                     ):
                         executor.execute(candidate)
 
-        self.assertEqual(user32.cursor_positions, [(130, 245)])
+        self.assertEqual(len(user32.cursor_positions), 1)
         self.assertEqual(user32.mouse_events, [])
         self.assertEqual(executor._held_mouse, set())
 

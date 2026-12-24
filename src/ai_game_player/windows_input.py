@@ -4,13 +4,22 @@ import ctypes
 import os
 import time
 from contextlib import nullcontext
+from ctypes import wintypes
+from dataclasses import replace
 from typing import Any, Callable, ContextManager, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ai_game_player.action_executor import ExecutionResult
 
+from ai_game_player.cursor_trajectory import cursor_matches, trajectory_points
 from ai_game_player.fail_safe_runtime import InputLedger, _note_suppressed
 from ai_game_player.input_modes import validate_input_mode
+from ai_game_player.input_motion_profile import (
+    InputMotionProfile,
+    InputStep,
+    StepKind,
+    expand_action,
+)
 from ai_game_player.key_timing import KeyPlan, KeyTimingProfile, plan_key_action
 from ai_game_player.models import ActionCandidate
 from ai_game_player.windows_abi import configure_user32_prototypes
@@ -46,6 +55,10 @@ WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE = (
 )
 
 
+# GetAncestorで最上位ウィンドウを得る指定値（GA_ROOT）。
+_GA_ROOT = 2
+
+
 # {
 #   責務: [_user32_with_prototypes: 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する]
 #   処理: [ctypes.windllからuser32を取得し、HWND・座標・message引数と戻り値のprototypeを宣言する]
@@ -60,7 +73,7 @@ def _user32_with_prototypes() -> Any:
 
 # {
 #   "責務": ["WindowsInputExecutor: HWND・PIDが一致した対象へWindows入力を送る"],
-#   "フィールド": ["window_handle: 選択済みウィンドウハンドル", "window_process_id: ウィンドウ選択時の所有PID", "input_mode: window_messageまたはグローバルmouse方式", "automated_cursor_position_callback: 自動カーソル移動の進行状態を通知する関数", "key_timing: キー操作の時間の設定と上限", "last_key_trace: 直前のキー操作の(事象, 仮想キー, 時刻)"],
+#   "フィールド": ["window_handle: 選択済みウィンドウハンドル", "window_process_id: ウィンドウ選択時の所有PID", "input_mode: window_messageまたはグローバルmouse方式", "automated_cursor_position_callback: 自動カーソル移動の進行状態を通知する関数", "key_timing: キー操作の時間の設定と上限", "motion_profile: マウス移動とクリックの時間・経路の設定", "last_key_trace: 直前のキー操作の(事象, 仮想キー, 時刻)"],
 #   "処理": ["1: 入力対象の現行PIDを実行直前に検証する", "2: 選択された入力方式に限定して操作する", "3: held状態をfail-safe ledgerと同期する"]
 # }
 class WindowsInputExecutor:
@@ -69,7 +82,7 @@ class WindowsInputExecutor:
     # {
     #   "責務": ["__init__: 対象ウィンドウの識別情報と停止・ledger設定を保持する"],
     #   "処理": ["1: HWND・入力方式・期待PIDを保存する", "2: stop checker・ledger・カーソル移動通知関数を保持する", "3: 不正な入力方式とhold TTLを拒否する"],
-    #   "引数": ["window_handle: 選択対象のHWND", "input_mode: 入力方式", "window_process_id: 選択時の対象プロセスID", "stop_checker: 緊急停止状態を確認する関数", "input_admission: 実OS押下/カーソルAPI直前のI/O無し一手検査。解放APIは対象外", "input_ledger: held入力状態の記録先", "automated_cursor_position_callback: 自動クリックの開始・完了を停止監視へ通知する関数", "key_timing: キー操作の時間の設定（省略時は既定のProfile）", "clock: 単調時計（試験用の注入。省略時はtime.monotonic）", "sleep: 待ち関数（試験用の注入。省略時はtime.sleep）"],
+    #   "引数": ["window_handle: 選択対象のHWND", "input_mode: 入力方式", "window_process_id: 選択時の対象プロセスID", "stop_checker: 緊急停止状態を確認する関数", "input_admission: 実OS押下/カーソルAPI直前のI/O無し一手検査。解放APIは対象外", "input_ledger: held入力状態の記録先", "automated_cursor_position_callback: 自動クリックの開始・完了を停止監視へ通知する関数", "key_timing: キー操作の時間の設定（省略時は既定のProfile）", "clock: 単調時計（試験用の注入。省略時はtime.monotonic）", "sleep: 待ち関数（試験用の注入。省略時はtime.sleep）", "motion_profile: mouse方式の移動とクリックの設定（省略時は既定のProfile）"],
     #   "戻り値": [],
     #   "エラー": ["未対応入力方式または非正数hold TTLでValueError"]
     # }
@@ -90,6 +103,7 @@ class WindowsInputExecutor:
         key_timing: KeyTimingProfile | None = None,
         clock: Callable[[], float] | None = None,
         sleep: Callable[[float], None] | None = None,
+        motion_profile: InputMotionProfile | None = None,
     ) -> None:
         self.window_handle = window_handle
         self.input_mode = validate_input_mode(input_mode)
@@ -104,6 +118,7 @@ class WindowsInputExecutor:
         if self.hold_ttl_seconds <= 0:
             raise ValueError("hold TTL must be positive")
         self.key_timing = key_timing or KeyTimingProfile()
+        self.motion_profile = motion_profile or InputMotionProfile()
         self._clock = clock
         self._sleep = sleep
         self._last_key_release_at: float | None = None
@@ -288,11 +303,11 @@ class WindowsInputExecutor:
             raise first_error
 
     # {
-    #   責務: [_execute_click: 対象ウィンドウの座標を指定方式でクリックする]
-    #   処理: [window_message方式では対象へmessageを送る。mouse方式では移動先を停止監視へ通知し、SetCursorPos失敗時は押下を送らない]
-    #   引数: [candidate: 安全評価済みクリック候補とウィンドウ内座標]
-    #   戻り値: []
-    #   エラー: [座標欠落でValueError。Win32入力API失敗時は送信操作と利用者の次の確認手順を示すRuntimeError]
+    #   "責務": ["_execute_click: 対象ウィンドウの座標を指定方式でクリックする"],
+    #   "処理": ["window_message方式では対象へmessageを送る。mouse方式では連続移動してから安全確認付きでクリックする"],
+    #   "引数": ["candidate: 安全評価済みクリック候補とウィンドウ内座標"],
+    #   "戻り値": [],
+    #   "エラー": ["座標欠落でValueError。停止・対象変化・手動操作・Win32入力API失敗時はRuntimeError"]
     # }
     def _execute_click(self, candidate: ActionCandidate) -> None:
         if candidate.x is None or candidate.y is None:
@@ -316,42 +331,186 @@ class WindowsInputExecutor:
                 self._post_click(lparam)
             return
 
+        self._execute_mouse_click(candidate, user32)
+
+    # {
+    #   "責務": ["_execute_mouse_click: 連続移動の後、対象と座標を再検証してクリックする"],
+    #   "処理": ["開始時の矩形・前面ウィンドウ・カーソル位置を基準にInput Planへ展開し、移動・押下・待ちを順に実行する。押下は必ず解放する"],
+    #   "引数": ["candidate: 座標を持つクリック候補, user32: prototype設定後のuser32"],
+    #   "戻り値": [],
+    #   "エラー": ["RuntimeError: 停止・対象変化・手動操作・API失敗。ValueError: 時間設定が上限に反する"]
+    # }
+    def _execute_mouse_click(self, candidate: ActionCandidate, user32: Any) -> None:
+        assert candidate.x is not None and candidate.y is not None
+        rect: tuple[int, int, int, int] | None = None
+        foreground = 0
         x, y = candidate.x, candidate.y
         if self.window_handle is not None:
-            rect = (ctypes.c_long * 4)()
-            if not user32.GetWindowRect(self.window_handle, ctypes.byref(rect)):
-                raise RuntimeError("GetWindowRect failed")
-            x, y = x + int(rect[0]), y + int(rect[1])
-        if self.automated_cursor_position_callback is not None:
-            self.automated_cursor_position_callback((x, y), True)
-        try:
+            rect = self._window_rect(user32)
+            foreground = int(user32.GetForegroundWindow() or 0)
+            x, y = x + rect[0], y + rect[1]
+        start = self._read_cursor(user32)
+        plan = expand_action(
+            replace(candidate, x=x, y=y),
+            start,
+            self.motion_profile,
+            hold_ttl_seconds=self.hold_ttl_seconds,
+            known_keys=frozenset(SPECIAL_KEYS),
+        )
+
+        # {
+        #   "責務": ["verify_click: 押下の直前に対象と目標座標を再検証する"],
+        #   "処理": ["停止・対象・カーソル位置・目標の最前面ウィンドウを確認する"],
+        #   "引数": [],
+        #   "戻り値": [],
+        #   "エラー": ["RuntimeError: いずれかが一致しない"]
+        # }
+        def verify_click() -> None:
+            self._verify_unchanged(user32, rect, foreground, (x, y))
+            if self.window_handle is not None:
+                hit = user32.WindowFromPoint(wintypes.POINT(x, y))
+                root = user32.GetAncestor(hit, _GA_ROOT) if hit else None
+                if int(root or 0) != self.window_handle:
+                    raise RuntimeError(
+                        "目標座標に対象以外のウィンドウがあるためクリックを送信しませんでした。"
+                    )
+            # 確認の間に入った停止要求も反映する。
             self._admit_input()
-            self._mark_dispatch_started()
-            if not user32.SetCursorPos(x, y):
+
+        for step in plan.steps:
+            if step.kind is StepKind.MOVE_CURSOR:
+                self._move_cursor(user32, step, rect, foreground)
+            elif step.kind is StepKind.WAIT:
+                self._interruptible_sleep(step.duration_seconds)
+            elif step.kind is StepKind.MOUSE_DOWN:
+                self._mouse_down("left", verify=verify_click)
+                try:
+                    self._interruptible_sleep(
+                        self.motion_profile.mouse.click_down_seconds
+                    )
+                finally:
+                    self._release_click()
+
+    # {
+    #   "責務": ["_move_cursor: カーソルを経路に沿って連続移動し、停止監視へ通知する"],
+    #   "処理": ["単調時計の時刻まで停止を確認しながら待ち、各点の前に対象と手動操作を確認して送る。中断時は最後に送れた点を完了として通知する"],
+    #   "引数": ["user32: prototype設定後のuser32, step: 画面座標の移動段階, rect: 開始時の矩形, foreground: 開始時の前面ウィンドウ"],
+    #   "戻り値": [],
+    #   "エラー": ["RuntimeError: 停止・対象変化・手動操作・SetCursorPos失敗"]
+    # }
+    def _move_cursor(
+        self,
+        user32: Any,
+        step: InputStep,
+        rect: tuple[int, int, int, int] | None,
+        foreground: int,
+    ) -> None:
+        assert step.from_xy is not None and step.to_xy is not None
+        bounds = None
+        if rect is not None:
+            # 始点と目標がウィンドウ外でも、途中の点が端へ飛ばないように含める。
+            xs, ys = zip(step.from_xy, step.to_xy)
+            bounds = (
+                min(rect[0], *xs),
+                min(rect[1], *ys),
+                max(rect[2], *(value + 1 for value in xs)),
+                max(rect[3], *(value + 1 for value in ys)),
+            )
+        notify = self.automated_cursor_position_callback or (lambda *_args: None)
+        last = step.from_xy
+        sent: tuple[int, int] | None = None
+        completed = False
+        origin = self._now()
+        try:
+            for offset, point in trajectory_points(step, bounds):
+                self._interruptible_sleep(max(0.0, origin + offset - self._now()))
+                self._verify_unchanged(user32, rect, foreground, last)
+                notify(point, True)
+                self._admit_input()
+                self._mark_dispatch_started()
+                if not user32.SetCursorPos(*point):
+                    raise RuntimeError(
+                        "SetCursorPos に失敗したためクリックを送信しませんでした。"
+                        "対象ウィンドウが有効か確認し、必要ならウィンドウを再選択してから再試行してください。"
+                    )
+                last = sent = point
+            completed = True
+        finally:
+            notify(step.to_xy if completed else sent, False)
+
+    # {
+    #   "責務": ["_verify_unchanged: 対象ウィンドウとカーソルが移動開始時の想定どおりかを確認する"],
+    #   "処理": ["HWNDとPID、矩形、前面ウィンドウを照合し、カーソルが直前の位置にあるかを確認する"],
+    #   "引数": ["user32: user32, rect: 開始時の矩形, foreground: 開始時の前面ウィンドウ, expected: カーソルがあるべき画面座標"],
+    #   "戻り値": [],
+    #   "エラー": ["RuntimeError: 対象の喪失・移動・前面の変化・手動のカーソル移動"]
+    # }
+    def _verify_unchanged(
+        self,
+        user32: Any,
+        rect: tuple[int, int, int, int] | None,
+        foreground: int,
+        expected: tuple[int, int],
+    ) -> None:
+        if self.window_handle is not None:
+            if self.window_process_id is not None:
+                self._verify_target_identity()
+            if self._window_rect(user32) != rect:
                 raise RuntimeError(
-                    "SetCursorPos に失敗したためクリックを送信しませんでした。"
-                    "対象ウィンドウが有効か確認し、必要ならウィンドウを再選択してから再試行してください。"
+                    "対象ウィンドウが移動したためクリックを送信しませんでした。"
                 )
-        except Exception:
-            if self.automated_cursor_position_callback is not None:
-                self.automated_cursor_position_callback(None, False)
-            raise
-        if self.automated_cursor_position_callback is not None:
-            self.automated_cursor_position_callback((x, y), False)
-        self._mouse_down("left")
+            if int(user32.GetForegroundWindow() or 0) != foreground:
+                raise RuntimeError(
+                    "前面ウィンドウが変わったためクリックを送信しませんでした。"
+                )
+        if not cursor_matches(self._read_cursor(user32), expected):
+            raise RuntimeError(
+                "手動のマウス操作を検出したためクリックを送信しませんでした。"
+            )
+
+    # {
+    #   "責務": ["_window_rect: 対象ウィンドウの画面上の矩形を読む"],
+    #   "処理": ["GetWindowRectの結果をtupleにする"],
+    #   "引数": ["user32: user32"],
+    #   "戻り値": ["tuple: (左, 上, 右, 下)"],
+    #   "エラー": ["RuntimeError: GetWindowRectの失敗"]
+    # }
+    def _window_rect(self, user32: Any) -> tuple[int, int, int, int]:
+        rect = (ctypes.c_long * 4)()
+        if not user32.GetWindowRect(self.window_handle, ctypes.byref(rect)):
+            raise RuntimeError("GetWindowRect failed")
+        return int(rect[0]), int(rect[1]), int(rect[2]), int(rect[3])
+
+    # {
+    #   "責務": ["_read_cursor: 現在のカーソル位置を読む"],
+    #   "処理": ["GetCursorPosの結果をtupleにする"],
+    #   "引数": ["user32: user32"],
+    #   "戻り値": ["tuple: (x, y) 画面座標"],
+    #   "エラー": ["RuntimeError: 位置を読めない"]
+    # }
+    def _read_cursor(self, user32: Any) -> tuple[int, int]:
+        point = (ctypes.c_long * 2)()
+        if not user32.GetCursorPos(ctypes.byref(point)):
+            raise RuntimeError(
+                "カーソル位置を取得できないためクリックを送信しませんでした。"
+            )
+        return int(point[0]), int(point[1])
+
+    # {
+    #   "責務": ["_release_click: 押下中の左ボタンを解放する"],
+    #   "処理": ["停止側で解放済みなら何もしない。解放に失敗したら1回だけ再送して例外を返す"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": ["Exception: 解放APIの失敗"]
+    # }
+    def _release_click(self) -> None:
+        if "left" not in self._held_mouse:
+            return
         try:
             self._mouse_up("left")
         except Exception:
             self._mouse_up("left")
             raise
-        if candidate.kind == "double_click":
-            self._interruptible_sleep(0.05)
-            self._mouse_down("left")
-            try:
-                self._mouse_up("left")
-            except Exception:
-                self._mouse_up("left")
-                raise
 
     # {
     #   責務: [_post_click: window_message方式で対象ウィンドウへマウス押下・解放messageを送る]
@@ -563,19 +722,23 @@ class WindowsInputExecutor:
                     self._ledger_release_key(virtual_key)
 
     # {
-    #   責務: [_mouse_down: owned ledgerを登録してからマウス押下APIを呼ぶ]
-    #   処理: [記録と押下を台帳の排他区間で行う。前処理後にdispatch信号を立て、API完了後にheld状態を保存する]
-    #   引数: [button: 押下対象。現在はleftのみ]
-    #   戻り値: [なし]
-    #   エラー: [ValueError: 非対応button, Exception: ledgerまたは入力APIの失敗]
+    #   "責務": ["_mouse_down: owned ledgerを登録してからマウス押下APIを呼ぶ"],
+    #   "処理": ["記録と押下を台帳の排他区間で行う。前処理後にdispatch信号を立て、API完了後にheld状態を保存する"],
+    #   "引数": ["button: 押下対象。現在はleftのみ, verify: 排他区間内で押下の直前に行う再検証"],
+    #   "戻り値": ["なし"],
+    #   "エラー": ["ValueError: 非対応button, Exception: ledgerまたは入力APIの失敗"]
     # }
-    def _mouse_down(self, button: str) -> None:
+    def _mouse_down(
+        self, button: str, *, verify: Callable[[], None] | None = None
+    ) -> None:
         if button != "left":
             raise ValueError(f"unsupported mouse button: {button}")
         with self._ledger_transaction():
             self._ledger_hold_mouse(button)
             try:
                 self._admit_input()
+                if verify is not None:
+                    verify()
                 self._mark_dispatch_started()
                 _user32_with_prototypes().mouse_event(0x0002, 0, 0, 0, 0)
             except Exception:
