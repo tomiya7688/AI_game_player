@@ -61,13 +61,15 @@ class AdapterBounds:
     search_plan: SearchPlan
 
     # {
-    #   "責務": ["__post_init__: 安全上限を超える・下限を割る上限を作らせない"],
-    #   "処理": ["更新量が0より大きく安全上限以下か、証拠数が下限以上か、間隔が1以上かを検査する"],
+    #   "責務": ["__post_init__: 安全上限を超える・下限を割る上限を作らせない。直接構築でも積極度を検証する"],
+    #   "処理": ["percentが有限で0..100か、更新量が0より大きく安全上限以下か、証拠数が下限以上か、間隔が1以上かを検査する"],
     #   "引数": ["self: 上限の組"],
     #   "戻り値": [],
-    #   "エラー": ["ValueError: 安全上限や下限を破る値"]
+    #   "エラー": ["ValueError: 安全上限や下限を破る値、契約外の積極度"]
     # }
     def __post_init__(self) -> None:
+        if not _in_range(self.percent, 0.0, 100.0):
+            raise ValueError("percent must be in [0, 100]")
         if not _in_range(self.max_update_fraction, 0.0, SAFE_MAX_UPDATE_FRACTION) or (
             self.max_update_fraction <= 0.0
         ):
@@ -135,9 +137,16 @@ def diagnostic(bounds: AdapterBounds) -> dict:
 
 # {
 #   "責務": ["_in_range: 数値が有限で範囲内かつbool以外かを判定する"],
-#   "処理": ["型がintかfloatか、有限か、範囲内かを確かめる"],
+#   "処理": ["型がintかfloatかを確かめ、範囲比較を先に行い、最後に有限かを確かめる。巨大な整数をisfiniteへ渡して OverflowError を起こさないため順序を守る"],
 #   "引数": ["value: 検査する値, low: 下限, high: 上限"],
 #   "戻り値": ["bool"]
 # }
 def _in_range(value: object, low: float, high: float) -> bool:
-    return type(value) in (int, float) and isfinite(value) and low <= value <= high
+    # 型検査を先に行い、boolや文字列を数値として扱わない。
+    if type(value) not in (int, float):
+        return False
+    # 範囲比較を先に行う。巨大な整数はここで範囲外と判定され、isfiniteへ渡らない。
+    if not (low <= value <= high):
+        return False
+    # NaNは上の比較で除外済みのため、最後に有限性を確かめる。
+    return isfinite(value)

@@ -75,6 +75,37 @@ class AdaptationAggressivenessTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 adaptation.AggressivenessSetting(bad)
 
+    def test_huge_integer_is_value_error_not_overflow(self):
+        # 巨大な整数は範囲外としてValueErrorになり、OverflowErrorにならないことを確かめる。
+        with self.assertRaises(ValueError):
+            adaptation.AggressivenessSetting(10**400)
+        plan = search.SearchPlan.from_aggressiveness(
+            0.5, max_evaluations=9, max_cost=9.0
+        )
+        with self.assertRaises(ValueError):
+            adaptation.AdapterBounds(
+                percent=50.0,
+                max_update_fraction=10**400,
+                min_evidence_samples=50,
+                update_interval_snapshots=5,
+                search_plan=plan,
+            )
+
+    def test_adapter_bounds_reject_invalid_percent_when_built_directly(self):
+        # map_to_bounds を通さず直接構築しても、不正な積極度を拒否することを確かめる。
+        plan = search.SearchPlan.from_aggressiveness(
+            0.5, max_evaluations=9, max_cost=9.0
+        )
+        for percent in (float("nan"), float("inf"), -0.1, 100.1, True, "50", None):
+            with self.assertRaises(ValueError):
+                adaptation.AdapterBounds(
+                    percent=percent,
+                    max_update_fraction=0.1,
+                    min_evidence_samples=50,
+                    update_interval_snapshots=5,
+                    search_plan=plan,
+                )
+
     def test_invalid_budget_is_rejected(self):
         with self.assertRaises(ValueError):
             adaptation.map_to_bounds(
