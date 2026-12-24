@@ -1,3 +1,6 @@
+## 2026-12-25 曖昧な画面条件を3値で判定するMatcher（Issue #385）
+
+- `screen_condition_model.py`で入力契約`ScreenCondition`と意味判定Providerの境界を定義し、`screen_condition_matcher.py`でOCR・検出UI・Scene候補・知覚類似度を統合して成立・未成立・不明と根拠を返す。根拠が足りない時は不明にする。意味判定の呼出し、Session接続、実ゲームでの閾値確認は未実施。[設計](design/issue-385-fuzzy-condition.md)。
 ## 2026-12-25 Player Input Motion Profileと意味Actionの入力時間列への展開を追加（Issue #389）
 
 - 版付きの`InputMotionProfile`（マウスの速さ・移動時間・加減速・経路の形・押下時間、キーは`KeyTimingProfile`を再利用、1操作の総時間の上限）を追加した。`expand_action`がclick・double_click・keyを時刻つきの`InputPlan`へ展開し、`run_input_plan`が注入した時計と待ちで段階を渡す（停止・例外時は押したままの入力を逆順に離す）。実入力の送信、`WindowsInputExecutor`への接続、経路の点の生成は未接続。[設計](design/issue-389-motion-profile.md)。

@@ -3134,6 +3134,46 @@ classDiagram
         +close()
         +_is_visible_and_unoccluded()
     }
+    class MatchProfile {
+        +__post_init__()
+    }
+    class ScreenConditionMatcher {
+        +__init__()
+        +match()
+        +_perceptual()
+        +_ocr()
+        +_ui()
+        +_scene()
+    }
+    class ScreenExample {
+        +__post_init__()
+        +from_frame()
+    }
+    class ScreenCondition {
+        +__post_init__()
+    }
+    class SceneCandidate {
+        +__post_init__()
+    }
+    str <|-- MatchStatus
+    Enum <|-- MatchStatus
+    class MatchStatus {
+    }
+    str <|-- EvidencePolarity
+    Enum <|-- EvidencePolarity
+    class EvidencePolarity {
+    }
+    class ScreenEvidence {
+        +to_dict()
+    }
+    class ScreenMatch {
+        +to_match_result()
+        +to_dict()
+    }
+    Protocol <|-- SemanticScreenProvider
+    class SemanticScreenProvider {
+        +judge()
+    }
     class ScreenSimilarity {
         +__init__()
         +compare()
