@@ -1,5 +1,6 @@
 """比較episodeの描画準備を、入力なしで確認して記録する(Issue #1019、診断はIssue #1111)。"""
 
+import re
 import time
 
 from ai_game_player.screen_capture import ScreenFrame
@@ -15,6 +16,8 @@ PAGE_READY_CONSECUTIVE_FRAMES = 2
 PAGE_READY_CAPTURE_FAILURE_LIMIT = 8
 # 状態・取得経路の変化点を残す上限。
 PAGE_READY_TRANSITION_LIMIT = 8
+# captureの失敗は「型名: 本文」で残る。例外の型名と読める先頭だけを採り、説明文は残さない。
+BACKEND_ERROR_TYPE = re.compile(r"([A-Za-z_]\w{0,60}(?:Error|Exception)): ")
 
 
 # {
@@ -46,7 +49,7 @@ def classify_page_frame(frame) -> dict[str, object]:
 
 # {
 #   "責務": {"probe_page_frame": "frameを1枚取って判定し、取得経路と失敗header用の参照値を返す"},
-#   "処理": ["取得の前後で単調時計を読む", "判定結果へcaptureが公開する経路と失敗理由を足す", "例外の本文は残さず型名だけにする"],
+#   "処理": ["取得の前後で単調時計を読む", "判定結果へcaptureが公開する経路と失敗理由を足す", "例外の本文は残さず型名だけにし、型名と判定できない説明文はNoneにする"],
 #   "引数": {"capture": "capture(handle)を持つ取得器", "window_handle": "所有window"},
 #   "戻り値": {"probe": "[判定dict, 取得したframe, 取得参照値dict]"}
 # }
@@ -62,9 +65,8 @@ def probe_page_frame(capture, window_handle):
         capture, "last_backend_failure_reason", None
     )
     error = getattr(capture, "last_backend_error", None)
-    result["backend_error_type"] = (
-        error.split(":", 1)[0][:64] if isinstance(error, str) else None
-    )
+    matched = BACKEND_ERROR_TYPE.match(error) if isinstance(error, str) else None
+    result["backend_error_type"] = matched.group(1) if matched else None
     captured_at = getattr(frame, "captured_at", None)
     reference = {
         "backend": backend,

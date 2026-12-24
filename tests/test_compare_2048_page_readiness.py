@@ -9,6 +9,7 @@ from tools import compare_2048_windows_planning as compare
 from tools.comparison_page_readiness import (
     page_failure_frame,
     page_readiness_context,
+    probe_page_frame,
 )
 from tools.planning_failure_header import OwnedGameFailureHeader
 from tools.run_2048_campaign import ReferenceGame2048Episode
@@ -446,6 +447,25 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         self.assertIs(launcher.page_probe_evidence[0], BLANK)
 
     # {
+    #   "責務": {"test_descriptive_backend_error_has_no_error_type": "説明文の失敗理由は型名として残さないことを確かめる"},
+    #   "処理": ["型名形式でない失敗理由を持つfake captureでprobeする", "backend_error_typeがNoneであることを確認する"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_descriptive_backend_error_has_no_error_type(self):
+        for message in (
+            "Native Runtime is unavailable",
+            "Windows Graphics Capture is not supported by this Windows runtime",
+            "library load failed: detail",
+        ):
+            with self.subTest(message=message):
+                capture = SimpleNamespace(
+                    capture=lambda handle: BLANK, last_backend_error=message
+                )
+                result = probe_page_frame(capture, 77)[0]
+                self.assertIsNone(result["backend_error_type"])
+
+    # {
     #   "責務": {"test_wait_records_counts_and_bounded_transitions": "件数が残り、変化点が上限で止まることを確かめる"},
     #   "処理": ["状態を交互に返すprobeで期限まで待つ", "件数と変化点を確認する"],
     #   "引数": {},
@@ -508,7 +528,11 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
         header = OwnedGameFailureHeader(
             enabled=True, provider="planner", seed=479, write_line=lines.append
         )
-        with patch.object(header, "_owned_target", lambda episode: (77, 9)):
+        # PNG化はPillowが要るので差し替える(符号化はtest_planning_failure_headerの範囲)。
+        with (
+            patch.object(header, "_owned_target", lambda episode: (77, 9)),
+            patch.object(header, "_encode_png", lambda frame, crop: b"png"),
+        ):
             result = header.emit(
                 SimpleNamespace(),
                 failed=True,
@@ -566,14 +590,15 @@ class PageReadinessDiagnosticsTests(unittest.TestCase):
             write_line=lambda line: None,
             probe=lambda handle: SimpleNamespace(valid=True, handle=handle, pid=9),
         )
-        result = header.emit(
-            episode,
-            failed=True,
-            frame=frame,
-            crop_bbox=compare.preflight_failure_bbox(frame),
-            capture_diagnostics=reference,
-            diagnostic_scope="preflight_board",
-        )
+        with patch.object(header, "_encode_png", lambda frame, crop: b"png"):
+            result = header.emit(
+                episode,
+                failed=True,
+                frame=frame,
+                crop_bbox=compare.preflight_failure_bbox(frame),
+                capture_diagnostics=reference,
+                diagnostic_scope="preflight_board",
+            )
         self.assertEqual(result["status"], "ready")
 
     # {
