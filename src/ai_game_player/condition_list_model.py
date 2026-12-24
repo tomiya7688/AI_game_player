@@ -49,6 +49,7 @@ RULE_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]*")
 
 
 # {
+#   "フィールド": "列挙値（COMPLETE、STOP、RESTART_SESSION、RESTART_APP）のみ",
 #   "責務": "ConditionAction: 条件成立時に採る行動。COMPLETE と STOP は別の行動として区別する"
 # }
 class ConditionAction(str, Enum):
@@ -63,6 +64,7 @@ class ConditionAction(str, Enum):
 
 
 # {
+#   "フィールド": "列挙値（信号の名前と対応）のみ",
 #   "責務": "ConditionKind: 条件の種類。信号の名前と1対1に対応する"
 # }
 class ConditionKind(str, Enum):

@@ -18,6 +18,7 @@ from ai_game_player.condition_list_model import (
 
 
 # {
+#   "処理": "引数から規則の辞書を組み立てて返す",
 #   "責務": "試験用の規則のオブジェクトを作る",
 #   "引数": [
 #     "rule_id: 規則の識別子",
@@ -35,6 +36,7 @@ def _rule(rule_id, when, then="COMPLETE", **extra):
 
 
 # {
+#   "処理": "規則の辞書を並べ、JSON文字列にして返す",
 #   "責務": "試験用のcondition listのJSON文字列を作る",
 #   "引数": [
 #     "rules: 規則の辞書"
@@ -241,6 +243,7 @@ class RobustnessTest(unittest.TestCase):
 # }
 class LimitBoundaryTest(unittest.TestCase):
     # {
+    #   "処理": "上限ちょうどの値で読込が通り、1超えで拒否されることを順に確認する",
     #   "責務": "1項目の上限ちょうどは通り、1超えは拒否されることを確認する",
     #   "引数": [
     #     "field: 確認する項目名",
@@ -377,6 +380,7 @@ class FuzzyGuardTest(unittest.TestCase):
 # }
 class EvaluationTest(unittest.TestCase):
     # {
+    #   "処理": "評価関数を呼び、判定と新しい状態を返す",
     #   "責務": "評価を1回実行し、判定と新しい状態を返す",
     #   "引数": [
     #     "document: JSON文字列",
