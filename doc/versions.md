@@ -1,3 +1,7 @@
+## 2026-12-24 停止を優先する常駐Core（Issue #699）
+
+- `core/rust`に`runtime`と実行file `ai-game-player-core`を追加した。認証済みCommandを128件のqueueで処理し、Stopは別経路で先にlatchする。backendはFakeBackendだけで`input_authorized=false`。`ipc_windows`に受信済みbyte数の確認を足した。新しい依存はない。worker用の接続、切断後の再接続、Qtのclient、OS入力は未実装。[設計](design/issue-699-rust-runtime.md)。
+
 ## 2026-12-24 改善の起動口をModeの段階へ接続（Issue #1015）
 
 - `SessionLightAdaptation.start_improvement` から、診断・Challenger作成（LEARN）、比較評価（EVALUATE）、Gateの採否（PROMOTE）を非同期に起動できるようにした。改善の実行中は推論のStepを拒否する。起動の契機（UI・CLI）とChampionの初回登録は未接続。[設計](design/issue-1015-improvement-path.md)。

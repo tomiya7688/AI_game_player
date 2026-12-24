@@ -135,10 +135,10 @@ cargo test --locked --test runtime_faults -- --ignored --nocapture measure
 
 | 項目 | p50 | p95 | p99 | 最大 | timeout |
 |---|---|---|---|---|---|
-| 起動から2系統の認証完了（ms） | 未記入 | 未記入 | 未記入 | 未記入 | 未記入 |
-| 待機中のworking set（KiB） | 未記入 | 未記入 | 未記入 | 未記入 | 未記入 |
-| `GET_STATUS`の往復（µs） | 未記入 | 未記入 | 未記入 | 未記入 | 未記入 |
-| Stopから`COMMAND_ACCEPTED`（µs） | 未記入 | 未記入 | 未記入 | 未記入 | 未記入 |
+| 起動から2系統の認証完了（ms） | 23 | 38 | 49 | 49 | 0 |
+| 待機中のworking set（KiB） | 5560 | 5584 | 5592 | 5592 | 0 |
+| `GET_STATUS`の往復（µs） | 8429 | 15217 | 15883 | 17954 | 0 |
+| Stopから`COMMAND_ACCEPTED`（µs） | 435 | 1051 | 1754 | 7224 | 0 |
 
 これはFakeBackendの値です。実入力の停止時間は示しません。CPU使用率は測っていません。
 
