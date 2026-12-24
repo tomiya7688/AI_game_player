@@ -58,14 +58,30 @@ class FakeScheduler:
         return self.stop_at is not None and self.current >= self.stop_at
 
 
+# {
+#   "責務": ["_click: 試験用のクリック（click・double_click）のActionを作る"],
+#   "処理": ["ActionCandidateを座標つきで作る"],
+#   "引数": ["x: x座標, y: y座標, kind: click または double_click"],
+#   "戻り値": ["ActionCandidate: 作ったAction"]
+# }
 def _click(x: int, y: int, kind: str = "click") -> ActionCandidate:
     return ActionCandidate(action_id="a1", kind=kind, label="go", x=x, y=y)
 
 
+# {
+#   "責務": ["_key: 試験用のキー操作（key）のActionを作る"],
+#   "処理": ["ActionCandidateをlabelと明示のholdつきで作る"],
+#   "引数": ["label: キーのlabel, hold: 明示の押下時間（秒、省略可）"],
+#   "戻り値": ["ActionCandidate: 作ったAction"]
+# }
 def _key(label: str, hold: float | None = None) -> ActionCandidate:
     return ActionCandidate(action_id="k1", kind="key", label=label, hold_seconds=hold)
 
 
+# {
+#   "責務": ["InputMotionProfileTest: Profileの既定値・検査・辞書読込・移動時間を試験する"],
+#   "フィールド": ["なし（unittest.TestCaseの試験メソッドだけを持つ）"]
+# }
 class InputMotionProfileTest(unittest.TestCase):
     # {
     #   "責務": ["既定のProfileが検査を通り、版が1であることを確かめる"],
@@ -170,6 +186,10 @@ class InputMotionProfileTest(unittest.TestCase):
             mouse_travel_seconds(-1.0, mouse)
 
 
+# {
+#   "責務": ["ExpandActionTest: クリック・キーの時間列への展開を試験する"],
+#   "フィールド": ["なし（unittest.TestCaseの試験メソッドだけを持つ）"]
+# }
 class ExpandActionTest(unittest.TestCase):
     # {
     #   "責務": ["クリックが移動・押下・保持・離すの順で、正しい時刻に展開されることを確かめる"],
@@ -358,6 +378,10 @@ class ExpandActionTest(unittest.TestCase):
                 )
 
 
+# {
+#   "責務": ["RunInputPlanTest: 計画の実行（停止・例外・時刻）を試験する"],
+#   "フィールド": ["なし（unittest.TestCaseの試験メソッドだけを持つ）"]
+# }
 class RunInputPlanTest(unittest.TestCase):
     # {
     #   "責務": ["計画が開始時刻どおりに、停止なしで全段階を渡すことを確かめる"],

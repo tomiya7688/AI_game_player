@@ -476,14 +476,32 @@ def _expand_key(
 
 
 # {
-#   "責務": ["MotionScheduler: 計画を進める時計と待ち（試験では注入する）を表す"],
-#   "処理": ["now: 単調な現在秒を返す, sleep: 指定秒だけ待つ, should_stop: 停止要求があればTrueを返す"]
+#   "責務": ["MotionScheduler: 計画を進める時計と待ち（試験では注入する）の契約を表す"],
+#   "フィールド": ["なし（振る舞いだけを定義するProtocol）"]
 # }
 class MotionScheduler(Protocol):
+    # {
+    #   "責務": ["now: 単調な現在の秒を返す"],
+    #   "処理": ["実装の時計を読んで返す"],
+    #   "引数": [],
+    #   "戻り値": ["float: 現在の秒"]
+    # }
     def now(self) -> float: ...
 
+    # {
+    #   "責務": ["sleep: 指定秒だけ待つ"],
+    #   "処理": ["実装の待ちを使う（試験では時計を進めるだけにする）"],
+    #   "引数": ["seconds: 待つ秒"],
+    #   "戻り値": []
+    # }
     def sleep(self, seconds: float) -> None: ...
 
+    # {
+    #   "責務": ["should_stop: 停止要求があるかを返す"],
+    #   "処理": ["実装の停止状態を読んで返す"],
+    #   "引数": [],
+    #   "戻り値": ["bool: 停止要求があればTrue"]
+    # }
     def should_stop(self) -> bool: ...
 
 
