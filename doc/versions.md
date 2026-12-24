@@ -649,3 +649,7 @@ Key acceptance:
 ## 2026-12-25 クリック前の連続カーソル移動（Issue #390）
 
 - mouse方式のクリックを、距離に応じた時間の連続移動へ置き換えた（`cursor_trajectory`、`expand_action`と`spd_motion`の経路の式を再利用）。停止・対象の喪失や移動・前面や最前面の変化・手動のマウス移動・`SetCursorPos`失敗ではクリックせず、押下中の入力は解放する。停止監視は経路全体を自動移動とみなす。Player Profileとの接続と実画面の確認は未実施。[設計](design/issue-390-cursor-trajectory.md)。
+
+## 2026-12-25 Temporal Target Stabilizerの追跡器の最初のスライス（Issue #402）
+
+- 複数frameの検出要素をIoUと中心距離で対応付け、EMAで位置と大きさを平滑化し、stable・moving・lost・ambiguous・tentativeを判定するtrackerを追加した（`temporal_target_tracker.py`）。`decide_click`で、安定した対象だけをclickにし、それ以外は再観測（observe_more）にする。副作用なし。実行経路（`windows_input.py`・`app.py`）・Trace書込み・cursor中の再計画（#390）への接続は未実装。[設計](design/issue-402-target-stabilizer.md)。

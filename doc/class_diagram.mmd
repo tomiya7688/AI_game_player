@@ -3457,6 +3457,23 @@ classDiagram
     class EphemeralEvidence {
         +__post_init__()
     }
+    class TrackState {
+        +to_dict()
+    }
+    class TrackingUpdate {
+        +to_dict()
+    }
+    class ClickDecision {
+        +to_dict()
+    }
+    class _Track {
+        +__init__()
+        +observe()
+    }
+    class TemporalTargetTracker {
+        +__init__()
+        +update()
+    }
     class DiagnosisCase {
         +__post_init__()
     }
