@@ -29,6 +29,11 @@ _USER32_PROTOTYPES: dict[str, tuple[tuple[Any, ...], Any]] = {
         wintypes.BOOL,
     ),
     "SetCursorPos": ((ctypes.c_int, ctypes.c_int), wintypes.BOOL),
+    "GetCursorPos": ((ctypes.POINTER(ctypes.c_long * 2),), wintypes.BOOL),
+    "WindowFromPoint": ((wintypes.POINT,), wintypes.HWND),
+    # NULLをNoneにせず0で返し、int()で扱う既存の呼出し元を保つ。
+    "GetForegroundWindow": ((), ctypes.c_size_t),
+    "GetAncestor": ((wintypes.HWND, wintypes.UINT), wintypes.HWND),
     "PostMessageW": (
         (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM),
         wintypes.BOOL,

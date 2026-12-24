@@ -54,13 +54,46 @@ def _check(name: str, value: float, bounds: tuple[float, float]) -> None:
 
 
 # {
-#   責務: [plan_mouse_path: 出発点から目標までの、揺らぎのあるマウスの経路（点の列）を計算する]
-#   引数: [start: (x, y) 出発点, target: (x, y) 目標, settings: 動きの設定, rng: 乱数（再現できるよう注入する）]
-#   戻り値: [(x, y)の列。先頭は出発点、末尾は目標ちょうど]
-#   処理: [直線を STEP_PX ごとに分け、直線に垂直な方向へ sin で揺らす。揺れは両端で0になり、最大は wobble_px]
-#   副作用: [なし（rngの状態は進む）]
-#   エラー: [なし（設定は MotionSettings で検査済み）]
-#   補足: [出発点と目標が同じなら、目標の1点だけを返す。rng は揺れの位相に使う]
+#   "責務": ["lateral_path_point: 直線の進み具合に、直線と垂直な横ずれを加えた1点を返す"],
+#   "処理": ["amplitude * sin(π waves progress + phase) * sin(π progress) だけ垂直方向へずらす。両端のずれは0"],
+#   "引数": ["start: (x, y) 出発点, target: (x, y) 目標, progress: 0から1の進み具合, amplitude: 横ずれの最大幅, phase: 揺れの位相, waves: 半波の数"],
+#   "戻り値": ["(x, y): 経路上の点。距離が0なら目標"]
+# }
+def lateral_path_point(
+    start: tuple[float, float],
+    target: tuple[float, float],
+    progress: float,
+    amplitude: float,
+    phase: float,
+    waves: float = 1.0,
+) -> tuple[float, float]:
+    sx, sy = start
+    tx, ty = target
+    length = math.hypot(tx - sx, ty - sy)
+    if length == 0.0:
+        return (tx, ty)
+    # 直線に垂直な単位ベクトル
+    nx, ny = -(ty - sy) / length, (tx - sx) / length
+    # 両端（progress=0と1）で揺れが0になるよう sin(π progress) を掛ける
+    offset = (
+        amplitude
+        * math.sin(math.pi * progress * waves + phase)
+        * math.sin(math.pi * progress)
+    )
+    return (
+        sx + (tx - sx) * progress + nx * offset,
+        sy + (ty - sy) * progress + ny * offset,
+    )
+
+
+# {
+#   "責務": ["plan_mouse_path: 出発点から目標までの、揺らぎのあるマウスの経路（点の列）を計算する"],
+#   "引数": ["start: (x, y) 出発点, target: (x, y) 目標, settings: 動きの設定, rng: 乱数（再現できるよう注入する）"],
+#   "戻り値": ["(x, y)の列。先頭は出発点、末尾は目標ちょうど"],
+#   "処理": ["直線を STEP_PX ごとに分け、直線に垂直な方向へ sin で揺らす。揺れは両端で0になり、最大は wobble_px"],
+#   "副作用": ["なし（rngの状態は進む）"],
+#   "エラー": ["なし（設定は MotionSettings で検査済み）"],
+#   "補足": ["出発点と目標が同じなら、目標の1点だけを返す。rng は揺れの位相に使う"]
 # }
 def plan_mouse_path(
     start: tuple[float, float],
@@ -74,14 +107,11 @@ def plan_mouse_path(
     if length == 0.0:
         return [(tx, ty)]
     steps = max(1, math.ceil(length / STEP_PX))
-    # 直線に垂直な単位ベクトル
-    nx, ny = -(ty - sy) / length, (tx - sx) / length
     phase = rng.uniform(0.0, math.pi)
     path: list[tuple[float, float]] = []
     for index in range(1, steps + 1):
-        t = index / steps
-        # 両端（t=0と1）で揺れが0になるよう sin(π t)
-        offset = settings.wobble_px * math.sin(math.pi * t + phase) * math.sin(math.pi * t)
-        path.append((sx + (tx - sx) * t + nx * offset, sy + (ty - sy) * t + ny * offset))
+        path.append(
+            lateral_path_point(start, target, index / steps, settings.wobble_px, phase)
+        )
     path[-1] = (tx, ty)
     return path

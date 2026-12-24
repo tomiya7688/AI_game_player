@@ -641,3 +641,7 @@ Key acceptance:
 ## 2026-12-24 Exploration Randomizerの選択core（Issue #428）
 
 - Issue #428: 候補集合の中の有界な探索の最初のスライスを追加した。純粋な選択関数`exploration_randomizer.choose_exploration`（強さOFF/LOW/STANDARD/HIGH、既定LOW、安全・許可・危険・信頼度・窓の適格候補だけを抽選、seedは引数）。実行経路・Journal・#419/#409への接続とAdvanced設定は未実装。[設計](design/issue-428-exploration.md)。
+
+## 2026-12-25 クリック前の連続カーソル移動（Issue #390）
+
+- mouse方式のクリックを、距離に応じた時間の連続移動へ置き換えた（`cursor_trajectory`、`expand_action`と`spd_motion`の経路の式を再利用）。停止・対象の喪失や移動・前面や最前面の変化・手動のマウス移動・`SetCursorPos`失敗ではクリックせず、押下中の入力は解放する。停止監視は経路全体を自動移動とみなす。Player Profileとの接続と実画面の確認は未実施。[設計](design/issue-390-cursor-trajectory.md)。
