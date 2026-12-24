@@ -23,15 +23,15 @@ MAX_EVIDENCE_CHARACTERS = 200
 
 
 # {
-#   責務: [SessionSignals: 評価時点でのSessionの信号。判明していない信号は None にする]
-#   フィールド: {
-#     process_exited: "対象プロセスが終了したか（不明は None）",
-#     window_lost: "選択中の窓を失ったか（不明は None）",
-#     outcome_status: "構造化されたOutcomeの状態（不明は None）",
-#     elapsed_seconds: "経過秒数（不明は None）",
-#     step_count: "Step数（不明は None）",
-#     manual_completion: "利用者の明示的な完了信号（不明は None）",
-#     matchers: "matcher_id から MatchResult への対応"
+#   "責務": "SessionSignals: 評価時点でのSessionの信号。判明していない信号は None にする",
+#   "フィールド": {
+#     "process_exited": "対象プロセスが終了したか（不明は None）",
+#     "window_lost": "選択中の窓を失ったか（不明は None）",
+#     "outcome_status": "構造化されたOutcomeの状態（不明は None）",
+#     "elapsed_seconds": "経過秒数（不明は None）",
+#     "step_count": "Step数（不明は None）",
+#     "manual_completion": "利用者の明示的な完了信号（不明は None）",
+#     "matchers": "matcher_id から MatchResult への対応"
 #   }
 # }
 @dataclass(frozen=True)
@@ -46,12 +46,12 @@ class SessionSignals:
 
 
 # {
-#   責務: [RuleState: 1規則の連続確認・解除・冷却の状態]
-#   フィールド: {
-#     consecutive_matches: "不発火の間に連続して成立した回数",
-#     consecutive_misses: "発火後に連続して不成立だった回数",
-#     fired: "発火済みで、解除を待っているか",
-#     cooldown_until: "この時刻までは再び発火しない（時刻は呼出し側が渡した now の単位）。未設定は None"
+#   "責務": "RuleState: 1規則の連続確認・解除・冷却の状態",
+#   "フィールド": {
+#     "consecutive_matches": "不発火の間に連続して成立した回数",
+#     "consecutive_misses": "発火後に連続して不成立だった回数",
+#     "fired": "発火済みで、解除を待っているか",
+#     "cooldown_until": "この時刻までは再び発火しない（時刻は呼出し側が渡した now の単位）。未設定は None"
 #   }
 # }
 @dataclass(frozen=True)
@@ -63,9 +63,9 @@ class RuleState:
 
 
 # {
-#   責務: [ConditionState: 全規則の状態を rule_id ごとに持つ不変の状態]
-#   フィールド: {
-#     rules: "rule_id から RuleState への対応。未登録の規則は初期状態とみなす"
+#   "責務": "ConditionState: 全規則の状態を rule_id ごとに持つ不変の状態",
+#   "フィールド": {
+#     "rules": "rule_id から RuleState への対応。未登録の規則は初期状態とみなす"
 #   }
 # }
 @dataclass(frozen=True)
@@ -74,13 +74,13 @@ class ConditionState:
 
 
 # {
-#   責務: [RuleJudgement: 1規則の1回の判定結果と根拠]
-#   フィールド: {
-#     rule_id: "規則の識別子",
-#     matched: "この回の判定で成立したか（判定できない時は False）",
-#     reason: "判定の理由コード（例: signal_unknown、expect_mismatch、matched）",
-#     confidence: "判定に使った確信度（判定しなかった時は None）",
-#     evidence: "根拠の説明（200文字以内）"
+#   "責務": "RuleJudgement: 1規則の1回の判定結果と根拠",
+#   "フィールド": {
+#     "rule_id": "規則の識別子",
+#     "matched": "この回の判定で成立したか（判定できない時は False）",
+#     "reason": "判定の理由コード（例: signal_unknown、expect_mismatch、matched）",
+#     "confidence": "判定に使った確信度（判定しなかった時は None）",
+#     "evidence": "根拠の説明（200文字以内）"
 #   }
 # }
 @dataclass(frozen=True)
@@ -93,12 +93,12 @@ class RuleJudgement:
 
 
 # {
-#   責務: [ConditionDecision: 1回の評価で採用された行動と、全規則の根拠]
-#   フィールド: {
-#     action: "採用された行動。成立した規則がなければ None",
-#     rule_id: "採用された規則の識別子。なければ None",
-#     fired_rule_ids: "この回に発火した規則の識別子（優先順）",
-#     judgements: "評価した全規則の判定結果（有効な規則のみ、入力順）"
+#   "責務": "ConditionDecision: 1回の評価で採用された行動と、全規則の根拠",
+#   "フィールド": {
+#     "action": "採用された行動。成立した規則がなければ None",
+#     "rule_id": "採用された規則の識別子。なければ None",
+#     "fired_rule_ids": "この回に発火した規則の識別子（優先順）",
+#     "judgements": "評価した全規則の判定結果（有効な規則のみ、入力順）"
 #   }
 # }
 @dataclass(frozen=True)
@@ -109,10 +109,10 @@ class ConditionDecision:
     judgements: tuple[RuleJudgement, ...]
 
     # {
-    #   責務: [to_journal_event: 判定結果をEvent Journal用の辞書にする]
-    #   処理: 採用された行動・規則・発火一覧・各規則の根拠を、値だけからなる辞書へ変換する。
-    #   引数: [now: 評価時刻（呼出し側の単位）, frame_index: 評価したframe番号]
-    #   戻り値: [dict[str, Any]: JSONへ直列化できる値だけの辞書]
+    #   "責務": "to_journal_event: 判定結果をEvent Journal用の辞書にする",
+    #   "処理": "採用された行動・規則・発火一覧・各規則の根拠を、値だけからなる辞書へ変換する。",
+    #   "引数": "now: 評価時刻（呼出し側の単位）, frame_index: 評価したframe番号",
+    #   "戻り値": "dict[str, Any]: JSONへ直列化できる値だけの辞書"
     # }
     def to_journal_event(self, now: float, frame_index: int) -> dict[str, Any]:
         return {
@@ -136,10 +136,10 @@ class ConditionDecision:
 
 
 # {
-#   責務: [_finite_float: 値を有限な float として取り出す（取り出せなければ None）]
-#   処理: bool と数以外は None にする。桁あふれ（巨大な int）と NaN・無限大も None にする。
-#   引数: [value: 取り出す値]
-#   戻り値: [float | None: 有限な値。取り出せなければ None]
+#   "責務": "_finite_float: 値を有限な float として取り出す（取り出せなければ None）",
+#   "処理": "bool と数以外は None にする。桁あふれ（巨大な int）と NaN・無限大も None にする。",
+#   "引数": "value: 取り出す値",
+#   "戻り値": "float | None: 有限な値。取り出せなければ None"
 # }
 def _finite_float(value: object) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -152,10 +152,10 @@ def _finite_float(value: object) -> float | None:
 
 
 # {
-#   責務: [_unknown: 判定できない信号を不成立の判定として表す（fail-closed）]
-#   処理: 理由コードと根拠を入れ、成立を False にする。
-#   引数: [rule_id: 規則の識別子, reason: 理由コード, evidence: 根拠の説明]
-#   戻り値: [RuleJudgement: 不成立の判定]
+#   "責務": "_unknown: 判定できない信号を不成立の判定として表す（fail-closed）",
+#   "処理": "理由コードと根拠を入れ、成立を False にする。",
+#   "引数": "rule_id: 規則の識別子, reason: 理由コード, evidence: 根拠の説明",
+#   "戻り値": "RuleJudgement: 不成立の判定"
 # }
 def _unknown(rule_id: str, reason: str, evidence: str = "") -> RuleJudgement:
     return RuleJudgement(
@@ -168,10 +168,10 @@ def _unknown(rule_id: str, reason: str, evidence: str = "") -> RuleJudgement:
 
 
 # {
-#   責務: [_judge_matcher: 外部または確定的な matcher の結果を、規則の条件と確信度で判定する]
-#   処理: matcher の結果が無い、または matched が None なら不明とする。deterministic は確信度を 1.0 とみなす。確信度が有限でない、または範囲外なら不成立とする。matched が expect と一致し、確信度が min_confidence 以上の時だけ成立とする。
-#   引数: [rule: 規則, signals: 評価時の信号]
-#   戻り値: [RuleJudgement: 判定結果]
+#   "責務": "_judge_matcher: 外部または確定的な matcher の結果を、規則の条件と確信度で判定する",
+#   "処理": "matcher の結果が無い、または matched が None なら不明とする。deterministic は確信度を 1.0 とみなす。確信度が有限でない、または範囲外なら不成立とする。matched が expect と一致し、確信度が min_confidence 以上の時だけ成立とする。",
+#   "引数": "rule: 規則, signals: 評価時の信号",
+#   "戻り値": "RuleJudgement: 判定結果"
 # }
 def _judge_matcher(rule: ConditionRule, signals: SessionSignals) -> RuleJudgement:
     spec = rule.when
@@ -200,10 +200,10 @@ def _judge_matcher(rule: ConditionRule, signals: SessionSignals) -> RuleJudgemen
 
 
 # {
-#   責務: [_judge: 1規則の条件を信号から判定する]
-#   処理: 条件の種類ごとに信号を読む。信号が無い、または値が不正なら不明（不成立）とする。
-#   引数: [rule: 規則, signals: 評価時の信号]
-#   戻り値: [RuleJudgement: 判定結果]
+#   "責務": "_judge: 1規則の条件を信号から判定する",
+#   "処理": "条件の種類ごとに信号を読む。信号が無い、または値が不正なら不明（不成立）とする。",
+#   "引数": "rule: 規則, signals: 評価時の信号",
+#   "戻り値": "RuleJudgement: 判定結果"
 # }
 def _judge(rule: ConditionRule, signals: SessionSignals) -> RuleJudgement:
     spec = rule.when
@@ -237,10 +237,10 @@ def _judge(rule: ConditionRule, signals: SessionSignals) -> RuleJudgement:
 
 
 # {
-#   責務: [_advance: 1規則の状態を1回の判定で進め、この回に発火したかを返す]
-#   処理: 発火前は成立の連続数を数え、persistence に達し冷却が終わっていれば発火して冷却時刻を設定する。発火後は不成立の連続数を数え、release に達したら再び発火できるようにする。
-#   引数: [rule: 規則, judgement: 判定結果, previous: 前回の状態, now: 評価時刻]
-#   戻り値: [tuple[RuleState, bool]: 新しい状態と、この回に発火したか]
+#   "責務": "_advance: 1規則の状態を1回の判定で進め、この回に発火したかを返す",
+#   "処理": "発火前は成立の連続数を数え、persistence に達し冷却が終わっていれば発火して冷却時刻を設定する。発火後は不成立の連続数を数え、release に達したら再び発火できるようにする。",
+#   "引数": "rule: 規則, judgement: 判定結果, previous: 前回の状態, now: 評価時刻",
+#   "戻り値": "tuple[RuleState, bool]: 新しい状態と、この回に発火したか"
 # }
 def _advance(
     rule: ConditionRule,
@@ -261,11 +261,11 @@ def _advance(
 
 
 # {
-#   責務: [evaluate_condition_list: 信号と前回の状態から、採用する行動と新しい状態を決める]
-#   処理: 有効な規則を priority の小さい順、同じ priority は入力順で並べる。各規則を判定して状態を進め、発火した規則の先頭を採用する（first match）。採用されなかった発火も発火済みとして状態に残す。
-#   引数: [condition_list: 検証済みの list, signals: 評価時の信号, state: 前回の状態, now: 評価時刻（有限な数）]
-#   戻り値: [tuple[ConditionDecision, ConditionState]: 判定結果と新しい状態（入力の状態は変えない）]
-#   エラー: [ValueError: now が有限な数でない時]
+#   "責務": "evaluate_condition_list: 信号と前回の状態から、採用する行動と新しい状態を決める",
+#   "処理": "有効な規則を priority の小さい順、同じ priority は入力順で並べる。各規則を判定して状態を進め、発火した規則の先頭を採用する（first match）。採用されなかった発火も発火済みとして状態に残す。",
+#   "引数": "condition_list: 検証済みの list, signals: 評価時の信号, state: 前回の状態, now: 評価時刻（有限な数）",
+#   "戻り値": "tuple[ConditionDecision, ConditionState]: 判定結果と新しい状態（入力の状態は変えない）",
+#   "エラー": "ValueError: now が有限な数でない時"
 # }
 def evaluate_condition_list(
     condition_list: ConditionList,

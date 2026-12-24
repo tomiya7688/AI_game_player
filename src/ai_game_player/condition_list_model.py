@@ -14,7 +14,7 @@ from enum import Enum
 from typing import Any, Mapping
 
 # {
-#   責務: [SCHEMA_VERSION: 読込と保存で受け付けるcondition listのschema version]
+#   "責務": "SCHEMA_VERSION: 読込と保存で受け付けるcondition listのschema version"
 # }
 SCHEMA_VERSION = 1
 # 入力JSONの上限（UTF-8のバイト数）。超えた入力は解析せずに拒否する。
@@ -49,7 +49,7 @@ RULE_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]*")
 
 
 # {
-#   責務: [ConditionAction: 条件成立時に採る行動。COMPLETE と STOP は別の行動として区別する]
+#   "責務": "ConditionAction: 条件成立時に採る行動。COMPLETE と STOP は別の行動として区別する"
 # }
 class ConditionAction(str, Enum):
     # 目的達成としてSessionを終了する。
@@ -63,7 +63,7 @@ class ConditionAction(str, Enum):
 
 
 # {
-#   責務: [ConditionKind: 条件の種類。信号の名前と1対1に対応する]
+#   "責務": "ConditionKind: 条件の種類。信号の名前と1対1に対応する"
 # }
 class ConditionKind(str, Enum):
     PROCESS_EXITED = "process_exited"
@@ -76,13 +76,13 @@ class ConditionKind(str, Enum):
 
 
 # {
-#   責務: [MatchResult: deterministicな判定と外部matcherの判定を同じ形で表す共通契約]
-#   フィールド: {
-#     matched: "一致したか。判定できない時は None",
-#     confidence: "判定の確信度（0以上1以下の有限な数）",
-#     evidence: "判定の根拠の説明（評価時に200文字以内へ切り詰める）"
-#   }
-#   補足: "matched が None、または confidence が範囲外・NaN の時は、評価側で不成立として扱う（fail-closed）"
+#   "責務": "MatchResult: deterministicな判定と外部matcherの判定を同じ形で表す共通契約",
+#   "フィールド": {
+#     "matched": "一致したか。判定できない時は None",
+#     "confidence": "判定の確信度（0以上1以下の有限な数）",
+#     "evidence": "判定の根拠の説明（評価時に200文字以内へ切り詰める）"
+#   },
+#   "補足": "matched が None、または confidence が範囲外・NaN の時は、評価側で不成立として扱う（fail-closed）"
 # }
 @dataclass(frozen=True)
 class MatchResult:
@@ -92,15 +92,15 @@ class MatchResult:
 
 
 # {
-#   責務: [ConditionSpec: 1つの条件の種類と値。種類に必要な値だけを持つ]
-#   フィールド: {
-#     kind: "条件の種類",
-#     status: "outcome_status の一致させる値",
-#     seconds: "elapsed_at_least の秒数",
-#     steps: "steps_at_least の Step 数",
-#     matcher_id: "matcher の識別子",
-#     deterministic: "matcher が確定的な信号か（true なら confidence を 1.0 とみなす）",
-#     expect: "matcher の matched がこの値と一致すれば成立とする"
+#   "責務": "ConditionSpec: 1つの条件の種類と値。種類に必要な値だけを持つ",
+#   "フィールド": {
+#     "kind": "条件の種類",
+#     "status": "outcome_status の一致させる値",
+#     "seconds": "elapsed_at_least の秒数",
+#     "steps": "steps_at_least の Step 数",
+#     "matcher_id": "matcher の識別子",
+#     "deterministic": "matcher が確定的な信号か（true なら confidence を 1.0 とみなす）",
+#     "expect": "matcher の matched がこの値と一致すれば成立とする"
 #   }
 # }
 @dataclass(frozen=True)
@@ -115,18 +115,18 @@ class ConditionSpec:
 
 
 # {
-#   責務: [ConditionRule: 条件、成立時の行動、優先度、連続確認と冷却の設定を1件にまとめた規則]
-#   フィールド: {
-#     rule_id: "規則の一意な識別子",
-#     display_name: "利用者に見せる名前",
-#     enabled: "false なら評価しない",
-#     when: "条件（ConditionSpec）",
-#     then: "成立時の行動（ConditionAction）",
-#     priority: "小さいほど先に採用される",
-#     min_confidence: "matcher の確信度の下限",
-#     persistence_frames: "成立が連続してこの回数に達したら発火する",
-#     release_frames: "発火後に不成立が連続してこの回数に達したら再び発火できる",
-#     cooldown_seconds: "発火後、この秒数は再び発火しない"
+#   "責務": "ConditionRule: 条件、成立時の行動、優先度、連続確認と冷却の設定を1件にまとめた規則",
+#   "フィールド": {
+#     "rule_id": "規則の一意な識別子",
+#     "display_name": "利用者に見せる名前",
+#     "enabled": "false なら評価しない",
+#     "when": "条件（ConditionSpec）",
+#     "then": "成立時の行動（ConditionAction）",
+#     "priority": "小さいほど先に採用される",
+#     "min_confidence": "matcher の確信度の下限",
+#     "persistence_frames": "成立が連続してこの回数に達したら発火する",
+#     "release_frames": "発火後に不成立が連続してこの回数に達したら再び発火できる",
+#     "cooldown_seconds": "発火後、この秒数は再び発火しない"
 #   }
 # }
 @dataclass(frozen=True)
@@ -144,10 +144,10 @@ class ConditionRule:
 
 
 # {
-#   責務: [ConditionList: schema versionつきの順序付きrule一覧]
-#   フィールド: {
-#     schema_version: "読み込んだ schema version（現行は1）",
-#     rules: "入力順の rule 一覧（評価時は priority と入力順で並べ直す）"
+#   "責務": "ConditionList: schema versionつきの順序付きrule一覧",
+#   "フィールド": {
+#     "schema_version": "読み込んだ schema version（現行は1）",
+#     "rules": "入力順の rule 一覧（評価時は priority と入力順で並べ直す）"
 #   }
 # }
 @dataclass(frozen=True)
@@ -157,9 +157,9 @@ class ConditionList:
 
 
 # {
-#   責務: [ConditionListError: condition listの読込・検証で見つかった全問題を利用者へ明示する]
-#   フィールド: {
-#     problems: "見つかった問題の説明（位置を含む）。空にはならない"
+#   "責務": "ConditionListError: condition listの読込・検証で見つかった全問題を利用者へ明示する",
+#   "フィールド": {
+#     "problems": "見つかった問題の説明（位置を含む）。空にはならない"
 #   }
 # }
 class ConditionListError(ValueError):
@@ -169,10 +169,10 @@ class ConditionListError(ValueError):
 
 
 # {
-#   責務: [_reject_duplicate_keys: JSONオブジェクトの重複キーを拒否する]
-#   処理: 同じキーが2回出たら ValueError にする。通常のキーは dict にそのまま入れる。
-#   引数: [pairs: JSONオブジェクトの (キー, 値) の列]
-#   戻り値: [dict[str, Any]: 重複のない辞書]
+#   "責務": "_reject_duplicate_keys: JSONオブジェクトの重複キーを拒否する",
+#   "処理": "同じキーが2回出たら ValueError にする。通常のキーは dict にそのまま入れる。",
+#   "引数": "pairs: JSONオブジェクトの (キー, 値) の列",
+#   "戻り値": "dict[str, Any]: 重複のない辞書"
 # }
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
@@ -184,10 +184,10 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 # {
-#   責務: [_is_number: 値が有限な数（bool を除く）かを判定する]
-#   処理: bool は数として扱わない。int は桁数によらず数として受理する（float へ変換しないので桁あふれしない）。float は NaN と無限大を除く。
-#   引数: [value: 判定する値]
-#   戻り値: [bool: 有限な数なら True]
+#   "責務": "_is_number: 値が有限な数（bool を除く）かを判定する",
+#   "処理": "bool は数として扱わない。int は桁数によらず数として受理する（float へ変換しないので桁あふれしない）。float は NaN と無限大を除く。",
+#   "引数": "value: 判定する値",
+#   "戻り値": "bool: 有限な数なら True"
 # }
 def _is_number(value: object) -> bool:
     if isinstance(value, bool):
@@ -200,10 +200,10 @@ def _is_number(value: object) -> bool:
 
 
 # {
-#   責務: [_check_text: 文字列の必須項目を確認し、問題があれば問題一覧へ追加する]
-#   処理: 文字列でなければ、空（前後の空白を除く）なら、上限を超えれば問題を追加する。
-#   引数: [value: 確認する値, path: 問題の位置, limit: 文字数の上限, problems: 問題一覧]
-#   戻り値: [bool: 問題がなければ True]
+#   "責務": "_check_text: 文字列の必須項目を確認し、問題があれば問題一覧へ追加する",
+#   "処理": "文字列でなければ、空（前後の空白を除く）なら、上限を超えれば問題を追加する。",
+#   "引数": "value: 確認する値, path: 問題の位置, limit: 文字数の上限, problems: 問題一覧",
+#   "戻り値": "bool: 問題がなければ True"
 # }
 def _check_text(value: object, path: str, limit: int, problems: list[str]) -> bool:
     if not isinstance(value, str) or not value.strip():
@@ -216,10 +216,10 @@ def _check_text(value: object, path: str, limit: int, problems: list[str]) -> bo
 
 
 # {
-#   責務: [_check_keys: オブジェクトのキーが許可された集合に収まるかを確認する]
-#   処理: 必須キーの欠落と、許可されていない追加キーを問題として記録する。
-#   引数: [raw: 確認するオブジェクト, path: 位置, required: 必須キー, optional: 任意キー, problems: 問題一覧]
-#   戻り値: [bool: 問題がなければ True]
+#   "責務": "_check_keys: オブジェクトのキーが許可された集合に収まるかを確認する",
+#   "処理": "必須キーの欠落と、許可されていない追加キーを問題として記録する。",
+#   "引数": "raw: 確認するオブジェクト, path: 位置, required: 必須キー, optional: 任意キー, problems: 問題一覧",
+#   "戻り値": "bool: 問題がなければ True"
 # }
 def _check_keys(
     raw: Mapping[str, Any],
@@ -240,10 +240,10 @@ def _check_keys(
 
 
 # {
-#   責務: [_parse_when: 条件のオブジェクトを ConditionSpec へ変換し、値を検証する]
-#   処理: kind ごとに使えるキーを決め、値の範囲を確認する。matcher の既定値は deterministic に応じて決める。
-#   引数: [raw: 条件のオブジェクト, path: 位置, problems: 問題一覧]
-#   戻り値: [ConditionSpec | None: 問題があれば None]
+#   "責務": "_parse_when: 条件のオブジェクトを ConditionSpec へ変換し、値を検証する",
+#   "処理": "kind ごとに使えるキーを決め、値の範囲を確認する。matcher の既定値は deterministic に応じて決める。",
+#   "引数": "raw: 条件のオブジェクト, path: 位置, problems: 問題一覧",
+#   "戻り値": "ConditionSpec | None: 問題があれば None"
 # }
 def _parse_when(raw: object, path: str, problems: list[str]) -> ConditionSpec | None:
     if not isinstance(raw, dict):
@@ -290,7 +290,7 @@ def _parse_when(raw: object, path: str, problems: list[str]) -> ConditionSpec | 
             problems.append(f"{path}.steps: 0 以上 {MAX_STEPS} 以下の整数が必要です")
             return None
         return ConditionSpec(kind=kind, steps=steps)
-    # matcher
+    # 外部または確定的な matcher の条件（matcher_id と expect、deterministic）
     optional = frozenset({"deterministic", "expect"})
     if not _check_keys(raw, path, base | {"matcher_id"}, optional, problems):
         return None
@@ -315,10 +315,10 @@ def _parse_when(raw: object, path: str, problems: list[str]) -> ConditionSpec | 
 
 
 # {
-#   責務: [_bounded_int: 整数の任意項目を範囲つきで読み、既定値を入れる]
-#   処理: キーが無ければ既定値を返す。bool と範囲外は問題として記録し None を返す。
-#   引数: [raw: 規則のオブジェクト, key: キー, default: 既定値, low: 下限, high: 上限, path: 位置, problems: 問題一覧]
-#   戻り値: [int | None: 値。問題があれば None]
+#   "責務": "_bounded_int: 整数の任意項目を範囲つきで読み、既定値を入れる",
+#   "処理": "キーが無ければ既定値を返す。bool と範囲外は問題として記録し None を返す。",
+#   "引数": "raw: 規則のオブジェクト, key: キー, default: 既定値, low: 下限, high: 上限, path: 位置, problems: 問題一覧",
+#   "戻り値": "int | None: 値。問題があれば None"
 # }
 def _bounded_int(
     raw: Mapping[str, Any],
@@ -339,10 +339,10 @@ def _bounded_int(
 
 
 # {
-#   責務: [_parse_rule: 1件の規則を ConditionRule へ変換し、規則内の矛盾を検出する]
-#   処理: 必須・任意のキーを確認し、既定値を決める。曖昧判定（外部 matcher）が COMPLETE / RESTART_APP を一回の一致で発火させる設定は拒否する。
-#   引数: [raw: 規則のオブジェクト, path: 位置, problems: 問題一覧]
-#   戻り値: [ConditionRule | None: 問題があれば None]
+#   "責務": "_parse_rule: 1件の規則を ConditionRule へ変換し、規則内の矛盾を検出する",
+#   "処理": "必須・任意のキーを確認し、既定値を決める。曖昧判定（外部 matcher）が COMPLETE / RESTART_APP を一回の一致で発火させる設定は拒否する。",
+#   "引数": "raw: 規則のオブジェクト, path: 位置, problems: 問題一覧",
+#   "戻り値": "ConditionRule | None: 問題があれば None"
 # }
 def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | None:
     if not isinstance(raw, dict):
@@ -470,11 +470,11 @@ def _parse_rule(raw: object, path: str, problems: list[str]) -> ConditionRule | 
 
 
 # {
-#   責務: [parse_condition_list: JSON文字列を ConditionList へ読み込み、全問題を検証する]
-#   処理: UTF-8のバイト上限・JSON解析（重複キー拒否、深すぎる入れ子の RecursionError も拒否）・schema version・rule数を確認し、各 rule を検証する。rule_id の重複も検出する。問題が1つでもあれば部分結果を返さない。
-#   引数: [text: condition list のJSON文字列]
-#   戻り値: [ConditionList: 検証済みの list]
-#   エラー: [ConditionListError: 問題を全件含む]
+#   "責務": "parse_condition_list: JSON文字列を ConditionList へ読み込み、全問題を検証する",
+#   "処理": "UTF-8のバイト上限・JSON解析（重複キー拒否、深すぎる入れ子の RecursionError も拒否）・schema version・rule数を確認し、各 rule を検証する。rule_id の重複も検出する。問題が1つでもあれば部分結果を返さない。",
+#   "引数": "text: condition list のJSON文字列",
+#   "戻り値": "ConditionList: 検証済みの list",
+#   "エラー": "ConditionListError: 問題を全件含む"
 # }
 def parse_condition_list(text: str) -> ConditionList:
     if not isinstance(text, str):

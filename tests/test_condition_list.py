@@ -18,16 +18,14 @@ from ai_game_player.condition_list_model import (
 
 
 # {
-#   {
-#     "責務": "試験用の規則のオブジェクトを作る",
-#     "引数": [
-#       "rule_id: 規則の識別子",
-#       "when: 条件",
-#       "then: 行動（既定 COMPLETE）",
-#       "extra: 任意項目"
-#     ],
-#     "戻り値": "規則の辞書"
-#   }
+#   "責務": "試験用の規則のオブジェクトを作る",
+#   "引数": [
+#     "rule_id: 規則の識別子",
+#     "when: 条件",
+#     "then: 行動（既定 COMPLETE）",
+#     "extra: 任意項目"
+#   ],
+#   "戻り値": "規則の辞書"
 # }
 def _rule(rule_id, when, then="COMPLETE", **extra):
     """試験用の規則のオブジェクトを作る。"""
@@ -37,13 +35,11 @@ def _rule(rule_id, when, then="COMPLETE", **extra):
 
 
 # {
-#   {
-#     "責務": "試験用のcondition listのJSON文字列を作る",
-#     "引数": [
-#       "rules: 規則の辞書の並び"
-#     ],
-#     "戻り値": "schema_version 1 の JSON 文字列"
-#   }
+#   "責務": "試験用のcondition listのJSON文字列を作る",
+#   "引数": [
+#     "rules: 規則の辞書"
+#   ],
+#   "戻り値": "schema_version 1 の JSON 文字列"
 # }
 def _document(*rules):
     """試験用の condition list のJSON文字列を作る。"""
@@ -55,17 +51,13 @@ DETERMINISTIC = {"kind": "matcher", "matcher_id": "ending", "deterministic": Tru
 
 
 # {
-#   {
-#     "責務": "読込（parse_condition_list）の正常系と異常系を確認する試験群",
-#     "戻り値": "[]"
-#   }
+#   "責務": "読込（parse_condition_list）の正常系と異常系を確認する試験群",
+#   "フィールド": "なし"
 # }
 class ParseTest(unittest.TestCase):
     # {
-    #   {
-    #     "責務": "正しいlistが入力順で読め、既定値が入ることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "正しいlistが入力順で読め、既定値が入ることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_valid_list_keeps_order_and_defaults(self):
         result = parse_condition_list(
@@ -81,10 +73,8 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(result.rules[1].then, ConditionAction.RESTART_APP)
 
     # {
-    #   {
-    #     "責務": "4種類の行動がすべて受理されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "4種類の行動がすべて受理されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_all_actions_are_accepted(self):
         rules = [
@@ -105,10 +95,8 @@ class ParseTest(unittest.TestCase):
         )
 
     # {
-    #   {
-    #     "責務": "誤りを全件まとめて報告することを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "誤りを全件まとめて報告することを確認する",
+    #   "戻り値": "なし"
     # }
     def test_problems_are_all_reported_at_once(self):
         with self.assertRaises(ConditionListError) as caught:
@@ -126,10 +114,8 @@ class ParseTest(unittest.TestCase):
         self.assertIn("重複", problems)
 
     # {
-    #   {
-    #     "責務": "不正な入力がすべて拒否されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "不正な入力がすべて拒否されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_fail_loud_cases(self):
         cases = {
@@ -157,10 +143,8 @@ class ParseTest(unittest.TestCase):
                 parse_condition_list(text)
 
     # {
-    #   {
-    #     "責務": "入力サイズと規則数の上限を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "入力サイズと規則数の上限を確認する",
+    #   "戻り値": "なし"
     # }
     def test_input_size_and_rule_count_limits(self):
         with self.assertRaises(ConditionListError):
@@ -177,15 +161,13 @@ class ParseTest(unittest.TestCase):
 
 
 # {
-#   責務: [RobustnessTest: 巨大な整数・深い入れ子・UTF-8のバイト上限・規則内の問題の収集を確認する試験群]
-#   フィールド: []
+#   "責務": "巨大な整数・深い入れ子・UTF-8のバイト上限・規則内の独立した問題の収集を確認する試験群",
+#   "フィールド": "なし"
 # }
 class RobustnessTest(unittest.TestCase):
     # {
-    #   責務: [test_huge_integers_are_validation_errors_not_exceptions: 桁の多い整数が例外でなくConditionListErrorになることを確認する]
-    #   処理: 400桁の整数を経過秒数・確信度・冷却秒数へ入れ、いずれも ConditionListError になることを確認する。
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "桁の多い整数が例外でなく検証エラーになることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_huge_integers_are_validation_errors_not_exceptions(self):
         huge = int("9" * 400)
@@ -206,10 +188,8 @@ class RobustnessTest(unittest.TestCase):
             )
 
     # {
-    #   責務: [test_deep_nesting_is_a_validation_error: 深すぎる入れ子のJSONがConditionListErrorになることを確認する]
-    #   処理: 2000段の配列を含む入力を読み込み、ConditionListError になることを確認する。
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "深すぎる入れ子のJSONが検証エラーになることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_deep_nesting_is_a_validation_error(self):
         text = '{"schema_version": 1, "rules": ' + "[" * 2000 + "]" * 2000 + "}"
@@ -217,10 +197,8 @@ class RobustnessTest(unittest.TestCase):
             parse_condition_list(text)
 
     # {
-    #   責務: [test_size_limit_counts_utf8_bytes: 上限をUTF-8のバイト数で数えることを確認する]
-    #   処理: 文字数は上限以内でも、UTF-8で上限を超える入力を拒否し、ASCIIの同じ文字数の入力は受理されることを確認する。
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "入力の上限をUTF-8のバイト数で数えることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_size_limit_counts_utf8_bytes(self):
         base = _document(_rule("a", {"kind": "process_exited"}, display_name="名" * 80))
@@ -236,10 +214,8 @@ class RobustnessTest(unittest.TestCase):
         self.assertEqual(len(parse_condition_list(ascii_padded).rules), 1)
 
     # {
-    #   責務: [test_all_independent_problems_in_one_rule_are_collected: 1つの規則内の独立した問題を全件集めることを確認する]
-    #   処理: 未知の行動と未知の条件種別と不正な優先度を同じ規則に入れ、3件すべてが報告されることを確認する。
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "1つの規則内の独立した問題を全件集めることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_all_independent_problems_in_one_rule_are_collected(self):
         with self.assertRaises(ConditionListError) as caught:
@@ -260,23 +236,19 @@ class RobustnessTest(unittest.TestCase):
 
 
 # {
-#   {
-#     "責務": "各上限の境界値（上限ちょうどは通り、1超えは拒否）を確認する試験群",
-#     "戻り値": "[]"
-#   }
+#   "責務": "各上限の境界値（上限ちょうどは通り、1超えは拒否）を確認する試験群",
+#   "フィールド": "なし"
 # }
 class LimitBoundaryTest(unittest.TestCase):
     # {
-    #   {
-    #     "責務": "1項目の上限ちょうどは通り、1超えは拒否されることを確認する",
-    #     "引数": [
-    #       "field: 確認する項目名",
-    #       "accepted: 通るべき値",
-    #       "rejected: 拒否されるべき値",
-    #       "when: 条件（省略時は process_exited）"
-    #     ],
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "1項目の上限ちょうどは通り、1超えは拒否されることを確認する",
+    #   "引数": [
+    #     "field: 確認する項目名",
+    #     "accepted: 通るべき値",
+    #     "rejected: 拒否されるべき値",
+    #     "when: 条件（省略時は process_exited）"
+    #   ],
+    #   "戻り値": "なし"
     # }
     def _accepted_and_rejected(self, field, accepted, rejected, when=None):
         when = when or {"kind": "process_exited"}
@@ -285,39 +257,31 @@ class LimitBoundaryTest(unittest.TestCase):
             parse_condition_list(_document(_rule("a", when, **{field: rejected})))
 
     # {
-    #   {
-    #     "責務": "priority の上限と下限を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "priority の上限と下限を確認する",
+    #   "戻り値": "なし"
     # }
     def test_priority_bounds(self):
         self._accepted_and_rejected("priority", 1000, 1001)
         self._accepted_and_rejected("priority", 0, -1)
 
     # {
-    #   {
-    #     "責務": "persistence_frames と release_frames の上限を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "persistence_frames と release_frames の上限を確認する",
+    #   "戻り値": "なし"
     # }
     def test_frame_bounds(self):
         self._accepted_and_rejected("persistence_frames", 100, 101)
         self._accepted_and_rejected("release_frames", 100, 101)
 
     # {
-    #   {
-    #     "責務": "cooldown_seconds の上限を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "cooldown_seconds の上限を確認する",
+    #   "戻り値": "なし"
     # }
     def test_cooldown_bounds(self):
         self._accepted_and_rejected("cooldown_seconds", 86400.0, 86400.5)
 
     # {
-    #   {
-    #     "責務": "経過秒数と Step 数の上限を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "経過秒数と Step 数の上限を確認する",
+    #   "戻り値": "なし"
     # }
     def test_elapsed_and_steps_bounds(self):
         parse_condition_list(
@@ -338,10 +302,8 @@ class LimitBoundaryTest(unittest.TestCase):
             )
 
     # {
-    #   {
-    #     "責務": "rule_id と display_name の長さの上限を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "rule_id と display_name の長さの上限を確認する",
+    #   "戻り値": "なし"
     # }
     def test_identifier_and_name_lengths(self):
         parse_condition_list(_document(_rule("a" * 64, {"kind": "process_exited"})))
@@ -358,10 +320,8 @@ class LimitBoundaryTest(unittest.TestCase):
             )
 
     # {
-    #   {
-    #     "責務": "min_confidence の範囲を確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "min_confidence の範囲を確認する",
+    #   "戻り値": "なし"
     # }
     def test_min_confidence_bounds(self):
         self._accepted_and_rejected("min_confidence", 1.0, 1.01, when=EXTERNAL)
@@ -369,17 +329,13 @@ class LimitBoundaryTest(unittest.TestCase):
 
 
 # {
-#   {
-#     "責務": "外部matcherの一回だけの一致で終了・再起動しない既定の安全条件を確認する試験群",
-#     "戻り値": "[]"
-#   }
+#   "責務": "外部matcherの一回だけの一致で終了・再起動しない既定の安全条件を確認する試験群",
+#   "フィールド": "なし"
 # }
 class FuzzyGuardTest(unittest.TestCase):
     # {
-    #   {
-    #     "責務": "外部matcherが一回の一致で COMPLETE / RESTART_APP を持てないことを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "外部matcherが一回の一致で COMPLETE / RESTART_APP を持てないことを確認する",
+    #   "戻り値": "なし"
     # }
     def test_external_matcher_cannot_complete_on_one_frame(self):
         with self.assertRaises(ConditionListError):
@@ -394,10 +350,8 @@ class FuzzyGuardTest(unittest.TestCase):
             )
 
     # {
-    #   {
-    #     "責務": "外部matcherの既定値と2回の連続確認が許可されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "外部matcherの既定値と2回の連続確認が許可されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_external_default_and_two_frames_are_allowed(self):
         result = parse_condition_list(_document(_rule("a", EXTERNAL, then="COMPLETE")))
@@ -408,10 +362,8 @@ class FuzzyGuardTest(unittest.TestCase):
         )
 
     # {
-    #   {
-    #     "責務": "確定的matcherが一回の一致で行動できることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "確定的matcherが一回の一致で行動できることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_deterministic_matcher_may_act_on_one_frame(self):
         result = parse_condition_list(_document(_rule("a", DETERMINISTIC)))
@@ -420,23 +372,19 @@ class FuzzyGuardTest(unittest.TestCase):
 
 
 # {
-#   {
-#     "責務": "信号と状態から行動を決める評価（evaluate_condition_list）を確認する試験群",
-#     "戻り値": "[]"
-#   }
+#   "責務": "信号と状態から行動を決める評価（evaluate_condition_list）を確認する試験群",
+#   "フィールド": "なし"
 # }
 class EvaluationTest(unittest.TestCase):
     # {
-    #   {
-    #     "責務": "評価を1回実行し、判定と新しい状態を返す",
-    #     "引数": [
-    #       "document: JSON文字列",
-    #       "signals: 評価時の信号",
-    #       "state: 前回の状態（省略時は初期状態）",
-    #       "now: 評価時刻"
-    #     ],
-    #     "戻り値": "(ConditionDecision, ConditionState)"
-    #   }
+    #   "責務": "評価を1回実行し、判定と新しい状態を返す",
+    #   "引数": [
+    #     "document: JSON文字列",
+    #     "signals: 評価時の信号",
+    #     "state: 前回の状態",
+    #     "now: 評価時刻"
+    #   ],
+    #   "戻り値": "(ConditionDecision, ConditionState)"
     # }
     def _run(self, document, signals, state=None, now=0.0):
         return evaluate_condition_list(
@@ -447,10 +395,8 @@ class EvaluationTest(unittest.TestCase):
         )
 
     # {
-    #   {
-    #     "責務": "COMPLETE と STOP が別の行動として区別されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "COMPLETE と STOP が別の行動として区別されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_complete_and_stop_are_distinct(self):
         complete, _ = self._run(
@@ -465,10 +411,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertIs(stop.action, ConditionAction.STOP)
 
     # {
-    #   {
-    #     "責務": "RESTART_SESSION と RESTART_APP が判定結果として返ることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "RESTART_SESSION と RESTART_APP が判定結果として返ることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_restart_actions_are_returned(self):
         for action in ("RESTART_SESSION", "RESTART_APP"):
@@ -481,10 +425,8 @@ class EvaluationTest(unittest.TestCase):
                 self.assertEqual(decision.rule_id, "a")
 
     # {
-    #   {
-    #     "責務": "各条件種別が対応する信号を読むことを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "各条件種別が対応する信号を読むことを確認する",
+    #   "戻り値": "なし"
     # }
     def test_each_condition_kind_reads_its_signal(self):
         cases = [
@@ -512,10 +454,8 @@ class EvaluationTest(unittest.TestCase):
                 self.assertEqual(decision.action is not None, expected)
 
     # {
-    #   {
-    #     "責務": "外部matcherの確信度と連続確認の働きを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "外部matcherの確信度と連続確認の働きを確認する",
+    #   "戻り値": "なし"
     # }
     def test_external_matcher_confidence_and_persistence(self):
         document = _document(_rule("a", EXTERNAL, then="COMPLETE"))
@@ -534,10 +474,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertEqual(decision.judgements[0].confidence, 0.9)
 
     # {
-    #   {
-    #     "責務": "不成立が入ると連続確認の数がリセットされることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "不成立が入ると連続確認の数がリセットされることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_match_persistence_resets_on_miss(self):
         document = _document(_rule("a", EXTERNAL, then="COMPLETE"))
@@ -551,10 +489,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertIsNone(decision.action)
 
     # {
-    #   {
-    #     "責務": "解除と冷却により再発火が防がれることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "解除と冷却により再発火が防がれることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_release_and_cooldown_prevent_repeated_firing(self):
         document = _document(
@@ -581,10 +517,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertIs(decision.action, ConditionAction.STOP)
 
     # {
-    #   {
-    #     "責務": "同時成立時にpriorityの小さい規則が採用されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "同時成立時にpriorityの小さい規則が採用されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_priority_decides_simultaneous_matches(self):
         low = _rule("low", {"kind": "process_exited"}, then="STOP", priority=900)
@@ -598,10 +532,8 @@ class EvaluationTest(unittest.TestCase):
                 self.assertEqual(decision.fired_rule_ids, ("high", "low"))
 
     # {
-    #   {
-    #     "責務": "priorityが同じ時は入力順で採用されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "priorityが同じ時は入力順で採用されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_equal_priority_uses_list_order(self):
         first = _rule("first", {"kind": "process_exited"}, then="STOP", priority=5)
@@ -615,10 +547,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertEqual(decision.rule_id, "second")
 
     # {
-    #   {
-    #     "責務": "判定できない信号が不成立になることを確認する（fail-closed）",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "判定できない信号が不成立になることを確認する（fail-closed）",
+    #   "戻り値": "なし"
     # }
     def test_missing_or_undetermined_signals_are_not_matched(self):
         cases = [
@@ -651,10 +581,8 @@ class EvaluationTest(unittest.TestCase):
                 self.assertFalse(decision.judgements[0].matched)
 
     # {
-    #   {
-    #     "責務": "expect が false の matcher が正しく判定されることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "expect が false の matcher が正しく判定されることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_expect_false_matcher(self):
         when = {
@@ -670,10 +598,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertIs(decision.action, ConditionAction.STOP)
 
     # {
-    #   {
-    #     "責務": "無効な規則が評価されないことを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "無効な規則が評価されないことを確認する",
+    #   "戻り値": "なし"
     # }
     def test_disabled_rule_is_skipped(self):
         decision, _ = self._run(
@@ -684,10 +610,8 @@ class EvaluationTest(unittest.TestCase):
         self.assertEqual(decision.judgements, ())
 
     # {
-    #   {
-    #     "責務": "根拠が200文字に切り詰められ、Journal用の値がJSONへ直列化できることを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "根拠を200文字に切り詰め、Journal用の値がJSONへ直列化できることを確認する",
+    #   "戻り値": "なし"
     # }
     def test_evidence_is_truncated_and_journal_event_is_serializable(self):
         long_text = "根" * 500
@@ -707,10 +631,8 @@ class EvaluationTest(unittest.TestCase):
         json.dumps(event, ensure_ascii=False)
 
     # {
-    #   {
-    #     "責務": "非有限な時刻が拒否され、入力の状態が変わらないことを確認する",
-    #     "戻り値": "[]"
-    #   }
+    #   "責務": "非有限な時刻が拒否され、入力の状態が変わらないことを確認する",
+    #   "戻り値": "なし"
     # }
     def test_non_finite_now_is_rejected_and_state_is_not_mutated(self):
         condition = parse_condition_list(
