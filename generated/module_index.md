@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 49件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 50件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 126 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 127 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -40,8 +40,8 @@
 | [`ai_game_player.models`](../src/ai_game_player/models.py) | 65 | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す |
 | [`ai_game_player.knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | 29 | 自由文やパスを含まない有界の不透明識別子だけを受理する |
 | [`ai_game_player.belief_contract`](../src/ai_game_player/belief_contract.py) | 20 | 確率と比較score、確率が分からない状態を区別する |
+| [`ai_game_player.screen_capture`](../src/ai_game_player/screen_capture.py) | 20 | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する |
 | [`ai_game_player.experience`](../src/ai_game_player/experience.py) | 19 | (責務コメントなし) |
-| [`ai_game_player.screen_capture`](../src/ai_game_player/screen_capture.py) | 19 | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する |
 | [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 16 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 16 | 自由文・パスを含まない有界の参照IDを検証する |
 | [`ai_game_player.decision_context`](../src/ai_game_player/decision_context.py) | 16 | DecisionTraceStoreがメモリに保持する直近trace件数の上限 |
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (126)"]
+    group_misc_top["(その他の直下) (127)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -93,7 +93,7 @@ flowchart LR
     group_misc_top -->|5| group_pfx_retention
     group_misc_top -->|5| group_pkg_runtime
     group_misc_top -->|11| group_pfx_runtime
-    group_misc_top -->|12| group_pfx_screen
+    group_misc_top -->|13| group_pfx_screen
     group_misc_top -->|4| group_pfx_spd
     group_misc_top -->|4| group_pkg_ui
     group_pkg_applications -->|7| group_misc_top
@@ -414,7 +414,7 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`screen_capture`](../src/ai_game_player/screen_capture.py) | `BitmapInfoHeader`, `BitmapInfo`, `ScreenFrame` | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する | 5: `capture_geometry`, `capture_region`, `runtime`, `runtime.native`, `windows_abi` | 19: `applications.quality.process.performance_processing`, `bright_region_detector`, `captured_source`, `frame_analyzer`, `frame_preprocessor` 他14 |
+| [`screen_capture`](../src/ai_game_player/screen_capture.py) | `BitmapInfoHeader`, `BitmapInfo`, `ScreenFrame` | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する | 5: `capture_geometry`, `capture_region`, `runtime`, `runtime.native`, `windows_abi` | 20: `applications.quality.process.performance_processing`, `bright_region_detector`, `captured_source`, `frame_analyzer`, `frame_preprocessor` 他15 |
 | [`screen_condition_matcher`](../src/ai_game_player/screen_condition_matcher.py) | `MatchProfile`, `ScreenConditionMatcher` | 観測の軽量な根拠を統合して、ScreenConditionを成立・未成立・不明の3値で判定する純粋な処理。 | 3: `models`, `perceptual_hasher`, `screen_condition_model` | - |
 | [`screen_condition_model`](../src/ai_game_player/screen_condition_model.py) | `ScreenExample`, `ScreenCondition`, `SceneCandidate` | 曖昧な画面条件（ScreenCondition）の入力契約、判定結果、意味判定Providerの境界を定義する。 | 4: `condition_list_model`, `models`, `perceptual_hasher`, `screen_capture` | 1: `screen_condition_matcher` |
 | [`screen_similarity`](../src/ai_game_player/screen_similarity.py) | `ScreenSimilarity` | (責務コメントなし) | 2: `models`, `perceptual_hasher` | 1: `loop_guard` |
@@ -508,7 +508,7 @@ flowchart LR
 | [`episode_effect_attribution`](../src/ai_game_player/episode_effect_attribution.py) | `AttributionStatus`, `BatchStatus`, `EpisodeKey` | 送信済みの行動列と観測された効果から、効果ごとの候補行動を関連付ける純粋な関数を置く。 | 1: `execution_receipt` | - |
 | [`evaluator`](../src/ai_game_player/evaluator.py) | `ActionEvaluator` | 候補ごとの許可・拒否理由を監査可能な形式で返す | 1: `models` | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`event_journal`](../src/ai_game_player/event_journal.py) | `EventJournalError`, `EventJournalCorruptionError`, `EventJournalClosedError` | access・resource failureとして扱うSQLite primary result codeを列挙する | 1: `experience` | 8: `engine`, `journal_adapters`, `pipeline`, `runtime.retention_adapter`, `runtime.session_composition` 他3 |
-| [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 1: `fusion_context` |
+| [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 2: `fusion_context`, `live_ocr_fusion` |
 | [`execution_history`](../src/ai_game_player/execution_history.py) | `ExecutionHistory` | 実行結果を旧JSON互換readerまたはSession Event Journalで管理する | 3: `action_executor`, `atomic_json`, `journal_adapters` | 1: `pipeline` |
 | [`execution_mode`](../src/ai_game_player/execution_mode.py) | - | (責務コメントなし) | - | 1: `app` |
 | [`execution_receipt`](../src/ai_game_player/execution_receipt.py) | `ExecutionReceipt`, `ExecutionObservation` | 実行境界から得た送信事実を元のsnapshot・操作・世代へ固定する | 1: `outcome_models` | 10: `decision_context`, `effect_comparator`, `engine`, `episode_effect_attribution`, `light_execution_projection` 他5 |
@@ -521,7 +521,7 @@ flowchart LR
 | [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 3: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration` |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 2: `cross_process_lock`, `heartbeat_diagnostic` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
 | [`feasibility`](../src/ai_game_player/feasibility.py) | `Operation`, `ObservedElement`, `Feasibility` | (責務コメントなし) | 1: `judge_layer` | - |
-| [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 6: `decision_context`, `evidence_fusion`, `knowledge_scope`, `method_reliability`, `models` 他1 | 3: `decision_context`, `engine`, `runtime.session_composition` |
+| [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 7: `decision_context`, `evidence_fusion`, `knowledge_scope`, `live_ocr_fusion`, `method_reliability` 他2 | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の同一process内monotonic nsを取得する | - | 1: `fail_safe_runtime` |
 | [`history`](../src/ai_game_player/history.py) | `HistoryStore` | 画面観測と選択判断を追記形式のJSON履歴として管理する | 3: `atomic_json`, `journal_adapters`, `models` | 1: `engine` |
 | [`improvement_path`](../src/ai_game_player/improvement_path.py) | `ImprovementRequest`, `ImprovementOutcome`, `ImprovementTicket` | 改善の部品を、ModeのLEARN/EVALUATE/PROMOTE段階で非同期に起動する口。 | 14: `artifact_store`, `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion`, `challenger_promotion_models` 他9 | 1: `light_session` |
@@ -535,6 +535,7 @@ flowchart LR
 | [`learning`](../src/ai_game_player/learning.py) | `LearningCapabilityManifest`, `LearningArtifactProvenance`, `LearningCapabilityRegistry` | (責務コメントなし) | - | 1: `learning_dataset` |
 | [`learning_dataset`](../src/ai_game_player/learning_dataset.py) | `DatasetSource`, `TrainingSample`, `ExperienceTrainingDataset` | (責務コメントなし) | 2: `experience`, `learning` | 4: `challenger_update`, `challenger_update_models`, `training_diagnosis`, `training_diagnosis_models` |
 | [`learning_identity`](../src/ai_game_player/learning_identity.py) | `LearningIdentityKind`, `LearningIdentityPolicy` | 未実装の意味追跡を仮定せず、profileが保証する再対応だけを区別する | 2: `decision_context`, `knowledge_scope` | 5: `knowledge_feature_adapter`, `light_adaptation`, `light_execution_projection`, `light_session`, `runtime.session_composition` |
+| [`live_ocr_fusion`](../src/ai_game_player/live_ocr_fusion.py) | `LiveOcrFusionConfig`, `SessionOcrFusionAdapter` | (責務コメントなし) | 3: `evidence_fusion`, `ocr_provider`, `screen_capture` | 2: `fusion_context`, `observation_service` |
 | [`localized_change`](../src/ai_game_player/localized_change.py) | `ChangeKind`, `BatchStatus`, `LocalizedChange` | 操作前後の ChangeSnapshot を固定規則で比べ、局所要素の差分を返す。 | 2: `candidate_identity`, `change_snapshot` | 2: `effect_comparator`, `semantic_change` |
 | [`loop_guard`](../src/ai_game_player/loop_guard.py) | `LoopGuard` | (責務コメントなし) | 2: `models`, `screen_similarity` | 2: `e2e_runner`, `game_session` |
 | [`macro_trigger`](../src/ai_game_player/macro_trigger.py) | `TriggerReason`, `GoalEvent`, `TriggerEvidence` | (責務コメントなし) | 1: `state_class` | - |
@@ -544,10 +545,10 @@ flowchart LR
 | [`no_allowed_candidates_error`](../src/ai_game_player/no_allowed_candidates_error.py) | `NoAllowedCandidatesError` | 許可候補が空で、入力実行前の意思決定を中止した状態を表すValueErrorの派生型 | - | 2: `e2e_runner`, `provider` |
 | [`noisy_provider`](../src/ai_game_player/noisy_provider.py) | `NoisyLanguageProvider` | 固定seedで許可候補を擬似ランダム選択し、意味を持たない理由と低確信Outcomeを返す | 3: `decision_context`, `models`, `outcome` | - |
 | [`observation_freshness`](../src/ai_game_player/observation_freshness.py) | `ObservationFreshness` | 実capture metadataの有界な順序参照を固定する | 1: `models` | 5: `decision_orchestrator`, `pipeline`, `planner_2048_observation`, `planner_provider`, `planning_selection_guard` |
-| [`observation_service`](../src/ai_game_player/observation_service.py) | `WindowCaptureSource`, `FrameAnalyzerFactory`, `FrameAnalyzer` | 1つのWindows window handleからSharedFrameProducerが使う画面frameを取得する | 10: `capture_geometry`, `capture_region`, `frame_analyzer`, `models`, `ocr_recognizer` 他5 | 1: `app` |
+| [`observation_service`](../src/ai_game_player/observation_service.py) | `WindowCaptureSource`, `FrameAnalyzerFactory`, `FrameAnalyzer` | 1つのWindows window handleからSharedFrameProducerが使う画面frameを取得する | 11: `capture_geometry`, `capture_region`, `frame_analyzer`, `live_ocr_fusion`, `models` 他6 | 1: `app` |
 | [`observation_source`](../src/ai_game_player/observation_source.py) | `ObservationSource`, `JsonObservationSource` | (責務コメントなし) | 1: `models` | 2: `pipeline`, `runtime.session_composition` |
 | [`ocr_detector`](../src/ai_game_player/ocr_detector.py) | `OcrTextCandidateDetector` | (責務コメントなし) | 1: `models` | 2: `application_workflow`, `pipeline` |
-| [`ocr_provider`](../src/ai_game_player/ocr_provider.py) | `OcrResult`, `OcrProvider`, `RecognizerOcrProvider` | (責務コメントなし) | 2: `models`, `screen_capture` | 3: `fusion_context`, `perception_stage`, `runtime.session_composition` |
+| [`ocr_provider`](../src/ai_game_player/ocr_provider.py) | `OcrResult`, `OcrProvider`, `RecognizerOcrProvider` | (責務コメントなし) | 2: `models`, `screen_capture` | 4: `fusion_context`, `live_ocr_fusion`, `perception_stage`, `runtime.session_composition` |
 | [`ocr_recognizer`](../src/ai_game_player/ocr_recognizer.py) | `TesseractOcrRecognizer` | 同じ画素からOCR文字と矩形・確信度を返す | 1: `screen_capture` | 1: `observation_service` |
 | [`orphan_reconciler`](../src/ai_game_player/orphan_reconciler.py) | `LiveReferenceSnapshot`, `LiveReferenceSource`, `OrphanReconcilerConfig` | 1つの保持者が1時点で返す、生きているArtifact参照の集合 | 13: `admission_pending_store`, `artifact_admission`, `artifact_quarantine`, `artifact_store`, `artifact_trash` 他8 | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |

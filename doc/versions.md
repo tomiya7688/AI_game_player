@@ -1,3 +1,6 @@
+## 2026-12-25 Session単位のOCR融合Adapterを追加し、LiveObservationServiceで既存のOcrFusionPipelineを同じSessionで使えるようにした（Issue #492）
+
+- `live_ocr_fusion.py` に、融合modeの設定 `LiveOcrFusionConfig` と、Session（`LiveObservationService`の寿命）ごとに1回だけ組み立てる `SessionOcrFusionAdapter` を追加した。融合の計算は既存の `OcrFusionPipeline` をそのまま使う。`LiveObservationService` は `ocr_fusion_config` を `fused` にした時だけ、AnalyzerとAdapterをFrameごとに作り直さず保持し、画面の世代が変わった時に時間履歴をresetし、closeで提供元を1回だけ解放する。未指定・singleの既定の単一OCR経路は変えていない。期限超過は主系の結果だけに戻し、要素の上限超過は信頼度の高い順に切って監査に残す。`OcrFusionPipeline.fuse_results` を公開した。試験は合成のfakeとfixtureだけで、DecisionPipeline.run()までの接続と、保存先への`frame_id`の出現、下流の読み取りも確認した。合成50フレームでは、単一OCRと融合の上位1件の誤りは同じ10/50で、融合の精度改善は確認できなかった。GUI・Headless既定Sessionからの構成、実ゲーム・実OCRでの精度は未実施。[設計](design/issue-492-live-ocr-fusion.md)。
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。

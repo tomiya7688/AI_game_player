@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from ai_game_player.capture_geometry import crop_screen_frame
 from ai_game_player.capture_region import CaptureRegion
+from ai_game_player.live_ocr_fusion import LiveOcrFusionConfig, SessionOcrFusionAdapter
 from ai_game_player.models import ScreenObservation
 from ai_game_player.screen_capture import ScreenFrame, WindowsScreenCapture
 from ai_game_player.shared_frame_producer import (
@@ -85,13 +86,13 @@ class FrameAnalyzer(Protocol):
 
 # {
 #   責務: [LiveObservationService: ROI設定に従うbounded shared frame streamから選択画面を解析し、capture根拠付きObservationを返す]
-#   フィールド: [capture_frame: 対象windowからraw frameを取得する関数, capture_region: 現在source generationに使うROI設定, _windows_capture: default Windows backendとWGC resource lifetime, analyzer_factory/ocr_factory: frame解析依存, producer/subscriber: Capture cadenceをObservation samplingから分離する共有stream]
+#   フィールド: [capture_frame: 対象windowからraw frameを取得する関数, capture_region: 現在source generationに使うROI設定, _windows_capture: default Windows backendとWGC resource lifetime, analyzer_factory/ocr_factory: frame解析依存, producer/subscriber: Capture cadenceをObservation samplingから分離する共有stream, _ocr_fusion_config: 融合OCRの設定（fusedの時だけSession寿命のAdapterとAnalyzerを保持する）, _fused_adapter: 融合時に1回だけ作るSession資源のAdapter（Analyzer生成に失敗しても保持する）, _fused_analyzer: Adapterから1回だけ作るAnalyzer]
 # }
 class LiveObservationService:
     # {
     #   責務: [__init__: 差替え可能なcapture・frame analyzer・OCR依存、ROI設定、bounded frame streamの時間条件を初期化する]
     #   処理: [未指定capture依存では1つのWindowsScreenCaptureへcapture regionを設定し、WGC sessionを再利用する。cadenceとfreshness上限も検証する]
-    #   引数: [capture_frame: window handleからScreenFrameを取得する関数, analyzer_factory: OCR依存からanalyzerを作る関数, ocr_factory: optional OCR recognizerを作る関数, capture_region: 各frameに適用するscreen/window ROI, capture_interval_seconds: producerがcaptureを繰り返す間隔, frame_wait_timeout_seconds: consumerがframeを待つ上限, maximum_frame_age_seconds: Observationに利用できるframeの最大経過時間]
+    #   引数: [capture_frame: window handleからScreenFrameを取得する関数, analyzer_factory: OCR依存からanalyzerを作る関数, ocr_factory: optional OCR recognizerを作る関数, capture_region: 各frameに適用するscreen/window ROI, capture_interval_seconds: producerがcaptureを繰り返す間隔, frame_wait_timeout_seconds: consumerがframeを待つ上限, maximum_frame_age_seconds: Observationに利用できるframeの最大経過時間, ocr_fusion_config: 融合OCRの設定。Noneまたはsingleは従来の単一OCR経路]
     #   戻り値: []
     # }
     def __init__(
@@ -106,6 +107,7 @@ class LiveObservationService:
         maximum_frame_age_seconds: float = DEFAULT_MAXIMUM_FRAME_AGE_SECONDS,
         frame_preprocess_policy: "FramePreprocessPolicy | str | None" = None,
         frame_preprocess_discover: "Callable[[], NativeLoadResult] | None" = None,
+        ocr_fusion_config: LiveOcrFusionConfig | None = None,
     ) -> None:
         for value, field_name in (
             (capture_interval_seconds, "capture_interval_seconds"),
@@ -147,6 +149,12 @@ class LiveObservationService:
         self._stream_id: str | None = None
         self._lock = Lock()
         self._closed = False
+        self._ocr_fusion_config = ocr_fusion_config
+        self._ocr_fusion_lock = Lock()
+        # Adapterは生成済みなら保持し、Analyzer生成に失敗しても解放できるように分けて持つ
+        self._fused_adapter: SessionOcrFusionAdapter | None = None
+        self._fused_analyzer: FrameAnalyzer | None = None
+        self._fused_generation: tuple[str, int] | None = None
 
     # {
     #   責務: [set_capture_region: 次の画面取得に使うROIをcapture backendへ設定し、producer世代を更新する]
@@ -177,8 +185,11 @@ class LiveObservationService:
     # }
     def capture_observation(self, window_handle: int | None) -> ScreenObservation:
         packet, stream_id = self._get_latest_frame_packet(window_handle)
-        analyzer = self.analyzer_factory(self.ocr_factory())
-        observation = analyzer.analyze(packet.frame, "live")
+        if self._ocr_fusion_config is None or not self._ocr_fusion_config.is_fused:
+            analyzer = self.analyzer_factory(self.ocr_factory())
+            observation = analyzer.analyze(packet.frame, "live")
+        else:
+            observation = self._analyze_with_session_fusion(packet, stream_id)
         features = dict(observation.features)
         features["capture_metadata"] = {
             "source_id": stream_id,
@@ -189,6 +200,91 @@ class LiveObservationService:
         if packet.frame.capture_geometry is not None:
             features["capture_region"] = packet.frame.capture_geometry.to_dict()
         return replace(observation, features=features)
+
+    # {
+    #   "責務": "融合OCRのSession資源を使って1Frameを解析する",
+    #   "処理": [
+    #     "初回だけAdapterとAnalyzerを作り、以後は同じ組を使う",
+    #     "frameの世代（stream・source_generation）が変わった時だけ時間履歴をresetする",
+    #     "frame識別子をAdapterへ渡して解析し、終わったら識別子の設定を解除する"
+    #   ],
+    #   "引数": {
+    #     "packet": "解析対象のframe packet",
+    #     "stream_id": "producerの識別子"
+    #   },
+    #   "戻り値": "frameを解析したScreenObservation（capture_metadataは呼び出し元で付ける）",
+    #   "エラー": {
+    #     "closed後・解析失敗": "呼び出し元へ送出する"
+    #   }
+    # }
+    def _analyze_with_session_fusion(
+        self, packet: FramePacket, stream_id: str
+    ) -> ScreenObservation:
+        with self._ocr_fusion_lock:
+            if self._closed:
+                raise RuntimeError(
+                    "LiveObservationService is closed and cannot analyze a frame"
+                )
+            if self._fused_adapter is None:
+                self._fused_adapter = SessionOcrFusionAdapter(self._ocr_fusion_config)
+            adapter = self._fused_adapter
+            if self._fused_analyzer is None:
+                self._fused_analyzer = self.analyzer_factory(adapter)
+            analyzer = self._fused_analyzer
+            generation = (stream_id, packet.source_generation)
+            if (
+                self._fused_generation is not None
+                and self._fused_generation != generation
+            ):
+                adapter.reset()
+            self._fused_generation = generation
+            adapter.begin_frame(
+                f"{stream_id}:{packet.source_generation}:{packet.frame_id}"
+            )
+            try:
+                return analyzer.analyze(packet.frame, "live")
+            finally:
+                adapter.end_frame()
+
+    # {
+    #   "責務": "融合OCRのSession資源を解放する",
+    #   "処理": [
+    #     "Adapterがあれば閉じ、参照を外す",
+    #     "次回の解析では新しいAdapterを作らない（closed後は解析を拒否するため）"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "提供元の解放失敗": "呼び出し元へ送出する"
+    #   }
+    # }
+    def _close_ocr_fusion(self) -> None:
+        with self._ocr_fusion_lock:
+            if self._fused_adapter is None:
+                return
+            adapter = self._fused_adapter
+            adapter.close()
+            self._fused_adapter = None
+            self._fused_analyzer = None
+            self._fused_generation = None
+
+    # {
+    #   "責務": "融合OCRの時間履歴を捨て、Sceneが変わった後の観測を新しい履歴から始める",
+    #   "処理": [
+    #     "融合Adapterがまだ無ければ何もしない",
+    #     "Adapterがあれば時間履歴のresetを呼び、次のFrameの世代比較も初期化する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "融合Adapterのreset失敗": "呼び出し元へ送出する"
+    #   }
+    # }
+    def reset_ocr_fusion_history(self) -> None:
+        with self._ocr_fusion_lock:
+            if self._fused_adapter is not None:
+                self._fused_adapter.reset()
+            self._fused_generation = None
 
     # {
     #   責務: [subscribe_frames: Observationと同じcapture streamを使う追加consumerへbounded subscriptionを渡す]
@@ -399,6 +495,7 @@ class LiveObservationService:
             if stopped and self._windows_capture is not None:
                 self._windows_capture.close()
             if stopped:
+                self._close_ocr_fusion()
                 self._close_frame_preprocess()
             return stopped
 

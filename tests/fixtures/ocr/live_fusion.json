@@ -1,0 +1,39 @@
+{
+  "_note": "合成データ。実画面・実OCR言語データではない。座標は画面の左上基準のピクセル。",
+  "agree": {
+    "primary": {
+      "name": "ocr_a",
+      "model": "model-a",
+      "results": [{"text": "PLAY", "x": 10, "y": 10, "width": 40, "height": 12, "confidence": 0.6}]
+    },
+    "secondary": {
+      "name": "ocr_b",
+      "model": "model-b",
+      "results": [{"text": "PLAY", "x": 11, "y": 10, "width": 40, "height": 12, "confidence": 0.6}]
+    }
+  },
+  "same_text_other_box": {
+    "primary": {
+      "name": "ocr_a",
+      "model": "model-a",
+      "results": [{"text": "PLAY", "x": 10, "y": 10, "width": 40, "height": 12, "confidence": 0.6}]
+    },
+    "secondary": {
+      "name": "ocr_b",
+      "model": "model-b",
+      "results": [{"text": "PLAY", "x": 150, "y": 120, "width": 40, "height": 12, "confidence": 0.6}]
+    }
+  },
+  "primary_empty_fallback": {
+    "primary": {
+      "name": "ocr_a",
+      "model": "model-a",
+      "results": []
+    },
+    "fallback": {
+      "name": "ocr_fallback",
+      "model": "model-f",
+      "results": [{"text": "OK", "x": 5, "y": 5, "width": 20, "height": 10, "confidence": 0.8}]
+    }
+  }
+}
