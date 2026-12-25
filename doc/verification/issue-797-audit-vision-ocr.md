@@ -4,11 +4,13 @@
 
 部品と単体試験は、対象の10 Issueすべてにあります。一方、通常の起動経路（GUI）から使われない部品が多くあります。
 
-- 対象の受入条件は69行です。満たすが59行、満たさないが8行、確認不能が2行です。「満たす」には、本番で使われないCoreの行も含みます。
+- 対象の受入条件は69行です。部品の判定は、満たすが64行、満たさないが3行、確認不能が2行です。
+- 本番経路でそのまま働く行（満たす・Runtime）は26行です。残りは満たすがCoreが35行、Mismatchが3行です。
 - #11、#38、#39の部品は、本番で使われません。OCR融合（#9）、UI検出の段階実行と認識メモリ（#10）も同じです。
 - #38と#39は、題名が「Monitor Core」です。部品だけの範囲なので、Closeは誤りとしません。実行経路への接続は#496と#497が持ちます。
+- 安全と終了判定に不足があります。日本語の「セーブデータを削除」はSAFEになります（#504）。`INCOMPLETE`は成功と判定されます（#509）。
 - 実画面・実ゲームでの確認（Field）は0行です。
-- Open Issueが見つからない不足は8件です。末尾の「後続候補」に挙げます。新しいIssueは作っていません。
+- Open Issueが見つからない不足は5件です。末尾の「後続候補」に挙げます。新しいIssueは作っていません。
 
 ## 条件
 
@@ -21,7 +23,7 @@
 
 ### 判定と分類
 
-判定は、条件文が求めることが成り立つかです。部品の能力だけを求める条件（差し替えられる等）は、部品と試験で「満たす」とします。利用を求める条件（蓄積する、渡す等）は、本番経路が必要です。
+判定は、条件文の能力が部品として成り立つかです。本番で働くかは判定に含めず、分類で示します。「満たす」でもCoreやMismatchの行は、製品では使えません。
 
 | 分類 | 意味 |
 |---|---|
@@ -87,9 +89,9 @@
 | 受入条件 | 判定・分類 | 根拠（実装と呼び出し元） | 試験 | 未達のリンク |
 |---|---|---|---|---|
 | OCRが共通Provider化されている | 満たす・Core | `ocr_provider.py:76`。本番は`observation_service.py:511`がTesseractを直接使う | ocr_provider::legacy_recognizer_adapter_adds_provenance | #492 |
-| 軽量OCRを実画面へ接続できる | 確認不能・Unverified | 経路は`observation_service.py:180`→`frame_analyzer.py:38`。本環境は`pytesseract`がなく実行していない | ocr_recognizer（代役のTesseract） | |
+| 軽量OCRを実画面へ接続できる | 確認不能・Unverified | 経路は`observation_service.py:180`→`frame_analyzer.py:38`。本環境は`pytesseract`がなく、`where tesseract`も該当なしで、実行していない | ocr_recognizer（代役のTesseract） | #492 |
 | 複数OCRを同時利用できる | 満たす・Core | `ocr_provider.py:163`。`src/`内に生成箇所がない | ocr_provider::multiple_providers_fuse_agreeing_text_and_boxes | #492 |
-| 各結果にsource/confidence等のprovenanceがある | 満たさない・Mismatch | 型にはある。本番の`ocr_recognizer.py`の結果は文字、矩形、confidenceだけ | ocr_provider::frame_analyzer_preserves_raw_provenance_and_fused_elements（融合器を注入） | #492 |
+| 各結果にsource/confidence等のprovenanceがある | 満たす・Mismatch | 型にはある。本番の`ocr_recognizer.py`の結果は文字、矩形、confidenceだけ | ocr_provider::frame_analyzer_preserves_raw_provenance_and_fused_elements（融合器を注入） | #492 |
 | 複数結果をDetectedElementへ統合できる | 満たす・Core | `ocr_provider.py:259`。`frame_analyzer.py:67`の分岐は本番の認識器では通らない | ocr_provider::conflicting_text_in_same_region_stays_separate | #492 |
 | 低confidence時のfallback経路がある | 満たす・Core | `ocr_provider.py:246`。画面全体の最大confidenceで決める | ocr_provider::low_confidence_primary_triggers_fallback、high_confidence_primary_skips_fallback | #492、#500 |
 | 誤Decision/誤操作への影響を評価できる | 満たす・Core | `ocr_provider.py:325`。呼び出すのは試験だけ。実データの評価は未確認 | ocr_provider::decision_impact_separates_recognition_only_from_downstream_error | #492 |
@@ -103,7 +105,7 @@
 | 初見ゲームでUI候補を自動取得できる | 確認不能・Mismatch | 画像由来は確信度0で操作できない（P3）。OCR由来は本環境で実行できない | ui_recognition::initial_game_uses_generic_provider（代役） | #493、後続候補1 |
 | detectorを差し替え/併用できる | 満たす・Core | `ui_recognition.py:69` | ui_recognition::multiple_detectors_fuse_source_and_confidence | #493 |
 | source/confidenceをDetectedElementへ保持できる | 満たす・Runtime | `models.py`の`DetectedElement`、`bright_region_detector.py:74` | ui_recognition、bright_region_detector | |
-| game-specific Recognition Memoryを蓄積できる | 満たさない・Core | `ui_recognition.py:238`。`record`の本番の呼び出しがない | ui_recognition::memory_keeps_visual_interaction_transition_and_negative_separate | #493 |
+| game-specific Recognition Memoryを蓄積できる | 満たす・Core | `ui_recognition.py:238`。`record`の本番の呼び出しがない | ui_recognition::memory_keeps_visual_interaction_transition_and_negative_separate | #493 |
 | 既知UIを軽量経路だけで再検出できるケースがある | 満たす・Core | `ui_recognition.py:84-89` | ui_recognition::known_ui_skips_generic_detector、unknown_ui_falls_back_to_generic_detector | #493、#499 |
 | visual/interaction/transition identityを分離できる | 満たす・Core | `ui_recognition.py:247` | ui_recognition（同上の分離試験） | #493 |
 | positive/negative sampleを保存できる | 満たす・Core | `ui_recognition.py:247` | ui_recognition（同上） | #493、#501 |
@@ -131,9 +133,9 @@
 | raw認識結果を直接Decision LLMへ渡さない | 満たす・Runtime | `provider.py:273`（`choose_context`）。別経路の結果評価`provider.py:161`は観測全体を送る | decision_context::context_is_compact_and_keeps_recognition_separate_from_utility | |
 | StateとActionCandidateを構造化できる | 満たす・Runtime | `engine.py:149`、`decision_context.py:1152` | decision_context | |
 | 各Evaluatorが全候補scoreとconfidenceを返せる | 満たす・Runtime | `decision_context.py:198`、`:251` | decision_context::decision_context_records_batch_duplicate_rejection_reason | |
-| Evaluation Fusionとconflict検出ができる | 満たさない・Mismatch | `decision_context.py:325`。既定の2評価器は正の点を返さず、conflictは常にFalse（P4） | decision_context::evaluation_fusion_detects_conflict（正の点を手で与える） | 後続候補2 |
+| Evaluation Fusionとconflict検出ができる | 満たす・Mismatch | `decision_context.py:325`。既定の2評価器は正の点を返さず、conflictは常にFalse（P4） | decision_context::evaluation_fusion_detects_conflict（正の点を手で与える） | 後続候補2 |
 | Knowledgeをcandidate別に関連付けられる | 満たす・Runtime | `engine.py:105`、`decision_context.py:336`。実データでの命中は未確認 | decision_context::candidate_knowledge_keeps_source_confidence_and_provenance | |
-| source/confidence/uncertaintyを保持できる | 満たさない・Mismatch | `decision_context.py:94`。評価と知識のsourceは残るが、候補の認識元（OCR、画像、自動操作）が残らない | decision_context | 後続候補3 |
+| source/confidence/uncertaintyを保持できる | 満たさない・Mismatch | `decision_context.py:94`。評価と知識のsourceは残るが、候補の認識元（OCR、画像、自動操作）が残らない | decision_context | 後続候補3（#853が近い） |
 | 小型LLM向けDecision Context JSONを生成できる | 満たす・Runtime | `provider.py:273` | decision_context | |
 | Decision/評価/Outcomeの履歴を追跡可能にできる | 満たす・Runtime | `engine.py:550-647`。Outcomeは実入力時だけ | decision_context::trace_binds_snapshot_decision_evaluations_and_knowledge、execution_outcome_attribution | |
 
@@ -147,7 +149,7 @@
 | goal/contextと明らかに矛盾するActionを検出できる | 満たさない・Mismatch | 上の分類が前提で、日本語の操作は検査されない。期待効果と短期目標は本番で設定されない（`pipeline.py:1081`） | action_safety::session_action_can_be_goal_aligned_but_remains_high_risk、expected_effect_conflict_requests_verification | #504、後続候補4 |
 | SAFE/SUSPICIOUS/BLOCKを返せる | 満たす・Runtime | `action_safety.py:258` | action_safety | |
 | high-risk時に追加verificationを要求できる | 満たす・Runtime | `pipeline.py:509-519`。実入力を止める。追加の検証を実行する部品はない | action_safety::live_pipeline_requires_verification_before_suspicious_input | |
-| 判定根拠とactual outcomeを保存できる | 満たさない・Mismatch | 判定と実行結果は`pipeline.py:675`まで保存。`record_safety_outcome`（`:869`）の呼び出しは`e2e_runner.py:199`だけ | action_safety::audit_log_keeps_evaluation_execution_and_actual_outcome | 後続候補5 |
+| 判定根拠とactual outcomeを保存できる | 満たす・Mismatch | 判定と実行結果は`pipeline.py:675`まで保存。`record_safety_outcome`（`:869`）の呼び出しは`e2e_runner.py:199`だけ | action_safety::audit_log_keeps_evaluation_execution_and_actual_outcome | 後続候補5 |
 | SafetyGuardとは別責務になっている | 満たす・Runtime | `action_safety.py`と`safety_guard.py` | action_safety::safe_live_pipeline_executes_and_can_attach_outcome | |
 
 ### #34 Outcome Detection
@@ -157,7 +159,7 @@
 | Outcome DetectionとEvaluationが別責務である | 満たす・Runtime | `outcome_fusion.py:316`と`runtime_evaluation_adapter.py` | outcome_fusion::outcome_event_feeds_evaluation_primitives | |
 | Before/Action/AfterからOutcomeEventを生成できる | 満たす・Runtime | `game_session.py:380`、`pipeline.py:841`→`engine.py:599`。実入力時だけ | execution_outcome_attribution（dry-runの否定例を含む） | |
 | State差分と画面差分を別Evidenceで保持できる | 満たす・Runtime | `outcome_detectors.py:60`、`:137`。本番の解析は数値の状態を出さない | outcome_fusion::state_and_screen_evidence_remain_separate | #671、#644 |
-| temporal noiseを抑制できる | 満たさない・Core | `engine.py:599`は後続frameを渡さず、常に`unverified` | outcome_fusion::temporal_followups_suppress_transient_visual_noise（手で渡す） | 後続候補6 |
+| temporal noiseを抑制できる | 満たす・Core | `engine.py:599`は後続frameを渡さず、常に`unverified` | outcome_fusion::temporal_followups_suppress_transient_visual_noise（手で渡す） | #643 |
 | 複数EvidenceをFusionできる | 満たす・Runtime | `outcome_fusion.py:316`以降 | outcome_fusion | |
 | conflict/confidence/provenanceを記録できる | 満たす・Runtime | `engine.py:599`以降でtraceへ保存 | outcome_fusion::conflicting_terminal_evidence_is_preserved | |
 | OutcomeEventを#8へ渡せる | 満たす・Runtime | `engine.py:159`の`last_execution_observation` | runtime_evaluation_adapter::actual_numeric_state_and_perceptual_cues_keep_missing_axes | |
@@ -201,7 +203,7 @@
 | 埋め込み | なし | 未接続 |
 | 候補の統合 | `CandidateMerger` | 固定 |
 | 評価 | 安全と反復の2評価器、6軸の投影 | 6軸の重みはコードからだけ |
-| 判断 | Ollamaかローカル規則 | GUIで選べる |
+| 判断 | Ollamaかローカル規則 | GUIで選べる。Provider名は固定（#498） |
 | 安全 | `ActionSafetyEvaluator` | 固定 |
 | Outcome | 4検出器。OllamaはLLMの補助 | Provider選択に従う |
 | Self-Check、Unknownness | なし | 未接続 |
@@ -218,20 +220,22 @@
 | 320x180 | 0.10秒 | 0.70秒 |
 | 1280x720 | 2.19秒 | 3.97秒 |
 
+- Native選択の受入は#380がOpenです。
 - ほかの段階（OCR、埋め込み、判断、Outcome）の性能は未測定です。
+
+## OCRが失敗した場合
+
+`image_to_data`が`OSError`を出す代役を`TesseractOcrRecognizer`へ渡すと、`FrameAnalyzer.analyze`は例外を送出しました。`observation_service.py:180`の`capture_observation`は捕捉しません。本体の実行ファイルがないと、画像の解析ごと失敗します。実物のTesseractでは未確認です。OCR Providerは失敗を分離するので、#492の接続時に確かめます。
 
 ## 後続候補
 
-Open Issueに同じ内容が見つからなかった不足です。起票の前に重複を確かめてください。
+Open Issueを語句で検索し、同じ内容が見つからなかった不足です。起票の前に重複を確かめてください。
 
-1. 画像由来の候補は確信度0で、必ず`low_confidence`になります。操作候補へ昇格する条件がありません。#711、#887、#981が近い範囲です。
+1. 画像由来の候補は確信度0で、必ず`low_confidence`になります。操作候補へ昇格する条件がありません。#711が近い範囲です。
 2. 既定の評価器では、conflictが起きません。
-3. 候補の認識元が、Decision Contextに残りません。
+3. 候補の認識元が、Decision Contextに残りません。#853と#555は近い範囲ですが、この点は本文の冒頭にありません。
 4. `expected_effect_consistent`と`short_term_goal`が、本番で設定されません。
 5. GUIの経路は、安全判定の監査へ実際のOutcomeを書きません。#502は別の相関の話です。
-6. Outcomeの時間方向の検査へ、後続frameが渡りません。
-7. 1280x720でPythonの画面解析に2秒以上かかります。#380のNative選択で解消するかは未確認です。
-8. `TesseractOcrRecognizer.optional`は`ImportError`だけを扱います。本体の実行ファイルがない場合、解析全体が失敗する可能性があります。コードを読んだ結果で、実機では未確認です。
 
 #505への参照は、この記録がmainに入った後の作業です。
 
