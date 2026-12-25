@@ -108,6 +108,16 @@ class UiAdmissionContext:
     reference_fingerprint: str | None = None
 
 
+# {
+#   "責務": "軽量検出を先に実行し、説明されていない領域がある時だけ汎用検出を呼ぶパイプラインを表す。",
+#   "フィールド": {
+#     "providers": "検出providerの設定列",
+#     "known_threshold": "説明に数える最小信頼度",
+#     "iou_threshold": "同一要素とみなす最小IoU",
+#     "grid": "変化検出の格子の一辺",
+#     "change_tolerance": "変化とみなす輝度差"
+#   }
+# }
 class UiDetectionPipeline:
     """Runs lightweight known-UI providers first and generic providers only when the known evidence leaves gaps."""
 
