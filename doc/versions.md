@@ -1,3 +1,7 @@
+## 2026-12-25 版付きResourceBudgetとAuto・Lightweight・Balanced・Performance Presetの解決契約を追加（Issue #544）
+
+- `resource_budget.py` に、絶対値と割合の両方を持つ版1の `ResourceBudget`、Preset既定値（仮の値・未測定）、hardwareの可否を優先する `resolve_budget`、OS強制・安全の硬い上限への丸め（診断つき）、操作の4段階分類（LIGHT・MODERATE・HEAVY・BLOCKED）、支配的なボトルネック、ヒステリシス、版と検証つきの保存・読込（壊れたファイルは既定値へ戻し上書きしない）を追加した。VRAMが0または不明ならGPU学習は不可になる。既定値は実機で測っていない。#221・#222の実装、#279のProfile Store、Mode admissionと設定UI、実行経路への接続は未実装。[設計](design/issue-544-resource-budget.md)。
+
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。

@@ -2609,6 +2609,37 @@ classDiagram
         +__init__()
         +detect()
     }
+    str <|-- Preset
+    Enum <|-- Preset
+    class Preset {
+    }
+    str <|-- OperationClass
+    Enum <|-- OperationClass
+    class OperationClass {
+    }
+    class ResourceAmount {
+        +__post_init__()
+        +resolve_bytes()
+    }
+    class ResourceBudget {
+        +__post_init__()
+        +to_mapping()
+        +from_mapping()
+    }
+    class HostFacts {
+        +__post_init__()
+    }
+    class ResolvedBudget {
+        +ram_limit_bytes()
+        +ram_reserve_bytes()
+        +vram_limit_bytes()
+        +limits()
+    }
+    class OperationCost {
+        +__post_init__()
+    }
+    class LoadResult {
+    }
     RuntimeError <|-- RetentionSafetyError
     class RetentionSafetyError {
     }
