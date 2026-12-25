@@ -140,6 +140,7 @@
 | [`doc/design/issue-698-ipc-auth.md`](../doc/design/issue-698-ipc-auth.md) | 非公開bootstrapと役割別・系統別の相互認証（Issue 698） | 人間の「止めて」と「始めて」を、正しい相手からだけ受け取るための土台です。 | - | - |
 | [`doc/design/issue-699-rust-runtime.md`](../doc/design/issue-699-rust-runtime.md) | 停止を優先する常駐Core（Issue 699） | 人間の「止めて」を、ほかの指示の渋滞や固まった処理より先に効かせます。 | - | - |
 | [`doc/design/issue-705-input-broker.md`](../doc/design/issue-705-input-broker.md) | Issue 705 実入力のBroker/Guardian・台帳の生存・Stop順序 | 結論は次のとおりです。 | - | - |
+| [`doc/design/issue-713-outcome.md`](../doc/design/issue-713-outcome.md) | Issue 713 遅延・複数行動の効果をepisodeへ関連付け、直前操作への誤帰属を防ぐ | 「その操作のせいで効果が出た」と言い切れない時は、言い切らずに候補と理由を残します。 | - | - |
 | [`doc/design/issue-714-benchmark-manifest.md`](../doc/design/issue-714-benchmark-manifest.md) | Issue 714 能力評価Manifestと比較集計器 | 賢者ミスクの能力を測るとき、比較の条件を結果の後から変えられないようにします。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
