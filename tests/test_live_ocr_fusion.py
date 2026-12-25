@@ -139,7 +139,6 @@ class LiveOcrFusionConfigTests(unittest.TestCase):
 # }
 class SessionOcrFusionAdapterTests(unittest.TestCase):
     # {
-    # {
     #   "責務": "fixtureの提供元を融合設定にする",
     #   "引数": {"providers": "融合対象のFakeProvider列", "max_results": "融合要素の上限", "max_latency_ms": "融合の期限（ミリ秒）"},
     #   "戻り値": "fused設定のLiveOcrFusionConfig"
@@ -354,7 +353,6 @@ class SessionOcrFusionAdapterTests(unittest.TestCase):
 #   "フィールド": {}
 # }
 class LiveObservationServiceFusionTests(unittest.TestCase):
-    # {
     # {
     #   "責務": "fake captureと実FrameAnalyzerを使う観測Serviceを作り、試験後に閉じる",
     #   "引数": {"ocr_fusion_config": "融合設定。Noneなら既定経路", "ocr_factory": "既定経路のOCR生成関数", "analyzer_factory": "既定経路のAnalyzer生成関数"},
