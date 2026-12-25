@@ -132,6 +132,7 @@ class SafetyEvent:
 
 # {
 #   "責務": "SafetyJournalSink: SafetyGuard判定をSession Journalへ追記できる最小の契約を表す",
+#   "フィールド": "なし",
 #   "処理": "append: 判定のevent typeとenvelope項目を受け取り、追記したeventを返す",
 #   "引数": "なし",
 #   "戻り値": "なし"
@@ -176,9 +177,9 @@ def safety_correlation_scope(correlation: Mapping[str, str] | None) -> Iterator[
 
 class SafetyLog:
     # {
-    #   "責務": "SafetyLog: 判定を従来のメモリ・JSONLに保存し、任意でSession Journalへも追記する"
-    #   "処理": "pathとjournalを保持し、journal追記の失敗件数を数える"
-    #   "引数": "path: 従来のJSONL保存先, journal: 任意のSession Journal追記先"
+    #   "責務": "SafetyLog: 判定を従来のメモリ・JSONLに保存し、任意でSession Journalへも追記する",
+    #   "処理": "pathとjournalを保持し、journal追記の失敗件数を数える",
+    #   "引数": "path: 従来のJSONL保存先, journal: 任意のSession Journal追記先",
     #   "戻り値": ""
     # }
     def __init__(
@@ -192,11 +193,11 @@ class SafetyLog:
         self._lock = threading.Lock()
 
     # {
-    #   "責務": "append: 判定を従来どおり保存し、Journalが設定されていれば1件追記する"
-    #   "処理": "メモリとJSONLへ書いたあと、Journal追記をtry内で行い、失敗は件数と例外型名だけに残す"
-    #   "引数": "event: 1回のguard判定"
-    #   "戻り値": ""
-    #   "エラー": "OSError: 従来のJSONL書込みに失敗した場合（従来どおり上へ投げる）"
+    #   "責務": "append: 判定を従来どおり保存し、Journalが設定されていれば1件追記する",
+    #   "処理": "メモリとJSONLへ書いたあと、Journal追記をtry内で行い、失敗は件数と例外型名だけに残す",
+    #   "引数": "event: 1回のguard判定",
+    #   "戻り値": "",
+    #   "エラー": "OSError: 従来のJSONL書込みに失敗した場合（従来どおり上へ投げる）",
     #   "副作用": "Journal追記に失敗しても判定は変えず、journal_failuresを増やす"
     # }
     def append(self, event: SafetyEvent) -> None:
@@ -213,10 +214,10 @@ class SafetyLog:
                 self._append_journal(event)
 
     # {
-    #   "責務": "_append_journal: 判定1件をSession Journalへ相関付きで追記し、失敗を判定へ伝播させない"
-    #   "処理": "束縛された相関情報とeventの項目からenvelopeを作り追記する。Exceptionは捕捉して件数を増やす"
-    #   "引数": "event: 追記対象のguard判定"
-    #   "戻り値": ""
+    #   "責務": "_append_journal: 判定1件をSession Journalへ相関付きで追記し、失敗を判定へ伝播させない",
+    #   "処理": "束縛された相関情報とeventの項目からenvelopeを作り追記する。Exceptionは捕捉して件数を増やす",
+    #   "引数": "event: 追記対象のguard判定",
+    #   "戻り値": "",
     #   "副作用": "失敗時はjournal_failuresとlast_journal_errorを更新する"
     # }
     def _append_journal(self, event: SafetyEvent) -> None:
