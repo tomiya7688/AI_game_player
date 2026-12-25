@@ -1,4 +1,15 @@
 classDiagram
+    str <|-- CadenceProfile
+    Enum <|-- CadenceProfile
+    class CadenceProfile {
+    }
+    class CadenceDecision {
+    }
+    class LoopCadenceMetrics {
+        +__init__()
+        +record()
+        +summary()
+    }
     class ExecutionResult {
     }
     Protocol <|-- LiveExecutor
@@ -1536,6 +1547,7 @@ classDiagram
     }
     class GameSessionController {
         +__init__()
+        +cadence_metrics()
         +status()
         +snapshot()
         +is_running()

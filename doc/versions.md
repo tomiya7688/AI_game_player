@@ -1,3 +1,11 @@
+## 2026-12-26 連続実行の操作間隔をProfileで解決するCadence Policyと、スケジュール待ち・critical pathの計測を追加（Issue #506）
+
+- `action_cadence.py` に、Profile（fixed・turn_based・fast_realtime・auto）から操作間隔を決める純粋な関数 `resolve_loop_interval_ms` を追加した。既定は現行と同じ1000msで、下限100ms・上限60000msの範囲に丸める。auto は計測p95が無ければ1000msへ戻す。
+- `GameSessionController.start_loop` に任意の `profile` を追加した。省略時は従来どおり `interval_ms` をそのまま使う。
+- `GameSessionController` が、予約時刻からの遅れ（スケジュール待ち）と、loop発火から次の予約までの時間（critical path）を有界の窓（200件）に記録し、p50・p95を返す（`cadence_metrics`）。時計は注入できる。
+- GUI と Headless からの Profile 選択・保存は未実装（`app.py` が行数上限を超えているため）。実ゲームでの効果は未確認。設計は `doc/design/issue-506-action-cadence.md`。
+- 試験: `tests/test_action_cadence.py`（決定的な fake clock）と既存の `tests/test_game_session.py` など。
+
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
