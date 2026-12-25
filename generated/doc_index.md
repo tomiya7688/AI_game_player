@@ -117,6 +117,7 @@
 | [`doc/design/issue-401-fitts-timing.md`](../doc/design/issue-401-fitts-timing.md) | Issue 401 Fitts-law Movement Timing（距離と対象の有効幅から移動時間を決める） | マウス移動の時間を、距離 D と移動方向に沿った対象の有効幅 W から Fitts の式 MT = a + b log2(1 + D / W) で決められるようにします。 | #388 | 2026-12-25 |
 | [`doc/design/issue-402-target-stabilizer.md`](../doc/design/issue-402-target-stabilizer.md) | Issue 402 Temporal Target Stabilizer（追跡器の最初のスライス） | 対応付け（update）: | - | - |
 | [`doc/design/issue-403-similarity.md`](../doc/design/issue-403-similarity.md) | Issue 403 Known UI Similarity Cascade（最初のスライス） | テストは tests/test_known_ui_cascade.py（決定的・合成画面）。 | - | - |
+| [`doc/design/issue-426-aggressiveness.md`](../doc/design/issue-426-aggressiveness.md) | Issue 426 Adaptation Aggressiveness（適応の積極度） | aは0..1の正規化値とする。 | - | - |
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |

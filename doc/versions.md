@@ -1,3 +1,6 @@
+## 2026-12-25 共通の積極度(0..100)を各Adapterの更新量・探索幅の上限へ写す純粋な関数を追加（Issue #426）
+
+- `adaptation_aggressiveness.py`で0..100の`AggressivenessSetting`（既定50=Balanced）を検証し、`map_to_bounds`で更新量上限（最大0.3）・証拠数の下限（10以上）・更新間隔・#427の`SearchPlan`へ単調に写す。`AdapterBounds`と`diagnostic`で安全上限を超えない値と写像内容を示す。`SearchPlan.from_aggressiveness`を再利用し式は重複させない。Adapterへの接続、per-game/per-componentの保存（#279）、UI sliderは未実装。値は初期値で、実ゲームでの効果は未確認。[設計](design/issue-426-aggressiveness.md)。
 ## 2026-12-25 既知UIの照合をfingerprint・dHash・未実装SSIM段のcascadeで判定する純粋関数を追加（Issue #403）
 
 - `known_ui_cascade.py`で、4x4明るさfingerprintを下限で除外し、bbox単位のdHash（`PerceptualHasher.hash_region`を追加）で一致・不一致を確定する`KnownUiCascade`を追加した。fingerprintだけでは一致にせず、中間値はSSIM段（未実装）としてundecidedを返す。`UiRecognitionMemory`と既存の判定経路は変えていない。試験は合成画面のみ。同一ゲームfixtureでのprecision/recall、latency、SSIM段は未実施。[設計](design/issue-403-similarity.md)。

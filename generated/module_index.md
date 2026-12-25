@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 123 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 124 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,10 +78,10 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (123)"]
+    group_misc_top["(その他の直下) (124)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
-    group_misc_top -->|6| group_pfx_challenger
+    group_misc_top -->|7| group_pfx_challenger
     group_misc_top -->|14| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|6| group_pfx_frame
@@ -227,7 +227,7 @@ flowchart LR
 | [`challenger_promotion`](../src/ai_game_player/challenger_promotion.py) | `ChampionRegistry`, `_StateSession` | component×scopeごとのChampion pointer・rollback履歴・監査を1ファイルで所有し、採否とrollbackを原子的に確定する | 6: `atomic_json`, `bounded_file`, `challenger_promotion_models`, `challenger_update_models`, `cross_process_lock` 他1 | 2: `improvement_path`, `light_session` |
 | [`challenger_promotion_models`](../src/ai_game_player/challenger_promotion_models.py) | `PromotionError`, `PromotionCriteria`, `CandidateEvaluation` | Gateの入力・状態・保存内容が契約に反することを機械可読な理由付きで伝える | - | 4: `challenger_evaluation`, `challenger_promotion`, `challenger_prototype_evaluator`, `improvement_path` |
 | [`challenger_prototype_evaluator`](../src/ai_game_player/challenger_prototype_evaluator.py) | `PrototypeEvaluator` | #900 prototype戦略の専用Evaluator。負例prototypeの参照を採点へ反映し、prototypeだけ違う候補を改善0と測らない。 | 4: `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion_models`, `challenger_update_models` | - |
-| [`challenger_search`](../src/ai_game_player/challenger_search.py) | `SearchPlan`, `SearchCandidate`, `SearchResult` | #427 Championの周辺を、小さい更新量から有界に探索する純粋なController。 | 2: `challenger_evaluation_models`, `challenger_update_policy` | - |
+| [`challenger_search`](../src/ai_game_player/challenger_search.py) | `SearchPlan`, `SearchCandidate`, `SearchResult` | #427 Championの周辺を、小さい更新量から有界に探索する純粋なController。 | 2: `challenger_evaluation_models`, `challenger_update_policy` | 1: `adaptation_aggressiveness` |
 | [`challenger_update`](../src/ai_game_player/challenger_update.py) | - | 診断報告のcandidate targetから型付き更新提案を作り、仮説targetを観測要求へ分ける | 5: `artifact_store`, `challenger_update_models`, `challenger_update_policy`, `learning_dataset`, `training_diagnosis_models` | 1: `improvement_path` |
 | [`challenger_update_models`](../src/ai_game_player/challenger_update_models.py) | `ChallengerUpdateError`, `Prototype`, `ComponentParameters` | 更新提案・Challenger生成・読込の拒否を固定codeで伝える | 4: `challenger_update_policy`, `knowledge_scope`, `learning_dataset`, `training_diagnosis_models` | 4: `challenger_evaluation`, `challenger_promotion`, `challenger_prototype_evaluator`, `challenger_update` |
 | [`challenger_update_policy`](../src/ai_game_player/challenger_update_policy.py) | `ChallengerUpdatePolicy` | 更新提案のstrategy選択・更新量・件数上限を一つの指紋へ固定する | - | 4: `challenger_search`, `challenger_update`, `challenger_update_models`, `improvement_path` |
@@ -469,6 +469,7 @@ flowchart LR
 | [`__main__`](../src/ai_game_player/__main__.py) | - | 配布bundleの自己検査を実行し、指定pathへJSON reportを書く | 4: `app`, `bundle_self_check`, `fail_safe_runtime`, `planning_worker` | - |
 | [`action_executor`](../src/ai_game_player/action_executor.py) | `ExecutionResult`, `LiveExecutor`, `ActionExecutor` | 候補の安全評価とOS入力への到達を制御する | 5: `fail_safe_runtime`, `input_modes`, `models`, `safety_guard`, `windows_input` | 9: `app`, `decision_orchestrator`, `execution_history`, `game_session`, `metrics` 他4 |
 | [`action_safety`](../src/ai_game_player/action_safety.py) | `SafetyStatus`, `SafetyEvidence`, `SafetyEvaluationContext` | 操作が危険かを調べるため、ゲーム目標・操作後の予測・候補選択の検査結果を評価器へ渡す | 2: `journal_adapters`, `models` | 2: `exploration_randomizer`, `pipeline` |
+| [`adaptation_aggressiveness`](../src/ai_game_player/adaptation_aggressiveness.py) | `AggressivenessSetting`, `AdapterBounds` | #426 共通の積極度(0..100)を、各Adapterの更新量・証拠量・探索幅の上限へ写す純粋な関数。 | 1: `challenger_search` | - |
 | [`admission_pending_store`](../src/ai_game_player/admission_pending_store.py) | `AdmissionRecordError`, `PendingAdmission`, `PendingAdmissionStore` | pending recordが契約外で、回収を安全に判断できないことを通知する | 3: `atomic_json`, `bounded_file`, `retention_root_lock` | 2: `artifact_admission`, `orphan_reconciler` |
 | [`app`](../src/ai_game_player/app.py) | `TkAfterScheduler`, `Application` | Application scheduling constants: Tkイベントポーリングと連続実行間隔を明示する | 23: `action_executor`, `application_workflow`, `capture_region`, `config`, `cursor_trajectory` 他18 | 1: `__main__` |
 | [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | UIからstep開始時に確定したProviderと操作設定を保持する | 12: `candidate_identity`, `candidate_merger`, `capture_region`, `config`, `game_session` 他7 | 1: `app` |
