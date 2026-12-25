@@ -680,3 +680,9 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 非LLMを含む型付きcandidate Decision Providerの契約と境界検証（Issue #525）
+
+- `decision_provider_contract`を追加した。Providerの能力（種類・入力・判断の種類・速さ・確率と確信度の対応）、要求（許可候補のみ・自由座標なし）、応答（`selected_action_id`を必須、確率・確信度・理由は任意）、境界の検証（候補外ID・古いsnapshot/turn・期限超過・確率の範囲と合計・未知キー）を、拒否コード付きで追加した。応答は既存の`ActionDecision`へ変換し、既存の`DecisionVerifier`を通す。
+- 型は#447 v2・#522の`DecisionResult`と同じ名前（`selected_action_id`・`probability_by_action`）で揃えた。`ActionDecision`・`DecisionVerifier`・pipelineは変更していない。
+- 試験は`tests/test_decision_provider_contract.py`の31件。実行経路（Pipeline・Perception・Safety）への配線は#526の範囲で未実装。

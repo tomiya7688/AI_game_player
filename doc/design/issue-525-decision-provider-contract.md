@@ -90,7 +90,7 @@ Parent: #417。関連: #447、#522、#866（D7 Provider APIへの載せ方）、
 ### 検証関数
 
 - `validate_result(capability, request, result) -> None`: 下記の拒否規則を順に検査し、違反があれば`DecisionContractError`を送出します。
-- `to_action_decision(request, result) -> ActionDecision`: 検証後に`selected_action_id`・`reason`（無ければ空文字）・`provider_id`・`snapshot_id`を`ActionDecision`へ写します。結果の`probability`や`confidence`は`ActionDecision`に入れません（記録は別の経路）。
+- `to_action_decision(capability, request, result) -> ActionDecision`: 内部で`validate_result`を行い、通った場合だけ`selected_action_id`・`reason`（無ければ空文字）・`provider_id`・`snapshot_id`を`ActionDecision`へ写します。結果の`probability`や`confidence`は`ActionDecision`に入れません（記録は別の経路）。
 
 ## 処理の流れ
 
@@ -138,13 +138,13 @@ Coreは拒否された応答を実行しません。拒否は`DecisionContractEr
 | 受入条件（Issue #525） | 試験（`tests/test_decision_provider_contract.py`） |
 |---|---|
 | non-LLM Providerが自然言語`reason`なしでcandidate-only返答できる | `test_deterministic_result_without_reason_is_accepted`・`test_classifier_result_without_reason_is_accepted` |
-| 共通Resultがconfidence・確率分布・provenanceを適切に表せる | `test_probability_distribution_is_accepted_when_supported`・`test_probability_rejected_when_capability_lacks_it`・`test_calibrated_confidence_requires_capability`・`test_provenance_round_trip_keeps_provider_and_model` |
+| 共通Resultがconfidence・確率分布・provenanceを適切に表せる | `test_probability_distribution_is_accepted_when_supported`・`test_probability_rejected_when_capability_lacks_it`・`test_calibrated_confidence_requires_capability`・`test_provider_kind_round_trip_for_all_kinds`（provider_id・model_versionを含む往復） |
 | 各ActionがVerifier/Safetyのallowsetへ戻る | `test_to_action_decision_keeps_selected_action_for_verifier`・`test_candidate_outside_allowed_is_rejected`・`test_probability_key_outside_allowed_is_rejected` |
 | 古いsnapshot・turnを拒否 | `test_stale_snapshot_is_rejected`・`test_mismatched_turn_is_rejected` |
 | 期限超過を拒否 | `test_latency_over_deadline_is_rejected` |
 | 自由座標・未知キーを拒否 | `test_unknown_field_such_as_coordinates_is_rejected` |
 | 数値の境界（NaN・負・1超・合計のずれ） | `test_nan_negative_and_over_one_probability_are_rejected`・`test_probability_sum_mismatch_is_rejected` |
-| 上限（候補数・長さ・deadline） | `test_allowed_ids_over_limit_are_rejected`・`test_duplicate_allowed_ids_are_rejected`・`test_deadline_out_of_range_is_rejected` |
+| 上限（候補数・長さ・deadline） | `test_allowed_ids_duplicates_and_limits_are_rejected`・`test_deadline_out_of_range_is_rejected`・`test_freeform_reason_is_optional_and_bounded` |
 | provider種別ごとの往復（4種） | `test_provider_kind_round_trip_for_all_kinds` |
 | `DecisionContext`からの要求生成 | `test_request_from_decision_context_uses_snapshot_and_allowed_ids` |
 
