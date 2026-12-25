@@ -1932,6 +1932,20 @@ classDiagram
     }
     class UtilityEstimate {
     }
+    class LiveOcrFusionConfig {
+        +__post_init__()
+        +is_fused()
+    }
+    class SessionOcrFusionAdapter {
+        +__init__()
+        +_build_pipeline()
+        +begin_frame()
+        +end_frame()
+        +recognize_batch()
+        +reset()
+        +close()
+        +_ensure_open()
+    }
     str <|-- ChangeKind
     Enum <|-- ChangeKind
     class ChangeKind {
@@ -2054,6 +2068,8 @@ classDiagram
         +__init__()
         +set_capture_region()
         +capture_observation()
+        +_analyze_with_session_fusion()
+        +_close_ocr_fusion()
         +subscribe_frames()
         +_get_latest_frame_packet()
         +_ensure_frame_producer()
@@ -2103,6 +2119,7 @@ classDiagram
     class OcrFusionPipeline {
         +__init__()
         +recognize()
+        +fuse_results()
         +recognize_batch()
         +_run()
         +_not_run_statuses()

@@ -79,14 +79,14 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 
 | 受入条件 | 試験 | 状態 |
 | --- | --- | --- |
-| 既定の単一OCRを変えない | 既存の`test_observation_service.py`と`test_ocr_provider.py`の回帰。`fused`未指定でFrameごとに`ocr_factory`が呼ばれること | 実施予定 |
-| fake OCR 2種＋fallbackを同一Sessionで使う | `tests/test_live_ocr_fusion.py`で、2種の一致（融合要素の出所が両方）、同文字で別bbox（別要素）、主系が空でfallback使用 | 実施予定 |
-| 1提供元の欠落・例外 | 例外の提供元の状態が`error`、他の結果は残る | 実施予定 |
-| OCR/Analyzerの生成回数が有界 | 同じServiceで複数Frameの`capture_observation`を実行し、`ocr_factory`と`analyzer_factory`が1回ずつ | 実施予定 |
-| 時間窓・世代 | 世代が変わると履歴がresetされ、同じ文字の時間支持が消える | 実施予定 |
-| 期限超過・上限超過 | 時計を差し替えて期限超過を再現。上限超過は`truncated`の監査 | 実施予定 |
-| Stop・最後のclose | `close`は提供元の`close`を1回だけ呼ぶ。閉じた後の呼び出しは失敗する | 実施予定 |
-| 結果がObservationまで届く | `FrameAnalyzer`経由で`ocr_results`・`ocr_provider_status`・`ocr_fallback_used`が入り、`capture_metadata.frame_id`と一致する | 実施予定 |
+| 既定の単一OCRを変えない | 既存の`test_observation_service.py`と`test_ocr_provider.py`の回帰。`fused`未指定でFrameごとに`ocr_factory`が呼ばれること | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| fake OCR 2種＋fallbackを同一Sessionで使う | `tests/test_live_ocr_fusion.py`で、2種の一致（融合要素の出所が両方）、同文字で別bbox（別要素）、主系が空でfallback使用 | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| 1提供元の欠落・例外 | 例外の提供元の状態が`error`、他の結果は残る | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| OCR/Analyzerの生成回数が有界 | 同じServiceで複数Frameの`capture_observation`を実行し、`ocr_factory`と`analyzer_factory`が1回ずつ | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| 時間窓・世代 | 世代が変わると履歴がresetされ、同じ文字の時間支持が消える | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| 期限超過・上限超過 | 時計を差し替えて期限超過を再現。上限超過は`truncated`の監査 | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| Stop・最後のclose | `close`は提供元の`close`を1回だけ呼ぶ。閉じた後の呼び出しは失敗する | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
+| 結果がObservationまで届く | `FrameAnalyzer`経由で`ocr_results`・`ocr_provider_status`・`ocr_fallback_used`が入り、`capture_metadata.frame_id`と一致する | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
 | Decision候補・Verifierまで届く | 未実施。`DecisionPipeline.run`の結線試験は本PRでは行わない | 残件 |
 | p50/p95・heap・Frame copy | 未実施。実機のOCRを使う計測はしない | 残件 |
 
