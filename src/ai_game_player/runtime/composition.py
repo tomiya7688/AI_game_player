@@ -52,6 +52,12 @@ class ResolvedFeature:
 class CompositionResolver:
     """Selects and initializes a provider for one declared capability."""
 
+    # {
+    #   "責務": "Manifest、生成関数、利用可能な依存、優先指定を保持する。",
+    #   "処理": ["入力を複製して保持する"],
+    #   "引数": {"manifests": "Manifest登録", "factories": "Manifest IDごとの生成関数", "available_dependencies": "利用可能な依存", "preferred": "Capabilityごとの優先Manifest", "default_health_check": "is_healthyを持たないProviderの判定。省略時は利用不可"},
+    #   "戻り値": []
+    # }
     def __init__(
         self,
         manifests: CapabilityManifestRegistry,
@@ -59,7 +65,9 @@ class CompositionResolver:
         *,
         available_dependencies: set[str] | frozenset[str] | None = None,
         preferred: Mapping[str, str] | None = None,
+        default_health_check: Callable[[Any], bool] | None = None,
     ) -> None:
+        self._default_health_check = default_health_check
         self._manifests = manifests
         self._factories = dict(factories)
         self._available_dependencies = (
@@ -89,6 +97,12 @@ class CompositionResolver:
         reasons = "; ".join(f"{item.manifest_id}: {item.reason}" for item in failures)
         raise LookupError(f"no provider available for capability {capability}: {reasons or 'no usable provider'}")
 
+    # {
+    #   "責務": "候補とその代替先を順に初期化し、最初に使えるProviderを返す。",
+    #   "処理": ["依存と生成関数を確認する", "初期化とhealth checkに失敗したProviderは閉じて代替へ進む"],
+    #   "引数": {"capability": "必要なCapability", "manifest": "開始候補", "failures": "失敗理由の追記先", "attempted": "試行済みID"},
+    #   "戻り値": {"ResolvedFeature | None": "使える候補がなければNone"}
+    # }
     def _try_chain(
         self,
         capability: str,
@@ -120,9 +134,12 @@ class CompositionResolver:
                 if initialize is not None:
                     initialize()
                 health_check = getattr(provider, "is_healthy", None)
-                if health_check is None:
+                if health_check is None and self._default_health_check is not None:
+                    if not self._default_health_check(provider):
+                        raise RuntimeError("provider health check failed")
+                elif health_check is None:
                     raise RuntimeError("provider does not expose a health check")
-                if not health_check():
+                if health_check is not None and not health_check():
                     raise RuntimeError("provider health check failed")
             except Exception as exc:
                 if provider is not None:

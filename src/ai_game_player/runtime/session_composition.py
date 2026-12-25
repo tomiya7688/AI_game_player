@@ -34,10 +34,18 @@ from ai_game_player.ocr_provider import OcrProviderConfig
 from ai_game_player.pipeline import DecisionPipeline
 from ai_game_player.decision_orchestrator import DecisionOrchestrator
 from ai_game_player.decision_withheld import DecisionDisposition
-from ai_game_player.provider import OllamaProvider, RuleProvider
+from ai_game_player.provider import OllamaProvider
 from ai_game_player.retention_collector import RetentionCollector
 from ai_game_player.retention_policy import RetentionPolicy
 from ai_game_player.run_control import RunController
+from ai_game_player.runtime.composition import _close_provider
+from ai_game_player.runtime.provider_selection import (
+    OUTCOME_CAPABILITY,
+    DecisionProviderCatalog,
+    catalog_from_factories,
+    default_catalog,
+    record_resolution,
+)
 from ai_game_player.runtime.retention_adapter import (
     CompositeReferenceProvider,
     ExperienceReferenceSource,
@@ -768,13 +776,13 @@ class ManagedSessionRuntime:
 
 # {
 #   責務: [RuntimeComposition: GUI設定をProvider・Evaluator・Pipeline実装へ組み立てるcomposition root]
-#   フィールド: [_provider_factories: provider名ごとの生成経路, _pipeline_factory: session pipeline生成経路, action_evaluator/outcome_evaluator: application共有評価器]
+#   フィールド: [provider_catalog: 判断Providerの登録と選択, _pipeline_factory: session pipeline生成経路, action_evaluator/outcome_evaluator: application共有評価器]
 # }
 class RuntimeComposition:
     # {
     #   責務: [__init__: Provider・Pipeline・Evaluatorのcomposition pointを構成する]
-    #   処理: [標準factoryまたはテストから注入されたfactoryを保持し、評価器を一度だけ生成する]
-    #   引数: [provider_factories: Provider名別の生成関数, pipeline_factory: Pipeline生成関数, action_evaluator_factory/outcome_evaluator_factory: 評価器生成関数]
+    #   処理: [登録catalogか注入されたfactoryから登録を作り、評価器を一度だけ生成する]
+    #   引数: [provider_factories: Provider名別の生成関数, provider_catalog: 登録catalog（factoriesと併用不可）, pipeline_factory: Pipeline生成関数, action_evaluator_factory/outcome_evaluator_factory: 評価器生成関数]
     #   戻り値: []
     # }
     def __init__(
@@ -784,25 +792,23 @@ class RuntimeComposition:
         pipeline_factory: Callable[..., DecisionPipeline] = DecisionPipeline,
         action_evaluator_factory: Callable[[], ActionEvaluator] = ActionEvaluator,
         outcome_evaluator_factory: Callable[[], OutcomeEvaluator] = OutcomeEvaluator,
+        provider_catalog: DecisionProviderCatalog | None = None,
     ) -> None:
-        self._provider_factories = dict(
-            provider_factories
-            if provider_factories is not None
-            else {
-                "Ollama": lambda model, endpoint: OllamaProvider(model, endpoint),
-                "ローカル規則": lambda _model, _endpoint: RuleProvider(),
-            }
-        )
+        if provider_factories is not None:
+            if provider_catalog is not None:
+                raise ValueError("provider_factories and provider_catalog conflict")
+            provider_catalog = catalog_from_factories(provider_factories)
+        self.provider_catalog = provider_catalog or default_catalog()
         self._pipeline_factory = pipeline_factory
         self.action_evaluator = action_evaluator_factory()
         self.outcome_evaluator = outcome_evaluator_factory()
 
     # {
     #   責務: [create_session_runtime: 1 Session用のProviderとPipelineを生成して所有関係を返す]
-    #   処理: [factoryがJournal移行制御を受け取れる場合に限り専用Journalを生成し、factory完了をpendingに記録してからgame historyとRuntimeLogのmarkerを公開する]
+    #   処理: [catalogで判断Providerを解決して結果を記録し、factoryがJournal移行制御を受け取れる場合に限り専用Journalを生成し、factory完了をpendingに記録してからgame historyとRuntimeLogのmarkerを公開する]
     #   引数: [configuration: Session開始時の確定設定, source: session中に更新されるObservation source, controller: 停止世代を共有するcontroller, automated_cursor_position_callback: 実入力カーソル位置の通知先, runtime_log: active Sessionへruntime eventを記録するapplication logger]
     #   戻り値: [ManagedSessionRuntime: closeでPipelineとProviderを順序付き解放するsession runtime]
-    #   エラー: [ValueError: Provider factoryが未登録の場合, Exception: Pipeline初期化失敗]
+    #   エラー: [ValueError: Providerが未登録の場合, LookupError: 利用できるProviderがない場合, Exception: Pipeline初期化失敗]
     # }
     def create_session_runtime(
         self,
@@ -816,13 +822,11 @@ class RuntimeComposition:
         | None = None,
         runtime_log: RuntimeLog | None = None,
     ) -> ManagedSessionRuntime:
-        provider_factory = self._provider_factories.get(configuration.provider_name)
-        if provider_factory is None:
-            raise ValueError(
-                f"Unsupported decision provider: {configuration.provider_name}"
-            )
-
-        provider = provider_factory(configuration.model, configuration.endpoint)
+        resolution = self.provider_catalog.resolve(
+            configuration.provider_name, configuration.model, configuration.endpoint
+        )
+        record_resolution(runtime_log, resolution)
+        provider = resolution.provider
         session_id = uuid4().hex
         pipeline_arguments = {
             "evaluation_adapter": RuntimeEvaluationAdapter(
@@ -1034,7 +1038,7 @@ class RuntimeComposition:
 
     # {
     #   責務: [assess_outcome: 指定Providerまたはローカルfallbackで画面状態を評価する]
-    #   処理: [Ollama providerは評価後に解放し、provider以外は共有OutcomeEvaluatorを使う]
+    #   処理: [outcome評価を宣言したProviderは評価後に解放し、ほかは共有OutcomeEvaluatorを使う]
     #   引数: [provider_name/model/endpoint: 評価Provider設定, observation: 現在画面, previous: 直前画面]
     #   戻り値: [OutcomeAssessment: success/failure/ongoing状態と根拠]
     #   エラー: [Provider接続・評価に失敗した場合は呼び出し元へ送出]
@@ -1047,12 +1051,11 @@ class RuntimeComposition:
         observation: ScreenObservation,
         previous: ScreenObservation | None,
     ) -> OutcomeAssessment:
-        if provider_name != "Ollama":
+        if not self.provider_catalog.supports(provider_name, OUTCOME_CAPABILITY):
             return self.outcome_evaluator.assess(observation)
-        provider_factory = self._provider_factories.get(provider_name)
-        if provider_factory is None:
-            raise ValueError(f"Unsupported outcome provider: {provider_name}")
-        provider = provider_factory(model, endpoint)
+        provider = self.provider_catalog.resolve(
+            provider_name, model, endpoint, capability=OUTCOME_CAPABILITY
+        ).provider
         try:
             return provider.assess_outcome(observation, previous)
         finally:
@@ -1090,20 +1093,6 @@ class RuntimeComposition:
     @staticmethod
     def list_models(endpoint: str) -> list[str]:
         return OllamaProvider.list_models(endpoint)
-
-
-# {
-#   責務: [_close_provider: Providerが公開するshutdown処理を実行する]
-#   処理: [closeを優先し、未定義の場合だけshutdownを呼び出す]
-#   引数: [provider: 解放するsession provider]
-#   戻り値: []
-# }
-def _close_provider(provider: Any) -> None:
-    close = getattr(provider, "close", None)
-    if close is None:
-        close = getattr(provider, "shutdown", None)
-    if close is not None:
-        close()
 
 
 # {
