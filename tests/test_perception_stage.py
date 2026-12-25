@@ -373,7 +373,8 @@ class GameOverWordOcr:
 
 
 # {
-#   "責務": {"AsyncTerminalPathTest": "非同期OCRの経路だけで、終了画面の文字が本番の終端判定に届くことを確かめる。"}
+#   "責務": {"AsyncTerminalPathTest": "非同期OCRの経路だけで、終了画面の文字が本番の終端判定に届くことを確かめる。"},
+#   "フィールド": {"stage": "非同期OCRを使う認識段階（テストごとに作る）"}
 # }
 class AsyncTerminalPathTest(unittest.TestCase):
     # {
