@@ -2728,6 +2728,10 @@ classDiagram
     }
     class ResolutionFailure {
     }
+    LookupError <|-- ResolutionError
+    class ResolutionError {
+        +__init__()
+    }
     class LifecycleHandle {
         +__init__()
         +closed()
@@ -3113,6 +3117,7 @@ classDiagram
     class RuntimeComposition {
         +__init__()
         +create_session_runtime()
+        +_publish_runtime()
         +assess_outcome()
         +assess_locally()
         +explain_actions()

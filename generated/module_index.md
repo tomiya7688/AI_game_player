@@ -383,7 +383,7 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`runtime.composition`](../src/ai_game_player/runtime/composition.py) | `ResolutionFailure`, `LifecycleHandle`, `ResolvedFeature` | (責務コメントなし) | 2: `runtime`, `runtime.manifest` | 3: `runtime`, `runtime.provider_selection`, `runtime.session_composition` |
+| [`runtime.composition`](../src/ai_game_player/runtime/composition.py) | `ResolutionFailure`, `ResolutionError`, `LifecycleHandle` | (責務コメントなし) | 2: `runtime`, `runtime.manifest` | 3: `runtime`, `runtime.provider_selection`, `runtime.session_composition` |
 | [`runtime.contracts`](../src/ai_game_player/runtime/contracts.py) | `RuntimeCapability`, `RuntimeDescriptor`, `RuntimeBackend` | (責務コメントなし) | - | 5: `runtime`, `runtime.frame_preprocess_selection`, `runtime.manifest`, `runtime.native`, `runtime.registry` |
 | [`runtime.frame_preprocess_selection`](../src/ai_game_player/runtime/frame_preprocess_selection.py) | `FramePreprocessPolicy`, `FramePreprocessReason`, `FramePreprocessorSelection` | 利用者がpolicyを明示する環境変数名を保持する | 6: `bright_region_detector`, `frame_preprocessor`, `perceptual_hasher`, `runtime`, `runtime.contracts` 他1 | 1: `observation_service` |
 | [`runtime.manifest`](../src/ai_game_player/runtime/manifest.py) | `FeatureLifecycle`, `CapabilityManifest`, `CapabilityManifestRegistry` | (責務コメントなし) | 2: `runtime`, `runtime.contracts` | 3: `runtime`, `runtime.composition`, `runtime.provider_selection` |

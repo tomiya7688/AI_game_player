@@ -16,6 +16,22 @@ class ResolutionFailure:
     reason: str
 
 
+# {
+#   "責務": {"ResolutionError": "使えるProviderがないことを候補ごとの理由つきで伝える。"},
+#   "フィールド": {"failures": "候補ごとの失敗理由"}
+# }
+class ResolutionError(LookupError):
+    # {
+    #   "責務": "文面と失敗理由を保持する。",
+    #   "処理": ["理由を複製して保持する"],
+    #   "引数": {"message": "例外の文面", "failures": "候補ごとの失敗理由"},
+    #   "戻り値": []
+    # }
+    def __init__(self, message: str, failures: tuple[ResolutionFailure, ...]) -> None:
+        super().__init__(message)
+        self.failures = failures
+
+
 class LifecycleHandle:
     """Owns one initialized provider and releases it exactly once."""
 
@@ -85,7 +101,7 @@ class CompositionResolver:
     #   "処理": ["優先指定を先頭にして候補と代替先を試す", "使える候補がなければ理由をまとめて失敗する"],
     #   "引数": {"capability": "必要なCapability", "preferred_manifest_id": "優先するManifest ID"},
     #   "戻り値": {"ResolvedFeature": "初期化済みProviderと理由"},
-    #   "エラー": {"LookupError": "使える候補がない", "ValueError": "優先指定がCapabilityを持たない"}
+    #   "エラー": {"ResolutionError": "使える候補がない（LookupErrorの派生）", "ValueError": "優先指定がCapabilityを持たない"}
     # }
     def resolve(
         self, capability: str, *, preferred_manifest_id: str | None = None
@@ -113,8 +129,9 @@ class CompositionResolver:
                 return resolved
 
         reasons = "; ".join(f"{item.manifest_id}: {item.reason}" for item in failures)
-        raise LookupError(
-            f"no provider available for capability {capability}: {reasons or 'no usable provider'}"
+        raise ResolutionError(
+            f"no provider available for capability {capability}: {reasons or 'no usable provider'}",
+            tuple(failures),
         )
 
     # {

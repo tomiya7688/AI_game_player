@@ -42,6 +42,7 @@ from ai_game_player.runtime.composition import _close_provider
 from ai_game_player.runtime.provider_selection import (
     OUTCOME_CAPABILITY,
     DecisionProviderCatalog,
+    ProviderResolution,
     catalog_from_factories,
     default_catalog,
     record_resolution,
@@ -509,7 +510,7 @@ class _PipelineResourceTrace:
 # {
 #   責務: [ManagedSessionRuntime: GameSessionControllerが1Session中に共有するpipelineとproviderの寿命を管理する]
 #   フィールド: [pipeline: 判断・実行のsession runtime, _provider: pipelineとloop評価が共有するprovider,
-#     resources: Session内resourceのlease Registry(closeの先頭で閉じる), _run_control: 世代(rearm_token)の正本]
+#     resources: Session内resourceのlease Registry(closeの先頭で閉じる), _run_control: 世代(rearm_token)の正本, outcome_fallback: 評価を持たないProvider向けの評価関数]
 # }
 class ManagedSessionRuntime:
     # {
@@ -556,6 +557,7 @@ class ManagedSessionRuntime:
         )
         self.pipeline = pipeline
         self._provider = provider
+        self.outcome_fallback: Callable[..., OutcomeAssessment] | None = None
         self._pipeline_closed = False
         self._provider_closed = False
         self.adaptation = adaptation
@@ -660,7 +662,7 @@ class ManagedSessionRuntime:
 
     # {
     #   "責務": "session Providerを再利用して現在画面の終局状態を評価する。",
-    #   "処理": ["Providerへ現在と直前のObservationを渡す", "終局かどうかをlight適応側へ通知する"],
+    #   "処理": ["Providerへ現在と直前のObservationを渡し、評価を持たなければ代替の評価関数を使う", "終局かどうかをlight適応側へ通知する"],
     #   "引数": {"observation": "現在画面", "previous": "session内の直前画面"},
     #   "戻り値": {"OutcomeAssessment": "success/failure/ongoing状態と根拠"}
     # }
@@ -670,6 +672,12 @@ class ManagedSessionRuntime:
         previous: ScreenObservation | None,
     ) -> OutcomeAssessment:
         assess = getattr(self._provider, "assess_outcome", None)
+        if assess is None and self.outcome_fallback is not None:
+            fallback = self.outcome_fallback
+
+            def assess(current: Any, _previous: Any) -> OutcomeAssessment:
+                return fallback(current)
+
         if assess is None:
             raise RuntimeError("Session provider does not support outcome assessment")
         assessment = assess(observation, previous)
@@ -825,7 +833,6 @@ class RuntimeComposition:
         resolution = self.provider_catalog.resolve(
             configuration.provider_name, configuration.model, configuration.endpoint
         )
-        record_resolution(runtime_log, resolution)
         provider = resolution.provider
         session_id = uuid4().hex
         pipeline_arguments = {
@@ -865,7 +872,11 @@ class RuntimeComposition:
                         f"provider cleanup also failed ({cleanup_error})"
                     ) from initialization_error
                 raise
-            return _managed_session(pipeline, provider, configuration, controller)
+            return self._publish_runtime(
+                _managed_session(pipeline, provider, configuration, controller),
+                resolution,
+                runtime_log,
+            )
 
         session_events_directory = configuration.game_directory / "session_events"
         migration_marker = session_events_directory / "legacy_migration_v1.complete"
@@ -1027,14 +1038,34 @@ class RuntimeComposition:
                     + ")"
                 ) from initialization_error
             raise
-        return _managed_session(
-            journal_pipeline,
-            provider,
-            configuration,
-            controller,
-            retention=retention_adapter,
-            retention_journal=event_journal,
+        return self._publish_runtime(
+            _managed_session(
+                journal_pipeline,
+                provider,
+                configuration,
+                controller,
+                retention=retention_adapter,
+                retention_journal=event_journal,
+            ),
+            resolution,
+            runtime_log,
         )
+
+    # {
+    #   "責務": "Journal接続後のSessionへ選択結果と評価の代替を反映する。",
+    #   "処理": ["ローカル評価器を代替として渡す", "選択結果をRuntimeLogへ記録する"],
+    #   "引数": {"runtime": "生成済みSession", "resolution": "Providerの選択結果", "runtime_log": "記録先"},
+    #   "戻り値": {"ManagedSessionRuntime": "同じSession"}
+    # }
+    def _publish_runtime(
+        self,
+        runtime: ManagedSessionRuntime,
+        resolution: ProviderResolution,
+        runtime_log: RuntimeLog | None,
+    ) -> ManagedSessionRuntime:
+        runtime.outcome_fallback = self.outcome_evaluator.assess
+        record_resolution(runtime_log, resolution)
+        return runtime
 
     # {
     #   責務: [assess_outcome: 指定Providerまたはローカルfallbackで画面状態を評価する]

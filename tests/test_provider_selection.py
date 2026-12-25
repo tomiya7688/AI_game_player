@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from ai_game_player.provider import OllamaProvider, RuleProvider
 from ai_game_player.run_control import RunController
+from ai_game_player.runtime_log import RuntimeLog
 from ai_game_player.runtime.manifest import CapabilityManifest
 from ai_game_player.runtime.provider_selection import (
     DECISION_CAPABILITY,
     DecisionProviderCatalog,
     DecisionProviderEntry,
     ProviderUnavailableError,
+    catalog_from_factories,
     default_catalog,
 )
 from ai_game_player.runtime.session_composition import (
@@ -189,16 +193,7 @@ class ProviderSelectionTest(unittest.TestCase):
             runtime = RuntimeComposition(
                 provider_catalog=catalog, pipeline_factory=Pipeline
             ).create_session_runtime(
-                SessionRuntimeConfiguration(
-                    provider_name=name,
-                    model="m",
-                    endpoint="http://localhost",
-                    game_directory=Path(directory),
-                    dry_run=True,
-                    window_handle=None,
-                    input_mode="api",
-                    window_process_id=None,
-                ),
+                self.configuration(name, Path(directory)),
                 source=object(),
                 controller=RunController(),
                 runtime_log=log,
@@ -206,6 +201,19 @@ class ProviderSelectionTest(unittest.TestCase):
             used = runtime.pipeline.provider
             runtime.close()
         return used
+
+    # {"責務": "Session設定を作る", "処理": ["dry runの固定値で組み立てる"], "引数": {"name": "Provider名", "directory": "保存先"}, "戻り値": "SessionRuntimeConfiguration"}
+    def configuration(self, name, directory):
+        return SessionRuntimeConfiguration(
+            provider_name=name,
+            model="m",
+            endpoint="http://localhost",
+            game_directory=directory,
+            dry_run=True,
+            window_handle=None,
+            input_mode="window_message",
+            window_process_id=None,
+        )
 
     def test_session_falls_back_from_unavailable_provider(self):
         for broken in (Provider(healthy=False), Provider(fail_initialize=True)):
@@ -337,6 +345,83 @@ class ProviderSelectionTest(unittest.TestCase):
             RuntimeComposition(
                 provider_factories={}, provider_catalog=default_catalog()
             )
+
+    # {"責務": "全候補の失敗理由が候補ごとに残ることを確かめる", "処理": ["AもBもhealth失敗にする"], "引数": {}, "戻り値": []}
+    def test_every_failed_candidate_has_its_own_reason(self):
+        catalog, _ = self.catalog(Provider(healthy=False), Provider(healthy=False))
+
+        with self.assertRaises(ProviderUnavailableError) as caught:
+            catalog.resolve("A", "m", "e")
+
+        self.assertEqual(
+            ["decision.a", "decision.b"],
+            [item.manifest_id for item in caught.exception.reasons],
+        )
+
+    # {"責務": "注入factoryへ置き換えてもremote区分が残ることを確かめる", "処理": ["外部endpointのOllamaと未知の注入Providerを代替先にする"], "引数": {}, "戻り値": []}
+    def test_injected_factories_keep_remote_restriction_on_fallback(self):
+        for target in ("decision.ollama", "decision.injected_1"):
+            created = []
+            factory = lambda *_: created.append(1) or Provider()
+            catalog = catalog_from_factories(
+                {"Ollama": factory, "custom": factory}
+                if target == "decision.injected_1"
+                else {"Ollama": factory}
+            )
+            if target == "decision.injected_1":
+                target = catalog._entries["custom"].manifest.manifest_id
+            catalog.register(entry("A", "decision.a", raise_startup, fallback=target))
+
+            with self.assertRaises(ProviderUnavailableError):
+                catalog.resolve("A", "m", "https://example.invalid")
+            self.assertEqual([], created)
+
+    # {"責務": "移行済みの2回目以降もJournalへ選択結果が残ることを確かめる", "処理": ["実Pipelineで2 Session生成し、2回目のJournalを読む"], "引数": {}, "戻り値": []}
+    def test_resolution_reaches_journal_of_later_sessions(self):
+        catalog, _ = self.catalog(Provider(healthy=False))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            composition = RuntimeComposition(provider_catalog=catalog)
+            log = RuntimeLog(root / "runtime.jsonl")
+            for _ in range(2):
+                runtime = composition.create_session_runtime(
+                    self.configuration("A", root / "game"),
+                    source=object(),
+                    controller=RunController(),
+                    runtime_log=log,
+                )
+                journal_path = runtime.pipeline.event_journal.path
+                runtime.close()
+            with closing(sqlite3.connect(journal_path)) as connection:
+                events = str(
+                    connection.execute("SELECT envelope_json FROM events").fetchall()
+                )
+
+        self.assertIn("provider_resolution", events)
+
+    # {"責務": "評価を持たないProviderはSession内でもローカル評価になることを確かめる", "処理": ["Session内で終局評価する"], "引数": {}, "戻り値": []}
+    def test_session_outcome_uses_local_evaluator_without_provider_support(self):
+        catalog, _ = self.catalog(Provider())
+        expected = object.__new__(type("Assessment", (), {"status": "ongoing"}))
+
+        class Evaluator:
+            def assess(self, _observation, _previous=None):
+                return expected
+
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = RuntimeComposition(
+                provider_catalog=catalog,
+                pipeline_factory=Pipeline,
+                outcome_evaluator_factory=Evaluator,
+            ).create_session_runtime(
+                self.configuration("A", Path(directory)),
+                source=object(),
+                controller=RunController(),
+            )
+            try:
+                self.assertIs(expected, runtime.assess_outcome(object(), None))
+            finally:
+                runtime.close()
 
 
 if __name__ == "__main__":

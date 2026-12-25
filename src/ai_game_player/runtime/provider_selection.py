@@ -10,7 +10,11 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from ai_game_player.provider import OllamaProvider, RuleProvider
-from ai_game_player.runtime.composition import CompositionResolver, ResolutionFailure
+from ai_game_player.runtime.composition import (
+    CompositionResolver,
+    ResolutionError,
+    ResolutionFailure,
+)
 from ai_game_player.runtime.manifest import (
     CapabilityManifest,
     CapabilityManifestRegistry,
@@ -23,14 +27,14 @@ OUTCOME_CAPABILITY = "decision.outcome"
 
 # {
 #   "責務": {"DecisionProviderEntry": "判断Provider 1件の登録内容を保持する。"},
-#   "フィールド": {"name": "GUIと設定で使う名前", "manifest": "Capability Manifest", "factory": "model と endpoint からProviderを作る関数", "remote": "外部送信を伴うか。endpointで決まる場合は判定関数"}
+#   "フィールド": {"name": "GUIと設定で使う名前", "manifest": "Capability Manifest", "factory": "model と endpoint からProviderを作る関数", "remote": "外部送信を伴うか。endpointで決まる場合は判定関数。未指定は伴うとみなす"}
 # }
 @dataclass(frozen=True)
 class DecisionProviderEntry:
     name: str
     manifest: CapabilityManifest
     factory: Callable[[str, str], Any]
-    remote: bool | Callable[[str], bool] = False
+    remote: bool | Callable[[str], bool] = True
 
     # {
     #   "責務": "指定endpointで使うと外部送信になるかを返す。",
@@ -196,14 +200,10 @@ class DecisionProviderCatalog:
             feature = resolver.resolve(
                 capability, preferred_manifest_id=chain[0].manifest.manifest_id
             )
-        except LookupError as error:
+        except ResolutionError as error:
             if errors and len(chain) == 1 and not skipped:
                 raise errors[0]
-            failures = [
-                ResolutionFailure(item.manifest.manifest_id, str(error))
-                for item in chain[:1]
-            ]
-            raise ProviderUnavailableError(name, (*skipped, *failures)) from error
+            raise ProviderUnavailableError(name, (*skipped, *error.failures)) from error
         selected = feature.manifest.manifest_id
         replaced = selected != requested.manifest.manifest_id
         return ProviderResolution(
@@ -322,6 +322,7 @@ def default_catalog() -> DecisionProviderCatalog:
                     config_namespace="providers.decision.rule",
                 ),
                 lambda _model, _endpoint: RuleProvider(),
+                remote=False,
             ),
             DecisionProviderEntry(
                 "Ollama",
@@ -339,7 +340,7 @@ def default_catalog() -> DecisionProviderCatalog:
 
 # {
 #   "責務": "従来の名前別factory辞書を登録へ変換する。",
-#   "処理": ["組み込みと同じ名前はそのManifestを使う", "ほかの名前には汎用のManifestを割り当てる"],
+#   "処理": ["組み込みと同じ名前はそのManifestとremote区分を使う", "ほかの名前には汎用のManifestを割り当て、remoteとみなす"],
 #   "引数": {"factories": "Provider名別の生成関数"},
 #   "戻り値": {"DecisionProviderCatalog": "渡された名前だけを持つ登録"}
 # }
@@ -359,7 +360,8 @@ def catalog_from_factories(
                 config_namespace=f"providers.decision.injected_{index}",
             )
         )
-        catalog.register(DecisionProviderEntry(name, manifest, factory))
+        remote = known.remote if known is not None else True
+        catalog.register(DecisionProviderEntry(name, manifest, factory, remote=remote))
     return catalog
 
 

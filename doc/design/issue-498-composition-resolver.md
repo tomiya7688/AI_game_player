@@ -34,14 +34,14 @@ Last-Checked: 2026-12-26
 1. 名前が未登録なら、資源を作る前に `ValueError` にします。文面は従来と同じです。
 2. 候補は、選んだProviderと、そのManifestが宣言した代替先の列だけです。優先順はこの列の順です。同じCapabilityを持つだけの別Providerへは切り替えません。
 3. 組み込みの2件は代替先を持ちません。そのため既定の挙動は従来と同じです。
-4. remoteと登録した代替先は、`allow_remote_fallback=True` を指定しない限り使いません。既定は不許可です。利用者が直接選んだProviderは、この制限の対象外です。
+4. remoteと登録した代替先は、`allow_remote_fallback=True` を指定しない限り使いません。登録でremote区分を省略した場合と、注入した未知のfactoryはremoteとみなします。既定は不許可です。利用者が直接選んだProviderは、この制限の対象外です。
 5. 代替先がなく生成関数が例外を出した場合は、元の例外をそのまま送出します。それ以外の利用不可は `ProviderUnavailableError`（`LookupError`）にし、Manifest IDと理由の列を持たせます。
 6. 初期化とhealth checkに失敗したProviderは、Resolverが閉じます。成功したProviderは従来どおりSession runtimeが閉じます。
 7. `is_healthy` を持たないProviderは、生成できれば利用可とみなします。組み込みの2件は通信を伴う確認をしません。
 8. 無効化（`disable`）したProviderは表示名の一覧から外れ、選択しても生成しません。代替先があればそちらを使います。
-9. 代替や機能低下があった場合は、選択結果（要求名、選んだManifest ID、degraded、理由、所要時間）を `provider_resolution` としてRuntimeLogへ残します。要求どおりに選べた場合は記録せず、従来の記録の列を変えません。記録の失敗はSession生成を止めません。
+9. 代替や機能低下があった場合は、選択結果（要求名、選んだManifest ID、degraded、理由、所要時間）を `provider_resolution` としてRuntimeLogへ残します。Session Journalにも届くように、Pipelineがログを接続した後に記録します。要求どおりに選べた場合は記録せず、従来の記録の列を変えません。記録の失敗はSession生成を止めません。
 
-`GameOutcome` の評価（`assess_outcome`）も同じ登録を使います。`decision.outcome` を持たないProviderは、ローカル評価を使います。
+`GameOutcome` の評価（`assess_outcome`）も同じ登録を使います。Session外では、`decision.outcome` を持たないProviderはローカル評価を使います。Session内では、生成済みProviderに `assess_outcome` がない場合にローカル評価を使います。
 
 従来の `RuntimeComposition(provider_factories=...)` も使えます。組み込みと同じ名前はそのManifestを使い、ほかの名前は汎用のManifestを割り当てます。
 
