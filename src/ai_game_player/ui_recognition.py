@@ -174,17 +174,19 @@ class UiDetectionPipeline:
         generic_evidence, generic_statuses = self._run(generic, frame)
         evidence.extend(generic_evidence)
         statuses.extend(generic_statuses)
+        # 汎用検出が失敗した画面は「実行済み」ではないので指紋を返さない（次回は no_reference で再実行される）
+        generic_failed = any(status.state == "error" for status in generic_statuses)
         return UiDetectionBatch(
             tuple(self._fuse(evidence)),
             tuple(statuses),
             True,
             reason,
-            self.fingerprint(frame),
+            None if generic_failed else self.fingerprint(frame),
         )
 
     # {
     #   "責務": "汎用検出を呼ぶかどうかを判定表の上から順に決め、理由を返す。",
-    #   "処理": ["contextが無ければ呼ぶ", "画面世代の不一致を確認する", "軽量providerのerrorを確認する", "指紋の有無を確認する", "required_roisの説明を確認する", "説明済み領域の外の変化を確認する"],
+    #   "処理": ["contextが無ければ呼ぶ", "画面世代の不一致を確認する", "軽量providerのerrorを確認する", "指紋の有無を確認する", "required_roisの説明を確認する", "説明済み領域の内側を含む画面全体の変化を確認する"],
     #   "引数": {"context": "前回状態", "lightweight_elements": "軽量検出の融合結果", "statuses": "軽量providerの状態", "frame": "今回の画面"},
     #   "戻り値": {"str": "explainedなら省略、それ以外は汎用検出を呼ぶ理由"}
     # }
@@ -215,7 +217,7 @@ class UiDetectionPipeline:
         for roi in context.required_rois:
             if not any(self._iou(roi, box) >= self.iou_threshold for box in explained):
                 return "unexplained_roi"
-        if self._changed_outside(frame, explained, context.reference_fingerprint):
+        if self._changed_since_reference(frame, context.reference_fingerprint):
             return "outside_change"
         return "explained"
 
@@ -229,25 +231,16 @@ class UiDetectionPipeline:
         return "".join(format(luma, "02x") for _, _, luma in self._cells(frame))
 
     # {
-    #   "責務": "説明済み領域の外側で、参照指紋から輝度が変わったセルがあるかを判定する。",
-    #   "処理": ["指紋の長さが格子と合わなければ変化ありとする", "説明済み領域内のセル中心を除外する", "残るセルの輝度差が許容値を超えれば変化ありとする"],
-    #   "引数": {"frame": "今回の画面", "explained": "説明済み領域（x, y, width, height）の列", "reference": "前回の指紋"},
-    #   "戻り値": {"bool": "説明済み領域の外に変化があればTrue"}
+    #   "責務": "説明済み領域の内側も含めた全セルで、参照指紋から輝度が変わったセルがあるかを判定する。",
+    #   "処理": ["指紋の長さが格子と合わなければ変化ありとする", "全セル中心の輝度を参照と比べる", "輝度差が許容値を超えるセルが1つでもあれば変化ありとする"],
+    #   "引数": {"frame": "今回の画面", "reference": "前回の指紋"},
+    #   "戻り値": {"bool": "画面のどこかに変化があればTrue"}
     # }
-    def _changed_outside(
-        self,
-        frame: ScreenFrame,
-        explained: list[tuple[int, int, int, int]],
-        reference: str,
-    ) -> bool:
+    def _changed_since_reference(self, frame: ScreenFrame, reference: str) -> bool:
         cells = self._cells(frame)
         if len(reference) != 2 * len(cells):
             return True
-        for index, (x, y, luma) in enumerate(cells):
-            if any(
-                bx <= x < bx + bw and by <= y < by + bh for bx, by, bw, bh in explained
-            ):
-                continue
+        for index, (_, _, luma) in enumerate(cells):
             previous = int(reference[2 * index : 2 * index + 2], 16)
             if abs(previous - luma) > self.change_tolerance:
                 return True

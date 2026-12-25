@@ -376,6 +376,43 @@ class UiAdmissionTest(unittest.TestCase):
         self.assertEqual(batch.admission_reason, "outside_change")
         self.assertEqual(generic.calls, 1)
 
+    def test_change_inside_explained_region_calls_generic(self):
+        # 既知要素のbboxが画面の大部分を覆い、その内側だけに新しいUIが出た場合
+        reference = make_frame_with([self.KNOWN])
+        current = make_frame_with([(4, 3, 8, 2)])
+        pipeline, generic = self._pipeline(self._known(), [])
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(reference)
+        )
+        batch = pipeline.detect_batch(current, context=context)
+        self.assertEqual(batch.admission_reason, "outside_change")
+        self.assertEqual(generic.calls, 1)
+
+    def test_failed_generic_detection_returns_no_fingerprint(self):
+        # 汎用providerが失敗したら指紋を返さず、次回に「実行済み」と誤判定させない
+        frame = make_frame_with([self.KNOWN])
+        generic = FakeProvider("heavy", error="model load failed")
+        pipeline = UiDetectionPipeline(
+            [
+                UiProviderConfig(
+                    FakeProvider("known", self._known(confidence=0.5)), generic=False
+                ),
+                UiProviderConfig(generic, generic=True),
+            ],
+            known_threshold=0.8,
+        )
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(frame)
+        )
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "unexplained_roi")
+        self.assertEqual(generic.calls, 1)
+        self.assertIsNone(batch.fingerprint)
+        retry = UiAdmissionContext("s1", "s1", (self.KNOWN,), batch.fingerprint)
+        next_batch = pipeline.detect_batch(frame, context=retry)
+        self.assertEqual(next_batch.admission_reason, "no_reference")
+        self.assertEqual(generic.calls, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
