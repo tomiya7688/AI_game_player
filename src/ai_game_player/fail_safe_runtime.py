@@ -33,53 +33,32 @@ _LEASE_SCHEMA = "kadoka-control-lease/v2"
 _LEDGER_SCHEMA = "kadoka-input-ledger/v2"
 
 
-# {
-#   "責務": "期限の記録と判定に使う、全processで基準が同じOS起動起点の秒を返す",
-#   "処理": "WindowsはGetTickCount64、他はCLOCK_BOOTTIME（無ければCLOCK_MONOTONIC）を読む。壁時計の変更を受けず、休止中の時間を含む",
-#   "引数": "なし",
-#   "戻り値": "float: OS起動からの秒",
-#   "補足": "再起動をまたぐ値は比較できない。leaseのupdated_atが現在より未来なら停止する"
-# }
+# 期限の記録と判定に使う時計は、全processで基準が同じOS起動起点の秒にする。壁時計の変更を受けず、
+# 休止中の時間を含む。再起動をまたぐ値は比較できないため、updated_atが現在より未来のleaseは停止する。
 if sys.platform == "win32":
     # 理由: 試験がctypes.windllを差し替えても時計が変わらないよう、import時に専用の関数を得る。
     _get_tick_count = ctypes.WinDLL("kernel32").GetTickCount64
     _get_tick_count.argtypes = []
     _get_tick_count.restype = ctypes.c_ulonglong
 
+    # {
+    #   "責務": "共有できる期限用の時刻を返す（Windows）",
+    #   "処理": "GetTickCount64のミリ秒を秒にする",
+    #   "引数": "なし",
+    #   "戻り値": "float: OS起動からの秒"
+    # }
     def fail_safe_clock() -> float:
         return float(_get_tick_count()) / 1000.0
 
 else:
-
+    # {
+    #   "責務": "共有できる期限用の時刻を返す（Windows以外）",
+    #   "処理": "休止中も進むCLOCK_BOOTTIMEを読み、無ければCLOCK_MONOTONICを読む",
+    #   "引数": "なし",
+    #   "戻り値": "float: OS起動からの秒"
+    # }
     def fail_safe_clock() -> float:
         return time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
-
-
-# {
-#   "責務": "停止・復旧処理で握りつぶした失敗の痕跡をWARNING logへ1行残す",
-#   "処理": "例外型名を必ず記録し、文言の先頭200文字は別のtryで取得する。文言の取得に失敗したら固定文言『<メッセージ取得失敗>』を使う。記録自体が失敗しても呼出元へ例外を返さない",
-#   "引数": "site: 握りつぶし箇所の識別名, error: 握りつぶした例外",
-#   "戻り値": "なし",
-#   "副作用": "loggingへ1行出力。file I/Oとcross-process lockは使わない"
-# }
-def _note_suppressed(site: str, error: BaseException) -> None:
-    """停止処理を失敗させず、握りつぶした例外を診断logに残す。"""
-    # 理由: __str__が例外を投げる例外型があるため、型名と文言の取得を分けて保護する。
-    error_type = type(error).__name__
-    try:
-        message = str(error)[:200]
-    except Exception:
-        message = "<メッセージ取得失敗>"
-    try:
-        _LOGGER.warning(
-            "fail-safe suppressed failure site=%s error=%s message=%s",
-            site,
-            error_type,
-            message,
-        )
-    except Exception:
-        # 理由: 診断記録の失敗で停止・入力解放の処理を中断させないため、ここでは何もしない。
-        return
 
 
 # {
