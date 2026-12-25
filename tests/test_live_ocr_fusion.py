@@ -505,6 +505,10 @@ class DownstreamReadTests(unittest.TestCase):
         )
 
 
+# {
+#   "責務": "融合の上限・提供元の失敗・上限超過の境界を試験する",
+#   "フィールド": {}
+# }
 class LiveOcrFusionEdgeTests(unittest.TestCase):
     def test_result_limit_caps_raw_results_to_stay_within_downstream_input_limit(self):
         block = FIXTURE["same_text_other_box"]
@@ -728,6 +732,12 @@ class LiveObservationServiceFusionEdgeTests(unittest.TestCase):
         self.assertIn(frame_id, saved)
 
 
+# {
+#   "責務": "融合結果を既存のContributionAdapterへ渡す試験用の信頼度表を作る",
+#   "処理": "提供元名とモデルごとにプロファイルを作り、固定のFusionPolicyとScopeを持つAdapterを返す",
+#   "引数": {"providers": "(提供元名, モデル名)の列"},
+#   "戻り値": "ContributionAdapter"
+# }
 def fusion_adapter_for_report(*providers):
     """融合結果を既存のContributionAdapterへ渡すための信頼度表を作る。"""
     profiles = tuple(
@@ -743,6 +753,12 @@ def fusion_adapter_for_report(*providers):
     )
 
 
+# {
+#   "責務": "融合のOcrBatchから、FrameAnalyzerが作る形のScreenObservationを組み立てる",
+#   "処理": 結果・候補・提供元の状態・フォールバック使用を辞書化してfeaturesに入れる,
+#   "引数": {"batch": "融合が返したOcrBatch"},
+#   "戻り値": "ScreenObservation"
+# }
 def observation_from_batch(batch):
     """FrameAnalyzerが作る形のfeaturesを、融合のOcrBatchから組み立てる。"""
     return ScreenObservation(
