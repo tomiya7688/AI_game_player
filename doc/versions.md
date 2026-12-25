@@ -1,3 +1,6 @@
+## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
+
+- `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。

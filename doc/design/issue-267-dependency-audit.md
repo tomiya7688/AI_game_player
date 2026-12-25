@@ -31,7 +31,7 @@
       "name": "Pillow",
       "version": "18.0.0 または null",
       "version_spec": "宣言された制約（未固定は空文字）",
-      "scope": "runtime|optional:ocr|dev|direct|transitive|declared",
+      "scope": "runtime|optional:<extra>|requirements|constraint|direct|transitive|declared",
       "source": "リポジトリ相対パス",
       "license": "SPDX風の文字列、不明は unknown",
       "license_source": "THIRD_PARTY_NOTICES.md、または unknown"
@@ -58,6 +58,7 @@
   - 出力が決定論的（2回の実行で同一バイト列）であること。
   - 形式エラーが終了コード2になること。
 - 実行: `PYTHONPATH="src;." PYTHONUTF8=1 python -m unittest tests.test_dependency_inventory`。
+- scope の意味: `runtime`（pyproject の dependencies）、`optional:<extra>`（optional-dependencies の各 extra）、`requirements`（requirements/・tools/ の固定版ファイル）、`constraint`（制約ファイル。下限のみで依存を増やさない）、`direct` / `transitive`（Cargo.lock。直接依存は Cargo.toml の dependencies 系に名前がある）、`declared`（native の CMake 宣言）。
 
 ## 6. 制約
 
