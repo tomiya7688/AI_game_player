@@ -108894,7 +108894,7 @@
       "module": "ai_game_player.runtime.composition",
       "path": "src/ai_game_player/runtime/composition.py",
       "source_location": {
-        "end_line": 204,
+        "end_line": 233,
         "start_line": 1
       },
       "symbols": [
@@ -108916,8 +108916,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 13,
-            "start_line": 11
+            "end_line": 16,
+            "start_line": 14
           }
         },
         {
@@ -108936,8 +108936,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 39,
-            "start_line": 16
+            "end_line": 42,
+            "start_line": 19
           }
         },
         {
@@ -108965,8 +108965,8 @@
           "signature": "(self, provider: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 21,
-            "start_line": 19
+            "end_line": 24,
+            "start_line": 22
           }
         },
         {
@@ -108990,8 +108990,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 25,
-            "start_line": 24
+            "end_line": 28,
+            "start_line": 27
           }
         },
         {
@@ -109013,8 +109013,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 31,
-            "start_line": 27
+            "end_line": 34,
+            "start_line": 30
           }
         },
         {
@@ -109036,8 +109036,8 @@
           "signature": "(self) -> LifecycleHandle",
           "source_location": {
             "column": 4,
-            "end_line": 36,
-            "start_line": 33
+            "end_line": 39,
+            "start_line": 36
           }
         },
         {
@@ -109077,8 +109077,8 @@
           "signature": "(self, exc_type: Any, exc: Any, traceback: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 39,
-            "start_line": 38
+            "end_line": 42,
+            "start_line": 41
           }
         },
         {
@@ -109099,8 +109099,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 49,
-            "start_line": 43
+            "end_line": 52,
+            "start_line": 46
           }
         },
         {
@@ -109119,8 +109119,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 196,
-            "start_line": 52
+            "end_line": 225,
+            "start_line": 55
           }
         },
         {
@@ -109172,8 +109172,8 @@
           "signature": "(self, manifests: CapabilityManifestRegistry, factories: Mapping[str, Callable[[], Any]], *, available_dependencies: set[str] | frozenset[str] | None = …, preferred: Mapping[str, str] | None = …, default_health_check: Callable[[Any], bool] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 76,
-            "start_line": 61
+            "end_line": 81,
+            "start_line": 64
           }
         },
         {
@@ -109207,8 +109207,8 @@
           "signature": "(self, capability: str, *, preferred_manifest_id: str | None = …) -> ResolvedFeature",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 78
+            "end_line": 111,
+            "start_line": 83
           }
         },
         {
@@ -109254,8 +109254,8 @@
           "signature": "(self, capability: str, manifest: CapabilityManifest, failures: list[ResolutionFailure], attempted: set[str]) -> ResolvedFeature | None",
           "source_location": {
             "column": 4,
-            "end_line": 182,
-            "start_line": 106
+            "end_line": 211,
+            "start_line": 119
           }
         },
         {
@@ -109283,8 +109283,8 @@
           "signature": "(self, manifest: CapabilityManifest) -> str | None",
           "source_location": {
             "column": 4,
-            "end_line": 191,
-            "start_line": 184
+            "end_line": 220,
+            "start_line": 213
           }
         },
         {
@@ -109312,8 +109312,8 @@
           "signature": "(self, manifest: CapabilityManifest) -> CapabilityManifest | None",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 193
+            "end_line": 225,
+            "start_line": 222
           }
         },
         {
@@ -109335,8 +109335,8 @@
           "signature": "(provider: Any) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 204,
-            "start_line": 199
+            "end_line": 233,
+            "start_line": 228
           }
         }
       ]

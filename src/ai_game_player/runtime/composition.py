@@ -4,7 +4,10 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from ai_game_player.runtime.manifest import CapabilityManifest, CapabilityManifestRegistry
+from ai_game_player.runtime.manifest import (
+    CapabilityManifest,
+    CapabilityManifestRegistry,
+)
 
 
 @dataclass(frozen=True)
@@ -71,11 +74,15 @@ class CompositionResolver:
         self._manifests = manifests
         self._factories = dict(factories)
         self._available_dependencies = (
-            None if available_dependencies is None else frozenset(available_dependencies)
+            None
+            if available_dependencies is None
+            else frozenset(available_dependencies)
         )
         self._preferred = dict(preferred or {})
 
-    def resolve(self, capability: str, *, preferred_manifest_id: str | None = None) -> ResolvedFeature:
+    def resolve(
+        self, capability: str, *, preferred_manifest_id: str | None = None
+    ) -> ResolvedFeature:
         candidates = self._manifests.manifests_for(capability)
         if not candidates:
             raise LookupError(f"capability unavailable: {capability}")
@@ -84,8 +91,12 @@ class CompositionResolver:
         if preferred_id is not None:
             preferred_manifest = self._manifests.get(preferred_id)
             if capability not in preferred_manifest.capabilities:
-                raise ValueError(f"preferred manifest {preferred_id} does not provide capability {capability}")
-            candidates = (preferred_manifest,) + tuple(item for item in candidates if item.manifest_id != preferred_id)
+                raise ValueError(
+                    f"preferred manifest {preferred_id} does not provide capability {capability}"
+                )
+            candidates = (preferred_manifest,) + tuple(
+                item for item in candidates if item.manifest_id != preferred_id
+            )
 
         failures: list[ResolutionFailure] = []
         attempted: set[str] = set()
@@ -95,7 +106,9 @@ class CompositionResolver:
                 return resolved
 
         reasons = "; ".join(f"{item.manifest_id}: {item.reason}" for item in failures)
-        raise LookupError(f"no provider available for capability {capability}: {reasons or 'no usable provider'}")
+        raise LookupError(
+            f"no provider available for capability {capability}: {reasons or 'no usable provider'}"
+        )
 
     # {
     #   "責務": "候補とその代替先を順に初期化し、最初に使えるProviderを返す。",
@@ -123,7 +136,11 @@ class CompositionResolver:
 
             factory = self._factories.get(current.manifest_id)
             if factory is None:
-                failures.append(ResolutionFailure(current.manifest_id, "provider factory is not registered"))
+                failures.append(
+                    ResolutionFailure(
+                        current.manifest_id, "provider factory is not registered"
+                    )
+                )
                 current = self._fallback(current)
                 continue
 
@@ -147,9 +164,16 @@ class CompositionResolver:
                         _close_provider(provider)
                     except Exception as cleanup_exc:
                         failures.append(
-                            ResolutionFailure(current.manifest_id, f"cleanup after initialization failure: {cleanup_exc}")
+                            ResolutionFailure(
+                                current.manifest_id,
+                                f"cleanup after initialization failure: {cleanup_exc}",
+                            )
                         )
-                failures.append(ResolutionFailure(current.manifest_id, f"initialization failed: {exc}"))
+                failures.append(
+                    ResolutionFailure(
+                        current.manifest_id, f"initialization failed: {exc}"
+                    )
+                )
                 current = self._fallback(current)
                 continue
 
@@ -170,7 +194,12 @@ class CompositionResolver:
                 )
             if current.optional_dependencies and self._available_dependencies is None:
                 degraded = True
-                failures.append(ResolutionFailure(current.manifest_id, "optional dependency availability is unknown"))
+                failures.append(
+                    ResolutionFailure(
+                        current.manifest_id,
+                        "optional dependency availability is unknown",
+                    )
+                )
             return ResolvedFeature(
                 capability=capability,
                 manifest=current,
