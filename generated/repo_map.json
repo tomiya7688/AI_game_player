@@ -198857,9 +198857,22 @@
           ]
         },
         {
-          "kind": "from",
+          "kind": "import",
           "level": 0,
           "line": 8,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
           "local_dependencies": [],
           "module": "types",
           "names": [
@@ -198870,22 +198883,9 @@
           ]
         },
         {
-          "kind": "import",
-          "level": 0,
-          "line": 10,
-          "local_dependencies": [],
-          "module": "pytest",
-          "names": [
-            {
-              "alias": null,
-              "name": "pytest"
-            }
-          ]
-        },
-        {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 11,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.decision_provider_contract"
@@ -198941,7 +198941,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 24,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -198958,7 +198958,7 @@
       "module": "tests.test_decision_provider_contract",
       "path": "tests/test_decision_provider_contract.py",
       "source_location": {
-        "end_line": 339,
+        "end_line": 336,
         "start_line": 1
       },
       "symbols": [
@@ -199005,8 +199005,8 @@
           "signature": "(kind: ProviderKind = …, *, provider_id: str = …, probability: bool = …, calibrated: bool = …, capabilities: frozenset[DecisionCapability] = …) -> ProviderCapability",
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 34
+            "end_line": 54,
+            "start_line": 33
           }
         },
         {
@@ -199028,8 +199028,8 @@
           "signature": "(**overrides: object) -> CandidateDecisionRequest",
           "source_location": {
             "column": 0,
-            "end_line": 74,
-            "start_line": 64
+            "end_line": 73,
+            "start_line": 63
           }
         },
         {
@@ -199051,17 +199051,45 @@
           "signature": "(**overrides: object) -> CandidateDecisionResult",
           "source_location": {
             "column": 0,
-            "end_line": 94,
-            "start_line": 83
+            "end_line": 93,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DecisionProviderContractTest",
+          "parameters": [],
+          "qualified_name": "DecisionProviderContractTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 336,
+            "start_line": 102
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "assert_code",
           "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
             {
               "annotation": "str",
               "has_default": false,
@@ -199075,28 +199103,12 @@
               "name": "call"
             }
           ],
-          "qualified_name": "assert_code",
+          "qualified_name": "DecisionProviderContractTest.assert_code",
           "return_annotation": "None",
-          "signature": "(code: str, call) -> None",
+          "signature": "(self, code: str, call) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 106,
-            "start_line": 103
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "test_deterministic_result_without_reason_is_accepted",
-          "parameters": [],
-          "qualified_name": "test_deterministic_result_without_reason_is_accepted",
-          "return_annotation": "None",
-          "signature": "() -> None",
-          "source_location": {
-            "column": 0,
-            "end_line": 113,
+            "column": 4,
+            "end_line": 112,
             "start_line": 109
           }
         },
@@ -199104,78 +199116,136 @@
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
+          "name": "test_deterministic_result_without_reason_is_accepted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_deterministic_result_without_reason_is_accepted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 118,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_classifier_result_without_reason_is_accepted",
-          "parameters": [],
-          "qualified_name": "test_classifier_result_without_reason_is_accepted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_classifier_result_without_reason_is_accepted",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 119,
-            "start_line": 116
+            "column": 4,
+            "end_line": 123,
+            "start_line": 120
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_freeform_reason_is_optional_and_bounded",
-          "parameters": [],
-          "qualified_name": "test_freeform_reason_is_optional_and_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_freeform_reason_is_optional_and_bounded",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 126,
-            "start_line": 122
+            "column": 4,
+            "end_line": 129,
+            "start_line": 125
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_probability_distribution_is_accepted_when_supported",
-          "parameters": [],
-          "qualified_name": "test_probability_distribution_is_accepted_when_supported",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_probability_distribution_is_accepted_when_supported",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 138,
-            "start_line": 129
+            "column": 4,
+            "end_line": 140,
+            "start_line": 131
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_probability_rejected_when_capability_lacks_it",
-          "parameters": [],
-          "qualified_name": "test_probability_rejected_when_capability_lacks_it",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_probability_rejected_when_capability_lacks_it",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 147,
-            "start_line": 141
+            "column": 4,
+            "end_line": 148,
+            "start_line": 142
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_probability_key_outside_allowed_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_probability_key_outside_allowed_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_probability_key_outside_allowed_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
+            "column": 4,
             "end_line": 156,
             "start_line": 150
           }
@@ -199184,361 +199254,506 @@
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_nan_negative_and_over_one_probability_are_rejected",
-          "parameters": [],
-          "qualified_name": "test_nan_negative_and_over_one_probability_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_nan_negative_and_over_one_probability_are_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
+            "column": 4,
             "end_line": 166,
-            "start_line": 159
+            "start_line": 158
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_probability_sum_mismatch_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_probability_sum_mismatch_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_probability_sum_mismatch_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 175,
-            "start_line": 169
+            "column": 4,
+            "end_line": 174,
+            "start_line": 168
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_boolean_probability_value_is_invalid",
-          "parameters": [],
-          "qualified_name": "test_boolean_probability_value_is_invalid",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_boolean_probability_value_is_invalid",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
+            "column": 4,
             "end_line": 179,
-            "start_line": 178
+            "start_line": 176
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_calibrated_confidence_requires_capability",
-          "parameters": [],
-          "qualified_name": "test_calibrated_confidence_requires_capability",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_calibrated_confidence_requires_capability",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 188,
-            "start_line": 182
+            "column": 4,
+            "end_line": 187,
+            "start_line": 181
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_calibrated_flag_without_confidence_is_invalid",
-          "parameters": [],
-          "qualified_name": "test_calibrated_flag_without_confidence_is_invalid",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_calibrated_flag_without_confidence_is_invalid",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
+            "column": 4,
             "end_line": 192,
-            "start_line": 191
+            "start_line": 189
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_confidence_out_of_range_is_invalid",
-          "parameters": [],
-          "qualified_name": "test_confidence_out_of_range_is_invalid",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_confidence_out_of_range_is_invalid",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 196,
-            "start_line": 195
+            "column": 4,
+            "end_line": 195,
+            "start_line": 194
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_candidate_outside_allowed_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_candidate_outside_allowed_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_candidate_outside_allowed_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 204,
-            "start_line": 199
+            "column": 4,
+            "end_line": 202,
+            "start_line": 197
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_stale_snapshot_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_stale_snapshot_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_stale_snapshot_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 212,
-            "start_line": 207
+            "column": 4,
+            "end_line": 209,
+            "start_line": 204
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_mismatched_turn_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_mismatched_turn_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_mismatched_turn_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 220,
-            "start_line": 215
+            "column": 4,
+            "end_line": 216,
+            "start_line": 211
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_latency_over_deadline_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_latency_over_deadline_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_latency_over_deadline_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 228,
-            "start_line": 223
+            "column": 4,
+            "end_line": 223,
+            "start_line": 218
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_unknown_field_such_as_coordinates_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_unknown_field_such_as_coordinates_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_unknown_field_such_as_coordinates_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 235,
-            "start_line": 231
+            "column": 4,
+            "end_line": 231,
+            "start_line": 225
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_nan_latency_is_invalid",
-          "parameters": [],
-          "qualified_name": "test_nan_latency_is_invalid",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_nan_latency_is_invalid",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 239,
-            "start_line": 238
+            "column": 4,
+            "end_line": 234,
+            "start_line": 233
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_allowed_ids_duplicates_and_limits_are_rejected",
-          "parameters": [],
-          "qualified_name": "test_allowed_ids_duplicates_and_limits_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_allowed_ids_duplicates_and_limits_are_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 248,
-            "start_line": 242
+            "column": 4,
+            "end_line": 246,
+            "start_line": 236
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_deadline_out_of_range_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_deadline_out_of_range_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_deadline_out_of_range_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 254,
-            "start_line": 251
+            "column": 4,
+            "end_line": 251,
+            "start_line": 248
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_provider_id_mismatch_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_provider_id_mismatch_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_provider_id_mismatch_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 262,
-            "start_line": 257
+            "column": 4,
+            "end_line": 258,
+            "start_line": 253
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_undeclared_decision_capability_is_rejected",
-          "parameters": [],
-          "qualified_name": "test_undeclared_decision_capability_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_undeclared_decision_capability_is_rejected",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 271,
-            "start_line": 265
+            "column": 4,
+            "end_line": 266,
+            "start_line": 260
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_to_action_decision_keeps_selected_action_for_verifier",
-          "parameters": [],
-          "qualified_name": "test_to_action_decision_keeps_selected_action_for_verifier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_to_action_decision_keeps_selected_action_for_verifier",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 282,
-            "start_line": 274
+            "column": 4,
+            "end_line": 276,
+            "start_line": 268
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_to_action_decision_rejects_invalid_result",
-          "parameters": [],
-          "qualified_name": "test_to_action_decision_rejects_invalid_result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_to_action_decision_rejects_invalid_result",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 290,
+            "column": 4,
+            "end_line": 283,
+            "start_line": 278
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_provider_kind_round_trip_for_all_kinds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_provider_kind_round_trip_for_all_kinds",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 307,
             "start_line": 285
           }
         },
         {
           "bases": [],
           "data_model": null,
-          "decorators": [
-            "pytest.mark.parametrize(REDACTED, list(ProviderKind))"
-          ],
-          "kind": "function",
-          "name": "test_provider_kind_round_trip_for_all_kinds",
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_without_optional_fields_round_trips",
           "parameters": [
             {
-              "annotation": "ProviderKind",
+              "annotation": null,
               "has_default": false,
               "kind": "positional_or_keyword",
-              "name": "kind"
+              "name": "self"
             }
           ],
-          "qualified_name": "test_provider_kind_round_trip_for_all_kinds",
+          "qualified_name": "DecisionProviderContractTest.test_result_without_optional_fields_round_trips",
           "return_annotation": "None",
-          "signature": "(kind: ProviderKind) -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 309,
-            "start_line": 294
+            "column": 4,
+            "end_line": 317,
+            "start_line": 309
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
-          "name": "test_result_without_optional_fields_round_trips",
-          "parameters": [],
-          "qualified_name": "test_result_without_optional_fields_round_trips",
-          "return_annotation": "None",
-          "signature": "() -> None",
-          "source_location": {
-            "column": 0,
-            "end_line": 320,
-            "start_line": 312
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_request_from_decision_context_uses_snapshot_and_allowed_ids",
-          "parameters": [],
-          "qualified_name": "test_request_from_decision_context_uses_snapshot_and_allowed_ids",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_request_from_decision_context_uses_snapshot_and_allowed_ids",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 335,
-            "start_line": 323
+            "column": 4,
+            "end_line": 331,
+            "start_line": 319
           }
         },
         {
           "bases": [],
           "data_model": null,
           "decorators": [],
-          "kind": "function",
+          "kind": "method",
           "name": "test_capability_requires_at_least_one_decision_capability",
-          "parameters": [],
-          "qualified_name": "test_capability_requires_at_least_one_decision_capability",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionProviderContractTest.test_capability_requires_at_least_one_decision_capability",
           "return_annotation": "None",
-          "signature": "() -> None",
+          "signature": "(self) -> None",
           "source_location": {
-            "column": 0,
-            "end_line": 339,
-            "start_line": 338
+            "column": 4,
+            "end_line": 336,
+            "start_line": 333
           }
         }
       ]
