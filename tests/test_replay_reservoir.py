@@ -5,9 +5,11 @@ import math
 import random
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import jsonschema
 
+from ai_game_player import replay_reservoir
 from ai_game_player.replay_reservoir import (
     REPLAY_CLASSES,
     ReplayReservoirError,
@@ -500,10 +502,50 @@ class ProtectionAndDuplicateTests(unittest.TestCase):
         with self.assertRaises(ReplayReservoirError):
             select_replay_reservoir(candidates, _policy())
         index = ReplayReservoirIndex(_policy())
+        index.add(candidates[0])
+        # 衝突する候補は add() で拒否し、索引に入れない。以後の select() は正常に動く。
+        with self.assertRaises(ReplayReservoirError):
+            index.add(candidates[1])
+        self.assertEqual(1, len(index))
+        self.assertEqual(("kp",), index.select().protected_ids)
+
+    def test_rebuild_failure_keeps_previous_index(self) -> None:
+        candidates = [
+            _cand("a", "ordinary_success", ORDINARY),
+            _cand("b", "failure_recovery", FAILURE),
+        ]
+        index = ReplayReservoirIndex(_policy())
         for candidate in candidates:
             index.add(candidate)
-        with self.assertRaises(ReplayReservoirError):
-            index.select()
+        before = index.select()
+        original = replay_reservoir.project_retention_value
+        calls = {"n": 0}
+
+        # 2件目の投影で失敗させ、一時的な索引での再構築が途中で止まる状況を作る。
+        def failing_projection(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise RetentionValueError("試験用の失敗")
+            return original(*args, **kwargs)
+
+        new_policy = _policy(seed="seed-b")
+        with mock.patch.object(
+            replay_reservoir, "project_retention_value", side_effect=failing_projection
+        ):
+            with self.assertRaises(RetentionValueError):
+                index.rebuild(new_policy, DEFAULT_RETENTION_VALUE_POLICY)
+        # 失敗後も元の候補・順位・policyが残り、同じ結果を返す。
+        self.assertEqual(2, len(index))
+        self.assertEqual(before, index.select())
+        self.assertEqual("seed-a", index._policy.seed)
+
+    def test_rebuild_success_replaces_policy_and_index(self) -> None:
+        index = ReplayReservoirIndex(_policy())
+        index.add(_cand("a", "ordinary_success", ORDINARY))
+        new_policy = _policy(seed="seed-b")
+        index.rebuild(new_policy, DEFAULT_RETENTION_VALUE_POLICY)
+        self.assertEqual("seed-b", index._policy.seed)
+        self.assertEqual(1, len(index))
 
 
 # {
@@ -597,6 +639,7 @@ class NegativeTests(unittest.TestCase):
                 "min_items_by_class": {"rare_event": 2},
             },
             {"seed": ""},
+            {"seed": "\ud800"},
         ]
         for overrides in cases:
             with self.subTest(overrides=overrides):

@@ -204,7 +204,15 @@ class ReplayReservoirPolicy:
         object.__setattr__(
             self, "value_policy_ref", _text("value_policy_ref", self.value_policy_ref)
         )
-        object.__setattr__(self, "seed", _text("seed", self.seed))
+        seed = _text("seed", self.seed)
+        try:
+            # 同点のtie-breakはUTF-8の文字列に対するsha256で作るため、変換できないseedは最初に拒否する。
+            seed.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise ReplayReservoirError(
+                "seed は UTF-8 に変換できる必要があります"
+            ) from exc
+        object.__setattr__(self, "seed", seed)
         for cls in REPLAY_CLASSES:
             if mins[cls] > self.class_item_cap(cls):
                 raise ReplayReservoirError(
@@ -745,7 +753,8 @@ def select_replay_reservoir(
 #     "_policy: Replay Reservoirのpolicy",
 #     "_value_policy: 投影に使うvalue policy",
 #     "_entries: stable_idから_Entryへの辞書",
-#     "_order: 順位キーを二分挿入で保つ昇順の列"
+#     "_order: 順位キーを二分挿入で保つ昇順の列",
+#     "_actions: digestから、その群に入っている強制action（keep・delete）の集合への辞書"
 #   ]
 # }
 class ReplayReservoirIndex:
@@ -765,10 +774,11 @@ class ReplayReservoirIndex:
         self._value_policy = value_policy
         self._entries: dict[str, _Entry] = {}
         self._order: list[tuple[Any, ...]] = []
+        self._actions: dict[str, set[str]] = {}
 
     # {
-    #   "責務": "候補を1件加え、順位の位置へ二分挿入する（全件sortしない）",
-    #   "処理": ["stable_idの重複を拒否する", "投影して順位キーを作る", "順位の列へ二分挿入する"],
+    #   "責務": "候補を1件加え、順位の位置へ二分挿入する（全件sortしない）。同じdigestに保持と削除の強制が同時に立つ候補は索引に入れない",
+    #   "処理": ["stable_idの重複を拒否する", "投影して順位キーを作る", "同じdigestの群に保持と削除の強制が同時に立つなら拒否する", "順位の列へ二分挿入し、群の強制actionを記録する"],
     #   "引数": {"candidate": "加える候補"},
     #   "戻り値": []
     # }
@@ -780,26 +790,36 @@ class ReplayReservoirIndex:
                 f"stable_id が重複しています: {candidate.stable_id}"
             )
         entry = _build_entry(candidate, self._policy, self._value_policy)
+        action = entry.projection.forced_action
+        group = self._actions.get(candidate.digest, set())
+        # 衝突する候補は索引に入れず拒否する。拒否後も索引の状態は変わらない（_selectの拒否と同じ扱い）。
+        if action in ("keep", "delete") and {"keep", "delete"} <= (group | {action}):
+            raise ReplayReservoirError(
+                f"同じdigestに保持と削除の強制が同時にあるため追加できません: digest={candidate.digest} stable_id={candidate.stable_id}"
+            )
         self._entries[candidate.stable_id] = entry
         insort(self._order, entry.key)
+        if action in ("keep", "delete"):
+            self._actions.setdefault(candidate.digest, set()).add(action)
 
     # {
-    #   "責務": "policyとvalue policyを替えて、保存済みの候補から索引を作り直す",
-    #   "処理": ["版の組を検査する", "全候補を新しいpolicyで投影し直す", "順位の列を二分挿入で作り直す"],
-    #   "引数": {"policy": "新しいpolicy", "value_policy": "新しいvalue policy"},
+    #   "責務": "policyとvalue policyを替えて、保存済みの候補から索引を作り直す。失敗時は元の索引を残す",
+    #   "処理": ["版の組を検査する（value_policy_refとvalue_policy.versionが一致しない時は拒否）", "一時的な索引を作り、全候補を新しいpolicyで投影し直して加える", "成功した時だけpolicyと索引をまとめて置き換える"],
+    #   "引数": {"policy": "新しいpolicy（value_policy_refがvalue_policy.versionと一致している必要がある）", "value_policy": "新しいvalue policy"},
     #   "戻り値": []
     # }
     def rebuild(
         self, policy: ReplayReservoirPolicy, value_policy: RetentionValuePolicy
     ) -> None:
         _check_pair(policy, value_policy)
-        candidates = [entry.candidate for entry in self._entries.values()]
-        self._policy = policy
-        self._value_policy = value_policy
-        self._entries = {}
-        self._order = []
-        for candidate in candidates:
-            self.add(candidate)
+        staged = ReplayReservoirIndex(policy, value_policy)
+        for entry in self._entries.values():
+            staged.add(entry.candidate)
+        self._policy = staged._policy
+        self._value_policy = staged._value_policy
+        self._entries = staged._entries
+        self._order = staged._order
+        self._actions = staged._actions
 
     # {
     #   "責務": "保持している順位から、現在の固定容量の集合を選ぶ",

@@ -23,7 +23,7 @@ Experience を多数保存したあとも、上限（件数・bytes）を守り�
 |---|---|
 | `ReservoirCandidate` | `stable_id`（空でない文字列・256文字以下）、`digest`（同一内容判定用、空でない文字列）、`class_name`（下記の固定表）、`game_id`・`scene_id`（空でない文字列）、`vector`（RetentionValueVector）、`cost`（RetentionCost。`storage_cost_bytes` を使う）、`protection`（HardProtection または None） |
 | class の固定表 | `failure_recovery`、`disagreement`、`regression`、`rare_event`、`ordinary_success`、`unknown`（未分類） |
-| `ReplayReservoirPolicy` | `max_items`（1以上100000以下）、`max_bytes`（1以上）、`max_item_bytes`（1以上 max_bytes 以下。大きい成果物の上限）、`min_items_by_class`（class 別の下限件数）、`max_fraction_by_class`・`max_fraction_by_game`・`max_fraction_by_scene`（0〜1。上限件数は `floor(割合 × max_items)`）、`unknown_score_prior`（0〜1。順位づけ専用。既定 0.5）、`value_policy_ref`（使う RetentionValuePolicy の version）、`seed`（空でない文字列） |
+| `ReplayReservoirPolicy` | `max_items`（1以上100000以下）、`max_bytes`（1以上）、`max_item_bytes`（1以上 max_bytes 以下。大きい成果物の上限）、`min_items_by_class`（class 別の下限件数）、`max_fraction_by_class`・`max_fraction_by_game`・`max_fraction_by_scene`（0〜1。上限件数は `floor(割合 × max_items)`）、`unknown_score_prior`（0〜1。順位づけ専用。既定 0.5）、`value_policy_ref`（使う RetentionValuePolicy の version）、`seed`（空でなく、UTF-8 に変換できる文字列） |
 
 検証: 下限件数の合計は `max_items` 以下、下限は上限件数以下、割合は 0〜1 の有限値、bool と非数値は拒否します。候補の `class_name` が固定表にない場合、重複 `stable_id` がある場合は拒否します。
 
@@ -51,13 +51,13 @@ Experience を多数保存したあとも、上限（件数・bytes）を守り�
 
 ## 増分更新
 
-`ReplayReservoirIndex` は候補を1件ずつ `add` し、順位キーを二分挿入で保つ（新規追加ごとの全履歴フル sort を避ける）。`select()` は保持している順位列から、参照版と同じ選択規則を適用する。投影は index が持つ value policy で行うため、`rebuild(policy)` で value policy を変えた時は保存済みの候補（vector）から全件を再投影します。
+`ReplayReservoirIndex` は候補を1件ずつ `add` し、順位キーを二分挿入で保つ（新規追加ごとの全履歴フル sort を避ける）。`select()` は保持している順位列から、参照版と同じ選択規則を適用する。投影は index が持つ value policy で行うため、`rebuild(policy, value_policy)` で value policy を変えた時は保存済みの候補（vector）から全件を再投影します。呼出し条件は `policy.value_policy_ref` と `value_policy.version` が一致することです。一致しない時は拒否します。再構築は一時的な索引で全候補を組み直し、成功した時だけ policy と索引をまとめて置き換えます。途中で失敗しても元の索引は変わりません。同じ digest に保持（keep）と削除（delete）の強制が同時に立つ候補は、`add()` で `ReplayReservoirError` にして索引へ入れません。
 
 参照版 `select_replay_reservoir` は全候補を毎回 sort して選ぶ独立実装です。試験では、入力順をシャッフルした多数の候補（同じ値のキー、None を含む候補を含む）で、増分版と参照版の結果が一致することを確かめます。`rebuild` 後の増分版と、新しい policy での参照版も一致させます。
 
 ## 投影（value policy）
 
-価値は #793 の `RetentionValuePolicy` を通す。policy の version が `value_policy_ref` と一致しないと拒否します。vector は保存するが score は保存しないため、policy version を変えれば同じ vector から再計算できます。
+価値は #793 の `RetentionValuePolicy` を通す。policy の version（`value_policy.version`）が `value_policy_ref` と一致しないと拒否します。vector は保存するが score は保存しないため、policy version を変えれば同じ vector から再計算できます。
 
 ## テスト
 
