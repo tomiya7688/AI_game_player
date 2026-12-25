@@ -54,6 +54,13 @@ classDiagram
         +_append()
         +_read()
     }
+    class AggressivenessSetting {
+        +__post_init__()
+        +normalized()
+    }
+    class AdapterBounds {
+        +__post_init__()
+    }
     ValueError <|-- AdmissionRecordError
     class AdmissionRecordError {
     }
@@ -913,6 +920,27 @@ classDiagram
         +record_execution_receipt()
         +has_pending_execution_observation()
         +complete_execution_observation()
+    }
+    str <|-- AttributionStatus
+    Enum <|-- AttributionStatus
+    class AttributionStatus {
+    }
+    str <|-- BatchStatus
+    Enum <|-- BatchStatus
+    class BatchStatus {
+    }
+    class EpisodeKey {
+        +__post_init__()
+    }
+    class SentAction {
+        +__post_init__()
+    }
+    class ObservedEffect {
+        +__post_init__()
+    }
+    class Candidate {
+    }
+    class AttributionBatch {
     }
     Enum <|-- AxisKind
     class AxisKind {
