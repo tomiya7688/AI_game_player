@@ -1,9 +1,15 @@
 """GUI-independent ownership and scheduling for one game session."""
 
+import time
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Callable, Protocol
 
+from ai_game_player.action_cadence import (
+    CadenceProfile,
+    LoopCadenceMetrics,
+    resolve_loop_interval_ms,
+)
 from ai_game_player.action_executor import ExecutionResult
 from ai_game_player.loop_guard import LoopGuard
 from ai_game_player.models import ActionDecision, ScreenObservation
@@ -99,6 +105,12 @@ class SessionSnapshot:
 class GameSessionController:
     """Own one runtime from session start through stop, completion, or failure."""
 
+    # {
+    #   責務: [GameSessionControllerを、runtime・step処理・loop予約・停止管理の依存とともに初期化する]
+    #   処理: [依存を保持し、loop状態と計測器を初期化する。clockが無ければ単調時計を使う]
+    #   引数: [runtime_factory: session runtimeを作る関数, step_handler: 1stepを実行する関数, scheduler: loop予約器, loop_observer: loop用の観測関数, on_state_change: 状態通知, on_error: 例外通知, run_control: 実行停止の制御, clock: 時刻の取得関数（テストで注入）]
+    #   戻り値: []
+    # }
     def __init__(
         self,
         runtime_factory: Callable[[], SessionRuntime],
@@ -108,6 +120,7 @@ class GameSessionController:
         on_state_change: Callable[[SessionSnapshot], None] | None = None,
         on_error: Callable[[Exception], None] | None = None,
         run_control: RunController | None = None,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         self._runtime_factory = runtime_factory
         self._step_handler = step_handler
@@ -131,6 +144,16 @@ class GameSessionController:
         self._step_pending = False
         self._observation_pending = False
         self._pending_observation_generation: int | None = None
+        # 連続実行の時刻は単調時計で測り、テストでは注入した時計で決定的にする
+        self._clock = clock or time.monotonic
+        self._loop_due_at: float | None = None
+        self._cycle_started_at: float | None = None
+        self._last_wait_ms = 0.0
+        self._cadence_metrics = LoopCadenceMetrics()
+
+    @property
+    def cadence_metrics(self) -> LoopCadenceMetrics:
+        return self._cadence_metrics
 
     @property
     def status(self) -> SessionStatus:
@@ -243,9 +266,30 @@ class GameSessionController:
                 self._schedule_next(self._loop_generation)
         return True
 
-    def start_loop(self, command: str = "execute", interval_ms: int = 1000) -> None:
+    # {
+    #   "責務": "連続実行の操作間隔を指定して、loopの予約を開始する",
+    #   "処理": ["間隔を検証する", "profileが指定されたらPolicyで下限と上限を適用する", "実行中なら何もしない"],
+    #   "引数": {"command": "実行するコマンド名", "interval_ms": "操作間隔（ミリ秒。profile未指定時はこの値を使う）", "profile": "間隔の選び方（未指定なら変換しない）", "measured_critical_path_p95_ms": "auto用の計測p95（任意）"},
+    #   "戻り値": [],
+    #   "エラー": {"ValueError": "間隔が0以下の場合", "RuntimeError": "schedulerや観測元が無い場合"}
+    # }
+    def start_loop(
+        self,
+        command: str = "execute",
+        interval_ms: int = 1000,
+        *,
+        profile: CadenceProfile | None = None,
+        measured_critical_path_p95_ms: float | None = None,
+    ) -> None:
         if interval_ms <= 0:
             raise ValueError("Loop interval must be positive")
+        if profile is not None:
+            # Profileが指定された時だけPolicyを通し、安全上の下限と上限を適用する
+            interval_ms = resolve_loop_interval_ms(
+                profile,
+                fixed_interval_ms=interval_ms,
+                measured_critical_path_p95_ms=measured_critical_path_p95_ms,
+            ).interval_ms
         if self._scheduler is None or self._loop_observer is None:
             raise RuntimeError(
                 "Continuous sessions require a scheduler and observation source"
@@ -258,6 +302,8 @@ class GameSessionController:
         self._looping = True
         self._loop_generation += 1
         self._loop_guard.reset()
+        self._loop_due_at = None
+        self._cycle_started_at = None
         self._schedule_next(self._loop_generation, delay_ms=interval_ms)
         self._notify()
 
@@ -308,11 +354,19 @@ class GameSessionController:
     def _schedule_next(self, generation: int, delay_ms: int | None = None) -> None:
         if self._scheduler is None or not self.is_looping:
             return
+        delay = self._loop_interval_ms if delay_ms is None else delay_ms
+        now = self._clock()
+        if self._cycle_started_at is not None:
+            # 前周期の処理時間（loop発火から次の予約まで）と、その周期の予約遅れを記録する
+            critical_ms = (now - self._cycle_started_at) * 1000
+            self._cadence_metrics.record(self._last_wait_ms, critical_ms)
+            self._cycle_started_at = None
         try:
             self._scheduled_token = self._scheduler.schedule(
-                self._loop_interval_ms if delay_ms is None else delay_ms,
+                delay,
                 lambda: self._run_loop_step(generation),
             )
+            self._loop_due_at = now + delay / 1000
         except Exception as exc:
             self._fail(exc)
             raise
@@ -327,6 +381,11 @@ class GameSessionController:
         self._scheduled_token = None
         if generation != self._loop_generation or not self.is_looping:
             return
+        now = self._clock()
+        due_at = self._loop_due_at
+        self._loop_due_at = None
+        self._last_wait_ms = 0.0 if due_at is None else max(0.0, (now - due_at) * 1000)
+        self._cycle_started_at = now
         try:
             if self._loop_observer is None:
                 raise RuntimeError("The continuous observation source is unavailable")
