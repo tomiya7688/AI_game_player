@@ -8,6 +8,7 @@ from ai_game_player.outcome_detectors import (
     TerminalTextDetector,
     visual_distance,
 )
+from ai_game_player.terminal_context import TerminalEvidenceContext
 
 
 # {
@@ -32,22 +33,56 @@ def signed(signature):
     return observation(features={"signature": signature})
 
 
+def terminal_overlay(**overrides):
+    # {
+    #   "責務": "終端overlayとして確定できる文脈を作る",
+    #   "処理": "overlay・ROI・Scene・2フレーム継続・高確信を持つ文脈に引数の上書きを適用する",
+    #   "引数": ["overrides: 上書きするフィールド"],
+    #   "戻り値": ["TerminalEvidenceContext: 強い終端の文脈"]
+    # }
+    values = {
+        "frame_ref": "frame-3",
+        "scene_id": "scene-end",
+        "role": "terminal_overlay",
+        "roi": (10, 10, 50, 20),
+        "persistence_count": 2,
+        "confidence": 0.9,
+    }
+    values.update(overrides)
+    return TerminalEvidenceContext(**values)
+
+
 class TestTerminalTextDetector(unittest.TestCase):
-    def test_success_text_yields_success_evidence(self):
-        evidence = TerminalTextDetector().detect(observation(["Stage CLEAR"]))
+    def test_exact_success_line_with_overlay_context_yields_success_evidence(self):
+        evidence = TerminalTextDetector().detect(
+            observation(["CLEAR"]), terminal_overlay()
+        )
         self.assertEqual(len(evidence), 1)
+        self.assertEqual(evidence[0].signal, "terminal")
         self.assertEqual(evidence[0].value, "success")
-        self.assertEqual(evidence[0].details, {"matched_terms": ["CLEAR"]})
+        self.assertEqual(evidence[0].details["matched_terms"], ["CLEAR"])
         self.assertEqual(evidence[0].confidence, 0.9)
         self.assertEqual(evidence[0].reliability, 0.95)
 
-    def test_japanese_failure_text_yields_failure_evidence(self):
-        evidence = TerminalTextDetector().detect(observation(["ゲームオーバー"]))
-        self.assertEqual([item.value for item in evidence], ["failure"])
+    def test_text_alone_without_context_is_only_a_candidate(self):
+        evidence = TerminalTextDetector().detect(observation(["Stage CLEAR"]))
+        self.assertEqual([item.signal for item in evidence], ["terminal_candidate"])
+        self.assertEqual([item.value for item in evidence], ["success"])
 
-    def test_success_and_failure_are_reported_separately(self):
-        evidence = TerminalTextDetector().detect(observation(["GAME OVER", "VICTORY"]))
+    def test_japanese_failure_needs_independent_state_with_context(self):
+        evidence = TerminalTextDetector().detect(
+            observation(["ゲームオーバー"]),
+            terminal_overlay(persistence_count=1, independent_state_evidence=True),
+        )
+        self.assertEqual([item.value for item in evidence], ["failure"])
+        self.assertEqual([item.signal for item in evidence], ["terminal"])
+
+    def test_success_and_failure_together_are_candidates_not_terminal(self):
+        evidence = TerminalTextDetector().detect(
+            observation(["GAME OVER", "VICTORY"]), terminal_overlay()
+        )
         self.assertEqual([item.value for item in evidence], ["success", "failure"])
+        self.assertEqual({item.signal for item in evidence}, {"terminal_candidate"})
 
     def test_unrelated_text_yields_no_evidence(self):
         self.assertEqual(TerminalTextDetector().detect(observation(["score 10"])), ())

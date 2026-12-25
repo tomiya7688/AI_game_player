@@ -11,6 +11,7 @@ from ai_game_player.outcome_detectors import (
     TerminalTextDetector,
 )
 from ai_game_player.outcome_models import OutcomeEvent, OutcomeEvidence
+from ai_game_player.terminal_context import TerminalEvidenceContext
 
 
 class SemanticOutcomeProvider(Protocol):
@@ -18,8 +19,7 @@ class SemanticOutcomeProvider(Protocol):
         self,
         observation: ScreenObservation,
         previous: ScreenObservation | None = None,
-    ) -> OutcomeAssessment:
-        ...
+    ) -> OutcomeAssessment: ...
 
 
 class DeterministicOutcomeFusion:
@@ -64,7 +64,9 @@ class DeterministicOutcomeFusion:
         semantic_success = self._support(evidence, "semantic", "success")
         semantic_failure = self._support(evidence, "semantic", "failure")
         # 終了や失敗が確定しても、盤面が変わったかは別の評価値として記録する。
-        state_transition = self._fuse_state_evidence(action_id, evidence, semantic_fallback_used)
+        state_transition = self._fuse_state_evidence(
+            action_id, evidence, semantic_fallback_used
+        )
 
         if terminal_success > 0.0 and terminal_failure > 0.0:
             return self._event(
@@ -177,7 +179,9 @@ class DeterministicOutcomeFusion:
         conflict = (
             changed_support >= 0.45
             and stable_support >= 0.45
-            and min(changed_support, stable_support) / max(changed_support, stable_support) >= 0.55
+            and min(changed_support, stable_support)
+            / max(changed_support, stable_support)
+            >= 0.55
         )
 
         if state_changed >= 0.65:
@@ -250,8 +254,14 @@ class DeterministicOutcomeFusion:
         )
 
     @staticmethod
-    def _support(evidence: tuple[OutcomeEvidence, ...], signal: str, value: str) -> float:
-        return sum(item.weight for item in evidence if item.signal == signal and item.value == value)
+    def _support(
+        evidence: tuple[OutcomeEvidence, ...], signal: str, value: str
+    ) -> float:
+        return sum(
+            item.weight
+            for item in evidence
+            if item.signal == signal and item.value == value
+        )
 
     @staticmethod
     def _bounded_support(value: float) -> float:
@@ -309,7 +319,9 @@ class DeterministicOutcomeFusion:
             evidence,
             reason,
             semantic_fallback_used,
-            status == "changed" and not abstained if state_changed is None else state_changed,
+            status == "changed" and not abstained
+            if state_changed is None
+            else state_changed,
         )
 
 
@@ -332,14 +344,35 @@ class OutcomeDetector:
         self.temporal = TemporalChangeDetector()
         self.fusion = fusion or DeterministicOutcomeFusion()
 
+    # {
+    #   責務: [detect: 操作前後の観測から終端・状態差分・画面差分の根拠を集め、操作の結果を統合する]
+    #   処理: [
+    #     1: 終端語は文脈が強い時だけ終端根拠にし、無い時は候補として残す
+    #     2: 状態差分・画面差分・継続観測を集める
+    #     3: 統合結果が弱い時だけ、任意の意味評価器の結果を加えて再統合する
+    #   ]
+    #   引数: [
+    #     before: 操作前の観測
+    #     action_id: 結果を結び付ける操作候補のID
+    #     after: 操作後の観測
+    #     temporal_observations: 操作後の継続観測（任意）
+    #     terminal_context: 終端語の位置・Scene・安定性の文脈。無ければNone
+    #   ]
+    #   戻り値: [
+    #     OutcomeEvent: 結果、状態変化、確信度、根拠を含む判定
+    #   ]
+    # }
     def detect(
         self,
         before: ScreenObservation,
         action_id: str,
         after: ScreenObservation,
         temporal_observations: tuple[ScreenObservation, ...] = (),
+        *,
+        terminal_context: TerminalEvidenceContext | None = None,
     ) -> OutcomeEvent:
-        evidence = list(self.terminal.detect(after))
+        # 文脈が無い時は終端語を候補にとどめ、成功・失敗を確定しない（fail-closed）。
+        evidence = list(self.terminal.detect(after, terminal_context))
         evidence.append(self.state_delta.detect(before, after))
         evidence.append(self.screen_diff.detect(before, after))
         evidence.append(self.temporal.detect(before, after, temporal_observations))

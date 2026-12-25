@@ -2178,6 +2178,7 @@ classDiagram
     }
     class TerminalTextDetector {
         +detect()
+        +_strong_value()
     }
     class StateDeltaDetector {
         +detect()
@@ -3611,6 +3612,12 @@ classDiagram
     class TemporalTargetTracker {
         +__init__()
         +update()
+    }
+    class TerminalEvidenceContext {
+        +__post_init__()
+        +is_strong_site()
+        +is_stable()
+        +to_dict()
     }
     class DiagnosisCase {
         +__post_init__()

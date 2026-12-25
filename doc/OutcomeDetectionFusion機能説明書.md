@@ -37,8 +37,8 @@ Fusion後もEvidenceを消さないため、最終statusだけではなく、ど
 
 statusは以下を使う。
 
-- `success`: terminal success evidence
-- `failure`: terminal failure evidence
+- `success`: terminal success evidence（文脈で確定した`terminal`根拠のみ。文字だけの一致は`terminal_candidate`で、成功にしない）
+- `failure`: terminal failure evidence（文脈と独立した状態根拠がある時のみ確定）
 - `changed`: 状態変化を検出したが価値は未判定
 - `unchanged`: 状態が維持された
 - `unknown`: Evidence不足またはconflict

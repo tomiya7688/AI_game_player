@@ -1,0 +1,87 @@
+# Issue #509 TerminalText の部分一致による誤判定の防止
+
+## 要約
+
+- 目的: 画面上の単語の部分一致だけで成功・失敗を確定しない。
+- 状態: 実装中（2026-12-25）。
+- 関連: #34（Outcome Evidence）、#645（意味解釈）、#383〜#385（Session完了規則）。
+
+## 現状
+
+- `src/ai_game_player/outcome_detectors.py` の `TerminalTextDetector.detect` は、`ocr_text` を空白で結合して大文字化し、`term in text` の部分一致で `success` / `failure` の `terminal` 根拠を作る。
+- 例: `CLEAR CACHE` ボタン、`GAME OVER攻略` の見出し、`SUCCESS rate` の表示、`セーブデータをクリア` の説明文でも成功・失敗の根拠になる。
+- `src/ai_game_player/outcome_fusion.py` の `DeterministicOutcomeFusion.fuse` は `terminal_success > 0` だけで成功を返すため、誤った単語が即座に終端結果になる。
+- 実ゲームで誤終了したログは未確認。静的コードから成立する False Positive として扱う。
+
+## 入出力
+
+- 入力: `ScreenObservation`（`ocr_text` の行一覧、`features`）と、任意の `TerminalEvidenceContext`。
+- 出力: `OutcomeEvidence` の一覧。
+  - 文脈あり・全条件を満たす時だけ `signal="terminal"`、`value` は `success` か `failure`。
+  - それ以外は `signal="terminal_candidate"` の弱い根拠、または根拠なし。
+- `TerminalEvidenceContext` は呼出側が渡す。本件では、画面のどの領域・どのシーンで出た文字かを示す値の受け口だけを作る。Observationの `features` から文脈を推定する処理は本件では実装しない（残件）。
+
+## 判定規則
+
+1. 行の正規化: NFKC で全角半角を揃え、空白・記号を除いて大文字化する。英字と日本語のどちらにも同じ規則を使う。
+2. 行一致: 正規化した行が、終端語（例: `CLEAR`、`GAME OVER`、`ゲームクリア`）と完全に一致する時だけ候補にする。語を含むが他の語を含む行（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`GAME OVERボタン`、`セーブデータをクリア`）は候補にしない。
+3. 否定・説明文: 行一致の条件で既に除外される。`NOT`、`UNLESS` などを含む行も一致しない。
+4. 文脈なし: 行一致した語を `terminal_candidate` として返す。`terminal` の根拠は作らない。
+5. 文脈あり（強い終端）: 次を全て満たす時だけ `terminal` を返す。
+   - `role` が許可リスト（`terminal_overlay`）にある。字幕・ボタン・メニュー・本文の役割は不可。
+   - `roi` が設定されている。
+   - `scene_id` が設定されている。
+   - `persistence_count >= 2`、または `independent_state_evidence` が真。
+   - `confidence >= 0.7`。
+   - 成功と失敗の一方だけが一致する。両方一致は矛盾として `unknown`。
+   - 失敗は `independent_state_evidence` が真の時だけ強い終端にする（画面の「ゲームオーバー」表示だけでは確定しない）。
+6. 文脈あり・条件未達: `terminal_candidate` を返す。
+7. Fail-closed: 文脈が無い、Scene不一致、不安定、矛盾、低確信、複数行の多重一致は、いずれも `terminal` を返さない。
+
+## 融合規則
+
+- `DeterministicOutcomeFusion.fuse` は `terminal` の signal だけを終端結果に使う。`terminal_candidate` は終端として数えない。
+- `terminal_candidate` は `abstained` を立てない。意味評価器のフォールバックを止めないため、候補だけでは意味評価器を省略しない（既存の規則と同じ）。
+- 同じ値の根拠は1件にまとめる。
+- `status=changed`、`state_changed`、`status=success` は別項目として残す。
+
+## fail-closed
+
+- 終端根拠が不確かな時は `unknown` と `abstained` を返す。
+- Safety、RunController、入力許可の停止条件は変えない。
+- 終端判定を見る `runtime_evaluation_adapter` は、`detector=terminal_text`、`signal=terminal`、`provenance=terminal_text/v1` の根拠だけを使う。新しい根拠も同じ provenance を使うため、この経路は変えない。
+
+## 受入条件ごとの試験（`tests/test_terminal_context.py` と既存テスト）
+
+| 受入条件 | 試験 |
+| --- | --- |
+| `CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`、`GAME OVERボタン`、`終わったふりの字幕` は終端にしない | 文脈なし・完全な文脈の両方で `terminal` が無いことを確認する |
+| 明示的 victory overlay と2フレーム継続で成功 | 文脈ありで `success` |
+| GAME OVER overlay と独立した状態根拠で失敗 | 文脈ありで `failure` |
+| 初回フレームのみ、scene移行、同源OCR二票、低確信、偽の本文テキストは `unknown` | 各fixtureで `terminal` が無いことを確認する |
+| 文脈なしの `CLEAR` 単独行は候補のみ | `terminal_candidate` があり、`terminal` が無い |
+| 融合で候補を終端として数えない | `DeterministicOutcomeFusion` で `terminal_candidate` だけの時は成功にならない |
+| 既存の正しい判定（矛盾の保持、semantic fallbackの省略）を壊さない | `tests/test_outcome_fusion.py` を文脈付きで通す |
+
+## テスト方法
+
+- 試験はネットワーク・実Tkを使わない。
+- 旧版が失敗する最小fixtureを、修正前に `tests/test_terminal_context.py` として記録する（修正前の終了コードは実装ログに残す）。
+- p50/p95、precision、false terminal は合成fixtureだけで測る。実ゲームでの測定は未実施。
+
+## 修正前の再現（修正前のコードで確認）
+
+- `OutcomeDetector().detect` へ `ScreenObservation` のOCR行だけを渡すと、`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`、`GAME OVERボタン` が全て成功または失敗（信頼度0.855）になった。
+- `tests/test_terminal_context.py` を修正前のコードで実行すると、`ai_game_player.terminal_context` が無いため終了コード1（ImportError）。
+
+## 検証結果（合成fixtureのみ）
+
+- 試験: `tests.test_terminal_context`、`tests.test_outcome_detectors`、`tests.test_outcome_fusion`、`tests.test_runtime_modes`、`tests.test_runtime_evaluation_adapter`、`tests.test_decision_context`、`tests.test_data_inventory` は全て終了コード0。
+- `tests/test_decision_context.py` の終端テストは、文脈の無い1フレームが結果を確定しないことを確認する形に直した（旧期待値は単発文字列の成功扱い）。
+- precision、false terminal、p50/p95、実ゲームでの再観測数は未測定。
+
+## 残件
+
+- Observationの `features` から `TerminalEvidenceContext` を作る処理（OCR候補のbbox・roleの取得）は未実装。現状の本番経路（`engine.py` の `OutcomeDetector.detect`）は文脈を渡さないため、本番では終端根拠が出ない。これは意図した fail-closed の結果だが、実ゲームでの終端検出は未接続。
+- `session_composition.py` の `assess_locally` は別の `outcome_evaluator` を使うため、本件の変更対象外。そこに別の部分一致規則があるか未確認。
+- 語の版付きprofile（言語・ゲーム別）は未実装。

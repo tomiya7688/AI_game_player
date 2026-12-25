@@ -1,3 +1,7 @@
+## 2026-12-25 TerminalTextの部分一致だけで成功・失敗を確定しないよう修正（Issue #509）
+
+- OCR行全体が終端語と一致した時だけ終端の候補にし、部分一致（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`等）では確定しない。`terminal_context.py`の`TerminalEvidenceContext`（overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が揃った時だけ`terminal`根拠を返す。文脈が無い時は`terminal_candidate`となり、融合では終端として数えない。失敗は独立した状態根拠がある時だけ確定する。本番経路（`engine.py`）は文脈をまだ渡さないため、実ゲームでの終端検出は未接続。precision・p50/p95は合成fixtureのみで、実ゲームでは未確認。[設計](design/issue-509-terminal-text.md)。
+
 ## 2026-12-25 共通の積極度(0..100)を各Adapterの更新量・探索幅の上限へ写す純粋な関数を追加（Issue #426）
 
 - `adaptation_aggressiveness.py`で0..100の`AggressivenessSetting`（既定50=Balanced）を検証し、`map_to_bounds`で更新量上限（最大0.3）・証拠数の下限（10以上）・更新間隔・#427の`SearchPlan`へ単調に写す。`AdapterBounds`と`diagnostic`で安全上限を超えない値と写像内容を示す。`SearchPlan.from_aggressiveness`を再利用し式は重複させない。Adapterへの接続、per-game/per-componentの保存（#279）、UI sliderは未実装。値は初期値で、実ゲームでの効果は未確認。[設計](design/issue-426-aggressiveness.md)。

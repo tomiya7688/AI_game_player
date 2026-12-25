@@ -30,6 +30,7 @@ from ai_game_player.runtime_mode_controller import (
     RuntimeModePersistenceError,
     RuntimeModeTransitionError,
 )
+from ai_game_player.terminal_context import TerminalEvidenceContext
 
 
 class RuntimeModeContractTests(unittest.TestCase):
@@ -622,6 +623,14 @@ class RuntimeModeContractTests(unittest.TestCase):
                     ScreenObservation("before", 100, 100),
                     "move",
                     ScreenObservation("after", 100, 100, ["CLEAR"]),
+                    terminal_context=TerminalEvidenceContext(
+                        frame_ref="after",
+                        scene_id="playing",
+                        role="terminal_overlay",
+                        roi=(10, 10, 50, 20),
+                        persistence_count=2,
+                        confidence=0.9,
+                    ),
                 )
                 self.assertEqual(outcome.status, "success")
                 self.assertIsNotNone(pipeline.last_safety_result)
