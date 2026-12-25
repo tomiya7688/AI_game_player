@@ -87,6 +87,8 @@ class ShogiRefereeTest(unittest.TestCase):
             ("k8/9/9/9/9/9/9/9/4K4 b P 1", "P*5a", "piece_without_a_move"),
             ("k8/4P4/9/9/9/9/9/9/4K4 b - 1", "5b5a", "promotion_required"),
             (pinned, "5h4h", "king_left_in_check"),
+            # 王手されている手番が、王手を外さない手を指す。
+            ("k3r4/9/9/9/9/9/9/9/4K4 b P 1", "P*7e", "king_left_in_check"),
         ]
         for sfen, usi, reason in cases:
             with self.subTest(usi=usi, reason=reason):
@@ -275,6 +277,9 @@ class ShogiRefereeTest(unittest.TestCase):
         observed = match.public_observation("sente")
         self.assertEqual(observed, match.public_observation("gote"))
         self.assertEqual(len(observed["legal_moves"]), 30)
+        # 平手の開始後1手では、どちらも持駒がない。
+        self.assertEqual(observed["hands"], "-")
+        self.assertEqual(start().public_observation("sente")["hands"], "-")
         self.assertFalse([key for key in observed if key.startswith("_")])
         self.assertNotIn("operations", observed)
         observed["record"][0]["moves"].clear()
