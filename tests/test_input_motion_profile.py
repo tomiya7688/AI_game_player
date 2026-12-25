@@ -7,9 +7,12 @@ from ai_game_player.input_motion_profile import (
     MouseMotionProfile,
     PathStyle,
     StepKind,
+    effective_target_width,
     expand_action,
+    fitts_index_of_difficulty,
     load_input_motion_profile,
     mouse_travel_seconds,
+    mouse_travel_timing,
     run_input_plan,
 )
 from ai_game_player.key_timing import KeyTimingProfile
@@ -487,6 +490,216 @@ class RunInputPlanTest(unittest.TestCase):
         self.assertEqual(
             emitted[-2:], [(StepKind.KEY_UP, "s"), (StepKind.KEY_UP, "CTRL")]
         )
+
+
+# {
+#   "責務": ["_fitts_profile: Fitts則を有効にしたマウス設定を作る（係数は試験ごとに変えられる）"],
+#   "処理": ["既定の速さ・上下限のまま、fitts_enabledを真にし、係数を指定どおりに設定する"],
+#   "引数": ["a: 切片（秒）, b: 傾き（秒/ビット）"],
+#   "戻り値": ["InputMotionProfile: Fitts則を有効にした設定"]
+# }
+def _fitts_profile(a: float = 0.1, b: float = 0.15) -> InputMotionProfile:
+    return InputMotionProfile(
+        mouse=MouseMotionProfile(
+            fitts_enabled=True, fitts_a_seconds=a, fitts_b_seconds_per_bit=b
+        )
+    )
+
+
+# {
+#   "責務": ["FittsTimingTest: Fitts則による移動時間と有効幅の計算を試験する"],
+#   "フィールド": ["なし（unittest.TestCaseの試験メソッドだけを持つ）"]
+# }
+class FittsTimingTest(unittest.TestCase):
+    # {
+    #   "責務": ["有効幅が移動方向の軸に沿って求まることを確かめる"],
+    #   "処理": ["60x20の矩形の中心を、横・縦・斜めへ移動した時の有効幅を比べる。目標が矩形の外、方向が零、矩形なしは不明になることも比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_effective_width_follows_movement_axis(self) -> None:
+        bbox = (270, -10, 60, 20)
+        self.assertAlmostEqual(effective_target_width(bbox, (300, 0), (1, 0)), 60.0)
+        self.assertAlmostEqual(effective_target_width(bbox, (300, 0), (0, 1)), 20.0)
+        self.assertAlmostEqual(
+            effective_target_width(bbox, (300, 0), (1, 1)), 20 * math.sqrt(2)
+        )
+        self.assertIsNone(effective_target_width(bbox, (500, 0), (1, 0)))
+        self.assertIsNone(effective_target_width(bbox, (300, 0), (0, 0)))
+        self.assertIsNone(effective_target_width(None, (300, 0), (1, 0)))
+
+    # {
+    #   "責務": ["同じ距離なら、小さい対象の移動時間が長くなることを確かめる"],
+    #   "処理": ["距離300pxで、幅60pxと幅20pxの対象の移動時間を比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_smaller_target_takes_longer_at_same_distance(self) -> None:
+        mouse = _fitts_profile().mouse
+        large = mouse_travel_timing(300.0, 60.0, mouse)
+        small = mouse_travel_timing(300.0, 20.0, mouse)
+        self.assertEqual(large.source, "fitts")
+        self.assertGreater(small.seconds, large.seconds)
+
+    # {
+    #   "責務": ["同じ対象の大きさなら、遠い対象の移動時間が長くなることを確かめる"],
+    #   "処理": ["幅60pxで距離300pxと600pxの移動時間を比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_farther_target_takes_longer_at_same_width(self) -> None:
+        mouse = _fitts_profile().mouse
+        near = mouse_travel_timing(300.0, 60.0, mouse)
+        far = mouse_travel_timing(600.0, 60.0, mouse)
+        self.assertGreater(far.seconds, near.seconds)
+
+    # {
+    #   "責務": ["移動時間がa + b * log2(1 + D / W)に一致することを確かめる"],
+    #   "処理": ["D=300、W=60でMTを計算し、指数と時間を比べる。切片aを変えると時間が切片の差だけ変わることも比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_fitts_duration_uses_distance_and_chord_width(self) -> None:
+        index = math.log2(1 + 300.0 / 60.0)
+        self.assertAlmostEqual(fitts_index_of_difficulty(300.0, 60.0), index)
+        timing = mouse_travel_timing(300.0, 60.0, _fitts_profile().mouse)
+        self.assertAlmostEqual(timing.seconds, 0.1 + 0.15 * index)
+        self.assertAlmostEqual(timing.index_of_difficulty, index)
+        raised = mouse_travel_timing(300.0, 60.0, _fitts_profile(a=0.2).mouse)
+        self.assertAlmostEqual(raised.seconds - timing.seconds, 0.1)
+
+    # {
+    #   "責務": ["Profileごとに係数を変えられ、不正な係数は拒否されることを確かめる"],
+    #   "処理": ["傾きbを変えると時間が変わり、負の値・真偽値でない有効化は拒否される"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_fitts_parameters_are_profile_settings(self) -> None:
+        slow = mouse_travel_timing(300.0, 60.0, _fitts_profile(b=0.3).mouse)
+        base = mouse_travel_timing(300.0, 60.0, _fitts_profile().mouse)
+        self.assertGreater(slow.seconds, base.seconds)
+        with self.assertRaises(ValueError):
+            MouseMotionProfile(fitts_a_seconds=-0.1)
+        with self.assertRaises(ValueError):
+            MouseMotionProfile(fitts_b_seconds_per_bit=-0.1)
+        with self.assertRaises(ValueError):
+            MouseMotionProfile(fitts_enabled=1)  # type: ignore[arg-type]
+
+    # {
+    #   "責務": ["Fitts則の移動時間が最短と最長の範囲に収まることを確かめる"],
+    #   "処理": ["係数を0にして最短へ収まること、大きすぎる距離で最長へ収まることを比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_fitts_duration_is_clamped_to_travel_bounds(self) -> None:
+        floor = mouse_travel_timing(300.0, 60.0, _fitts_profile(a=0.0, b=0.0).mouse)
+        self.assertEqual(floor.seconds, 0.1)
+        ceiling = mouse_travel_timing(5000.0, 1.0, _fitts_profile().mouse)
+        self.assertEqual(ceiling.seconds, 1.0)
+
+    # {
+    #   "責務": ["対象の大きさが不明な時、既存の距離比例へ戻ることを確かめる"],
+    #   "処理": ["幅なしと幅0の時、既存の時間と同じ値になり、根拠はfallbackになる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_missing_or_invalid_target_size_falls_back_to_distance(self) -> None:
+        mouse = _fitts_profile().mouse
+        legacy = mouse_travel_seconds(300.0, mouse)
+        for width in (None, 0.0):
+            timing = mouse_travel_timing(300.0, width, mouse)
+            self.assertEqual(timing.seconds, legacy)
+            self.assertEqual(timing.source, "fallback")
+            self.assertIsNone(timing.index_of_difficulty)
+
+    # {
+    #   "責務": ["Fitts則が無効（既定）の時、既存の時間と同じになることを確かめる"],
+    #   "処理": ["幅を指定しても既存の距離比例の値と同じで、根拠はdistanceになる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_fitts_disabled_keeps_legacy_duration(self) -> None:
+        mouse = MouseMotionProfile()
+        timing = mouse_travel_timing(300.0, 20.0, mouse)
+        self.assertEqual(timing.seconds, mouse_travel_seconds(300.0, mouse))
+        self.assertEqual(timing.source, "distance")
+
+    # {
+    #   "責務": ["クリックの移動段階の長さにFitts則の時間が使われ、根拠が計画に残ることを確かめる"],
+    #   "処理": ["矩形つき・Fitts則有効のクリックを展開し、移動段階の長さと根拠を比べる。矩形なしは既存の時間になる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_expand_click_uses_fitts_duration_for_move_step(self) -> None:
+        profile = _fitts_profile()
+        candidate = ActionCandidate(
+            action_id="a1",
+            kind="click",
+            label="go",
+            x=300,
+            y=0,
+            bbox=(270, -10, 60, 20),
+        )
+        plan = expand_action(
+            candidate, (0, 0), profile, hold_ttl_seconds=HOLD_TTL, known_keys=KNOWN
+        )
+        expected = 0.1 + 0.15 * math.log2(1 + 300.0 / 60.0)
+        self.assertAlmostEqual(plan.steps[0].duration_seconds, expected)
+        self.assertIsNotNone(plan.movement)
+        assert plan.movement is not None
+        self.assertEqual(plan.movement.source, "fitts")
+        self.assertAlmostEqual(plan.movement.distance_px, 300.0)
+        self.assertAlmostEqual(plan.movement.width_px or 0.0, 60.0)
+        self.assertAlmostEqual(plan.movement.seconds, expected)
+        scheduler = FakeScheduler()
+        emitted: list[StepKind] = []
+        completed = run_input_plan(
+            plan, scheduler, lambda step: emitted.append(step.kind)
+        )
+        self.assertTrue(completed)
+        self.assertEqual(len(emitted), len(plan.steps))
+
+        no_box = expand_action(
+            _click(300, 0),
+            (0, 0),
+            profile,
+            hold_ttl_seconds=HOLD_TTL,
+            known_keys=KNOWN,
+        )
+        self.assertAlmostEqual(
+            no_box.steps[0].duration_seconds, mouse_travel_seconds(300.0, profile.mouse)
+        )
+        assert no_box.movement is not None
+        self.assertEqual(no_box.movement.source, "fallback")
+
+    # {
+    #   "責務": ["Fitts則を無効にした既定の設定では、矩形があっても既存の時間になることを確かめる"],
+    #   "処理": ["同じ矩形のクリックを既定の設定で展開し、移動段階の長さが距離比例の値と一致することを比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_default_profile_ignores_target_box(self) -> None:
+        candidate = ActionCandidate(
+            action_id="a1",
+            kind="click",
+            label="go",
+            x=300,
+            y=0,
+            bbox=(270, -10, 60, 20),
+        )
+        plan = expand_action(
+            candidate,
+            (0, 0),
+            InputMotionProfile(),
+            hold_ttl_seconds=HOLD_TTL,
+            known_keys=KNOWN,
+        )
+        self.assertAlmostEqual(
+            plan.steps[0].duration_seconds,
+            mouse_travel_seconds(300.0, MouseMotionProfile()),
+        )
+        assert plan.movement is not None
+        self.assertEqual(plan.movement.source, "distance")
 
 
 if __name__ == "__main__":
