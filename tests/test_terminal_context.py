@@ -58,7 +58,7 @@ NON_TERMINAL_LINES = (
 )
 
 
-class TerminalEvidenceContextTest(unittest.TestCase):
+class TestTerminalEvidenceContext(unittest.TestCase):
     def test_rejects_confidence_outside_unit_interval(self):
         with self.assertRaisesRegex(ValueError, "confidence"):
             strong_context(confidence=1.5)
@@ -72,7 +72,7 @@ class TerminalEvidenceContextTest(unittest.TestCase):
             strong_context(roi=(1, 2, 3))
 
 
-class NonTerminalTextTest(unittest.TestCase):
+class TestNonTerminalText(unittest.TestCase):
     def test_phrases_inside_other_text_never_yield_terminal_without_context(self):
         for line in NON_TERMINAL_LINES:
             with self.subTest(line=line):
@@ -90,7 +90,7 @@ class NonTerminalTextTest(unittest.TestCase):
                 self.assertFalse(any(item.signal == "terminal" for item in evidence))
 
 
-class CandidateWithoutContextTest(unittest.TestCase):
+class TestCandidateWithoutContext(unittest.TestCase):
     def test_exact_success_line_without_context_is_only_a_candidate(self):
         evidence = TerminalTextDetector().detect(observation(["CLEAR"]))
         self.assertEqual([item.signal for item in evidence], ["terminal_candidate"])
@@ -109,7 +109,7 @@ class CandidateWithoutContextTest(unittest.TestCase):
         self.assertNotEqual(event.status, "failure")
 
 
-class StrongTerminalTest(unittest.TestCase):
+class TestStrongTerminal(unittest.TestCase):
     def test_overlay_with_two_frames_confirms_success(self):
         evidence = TerminalTextDetector().detect(
             observation(["VICTORY"]), strong_context()
@@ -144,10 +144,20 @@ class StrongTerminalTest(unittest.TestCase):
         self.assertFalse(any(item.signal == "terminal" for item in evidence))
 
 
-class FailClosedTest(unittest.TestCase):
+class TestFailClosed(unittest.TestCase):
+    # {
+    #   "責務": "指定した画面と文脈で、終端根拠が出ないことを確認する",
+    #   "処理": "検出結果にsignalがterminalの根拠が無いことを検査する",
+    #   "引数": {"ocr": "OCR行の一覧", "context": "終端の文脈。無い時はNone"},
+    #   "戻り値": []
+    # }
     def assert_no_terminal(self, ocr, context):
-        evidence = TerminalTextDetector().detect(observation(ocr), context)
-        self.assertFalse(any(item.signal == "terminal" for item in evidence))
+        self.assertFalse(
+            any(
+                item.signal == "terminal"
+                for item in TerminalTextDetector().detect(observation(ocr), context)
+            )
+        )
 
     def test_first_frame_only_is_unknown(self):
         self.assert_no_terminal(["VICTORY"], strong_context(persistence_count=1))
@@ -179,7 +189,7 @@ class FailClosedTest(unittest.TestCase):
         )
 
 
-class FusionTerminalSignalTest(unittest.TestCase):
+class TestFusionTerminalSignal(unittest.TestCase):
     def test_confirmed_terminal_still_decides_fusion(self):
         evidence = TerminalTextDetector().detect(
             observation(["VICTORY"]), strong_context()

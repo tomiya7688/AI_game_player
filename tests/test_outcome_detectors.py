@@ -33,13 +33,13 @@ def signed(signature):
     return observation(features={"signature": signature})
 
 
+# {
+#   "責務": "終端overlayとして確定できる文脈を作る",
+#   "処理": "overlay・ROI・Scene・2フレーム継続・高確信を持つ文脈に引数の上書きを適用する",
+#   "引数": ["overrides: 上書きするフィールド"],
+#   "戻り値": ["TerminalEvidenceContext: 強い終端の文脈"]
+# }
 def terminal_overlay(**overrides):
-    # {
-    #   "責務": "終端overlayとして確定できる文脈を作る",
-    #   "処理": "overlay・ROI・Scene・2フレーム継続・高確信を持つ文脈に引数の上書きを適用する",
-    #   "引数": ["overrides: 上書きするフィールド"],
-    #   "戻り値": ["TerminalEvidenceContext: 強い終端の文脈"]
-    # }
     values = {
         "frame_ref": "frame-3",
         "scene_id": "scene-end",

@@ -253,6 +253,16 @@ class DeterministicOutcomeFusion:
             semantic_fallback_used,
         )
 
+    # {
+    #   "責務": "根拠一覧から、指定した信号と値の重みの合計を求める",
+    #   "処理": "信号と値が一致する根拠の重みを足し合わせる",
+    #   "引数": {
+    #     "evidence": "検出器が返した根拠の一覧",
+    #     "signal": "数えたい信号名",
+    #     "value": "数えたい値"
+    #   },
+    #   "戻り値": "float: 一致した根拠の重みの合計"
+    # }
     @staticmethod
     def _support(
         evidence: tuple[OutcomeEvidence, ...], signal: str, value: str

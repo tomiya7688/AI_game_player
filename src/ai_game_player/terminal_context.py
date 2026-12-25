@@ -12,20 +12,18 @@ STABLE_PERSISTENCE = 2
 
 
 # {
-#   責務: [
-#     TerminalEvidenceContext: 終端らしい文字が、どの画面領域・どのSceneで・どれだけ安定して見えたかを示す不変の文脈
-#   ]
-#   フィールド: [
-#     frame_ref: 判定に使った最新フレームのID
-#     scene_id: 文字が属するScene。不明ならNone
-#     role: 文字の役割（例: terminal_overlay）。不明ならNone
-#     roi: 文字のある領域 (x, y, width, height)。不明ならNone
-#     before_refs: 操作前の参照フレームID一覧
-#     after_refs: 操作後の参照フレームID一覧
-#     persistence_count: 同じScene・同じ領域で連続して観測したフレーム数
-#     independent_state_evidence: ゲーム状態など画面文字以外の独立した根拠があればTrue
-#     confidence: OCRと領域判定を合わせた確信度（0から1）
-#   ]
+#   "責務": "終端らしい文字が、どの画面領域・どのSceneで・どれだけ安定して見えたかを示す不変の文脈",
+#   "フィールド": {
+#     "frame_ref": "判定に使った最新フレームのID",
+#     "scene_id": "文字が属するScene。不明ならnull",
+#     "role": "文字の役割（例: terminal_overlay）。不明ならnull",
+#     "roi": "文字のある領域 (x, y, width, height)。不明ならnull",
+#     "before_refs": "操作前の参照フレームID一覧",
+#     "after_refs": "操作後の参照フレームID一覧",
+#     "persistence_count": "同じScene・同じ領域で連続して観測したフレーム数",
+#     "independent_state_evidence": "ゲーム状態など画面文字以外の独立した根拠があればtrue",
+#     "confidence": "OCRと領域判定を合わせた確信度（0から1）"
+#   }
 # }
 @dataclass(frozen=True)
 class TerminalEvidenceContext:
@@ -40,15 +38,15 @@ class TerminalEvidenceContext:
     confidence: float = 0.0
 
     # {
-    #   責務: [__post_init__: 文脈の各値が範囲内かを検証し、不正な入力を早く止める]
-    #   処理: [
-    #     1: frame_refが空でないことを確認する
-    #     2: roiが(x, y, width, height)の整数4つで幅と高さが正であることを確認する
-    #     3: persistence_countが0以上の整数、confidenceが0から1の有限値であることを確認する
-    #   ]
-    #   引数: []
-    #   戻り値: []
-    #   エラー: [ValueError: 値が範囲外、または型が違う場合]
+    #   "責務": "文脈の各値が範囲内かを検証し、不正な入力を早く止める",
+    #   "処理": [
+    #     "frame_refが空でないことを確認する",
+    #     "roiが(x, y, width, height)の整数4つで幅と高さが正であることを確認する",
+    #     "persistence_countが0以上の整数、confidenceが0から1の有限値であることを確認する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": "ValueError: 値が範囲外、または型が違う場合"
     # }
     def __post_init__(self) -> None:
         if not self.frame_ref.strip():
@@ -72,10 +70,10 @@ class TerminalEvidenceContext:
             raise ValueError("terminal context confidence must be between 0 and 1")
 
     # {
-    #   責務: [is_strong_site: 文字の位置と役割が、終端表示として扱える条件を満たすかを返す]
-    #   処理: [役割が許可リストにあり、ROIとSceneがあり、確信度が下限以上かを確認する]
-    #   引数: []
-    #   戻り値: [bool: 位置と役割の条件を全て満たす時True]
+    #   "責務": "文字の位置と役割が、終端表示として扱える条件を満たすかを返す",
+    #   "処理": "役割が許可リストにあり、ROIとSceneがあり、確信度が下限以上かを確認する",
+    #   "引数": [],
+    #   "戻り値": "bool: 位置と役割の条件を全て満たす時true"
     # }
     def is_strong_site(self) -> bool:
         return (
@@ -86,10 +84,10 @@ class TerminalEvidenceContext:
         )
 
     # {
-    #   責務: [is_stable: 同じ終端表示が時間的に安定しているか、または独立した状態根拠で支えられているかを返す]
-    #   処理: [連続観測数が下限以上か、独立した状態根拠があるかを確認する]
-    #   引数: []
-    #   戻り値: [bool: 安定と判断できる時True]
+    #   "責務": "同じ終端表示が時間的に安定しているか、または独立した状態根拠で支えられているかを返す",
+    #   "処理": "連続観測数が下限以上か、独立した状態根拠があるかを確認する",
+    #   "引数": [],
+    #   "戻り値": "bool: 安定と判断できる時true"
     # }
     def is_stable(self) -> bool:
         return (
@@ -98,10 +96,10 @@ class TerminalEvidenceContext:
         )
 
     # {
-    #   責務: [to_dict: 文脈を根拠の詳細として記録できる辞書へ変換する]
-    #   処理: [各フィールドをJSONへ置ける型に変換して返す]
-    #   引数: []
-    #   戻り値: [dict[str, object]: 文脈の全フィールド]
+    #   "責務": "文脈を根拠の詳細として記録できる辞書へ変換する",
+    #   "処理": "各フィールドをJSONへ置ける型に変換して返す",
+    #   "引数": [],
+    #   "戻り値": "dict[str, object]: 文脈の全フィールド"
     # }
     def to_dict(self) -> dict[str, object]:
         return {

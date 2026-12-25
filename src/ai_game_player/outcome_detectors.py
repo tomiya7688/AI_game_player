@@ -48,47 +48,47 @@ _NUMERIC_STATE_KEYS = (
 )
 
 
+# {
+#   "責務": "OCR行の表記を揃え、比較用に記号と空白を除いて大文字にする",
+#   "処理": "NFKCで全角半角を揃え、大文字化し、英数字と日本語の文字だけを残す",
+#   "引数": {"text": "正規化前のOCR文字列"},
+#   "戻り値": "str: 比較用の正規化済み文字列"
+# }
 def _normalize_line(text: str) -> str:
-    """Normalize OCR text by folding width, case, and removing symbols and spaces."""
     folded = unicodedata.normalize("NFKC", text).upper()
     return "".join(char for char in folded if char.isalnum())
 
 
+# {
+#   "責務": "OCR行全体が終端語と一致した語だけを返す",
+#   "処理": "各行と各語を正規化し、一致した語を語表の順で集める",
+#   "引数": {"lines": "OCR行の一覧", "terms": "照合する終端語の一覧"},
+#   "戻り値": "list[str]: 行全体と一致した終端語"
+# }
 def _matched_terms(lines: Iterable[str], terms: tuple[str, ...]) -> list[str]:
-    """Return the terms that equal a whole OCR line after normalization."""
     normalized_lines = {_normalize_line(line) for line in lines}
     return [term for term in terms if _normalize_line(term) in normalized_lines]
 
 
+# {
+#   "責務": "OCR行の終端語を、画面の文脈に基づいて強い終端根拠か弱い候補かに分けて返す",
+#   "フィールド": {}
+# }
 class TerminalTextDetector:
-    # {
-    #   責務: [
-    #     TerminalTextDetector: OCR行の終端語を、画面の文脈に基づいて強い終端根拠か弱い候補かに分けて返す
-    #   ]
-    #   処理: [
-    #     1: 各OCR行を正規化し、行全体が終端語と一致したものだけを成功・失敗の候補にする
-    #     2: 成功と失敗の両方が一致した時は矛盾として強い終端を出さない
-    #     3: 文脈がある時だけ、役割・ROI・Scene・安定性・独立した状態根拠を全て確認して強い終端にする
-    #     4: 条件を満たさない候補はterminal_candidateとして返し、終端の根拠には数えない
-    #   ]
-    # }
+    """Produces terminal evidence without deciding the final outcome."""
 
     # {
-    #   責務: [
-    #     detect: 画面の終端語から終端根拠または弱い候補を作る。終端の最終判断は融合側が行う
-    #   ]
-    #   処理: [
-    #     1: OCR行から成功語と失敗語の一致を取る
-    #     2: 一致が一方だけで、文脈が強い終端条件を満たす時だけterminal根拠を返す
-    #     3: それ以外の一致はterminal_candidateとして、理由と一致語を残す
-    #   ]
-    #   引数: [
-    #     observation: 終端語を探す画面観測。ocr_textのみを使う
-    #     context: 文字の位置・Scene・安定性を示す文脈。無い時はNone
-    #   ]
-    #   戻り値: [
-    #     tuple[OutcomeEvidence, ...]: 終端根拠または候補。一致が無い時は空
-    #   ]
+    #   "責務": "成功・失敗の終端語から終端根拠または弱い候補を作る。最終判断は融合側が行う",
+    #   "処理": [
+    #     "OCR行から成功語と失敗語の一致を取る",
+    #     "一致が一方だけで文脈が強い終端条件を満たす時だけterminal根拠を返す",
+    #     "それ以外の一致はterminal_candidateとして理由と一致語を残す"
+    #   ],
+    #   "引数": {
+    #     "observation": "終端語を探す画面観測。ocr_textのみを使う",
+    #     "context": "文字の位置・Scene・安定性を示す文脈。無い時はNone"
+    #   },
+    #   "戻り値": "tuple[OutcomeEvidence, ...]: 終端根拠または候補。一致が無い時は空"
     # }
     def detect(
         self,
@@ -135,22 +135,18 @@ class TerminalTextDetector:
         return tuple(evidence)
 
     # {
-    #   責務: [
-    #     _strong_value: 一致した終端語が、文脈により強い終端として確定できるかを判定する
-    #   ]
-    #   処理: [
-    #     1: 文脈が無い、または成功と失敗が両方一致した時は確定しない
-    #     2: 文脈の位置・安定性が足りない時は確定しない
-    #     3: 失敗は独立した状態根拠がある時だけ確定する（画面の文字だけでは確定しない）
-    #   ]
-    #   引数: [
-    #     success: 行全体が成功語と一致した語の一覧
-    #     failure: 行全体が失敗語と一致した語の一覧
-    #     context: 文脈。無い時はNone
-    #   ]
-    #   戻り値: [
-    #     tuple[str | None, str]: 確定した値（success/failure/None）と、その理由
-    #   ]
+    #   "責務": "一致した終端語が、文脈により強い終端として確定できるかを判定する",
+    #   "処理": [
+    #     "文脈が無い、または成功と失敗が両方一致した時は確定しない",
+    #     "文脈の位置・安定性が足りない時は確定しない",
+    #     "失敗は独立した状態根拠がある時だけ確定する（画面の文字だけでは確定しない）"
+    #   ],
+    #   "引数": {
+    #     "success": "行全体が成功語と一致した語の一覧",
+    #     "failure": "行全体が失敗語と一致した語の一覧",
+    #     "context": "文脈。無い時はNone"
+    #   },
+    #   "戻り値": "tuple[str | None, str]: 確定した値（success/failure/None）と、その理由"
     # }
     @staticmethod
     def _strong_value(
@@ -183,6 +179,12 @@ class TerminalTextDetector:
 class StateDeltaDetector:
     """Compares structured state separately from visual change."""
 
+    # {
+    #   "責務": "構造化状態の差分を、視覚変化とは別の根拠として返す",
+    #   "処理": "状態・テキスト・要素の差分を比べ、変化・安定・不明を決める",
+    #   "引数": {"before": "操作前の観測", "after": "操作後の観測"},
+    #   "戻り値": "OutcomeEvidence: state_deltaの根拠"
+    # }
     def detect(
         self, before: ScreenObservation, after: ScreenObservation
     ) -> OutcomeEvidence:
@@ -267,6 +269,12 @@ class ScreenDiffDetector:
             raise ValueError("screen change threshold must be between 0 and 1")
         self.change_threshold = change_threshold
 
+    # {
+    #   "責務": "画面差分から、操作後の画面が変わったかを根拠として返す",
+    #   "処理": "視覚距離を求め、閾値と比べて変化・安定・不明を決める",
+    #   "引数": {"before": "操作前の観測", "after": "操作後の観測"},
+    #   "戻り値": "OutcomeEvidence: screen_diffの根拠"
+    # }
     def detect(
         self, before: ScreenObservation, after: ScreenObservation
     ) -> OutcomeEvidence:
@@ -391,6 +399,12 @@ class TemporalChangeDetector:
         )
 
 
+# {
+#   "責務": "2つの観測の画面距離と、その距離の求め方を返す",
+#   "処理": "知覚ハッシュがあればそれを使い、無ければ署名の一致で距離を求める",
+#   "引数": {"before": "操作前の観測", "after": "操作後の観測"},
+#   "戻り値": "tuple[float | None, str]: 距離（不明ならNone）と距離の根拠"
+# }
 def visual_distance(
     before: ScreenObservation, after: ScreenObservation
 ) -> tuple[float | None, str]:
@@ -447,6 +461,12 @@ def _normalized_text(values: list[str]) -> tuple[str, ...]:
     )
 
 
+# {
+#   "責務": "観測内の検出要素を、比較しやすい署名の列へ変換する",
+#   "処理": "要素のID・種類・文字を取り出し、順序を保った組にする",
+#   "引数": {"observation": "署名を作る観測"},
+#   "戻り値": "tuple[tuple[str, str, str], ...]: 要素の署名列"
+# }
 def _element_signature(
     observation: ScreenObservation,
 ) -> tuple[tuple[str, str, str], ...]:
@@ -469,6 +489,16 @@ def _element_signature(
     return tuple(sorted(result))
 
 
+# {
+#   "責務": "数値状態の差分を、進行と資源の汎用な差分として記録に加える",
+#   "処理": "進行・資源に当たるキーの差を求め、detailsへ書き込む",
+#   "引数": {
+#     "details": "差分を書き込む辞書（変更される）",
+#     "before": "操作前の状態",
+#     "after": "操作後の状態"
+#   },
+#   "戻り値": []
+# }
 def _add_generic_deltas(
     details: dict[str, Any], before: dict[str, Any], after: dict[str, Any]
 ) -> None:
