@@ -118,5 +118,5 @@
 - `session_composition.py` の `assess_locally` は別の `outcome_evaluator` を使うため、本件の変更対象外。そこに別の部分一致規則があるか未確認。
 - 語の版付きprofile（言語・ゲーム別）は未実装。
 - 取りこぼし: `src` には構造化状態（`features["state"]` や `score` などの数値）を設定する処理が見当たらない（文字列検索で確認）。状態を供給しない構成では、ゲームオーバー表示が出ても失敗は確定しない。
-- 取りこぼし: `perception_stage.py` の非同期OCRは文字を `ocr_text` へ足すだけで `ocr_results` を作らない。この経路の文字は強い終端にならない。
+- 解消済み（旧: 非同期OCRは `ocr_text` だけを足し `ocr_results` を作らなかった）。非同期OCR（`perception_stage.py` の `apply()`）も、位置と確信度つきのOCR要素を `ocr_results`（text・bbox・confidence・source・model・preprocessing・frame_id・dangerous）へ足す。bboxは観測と同じ画面座標、frame_idは観測のscreen_id、modelは `ocr_fusion` とする。既存の `ocr_results` とは文字とbboxが同じものを重複させずに合わせ、合計は `MAX_INPUTS`（256件）までにする。文字が空・bboxの幅か高さが正でない要素は入れない。`ocr_results` を作れない観測は従来どおり `ocr_text` だけになり、候補にとどまる。試験は `tests/test_perception_stage.py` の `AsyncTerminalPathTest`（非同期の結果だけで GAME OVER が本番の `OutcomeDetector.detect` で failure になる）。
 - 取りこぼし: `observation_source.py` のJSON入力など、`ocr_text` だけを持つ観測は候補にとどまる。
