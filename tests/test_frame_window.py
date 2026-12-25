@@ -1,3 +1,4 @@
+import random
 import time
 import unittest
 
@@ -252,6 +253,16 @@ class FrameWindowCollectorTests(unittest.TestCase):
         oversized = self.collect(make_packet(4, 99.9, width=MAX_WINDOW_BYTES // 4 + 1))
         self.assertEqual(FrameWindowStatus.UNAVAILABLE, oversized.status)
         self.assertEqual((), self.collect().packets)
+
+    def test_noisy_pixels_are_passed_through_unchanged(self):
+        noisy = [
+            make_packet(i, 99.5 + i / 10, width=4, bgra=random.Random(i).randbytes(16))
+            for i in range(1, 4)
+        ]
+        window = self.collect(*noisy)
+        self.assertEqual(
+            [p.frame.bgra for p in noisy], [p.frame.bgra for p in window.packets]
+        )
 
     def test_rejects_invalid_arguments(self):
         for options in (

@@ -227239,6 +227239,19 @@
           "level": 0,
           "line": 1,
           "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
           "module": "time",
           "names": [
             {
@@ -227250,7 +227263,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 2,
+          "line": 3,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -227263,7 +227276,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 4,
+          "line": 5,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.frame_stream"
@@ -227283,7 +227296,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 5,
+          "line": 6,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.frame_subscriber"
@@ -227299,7 +227312,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 6,
+          "line": 7,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.frame_window"
@@ -227327,7 +227340,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.screen_capture"
@@ -227344,7 +227357,7 @@
       "module": "tests.test_frame_window",
       "path": "tests/test_frame_window.py",
       "source_location": {
-        "end_line": 294,
+        "end_line": 305,
         "start_line": 1
       },
       "symbols": [
@@ -227367,8 +227380,8 @@
           "signature": "(**changes)",
           "source_location": {
             "column": 0,
-            "end_line": 33,
-            "start_line": 23
+            "end_line": 34,
+            "start_line": 24
           }
         },
         {
@@ -227414,8 +227427,8 @@
           "signature": "(frame_id, captured_at, generation = …, width = …, bgra = …)",
           "source_location": {
             "column": 0,
-            "end_line": 46,
-            "start_line": 42
+            "end_line": 47,
+            "start_line": 43
           }
         },
         {
@@ -227436,8 +227449,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 290,
-            "start_line": 53
+            "end_line": 301,
+            "start_line": 54
           }
         },
         {
@@ -227459,8 +227472,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 63,
-            "start_line": 60
+            "end_line": 64,
+            "start_line": 61
           }
         },
         {
@@ -227488,8 +227501,8 @@
           "signature": "(self, max_pending = …)",
           "source_location": {
             "column": 4,
-            "end_line": 74,
-            "start_line": 71
+            "end_line": 75,
+            "start_line": 72
           }
         },
         {
@@ -227529,8 +227542,8 @@
           "signature": "(self, *packets, scope = …, **options)",
           "source_location": {
             "column": 4,
-            "end_line": 87,
-            "start_line": 82
+            "end_line": 88,
+            "start_line": 83
           }
         },
         {
@@ -227558,8 +227571,8 @@
           "signature": "(self, window)",
           "source_location": {
             "column": 4,
-            "end_line": 96,
-            "start_line": 95
+            "end_line": 97,
+            "start_line": 96
           }
         },
         {
@@ -227581,8 +227594,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 98
+            "end_line": 117,
+            "start_line": 99
           }
         },
         {
@@ -227604,8 +227617,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 123,
-            "start_line": 118
+            "end_line": 124,
+            "start_line": 119
           }
         },
         {
@@ -227627,8 +227640,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 132,
-            "start_line": 125
+            "end_line": 133,
+            "start_line": 126
           }
         },
         {
@@ -227650,8 +227663,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 139,
-            "start_line": 134
+            "end_line": 140,
+            "start_line": 135
           }
         },
         {
@@ -227673,8 +227686,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 141
+            "end_line": 153,
+            "start_line": 142
           }
         },
         {
@@ -227696,8 +227709,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 161,
-            "start_line": 154
+            "end_line": 162,
+            "start_line": 155
           }
         },
         {
@@ -227719,8 +227732,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 175,
-            "start_line": 163
+            "end_line": 176,
+            "start_line": 164
           }
         },
         {
@@ -227742,8 +227755,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 180,
-            "start_line": 177
+            "end_line": 181,
+            "start_line": 178
           }
         },
         {
@@ -227765,8 +227778,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 185,
-            "start_line": 182
+            "end_line": 186,
+            "start_line": 183
           }
         },
         {
@@ -227788,8 +227801,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 195,
-            "start_line": 187
+            "end_line": 196,
+            "start_line": 188
           }
         },
         {
@@ -227811,8 +227824,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 200,
-            "start_line": 197
+            "end_line": 201,
+            "start_line": 198
           }
         },
         {
@@ -227834,8 +227847,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 214,
-            "start_line": 202
+            "end_line": 215,
+            "start_line": 203
           }
         },
         {
@@ -227857,8 +227870,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 221,
-            "start_line": 216
+            "end_line": 222,
+            "start_line": 217
           }
         },
         {
@@ -227880,8 +227893,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 231,
-            "start_line": 223
+            "end_line": 232,
+            "start_line": 224
           }
         },
         {
@@ -227903,8 +227916,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 237,
-            "start_line": 233
+            "end_line": 238,
+            "start_line": 234
           }
         },
         {
@@ -227926,8 +227939,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 254,
-            "start_line": 239
+            "end_line": 255,
+            "start_line": 240
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_noisy_pixels_are_passed_through_unchanged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_noisy_pixels_are_passed_through_unchanged",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 265,
+            "start_line": 257
           }
         },
         {
@@ -227949,8 +227985,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 271,
-            "start_line": 256
+            "end_line": 282,
+            "start_line": 267
           }
         },
         {
@@ -227972,8 +228008,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 290,
-            "start_line": 273
+            "end_line": 301,
+            "start_line": 284
           }
         }
       ]
