@@ -908,6 +908,37 @@ classDiagram
         +register_producer()
         +snapshot()
     }
+    Enum <|-- ValueType
+    class ValueType {
+    }
+    Enum <|-- EvaluationKind
+    class EvaluationKind {
+    }
+    Enum <|-- Reason
+    class Reason {
+    }
+    ValueError <|-- ExpressionError
+    class ExpressionError {
+        +__init__()
+    }
+    class Instruction {
+    }
+    class CompiledEvaluationExpression {
+    }
+    class ValueResult {
+    }
+    class _Compiler {
+        +__init__()
+        +visit()
+        +_unit()
+        +_constant()
+        +_key()
+        +_signal()
+        +_difference()
+        +_operator()
+        +_same()
+        +_range()
+    }
     class AxisPrediction {
         +__post_init__()
     }
