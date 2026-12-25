@@ -755,7 +755,7 @@ def fusion_adapter_for_report(*providers):
 
 # {
 #   "責務": "融合のOcrBatchから、FrameAnalyzerが作る形のScreenObservationを組み立てる",
-#   "処理": 結果・候補・提供元の状態・フォールバック使用を辞書化してfeaturesに入れる,
+#   "処理": "結果・候補・提供元の状態・フォールバック使用を辞書化してfeaturesに入れる",
 #   "引数": {"batch": "融合が返したOcrBatch"},
 #   "戻り値": "ScreenObservation"
 # }
