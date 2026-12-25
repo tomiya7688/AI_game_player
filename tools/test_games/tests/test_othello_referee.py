@@ -183,13 +183,54 @@ class TestEndgame(unittest.TestCase):
         self.assertEqual((result.black_count, result.white_count), (32, 32))
         self.assertEqual(result.empty_count, 0)
 
-    def test_one_stone_difference_is_win_for_the_larger_color(self) -> None:
+    def test_all_stones_black_win(self) -> None:
         referee = OthelloReferee.from_rows(_endgame_rows(59), BLACK)
         referee.submit(BLACK, "h8")
         result = referee.result
         self.assertEqual(result.outcome, ref.OUTCOME_WIN_BLACK)
         self.assertEqual(result.winner, BLACK)
         self.assertEqual((result.black_count, result.white_count), (64, 0))
+
+    def test_real_one_stone_win_for_black(self) -> None:
+        # 黒3石・白2石で、空きを残したまま両者とも打てずに終局する局面。
+        rows = [
+            "BW.....W",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            ".......W",
+        ]
+        referee = OthelloReferee.from_rows(rows, BLACK)
+        receipt = referee.submit(BLACK, "c1")
+        self.assertEqual(receipt.flips, ((1, 0),))
+        self.assertEqual(receipt.status, ref.STATUS_ACCEPTED)
+        result = referee.result
+        self.assertEqual(result.outcome, ref.OUTCOME_WIN_BLACK)
+        self.assertEqual(result.winner, BLACK)
+        self.assertEqual((result.black_count, result.white_count), (3, 2))
+        self.assertEqual(result.empty_count, 59)
+
+    def test_real_one_stone_win_for_white(self) -> None:
+        # 白3石・黒2石の対称な局面。白番で終局し、勝者は白になる。
+        rows = [
+            "WB.....B",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            ".......B",
+        ]
+        referee = OthelloReferee.from_rows(rows, WHITE)
+        referee.submit(WHITE, "c1")
+        result = referee.result
+        self.assertEqual(result.outcome, ref.OUTCOME_WIN_WHITE)
+        self.assertEqual(result.winner, WHITE)
+        self.assertEqual((result.black_count, result.white_count), (2, 3))
 
     def test_move_after_finish_is_refused(self) -> None:
         referee = OthelloReferee.from_rows(_endgame_rows(27), BLACK)
@@ -299,6 +340,24 @@ class TestRecord(unittest.TestCase):
     #   "引数": {"record": "改ざんした棋譜", "code": "期待する誤りの種類"},
     #   "戻り値": []
     # }
+    def test_result_count_types_are_checked(self) -> None:
+        # 結果の数は整数だけ受理する。false や 0.0 は値が同じでも拒否する。
+        for field, value in (("move_count", False), ("black_count", 32.0)):
+            with self.subTest(field=field):
+                tampered = copy.deepcopy(self._finished_game())
+                tampered["result"][field] = value
+                self._assert_record_error(tampered, "schema")
+
+    def test_lone_surrogate_text_is_a_typed_error(self) -> None:
+        with self.assertRaises(RecordError) as ctx:
+            ref.from_text('{"x": "\ud800"}')
+        self.assertEqual(ctx.exception.code, "json")
+
+    def test_deeply_nested_json_is_a_typed_error(self) -> None:
+        with self.assertRaises(RecordError) as ctx:
+            ref.from_text("[" * 100000)
+        self.assertEqual(ctx.exception.code, "json")
+
     def _assert_record_error(self, record: dict, code: str) -> None:
         with self.assertRaises(RecordError) as ctx:
             ref.replay(record)

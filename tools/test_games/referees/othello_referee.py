@@ -36,6 +36,17 @@ MAX_RECORD_BYTES = 1024 * 1024
 # 対局の状態。
 STATUS_PLAYING = "playing"
 STATUS_FINISHED = "finished"
+# 結果の辞書のキーと、そのうち整数であるべきキー。
+_RESULT_KEYS = (
+    "outcome",
+    "winner",
+    "black_count",
+    "white_count",
+    "empty_count",
+    "move_count",
+    "digest",
+)
+_RESULT_COUNT_KEYS = ("black_count", "white_count", "empty_count", "move_count")
 # 結果の種類。
 OUTCOME_WIN_BLACK = "WIN_BLACK"
 OUTCOME_WIN_WHITE = "WIN_WHITE"
@@ -757,6 +768,11 @@ def _check_result(referee: OthelloReferee, result: Any) -> None:
         if referee.status == STATUS_FINISHED:
             raise RecordError("result_mismatch", "終局しているのに結果がありません")
         return
+    if not isinstance(result, Mapping) or set(result) != set(_RESULT_KEYS):
+        raise RecordError("result_mismatch", "結果のキーが想定と違います")
+    for key in _RESULT_COUNT_KEYS:
+        if not _is_int(result[key]):
+            raise RecordError("schema", f"結果の {key} は整数にしてください")
     if referee.result is None or result != referee.result.to_dict():
         raise RecordError(
             "result_mismatch", "記録された結果と再生した結果が一致しません"
@@ -781,12 +797,18 @@ def to_text(record: Mapping[str, Any]) -> str:
 #   "エラー": {"RecordError": "サイズ超過・重複キー・JSONの誤り（codeで種類を示す）"}
 # }
 def from_text(text: str) -> dict[str, Any]:
-    if len(text.encode("utf-8")) > MAX_RECORD_BYTES:
+    try:
+        size = len(text.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise RecordError("json", "UTF-8にできない文字があります") from exc
+    if size > MAX_RECORD_BYTES:
         raise RecordError("too_large", "棋譜が上限を超えています")
     try:
         data = json.loads(text, object_pairs_hook=_reject_duplicate_keys)
     except RecordError:
         raise
+    except RecursionError as exc:
+        raise RecordError("json", "入れ子が深すぎます") from exc
     except ValueError as exc:
         raise RecordError("json", f"JSONとして読めません: {exc}") from exc
     if not isinstance(data, dict):
