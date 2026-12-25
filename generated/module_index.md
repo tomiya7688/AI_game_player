@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 123 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 125 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,10 +78,10 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (123)"]
+    group_misc_top["(その他の直下) (125)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
-    group_misc_top -->|6| group_pfx_challenger
+    group_misc_top -->|7| group_pfx_challenger
     group_misc_top -->|14| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|6| group_pfx_frame
@@ -227,7 +227,7 @@ flowchart LR
 | [`challenger_promotion`](../src/ai_game_player/challenger_promotion.py) | `ChampionRegistry`, `_StateSession` | component×scopeごとのChampion pointer・rollback履歴・監査を1ファイルで所有し、採否とrollbackを原子的に確定する | 6: `atomic_json`, `bounded_file`, `challenger_promotion_models`, `challenger_update_models`, `cross_process_lock` 他1 | 2: `improvement_path`, `light_session` |
 | [`challenger_promotion_models`](../src/ai_game_player/challenger_promotion_models.py) | `PromotionError`, `PromotionCriteria`, `CandidateEvaluation` | Gateの入力・状態・保存内容が契約に反することを機械可読な理由付きで伝える | - | 4: `challenger_evaluation`, `challenger_promotion`, `challenger_prototype_evaluator`, `improvement_path` |
 | [`challenger_prototype_evaluator`](../src/ai_game_player/challenger_prototype_evaluator.py) | `PrototypeEvaluator` | #900 prototype戦略の専用Evaluator。負例prototypeの参照を採点へ反映し、prototypeだけ違う候補を改善0と測らない。 | 4: `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion_models`, `challenger_update_models` | - |
-| [`challenger_search`](../src/ai_game_player/challenger_search.py) | `SearchPlan`, `SearchCandidate`, `SearchResult` | #427 Championの周辺を、小さい更新量から有界に探索する純粋なController。 | 2: `challenger_evaluation_models`, `challenger_update_policy` | - |
+| [`challenger_search`](../src/ai_game_player/challenger_search.py) | `SearchPlan`, `SearchCandidate`, `SearchResult` | #427 Championの周辺を、小さい更新量から有界に探索する純粋なController。 | 2: `challenger_evaluation_models`, `challenger_update_policy` | 1: `adaptation_aggressiveness` |
 | [`challenger_update`](../src/ai_game_player/challenger_update.py) | - | 診断報告のcandidate targetから型付き更新提案を作り、仮説targetを観測要求へ分ける | 5: `artifact_store`, `challenger_update_models`, `challenger_update_policy`, `learning_dataset`, `training_diagnosis_models` | 1: `improvement_path` |
 | [`challenger_update_models`](../src/ai_game_player/challenger_update_models.py) | `ChallengerUpdateError`, `Prototype`, `ComponentParameters` | 更新提案・Challenger生成・読込の拒否を固定codeで伝える | 4: `challenger_update_policy`, `knowledge_scope`, `learning_dataset`, `training_diagnosis_models` | 4: `challenger_evaluation`, `challenger_promotion`, `challenger_prototype_evaluator`, `challenger_update` |
 | [`challenger_update_policy`](../src/ai_game_player/challenger_update_policy.py) | `ChallengerUpdatePolicy` | 更新提案のstrategy選択・更新量・件数上限を一つの指紋へ固定する | - | 4: `challenger_search`, `challenger_update`, `challenger_update_models`, `improvement_path` |
@@ -470,6 +470,7 @@ flowchart LR
 | [`__main__`](../src/ai_game_player/__main__.py) | - | 配布bundleの自己検査を実行し、指定pathへJSON reportを書く | 4: `app`, `bundle_self_check`, `fail_safe_runtime`, `planning_worker` | - |
 | [`action_executor`](../src/ai_game_player/action_executor.py) | `ExecutionResult`, `LiveExecutor`, `ActionExecutor` | 候補の安全評価とOS入力への到達を制御する | 5: `fail_safe_runtime`, `input_modes`, `models`, `safety_guard`, `windows_input` | 9: `app`, `decision_orchestrator`, `execution_history`, `game_session`, `metrics` 他4 |
 | [`action_safety`](../src/ai_game_player/action_safety.py) | `SafetyStatus`, `SafetyEvidence`, `SafetyEvaluationContext` | 操作が危険かを調べるため、ゲーム目標・操作後の予測・候補選択の検査結果を評価器へ渡す | 2: `journal_adapters`, `models` | 2: `exploration_randomizer`, `pipeline` |
+| [`adaptation_aggressiveness`](../src/ai_game_player/adaptation_aggressiveness.py) | `AggressivenessSetting`, `AdapterBounds` | #426 共通の積極度(0..100)を、各Adapterの更新量・証拠量・探索幅の上限へ写す純粋な関数。 | 1: `challenger_search` | - |
 | [`admission_pending_store`](../src/ai_game_player/admission_pending_store.py) | `AdmissionRecordError`, `PendingAdmission`, `PendingAdmissionStore` | pending recordが契約外で、回収を安全に判断できないことを通知する | 3: `atomic_json`, `bounded_file`, `retention_root_lock` | 2: `artifact_admission`, `orphan_reconciler` |
 | [`app`](../src/ai_game_player/app.py) | `TkAfterScheduler`, `Application` | Application scheduling constants: Tkイベントポーリングと連続実行間隔を明示する | 23: `action_executor`, `application_workflow`, `capture_region`, `config`, `cursor_trajectory` 他18 | 1: `__main__` |
 | [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | UIからstep開始時に確定したProviderと操作設定を保持する | 12: `candidate_identity`, `candidate_merger`, `capture_region`, `config`, `game_session` 他7 | 1: `app` |
@@ -503,12 +504,13 @@ flowchart LR
 | [`e2e_runner`](../src/ai_game_player/e2e_runner.py) | - | 操作・観測・完了確認を繰り返し、停止理由と実入力の有無をJSONLへ記録する | 5: `loop_guard`, `models`, `no_allowed_candidates_error`, `pipeline`, `run_control` | - |
 | [`effect_comparator`](../src/ai_game_player/effect_comparator.py) | `Truth`, `EffectStatus`, `PredicateResult` | 操作前に固定した予測と、操作後の意味付き差分を6状態の決定表で比べる。 | 5: `change_snapshot`, `execution_receipt`, `expected_effect`, `localized_change`, `semantic_change` | - |
 | [`engine`](../src/ai_game_player/engine.py) | `GamePlayerEngine` | 許可候補の判断・信頼性検査・実操作Outcome追跡とJournal保存を管理する | 19: `atomic_json`, `decision_context`, `decision_verifier`, `decision_withheld`, `deferred_trace_append` 他14 | 1: `pipeline` |
+| [`episode_effect_attribution`](../src/ai_game_player/episode_effect_attribution.py) | `AttributionStatus`, `BatchStatus`, `EpisodeKey` | 送信済みの行動列と観測された効果から、効果ごとの候補行動を関連付ける純粋な関数を置く。 | 1: `execution_receipt` | - |
 | [`evaluator`](../src/ai_game_player/evaluator.py) | `ActionEvaluator` | 候補ごとの許可・拒否理由を監査可能な形式で返す | 1: `models` | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`event_journal`](../src/ai_game_player/event_journal.py) | `EventJournalError`, `EventJournalCorruptionError`, `EventJournalClosedError` | access・resource failureとして扱うSQLite primary result codeを列挙する | 1: `experience` | 8: `engine`, `journal_adapters`, `pipeline`, `runtime.retention_adapter`, `runtime.session_composition` 他3 |
 | [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 1: `fusion_context` |
 | [`execution_history`](../src/ai_game_player/execution_history.py) | `ExecutionHistory` | 実行結果を旧JSON互換readerまたはSession Event Journalで管理する | 3: `action_executor`, `atomic_json`, `journal_adapters` | 1: `pipeline` |
 | [`execution_mode`](../src/ai_game_player/execution_mode.py) | - | (責務コメントなし) | - | 1: `app` |
-| [`execution_receipt`](../src/ai_game_player/execution_receipt.py) | `ExecutionReceipt`, `ExecutionObservation` | 実行境界から得た送信事実を元のsnapshot・操作・世代へ固定する | 1: `outcome_models` | 9: `decision_context`, `effect_comparator`, `engine`, `light_execution_projection`, `light_session` 他4 |
+| [`execution_receipt`](../src/ai_game_player/execution_receipt.py) | `ExecutionReceipt`, `ExecutionObservation` | 実行境界から得た送信事実を元のsnapshot・操作・世代へ固定する | 1: `outcome_models` | 10: `decision_context`, `effect_comparator`, `engine`, `episode_effect_attribution`, `light_execution_projection` 他5 |
 | [`expected_effect`](../src/ai_game_player/expected_effect.py) | `ExpectedOperation`, `ExpectedStatus`, `ExpectedPredicate` | 操作前の予測（Before仮説）を、生成後に変えられない ExpectedEffectSnapshot として固定する。 | 1: `change_snapshot` | 1: `effect_comparator` |
 | [`expectimax_search`](../src/ai_game_player/expectimax_search.py) | `SearchFailure`, `SearchCutoff`, `SequenceInfeasible` | 不正な登録model/quality結果を固定codeで拒否する | 7: `belief_contract`, `belief_validation`, `evaluation_quality`, `planning_contract`, `planning_result` 他2 | 1: `planning_worker` |
 | [`experience`](../src/ai_game_player/experience.py) | `ArtifactReference`, `ExperienceProvenance`, `ExperienceEvent` | (責務コメントなし) | - | 19: `artifact_admission`, `artifact_store`, `event_journal`, `experience_reader`, `improvement_path` 他14 |

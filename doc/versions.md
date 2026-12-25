@@ -1,3 +1,6 @@
+## 2026-12-25 共通の積極度(0..100)を各Adapterの更新量・探索幅の上限へ写す純粋な関数を追加（Issue #426）
+
+- `adaptation_aggressiveness.py`で0..100の`AggressivenessSetting`（既定50=Balanced）を検証し、`map_to_bounds`で更新量上限（最大0.3）・証拠数の下限（10以上）・更新間隔・#427の`SearchPlan`へ単調に写す。`AdapterBounds`と`diagnostic`で安全上限を超えない値と写像内容を示す。`SearchPlan.from_aggressiveness`を再利用し式は重複させない。Adapterへの接続、per-game/per-componentの保存（#279）、UI sliderは未実装。値は初期値で、実ゲームでの効果は未確認。[設計](design/issue-426-aggressiveness.md)。
 ## 2026-12-25 既知UIの照合をfingerprint・dHash・未実装SSIM段のcascadeで判定する純粋関数を追加（Issue #403）
 
 - `known_ui_cascade.py`で、4x4明るさfingerprintを下限で除外し、bbox単位のdHash（`PerceptualHasher.hash_region`を追加）で一致・不一致を確定する`KnownUiCascade`を追加した。fingerprintだけでは一致にせず、中間値はSSIM段（未実装）としてundecidedを返す。`UiRecognitionMemory`と既存の判定経路は変えていない。試験は合成画面のみ。同一ゲームfixtureでのprecision/recall、latency、SSIM段は未実施。[設計](design/issue-403-similarity.md)。
@@ -673,3 +676,7 @@ Key acceptance:
 ## 2026-12-25 型付きGoal・Value式DSLの最初のスライス（Issue #762）
 
 - 任意のコードを実行しない型付き式`evaluation_expression`（読込時の型・単位・上限の検査、欠測を0にしない評価）と`config/evaluation_expression_v2.schema.json`を追加した。実行経路・保存・GUIには未接続。区間検査とv1の20 fixture移行は未実装。[設計](design/issue-762-value-dsl.md)。
+## 2026-12-25 遅延・複数行動の効果をepisodeへ関連付ける最初のスライス（Issue #713）
+
+- `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
+- 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
