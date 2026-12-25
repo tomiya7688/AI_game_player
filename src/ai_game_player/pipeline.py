@@ -197,7 +197,9 @@ class DecisionPipeline:
             if event_journal is not None
             else None,
         )
-        self.safety_evaluator = safety_evaluator or ActionSafetyEvaluator()
+        self.safety_evaluator = safety_evaluator or ActionSafetyEvaluator(
+            game=game_directory
+        )
         safety_audit_path = game_directory / "action_safety.json"
         self.safety_audit = ActionSafetyAuditLog(
             safety_audit_path,
@@ -488,19 +490,16 @@ class DecisionPipeline:
             selected.action_id, purpose, reliability_record
         )
         assessment = self.safety_evaluator.evaluate(
-            observation, selected, safety_context
+            observation, selected, safety_context, tuple(candidates)
         )
         self.last_safety_result = assessment
         self.safety_audit.append_evaluation(
             assessment, snapshot_id=snapshot_id, goal=purpose
         )
         if assessment.status == SafetyStatus.BLOCK:
-            self.engine.mark_last_decision_not_executed(
-                f"Action Safety Evaluator blocked action: {selected.action_id}"
-            )
-            raise RuntimeError(
-                f"Action Safety Evaluator blocked action: {selected.action_id}"
-            )
+            reason = f"Action Safety Evaluator blocked action: {selected.action_id}"
+            self.engine.mark_last_decision_not_executed(reason)
+            raise RuntimeError(reason)
         withheld_result = self._evaluate_unknownness(
             observation, selected.action_id, snapshot_id, run_token
         )
@@ -509,7 +508,7 @@ class DecisionPipeline:
         if (
             assessment.requires_verification or assessment.verification_requests
         ) and not self.executor.dry_run:
-            requests = ", ".join(assessment.verification_requests)
+            requests = assessment.request_text(selected)
             self.engine.mark_last_decision_not_executed(
                 f"Action Safety verification required: {requests}"
             )
@@ -582,7 +581,10 @@ class DecisionPipeline:
                     selected.action_id, purpose, fresh_reliability.to_dict()
                 )
                 assessment = self.safety_evaluator.evaluate(
-                    fresh_observation, selected, fresh_safety_context
+                    fresh_observation,
+                    selected,
+                    fresh_safety_context,
+                    tuple(fresh_candidates),
                 )
                 if callable(note_stage):
                     note_stage("safety_end")

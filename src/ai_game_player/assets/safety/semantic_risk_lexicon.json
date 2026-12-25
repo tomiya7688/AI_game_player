@@ -1,0 +1,64 @@
+{
+  "schema": "semantic-risk-lexicon/v1",
+  "risk_phrases": {
+    "irreversible_data_change": [
+      "delete save", "erase save", "wipe save", "overwrite save", "reset save", "delete data", "erase data",
+      "new game overwrite", "initialize", "initialise", "factory reset",
+      "初期化", "セーブ上書き", "上書き保存"
+    ],
+    "session_control": [
+      "quit game", "exit game", "close game", "restart game", "reset game", "return to desktop",
+      "ゲームを終了", "ゲームをやめる", "ゲーム再起動", "再起動", "デスクトップに戻る"
+    ],
+    "transaction": [
+      "confirm purchase", "real money", "spend currency", "buy with", "paid purchase",
+      "有償購入", "有料購入", "購入を確定", "課金", "通貨を消費"
+    ]
+  },
+  "risk_combinations": {
+    "irreversible_data_change": [
+      [["削除", "消去", "消す", "初期化", "リセット", "上書き"], ["セーブ", "データ", "記録", "進行状況", "冒険の書"]]
+    ]
+  },
+  "system_key_phrases": ["alt+f4", "alt f4", "ctrl+alt+delete", "ctrl alt delete", "windows key", "win+"],
+  "irreversible_session_words": ["quit", "close", "終了"],
+  "ambiguous_words": [
+    "delete", "remove", "erase", "wipe", "reset", "clear", "format", "overwrite", "discard", "destroy", "sell",
+    "buy", "purchase", "pay", "spend", "confirm", "ok", "okay", "yes", "decide", "accept", "exit", "quit", "close",
+    "restart", "new game"
+  ],
+  "ambiguous_fragments": [
+    "削除", "消去", "消す", "破棄", "リセット", "上書き", "売る", "購入", "買う", "支払", "確定", "決定", "はい",
+    "承諾", "同意", "終了", "ニューゲーム", "はじめから", "最初から"
+  ],
+  "benign_words": [
+    "continue", "start", "play", "resume", "load", "open", "door", "outside", "wait", "next", "back", "skip",
+    "cancel", "pause", "menu", "map", "inventory", "options", "settings", "help", "attack", "defend", "move",
+    "talk", "look", "game", "slot", "left", "right", "up", "down", "move", "score", "the", "a", "an", "to", "and"
+  ],
+  "benign_labels": [
+    "続ける", "つづける", "続きから", "つづきから", "はじめる", "スタート", "開始", "再開", "戻る", "もどる",
+    "次へ", "設定", "オプション", "ヘルプ", "キャンセル", "メニュー", "マップ", "持ち物", "話す", "調べる",
+    "攻撃", "防御"
+  ],
+  "generic_labels": [
+    "region", "button", "icon", "text", "image", "ui", "element", "panel", "control", "unknown"
+  ],
+  "dialog_controls": [
+    "はい", "いいえ", "ok", "okay", "yes", "no", "cancel", "confirm", "accept",
+    "キャンセル", "確定", "決定", "承諾", "同意", "やめる"
+  ],
+  "sentence_marks": [
+    "?", "？", "!", "！", "。", ".", "…", "ますか", "ですか", "ます", "です", "ません", "ください",
+    "よろしい", "しますか", "are you sure", "do you", "will "
+  ],
+  "question_marks": [
+    "?", "？", "ますか", "ですか", "よろしい", "are you sure", "do you"
+  ],
+  "goal_terms": {
+    "irreversible_data_change": ["delete save", "erase save", "reset save", "start over", "new game"],
+    "session_control": ["quit game", "exit game", "close game", "restart game", "reset game", "stop playing"],
+    "transaction": ["purchase", "buy", "spend", "shop"],
+    "system_control": ["close game", "switch window", "operating system", "desktop"]
+  }
+}

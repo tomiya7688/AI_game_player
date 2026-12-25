@@ -35,15 +35,13 @@ classDiagram
     }
     class ActionSafetyResult {
         +__post_init__()
+        +request_text()
         +to_dict()
     }
     class ActionSafetyEvaluator {
         +__init__()
         +evaluate()
-        +_normalize()
-        +_contains()
         +_risk_level()
-        +_goal_supports()
     }
     class ActionSafetyAuditLog {
         +__init__()
@@ -3367,6 +3365,30 @@ classDiagram
     class SemanticChangeBatch {
     }
     class _Side {
+    }
+    class RiskSignal {
+        +__post_init__()
+    }
+    Protocol <|-- SemanticRiskEscalator
+    class SemanticRiskEscalator {
+        +assess()
+    }
+    class SemanticRiskLexicon {
+        +load()
+        +extended()
+        +categories()
+        +ends_session()
+        +goal_supports()
+        +is_question()
+        +prose_lines()
+        +label_state()
+    }
+    class SemanticRiskAssessment {
+        +categories()
+    }
+    class SemanticRiskAdapter {
+        +__init__()
+        +assess()
     }
     Exception <|-- _Abort
     class _Abort {

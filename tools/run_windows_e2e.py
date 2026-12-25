@@ -8,6 +8,7 @@ import uuid
 from contextlib import ExitStack
 from pathlib import Path
 
+from ai_game_player.action_safety import ActionSafetyEvaluator
 from ai_game_player.cross_process_lock import cross_process_file_lock
 from ai_game_player.e2e_runner import run_continuous_e2e
 from ai_game_player.frame_analyzer import FrameAnalyzer
@@ -15,6 +16,7 @@ from ai_game_player.models import ActionCandidate, ScreenObservation
 from ai_game_player.pipeline import DecisionPipeline
 from ai_game_player.provider import RuleProvider
 from ai_game_player.screen_capture import WindowsScreenCapture
+from ai_game_player.semantic_risk import SemanticRiskAdapter, SemanticRiskLexicon
 from ai_game_player.window_selector import WindowInfo, WindowsWindowSelector
 
 
@@ -25,6 +27,17 @@ SAMPLE_CONTROL_ASPECT_RATIO_RELATIVE_TOLERANCE = 0.12
 DEFAULT_RUNS_DIRECTORY = Path("build/e2e/runs")
 # 同じ状態ファイルを別実行が使っている時に待つ秒数です。待ち切れば即失敗します。
 STATE_LOCK_WAIT_SECONDS = 0.05
+
+
+# {
+#   "責務": "sample_safety_evaluator: サンプルゲーム固有の安全語を足したSafety評価器を作る",
+#   "処理": ["サンプルゲームのProfileとしてadvanceを同梱辞書へ追加する"],
+#   "引数": [],
+#   "戻り値": ["ActionSafetyEvaluator: サンプルゲーム用の評価器"]
+# }
+def sample_safety_evaluator() -> ActionSafetyEvaluator:
+    lexicon = SemanticRiskLexicon.load().extended(benign_words=("advance",))
+    return ActionSafetyEvaluator(semantic_adapter=SemanticRiskAdapter(lexicon))
 
 
 # {
@@ -435,6 +448,7 @@ def run_sample_session(
             window_handle=handle,
             window_process_id=window.process_id,
             input_mode="mouse",
+            safety_evaluator=sample_safety_evaluator(),
         )
         # Live input starts SAFE_IDLE by design. E2E must model the user's explicit Start/re-arm action.
         pipeline.rearm_safety()
