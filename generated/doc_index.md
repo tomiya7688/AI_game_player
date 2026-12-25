@@ -115,6 +115,7 @@
 | [`doc/design/issue-391-timed-keys.md`](../doc/design/issue-391-timed-keys.md) | Issue 391 キー入力を時間構造つきで実行する | これまでのWindowsInputExecutorは、hold_secondsが無いとキーを押した直後に離していました。 | #388 | 2026-12-24 |
 | [`doc/design/issue-392-click-target.md`](../doc/design/issue-392-click-target.md) | Issue 392 クリック候補を操作可能領域として扱う Click Target Resolver（最初のスライス） | ボタンを認識した後に、機械的に矩形中央を押すのではなく、領域の内側の安全な位置を一点選ぶ土台を作る。 | - | - |
 | [`doc/design/issue-401-fitts-timing.md`](../doc/design/issue-401-fitts-timing.md) | Issue 401 Fitts-law Movement Timing（距離と対象の有効幅から移動時間を決める） | マウス移動の時間を、距離 D と移動方向に沿った対象の有効幅 W から Fitts の式 MT = a + b log2(1 + D / W) で決められるようにします。 | #388 | 2026-12-25 |
+| [`doc/design/issue-402-target-stabilizer.md`](../doc/design/issue-402-target-stabilizer.md) | Issue 402 Temporal Target Stabilizer（追跡器の最初のスライス） | 対応付け（update）: | - | - |
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
