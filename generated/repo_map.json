@@ -56624,7 +56624,7 @@
       "module": "ai_game_player.friend_message",
       "path": "src/ai_game_player/friend_message.py",
       "source_location": {
-        "end_line": 463,
+        "end_line": 470,
         "start_line": 1
       },
       "symbols": [
@@ -56698,8 +56698,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 62,
-            "start_line": 58
+            "end_line": 63,
+            "start_line": 59
           }
         },
         {
@@ -56721,8 +56721,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 69
+            "end_line": 74,
+            "start_line": 71
           }
         },
         {
@@ -56744,8 +56744,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 84,
-            "start_line": 79
+            "end_line": 87,
+            "start_line": 82
           }
         },
         {
@@ -56767,8 +56767,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 95,
-            "start_line": 91
+            "end_line": 99,
+            "start_line": 95
           }
         },
         {
@@ -56790,8 +56790,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 103,
-            "start_line": 102
+            "end_line": 108,
+            "start_line": 107
           }
         },
         {
@@ -56813,8 +56813,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 113,
-            "start_line": 110
+            "end_line": 119,
+            "start_line": 116
           }
         },
         {
@@ -56836,8 +56836,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 123,
-            "start_line": 120
+            "end_line": 130,
+            "start_line": 127
           }
         },
         {
@@ -56871,8 +56871,8 @@
           "signature": "(value: object, enum_cls: type[Enum], reason: str) -> Enum",
           "source_location": {
             "column": 0,
-            "end_line": 135,
-            "start_line": 132
+            "end_line": 142,
+            "start_line": 139
           }
         },
         {
@@ -56900,8 +56900,8 @@
           "signature": "(value: object, max_chars: int) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 147,
-            "start_line": 144
+            "end_line": 154,
+            "start_line": 151
           }
         },
         {
@@ -56941,8 +56941,8 @@
           "signature": "(value: object, low: int, high: int, reason: str) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 161,
-            "start_line": 156
+            "end_line": 168,
+            "start_line": 163
           }
         },
         {
@@ -56964,8 +56964,8 @@
           "signature": "(value: object) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 171,
-            "start_line": 170
+            "end_line": 178,
+            "start_line": 177
           }
         },
         {
@@ -57005,8 +57005,8 @@
           "signature": "(value: object, max_chars: int, reason: str, unique: bool) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 192,
-            "start_line": 180
+            "end_line": 199,
+            "start_line": 187
           }
         },
         {
@@ -57027,8 +57027,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 238,
-            "start_line": 201
+            "end_line": 245,
+            "start_line": 208
           }
         },
         {
@@ -57050,8 +57050,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 228,
-            "start_line": 217
+            "end_line": 235,
+            "start_line": 224
           }
         },
         {
@@ -57075,8 +57075,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 238,
-            "start_line": 237
+            "end_line": 245,
+            "start_line": 244
           }
         },
         {
@@ -57097,8 +57097,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 304,
-            "start_line": 247
+            "end_line": 311,
+            "start_line": 254
           }
         },
         {
@@ -57120,8 +57120,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 304,
-            "start_line": 269
+            "end_line": 311,
+            "start_line": 276
           }
         },
         {
@@ -57142,8 +57142,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 339,
-            "start_line": 313
+            "end_line": 346,
+            "start_line": 320
           }
         },
         {
@@ -57165,8 +57165,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 339,
-            "start_line": 326
+            "end_line": 346,
+            "start_line": 333
           }
         },
         {
@@ -57187,8 +57187,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 372,
-            "start_line": 348
+            "end_line": 379,
+            "start_line": 355
           }
         },
         {
@@ -57210,8 +57210,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 372,
-            "start_line": 362
+            "end_line": 379,
+            "start_line": 369
           }
         },
         {
@@ -57293,8 +57293,8 @@
           "signature": "(message: FriendMessage, *, offer_id: str, offer_kind: OfferKind, summary: str, target_refs: tuple[str, ...] | list[str] = …, constraints: tuple[str, ...] | list[str] = …, stop_timing: StopTiming | None = …, confidence: float, now_ms: int, ttl_ms: int, scene_generation: int) -> PlayerGoalOffer",
           "source_location": {
             "column": 0,
-            "end_line": 412,
-            "start_line": 381
+            "end_line": 419,
+            "start_line": 388
           }
         },
         {
@@ -57334,8 +57334,8 @@
           "signature": "(offer: PlayerGoalOffer, disposition: PlayerDisposition, *, now_ms: int, current_scene_generation: int) -> PlayerDisposition",
           "source_location": {
             "column": 0,
-            "end_line": 441,
-            "start_line": 421
+            "end_line": 448,
+            "start_line": 428
           }
         },
         {
@@ -57363,8 +57363,8 @@
           "signature": "(expires_at_ms: int, now_ms: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 451,
-            "start_line": 450
+            "end_line": 458,
+            "start_line": 457
           }
         },
         {
@@ -57386,8 +57386,8 @@
           "signature": "(pending_count: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 463,
-            "start_line": 460
+            "end_line": 470,
+            "start_line": 467
           }
         }
       ]
@@ -227630,7 +227630,7 @@
       "module": "tests.test_friend_message",
       "path": "tests/test_friend_message.py",
       "source_location": {
-        "end_line": 371,
+        "end_line": 387,
         "start_line": 1
       },
       "symbols": [
@@ -227659,8 +227659,8 @@
           "signature": "(text: str = …, **overrides) -> FriendMessage",
           "source_location": {
             "column": 0,
-            "end_line": 43,
-            "start_line": 32
+            "end_line": 49,
+            "start_line": 38
           }
         },
         {
@@ -227688,8 +227688,8 @@
           "signature": "(message: FriendMessage | None = …, **overrides) -> PlayerGoalOffer",
           "source_location": {
             "column": 0,
-            "end_line": 59,
-            "start_line": 46
+            "end_line": 71,
+            "start_line": 58
           }
         },
         {
@@ -227710,8 +227710,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 367,
-            "start_line": 62
+            "end_line": 383,
+            "start_line": 78
           }
         },
         {
@@ -227733,8 +227733,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 90,
-            "start_line": 63
+            "end_line": 106,
+            "start_line": 79
           }
         },
         {
@@ -227756,8 +227756,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 92
+            "end_line": 113,
+            "start_line": 108
           }
         },
         {
@@ -227779,8 +227779,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 108,
-            "start_line": 99
+            "end_line": 124,
+            "start_line": 115
           }
         },
         {
@@ -227802,8 +227802,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 110
+            "end_line": 132,
+            "start_line": 126
           }
         },
         {
@@ -227825,8 +227825,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 151,
-            "start_line": 118
+            "end_line": 167,
+            "start_line": 134
           }
         },
         {
@@ -227848,8 +227848,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 153
+            "end_line": 205,
+            "start_line": 169
           }
         },
         {
@@ -227871,8 +227871,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 212,
-            "start_line": 191
+            "end_line": 228,
+            "start_line": 207
           }
         },
         {
@@ -227894,8 +227894,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 252,
-            "start_line": 214
+            "end_line": 268,
+            "start_line": 230
           }
         },
         {
@@ -227917,8 +227917,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 260,
-            "start_line": 254
+            "end_line": 276,
+            "start_line": 270
           }
         },
         {
@@ -227940,8 +227940,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 266,
-            "start_line": 262
+            "end_line": 282,
+            "start_line": 278
           }
         },
         {
@@ -227963,8 +227963,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 284,
-            "start_line": 268
+            "end_line": 300,
+            "start_line": 284
           }
         },
         {
@@ -227986,8 +227986,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 298,
-            "start_line": 286
+            "end_line": 314,
+            "start_line": 302
           }
         },
         {
@@ -228009,8 +228009,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 300
+            "end_line": 328,
+            "start_line": 316
           }
         },
         {
@@ -228032,8 +228032,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 314
+            "end_line": 345,
+            "start_line": 330
           }
         },
         {
@@ -228055,8 +228055,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 347,
-            "start_line": 331
+            "end_line": 363,
+            "start_line": 347
           }
         },
         {
@@ -228078,8 +228078,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 355,
-            "start_line": 349
+            "end_line": 371,
+            "start_line": 365
           }
         },
         {
@@ -228101,8 +228101,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 367,
-            "start_line": 357
+            "end_line": 383,
+            "start_line": 373
           }
         }
       ]
