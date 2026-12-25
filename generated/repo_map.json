@@ -415665,8 +415665,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 349,
-            "start_line": 343
+            "end_line": 343,
+            "start_line": 337
           }
         },
         {
@@ -415688,8 +415688,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 354,
-            "start_line": 351
+            "end_line": 348,
+            "start_line": 345
           }
         },
         {
@@ -415711,8 +415711,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 359,
-            "start_line": 356
+            "end_line": 353,
+            "start_line": 350
           }
         },
         {

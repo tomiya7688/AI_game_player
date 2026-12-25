@@ -334,12 +334,6 @@ class TestRecord(unittest.TestCase):
         tampered["moves"][0]["move"] = "z9"
         self._assert_record_error(tampered, "schema")
 
-    # {
-    #   "責務": "棋譜の再検証が指定の種類の誤りで拒否することを確かめる",
-    #   "処理": ["棋譜を再生する", "RecordErrorのcodeを比べる"],
-    #   "引数": {"record": "改ざんした棋譜", "code": "期待する誤りの種類"},
-    #   "戻り値": []
-    # }
     def test_result_count_types_are_checked(self) -> None:
         # 結果の数は整数だけ受理する。false や 0.0 は値が同じでも拒否する。
         for field, value in (("move_count", False), ("black_count", 32.0)):
@@ -358,6 +352,12 @@ class TestRecord(unittest.TestCase):
             ref.from_text("[" * 100000)
         self.assertEqual(ctx.exception.code, "json")
 
+    # {
+    #   "責務": "棋譜の再検証が指定の種類の誤りで拒否することを確かめる",
+    #   "処理": ["棋譜を再生する", "RecordErrorのcodeを比べる"],
+    #   "引数": {"record": "改ざんした棋譜", "code": "期待する誤りの種類"},
+    #   "戻り値": []
+    # }
     def _assert_record_error(self, record: dict, code: str) -> None:
         with self.assertRaises(RecordError) as ctx:
             ref.replay(record)
