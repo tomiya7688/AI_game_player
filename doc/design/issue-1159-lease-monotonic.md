@@ -53,6 +53,12 @@ journalの `timestamp` は人が読む記録なので、壁時計のままです
 
 heartbeat診断の `*_unix_seconds` 項目は、名前を互換のため残し、値は `fail_safe_clock()` の秒です。
 
+診断の余裕は、期限と、更新から保存完了までの経過時間の差で求めます。
+経過時間は、Linuxでは `CLOCK_BOOTTIME` で測り、休止中の時間を含めます。
+Windowsなど `CLOCK_BOOTTIME` の無いOSは `time.monotonic_ns()` のままです。
+Windowsでこの値が休止中の時間を含むかは未確認のため、休止をまたぐ更新では余裕が過大になる可能性があります。
+影響は診断値だけで、停止判定には使いません。
+
 ## 対象外
 
 - 観測時刻をframe取得時刻にする件（後続）と #794。

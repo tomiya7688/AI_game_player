@@ -12,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from ai_game_player import fail_safe_runtime
+from ai_game_player import fail_safe_runtime, heartbeat_diagnostic
 from ai_game_player.fail_safe_runtime import (
     AtomicJsonStore,
     FailSafeRuntime,
@@ -162,6 +162,34 @@ class LeaseClockTests(unittest.TestCase):
         self.clocks.wall -= 3600.0
         self.assertEqual(self.watch_once()["state"], FailSafeState.ACTIVE.value)
         self.assertEqual(self.released, [65])
+
+
+# {
+#   "責務": "heartbeat診断の余裕計算がlease期限と同じく休止中の時間を含むことを確認する",
+#   "フィールド": "なし"
+# }
+class DiagnosticMarginClockTests(unittest.TestCase):
+    def test_margin_includes_suspend_on_boottime_platform(self) -> None:
+        now = {"boot": 0, "mono": 0}
+        fake_time = SimpleNamespace(
+            CLOCK_BOOTTIME=7,
+            clock_gettime_ns=lambda clock_id: now["boot"],
+            monotonic_ns=lambda: now["mono"],
+        )
+        with patch.object(heartbeat_diagnostic, "time", fake_time):
+            recorder = heartbeat_diagnostic.HeartbeatDiagnostics()
+            # 2回目の更新から書込完了までに、20msの書込と5秒の休止が入る。
+            for renewed, suspend_ns in ((1000.0, 0), (1000.3, 5_000_000_000)):
+                row = recorder.begin()
+                recorder.mark(row, "renewal_mono_ns")
+                recorder.renewal(row, renewed, renewed + 0.75)
+                now["mono"] += 20_000_000
+                now["boot"] += 20_000_000 + suspend_ns
+                recorder.mark(row, "lease_write_finished_mono_ns")
+                recorder.finish(row, "renewed")
+            summary = recorder.summary()
+        self.assertAlmostEqual(summary["margin_ms_min"], -4570.0, places=1)
+        self.assertEqual(summary["negative_margin_count"], 1)
 
 
 # {

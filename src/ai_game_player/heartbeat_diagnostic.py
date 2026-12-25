@@ -33,12 +33,16 @@ _SUMMARY_SAMPLES = 2048
 
 
 # {
-#   責務: [_sample_monotonic_ns: 診断専用の同一process内monotonic nsを取得する]
-#   引数: [なし] 戻り値: [int: 診断用時刻。leaseのUnix時計とは比較しない]
+#   責務: [_sample_monotonic_ns: 診断専用の経過時刻nsをlease期限と同じく休止込みで取得する]
+#   引数: [なし] 戻り値: [int: 診断用時刻。差分だけを使い、leaseの時刻そのものとは比較しない]
+#   処理: [CLOCK_BOOTTIMEがあれば使う。無いOSはmonotonic_ns（Windowsの休止中の扱いは未確認）]
 #   エラー: [時計取得の失敗は呼出元markが隔離し、入力許可へ使用しない]
 # }
 def _sample_monotonic_ns() -> int:
-    return time.monotonic_ns()
+    clock_id = getattr(time, "CLOCK_BOOTTIME", None)
+    if clock_id is None:
+        return time.monotonic_ns()
+    return time.clock_gettime_ns(clock_id)
 
 
 # {
