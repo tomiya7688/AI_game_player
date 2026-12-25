@@ -29,6 +29,12 @@ MODULE_PATH = (
 )
 
 
+# {
+#   "責務": "有効な友達の発言を作る試験用の補助関数",
+#   "処理": "認証済みのChat由来の既定値を作り、上書き指定を反映して FriendMessage を生成する",
+#   "引数": "text: 発言本文（既定は「止まって」）, overrides: 個別に上書きする項目",
+#   "戻り値": "FriendMessage: 検証済みの友達の発言"
+# }
 def _message(text: str = "止まって", **overrides) -> FriendMessage:
     values = {
         "message_id": "msg-1",
@@ -43,6 +49,12 @@ def _message(text: str = "止まって", **overrides) -> FriendMessage:
     return FriendMessage(**values)
 
 
+# {
+#   "責務": "有効なPlayer提案を作る試験用の補助関数",
+#   "処理": "既定値を作り、上書き指定を反映して発言から提案を生成する",
+#   "引数": "message: 元の発言（省略時は既定の発言）, overrides: 個別に上書きする項目",
+#   "戻り値": "PlayerGoalOffer: 権限を持たない提案"
+# }
 def _offer(message: FriendMessage | None = None, **overrides) -> PlayerGoalOffer:
     message = message or _message()
     values = {
@@ -59,6 +71,10 @@ def _offer(message: FriendMessage | None = None, **overrides) -> PlayerGoalOffer
     return offer_from_friend_message(message, **values)
 
 
+# {
+#   "責務": "友達の発言・Player提案・ホスト制御の契約（Issue #536）の受入条件を検証する",
+#   "フィールド": "なし（試験メソッドのみを持つ）"
+# }
 class FriendMessageContractTest(unittest.TestCase):
     def test_offer_kinds_are_separate_and_each_is_representable(self):
         stop = _offer()
