@@ -1,4 +1,6 @@
-## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
+## 2026-12-25 友達の発言・Player提案・Playerの採否・ホスト制御の版付き型とTTL契約を追加（Issue #536）
+
+- `friend_message.py` に、認証済みの友達の発言（`FriendMessage`）、Playerへの提案（`PlayerGoalOffer`、権限は常に `NONE`）、Playerの採否（`PlayerDisposition`）、ホスト制御（`HostControlIntent`）を追加した。Chat由来の発言からホスト制御は作れず、ゲーム内文字列の出所は拒否する。TTL・文字数・項目数・未処理件数の上限と拒否理由（`FriendMessageError.reason`）を定めた。Goal・TaskQueue・停止機構・Chat入力は変更していない。自然文の解釈、Playerの採否判断（#843）、停止タイミングの実行（#438）は未実装。[設計](design/issue-536-friend-message.md)。
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
 ## 2026-12-25 共通の積極度(0..100)を各Adapterの更新量・探索幅の上限へ写す純粋な関数を追加（Issue #426）

@@ -76,7 +76,7 @@ Issue #536 の仕様修正（2026-11-07）により、旧名 `UserCommand` / `Ta
 
 ## 失敗時の扱い
 
-- すべての拒否は `FriendMessageError`（`ValueError` の派生）で、`reason` に次のいずれかを入れる: `untrusted_provenance`、`unauthenticated`、`invalid_text`、`invalid_ttl`、`invalid_target`、`too_many_items`、`too_many_pending`、`expired`、`stale_scene`、`unknown_offer`、`invalid_timing`、`invalid_decision`。
+- すべての拒否は `FriendMessageError`（`ValueError` の派生）で、`reason` に次のいずれかを入れる: `untrusted_provenance`、`unauthenticated`、`invalid_text`、`invalid_ttl`、`invalid_time`、`invalid_target`、`invalid_confidence`、`invalid_timing`、`invalid_decision`、`invalid_schema`、`too_many_items`、`too_many_pending`、`expired`、`stale_scene`、`unknown_offer`。
 - 拒否された入力は提案を作らない。部分的に作られた値を残さない。
 - 不明・曖昧な入力（種類が列挙にない、時刻が不正など）は推測せず拒否する。
 
