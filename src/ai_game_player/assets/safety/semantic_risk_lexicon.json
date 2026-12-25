@@ -41,6 +41,9 @@
     "次へ", "設定", "オプション", "ヘルプ", "キャンセル", "メニュー", "マップ", "持ち物", "話す", "調べる",
     "攻撃", "防御"
   ],
+  "generic_labels": [
+    "region", "button", "icon", "text", "image", "ui", "element", "panel", "control", "unknown"
+  ],
   "goal_terms": {
     "irreversible_data_change": ["delete save", "erase save", "reset save", "start over", "new game"],
     "session_control": ["quit game", "exit game", "close game", "restart game", "reset game", "stop playing"],

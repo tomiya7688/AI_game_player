@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from ai_game_player.journal_adapters import LegacyEventAdapter
 from ai_game_player.models import ActionCandidate, ScreenObservation
+from ai_game_player.safety_vocabulary import load_approvals
 from ai_game_player.semantic_risk import RiskSignal, SemanticRiskAdapter, normalize
 
 # 危険分類ごとの (risk_scoreの下限, blast_radius, target_scope, 根拠の説明, 追加確認)。
@@ -186,6 +187,20 @@ class ActionSafetyResult:
             raise ValueError("SAFE result cannot require verification")
 
     # {
+    #   "責務": "request_text: 停止理由の確認事項を作り、意味が不明な場合は許可に必要な対象も示す",
+    #   "処理": ["確認事項を連結し、意味不明の場合はaction_idと表示を添える"],
+    #   "引数": ["candidate: 評価した操作候補"],
+    #   "戻り値": ["str: 停止理由の説明"]
+    # }
+    def request_text(self, candidate: ActionCandidate) -> str:
+        text = ", ".join(self.verification_requests)
+        if "identify_action_semantics" in self.verification_requests:
+            text += (
+                f" (action_id={candidate.action_id!r}, label={candidate.label[:80]!r})"
+            )
+        return text
+
+    # {
     #   責務: [
     #     to_dict: 安全評価と候補選択の信頼性を混ぜずに、ログへ保存できる辞書へ変換する
     #   ]
@@ -236,12 +251,13 @@ class ActionSafetyEvaluator:
     #   "責務": "__init__: 危険点数の境界と意味リスクの分類器を設定する",
     #   "処理": [
     #     "境界を検証する",
-    #     "分類器が未指定なら同梱辞書の分類器を作る"
+    #     "分類器が未指定なら同梱辞書の分類器を作り、ゲームの利用者許可を読む"
     #   ],
     #   "引数": [
     #     "suspicious_threshold: SUSPICIOUSを始める点数",
     #     "high_risk_threshold: 高リスクの点数",
-    #     "semantic_adapter: 意味リスクの分類器"
+    #     "semantic_adapter: 意味リスクの分類器",
+    #     "game: 利用者の許可設定を読むゲームディレクトリ"
     #   ],
     #   "戻り値": [],
     #   "エラー": [
@@ -253,6 +269,7 @@ class ActionSafetyEvaluator:
         suspicious_threshold: float = 0.45,
         high_risk_threshold: float = 0.65,
         semantic_adapter: SemanticRiskAdapter | None = None,
+        game: Path | None = None,
     ) -> None:
         if not 0.0 <= suspicious_threshold <= high_risk_threshold <= 1.0:
             raise ValueError(
@@ -260,7 +277,9 @@ class ActionSafetyEvaluator:
             )
         self.suspicious_threshold = suspicious_threshold
         self.high_risk_threshold = high_risk_threshold
-        self.semantic_adapter = semantic_adapter or SemanticRiskAdapter()
+        self.semantic_adapter = semantic_adapter or SemanticRiskAdapter(
+            approvals=load_approvals(game) if game else frozenset()
+        )
 
     # {
     #   "責務": "evaluate: 操作候補を検査し、安全判定と追加確認事項を返す",
@@ -423,12 +442,21 @@ class ActionSafetyEvaluator:
                 "semantic_unknown",
                 "warning",
                 0.3,
-                f"action meaning could not be determined: {semantic.unresolved}",
+                f"action meaning could not be determined: {semantic.unresolved}"
+                f" (label={candidate.label[:200]!r})",
                 "semantic_risk/lexicon",
             )
             risk_score = max(risk_score, self.suspicious_threshold, 0.5)
             verification.extend(
                 ("identify_action_semantics", "independent_safety_evidence")
+            )
+        if semantic.user_approved:
+            add(
+                "semantic_user_approval",
+                "info",
+                1.0,
+                f"user approved label={candidate.label[:200]!r} for this game",
+                "semantic_risk/user_profile",
             )
         if semantic.escalation_failed:
             add(

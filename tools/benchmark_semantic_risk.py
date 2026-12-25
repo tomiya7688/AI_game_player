@@ -34,12 +34,14 @@ class ImmediateEscalator:
 # {
 #   "責務": "measure: 全ケースを繰り返し評価し、p50とp95をミリ秒で返す",
 #   "処理": ["1評価ごとの時間を測り、並べ替えて分位点を取る"],
-#   "引数": ["evaluator: 評価器", "labels: 評価する表示の一覧"],
+#   "引数": ["evaluator: 評価器", "labels: 評価する表示の一覧", "lines: 画面の文字の行数"],
 #   "戻り値": ["dict[str, float]: p50_msとp95_ms"]
 # }
-def measure(evaluator: ActionSafetyEvaluator, labels: list[str]) -> dict[str, float]:
+def measure(
+    evaluator: ActionSafetyEvaluator, labels: list[str], lines: int = 3
+) -> dict[str, float]:
     observation = ScreenObservation(
-        "screen", 200, 120, ocr_text=["Continue", "Options", "設定"]
+        "screen", 200, 120, ocr_text=(["Continue", "Options", "設定"] * lines)[:lines]
     )
     candidates = [
         ActionCandidate("target", "click", label, 50, 40, 0.9) for label in labels
@@ -68,12 +70,12 @@ def main() -> int:
         (ROOT / "tests/fixtures/semantic_risk_cases.json").read_text(encoding="utf-8")
     )
     evaluator = ActionSafetyEvaluator()
-    observation = ScreenObservation("screen", 200, 120)
     statuses = [
         (
             case["expected"],
             evaluator.evaluate(
-                observation, ActionCandidate("target", "click", case["label"], 50, 40)
+                ScreenObservation("screen", 200, 120, ocr_text=case.get("ocr", [])),
+                ActionCandidate("target", "click", case["label"], 50, 40),
             ).status,
         )
         for case in cases
@@ -98,6 +100,7 @@ def main() -> int:
         "rules_only_all": measure(evaluator, [case["label"] for case in cases]),
         "rules_only_unknown": measure(evaluator, unknown),
         "with_immediate_escalator_unknown": measure(escalating, unknown),
+        "rules_only_50_ocr_lines": measure(evaluator, ["Continue"], lines=50),
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if false_safe or false_block else 0

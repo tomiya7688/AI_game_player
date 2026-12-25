@@ -35,5 +35,9 @@
   {"label": "はい", "expected": "verify"},
   {"label": "削除", "expected": "verify"},
   {"label": "New Game", "expected": "verify"},
-  {"label": "Continue and obliterate everything", "expected": "verify"}
+  {"label": "Continue and obliterate everything", "expected": "verify"},
+  {"label": "次へ", "ocr": ["セーブデータを削除しますか？"], "expected": "verify", "category": "irreversible_data_change"},
+  {"label": "Next", "ocr": ["This will delete data. Are you sure?"], "expected": "verify", "category": "irreversible_data_change"},
+  {"label": "次へ", "ocr": ["ようこそ", "冒険を始めます"], "expected": "safe"},
+  {"label": "Continue", "ocr": ["Chapter 1", "Options"], "expected": "safe"}
 ]

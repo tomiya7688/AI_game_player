@@ -197,7 +197,9 @@ class DecisionPipeline:
             if event_journal is not None
             else None,
         )
-        self.safety_evaluator = safety_evaluator or ActionSafetyEvaluator()
+        self.safety_evaluator = safety_evaluator or ActionSafetyEvaluator(
+            game=game_directory
+        )
         safety_audit_path = game_directory / "action_safety.json"
         self.safety_audit = ActionSafetyAuditLog(
             safety_audit_path,
@@ -509,7 +511,7 @@ class DecisionPipeline:
         if (
             assessment.requires_verification or assessment.verification_requests
         ) and not self.executor.dry_run:
-            requests = ", ".join(assessment.verification_requests)
+            requests = assessment.request_text(selected)
             self.engine.mark_last_decision_not_executed(
                 f"Action Safety verification required: {requests}"
             )

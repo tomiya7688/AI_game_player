@@ -3,6 +3,7 @@
 import json
 import unicodedata
 from dataclasses import dataclass, replace
+from itertools import islice
 from math import isfinite
 from pathlib import Path
 from typing import Any, Protocol
@@ -34,7 +35,9 @@ DEFAULT_LEXICON_PATH = (
 LEXICON_CONFIDENCE = 0.6
 BENIGN_SIGNAL_CONFIDENCE = 0.9
 MAX_LABEL_LENGTH = 200
-MAX_OCR_LINES = 200
+# OCRの上限。実画面では届かない大きさにし、超えた場合は安全と確定しない。
+MAX_OCR_LINES = 1000
+MAX_OCR_LINE_LENGTH = 1000
 MAX_SIGNALS = 32
 _PUNCTUATION = str.maketrans(
     {character: " " for character in ".,!?:;/…。、「」『』[]()<>{}'\"・"}
@@ -76,6 +79,72 @@ def _contains(text: str, terms: tuple[str, ...]) -> bool:
         or (not term.isascii() and _compact(term) in compact)
         for term in terms
     )
+
+
+# {
+#   "責務": "_is_terms: 値が空でない文字列だけの非空の一覧かを調べる",
+#   "処理": ["型と各要素を確かめる"],
+#   "引数": ["value: 辞書の項目"],
+#   "戻り値": ["bool: 条件を満たす場合True"]
+# }
+def _is_terms(value: object) -> bool:
+    return (
+        isinstance(value, list)
+        and bool(value)
+        and all(isinstance(term, str) and term.strip() for term in value)
+    )
+
+
+# {
+#   "責務": "_validate: 辞書の内部の型と分類名を調べ、不正なら拒否する",
+#   "処理": ["分類ごとの語句、組み合わせ、各語句一覧を確かめる"],
+#   "引数": ["data: 読み込んだJSON"],
+#   "戻り値": []
+# }
+def _validate(data: object) -> None:
+    lists = (
+        "system_key_phrases",
+        "irreversible_session_words",
+        "ambiguous_words",
+        "ambiguous_fragments",
+        "benign_words",
+        "benign_labels",
+        "generic_labels",
+    )
+    mappings = ("risk_phrases", "risk_combinations", "goal_terms")
+    if (
+        not isinstance(data, dict)
+        or data.get("schema") != "semantic-risk-lexicon/v1"
+        or any(not _is_terms(data.get(key)) for key in lists)
+        or any(
+            not isinstance(data.get(key), dict)
+            or not data[key]
+            or not set(data[key]) <= set(RISK_CATEGORIES)
+            for key in mappings
+        )
+        or not all(map(_is_terms, data["risk_phrases"].values()))
+        or not all(map(_is_terms, data["goal_terms"].values()))
+        or not all(
+            isinstance(combinations, list)
+            and combinations
+            and all(
+                isinstance(pair, list) and len(pair) == 2 and all(map(_is_terms, pair))
+                for pair in combinations
+            )
+            for combinations in data["risk_combinations"].values()
+        )
+    ):
+        raise ValueError("invalid semantic risk lexicon")
+
+
+# {
+#   "責務": "approval_key: 許可の照合に使う表示の正規形を返す",
+#   "処理": ["NFKC正規化して大小文字と区切りを揃える"],
+#   "引数": ["label: 画面の表示"],
+#   "戻り値": ["str: 正規化した表示"]
+# }
+def approval_key(label: str) -> str:
+    return normalize(unicodedata.normalize("NFKC", label))
 
 
 # {
@@ -136,31 +205,15 @@ class SemanticRiskLexicon:
     data: dict[str, Any]
 
     # {
-    #   "責務": "load: 辞書を読み、必要な項目が欠けていれば拒否する",
-    #   "処理": ["UTF-8のJSONを読み、schemaと各項目の非空を確かめる"],
+    #   "責務": "load: 辞書を読み、項目の欠けや型の違いがあれば拒否する",
+    #   "処理": ["UTF-8のJSONを読み、schema・分類名・各項目の型を確かめる"],
     #   "引数": ["path: 辞書ファイル"],
     #   "戻り値": ["SemanticRiskLexicon: 読み込んだ辞書"]
     # }
     @classmethod
     def load(cls, path: Path = DEFAULT_LEXICON_PATH) -> "SemanticRiskLexicon":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        required = (
-            "risk_phrases",
-            "risk_combinations",
-            "system_key_phrases",
-            "irreversible_session_words",
-            "ambiguous_words",
-            "ambiguous_fragments",
-            "benign_words",
-            "benign_labels",
-            "goal_terms",
-        )
-        if (
-            not isinstance(data, dict)
-            or data.get("schema") != "semantic-risk-lexicon/v1"
-            or any(not data.get(key) for key in required)
-        ):
-            raise ValueError("invalid semantic risk lexicon")
+        _validate(data)
         return cls(data)
 
     # {
@@ -175,6 +228,7 @@ class SemanticRiskLexicon:
         data = dict(self.data)
         data["benign_words"] = [*data["benign_words"], *benign_words]
         data["benign_labels"] = [*data["benign_labels"], *benign_labels]
+        _validate(data)
         return replace(self, data=data)
 
     # {
@@ -218,16 +272,16 @@ class SemanticRiskLexicon:
     # {
     #   "責務": "label_state: click対象の表示が安全語か、曖昧か、不明かを判定する",
     #   "処理": [
-    #     "長すぎる表示は不明にする",
+    #     "長すぎる表示はtoo_longにする",
     #     "曖昧語があれば曖昧にする",
     #     "表示全体が安全ラベル、または全単語が安全語の場合だけ安全にする"
     #   ],
     #   "引数": ["label: 画面の表示文字"],
-    #   "戻り値": ["str: benign、ambiguous、unknownのいずれか"]
+    #   "戻り値": ["str: benign、ambiguous、unknown、too_longのいずれか"]
     # }
     def label_state(self, label: str) -> str:
         if len(label) > MAX_LABEL_LENGTH:
-            return "unknown"
+            return "too_long"
         text = normalize(unicodedata.normalize("NFKC", label).translate(_PUNCTUATION))
         words = text.split()
         padded = f" {text} "
@@ -253,7 +307,8 @@ class SemanticRiskLexicon:
 #   "フィールド": [
 #     "findings: 分類ごとの根拠",
 #     "unresolved: 不明または曖昧の理由。判定できた場合None",
-#     "escalation_failed: 任意の検証器が失敗した場合True"
+#     "escalation_failed: 任意の検証器が失敗した場合True",
+#     "user_approved: 利用者の許可で不明を解消した場合True"
 #   ]
 # }
 @dataclass(frozen=True)
@@ -261,6 +316,7 @@ class SemanticRiskAssessment:
     findings: tuple[RiskSignal, ...]
     unresolved: str | None
     escalation_failed: bool = False
+    user_approved: bool = False
 
     # {
     #   "責務": "categories: 該当した危険分類を優先度の低い順に返す",
@@ -276,30 +332,36 @@ class SemanticRiskAssessment:
 
 # {
 #   "責務": "SemanticRiskAdapter: 辞書照合と構造化Evidenceを1つの意味リスク判定にまとめる",
-#   "フィールド": ["lexicon: 言語辞書", "escalator: 不明時だけ使う任意の検証器"]
+#   "フィールド": [
+#     "lexicon: 言語辞書",
+#     "escalator: 不明時だけ使う任意の検証器",
+#     "approvals: 利用者が許可した(表示, action_idまたはNone)の集合"
+#   ]
 # }
 class SemanticRiskAdapter:
     # {
     #   "責務": "__init__: 辞書と任意の検証器を設定する",
     #   "処理": ["辞書が未指定なら同梱辞書を読む"],
-    #   "引数": ["lexicon: 言語辞書", "escalator: 任意の検証器"],
+    #   "引数": ["lexicon: 言語辞書", "escalator: 任意の検証器", "approvals: 利用者の許可"],
     #   "戻り値": []
     # }
     def __init__(
         self,
         lexicon: SemanticRiskLexicon | None = None,
         escalator: SemanticRiskEscalator | None = None,
+        approvals: frozenset[tuple[str, str | None]] = frozenset(),
     ) -> None:
         self.lexicon = lexicon or SemanticRiskLexicon.load()
         self.escalator = escalator
+        self.approvals = approvals
 
     # {
     #   "責務": "assess: 候補を危険分類し、判定できないclickは未解決として返す",
     #   "処理": [
     #     "操作名・予測効果・signalから危険分類を集める",
-    #     "clickの表示が曖昧または不明なら未解決にし、OCR行の危険句で分類を足す",
+    #     "clickは表示の判定にかかわらずOCR行の危険句で分類を足し、曖昧・不明・上限超過は未解決にする",
     #     "未解決の場合だけ検証器を呼ぶ",
-    #     "高確信のbenign signalは不明だけを解消する"
+    #     "利用者の許可と高確信のbenign signalは不明だけを解消する"
     #   ],
     #   "引数": [
     #     "candidate: 対象候補",
@@ -346,34 +408,57 @@ class SemanticRiskAdapter:
         )
         findings.extend(item for item in signals if item.category in RISK_CATEGORIES)
 
+        is_click = candidate.kind in {"click", "double_click"}
         unresolved = None
-        if candidate.kind in {"click", "double_click"} and not findings:
+        if is_click and not findings:
             state = self.lexicon.label_state(candidate.label)
-            unresolved = None if state == "benign" else state
+            unresolved = {"benign": None, "too_long": "label_too_long"}.get(
+                state, state
+            )
         if any(item.category == "ambiguous" for item in signals):
             unresolved = "ambiguous"
         if len(signals) > MAX_SIGNALS:
             unresolved = "too_many_signals"
 
-        if unresolved is not None and observation is not None:
-            for line in observation.ocr_text[:MAX_OCR_LINES]:
-                findings.extend(
-                    RiskSignal(
-                        category,
-                        "scene",
-                        LEXICON_CONFIDENCE,
-                        "screen text matches a risk phrase",
-                    )
-                    for category in sorted(
-                        self.lexicon.categories(str(line)[:MAX_LABEL_LENGTH])
-                    )
+        # 安全語のclickでも、削除確認などの画面では危険になるため必ず調べる。
+        if observation is not None and (is_click or unresolved is not None):
+            lines = [str(line) for line in observation.ocr_text[: MAX_OCR_LINES + 1]]
+            if len(lines) > MAX_OCR_LINES or any(
+                len(line) > MAX_OCR_LINE_LENGTH for line in lines
+            ):
+                unresolved = "ocr_limit_exceeded"
+            found: set[str] = set()
+            for line in lines[:MAX_OCR_LINES]:
+                found |= self.lexicon.categories(line[:MAX_OCR_LINE_LENGTH])
+            findings.extend(
+                RiskSignal(
+                    category,
+                    "scene",
+                    LEXICON_CONFIDENCE,
+                    "screen text matches a risk phrase",
                 )
+                for category in sorted(found)
+            )
+
+        # 利用者の許可は「不明」だけを解消し、危険分類・曖昧語・上限超過には効かない。
+        user_approved = False
+        if unresolved == "unknown":
+            label = approval_key(candidate.label)
+            user_approved = bool(
+                {(label, None), (label, candidate.action_id)} & self.approvals
+            )
+            if user_approved:
+                unresolved = None
 
         escalation_failed = False
         extra: tuple[RiskSignal, ...] = ()
         if unresolved is not None and self.escalator is not None:
             try:
-                extra = tuple(self.escalator.assess(candidate, observation))
+                extra = tuple(
+                    islice(
+                        self.escalator.assess(candidate, observation), MAX_SIGNALS + 1
+                    )
+                )
                 if not all(isinstance(item, RiskSignal) for item in extra):
                     raise TypeError("escalator must return RiskSignal values")
                 findings.extend(
@@ -385,6 +470,8 @@ class SemanticRiskAdapter:
                 escalation_failed = True
 
         everything = (*signals, *extra)
+        if len(everything) > MAX_SIGNALS:
+            unresolved = "too_many_signals"
         if (
             unresolved == "unknown"
             and not any(item.category == "ambiguous" for item in everything)
@@ -395,4 +482,6 @@ class SemanticRiskAdapter:
             )
         ):
             unresolved = None
-        return SemanticRiskAssessment(tuple(findings), unresolved, escalation_failed)
+        return SemanticRiskAssessment(
+            tuple(findings), unresolved, escalation_failed, user_approved
+        )

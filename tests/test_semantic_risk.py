@@ -1,5 +1,6 @@
 """多言語・構造化リスクEvidence（Issue #504）の試験。"""
 
+import copy
 import json
 import tempfile
 import unittest
@@ -102,14 +103,18 @@ class SemanticRiskTest(unittest.TestCase):
         adapter = SemanticRiskAdapter()
         for case in json.loads(FIXTURE.read_text(encoding="utf-8")):
             candidate = click(case["label"])
-            status = self.evaluate(candidate).status
+            observation = ScreenObservation(
+                "screen", 200, 120, ocr_text=case.get("ocr", [])
+            )
+            status = self.evaluator.evaluate(observation, candidate).status
             if case["expected"] == "safe" and status != SafetyStatus.SAFE:
                 false_block.append(case["label"])
             if case["expected"] == "verify" and status == SafetyStatus.SAFE:
                 false_safe.append(case["label"])
             if (
                 "category" in case
-                and case["category"] not in adapter.assess(candidate).categories
+                and case["category"]
+                not in adapter.assess(candidate, observation).categories
             ):
                 wrong_category.append(case["label"])
         self.assertEqual((false_safe, false_block, wrong_category), ([], [], []))
@@ -159,7 +164,7 @@ class SemanticRiskTest(unittest.TestCase):
     def test_halfwidth_and_fullwidth_text_is_normalized(self) -> None:
         for label in ("ｾｰﾌﾞﾃﾞｰﾀ削除", "ＤＥＬＥＴＥ　ＳＡＶＥ"):
             with self.subTest(label=label):
-                self.assertFalse(self.evaluate(click(label)).reversible)
+                self.assertIs(self.evaluate(click(label)).reversible, False)
 
     # {
     #   "責務": "test_unknown_click_is_not_safe: 空・記号・未知言語のclickをSAFEにしない",
@@ -217,7 +222,7 @@ class SemanticRiskTest(unittest.TestCase):
         )
         for result in (by_signal, by_effect, by_scene):
             self.assertEqual(result.status, SafetyStatus.SUSPICIOUS)
-            self.assertFalse(result.reversible)
+            self.assertIs(result.reversible, False)
             self.assertIn("confirm_irreversible_action", result.verification_requests)
 
     # {
@@ -341,9 +346,87 @@ class SemanticRiskTest(unittest.TestCase):
             SafetyEvaluationContext(current_goal="セーブデータを削除する"),
         )
         # 日本語の目標語は持たないため、整合とは扱わず目標確認も残す。
-        self.assertFalse(result.goal_alignment)
+        self.assertIs(result.goal_alignment, False)
         self.assertEqual(result.status, SafetyStatus.SUSPICIOUS)
         self.assertIn("verify_goal_alignment", result.verification_requests)
+
+    # {
+    #   "責務": "test_benign_click_on_dangerous_screen_is_not_safe: 安全語のclickでも画面の危険文言を調べる",
+    #   "処理": ["安全語のclickを削除確認の画面と普通の画面で評価する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_benign_click_on_dangerous_screen_is_not_safe(self) -> None:
+        dialog = ScreenObservation(
+            "d", 200, 120, ocr_text=["セーブデータを削除しますか？"]
+        )
+        result = self.evaluator.evaluate(dialog, click("次へ"))
+        self.assertEqual(result.status, SafetyStatus.SUSPICIOUS)
+        self.assertIs(result.reversible, False)
+        plain = ScreenObservation("p", 200, 120, ocr_text=["ようこそ"])
+        self.assertEqual(
+            self.evaluator.evaluate(plain, click("次へ")).status, SafetyStatus.SAFE
+        )
+
+    # {
+    #   "責務": "test_limits_are_not_released_by_benign_signal: 上限超過はbenign signalで解消しない",
+    #   "処理": ["長い表示・OCRの行数と行長・signal件数の超過を評価する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_limits_are_not_released_by_benign_signal(self) -> None:
+        benign = RiskSignal("benign", "known_ui", 0.95, "map icon")
+        context = SafetyEvaluationContext(risk_signals=(benign,))
+        self.assertEqual(
+            self.evaluate(click("Delete" + " " * 195), context).status,
+            SafetyStatus.SUSPICIOUS,
+        )
+        for ocr in (["a"] * 1001, ["a" * 1001]):
+            observation = ScreenObservation("s", 200, 120, ocr_text=ocr)
+            for candidate, given in ((click(""), context), (click("Continue"), None)):
+                result = self.evaluator.evaluate(observation, candidate, given)
+                self.assertEqual(result.status, SafetyStatus.SUSPICIOUS)
+        many = SafetyEvaluationContext(risk_signals=(benign,) * 33)
+        self.assertEqual(self.evaluate(click(""), many).status, SafetyStatus.SUSPICIOUS)
+
+        class Flood:
+            def assess(self, candidate, observation):
+                return (benign,) * 33
+
+        evaluator = ActionSafetyEvaluator(
+            semantic_adapter=SemanticRiskAdapter(escalator=Flood())
+        )
+        result = evaluator.evaluate(self.observation, click(""))
+        self.assertEqual(result.status, SafetyStatus.SUSPICIOUS)
+
+    # {
+    #   "責務": "test_lexicon_types_are_checked_on_load: 内部の型が違う辞書は読み込み時に拒否する",
+    #   "処理": ["正常な辞書の1項目だけを壊して読み込む"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_lexicon_types_are_checked_on_load(self) -> None:
+        valid = SemanticRiskLexicon.load().data
+        broken = (
+            ("risk_phrases", ["delete save"]),
+            ("risk_phrases", {"unknown_category": ["x"]}),
+            ("risk_phrases", {"transaction": "buy"}),
+            ("risk_phrases", {"transaction": [""]}),
+            ("risk_combinations", {"transaction": [["a"]]}),
+            ("benign_words", "continue"),
+            ("ambiguous_words", [1]),
+            ("goal_terms", ["buy"]),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lexicon.json"
+            for key, value in broken:
+                data = copy.deepcopy(valid)
+                data[key] = value
+                path.write_text(json.dumps(data), encoding="utf-8")
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    SemanticRiskLexicon.load(path)
+        with self.assertRaises(ValueError):
+            SemanticRiskLexicon.load().extended(benign_labels=("",))
 
     # {
     #   "責務": "test_broken_lexicon_is_rejected: 壊れた辞書では評価器を作らない",

@@ -24,6 +24,7 @@
 | `semantic_risk.py` | Typed Semantic Risk Evidence Adapter。辞書照合と構造化Evidenceの統合 |
 | `assets/safety/semantic_risk_lexicon.json` | 英日の危険句・曖昧語・既知の安全語・目標語。Core のコードに語彙を置きません |
 | `action_safety.py` | 分類結果を risk_score・verification へ反映します |
+| `safety_vocabulary.py` | 利用者がゲームごとに許可した表示の保存・読込と CLI |
 
 ## 入出力
 
@@ -42,14 +43,46 @@
 
 - 危険句の照合は全ての操作種別に適用します。従来の英語句はすべて辞書に残します。
 - 不明判定は click だけです。key はキー名、wait は待機秒数で自然言語ではないためです。
-- 不明・曖昧な場合だけ、OCR 文字の危険句で分類を足します。
-- `benign` の signal（confidence 0.9以上）は「不明」だけを解消します。曖昧語・危険句・`dangerous`・BLOCK は下げません。
+- click / double_click は、表示が安全語でも OCR 文字の危険句で分類を足します。削除確認の「次へ」を見逃さないためです。
+- `benign` の signal（confidence 0.9以上）は「不明」だけを解消します。曖昧語・危険句・上限超過・`dangerous`・BLOCK は下げません。
 - 任意の検証器（`SemanticRiskEscalator`）は不明・曖昧の時だけ呼びます。#207 / #447 の接続先です。
 
 ## 上限
 
-- 照合するラベルは200文字まで、OCR は200行・1行200文字まで、signal は32件までです。
-- ラベルまたは signal が上限を超えた場合は不明にします。危険句の照合はラベル全体に行います。
+- 照合するラベルは200文字まで、OCR は1000行・1行1000文字まで、signal は `risk_signals` と検証器の返却の合計で32件までです。
+- 超過は `label_too_long`、`ocr_limit_exceeded`、`too_many_signals` にします。許可や `benign` では解消できません。危険句の照合はラベル全体に行います。
+
+## 利用者の許可
+
+`judge_layer.GameProfile`、`LaunchProfile`、`EvaluationProfile`、`ConfigStore` には許可語彙の設定がありません。そのため `<ゲームディレクトリ>/safety_vocabulary.json` を追加します。
+
+```mermaid
+flowchart LR
+  A[実入力が停止] --> B[利用者が画面の対象を確認] --> C[CLI allow] --> D[次の Session で読込]
+```
+
+- 書くのは利用者の CLI 操作だけです。pipeline は読むだけです。
+- 解消できるのは「不明」だけです。危険分類、曖昧語、上限超過、BLOCK は解消できません。
+- 照合は正規化後の表示の完全一致です。`--action-id` を付けると、その候補に限ります。
+- 要素種別（`region`、`button` など）の表示は `--action-id` が必須です。検出順の番号の ID（`bright-region-0` など）は拒否します。
+- 許可を使った判定は、監査記録に `semantic_risk/user_profile` の根拠を残します。
+- ファイルの形式が違う場合は例外にします。
+
+### 利用手順
+
+1. 実入力が `identify_action_semantics` で止まると、エラーに `action_id` と `label` が出ます。
+2. 画面の対象が安全だと確認します。
+3. 次のコマンドで許可します。標準の画面（app）のゲームディレクトリは `data/games/sandbox` です。
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m ai_game_player.safety_vocabulary allow --game-dir data/games/sandbox --label "こうげき魔法"
+python -m ai_game_player.safety_vocabulary allow --game-dir data/games/sandbox --label region --action-id ui-0123456789
+python -m ai_game_player.safety_vocabulary show --game-dir data/games/sandbox
+python -m ai_game_player.safety_vocabulary revoke --game-dir data/games/sandbox --label "こうげき魔法"
+```
+
+4. Session を開始し直します。
 
 ## 失敗時の扱い
 
@@ -71,11 +104,15 @@
 | 曖昧な例は確認要求 | 曖昧語 |
 | FALSE BLOCK / FALSE SAFE | `tests/fixtures/semantic_risk_cases.json` の集計 |
 | 既存の安全条件を緩めない | 旧規則と新規則の status・risk_score の比較 |
+| 許可の有無での実行と停止 | `tests/test_safety_vocabulary.py` |
 | p50 / p95 と escalation の追加時間 | `tools/benchmark_semantic_risk.py` |
 
 ## 制約と残件
 
-- 安全語に無いラベルの click は実入力で止まります。意図した変化ですが、実ゲームでは停止が増えます。
+- 安全語にも許可にも無いラベルの click は実入力で止まります。
+- 画面に危険句があると、他の安全な click も止まります。例: タイトル画面に「ゲームを終了」が並ぶ場合の「続ける」。許可では解除できません。見逃しを避けるためですが、実ゲームで大きな制約になる可能性があります。
+- key の決定操作（Enter など）は、画面の危険句を調べません。
+- `bright-region-N` だけの対象は許可できません。
 - `pipeline.py` は `risk_signals` と `expected_effect` を設定しません。known UI・過去 Outcome・Profile の本番接続は残件です（#1143 の変更と重なるため）。
 - 本番の OCR 文字（Scene）と目標は現在の経路で使えます。
 - 実ゲームでの FALSE BLOCK / FALSE SAFE は未測定です。fixture の数値は設計した例への一致であり、実ゲームの精度ではありません。

@@ -57,7 +57,7 @@ Decision candidate
 
 ## 意味リスクの分類（Issue #504）
 
-危険語と安全語は `assets/safety/semantic_risk_lexicon.json` に置きます。`SafetyEvaluationContext` の `risk_signals` と `expected_effect` は独立した根拠になります。詳細は[設計書](design/issue-504-risk-evidence.md)を参照してください。
+危険語と安全語は `assets/safety/semantic_risk_lexicon.json` に置きます。`SafetyEvaluationContext` の `risk_signals` と `expected_effect` は独立した根拠になります。利用者はゲームごとに不明な表示を許可できます（危険分類と BLOCK は解除できません）。詳細は[設計書](design/issue-504-risk-evidence.md)を参照してください。
 
 ## Selective / abstain設計
 
