@@ -123532,7 +123532,7 @@
       "module": "ai_game_player.safety_guard",
       "path": "src/ai_game_player/safety_guard.py",
       "source_location": {
-        "end_line": 774,
+        "end_line": 788,
         "start_line": 1
       },
       "symbols": [
@@ -123851,8 +123851,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 140,
-            "start_line": 139
+            "end_line": 147,
+            "start_line": 140
           }
         },
         {
@@ -123886,8 +123886,8 @@
           "signature": "(self, event_type: str, **kwargs: Any) -> Any",
           "source_location": {
             "column": 4,
-            "end_line": 140,
-            "start_line": 140
+            "end_line": 147,
+            "start_line": 147
           }
         },
         {
@@ -123911,8 +123911,8 @@
           "signature": "(correlation: Mapping[str, str] | None) -> Iterator[None]",
           "source_location": {
             "column": 0,
-            "end_line": 168,
-            "start_line": 163
+            "end_line": 175,
+            "start_line": 170
           }
         },
         {
@@ -123931,8 +123931,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 244,
-            "start_line": 171
+            "end_line": 251,
+            "start_line": 178
           }
         },
         {
@@ -123966,8 +123966,8 @@
           "signature": "(self, path: Path | None = …, *, journal: SafetyJournalSink | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 186,
-            "start_line": 178
+            "end_line": 193,
+            "start_line": 185
           }
         },
         {
@@ -123995,8 +123995,8 @@
           "signature": "(self, event: SafetyEvent) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 207,
-            "start_line": 196
+            "end_line": 214,
+            "start_line": 203
           }
         },
         {
@@ -124024,8 +124024,8 @@
           "signature": "(self, event: SafetyEvent) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 240,
-            "start_line": 216
+            "end_line": 247,
+            "start_line": 223
           }
         },
         {
@@ -124047,8 +124047,8 @@
           "signature": "(self) -> list[SafetyEvent]",
           "source_location": {
             "column": 4,
-            "end_line": 244,
-            "start_line": 242
+            "end_line": 251,
+            "start_line": 249
           }
         },
         {
@@ -124067,8 +124067,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 275,
-            "start_line": 247
+            "end_line": 282,
+            "start_line": 254
           }
         },
         {
@@ -124090,8 +124090,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 251,
-            "start_line": 248
+            "end_line": 258,
+            "start_line": 255
           }
         },
         {
@@ -124115,8 +124115,8 @@
           "signature": "(self) -> SafetyState",
           "source_location": {
             "column": 4,
-            "end_line": 257,
-            "start_line": 254
+            "end_line": 264,
+            "start_line": 261
           }
         },
         {
@@ -124140,8 +124140,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 262,
-            "start_line": 260
+            "end_line": 269,
+            "start_line": 267
           }
         },
         {
@@ -124163,8 +124163,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 265,
-            "start_line": 264
+            "end_line": 272,
+            "start_line": 271
           }
         },
         {
@@ -124192,8 +124192,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 270,
-            "start_line": 267
+            "end_line": 277,
+            "start_line": 274
           }
         },
         {
@@ -124215,8 +124215,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 275,
-            "start_line": 272
+            "end_line": 282,
+            "start_line": 279
           }
         },
         {
@@ -124235,8 +124235,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 278
+            "end_line": 336,
+            "start_line": 285
           }
         },
         {
@@ -124276,8 +124276,8 @@
           "signature": "(self, emergency_stop: EmergencyStop, poller: Callable[[], bool] | None = …, interval_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 281
+            "end_line": 300,
+            "start_line": 288
           }
         },
         {
@@ -124299,8 +124299,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 302,
-            "start_line": 295
+            "end_line": 309,
+            "start_line": 302
           }
         },
         {
@@ -124322,8 +124322,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 308,
-            "start_line": 304
+            "end_line": 315,
+            "start_line": 311
           }
         },
         {
@@ -124345,8 +124345,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 318,
-            "start_line": 310
+            "end_line": 325,
+            "start_line": 317
           }
         },
         {
@@ -124368,8 +124368,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 323,
-            "start_line": 320
+            "end_line": 330,
+            "start_line": 327
           }
         },
         {
@@ -124386,8 +124386,8 @@
           "signature": "() -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 326
+            "end_line": 336,
+            "start_line": 333
           }
         },
         {
@@ -124406,8 +124406,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 365,
-            "start_line": 332
+            "end_line": 372,
+            "start_line": 339
           }
         },
         {
@@ -124435,8 +124435,8 @@
           "signature": "(self, window_handle: int) -> TargetState",
           "source_location": {
             "column": 4,
-            "end_line": 365,
-            "start_line": 333
+            "end_line": 372,
+            "start_line": 340
           }
         },
         {
@@ -124455,8 +124455,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 483,
-            "start_line": 368
+            "end_line": 497,
+            "start_line": 375
           }
         },
         {
@@ -124477,8 +124477,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 403,
-            "start_line": 391
+            "end_line": 410,
+            "start_line": 398
           }
         },
         {
@@ -124499,8 +124499,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 410,
-            "start_line": 405
+            "end_line": 417,
+            "start_line": 412
           }
         },
         {
@@ -124528,8 +124528,8 @@
           "signature": "(self, library: object) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 418,
-            "start_line": 412
+            "end_line": 425,
+            "start_line": 419
           }
         },
         {
@@ -124553,8 +124553,8 @@
           "signature": "(cls) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 440,
-            "start_line": 421
+            "end_line": 447,
+            "start_line": 428
           }
         },
         {
@@ -124600,8 +124600,8 @@
           "signature": "(self, candidate: ActionCandidate, width: int, height: int, max_hold_seconds: float) -> tuple[bool, int]",
           "source_location": {
             "column": 4,
-            "end_line": 465,
-            "start_line": 442
+            "end_line": 479,
+            "start_line": 456
           }
         },
         {
@@ -124631,8 +124631,8 @@
           "signature": "(cls, label: str) -> tuple[int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 483,
-            "start_line": 468
+            "end_line": 497,
+            "start_line": 482
           }
         },
         {
@@ -124651,8 +124651,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 750,
-            "start_line": 486
+            "end_line": 764,
+            "start_line": 500
           }
         },
         {
@@ -124716,8 +124716,8 @@
           "signature": "(self, config: SafetyGuardConfig | None = …, *, window_handle: int | None = …, target_probe: TargetProbe | None = …, emergency_stop: EmergencyStop | None = …, log: SafetyLog | None = …, clock: Callable[[], float] = …, native_validator: NativeSafetyValidator | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 528,
-            "start_line": 501
+            "end_line": 542,
+            "start_line": 515
           }
         },
         {
@@ -124745,8 +124745,8 @@
           "signature": "(self, candidate: ActionCandidate) -> SafetyDecision",
           "source_location": {
             "column": 4,
-            "end_line": 543,
-            "start_line": 530
+            "end_line": 557,
+            "start_line": 544
           }
         },
         {
@@ -124774,8 +124774,8 @@
           "signature": "(self, state_changed: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 549,
-            "start_line": 545
+            "end_line": 563,
+            "start_line": 559
           }
         },
         {
@@ -124803,8 +124803,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 552,
-            "start_line": 551
+            "end_line": 566,
+            "start_line": 565
           }
         },
         {
@@ -124826,8 +124826,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 561,
-            "start_line": 554
+            "end_line": 575,
+            "start_line": 568
           }
         },
         {
@@ -124855,8 +124855,8 @@
           "signature": "(self, candidate: ActionCandidate) -> SafetyDecision",
           "source_location": {
             "column": 4,
-            "end_line": 704,
-            "start_line": 563
+            "end_line": 718,
+            "start_line": 577
           }
         },
         {
@@ -124884,8 +124884,8 @@
           "signature": "(self, next_action_id: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 719,
-            "start_line": 706
+            "end_line": 733,
+            "start_line": 720
           }
         },
         {
@@ -124913,8 +124913,8 @@
           "signature": "(self, now: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 726,
-            "start_line": 721
+            "end_line": 740,
+            "start_line": 735
           }
         },
         {
@@ -124948,8 +124948,8 @@
           "signature": "(self, code: str, reason: str) -> SafetyDecision",
           "source_location": {
             "column": 4,
-            "end_line": 731,
-            "start_line": 728
+            "end_line": 745,
+            "start_line": 742
           }
         },
         {
@@ -124983,8 +124983,8 @@
           "signature": "(self, candidate: ActionCandidate, decision: SafetyDecision) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 744,
-            "start_line": 733
+            "end_line": 758,
+            "start_line": 747
           }
         },
         {
@@ -125008,8 +125008,8 @@
           "signature": "(label: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 750,
-            "start_line": 747
+            "end_line": 764,
+            "start_line": 761
           }
         },
         {
@@ -125024,8 +125024,8 @@
           "signature": "() -> EmergencyStop",
           "source_location": {
             "column": 0,
-            "end_line": 759,
-            "start_line": 758
+            "end_line": 773,
+            "start_line": 772
           }
         },
         {
@@ -125040,8 +125040,8 @@
           "signature": "() -> EmergencyStopMonitor | None",
           "source_location": {
             "column": 0,
-            "end_line": 770,
-            "start_line": 762
+            "end_line": 784,
+            "start_line": 776
           }
         },
         {
@@ -125056,8 +125056,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 0,
-            "end_line": 774,
-            "start_line": 773
+            "end_line": 788,
+            "start_line": 787
           }
         }
       ]
