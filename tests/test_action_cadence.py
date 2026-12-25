@@ -20,6 +20,10 @@ from ai_game_player.game_session import (
 from ai_game_player.models import ScreenObservation
 
 
+# {
+#   "責務": "テスト用の時計を、秒単位で手動に進められるようにする"
+#   "フィールド": {"now": "現在時刻（秒）"}
+# }
 class FakeClock:
     """テスト用の時計。秒単位で手動に進める。"""
 
@@ -30,16 +34,30 @@ class FakeClock:
         return self.now
 
 
+# {
+#   "責務": "close の呼出し回数だけを持つsession runtimeの代用品"
+#   "フィールド": {"close_count": "closeが呼ばれた回数"}
+# }
 class FakeRuntime:
     """close の呼出し回数だけを持つ session runtime の代用品。"""
 
     def __init__(self) -> None:
         self.close_count = 0
 
+    # {
+    #   "責務": "close呼出し回数を1増やす"
+    #   "処理": ["close_countを加算する"]
+    #   "引数": {}
+    #   "戻り値": []
+    # }
     def close(self) -> None:
         self.close_count += 1
 
 
+# {
+#   "責務": "予約されたcallbackを手動で1件ずつ実行する"
+#   "フィールド": {"pending": "未実行のcallback", "delays": "予約された遅延（ミリ秒）の履歴", "cancelled": "取消された予約"}
+# }
 class FakeScheduler:
     """予約された callback を手動で1件ずつ実行する。"""
 
@@ -49,22 +67,40 @@ class FakeScheduler:
         self.delays: list[int] = []
         self.cancelled: set[int] = set()
 
+    # {
+    #   "責務": "callbackを予約し、予約IDを返す"
+    #   "処理": ["IDを採番して保持する", "遅延を記録する"]
+    #   "引数": {"delay_ms": "遅延（ミリ秒）", "callback": "実行するcallback"}
+    #   "戻り値": {"object": "予約ID"}
+    # }
     def schedule(self, delay_ms: int, callback: Callable[[], None]) -> object:
         self.next_id += 1
         self.pending[self.next_id] = callback
         self.delays.append(delay_ms)
         return self.next_id
 
+    # {
+    #   "責務": "予約を取り消す"
+    #   "処理": ["取消集合へ追加し、未実行の予約を外す"]
+    #   "引数": {"token": "予約ID"}
+    #   "戻り値": []
+    # }
     def cancel(self, token: object) -> None:
         self.cancelled.add(int(token))
         self.pending.pop(int(token), None)
 
+    # {
+    #   "責務": "最も古い未取消の予約を1件実行する"
+    #   "処理": ["予約を取り出して実行する"]
+    #   "引数": {}
+    #   "戻り値": []
+    # }
     def run_next(self) -> None:
         token = next(iter(self.pending))
         self.pending.pop(token)()
 
 
-class ResolveLoopIntervalTests(unittest.TestCase):
+class TestResolveLoopInterval(unittest.TestCase):
     """Profileごとの操作間隔の解決（受入条件: 後方互換・fast・fallback・下限上限）を確認する。"""
 
     def test_fixed_profile_keeps_the_current_default_interval(self):
@@ -141,7 +177,7 @@ class ResolveLoopIntervalTests(unittest.TestCase):
         )
 
 
-class LoopCadenceMetricsTests(unittest.TestCase):
+class TestLoopCadenceMetrics(unittest.TestCase):
     """2種類の遅れを分離して保持し、p50/p95を返すことを確認する。"""
 
     def test_empty_metrics_report_no_percentiles(self):
@@ -182,9 +218,15 @@ class LoopCadenceMetricsTests(unittest.TestCase):
         self.assertEqual(metrics.summary()["scheduling_wait"]["p50"], 8.0)
 
 
-class CadenceSessionTests(unittest.TestCase):
+class TestCadenceSession(unittest.TestCase):
     """GameSessionController の連続実行へPolicyを適用した時の挙動を確認する。"""
 
+    # {
+    #   "責務": "テスト用のGameSessionControllerを、FakeSchedulerとFakeRuntimeで組み立てる"
+    #   "処理": ["step_handlerが無ければ既定の成功stepを使う", "controllerを生成して返す"]
+    #   "引数": {"step_handler": "step処理の代用（任意）", "clock": "注入する時計（任意）"}
+    #   "戻り値": {"tuple": "controller、scheduler、呼出し記録"}
+    # }
     def make_controller(self, step_handler=None, clock=None):
         scheduler = FakeScheduler()
 

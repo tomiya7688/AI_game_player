@@ -20,6 +20,10 @@ TURN_BASED_INTERVAL_MS = 1000
 MEASUREMENT_WINDOW_SIZE = 200
 
 
+# {
+#   "責務": "連続実行の操作間隔の選び方を表す"
+#   "フィールド": {"FIXED": "指定値を使う", "TURN_BASED": "ターン制向けの固定値", "FAST_REALTIME": "高速ゲーム向けの固定値", "AUTO": "計測値があれば使い、無ければ既定へ戻す"}
+# }
 class CadenceProfile(str, Enum):
     """連続実行の操作間隔の選び方を表す。"""
 
@@ -34,17 +38,21 @@ class CadenceProfile(str, Enum):
 #   フィールド: [interval_ms: 連続実行の予約間隔（ミリ秒）, source: 決め方（profile / clamped_min / clamped_max / fallback_default）]
 # }
 @dataclass(frozen=True)
+# {
+#   "責務": "Policyが決めた操作間隔と、その決め方を保持する"
+#   "フィールド": {"interval_ms": "連続実行の予約間隔（ミリ秒）", "source": "決め方（profile / clamped_min / clamped_max / fallback_default）"}
+# }
 class CadenceDecision:
     interval_ms: int
     source: str
 
 
 # {
-#   責務: [Profileと任意の計測値から、連続実行の操作間隔を解決する]
-#   処理: [FIXEDは指定値、TURN_BASEDとFAST_REALTIMEは固定値、AUTOは計測p95があればそれ、無ければ既定へ戻す。結果は下限と上限の範囲に丸める]
-#   引数: [profile: 間隔の選び方, fixed_interval_ms: FIXED時の指定値, measured_critical_path_p95_ms: AUTO用の計測p95（任意）]
-#   戻り値: [CadenceDecision: 解決した間隔と決め方]
-#   エラー: [ValueError: 指定値が0以下、またはProfileが不正な場合]
+#   "責務": "Profileと任意の計測値から、連続実行の操作間隔を解決する"
+#   "処理": ["指定値が0以下なら例外にする", "FIXEDは指定値、TURN_BASEDとFAST_REALTIMEは固定値を使う", "AUTOは計測p95があればそれを使い、無ければ既定へ戻す", "結果を下限と上限の範囲に丸める"]
+#   "引数": {"profile": "間隔の選び方", "fixed_interval_ms": "FIXED時の指定値", "measured_critical_path_p95_ms": "AUTO用の計測p95（任意）"}
+#   "戻り値": {"CadenceDecision": "解決した間隔と決め方"}
+#   "エラー": {"ValueError": "指定値が0以下の場合"}
 # }
 def resolve_loop_interval_ms(
     profile: CadenceProfile,
@@ -73,18 +81,18 @@ def resolve_loop_interval_ms(
 
 
 # {
-#   責務: [計測値が自動選択に使える有限の正の数か判定する]
-#   処理: [None、NaN、無限大、0以下を不使用とする]
-#   引数: [value: 計測値（ミリ秒）]
-#   戻り値: [bool: 使える場合はTrue]
+#   "責務": "計測値が自動選択に使える有限の正の数か判定する"
+#   "処理": ["None、NaN、無限大、0以下を不使用とする"]
+#   "引数": {"value": "計測値（ミリ秒）"}
+#   "戻り値": {"bool": "使える場合はTrue"}
 # }
 def _is_usable_measurement(value: float | None) -> bool:
     return value is not None and math.isfinite(value) and value > 0
 
 
 # {
-#   責務: [連続実行の2種類の遅れ（スケジュール待ちと実効のcritical path）を有界に保持し、百分位を返す]
-#   フィールド: [_scheduling_wait_ms: 予約時刻から実行までの遅れ（ミリ秒）の窓, _critical_path_ms: loop発火から次の予約までの時間（ミリ秒）の窓]
+#   "責務": "連続実行の2種類の遅れ（スケジュール待ちと実効のcritical path）を有界に保持し、百分位を返す"
+#   "フィールド": {"_scheduling_wait_ms": "予約時刻から実行までの遅れ（ミリ秒）の窓", "_critical_path_ms": "loop発火から次の予約までの時間（ミリ秒）の窓"}
 # }
 class LoopCadenceMetrics:
     def __init__(self, window_size: int = MEASUREMENT_WINDOW_SIZE) -> None:
@@ -94,10 +102,10 @@ class LoopCadenceMetrics:
         self._critical_path_ms: deque[float] = deque(maxlen=window_size)
 
     # {
-    #   責務: [1回のloop周期の2種類の遅れを記録する]
-    #   処理: [負や非数の値は0として扱わず記録しない。有効な値だけを窓へ追加する]
-    #   引数: [scheduling_wait_ms: 予約時刻から実行までの遅れ, critical_path_ms: loop発火から次の予約までの時間]
-    #   戻り値: []
+    #   "責務": "1回のloop周期の2種類の遅れを記録する"
+    #   "処理": ["負や非数の値は記録しない", "有効な値だけを窓へ追加する"]
+    #   "引数": {"scheduling_wait_ms": "予約時刻から実行までの遅れ", "critical_path_ms": "loop発火から次の予約までの時間"}
+    #   "戻り値": []
     # }
     def record(self, scheduling_wait_ms: float, critical_path_ms: float) -> None:
         if _is_non_negative_finite(scheduling_wait_ms):
@@ -106,10 +114,10 @@ class LoopCadenceMetrics:
             self._critical_path_ms.append(float(critical_path_ms))
 
     # {
-    #   責務: [記録済みの2種類の遅れの百分位（p50・p95）を返す]
-    #   処理: [各窓をnearest-rank法で集計し、件数も併記する。件数0の百分位はNoneにする]
-    #   引数: []
-    #   戻り値: [dict: scheduling_wait と critical_path それぞれの件数・p50・p95（ミリ秒）]
+    #   "責務": "記録済みの2種類の遅れの百分位（p50・p95）を返す"
+    #   "処理": ["各窓をnearest-rank法で集計し、件数も併記する", "件数0の百分位はNoneにする"]
+    #   "引数": {}
+    #   "戻り値": {"dict": "scheduling_wait と critical_path それぞれの件数・p50・p95（ミリ秒）"}
     # }
     def summary(self) -> dict[str, dict[str, float | int | None]]:
         return {
@@ -119,20 +127,20 @@ class LoopCadenceMetrics:
 
 
 # {
-#   責務: [値が0以上の有限の数か判定する]
-#   処理: [NaN・無限大・負の値を不使用とする]
-#   引数: [value: 判定する値]
-#   戻り値: [bool: 使える場合はTrue]
+#   "責務": "値が0以上の有限の数か判定する"
+#   "処理": ["NaN・無限大・負の値を不使用とする"]
+#   "引数": {"value": "判定する値"}
+#   "戻り値": {"bool": "使える場合はTrue"}
 # }
 def _is_non_negative_finite(value: float) -> bool:
     return math.isfinite(value) and value >= 0
 
 
 # {
-#   責務: [窓の値から件数と百分位を集計する]
-#   処理: [並べ替えてnearest-rank法でp50とp95を求める。空の窓はNoneを返す]
-#   引数: [values: 集計する窓]
-#   戻り値: [dict: count、p50、p95]
+#   "責務": "窓の値から件数と百分位を集計する"
+#   "処理": ["並べ替えてnearest-rank法でp50とp95を求める", "空の窓はNoneを返す"]
+#   "引数": {"values": "集計する窓"}
+#   "戻り値": {"dict": "count、p50、p95"}
 # }
 def _summarize(values: deque[float]) -> dict[str, float | int | None]:
     ordered = sorted(values)
@@ -144,10 +152,10 @@ def _summarize(values: deque[float]) -> dict[str, float | int | None]:
 
 
 # {
-#   責務: [並べ替え済みの値から指定の百分位を求める]
-#   処理: [順位 ceil(p/100*n) の値を返す]
-#   引数: [ordered: 昇順の値, percentile: 0より大きく100以下の百分位]
-#   戻り値: [float | None: 百分位の値。空ならNone]
+#   "責務": "並べ替え済みの値から指定の百分位を求める"
+#   "処理": ["順位 ceil(p/100*n) の値を返す"]
+#   "引数": {"ordered": "昇順の値", "percentile": "0より大きく100以下の百分位"}
+#   "戻り値": {"float | None": "百分位の値。空ならNone"}
 # }
 def _nearest_rank(ordered: list[float], percentile: int) -> float | None:
     if not ordered:
