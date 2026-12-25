@@ -91,6 +91,10 @@ def _options() -> tuple[EvidenceOption, ...]:
     )
 
 
+# {
+#   "責務": {"EvidencePlanTest": "EvidencePlanの需要・予算・判断の受入条件を試験する"},
+#   "フィールド": {"試験メソッド": "各受入条件を1件ずつ確かめる"}
+# }
 class EvidencePlanTest(unittest.TestCase):
     # {
     #   "責務": {"test_easy_case_is_one_pass_early_exit": "安定した入力は1 frame・1推論で早期終了する"},
