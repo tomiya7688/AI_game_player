@@ -78,6 +78,7 @@
 
 - 試験: `tests.test_terminal_context`、`tests.test_outcome_detectors`、`tests.test_outcome_fusion`、`tests.test_runtime_modes`、`tests.test_runtime_evaluation_adapter`、`tests.test_decision_context`、`tests.test_data_inventory` は全て終了コード0。
 - `tests/test_decision_context.py` の終端テストは、文脈の無い1フレームが結果を確定しないことを確認する形に直した（旧期待値は単発文字列の成功扱い）。
+- `tests/test_execution_outcome_attribution.py` の終了画面の入力は、文字だけの観測から本番の形式（中央の単語単位の `ocr_results`）へ直した。文字だけの観測は判定規則4により候補止まりになるため。行動への帰属の検査は変えていない。
 - precision、false terminal、p50/p95、実ゲームでの再観測数は未測定。
 
 ## 単語単位のOCRと標準経路（レビュー指摘への対応）
@@ -116,3 +117,6 @@
 - `scene_center` の位置規則は推定。実ゲームでの誤検出（中央のボタン）と precision は未測定。
 - `session_composition.py` の `assess_locally` は別の `outcome_evaluator` を使うため、本件の変更対象外。そこに別の部分一致規則があるか未確認。
 - 語の版付きprofile（言語・ゲーム別）は未実装。
+- 取りこぼし: `src` には構造化状態（`features["state"]` や `score` などの数値）を設定する処理が見当たらない（文字列検索で確認）。状態を供給しない構成では、ゲームオーバー表示が出ても失敗は確定しない。
+- 取りこぼし: `perception_stage.py` の非同期OCRは文字を `ocr_text` へ足すだけで `ocr_results` を作らない。この経路の文字は強い終端にならない。
+- 取りこぼし: `observation_source.py` のJSON入力など、`ocr_text` だけを持つ観測は候補にとどまる。
