@@ -86,7 +86,7 @@ class FrameAnalyzer(Protocol):
 
 # {
 #   責務: [LiveObservationService: ROI設定に従うbounded shared frame streamから選択画面を解析し、capture根拠付きObservationを返す]
-#   フィールド: [capture_frame: 対象windowからraw frameを取得する関数, capture_region: 現在source generationに使うROI設定, _windows_capture: default Windows backendとWGC resource lifetime, analyzer_factory/ocr_factory: frame解析依存, producer/subscriber: Capture cadenceをObservation samplingから分離する共有stream, _ocr_fusion_config: 融合OCRの設定（fusedの時だけSession寿命のAdapterとAnalyzerを保持する）, _fused_analyzer: 融合時に1回だけ作るAnalyzerとAdapterの組]
+#   フィールド: [capture_frame: 対象windowからraw frameを取得する関数, capture_region: 現在source generationに使うROI設定, _windows_capture: default Windows backendとWGC resource lifetime, analyzer_factory/ocr_factory: frame解析依存, producer/subscriber: Capture cadenceをObservation samplingから分離する共有stream, _ocr_fusion_config: 融合OCRの設定（fusedの時だけSession寿命のAdapterとAnalyzerを保持する）, _fused_adapter: 融合時に1回だけ作るSession資源のAdapter（Analyzer生成に失敗しても保持する）, _fused_analyzer: Adapterから1回だけ作るAnalyzer]
 # }
 class LiveObservationService:
     # {
@@ -151,9 +151,9 @@ class LiveObservationService:
         self._closed = False
         self._ocr_fusion_config = ocr_fusion_config
         self._ocr_fusion_lock = Lock()
-        self._fused_analyzer: tuple[FrameAnalyzer, SessionOcrFusionAdapter] | None = (
-            None
-        )
+        # Adapterは生成済みなら保持し、Analyzer生成に失敗しても解放できるように分けて持つ
+        self._fused_adapter: SessionOcrFusionAdapter | None = None
+        self._fused_analyzer: FrameAnalyzer | None = None
         self._fused_generation: tuple[str, int] | None = None
 
     # {
@@ -225,10 +225,12 @@ class LiveObservationService:
                 raise RuntimeError(
                     "LiveObservationService is closed and cannot analyze a frame"
                 )
+            if self._fused_adapter is None:
+                self._fused_adapter = SessionOcrFusionAdapter(self._ocr_fusion_config)
+            adapter = self._fused_adapter
             if self._fused_analyzer is None:
-                adapter = SessionOcrFusionAdapter(self._ocr_fusion_config)
-                self._fused_analyzer = (self.analyzer_factory(adapter), adapter)
-            analyzer, adapter = self._fused_analyzer
+                self._fused_analyzer = self.analyzer_factory(adapter)
+            analyzer = self._fused_analyzer
             generation = (stream_id, packet.source_generation)
             if (
                 self._fused_generation is not None
@@ -258,10 +260,11 @@ class LiveObservationService:
     # }
     def _close_ocr_fusion(self) -> None:
         with self._ocr_fusion_lock:
-            if self._fused_analyzer is None:
+            if self._fused_adapter is None:
                 return
-            _analyzer, adapter = self._fused_analyzer
+            adapter = self._fused_adapter
             adapter.close()
+            self._fused_adapter = None
             self._fused_analyzer = None
             self._fused_generation = None
 
@@ -279,8 +282,8 @@ class LiveObservationService:
     # }
     def reset_ocr_fusion_history(self) -> None:
         with self._ocr_fusion_lock:
-            if self._fused_analyzer is not None:
-                self._fused_analyzer[1].reset()
+            if self._fused_adapter is not None:
+                self._fused_adapter.reset()
             self._fused_generation = None
 
     # {

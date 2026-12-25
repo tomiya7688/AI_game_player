@@ -275,6 +275,42 @@ class SessionOcrFusionAdapterTests(unittest.TestCase):
         ]
         self.assertEqual(states, ["deadline_exceeded"])
 
+    # {
+    #   "責務": "期限超過時の再融合が現在Frameを時間支持に数えないことを試験する",
+    #   "処理": ["期限内の融合と期限超過の融合で同じ単一提供元の結果を作り、信頼度が一致することを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_deadline_refusion_does_not_count_current_frame_as_history(self):
+        block = FIXTURE["agree"]
+        normal = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(OcrProviderConfig(provider_from_fixture(block)),),
+                max_latency_ms=250.0,
+            ),
+            clock=lambda: 0.0,
+        )
+        self.addCleanup(normal.close)
+        expected = normal.recognize_batch(make_frame(), "frame-1").elements
+
+        clock = iter([0.0, 1.0])
+        late = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(OcrProviderConfig(provider_from_fixture(block)),),
+                max_latency_ms=250.0,
+            ),
+            clock=lambda: next(clock),
+        )
+        self.addCleanup(late.close)
+        batch = late.recognize_batch(make_frame(), "frame-1")
+
+        self.assertEqual(
+            [element.confidence for element in batch.elements],
+            [element.confidence for element in expected],
+        )
+
     def test_result_limit_truncates_and_records_status(self):
         block = FIXTURE["same_text_other_box"]
         adapter = SessionOcrFusionAdapter(
@@ -442,6 +478,34 @@ class LiveObservationServiceFusionTests(unittest.TestCase):
 
         self.assertEqual(primary.closed, 1)
 
+    # {
+    #   "責務": "Analyzer生成に失敗しても、作ったAdapterの提供元がcloseで解放されることを試験する",
+    #   "処理": ["analyzer_factoryが例外を送出する構成で1Frameを解析させ、closeの後に提供元のcloseが1回呼ばれたことを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_close_releases_provider_when_analyzer_factory_fails(self):
+        primary = provider_from_fixture(FIXTURE["agree"])
+
+        def failing_factory(_adapter):
+            raise RuntimeError("analyzer factory failed")
+
+        service = LiveObservationService(
+            capture_frame=lambda _handle: make_frame(),
+            analyzer_factory=failing_factory,
+            capture_interval_seconds=0.01,
+            frame_wait_timeout_seconds=2.0,
+            ocr_fusion_config=LiveOcrFusionConfig(
+                mode="fused", providers=(OcrProviderConfig(primary),)
+            ),
+        )
+        with self.assertRaises(RuntimeError):
+            service.capture_observation(None)
+
+        service.close()
+
+        self.assertEqual(primary.closed, 1)
+
 
 # {
 #   "責務": "融合の上限・提供元の失敗・上限超過の境界を試験する",
@@ -503,6 +567,35 @@ class DownstreamReadTests(unittest.TestCase):
             },
             {"ocr_fallback": "skipped"},
         )
+
+    # {
+    #   "責務": "融合要素の上限で切った観測でも、既存のContributionAdapterが寄与報告を返すことを試験する",
+    #   "処理": ["離れた2要素を作り、max_results=1で切ってから報告を作り、statusがokでgroupsが空でないことを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_element_truncation_keeps_contribution_report(self):
+        block = FIXTURE["same_text_other_box"]
+        adapter = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(
+                    OcrProviderConfig(provider_from_fixture(block)),
+                    OcrProviderConfig(provider_from_fixture(block, "secondary")),
+                ),
+                max_results=1,
+            )
+        )
+        self.addCleanup(adapter.close)
+        batch = adapter.recognize_batch(make_frame(), "frame-1")
+        self.assertIn("truncated", [status.state for status in batch.statuses])
+
+        report = fusion_adapter_for_report(
+            ("ocr_a", "model-a"), ("ocr_b", "model-b")
+        ).report(observation_from_batch(batch))
+
+        self.assertEqual(report.status, "ok")
+        self.assertTrue(report.groups)
 
 
 # {

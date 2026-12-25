@@ -187,7 +187,9 @@ class SessionOcrFusionAdapter:
             self._ensure_open()
             resolved_frame_id = self._frame_id or frame_id
             started = self._clock()
-            batch = self._pipeline.recognize_batch(frame, resolved_frame_id)
+            batch = self._pipeline.recognize_batch_without_history(
+                frame, resolved_frame_id
+            )
             elapsed_ms = (self._clock() - started) * 1000.0
             statuses = list(batch.statuses)
             results = batch.results
@@ -219,6 +221,8 @@ class SessionOcrFusionAdapter:
                         len(results),
                     )
                 )
+            # 採用する結果だけを履歴へ確定する（期限超過で返さないfallback結果は残さない）
+            self._pipeline.commit_history(results)
             ordered_results = sorted(results, key=lambda result: -result.confidence)
             if len(results) > self._config.max_results:
                 statuses.append(

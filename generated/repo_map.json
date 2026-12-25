@@ -77464,7 +77464,7 @@
       "module": "ai_game_player.live_ocr_fusion",
       "path": "src/ai_game_player/live_ocr_fusion.py",
       "source_location": {
-        "end_line": 310,
+        "end_line": 314,
         "start_line": 1
       },
       "symbols": [
@@ -77577,7 +77577,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 310,
+            "end_line": 314,
             "start_line": 108
           }
         },
@@ -77722,7 +77722,7 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> OcrBatch",
           "source_location": {
             "column": 4,
-            "end_line": 252,
+            "end_line": 256,
             "start_line": 185
           }
         },
@@ -77745,8 +77745,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 261
+            "end_line": 268,
+            "start_line": 265
           }
         },
         {
@@ -77768,8 +77768,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 299,
-            "start_line": 277
+            "end_line": 303,
+            "start_line": 281
           }
         },
         {
@@ -77791,8 +77791,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 310,
-            "start_line": 308
+            "end_line": 314,
+            "start_line": 312
           }
         }
       ]
@@ -81188,7 +81188,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 519,
+          "line": 522,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.frame_analyzer"
@@ -81204,7 +81204,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 548,
+          "line": 551,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime",
@@ -81221,7 +81221,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 606,
+          "line": 609,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.ocr_recognizer"
@@ -81238,7 +81238,7 @@
       "module": "ai_game_player.observation_service",
       "path": "src/ai_game_player/observation_service.py",
       "source_location": {
-        "end_line": 608,
+        "end_line": 611,
         "start_line": 1
       },
       "symbols": [
@@ -81444,7 +81444,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 608,
+            "end_line": 611,
             "start_line": 91
           }
         },
@@ -81620,7 +81620,7 @@
           "signature": "(self, packet: FramePacket, stream_id: str) -> ScreenObservation",
           "source_location": {
             "column": 4,
-            "end_line": 245,
+            "end_line": 247,
             "start_line": 220
           }
         },
@@ -81643,8 +81643,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 266,
-            "start_line": 259
+            "end_line": 269,
+            "start_line": 261
           }
         },
         {
@@ -81666,8 +81666,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 284,
-            "start_line": 280
+            "end_line": 287,
+            "start_line": 283
           }
         },
         {
@@ -81707,8 +81707,8 @@
           "signature": "(self, window_handle: int | None, mode: FrameDeliveryMode = …, max_pending: int = …) -> FrameSubscriber",
           "source_location": {
             "column": 4,
-            "end_line": 310,
-            "start_line": 293
+            "end_line": 313,
+            "start_line": 296
           }
         },
         {
@@ -81736,8 +81736,8 @@
           "signature": "(self, window_handle: int | None) -> tuple[FramePacket, str]",
           "source_location": {
             "column": 4,
-            "end_line": 376,
-            "start_line": 330
+            "end_line": 379,
+            "start_line": 333
           }
         },
         {
@@ -81765,8 +81765,8 @@
           "signature": "(self, window_handle: int | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 411,
-            "start_line": 385
+            "end_line": 414,
+            "start_line": 388
           }
         },
         {
@@ -81800,8 +81800,8 @@
           "signature": "(self, window_handle: int | None, capture_region: CaptureRegion | None = …) -> WindowCaptureSource",
           "source_location": {
             "column": 4,
-            "end_line": 443,
-            "start_line": 418
+            "end_line": 446,
+            "start_line": 421
           }
         },
         {
@@ -81823,8 +81823,8 @@
           "signature": "(ignored_window_handle: int | None) -> ScreenFrame",
           "source_location": {
             "column": 8,
-            "end_line": 441,
-            "start_line": 435
+            "end_line": 444,
+            "start_line": 438
           }
         },
         {
@@ -81846,8 +81846,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 466,
-            "start_line": 450
+            "end_line": 469,
+            "start_line": 453
           }
         },
         {
@@ -81869,8 +81869,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 497,
-            "start_line": 485
+            "end_line": 500,
+            "start_line": 488
           }
         },
         {
@@ -81898,8 +81898,8 @@
           "signature": "(self, ocr_recognizer: object | None) -> FrameAnalyzer",
           "source_location": {
             "column": 4,
-            "end_line": 522,
-            "start_line": 518
+            "end_line": 525,
+            "start_line": 521
           }
         },
         {
@@ -81921,8 +81921,8 @@
           "signature": "(self) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 556,
-            "start_line": 541
+            "end_line": 559,
+            "start_line": 544
           }
         },
         {
@@ -81944,8 +81944,8 @@
           "signature": "(self) -> dict[str, str | None] | None",
           "source_location": {
             "column": 4,
-            "end_line": 574,
-            "start_line": 571
+            "end_line": 577,
+            "start_line": 574
           }
         },
         {
@@ -81967,8 +81967,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 596,
-            "start_line": 590
+            "end_line": 599,
+            "start_line": 593
           }
         },
         {
@@ -81985,8 +81985,8 @@
           "signature": "() -> object | None",
           "source_location": {
             "column": 4,
-            "end_line": 608,
-            "start_line": 605
+            "end_line": 611,
+            "start_line": 608
           }
         }
       ]
@@ -82399,7 +82399,7 @@
       "module": "ai_game_player.ocr_provider",
       "path": "src/ai_game_player/ocr_provider.py",
       "source_location": {
-        "end_line": 359,
+        "end_line": 456,
         "start_line": 1
       },
       "symbols": [
@@ -82544,7 +82544,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 73,
+            "end_line": 72,
             "start_line": 67
           }
         },
@@ -82579,7 +82579,7 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> list[OcrResult]",
           "source_location": {
             "column": 4,
-            "end_line": 73,
+            "end_line": 72,
             "start_line": 72
           }
         },
@@ -82599,8 +82599,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 97,
-            "start_line": 76
+            "end_line": 98,
+            "start_line": 75
           }
         },
         {
@@ -82646,8 +82646,8 @@
           "signature": "(self, recognizer: Any, name: str, model: str, preprocessing: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 79
+            "end_line": 84,
+            "start_line": 78
           }
         },
         {
@@ -82681,8 +82681,8 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> list[OcrResult]",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 85
+            "end_line": 98,
+            "start_line": 86
           }
         },
         {
@@ -82703,8 +82703,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 109,
-            "start_line": 101
+            "end_line": 110,
+            "start_line": 102
           }
         },
         {
@@ -82726,8 +82726,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 109,
-            "start_line": 107
+            "end_line": 110,
+            "start_line": 108
           }
         },
         {
@@ -82748,8 +82748,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 122,
-            "start_line": 113
+            "end_line": 123,
+            "start_line": 114
           }
         },
         {
@@ -82771,8 +82771,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 122,
-            "start_line": 121
+            "end_line": 123,
+            "start_line": 122
           }
         },
         {
@@ -82793,8 +82793,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 160,
-            "start_line": 126
+            "end_line": 161,
+            "start_line": 127
           }
         },
         {
@@ -82816,8 +82816,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 151,
-            "start_line": 133
+            "end_line": 152,
+            "start_line": 134
           }
         },
         {
@@ -82839,8 +82839,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 153
+            "end_line": 161,
+            "start_line": 154
           }
         },
         {
@@ -82859,8 +82859,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 320,
-            "start_line": 163
+            "end_line": 407,
+            "start_line": 164
           }
         },
         {
@@ -82906,8 +82906,8 @@
           "signature": "(self, providers: list[OcrProviderConfig], fallback_threshold: float = …, iou_threshold: float = …, temporal_window: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 166
+            "end_line": 194,
+            "start_line": 167
           }
         },
         {
@@ -82941,8 +82941,8 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 190,
-            "start_line": 189
+            "end_line": 197,
+            "start_line": 196
           }
         },
         {
@@ -82970,8 +82970,43 @@
           "signature": "(self, results: list[OcrResult]) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 199,
-            "start_line": 198
+            "end_line": 206,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "recognize_batch_without_history",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            }
+          ],
+          "qualified_name": "OcrFusionPipeline.recognize_batch_without_history",
+          "return_annotation": "OcrBatch",
+          "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> OcrBatch",
+          "source_location": {
+            "column": 4,
+            "end_line": 240,
+            "start_line": 214
           }
         },
         {
@@ -83005,8 +83040,37 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> OcrBatch",
           "source_location": {
             "column": 4,
-            "end_line": 219,
-            "start_line": 201
+            "end_line": 251,
+            "start_line": 248
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "commit_history",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "results"
+            }
+          ],
+          "qualified_name": "OcrFusionPipeline.commit_history",
+          "return_annotation": "None",
+          "signature": "(self, results) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 261,
+            "start_line": 259
           }
         },
         {
@@ -83046,8 +83110,8 @@
           "signature": "(self, configs: list[OcrProviderConfig], frame: ScreenFrame, frame_id: str) -> tuple[list[OcrResult], list[OcrProviderStatus]]",
           "source_location": {
             "column": 4,
-            "end_line": 242,
-            "start_line": 221
+            "end_line": 304,
+            "start_line": 263
           }
         },
         {
@@ -83075,8 +83139,8 @@
           "signature": "(self, configs: list[OcrProviderConfig]) -> list[OcrProviderStatus]",
           "source_location": {
             "column": 4,
-            "end_line": 253,
-            "start_line": 244
+            "end_line": 317,
+            "start_line": 306
           }
         },
         {
@@ -83104,8 +83168,8 @@
           "signature": "(self, elements: list[DetectedElement]) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 256,
-            "start_line": 255
+            "end_line": 323,
+            "start_line": 319
           }
         },
         {
@@ -83133,8 +83197,8 @@
           "signature": "(self, results: list[OcrResult]) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 266,
-            "start_line": 258
+            "end_line": 335,
+            "start_line": 325
           }
         },
         {
@@ -83162,8 +83226,8 @@
           "signature": "(self, group: list[OcrResult]) -> DetectedElement",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 268
+            "end_line": 371,
+            "start_line": 337
           }
         },
         {
@@ -83191,8 +83255,8 @@
           "signature": "(self, result: OcrResult) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 298,
-            "start_line": 297
+            "end_line": 376,
+            "start_line": 373
           }
         },
         {
@@ -83220,8 +83284,8 @@
           "signature": "(self, result: OcrResult) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 305,
-            "start_line": 300
+            "end_line": 383,
+            "start_line": 378
           }
         },
         {
@@ -83255,8 +83319,8 @@
           "signature": "(self, left: OcrResult, right: OcrResult) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 308,
-            "start_line": 307
+            "end_line": 389,
+            "start_line": 385
           }
         },
         {
@@ -83284,8 +83348,8 @@
           "signature": "(self, text: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 311,
-            "start_line": 310
+            "end_line": 392,
+            "start_line": 391
           }
         },
         {
@@ -83319,8 +83383,8 @@
           "signature": "(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 320,
-            "start_line": 313
+            "end_line": 407,
+            "start_line": 394
           }
         },
         {
@@ -83341,8 +83405,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 331,
-            "start_line": 324
+            "end_line": 418,
+            "start_line": 411
           }
         },
         {
@@ -83364,8 +83428,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 331,
-            "start_line": 330
+            "end_line": 418,
+            "start_line": 417
           }
         },
         {
@@ -83384,8 +83448,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 359,
-            "start_line": 334
+            "end_line": 456,
+            "start_line": 421
           }
         },
         {
@@ -83437,8 +83501,8 @@
           "signature": "(self, reference_text: str, observed_text: str, expected_action_id: str | None = …, decision_action_id: str | None = …, execution_action_id: str | None = …) -> OcrDecisionImpact",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 337
+            "end_line": 453,
+            "start_line": 424
           }
         },
         {
@@ -83466,8 +83530,8 @@
           "signature": "(self, text: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 359,
-            "start_line": 358
+            "end_line": 456,
+            "start_line": 455
           }
         }
       ]
@@ -252493,7 +252557,7 @@
       "module": "tests.test_live_ocr_fusion",
       "path": "tests/test_live_ocr_fusion.py",
       "source_location": {
-        "end_line": 900,
+        "end_line": 993,
         "start_line": 1
       },
       "symbols": [
@@ -252788,7 +252852,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 320,
+            "end_line": 356,
             "start_line": 147
           }
         },
@@ -252976,6 +253040,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_deadline_refusion_does_not_count_current_frame_as_history",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SessionOcrFusionAdapterTests.test_deadline_refusion_does_not_count_current_frame_as_history",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 312,
+            "start_line": 284
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_result_limit_truncates_and_records_status",
           "parameters": [
             {
@@ -252990,8 +253077,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 294,
-            "start_line": 278
+            "end_line": 330,
+            "start_line": 314
           }
         },
         {
@@ -253013,8 +253100,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 307,
-            "start_line": 296
+            "end_line": 343,
+            "start_line": 332
           }
         },
         {
@@ -253036,8 +253123,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 320,
-            "start_line": 309
+            "end_line": 356,
+            "start_line": 345
           }
         },
         {
@@ -253058,8 +253145,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 443,
-            "start_line": 327
+            "end_line": 507,
+            "start_line": 363
           }
         },
         {
@@ -253099,8 +253186,8 @@
           "signature": "(self, ocr_fusion_config = …, ocr_factory = …, analyzer_factory = …)",
           "source_location": {
             "column": 4,
-            "end_line": 347,
-            "start_line": 334
+            "end_line": 383,
+            "start_line": 370
           }
         },
         {
@@ -253122,8 +253209,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 349
+            "end_line": 392,
+            "start_line": 385
           }
         },
         {
@@ -253145,8 +253232,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 377,
-            "start_line": 358
+            "end_line": 413,
+            "start_line": 394
           }
         },
         {
@@ -253168,8 +253255,8 @@
           "signature": "(recognizer)",
           "source_location": {
             "column": 8,
-            "end_line": 365,
-            "start_line": 363
+            "end_line": 401,
+            "start_line": 399
           }
         },
         {
@@ -253191,8 +253278,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 402,
-            "start_line": 379
+            "end_line": 438,
+            "start_line": 415
           }
         },
         {
@@ -253214,8 +253301,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 424,
-            "start_line": 404
+            "end_line": 460,
+            "start_line": 440
           }
         },
         {
@@ -253237,8 +253324,8 @@
           "signature": "(window_handle)",
           "source_location": {
             "column": 8,
-            "end_line": 417,
-            "start_line": 415
+            "end_line": 453,
+            "start_line": 451
           }
         },
         {
@@ -253260,8 +253347,54 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 443,
-            "start_line": 426
+            "end_line": 479,
+            "start_line": 462
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_close_releases_provider_when_analyzer_factory_fails",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveObservationServiceFusionTests.test_close_releases_provider_when_analyzer_factory_fails",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 507,
+            "start_line": 487
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "failing_factory",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_adapter"
+            }
+          ],
+          "qualified_name": "LiveObservationServiceFusionTests.test_close_releases_provider_when_analyzer_factory_fails.failing_factory",
+          "return_annotation": null,
+          "signature": "(_adapter)",
+          "source_location": {
+            "column": 8,
+            "end_line": 491,
+            "start_line": 490
           }
         },
         {
@@ -253282,8 +253415,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 505,
-            "start_line": 450
+            "end_line": 598,
+            "start_line": 514
           }
         },
         {
@@ -253305,8 +253438,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 505,
-            "start_line": 455
+            "end_line": 569,
+            "start_line": 519
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_element_truncation_keeps_contribution_report",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DownstreamReadTests.test_element_truncation_keeps_contribution_report",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 598,
+            "start_line": 577
           }
         },
         {
@@ -253327,8 +253483,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 558,
-            "start_line": 512
+            "end_line": 651,
+            "start_line": 605
           }
         },
         {
@@ -253350,8 +253506,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 535,
-            "start_line": 513
+            "end_line": 628,
+            "start_line": 606
           }
         },
         {
@@ -253373,8 +253529,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 554,
-            "start_line": 537
+            "end_line": 647,
+            "start_line": 630
           }
         },
         {
@@ -253396,8 +253552,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 558,
-            "start_line": 556
+            "end_line": 651,
+            "start_line": 649
           }
         },
         {
@@ -253418,8 +253574,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 732,
-            "start_line": 565
+            "end_line": 825,
+            "start_line": 658
           }
         },
         {
@@ -253465,8 +253621,8 @@
           "signature": "(self, config, capture_frame = …, maximum_frame_age_seconds = …, capture_region = …)",
           "source_location": {
             "column": 4,
-            "end_line": 590,
-            "start_line": 572
+            "end_line": 683,
+            "start_line": 665
           }
         },
         {
@@ -253494,8 +253650,8 @@
           "signature": "(self, *providers)",
           "source_location": {
             "column": 4,
-            "end_line": 601,
-            "start_line": 598
+            "end_line": 694,
+            "start_line": 691
           }
         },
         {
@@ -253517,8 +253673,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 619,
-            "start_line": 603
+            "end_line": 712,
+            "start_line": 696
           }
         },
         {
@@ -253540,8 +253696,8 @@
           "signature": "(_handle)",
           "source_location": {
             "column": 8,
-            "end_line": 613,
-            "start_line": 607
+            "end_line": 706,
+            "start_line": 700
           }
         },
         {
@@ -253563,8 +253719,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 634,
-            "start_line": 621
+            "end_line": 727,
+            "start_line": 714
           }
         },
         {
@@ -253586,8 +253742,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 662,
-            "start_line": 636
+            "end_line": 755,
+            "start_line": 729
           }
         },
         {
@@ -253602,8 +253758,8 @@
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 647,
-            "start_line": 644
+            "end_line": 740,
+            "start_line": 737
           }
         },
         {
@@ -253625,8 +253781,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 691,
-            "start_line": 664
+            "end_line": 784,
+            "start_line": 757
           }
         },
         {
@@ -253648,8 +253804,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 732,
-            "start_line": 693
+            "end_line": 825,
+            "start_line": 786
           }
         },
         {
@@ -253668,8 +253824,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 704,
-            "start_line": 702
+            "end_line": 797,
+            "start_line": 795
           }
         },
         {
@@ -253691,8 +253847,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 704,
-            "start_line": 703
+            "end_line": 797,
+            "start_line": 796
           }
         },
         {
@@ -253713,8 +253869,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 711,
-            "start_line": 706
+            "end_line": 804,
+            "start_line": 799
           }
         },
         {
@@ -253760,8 +253916,8 @@
           "signature": "(self, candidates, observation, purpose = …, personality = …)",
           "source_location": {
             "column": 12,
-            "end_line": 711,
-            "start_line": 707
+            "end_line": 804,
+            "start_line": 800
           }
         },
         {
@@ -253783,8 +253939,8 @@
           "signature": "(*providers)",
           "source_location": {
             "column": 0,
-            "end_line": 753,
-            "start_line": 741
+            "end_line": 846,
+            "start_line": 834
           }
         },
         {
@@ -253806,8 +253962,8 @@
           "signature": "(batch)",
           "source_location": {
             "column": 0,
-            "end_line": 775,
-            "start_line": 762
+            "end_line": 868,
+            "start_line": 855
           }
         },
         {
@@ -253841,8 +253997,8 @@
           "signature": "(fused, frames = …, timings = …)",
           "source_location": {
             "column": 0,
-            "end_line": 878,
-            "start_line": 784
+            "end_line": 971,
+            "start_line": 877
           }
         },
         {
@@ -253870,8 +254026,8 @@
           "signature": "(index, with_misread)",
           "source_location": {
             "column": 4,
-            "end_line": 815,
-            "start_line": 793
+            "end_line": 908,
+            "start_line": 886
           }
         },
         {
@@ -253890,8 +254046,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 819,
-            "start_line": 817
+            "end_line": 912,
+            "start_line": 910
           }
         },
         {
@@ -253919,8 +254075,8 @@
           "signature": "(self, frame)",
           "source_location": {
             "column": 8,
-            "end_line": 819,
-            "start_line": 818
+            "end_line": 912,
+            "start_line": 911
           }
         },
         {
@@ -253941,8 +254097,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 828,
-            "start_line": 821
+            "end_line": 921,
+            "start_line": 914
           }
         },
         {
@@ -253982,8 +254138,8 @@
           "signature": "(self, name, model, with_misread)",
           "source_location": {
             "column": 8,
-            "end_line": 824,
-            "start_line": 822
+            "end_line": 917,
+            "start_line": 915
           }
         },
         {
@@ -254017,8 +254173,8 @@
           "signature": "(self, frame, frame_id = …)",
           "source_location": {
             "column": 8,
-            "end_line": 828,
-            "start_line": 826
+            "end_line": 921,
+            "start_line": 919
           }
         },
         {
@@ -254033,8 +254189,8 @@
           "signature": "()",
           "source_location": {
             "column": 4,
-            "end_line": 832,
-            "start_line": 830
+            "end_line": 925,
+            "start_line": 923
           }
         },
         {
@@ -254056,8 +254212,8 @@
           "signature": "(recognizer)",
           "source_location": {
             "column": 4,
-            "end_line": 836,
-            "start_line": 834
+            "end_line": 929,
+            "start_line": 927
           }
         },
         {
@@ -254078,8 +254234,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 896,
-            "start_line": 885
+            "end_line": 989,
+            "start_line": 978
           }
         },
         {
@@ -254101,8 +254257,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 896,
-            "start_line": 886
+            "end_line": 989,
+            "start_line": 979
           }
         }
       ]
