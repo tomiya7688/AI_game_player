@@ -497,12 +497,9 @@ class DecisionPipeline:
             assessment, snapshot_id=snapshot_id, goal=purpose
         )
         if assessment.status == SafetyStatus.BLOCK:
-            self.engine.mark_last_decision_not_executed(
-                f"Action Safety Evaluator blocked action: {selected.action_id}"
-            )
-            raise RuntimeError(
-                f"Action Safety Evaluator blocked action: {selected.action_id}"
-            )
+            reason = f"Action Safety Evaluator blocked action: {selected.action_id}"
+            self.engine.mark_last_decision_not_executed(reason)
+            raise RuntimeError(reason)
         withheld_result = self._evaluate_unknownness(
             observation, selected.action_id, snapshot_id, run_token
         )
