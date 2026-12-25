@@ -52,6 +52,9 @@
     "?", "？", "!", "！", "。", ".", "…", "ますか", "ですか", "ます", "です", "ません", "ください",
     "よろしい", "しますか", "are you sure", "do you", "will "
   ],
+  "question_marks": [
+    "?", "？", "ますか", "ですか", "よろしい", "are you sure", "do you"
+  ],
   "goal_terms": {
     "irreversible_data_change": ["delete save", "erase save", "reset save", "start over", "new game"],
     "session_control": ["quit game", "exit game", "close game", "restart game", "reset game", "stop playing"],

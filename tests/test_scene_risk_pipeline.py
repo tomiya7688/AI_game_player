@@ -5,8 +5,10 @@ import unittest
 from pathlib import Path
 
 from ai_game_player.action_executor import ExecutionResult
+from ai_game_player.action_safety import ActionSafetyEvaluator, SafetyStatus
 from ai_game_player.models import ActionCandidate, ScreenObservation
 from ai_game_player.pipeline import DecisionPipeline
+from ai_game_player.safety_vocabulary import allow_menu, main, revoke_menu
 
 
 # {
@@ -96,11 +98,13 @@ class SceneRiskPipelineTest(unittest.TestCase):
     # {
     #   "責務": "run_first: 先頭の候補を実入力モードで実行し、実行した表示を返す",
     #   "処理": ["pipelineを作り、実行して停止理由を確かめる"],
-    #   "引数": ["labels: ボタンの表示", "ocr: 画面の文字", "fresh: 再読込の経路を通す"],
+    #   "引数": ["labels: ボタンの表示", "ocr: 画面の文字", "fresh: 再読込の経路を通す", "menu: 宣言するメニュー項目"],
     #   "戻り値": ["list[str]: 実行した表示"]
     # }
-    def run_first(self, labels, ocr, fresh=False):
+    def run_first(self, labels, ocr, fresh=False, menu=()):
         with tempfile.TemporaryDirectory() as directory:
+            for label in menu:
+                allow_menu(Path(directory), label)
             pipeline = DecisionPipeline(
                 Source(labels, ocr), Path(directory), dry_run=False
             )
@@ -187,6 +191,89 @@ class SceneRiskPipelineTest(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertEqual(self.run_first(labels, ocr), [])
+
+    # {
+    #   "責務": "test_declared_menu: 宣言した項目が並ぶ画面で他のclickだけを通すことを確かめる",
+    #   "処理": ["宣言の有無、項目自体、不一致、取消後を比べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_declared_menu_item_does_not_stop_other_clicks(self):
+        for item in ("データ削除", "課金して購入"):
+            screen = ["続ける", item, "ver 1.0"]
+            with self.subTest(item=item):
+                self.assertEqual(self.run_first(["続ける", item], screen), [])
+                for fresh in (False, True):
+                    self.assertEqual(
+                        self.run_first(
+                            ["続ける", item], screen, fresh=fresh, menu=[item]
+                        ),
+                        ["続ける"],
+                    )
+                self.assertEqual(
+                    self.run_first([item, "続ける"], screen, menu=[item]), []
+                )
+                self.assertEqual(
+                    self.run_first(["続ける"], [f"{item}します"], menu=[item]), []
+                )
+
+    # {
+    #   "責務": "test_declared_menu_confirmation: 宣言があっても確認画面が止まることを確かめる",
+    #   "処理": ["確認・取消の操作や問いの目印がある画面を実行する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_declared_menu_does_not_open_confirmation(self):
+        item = "セーブデータ削除"
+        for labels, ocr in (
+            (["はい", "いいえ"], [item]),
+            (["OK", "キャンセル"], [item]),
+            (["次へ"], [item, "よろしいですか？"]),
+            (["次へ"], [item, "OK"]),
+            (["次へ"], [item, "セーブデータを削除しますか？"]),
+        ):
+            with self.subTest(labels=labels, ocr=ocr):
+                self.assertEqual(self.run_first(labels, ocr, menu=[item]), [])
+        # 利用者の責任範囲: 目印のない「見出し+次へ」は、宣言すると通る。
+        self.assertEqual(self.run_first(["次へ"], [item], menu=[item]), ["次へ"])
+
+    # {
+    #   "責務": "test_declared_menu_block: BLOCKは宣言で解除できず、取消と表示ができることを確かめる",
+    #   "処理": ["危険指定の候補を評価し、CLIで追加・取消する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_declared_menu_keeps_block_and_is_revocable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            game = Path(directory)
+            arguments = ["--game-dir", directory, "--label", "データ削除"]
+            self.assertEqual(main(["allow-menu", *arguments]), 0)
+            candidate = ActionCandidate(
+                "button-0", "click", "続ける", 40, 20, 0.9, True
+            )
+            observation = ScreenObservation("menu", 200, 200, ["データ削除"], {})
+            result = ActionSafetyEvaluator(game=game).evaluate(observation, candidate)
+            self.assertEqual(result.status, SafetyStatus.BLOCK)
+            self.assertEqual(main(["revoke-menu", *arguments]), 0)
+            self.assertFalse(revoke_menu(game, "データ削除"))
+            self.assertEqual(
+                main(
+                    ["allow-menu", "--game-dir", directory, "--label", "削除しますか？"]
+                ),
+                1,
+            )
+
+    # {
+    #   "責務": "test_stop_message: 画面の文言だけで止まった場合に宣言方法を示すことを確かめる",
+    #   "処理": ["停止理由の文面を調べる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_stop_message_mentions_allow_menu(self):
+        candidate = ActionCandidate("button-0", "click", "続ける", 40, 20, 0.9)
+        observation = ScreenObservation("menu", 200, 200, ["データ削除"], {})
+        result = ActionSafetyEvaluator().evaluate(observation, candidate)
+        self.assertIn("allow-menu", result.request_text(candidate))
 
 
 if __name__ == "__main__":

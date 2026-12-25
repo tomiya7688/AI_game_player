@@ -113,6 +113,7 @@ def _validate(data: object) -> None:
         "generic_labels",
         "dialog_controls",
         "sentence_marks",
+        "question_marks",
     )
     mappings = ("risk_phrases", "risk_combinations", "goal_terms")
     if (
@@ -273,13 +274,29 @@ class SemanticRiskLexicon:
         return any(term in goal for term in self.data["goal_terms"].get(category, ()))
 
     # {
+    #   "責務": "is_question: 文字列に問いの目印があるか調べる",
+    #   "処理": ["正規化後に辞書の問いの目印を照合する"],
+    #   "引数": ["text: 画面の文字"],
+    #   "戻り値": ["bool: 目印がある場合True"]
+    # }
+    def is_question(self, text: str) -> bool:
+        key = approval_key(text)
+        return any(approval_key(mark) in key for mark in self.data["question_marks"])
+
+    # {
     #   "責務": "prose_lines: OCR行のうち、別のボタンの表示そのものと言えない行を返す",
     #   "処理": [
     #     "確認・取消の操作がある画面はダイアログとして全行を返す",
     #     "文や問いの行と、終了以外の危険（削除・購入など）を含む行は残す",
-    #     "終了の危険だけの行は、別のclick候補の表示と完全一致する数だけ除く"
+    #     "終了の危険だけの行は、別のclick候補の表示と完全一致する数だけ除く",
+    #     "利用者がメニュー項目と宣言した行は、画面に確認操作と問いが無ければ除く"
     #   ],
-    #   "引数": ["lines: OCR行", "target: 評価中の候補", "screen: 画面の全候補"],
+    #   "引数": [
+    #     "lines: OCR行",
+    #     "target: 評価中の候補",
+    #     "screen: 画面の全候補",
+    #     "menu_labels: 宣言されたメニュー項目"
+    #   ],
     #   "戻り値": ["list[str]: 画面の文言として危険句を調べる行"]
     # }
     def prose_lines(
@@ -287,6 +304,7 @@ class SemanticRiskLexicon:
         lines: list[str],
         target: ActionCandidate,
         screen: tuple[ActionCandidate, ...],
+        menu_labels: frozenset[str] = frozenset(),
     ) -> list[str]:
         controls = {approval_key(term) for term in self.data["dialog_controls"]}
         labels = [
@@ -295,6 +313,11 @@ class SemanticRiskLexicon:
         ]
         if controls.intersection(labels):
             return lines
+        # 宣言は、OCRだけに確認操作がある画面や問いがある画面では使わない。
+        if controls.intersection(map(approval_key, lines)) or any(
+            map(self.is_question, lines)
+        ):
+            menu_labels = frozenset()
         buttons = Counter(
             approval_key(item.label)
             for item in screen
@@ -304,6 +327,8 @@ class SemanticRiskLexicon:
         prose = []
         for line in lines:
             key = approval_key(line)
+            if key in menu_labels:
+                continue
             if (
                 buttons[key] > 0
                 and self.categories(line) == {"session_control"}
@@ -384,14 +409,20 @@ class SemanticRiskAssessment:
 #   "フィールド": [
 #     "lexicon: 言語辞書",
 #     "escalator: 不明時だけ使う任意の検証器",
-#     "approvals: 利用者が許可した(表示, action_idまたはNone)の集合"
+#     "approvals: 利用者が許可した(表示, action_idまたはNone)の集合",
+#     "menu_labels: 利用者がメニュー項目と宣言した文言"
 #   ]
 # }
 class SemanticRiskAdapter:
     # {
     #   "責務": "__init__: 辞書と任意の検証器を設定する",
     #   "処理": ["辞書が未指定なら同梱辞書を読む"],
-    #   "引数": ["lexicon: 言語辞書", "escalator: 任意の検証器", "approvals: 利用者の許可"],
+    #   "引数": [
+    #     "lexicon: 言語辞書",
+    #     "escalator: 任意の検証器",
+    #     "approvals: 利用者の許可",
+    #     "menu_labels: メニュー項目の宣言"
+    #   ],
     #   "戻り値": []
     # }
     def __init__(
@@ -399,10 +430,12 @@ class SemanticRiskAdapter:
         lexicon: SemanticRiskLexicon | None = None,
         escalator: SemanticRiskEscalator | None = None,
         approvals: frozenset[tuple[str, str | None]] = frozenset(),
+        menu_labels: frozenset[str] = frozenset(),
     ) -> None:
         self.lexicon = lexicon or SemanticRiskLexicon.load()
         self.escalator = escalator
         self.approvals = approvals
+        self.menu_labels = menu_labels
 
     # {
     #   "責務": "assess: 候補を危険分類し、判定できないclickは未解決として返す",
@@ -491,7 +524,9 @@ class SemanticRiskAdapter:
             lines = lines[:MAX_OCR_LINES]
             # 曖昧・不明な候補では区別せず、全行を画面の文言として調べる。
             if is_click and unresolved is None:
-                lines = self.lexicon.prose_lines(lines, candidate, screen)
+                lines = self.lexicon.prose_lines(
+                    lines, candidate, screen, self.menu_labels
+                )
             found: set[str] = set()
             for line in lines:
                 found |= self.lexicon.categories(line[:MAX_OCR_LINE_LENGTH])

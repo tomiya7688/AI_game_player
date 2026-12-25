@@ -1,6 +1,6 @@
 ## 2026-12-26 不可逆・高リスク操作の判定を多言語・構造化Evidenceにし、判定できないclickをSAFEにしないようにした（Issue #504）
 
-- `semantic_risk.py` を追加し、危険句・曖昧語・安全語を `assets/safety/semantic_risk_lexicon.json`（英日）へ移した。`SafetyEvaluationContext` の `risk_signals` / `expected_effect` と画面のOCR文字も根拠にする。空・未知言語・曖昧語のclickは `SUSPICIOUS` になり、実入力は止まる。従来の英語句の判定は弱めていない。安全語のclickも画面の危険句を調べる（別のボタンの終了表示は、確認の操作や文の目印がない場合だけ除く）。利用者は `python -m ai_game_player.safety_vocabulary allow` でゲームごとに不明な表示を許可できる（危険分類・曖昧語・BLOCKは解除できない）。`pipeline.py` からのsignal供給、実ゲームでの誤判定率は未実施。[設計](design/issue-504-risk-evidence.md)。
+- `semantic_risk.py` を追加し、危険句・曖昧語・安全語を `assets/safety/semantic_risk_lexicon.json`（英日）へ移した。`SafetyEvaluationContext` の `risk_signals` / `expected_effect` と画面のOCR文字も根拠にする。空・未知言語・曖昧語のclickは `SUSPICIOUS` になり、実入力は止まる。従来の英語句の判定は弱めていない。安全語のclickも画面の危険句を調べる（別のボタンの終了表示は、確認の操作や文の目印がない場合だけ除く。削除・課金などのメニュー項目は `safety_vocabulary allow-menu` で利用者が宣言した場合だけ除く）。利用者は `python -m ai_game_player.safety_vocabulary allow` でゲームごとに不明な表示を許可できる（危険分類・曖昧語・BLOCKは解除できない）。`pipeline.py` からのsignal供給、実ゲームでの誤判定率は未実施。[設計](design/issue-504-risk-evidence.md)。
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。

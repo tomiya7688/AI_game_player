@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from ai_game_player.journal_adapters import LegacyEventAdapter
 from ai_game_player.models import ActionCandidate, ScreenObservation
-from ai_game_player.safety_vocabulary import load_approvals
+from ai_game_player.safety_vocabulary import load_approvals, load_menu_labels
 from ai_game_player.semantic_risk import RiskSignal, SemanticRiskAdapter, normalize
 
 # 危険分類ごとの (risk_scoreの下限, blast_radius, target_scope, 根拠の説明, 追加確認)。
@@ -187,7 +187,7 @@ class ActionSafetyResult:
             raise ValueError("SAFE result cannot require verification")
 
     # {
-    #   "責務": "request_text: 停止理由の確認事項を作り、意味が不明な場合は許可に必要な対象も示す",
+    #   "責務": "request_text: 停止理由の確認事項を作り、意味が不明な場合は許可の対象、画面の文言が原因の場合は宣言方法も示す",
     #   "処理": ["確認事項を連結し、意味不明の場合はaction_idと表示を添える"],
     #   "引数": ["candidate: 評価した操作候補"],
     #   "戻り値": ["str: 停止理由の説明"]
@@ -197,6 +197,11 @@ class ActionSafetyResult:
         if "identify_action_semantics" in self.verification_requests:
             text += (
                 f" (action_id={candidate.action_id!r}, label={candidate.label[:80]!r})"
+            )
+        if any(item.source == "semantic_risk/scene" for item in self.evidence):
+            text += (
+                " (画面の文言が原因です。メニュー項目の場合は "
+                "safety_vocabulary allow-menu で宣言できます)"
             )
         return text
 
@@ -278,7 +283,8 @@ class ActionSafetyEvaluator:
         self.suspicious_threshold = suspicious_threshold
         self.high_risk_threshold = high_risk_threshold
         self.semantic_adapter = semantic_adapter or SemanticRiskAdapter(
-            approvals=load_approvals(game) if game else frozenset()
+            approvals=load_approvals(game) if game else frozenset(),
+            menu_labels=load_menu_labels(game) if game else frozenset(),
         )
 
     # {

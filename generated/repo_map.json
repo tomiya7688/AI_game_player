@@ -1124,6 +1124,10 @@
             {
               "alias": null,
               "name": "load_approvals"
+            },
+            {
+              "alias": null,
+              "name": "load_menu_labels"
             }
           ]
         },
@@ -1155,7 +1159,7 @@
       "module": "ai_game_player.action_safety",
       "path": "src/ai_game_player/action_safety.py",
       "source_location": {
-        "end_line": 743,
+        "end_line": 749,
         "start_line": 1
       },
       "symbols": [
@@ -1313,7 +1317,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 236,
+            "end_line": 241,
             "start_line": 151
           }
         },
@@ -1365,7 +1369,7 @@
           "signature": "(self, candidate: ActionCandidate) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 201,
+            "end_line": 206,
             "start_line": 195
           }
         },
@@ -1388,8 +1392,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 236,
-            "start_line": 216
+            "end_line": 241,
+            "start_line": 221
           }
         },
         {
@@ -1408,8 +1412,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 595,
-            "start_line": 247
+            "end_line": 601,
+            "start_line": 252
           }
         },
         {
@@ -1455,8 +1459,8 @@
           "signature": "(self, suspicious_threshold: float = …, high_risk_threshold: float = …, semantic_adapter: SemanticRiskAdapter | None = …, game: Path | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 282,
-            "start_line": 267
+            "end_line": 288,
+            "start_line": 272
           }
         },
         {
@@ -1502,8 +1506,8 @@
           "signature": "(self, observation: ScreenObservation, candidate: ActionCandidate, context: SafetyEvaluationContext | None = …, screen: tuple[ActionCandidate, ...] = …) -> ActionSafetyResult",
           "source_location": {
             "column": 4,
-            "end_line": 580,
-            "start_line": 301
+            "end_line": 586,
+            "start_line": 307
           }
         },
         {
@@ -1549,8 +1553,8 @@
           "signature": "(check: str, severity: str, confidence: float, message: str, source: str = …) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 333,
-            "start_line": 322
+            "end_line": 339,
+            "start_line": 328
           }
         },
         {
@@ -1574,8 +1578,8 @@
           "signature": "(score: float) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 595,
-            "start_line": 588
+            "end_line": 601,
+            "start_line": 594
           }
         },
         {
@@ -1594,8 +1598,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 743,
-            "start_line": 603
+            "end_line": 749,
+            "start_line": 609
           }
         },
         {
@@ -1629,8 +1633,8 @@
           "signature": "(self, path: Path, event_adapter: LegacyEventAdapter | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 616,
-            "start_line": 612
+            "end_line": 622,
+            "start_line": 618
           }
         },
         {
@@ -1670,8 +1674,8 @@
           "signature": "(self, result: ActionSafetyResult, *, snapshot_id: str = …, goal: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 642,
-            "start_line": 630
+            "end_line": 648,
+            "start_line": 636
           }
         },
         {
@@ -1705,8 +1709,8 @@
           "signature": "(self, assessment_id: str, execution: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 663,
-            "start_line": 651
+            "end_line": 669,
+            "start_line": 657
           }
         },
         {
@@ -1752,8 +1756,8 @@
           "signature": "(self, assessment_id: str, status: str, confidence: float, evidence: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 698,
-            "start_line": 681
+            "end_line": 704,
+            "start_line": 687
           }
         },
         {
@@ -1775,8 +1779,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 707,
-            "start_line": 706
+            "end_line": 713,
+            "start_line": 712
           }
         },
         {
@@ -1804,8 +1808,8 @@
           "signature": "(self, event: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 726,
-            "start_line": 715
+            "end_line": 732,
+            "start_line": 721
           }
         },
         {
@@ -1827,8 +1831,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 743,
-            "start_line": 735
+            "end_line": 749,
+            "start_line": 741
           }
         }
       ]
@@ -125979,7 +125983,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 9,
+          "line": 11,
           "local_dependencies": [],
           "module": "argparse",
           "names": [
@@ -125992,7 +125996,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 10,
+          "line": 12,
           "local_dependencies": [],
           "module": "json",
           "names": [
@@ -126005,7 +126009,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 11,
+          "line": 13,
           "local_dependencies": [],
           "module": "re",
           "names": [
@@ -126018,7 +126022,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 12,
+          "line": 14,
           "local_dependencies": [],
           "module": "sys",
           "names": [
@@ -126031,7 +126035,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 15,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -126044,7 +126048,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.atomic_json"
@@ -126060,7 +126064,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.semantic_risk"
@@ -126081,7 +126085,7 @@
       "module": "ai_game_player.safety_vocabulary",
       "path": "src/ai_game_player/safety_vocabulary.py",
       "source_location": {
-        "end_line": 161,
+        "end_line": 243,
         "start_line": 1
       },
       "symbols": [
@@ -126104,8 +126108,8 @@
           "signature": "(game_directory: Path) -> list[dict[str, str]]",
           "source_location": {
             "column": 0,
-            "end_line": 49,
-            "start_line": 30
+            "end_line": 51,
+            "start_line": 32
           }
         },
         {
@@ -126126,15 +126130,125 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "entries"
+            },
+            {
+              "annotation": "list[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "menu_labels"
             }
           ],
           "qualified_name": "_save",
           "return_annotation": "None",
-          "signature": "(game_directory: Path, entries: list[dict[str, str]]) -> None",
+          "signature": "(game_directory: Path, entries: list[dict[str, str]], menu_labels: list[str]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 65,
-            "start_line": 58
+            "end_line": 74,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_read_menu",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_directory"
+            }
+          ],
+          "qualified_name": "_read_menu",
+          "return_annotation": "list[str]",
+          "signature": "(game_directory: Path) -> list[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 93,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "load_menu_labels",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_directory"
+            }
+          ],
+          "qualified_name": "load_menu_labels",
+          "return_annotation": "frozenset[str]",
+          "signature": "(game_directory: Path) -> frozenset[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 103,
+            "start_line": 102
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "allow_menu",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_directory"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "allow_menu",
+          "return_annotation": "None",
+          "signature": "(game_directory: Path, label: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 120,
+            "start_line": 112
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "revoke_menu",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_directory"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "revoke_menu",
+          "return_annotation": "bool",
+          "signature": "(game_directory: Path, label: str) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 135,
+            "start_line": 129
           }
         },
         {
@@ -126156,8 +126270,8 @@
           "signature": "(game_directory: Path) -> frozenset[tuple[str, str | None]]",
           "source_location": {
             "column": 0,
-            "end_line": 78,
-            "start_line": 74
+            "end_line": 148,
+            "start_line": 144
           }
         },
         {
@@ -126191,8 +126305,8 @@
           "signature": "(game_directory: Path, label: str, action_id: str | None = …) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 108,
-            "start_line": 91
+            "end_line": 178,
+            "start_line": 161
           }
         },
         {
@@ -126226,8 +126340,8 @@
           "signature": "(game_directory: Path, label: str, action_id: str | None = …) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 128,
-            "start_line": 117
+            "end_line": 198,
+            "start_line": 187
           }
         },
         {
@@ -126249,8 +126363,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 157,
-            "start_line": 137
+            "end_line": 239,
+            "start_line": 207
           }
         }
       ]
@@ -130080,7 +130194,7 @@
       "module": "ai_game_player.semantic_risk",
       "path": "src/ai_game_player/semantic_risk.py",
       "source_location": {
-        "end_line": 542,
+        "end_line": 577,
         "start_line": 1
       },
       "symbols": [
@@ -130201,7 +130315,7 @@
           "signature": "(data: object) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 140,
+            "end_line": 141,
             "start_line": 105
           }
         },
@@ -130224,8 +130338,8 @@
           "signature": "(label: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 150,
-            "start_line": 149
+            "end_line": 151,
+            "start_line": 150
           }
         },
         {
@@ -130246,8 +130360,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 183,
-            "start_line": 163
+            "end_line": 184,
+            "start_line": 164
           }
         },
         {
@@ -130269,8 +130383,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 183,
-            "start_line": 175
+            "end_line": 184,
+            "start_line": 176
           }
         },
         {
@@ -130291,8 +130405,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 199,
-            "start_line": 190
+            "end_line": 200,
+            "start_line": 191
           }
         },
         {
@@ -130326,8 +130440,8 @@
           "signature": "(self, candidate: ActionCandidate, observation: ScreenObservation | None) -> tuple[RiskSignal, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 199,
-            "start_line": 197
+            "end_line": 200,
+            "start_line": 198
           }
         },
         {
@@ -130348,8 +130462,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 351,
-            "start_line": 207
+            "end_line": 376,
+            "start_line": 208
           }
         },
         {
@@ -130379,8 +130493,8 @@
           "signature": "(cls, path: Path = …) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 220,
-            "start_line": 217
+            "end_line": 221,
+            "start_line": 218
           }
         },
         {
@@ -130414,8 +130528,8 @@
           "signature": "(self, *, benign_words: tuple[str, ...] = …, benign_labels: tuple[str, ...] = …) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 235,
-            "start_line": 228
+            "end_line": 236,
+            "start_line": 229
           }
         },
         {
@@ -130443,8 +130557,8 @@
           "signature": "(self, text: str) -> set[str]",
           "source_location": {
             "column": 4,
-            "end_line": 255,
-            "start_line": 243
+            "end_line": 256,
+            "start_line": 244
           }
         },
         {
@@ -130472,8 +130586,8 @@
           "signature": "(self, text: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 263
+            "end_line": 265,
+            "start_line": 264
           }
         },
         {
@@ -130507,8 +130621,37 @@
           "signature": "(self, category: str, goal: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 272
+            "end_line": 274,
+            "start_line": 273
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "is_question",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.is_question",
+          "return_annotation": "bool",
+          "signature": "(self, text: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 284,
+            "start_line": 282
           }
         },
         {
@@ -130541,15 +130684,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "screen"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "menu_labels"
             }
           ],
           "qualified_name": "SemanticRiskLexicon.prose_lines",
           "return_annotation": "list[str]",
-          "signature": "(self, lines: list[str], target: ActionCandidate, screen: tuple[ActionCandidate, ...]) -> list[str]",
+          "signature": "(self, lines: list[str], target: ActionCandidate, screen: tuple[ActionCandidate, ...], menu_labels: frozenset[str] = …) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 319,
-            "start_line": 285
+            "end_line": 344,
+            "start_line": 302
           }
         },
         {
@@ -130577,8 +130726,8 @@
           "signature": "(self, label: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 351,
-            "start_line": 331
+            "end_line": 376,
+            "start_line": 356
           }
         },
         {
@@ -130599,8 +130748,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 379,
-            "start_line": 364
+            "end_line": 404,
+            "start_line": 389
           }
         },
         {
@@ -130624,8 +130773,8 @@
           "signature": "(self) -> tuple[str, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 379,
-            "start_line": 377
+            "end_line": 404,
+            "start_line": 402
           }
         },
         {
@@ -130644,8 +130793,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 542,
-            "start_line": 390
+            "end_line": 577,
+            "start_line": 416
           }
         },
         {
@@ -130678,15 +130827,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "approvals"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "menu_labels"
             }
           ],
           "qualified_name": "SemanticRiskAdapter.__init__",
           "return_annotation": "None",
-          "signature": "(self, lexicon: SemanticRiskLexicon | None = …, escalator: SemanticRiskEscalator | None = …, approvals: frozenset[tuple[str, str | None]] = …) -> None",
+          "signature": "(self, lexicon: SemanticRiskLexicon | None = …, escalator: SemanticRiskEscalator | None = …, approvals: frozenset[tuple[str, str | None]] = …, menu_labels: frozenset[str] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 405,
-            "start_line": 397
+            "end_line": 438,
+            "start_line": 428
           }
         },
         {
@@ -130738,8 +130893,8 @@
           "signature": "(self, candidate: ActionCandidate, observation: ScreenObservation | None = …, *, expected_effect: str = …, signals: tuple[RiskSignal, ...] = …, screen: tuple[ActionCandidate, ...] = …) -> SemanticRiskAssessment",
           "source_location": {
             "column": 4,
-            "end_line": 542,
-            "start_line": 424
+            "end_line": 577,
+            "start_line": 457
           }
         }
       ]
@@ -326182,8 +326337,10 @@
       "dependencies": [
         "ai_game_player",
         "ai_game_player.action_executor",
+        "ai_game_player.action_safety",
         "ai_game_player.models",
-        "ai_game_player.pipeline"
+        "ai_game_player.pipeline",
+        "ai_game_player.safety_vocabulary"
       ],
       "imports": [
         {
@@ -326247,6 +326404,26 @@
           "line": 8,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionSafetyEvaluator"
+            },
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.models"
           ],
           "module": "ai_game_player.models",
@@ -326264,7 +326441,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.pipeline"
@@ -326276,12 +326453,36 @@
               "name": "DecisionPipeline"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.safety_vocabulary"
+          ],
+          "module": "ai_game_player.safety_vocabulary",
+          "names": [
+            {
+              "alias": null,
+              "name": "allow_menu"
+            },
+            {
+              "alias": null,
+              "name": "main"
+            },
+            {
+              "alias": null,
+              "name": "revoke_menu"
+            }
+          ]
         }
       ],
       "module": "tests.test_scene_risk_pipeline",
       "path": "tests/test_scene_risk_pipeline.py",
       "source_location": {
-        "end_line": 193,
+        "end_line": 280,
         "start_line": 1
       },
       "symbols": [
@@ -326301,8 +326502,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 63,
-            "start_line": 16
+            "end_line": 65,
+            "start_line": 18
           }
         },
         {
@@ -326336,8 +326537,8 @@
           "signature": "(self, labels, ocr)",
           "source_location": {
             "column": 4,
-            "end_line": 25,
-            "start_line": 23
+            "end_line": 27,
+            "start_line": 25
           }
         },
         {
@@ -326359,8 +326560,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 61,
-            "start_line": 33
+            "end_line": 63,
+            "start_line": 35
           }
         },
         {
@@ -326379,8 +326580,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 88,
-            "start_line": 70
+            "end_line": 90,
+            "start_line": 72
           }
         },
         {
@@ -326402,8 +326603,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 78,
-            "start_line": 77
+            "end_line": 80,
+            "start_line": 79
           }
         },
         {
@@ -326431,8 +326632,8 @@
           "signature": "(self, candidate)",
           "source_location": {
             "column": 4,
-            "end_line": 88,
-            "start_line": 86
+            "end_line": 90,
+            "start_line": 88
           }
         },
         {
@@ -326453,8 +326654,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 189,
-            "start_line": 95
+            "end_line": 276,
+            "start_line": 97
           }
         },
         {
@@ -326487,15 +326688,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "fresh"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "menu"
             }
           ],
           "qualified_name": "SceneRiskPipelineTest.run_first",
           "return_annotation": null,
-          "signature": "(self, labels, ocr, fresh = …)",
+          "signature": "(self, labels, ocr, fresh = …, menu = …)",
           "source_location": {
             "column": 4,
-            "end_line": 120,
-            "start_line": 102
+            "end_line": 124,
+            "start_line": 104
           }
         },
         {
@@ -326517,8 +326724,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 132,
-            "start_line": 128
+            "end_line": 136,
+            "start_line": 132
           }
         },
         {
@@ -326540,8 +326747,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 148,
-            "start_line": 140
+            "end_line": 152,
+            "start_line": 144
           }
         },
         {
@@ -326563,8 +326770,100 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 156
+            "end_line": 193,
+            "start_line": 160
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_declared_menu_item_does_not_stop_other_clicks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SceneRiskPipelineTest.test_declared_menu_item_does_not_stop_other_clicks",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 201
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_declared_menu_does_not_open_confirmation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SceneRiskPipelineTest.test_declared_menu_does_not_open_confirmation",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 238,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_declared_menu_keeps_block_and_is_revocable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SceneRiskPipelineTest.test_declared_menu_keeps_block_and_is_revocable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 264,
+            "start_line": 246
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_message_mentions_allow_menu",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SceneRiskPipelineTest.test_stop_message_mentions_allow_menu",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 276,
+            "start_line": 272
           }
         }
       ]
