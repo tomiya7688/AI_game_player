@@ -680,3 +680,7 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 Outcome由来の手法品質と校正不確実性の増分推定（Issue #540）
+
+- Issue #540: 区分（手法・問題種別・game・scene・risk）ごとの手法品質を、代理指標と遅れて届く実結果から増分に推定する`method_quality`を追加。実結果は同じ`sample_id`の代理指標を置き換え、同じ相関IDの標本は1件として数える。品質・不確実性・件数・代理指標の偏り・自己申告信頼度の差は別欄で出し、自己申告だけでは品質は変わらない。区分数・区分内の標本数・保留・保存の各上限を持ち、追い出しと拒否は件数に残す。実行経路（pipeline・perception_stage・safety_guard）へは接続していない。区分の階層fallback、重みへの反映、Runtime・実プレイ検証は残件。[設計](design/issue-540-method-quality.md)
