@@ -127,14 +127,16 @@ Depends-On: #553（PR #986）、#554（EvidenceFusion）。#552は本Issueの後
 4. 需要ごとに、`cheap`を先にして、次に`compute_units`、`latency_ms`、`option_id`の順で候補を並べます。
 5. 予算（`max_compute_units`、`max_escalations`、`deadline_ms`）に入る最初の候補を選びます。入らなければ需要を`unmet`にします。
 6. 結果を組み立てます。
-   - `deadline_ms`を超えて候補が払えず、需要が残る → `stop=True`、`decision=ABSTAIN`
+   - 未達で終わった需要が、`deadline_ms`を超えて候補を捨てていた → `stop=True`、`decision=ABSTAIN`（時間超過は需要ごとに記録し、代替候補で解決した需要や、時間以外の予算で入らない候補は含めない）
    - DECISIONまたはVERIFYの需要が残る → `decision=ABSTAIN`
    - VISIONだけが残る → `decision=OBSERVE_MORE`（追加の方法は使わず、観測を1回だけ取り直す）
    - 需要がすべて満たされた → `decision=None`
 
 ## 上限
 
-- `options`は256件まで、`reasons`・`unmet`は固定語彙なので最大8件です。
+- `options`は256件までです。
+- `reasons`は固定語彙で最大12件です。VISIONの8条件に、判断不一致・reliability（CAUTIONか、VERIFY/REJECTのどちらか一方。同時には発火しない）・SUSPICIOUS・高リスクが加わります。
+- `unmet`は需要の種類（VISION・DECISION・VERIFY）の数に従い、最大3件です。
 - `frames`は1・3・5のどれか、`samples`も1・3・5のどれかです。
 - `compute_units`は1〜64、`max_compute_units`は1〜256です。
 - `latency_ms`・`deadline_ms`は0〜60000です。

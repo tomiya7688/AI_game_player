@@ -541,20 +541,25 @@ def plan_evidence(
         if need not in needs:
             continue
         chosen = None
+        # 時間超過で棄却した候補の記録は需要ごとに持つ（代替で解決した需要の停止理由にしないため）
+        need_deadline_hit = False
         for option in _ordered_candidates(options, need):
             if len(method_ids) >= budget.max_escalations:
                 break
             if units + option.compute_units > budget.max_compute_units:
                 continue
-            if latency + option.latency_ms > budget.deadline_ms:
-                deadline_hit = True
-                continue
             if option.frames > budget.max_frames or option.samples > budget.max_samples:
+                continue
+            # 他の予算で入らない候補は、時間超過の根拠にしない
+            if latency + option.latency_ms > budget.deadline_ms:
+                need_deadline_hit = True
                 continue
             chosen = option
             break
         if chosen is None:
             unmet.append(need)
+            # 未達で終わった需要の時間超過だけを停止の根拠にする
+            deadline_hit = deadline_hit or need_deadline_hit
             continue
         method_ids.append(chosen.option_id)
         units += chosen.compute_units
@@ -580,7 +585,7 @@ def plan_evidence(
 # {
 #   "責務": {"_judge": "満たせなかった需要から、判断と停止を決める"},
 #   "処理": ["需要が無ければ計画どおり進める", "時間切れで未達なら停止（STOP）にする", "判断・検証が未達ならABSTAINにする", "観測だけが未達ならOBSERVE_MORE（追加の方法は使わず1回取り直す）にする"],
-#   "引数": {"plan": "計画", "reasons": "発火したtrigger", "unmet": "未達の需要", "deadline_hit": "時間の都合で候補を捨てたか"},
+#   "引数": {"plan": "計画", "reasons": "発火したtrigger", "unmet": "未達の需要", "deadline_hit": "未達で終わった需要が、時間超過で候補を捨てたか"},
 #   "戻り値": {"EvidencePlanResult": "判断付きの結果"}
 # }
 def _judge(

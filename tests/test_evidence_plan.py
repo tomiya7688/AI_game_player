@@ -203,6 +203,77 @@ class EvidencePlanTest(unittest.TestCase):
         self.assertTrue(stop.budget_exhausted)
 
     # {
+    #   "責務": {"test_deadline_stop_counts_only_unmet_needs": "時間超過は、未達で終わった需要に対してだけ停止の根拠にする"},
+    #   "処理": [
+    #     "時間超過で棄却した候補が、代替で解決した需要の停止理由にならないことを確かめる",
+    #     "計算量の上限で候補が入らない需要は、時間超過の根拠にしないことを確かめる",
+    #     "時間以外の予算で満たせない候補は、時間超過の根拠にしないことを確かめる",
+    #     "未達の需要が時間超過で候補を失った時だけstopになることを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_deadline_stop_counts_only_unmet_needs(self) -> None:
+        vision_cheap_slow = EvidenceOption(
+            "roi_slow_cheap", EvidenceNeed.VISION, 3, 1, False, True, 1, 20.0
+        )
+        vision_fast = EvidenceOption(
+            "roi_fast", EvidenceNeed.VISION, 3, 1, False, False, 1, 5.0
+        )
+        # 1件目は時間超過で棄却され、2件目で需要は満たされる。DECISIONは候補が無く未達
+        resolved_by_alternative = plan_evidence(
+            _clear(recognition_confidence=0.2, decision_disagreement=True),
+            budget=_budget(deadline_ms=10.0),
+            options=(vision_cheap_slow, vision_fast),
+        )
+        self.assertIs(resolved_by_alternative.decision, PlanningOutcome.ABSTAIN)
+        self.assertEqual(resolved_by_alternative.unmet, (EvidenceNeed.DECISION,))
+        self.assertFalse(resolved_by_alternative.stop)
+
+        # VISIONの候補は時間超過で棄却されるが、VISIONは計算量で採用済みの候補で満たされる
+        # DECISIONの候補は計算量の上限で入らないため、時間超過の根拠にしない
+        vision_slow = EvidenceOption(
+            "roi_slow", EvidenceNeed.VISION, 3, 1, False, True, 1, 80.0
+        )
+        vision_mid = EvidenceOption(
+            "roi_mid", EvidenceNeed.VISION, 3, 1, False, True, 2, 50.0
+        )
+        decision_small = EvidenceOption(
+            "decision_small", EvidenceNeed.DECISION, 1, 3, False, False, 1, 5.0
+        )
+        compute_blocked = plan_evidence(
+            _clear(recognition_confidence=0.2, decision_disagreement=True),
+            budget=_budget(max_compute_units=3, deadline_ms=60.0),
+            options=(vision_slow, vision_mid, decision_small),
+        )
+        self.assertEqual(compute_blocked.plan.method_ids, ("roi_mid",))
+        self.assertEqual(compute_blocked.unmet, (EvidenceNeed.DECISION,))
+        self.assertIs(compute_blocked.decision, PlanningOutcome.ABSTAIN)
+        self.assertFalse(compute_blocked.stop)
+
+        # フレーム数の上限を超える候補は、時間が足りなくても時間超過の根拠にしない
+        frames_too_many = EvidenceOption(
+            "frames_slow", EvidenceNeed.VISION, 3, 1, False, False, 1, 80.0
+        )
+        frames_blocked = plan_evidence(
+            _clear(recognition_confidence=0.2),
+            budget=_budget(max_frames=1, deadline_ms=60.0),
+            options=(frames_too_many,),
+        )
+        self.assertEqual(frames_blocked.unmet, (EvidenceNeed.VISION,))
+        self.assertIs(frames_blocked.decision, PlanningOutcome.OBSERVE_MORE)
+        self.assertFalse(frames_blocked.stop)
+
+        # 未達の需要が時間超過で候補を失った場合は、従来どおりstopになる
+        timed_out = plan_evidence(
+            _clear(decision_disagreement=True),
+            budget=_budget(deadline_ms=1.0),
+            options=_options(),
+        )
+        self.assertIs(timed_out.decision, PlanningOutcome.ABSTAIN)
+        self.assertTrue(timed_out.stop)
+
+    # {
     #   "責務": {"test_safety_block_adds_no_compute": "安全のBLOCKは、どの予算でも追加Evidenceを選ばない"},
     #   "処理": ["BLOCKと高リスクの計画を作る", "method_idsが空・計算量が1・判断がABSTAINであることを確かめる"],
     #   "引数": [],
