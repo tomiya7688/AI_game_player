@@ -1440,6 +1440,51 @@ classDiagram
         +_finish()
         +close()
     }
+    ValueError <|-- FriendMessageError
+    class FriendMessageError {
+        +__init__()
+    }
+    str <|-- Provenance
+    Enum <|-- Provenance
+    class Provenance {
+    }
+    str <|-- OfferKind
+    Enum <|-- OfferKind
+    class OfferKind {
+    }
+    str <|-- StopTiming
+    Enum <|-- StopTiming
+    class StopTiming {
+    }
+    str <|-- Decision
+    Enum <|-- Decision
+    class Decision {
+    }
+    str <|-- Authority
+    Enum <|-- Authority
+    class Authority {
+    }
+    str <|-- HostKind
+    Enum <|-- HostKind
+    class HostKind {
+    }
+    str <|-- HostOrigin
+    Enum <|-- HostOrigin
+    class HostOrigin {
+    }
+    class FriendMessage {
+        +__post_init__()
+        +expires_at_ms()
+    }
+    class PlayerGoalOffer {
+        +__post_init__()
+    }
+    class PlayerDisposition {
+        +__post_init__()
+    }
+    class HostControlIntent {
+        +__post_init__()
+    }
     class FusionScope {
         +__post_init__()
     }
