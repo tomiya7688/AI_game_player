@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 121 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 122 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (121)"]
+    group_misc_top["(その他の直下) (122)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|6| group_pfx_challenger
@@ -479,6 +479,7 @@ flowchart LR
 | [`bazaarlink_settings`](../src/ai_game_player/bazaarlink_settings.py) | `BazaarLinkSettings` | BazaarLink設定の読込口（既定は無効）。 | 2: `bazaarlink_provider`, `external_agent_runner` | 1: `judge_fallback` |
 | [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 11: `admission_pending_store`, `artifact_quarantine`, `artifact_store`, `artifact_trash`, `challenger_promotion` 他6 |
 | [`bounded_planner`](../src/ai_game_player/bounded_planner.py) | `BoundedExpectimaxPlanner` | 純粋な探索callbackを親の停止/観測/メモリ境界から分離する | 11: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_contract`, `planning_file_reader` 他6 | 1: `planner_factory` |
+| [`bounded_table`](../src/ai_game_player/bounded_table.py) | `TableError`, `TableLimits`, `Column` | codeとメッセージを保持する | - | - |
 | [`bright_region_detector`](../src/ai_game_player/bright_region_detector.py) | `BrightRegionDetector` | 輝度が高い連結領域を検出し、UI要素かどうかは未確認の要素として返す | 2: `models`, `screen_capture` | 4: `frame_analyzer`, `frame_preprocessor`, `runtime.frame_preprocess_selection`, `runtime.native` |
 | [`bundle_self_check`](../src/ai_game_player/bundle_self_check.py) | `BundleCheckResult` | 自己検査1項目の合否と、失敗時に原因を特定できる説明を保持する | 3: `runtime`, `runtime.native`, `safety_guard` | 1: `__main__` |
 | [`candidate_category`](../src/ai_game_player/candidate_category.py) | `SemanticCategory`, `CategorizableCandidate`, `CandidateCategory` | (責務コメントなし) | - | 3: `knowledge_feature_adapter`, `prior_compiler`, `strategic_prior` |

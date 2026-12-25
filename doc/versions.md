@@ -1,4 +1,6 @@
-## 2026-12-25 Fitts則でマウス移動時間を距離と対象の有効幅から決める機能を追加（Issue #401）
+## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
+
+- `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
 
 - `MouseMotionProfile` に `fitts_enabled`（既定は偽）、`fitts_a_seconds`、`fitts_b_seconds_per_bit` を追加した。有効時は `MT = a + b * log2(1 + D / W)` で移動時間を決め、既存の最短と最長に収める。`W` は目標を通る移動方向の線分の、矩形内の長さ。対象の大きさが不明・不正な時は距離比例の既存の時間に戻し、根拠（`MovementTiming`）を `InputPlan.movement` に残す。`windows_input` は window内の座標へ移すときに矩形も移す。Trace（Event）への書出し、マスク・多角形の有効幅、実マウス入力での確認は未実施。[設計](design/issue-401-fitts-timing.md)。
 ## 2026-12-25 終了・再起動の行動を安全に実行するTransition Executorを追加（Issue #386）
