@@ -62,6 +62,33 @@ else:
 
 
 # {
+#   "責務": "停止・復旧処理で握りつぶした失敗の痕跡をWARNING logへ1行残す",
+#   "処理": "例外型名を必ず記録し、文言の先頭200文字は別のtryで取得する。文言の取得に失敗したら固定文言『<メッセージ取得失敗>』を使う。記録自体が失敗しても呼出元へ例外を返さない",
+#   "引数": "site: 握りつぶし箇所の識別名, error: 握りつぶした例外",
+#   "戻り値": "なし",
+#   "副作用": "loggingへ1行出力。file I/Oとcross-process lockは使わない"
+# }
+def _note_suppressed(site: str, error: BaseException) -> None:
+    """停止処理を失敗させず、握りつぶした例外を診断logに残す。"""
+    # 理由: __str__が例外を投げる例外型があるため、型名と文言の取得を分けて保護する。
+    error_type = type(error).__name__
+    try:
+        message = str(error)[:200]
+    except Exception:
+        message = "<メッセージ取得失敗>"
+    try:
+        _LOGGER.warning(
+            "fail-safe suppressed failure site=%s error=%s message=%s",
+            site,
+            error_type,
+            message,
+        )
+    except Exception:
+        # 理由: 診断記録の失敗で停止・入力解放の処理を中断させないため、ここでは何もしない。
+        return
+
+
+# {
 #   責務: [_finite_time: 外部数値を比較する前に有限の実数へ限定する]
 #   処理: [bool/文字列/任意objectを拒否し、巨大整数のfloat変換もValueErrorへ統一する]
 #   引数: [value: 秒単位の時刻または時間上限] 戻り値: [float: 有限値。正数条件は呼出元が持つ]
