@@ -25,7 +25,7 @@ FIXTURE = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 
 
 # {
-#   "責務": "固定の結果を返すOCR提供元の試験用実装。呼び出し回数とcloseの回数を記録する"
+#   "責務": "固定の結果を返すOCR提供元の試験用実装。呼び出し回数とcloseの回数を記録する",
 #   "フィールド": {"name": "提供元名", "model": "モデル名", "rows": "返す結果の辞書列", "calls": "認識の呼び出し回数", "closed": "closeの呼び出し回数"}
 # }
 class FakeProvider:
@@ -43,9 +43,9 @@ class FakeProvider:
         self.closed = 0
 
     # {
-    #   "責務": "固定の結果をOcrResultとして返す"
-    #   "処理": "呼び出しを記録し、設定された例外があれば送出し、なければ行をOcrResultへ変換する"
-    #   "引数": {"frame": "認識対象の画面", "frame_id": "結果に入れる識別子"}
+    #   "責務": "固定の結果をOcrResultとして返す",
+    #   "処理": "呼び出しを記録し、設定された例外があれば送出し、なければ行をOcrResultへ変換する",
+    #   "引数": {"frame": "認識対象の画面", "frame_id": "結果に入れる識別子"},
     #   "戻り値": "OcrResultの一覧"
     # }
     def recognize(self, frame, frame_id=""):
@@ -68,9 +68,9 @@ class FakeProvider:
         ]
 
     # {
-    #   "責務": "OCR提供元の解放を記録する"
-    #   "処理": "closeの呼び出し回数を1増やす"
-    #   "引数": {}
+    #   "責務": "OCR提供元の解放を記録する",
+    #   "処理": "closeの呼び出し回数を1増やす",
+    #   "引数": {},
     #   "戻り値": {}
     # }
     def close(self):
@@ -78,9 +78,9 @@ class FakeProvider:
 
 
 # {
-#   "責務": "fixtureの提供元定義からFakeProviderを作る"
-#   "処理": "指定した提供元の名前・モデル・結果を取り出して作る"
-#   "引数": {"block": "fixtureの1ケース", "key": "primary・secondary・fallbackのいずれか", "error": "認識時に送出する例外文。Noneなら正常"}
+#   "責務": "fixtureの提供元定義からFakeProviderを作る",
+#   "処理": "指定した提供元の名前・モデル・結果を取り出して作る",
+#   "引数": {"block": "fixtureの1ケース", "key": "primary・secondary・fallbackのいずれか", "error": "認識時に送出する例外文。Noneなら正常"},
 #   "戻り値": "FakeProvider"
 # }
 def provider_from_fixture(block, key="primary", error=None):
@@ -90,9 +90,9 @@ def provider_from_fixture(block, key="primary", error=None):
 
 
 # {
-#   "責務": "テスト用の小さな黒いBGRA画面を作る"
-#   "処理": "既定の幅と高さから新しいScreenFrameを作る"
-#   "引数": {}
+#   "責務": "テスト用の小さな黒いBGRA画面を作る",
+#   "処理": "既定の幅と高さから新しいScreenFrameを作る",
+#   "引数": {},
 #   "戻り値": "ScreenFrame"
 # }
 def make_frame():
@@ -101,7 +101,7 @@ def make_frame():
 
 
 # {
-#   "責務": "LiveOcrFusionConfigの生成時検証を試験する"
+#   "責務": "LiveOcrFusionConfigの生成時検証を試験する",
 #   "フィールド": {}
 # }
 class LiveOcrFusionConfigTests(unittest.TestCase):
@@ -130,14 +130,14 @@ class LiveOcrFusionConfigTests(unittest.TestCase):
 
 
 # {
-#   "責務": "SessionOcrFusionAdapterの融合・期限・上限・解放を試験する"
+#   "責務": "SessionOcrFusionAdapterの融合・期限・上限・解放を試験する",
 #   "フィールド": {}
 # }
 class SessionOcrFusionAdapterTests(unittest.TestCase):
     # {
-    #   "責務": "提供元を並べた融合設定を作る"
-    #   "処理": "各提供元をOcrProviderConfigにしてfused設定を返す"
-    #   "引数": {"providers": "融合対象のFakeProvider列"}
+    #   "責務": "提供元を並べた融合設定を作る",
+    #   "処理": "各提供元をOcrProviderConfigにしてfused設定を返す",
+    #   "引数": {"providers": "融合対象のFakeProvider列"},
     #   "戻り値": "LiveOcrFusionConfig"
     # }
     def fused_config(self, *providers, max_results=128, max_latency_ms=250.0):
@@ -310,14 +310,14 @@ class SessionOcrFusionAdapterTests(unittest.TestCase):
 
 
 # {
-#   "責務": "LiveObservationServiceの既定経路と融合経路を試験する"
+#   "責務": "LiveObservationServiceの既定経路と融合経路を試験する",
 #   "フィールド": {}
 # }
 class LiveObservationServiceFusionTests(unittest.TestCase):
     # {
-    #   "責務": "fake captureと実FrameAnalyzerを使うServiceを作り、試験後に閉じる"
-    #   "処理": "時間設定とfusion設定を与えてLiveObservationServiceを作り、cleanupでcloseを登録する"
-    #   "引数": {"config": "融合設定", "capture_frame": "frame取得関数", "maximum_frame_age_seconds": "許容するFrame経過秒", "capture_region": "ROI設定", "ocr_factory": "既定経路のOCR生成関数", "analyzer_factory": "既定経路のAnalyzer生成関数"}
+    #   "責務": "fake captureと実FrameAnalyzerを使うServiceを作り、試験後に閉じる",
+    #   "処理": "時間設定とfusion設定を与えてLiveObservationServiceを作り、cleanupでcloseを登録する",
+    #   "引数": {"config": "融合設定", "capture_frame": "frame取得関数", "maximum_frame_age_seconds": "許容するFrame経過秒", "capture_region": "ROI設定", "ocr_factory": "既定経路のOCR生成関数", "analyzer_factory": "既定経路のAnalyzer生成関数"},
     #   "戻り値": "試験後に閉じるLiveObservationService"
     # }
     def make_service(
@@ -433,7 +433,7 @@ class LiveObservationServiceFusionTests(unittest.TestCase):
 
 
 # {
-#   "責務": "融合の上限・提供元の失敗・上限超過の境界を試験する"
+#   "責務": "融合の上限・提供元の失敗・上限超過の境界を試験する",
 #   "フィールド": {}
 # }
 class LiveOcrFusionEdgeTests(unittest.TestCase):
@@ -486,14 +486,14 @@ class LiveOcrFusionEdgeTests(unittest.TestCase):
 
 
 # {
-#   "責務": "融合経路のframe・ROI・Scene切替・Pipeline接続を試験する"
+#   "責務": "融合経路のframe・ROI・Scene切替・Pipeline接続を試験する",
 #   "フィールド": {}
 # }
 class LiveObservationServiceFusionEdgeTests(unittest.TestCase):
     # {
-    #   "責務": "fake captureと実FrameAnalyzerを使うServiceを作り、試験後に閉じる"
-    #   "処理": "時間設定とfusion設定を与えてLiveObservationServiceを作り、cleanupでcloseを登録する"
-    #   "引数": {"config": "融合設定", "capture_frame": "frame取得関数", "maximum_frame_age_seconds": "許容するFrame経過秒", "capture_region": "ROI設定", "ocr_factory": "既定経路のOCR生成関数", "analyzer_factory": "既定経路のAnalyzer生成関数"}
+    #   "責務": "fake captureと実FrameAnalyzerを使うServiceを作り、試験後に閉じる",
+    #   "処理": "時間設定とfusion設定を与えてLiveObservationServiceを作り、cleanupでcloseを登録する",
+    #   "引数": {"config": "融合設定", "capture_frame": "frame取得関数", "maximum_frame_age_seconds": "許容するFrame経過秒", "capture_region": "ROI設定", "ocr_factory": "既定経路のOCR生成関数", "analyzer_factory": "既定経路のAnalyzer生成関数"},
     #   "戻り値": "試験後に閉じるLiveObservationService"
     # }
     def make_service(
@@ -517,9 +517,9 @@ class LiveObservationServiceFusionEdgeTests(unittest.TestCase):
         return service
 
     # {
-    #   "責務": "提供元を並べた融合設定を作る"
-    #   "処理": "各提供元をOcrProviderConfigにしてfused設定を返す"
-    #   "引数": {"providers": "融合対象のFakeProvider列"}
+    #   "責務": "提供元を並べた融合設定を作る",
+    #   "処理": "各提供元をOcrProviderConfigにしてfused設定を返す",
+    #   "引数": {"providers": "融合対象のFakeProvider列"},
     #   "戻り値": "LiveOcrFusionConfig"
     # }
     def fused_config(self, *providers):
@@ -653,9 +653,9 @@ class LiveObservationServiceFusionEdgeTests(unittest.TestCase):
 
 
 # {
-#   "責務": "同じ合成Frame列で単一OCRと融合を比べ、生成回数・候補数・上位1件の誤りを数える"
-#   "処理": "単一OCRと融合を同じ出力源で実行し、Frameごとの候補と上位1件を集計する"
-#   "引数": {"fused": "Trueなら融合経路", "frames": "Frame数", "timings": "Frameごとの解析時間（秒）を追加するlist。Noneなら記録しない"}
+#   "責務": "同じ合成Frame列で単一OCRと融合を比べ、生成回数・候補数・上位1件の誤りを数える",
+#   "処理": "単一OCRと融合を同じ出力源で実行し、Frameごとの候補と上位1件を集計する",
+#   "引数": {"fused": "Trueなら融合経路", "frames": "Frame数", "timings": "Frameごとの解析時間（秒）を追加するlist。Noneなら記録しない"},
 #   "戻り値": {"dict": "frames・ocr_built・analyzer_built・candidates_per_frame・top1_wrong_frames"}
 # }
 def measure_frames(fused, frames=50, timings=None):
@@ -756,7 +756,7 @@ def measure_frames(fused, frames=50, timings=None):
 
 
 # {
-#   "責務": "同じ合成Frame列での単一OCRと融合の生成回数・候補数・上位1件の誤りを比べる"
+#   "責務": "同じ合成Frame列での単一OCRと融合の生成回数・候補数・上位1件の誤りを比べる",
 #   "フィールド": {}
 # }
 class LiveOcrFusionMeasurementTests(unittest.TestCase):
