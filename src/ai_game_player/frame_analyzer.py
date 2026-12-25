@@ -2,7 +2,10 @@ from dataclasses import replace
 from hashlib import sha256
 from typing import Any
 
-from ai_game_player.bright_region_detector import BGRA_BYTES_PER_PIXEL, BrightRegionDetector
+from ai_game_player.bright_region_detector import (
+    BGRA_BYTES_PER_PIXEL,
+    BrightRegionDetector,
+)
 from ai_game_player.capture_geometry import CaptureGeometry
 from ai_game_player.capture_region import PixelRect
 from ai_game_player.frame_preprocessor import FramePreprocessor, PythonFramePreprocessor
@@ -24,9 +27,13 @@ class FrameAnalyzer:
         self.ocr = ocr
         self.perceptual_hasher = perceptual_hasher or PerceptualHasher()
         self.bright_region_detector = bright_region_detector or BrightRegionDetector()
-        self.frame_preprocessor = frame_preprocessor if frame_preprocessor is not None else PythonFramePreprocessor(
-            self.perceptual_hasher,
-            self.bright_region_detector,
+        self.frame_preprocessor = (
+            frame_preprocessor
+            if frame_preprocessor is not None
+            else PythonFramePreprocessor(
+                self.perceptual_hasher,
+                self.bright_region_detector,
+            )
         )
 
     # {
@@ -35,7 +42,9 @@ class FrameAnalyzer:
     #   戻り値: [ScreenObservation: ROI由来のfeaturesと、geometryがある場合は全座標系寸法を持つ状態]
     #   エラー: [BGRA寸法不一致またはanalyzer/OCR失敗: 部分Observationを返さず原因を送出]
     # }
-    def analyze(self, frame: ScreenFrame, screen_id: str = "screen") -> ScreenObservation:
+    def analyze(
+        self, frame: ScreenFrame, screen_id: str = "screen"
+    ) -> ScreenObservation:
         if len(frame.bgra) != frame.width * frame.height * BGRA_BYTES_PER_PIXEL:
             raise ValueError("BGRA buffer size does not match frame dimensions")
         primitive_batch = self.frame_preprocessor.preprocess(
@@ -50,7 +59,9 @@ class FrameAnalyzer:
             "perceptual_hash": primitive_batch.perceptual_hash,
         }
         geometry = frame.capture_geometry
-        detected_elements = _transform_detected_elements(primitive_batch.detected_elements, geometry)
+        detected_elements = _transform_detected_elements(
+            primitive_batch.detected_elements, geometry
+        )
         features["image_candidates"] = [
             {
                 "action_id": element.element_id,
@@ -66,21 +77,82 @@ class FrameAnalyzer:
         ]
         if self.ocr is not None and hasattr(self.ocr, "recognize_batch"):
             batch = self.ocr.recognize_batch(frame, screen_id)
-            features["ocr_candidates"] = _transform_candidate_dicts(batch.to_candidate_dicts(), geometry)
+            features["ocr_candidates"] = _transform_candidate_dicts(
+                batch.to_candidate_dicts(), geometry
+            )
             features["ocr_results"] = _transform_candidate_dicts(
                 [result.to_dict() for result in batch.results], geometry
             )
-            features["ocr_provider_status"] = [status.to_dict() for status in batch.statuses]
+            features["ocr_provider_status"] = [
+                status.to_dict() for status in batch.statuses
+            ]
             features["ocr_fallback_used"] = batch.fallback_used
-            detected_elements.extend(_transform_detected_elements(batch.elements, geometry))
+            detected_elements.extend(
+                _transform_detected_elements(batch.elements, geometry)
+            )
         elif self.ocr is not None:
-            features["ocr_candidates"] = _transform_candidate_dicts(self.ocr.recognize(frame), geometry)
-        features["detected_elements"] = [element.to_dict() for element in detected_elements]
+            candidates = _transform_candidate_dicts(self.ocr.recognize(frame), geometry)
+            features["ocr_candidates"] = candidates
+            # 標準のOCR（recognize のみ）でも、終端判定に必要な bbox・確信度・frame_id を実証拠として渡す。
+            features["ocr_results"] = _ocr_results_from_candidates(
+                self.ocr, candidates, screen_id
+            )
+        features["detected_elements"] = [
+            element.to_dict() for element in detected_elements
+        ]
         if geometry is not None:
             features["capture_region"] = geometry.to_dict()
         ocr_text = [str(item["text"]) for item in features.get("ocr_candidates", [])]
-        width, height = geometry.coordinate_size if geometry is not None else (frame.width, frame.height)
+        width, height = (
+            geometry.coordinate_size
+            if geometry is not None
+            else (frame.width, frame.height)
+        )
         return ScreenObservation(screen_id, width, height, ocr_text, features)
+
+
+# {
+#   "責務": "標準OCRの候補を、終端判定が使うocr_results形式（text・bbox・confidence・frame_id）へ変換する",
+#   "処理": "bboxを持つ候補だけを採り、文字・矩形・確信度・提供元・frame_idを項目へ入れる",
+#   "引数": {
+#     "ocr": "OCR Adapter。名前とモデル名を持つ場合は使う",
+#     "candidates": "座標変換済みのOCR候補",
+#     "frame_id": "観測のScreen ID（フレームIDの代わり）"
+#   },
+#   "戻り値": "list[dict[str, Any]]: ocr_results形式の項目"
+# }
+def _ocr_results_from_candidates(
+    ocr: Any, candidates: list[dict[str, Any]], frame_id: str
+) -> list[dict[str, Any]]:
+    source = str(getattr(ocr, "name", type(ocr).__name__))
+    model = str(getattr(ocr, "model", "unknown"))
+    results = []
+    for candidate in candidates:
+        box = candidate.get("bbox")
+        if box is None and all(
+            key in candidate for key in ("x", "y", "width", "height")
+        ):
+            box = (
+                candidate["x"],
+                candidate["y"],
+                candidate["width"],
+                candidate["height"],
+            )
+        if not isinstance(box, (list, tuple)) or len(box) != 4:
+            continue
+        results.append(
+            {
+                "text": str(candidate.get("text", "")),
+                "bbox": [int(value) for value in box],
+                "confidence": float(candidate.get("confidence", 0.0)),
+                "source": source,
+                "model": model,
+                "preprocessing": "default",
+                "frame_id": frame_id,
+                "dangerous": False,
+            }
+        )
+    return results
 
 
 # {
@@ -97,12 +169,17 @@ def _transform_detected_elements(
     transformed_elements = []
     for element in elements:
         transformed_box = geometry.roi_rect_to_coordinates(PixelRect(*element.bbox))
-        transformed_elements.append(replace(element, bbox=(
-            transformed_box.x,
-            transformed_box.y,
-            transformed_box.width,
-            transformed_box.height,
-        )))
+        transformed_elements.append(
+            replace(
+                element,
+                bbox=(
+                    transformed_box.x,
+                    transformed_box.y,
+                    transformed_box.width,
+                    transformed_box.height,
+                ),
+            )
+        )
     return transformed_elements
 
 

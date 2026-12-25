@@ -71,11 +71,27 @@ def _matched_terms(lines: Iterable[str], terms: tuple[str, ...]) -> list[str]:
 
 
 # {
+#   "責務": "終端語を照合するOCR行の一覧を、観測の形式に応じて選ぶ",
+#   "処理": [
+#     "ocr_resultsがあれば、単語を同じ行に結合した行を使う（単語単位のOCRで語が割れても一致させるため）",
+#     "ocr_resultsが無ければ従来どおりocr_textの各要素を行として使う"
+#   ],
+#   "引数": {"observation": "照合する観測"},
+#   "戻り値": "list[str]: 照合する行の文字"
+# }
+def _detector_lines(observation: ScreenObservation) -> list[str]:
+    if isinstance(observation.features.get("ocr_results"), list):
+        return [str(line["text"]) for line in _ocr_lines(observation)]
+    return list(observation.ocr_text)
+
+
+# {
 #   "責務": "本番のOCR結果（features の ocr_results）から、終端語の位置・Scene・安定性の文脈を組み立てる",
 #   "処理": [
-#     "after の ocr_results から成功語か失敗語のどちらか一方だけに一致する行を1件探す",
-#     "行のbboxが画面の中央帯にあれば scene_center、無ければroleは空のまま（強い終端にならない）",
-#     "followups で同じScene・同じ位置（IoU0.5以上）に同じ語が続いた数を persistence_count にする",
+#     "同じ文字・同じ位置の重複を除き、同じ行の単語を結合して行の一覧にする",
+#     "after の行から成功語か失敗語のどちらか一方だけに行全体が一致するものを1件探す",
+#     "行の矩形が画面の中央帯にあれば scene_center、無ければroleは空のまま（強い終端にならない）",
+#     "followups で同じScene・同じ位置（IoU0.5以上）に同じ行が続いた数を persistence_count にする",
 #     "独立した状態根拠は呼出側が渡した changed_fields の有無を使う",
 #     "証拠（bbox・confidence・frame_id）が欠けた時は文脈を作らず None を返す"
 #   ],
@@ -94,30 +110,26 @@ def terminal_context_from_observations(
     *,
     independent_state: bool,
 ) -> TerminalEvidenceContext | None:
-    success = _ocr_result_matches(after, _SUCCESS_TERMS)
-    failure = _ocr_result_matches(after, _FAILURE_TERMS)
+    success = _ocr_line_matches(after, _SUCCESS_TERMS)
+    failure = _ocr_line_matches(after, _FAILURE_TERMS)
     if len(success) + len(failure) != 1:
         return None
-    term, item = (success or failure)[0]
-    roi = _roi_of(item)
-    confidence = _confidence_of(item)
-    if roi is None or confidence is None:
-        return None
+    term, line = (success or failure)[0]
+    roi = line["bbox"]
     role = "scene_center" if _in_center_band(roi, after.width, after.height) else None
     persistence = 1
     for observation in followups:
         if observation.screen_id != after.screen_id:
             break
         if not any(
-            _normalize_line(found) == _normalize_line(term)
-            and _iou_at_least_half(_roi_of(other), roi)
-            for found, other in _ocr_result_matches_any(observation)
+            _normalize_line(other["text"]) == _normalize_line(term)
+            and _iou_at_least_half(other["bbox"], roi)
+            for other in _ocr_lines(observation)
         ):
             break
         persistence += 1
-    frame_ref = str(item.get("frame_id") or after.screen_id)
     return TerminalEvidenceContext(
-        frame_ref=frame_ref,
+        frame_ref=str(line["frame_id"] or after.screen_id),
         scene_id=after.screen_id,
         role=role,
         roi=roi,
@@ -125,38 +137,110 @@ def terminal_context_from_observations(
         after_refs=(after.screen_id,),
         persistence_count=persistence,
         independent_state_evidence=independent_state,
-        confidence=confidence,
+        confidence=line["confidence"],
     )
 
 
 # {
-#   "責務": "観測のOCR結果のうち、終端語と行全体が一致する項目を返す",
-#   "処理": "ocr_resultsの各項目の文字を正規化し、語表と照合する",
+#   "責務": "観測のOCR行のうち、終端語と行全体が一致するものを語と行の組で返す",
+#   "処理": "行の文字を正規化し、語表と照合する",
 #   "引数": {"observation": "照合する観測", "terms": "終端語の一覧"},
-#   "戻り値": "list[tuple[str, dict[str, Any]]]: 一致した語と項目の組"
+#   "戻り値": "list[tuple[str, dict[str, Any]]]: 一致した語と行の組"
 # }
-def _ocr_result_matches(
+def _ocr_line_matches(
     observation: ScreenObservation, terms: tuple[str, ...]
 ) -> list[tuple[str, dict[str, Any]]]:
     matches: list[tuple[str, dict[str, Any]]] = []
-    for item in _ocr_results(observation):
-        text = _normalize_line(str(item.get("text", "")))
+    for line in _ocr_lines(observation):
+        text = _normalize_line(line["text"])
         for term in terms:
             if _normalize_line(term) == text:
-                matches.append((term, item))
+                matches.append((term, line))
     return matches
 
 
 # {
-#   "責務": "観測のOCR結果を、語に関係なく項目の組として返す",
-#   "処理": "ocr_resultsの各項目の文字を取り出し、語の一覧と合わせる",
+#   "責務": "OCRの単語を、同じ行に並ぶものどうしで結合して行の一覧にする",
+#   "処理": [
+#     "重複（同じ文字かつ同じ位置）を先に除く",
+#     "上下の重なりが十分で横の間隔が文字高さの1.5倍以内の単語を同じ行にまとめ、左から右へ並べて空白で結ぶ",
+#     "行の確信度は構成する単語の最小、矩形は単語の外接矩形とする"
+#   ],
 #   "引数": {"observation": "対象の観測"},
-#   "戻り値": "list[tuple[str, dict[str, Any]]]: 文字と項目の組"
+#   "戻り値": "list[dict[str, Any]]: text・bbox・confidence・frame_idを持つ行"
 # }
-def _ocr_result_matches_any(
-    observation: ScreenObservation,
-) -> list[tuple[str, dict[str, Any]]]:
-    return [(str(item.get("text", "")), item) for item in _ocr_results(observation)]
+def _ocr_lines(observation: ScreenObservation) -> list[dict[str, Any]]:
+    words: list[dict[str, Any]] = []
+    for item in _ocr_results(observation):
+        roi = _roi_of(item)
+        confidence = _confidence_of(item)
+        if roi is None or confidence is None:
+            continue
+        text = str(item.get("text", ""))
+        if any(
+            _normalize_line(text) == _normalize_line(kept["text"])
+            and _iou_at_least_half(roi, kept["bbox"])
+            for kept in words
+        ):
+            continue
+        words.append(
+            {
+                "text": text,
+                "bbox": roi,
+                "confidence": confidence,
+                "frame_id": str(item.get("frame_id") or ""),
+            }
+        )
+    groups: list[list[dict[str, Any]]] = []
+    for word in sorted(words, key=lambda value: (value["bbox"][1], value["bbox"][0])):
+        for group in groups:
+            if _same_row_and_close(group, word["bbox"]):
+                group.append(word)
+                break
+        else:
+            groups.append([word])
+    return [_join_group(group) for group in groups]
+
+
+# {
+#   "責務": "単語の矩形が、既存の行と同じ行にあり横に近いかを判定する",
+#   "処理": "縦の重なりが両方の高さの小さい方の半分以上で、横の隙間が大きい方の高さの1.5倍以内ならTrueにする",
+#   "引数": {"group": "既存の行の単語一覧", "box": "判定する単語の矩形"},
+#   "戻り値": "bool: 同じ行に入れてよい時True"
+# }
+def _same_row_and_close(
+    group: list[dict[str, Any]], box: tuple[int, int, int, int]
+) -> bool:
+    left = min(word["bbox"][0] for word in group)
+    right = max(word["bbox"][0] + word["bbox"][2] for word in group)
+    top = min(word["bbox"][1] for word in group)
+    bottom = max(word["bbox"][1] + word["bbox"][3] for word in group)
+    x, y, width, height = box
+    overlap = min(bottom, y + height) - max(top, y)
+    if overlap < 0.5 * min(bottom - top, height):
+        return False
+    gap = max(x - right, left - (x + width), 0)
+    return gap <= 1.5 * max(bottom - top, height)
+
+
+# {
+#   "責務": "同じ行の単語を左から結び、行の文字・矩形・確信度・frame_idにまとめる",
+#   "処理": "x座標の順に文字を空白で結び、矩形は外接矩形、確信度は最小値にする",
+#   "引数": {"group": "同じ行の単語一覧（1件以上）"},
+#   "戻り値": "dict[str, Any]: 行の項目"
+# }
+def _join_group(group: list[dict[str, Any]]) -> dict[str, Any]:
+    ordered = sorted(group, key=lambda word: word["bbox"][0])
+    left = min(word["bbox"][0] for word in ordered)
+    top = min(word["bbox"][1] for word in ordered)
+    right = max(word["bbox"][0] + word["bbox"][2] for word in ordered)
+    bottom = max(word["bbox"][1] + word["bbox"][3] for word in ordered)
+    return {
+        "text": " ".join(word["text"] for word in ordered),
+        "bbox": (left, top, right - left, bottom - top),
+        "confidence": min(word["confidence"] for word in ordered),
+        "frame_id": ordered[0]["frame_id"],
+    }
 
 
 # {
@@ -268,8 +352,9 @@ class TerminalTextDetector:
         observation: ScreenObservation,
         context: TerminalEvidenceContext | None = None,
     ) -> tuple[OutcomeEvidence, ...]:
-        success = _matched_terms(observation.ocr_text, _SUCCESS_TERMS)
-        failure = _matched_terms(observation.ocr_text, _FAILURE_TERMS)
+        lines = _detector_lines(observation)
+        success = _matched_terms(lines, _SUCCESS_TERMS)
+        failure = _matched_terms(lines, _FAILURE_TERMS)
         strong_value, reason = self._strong_value(success, failure, context)
         evidence: list[OutcomeEvidence] = []
         for value, terms in (("success", success), ("failure", failure)):

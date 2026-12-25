@@ -35,6 +35,19 @@ Fusion後もEvidenceを消さないため、最終statusだけではなく、ど
 
 `OutcomeEvent` schemaは `outcome-event/v1`。
 
+## 終端語（terminal）の扱い（#509）
+
+終端語の根拠と、最終statusの決め方は別の段階である。
+
+1. 終端語の根拠（`TerminalTextDetector`）に適用される制約:
+   - OCRの行全体が成功語・失敗語と一致する時だけ候補にする（`CLEAR CACHE`、`GAME OVER攻略` などは候補にしない）。単語単位のOCRは、同じ行の単語を結合してから照合する。
+   - 文脈（`TerminalEvidenceContext`）が強い時だけ `terminal` 根拠にする。文脈は観測の `ocr_results`（bbox・confidence・frame_id）、状態差分、後続観測から組み立てる。証拠が無い項目は作らない。
+   - 文脈が無い・条件を満たさない時は `terminal_candidate` となり、融合では成功・失敗に数えない。
+2. 最終statusの決め方（`DeterministicOutcomeFusion.fuse`）:
+   - 強い `terminal` 根拠が無い時は、`semantic` 根拠（任意の意味評価器）を使える。信頼度が低い時のみ呼ばれる。
+   - 最終statusには、この意味評価器の結果が入ることがある。その場合 `semantic_fallback_used` が真になる。
+   - 状態変化（`state_changed`）は、終端の有無とは別の項目として残す。
+
 statusは以下を使う。
 
 - `success`: terminal success evidence（文脈で確定した`terminal`根拠のみ。文字だけの一致は`terminal_candidate`で、成功にしない）

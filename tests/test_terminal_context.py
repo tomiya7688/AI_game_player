@@ -4,7 +4,9 @@ from pathlib import Path
 
 from ai_game_player.engine import GamePlayerEngine
 from ai_game_player.execution_receipt import ExecutionReceipt
+from ai_game_player.frame_analyzer import FrameAnalyzer
 from ai_game_player.models import ActionCandidate
+from ai_game_player.screen_capture import ScreenFrame
 
 from ai_game_player.models import ScreenObservation
 from ai_game_player.outcome_detectors import TerminalTextDetector
@@ -377,6 +379,162 @@ class TestEngineTerminal(unittest.TestCase):
             engine.step(after, candidates)
             trace = engine.trace.recent()
         self.assertEqual(trace[0]["action_outcome"]["status"], "success")
+
+
+# {
+#   "責務": "単語単位のOCR結果を、同じ行の単語を含む観測として組み立てる",
+#   "処理": "単語ごとのOCR項目（文字・bbox・確信度・提供元）を ocr_results に入れた観測を作る",
+#   "引数": {
+#     "screen_id": "Sceneの識別子",
+#     "words": "単語の一覧。各要素は (文字, bbox, 提供元)",
+#     "state": "構造化状態。無ければNone"
+#   },
+#   "戻り値": "ScreenObservation: 単語単位の本番形式の観測"
+# }
+def word_observation(screen_id, words, *, state=None):
+    results = [
+        {
+            "text": text,
+            "bbox": list(bbox),
+            "confidence": 0.9,
+            "source": source,
+            "model": "test-model",
+            "frame_id": "frame",
+        }
+        for text, bbox, source in words
+    ]
+    features = {"signature": f"{screen_id}|{words}|{state}", "ocr_results": results}
+    if state is not None:
+        features["state"] = state
+    return ScreenObservation(
+        screen_id, 320, 200, [text for text, _, _ in words], features
+    )
+
+
+class TestWordLevelOcr(unittest.TestCase):
+    def test_words_on_one_row_join_into_a_terminal_line(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = word_observation(
+            "menu",
+            [
+                ("GAME", (100, 80, 60, 40), "tesseract"),
+                ("OVER", (165, 80, 70, 40), "tesseract"),
+            ],
+            state={"progress": 2},
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertEqual(event.status, "failure")
+
+    def test_stage_clear_split_into_words_is_success(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = word_observation(
+            "menu",
+            [
+                ("STAGE", (100, 80, 70, 40), "tesseract"),
+                ("CLEAR", (175, 80, 80, 40), "tesseract"),
+            ],
+            state={"progress": 2},
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertEqual(event.status, "success")
+
+    def test_adjacent_words_that_form_a_button_label_stay_non_terminal(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = word_observation(
+            "menu",
+            [
+                ("CLEAR", (100, 80, 80, 40), "tesseract"),
+                ("CACHE", (185, 80, 60, 40), "tesseract"),
+            ],
+            state={"progress": 2},
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+
+class TestDuplicateOcr(unittest.TestCase):
+    def test_same_text_at_same_place_from_two_providers_counts_once(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = word_observation(
+            "menu",
+            [("VICTORY", CENTER, "tesseract"), ("VICTORY", CENTER, "other-ocr")],
+            state={"progress": 2},
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertEqual(event.status, "success")
+
+    def test_duplicate_does_not_hide_a_real_conflict(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = word_observation(
+            "menu",
+            [
+                ("VICTORY", CENTER, "tesseract"),
+                ("VICTORY", CENTER, "other-ocr"),
+                ("GAME OVER", (100, 140, 120, 30), "tesseract"),
+            ],
+            state={"progress": 2},
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+
+class FakeStandardOcr:
+    """標準のTesseract Adapterと同じく recognize だけを持つ偽のOCR。"""
+
+    def __init__(self, text):
+        self.text = text
+
+    def recognize(self, frame):
+        x, y, width, height = CENTER if self.text == "VICTORY" else CORNER
+        return [
+            {
+                "text": self.text,
+                "x": x,
+                "y": y,
+                "width": width,
+                "height": height,
+                "confidence": 0.9,
+            }
+        ]
+
+
+class TestStandardOcrPath(unittest.TestCase):
+    def analyze(self, text, screen_id="menu"):
+        frame = ScreenFrame(320, 200, bytes(320 * 200 * 4))
+        return FrameAnalyzer(ocr=FakeStandardOcr(text)).analyze(frame, screen_id)
+
+    def test_standard_recognizer_observation_carries_ocr_results(self):
+        observation_value = self.analyze("VICTORY")
+        results = observation_value.features["ocr_results"]
+        self.assertEqual(results[0]["text"], "VICTORY")
+        self.assertEqual(
+            results[0]["bbox"], [CENTER[0], CENTER[1], CENTER[2], CENTER[3]]
+        )
+        self.assertEqual(results[0]["source"], "FakeStandardOcr")
+        self.assertAlmostEqual(results[0]["confidence"], 0.9)
+
+    def test_standard_path_confirms_centred_terminal_on_second_frame(self):
+        before = self.analyze("PLAYING")
+        after = self.analyze("VICTORY")
+        followup = self.analyze("VICTORY")
+        event = OutcomeDetector().detect(before, "finish", after, (followup,))
+        self.assertEqual(event.status, "success")
+
+    def test_standard_path_single_frame_without_state_stays_unknown(self):
+        before = self.analyze("PLAYING")
+        after = self.analyze("VICTORY")
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
 
 
 if __name__ == "__main__":

@@ -80,6 +80,13 @@
 - `tests/test_decision_context.py` の終端テストは、文脈の無い1フレームが結果を確定しないことを確認する形に直した（旧期待値は単発文字列の成功扱い）。
 - precision、false terminal、p50/p95、実ゲームでの再観測数は未測定。
 
+## 単語単位のOCRと標準経路（レビュー指摘への対応）
+
+- Tesseract（`ocr_recognizer.py`）は単語単位で結果を返す。`GAME` と `OVER` が別項目になるため、`ocr_results` の単語を同じ行にまとめてから行全体で一致させる。行は、縦の重なりが十分で、横の隙間が文字高さの1.5倍以内の単語どうしを左から結ぶ。部分一致には戻さない。
+- 同じ文字・同じ位置（IoU 0.5以上）の結果は、提供元が複数でも1件に数える。これにより一致の件数が二重に数えられない。
+- 標準経路（`TesseractOcrRecognizer` は `recognize` のみで `recognize_batch` を持たない）では、`frame_analyzer.py` が `ocr_candidates` から `ocr_results`（text・bbox・confidence・source・model・frame_id）を作る。bboxを持つ候補だけを使う。
+- `TerminalTextDetector` は、`ocr_results` がある観測では行の一覧で照合する。無い観測は従来どおり `ocr_text` の要素で照合する。
+
 ## 本番経路（実OCR Adapterの形式）
 
 - 実OCR Adapter（`frame_analyzer.py` → `features["ocr_results"]`）は、1行ごとに `text`・`bbox`（x, y, 幅, 高さ、画面座標）・`confidence`・`source`・`model`・`frame_id` を出す。役割（role）やScene IDの専用項目は無い。
