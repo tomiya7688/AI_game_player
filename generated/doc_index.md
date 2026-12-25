@@ -122,6 +122,7 @@
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
+| [`doc/design/issue-504-risk-evidence.md`](../doc/design/issue-504-risk-evidence.md) | 多言語・構造化リスクEvidence（Issue 504） | - | - | - |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
 | [`doc/design/issue-555-fusion-wiring.md`](../doc/design/issue-555-fusion-wiring.md) | Issue 555 OCRの手法ごとの寄与を、判断材料と記録へつなぐ | 統合は観測と記録だけです。 | #407 | 2026-12-12 |
@@ -243,6 +244,7 @@
 | [`doc/security/python_security_profile.md`](../doc/security/python_security_profile.md) | Python Security Profile | この文書は、Python層のセキュリティ静的解析（Issue 114）の判定規則、抑制の管理方法、CIでの実行方法を説明します。 | - | - |
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
+| [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |

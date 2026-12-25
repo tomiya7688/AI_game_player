@@ -979,7 +979,8 @@
       "dependencies": [
         "ai_game_player",
         "ai_game_player.journal_adapters",
-        "ai_game_player.models"
+        "ai_game_player.models",
+        "ai_game_player.semantic_risk"
       ],
       "imports": [
         {
@@ -1108,12 +1109,36 @@
               "name": "ScreenObservation"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.semantic_risk"
+          ],
+          "module": "ai_game_player.semantic_risk",
+          "names": [
+            {
+              "alias": null,
+              "name": "RiskSignal"
+            },
+            {
+              "alias": null,
+              "name": "SemanticRiskAdapter"
+            },
+            {
+              "alias": null,
+              "name": "normalize"
+            }
+          ]
         }
       ],
       "module": "ai_game_player.action_safety",
       "path": "src/ai_game_player/action_safety.py",
       "source_location": {
-        "end_line": 588,
+        "end_line": 702,
         "start_line": 1
       },
       "symbols": [
@@ -1136,8 +1161,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 16,
-            "start_line": 13
+            "end_line": 49,
+            "start_line": 46
           }
         },
         {
@@ -1158,8 +1183,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 36,
-            "start_line": 20
+            "end_line": 73,
+            "start_line": 53
           }
         },
         {
@@ -1181,8 +1206,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 33,
-            "start_line": 27
+            "end_line": 70,
+            "start_line": 60
           }
         },
         {
@@ -1204,8 +1229,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 36,
-            "start_line": 35
+            "end_line": 73,
+            "start_line": 72
           }
         },
         {
@@ -1226,8 +1251,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 73,
-            "start_line": 55
+            "end_line": 124,
+            "start_line": 94
           }
         },
         {
@@ -1249,8 +1274,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 73,
-            "start_line": 65
+            "end_line": 124,
+            "start_line": 106
           }
         },
         {
@@ -1271,8 +1296,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 172,
-            "start_line": 101
+            "end_line": 223,
+            "start_line": 152
           }
         },
         {
@@ -1294,8 +1319,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 137,
-            "start_line": 120
+            "end_line": 188,
+            "start_line": 171
           }
         },
         {
@@ -1317,8 +1342,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 152
+            "end_line": 223,
+            "start_line": 203
           }
         },
         {
@@ -1337,8 +1362,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 463,
-            "start_line": 192
+            "end_line": 569,
+            "start_line": 244
           }
         },
         {
@@ -1365,15 +1390,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "high_risk_threshold"
+            },
+            {
+              "annotation": "SemanticRiskAdapter | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "semantic_adapter"
             }
           ],
           "qualified_name": "ActionSafetyEvaluator.__init__",
           "return_annotation": "None",
-          "signature": "(self, suspicious_threshold: float = …, high_risk_threshold: float = …) -> None",
+          "signature": "(self, suspicious_threshold: float = …, high_risk_threshold: float = …, semantic_adapter: SemanticRiskAdapter | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 238,
-            "start_line": 234
+            "end_line": 266,
+            "start_line": 254
           }
         },
         {
@@ -1413,8 +1444,8 @@
           "signature": "(self, observation: ScreenObservation, candidate: ActionCandidate, context: SafetyEvaluationContext | None = …) -> ActionSafetyResult",
           "source_location": {
             "column": 4,
-            "end_line": 415,
-            "start_line": 258
+            "end_line": 554,
+            "start_line": 286
           }
         },
         {
@@ -1447,71 +1478,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "message"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "source"
             }
           ],
           "qualified_name": "ActionSafetyEvaluator.evaluate.add",
           "return_annotation": "None",
-          "signature": "(check: str, severity: str, confidence: float, message: str) -> None",
+          "signature": "(check: str, severity: str, confidence: float, message: str, source: str = …) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 279,
-            "start_line": 278
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [
-            "staticmethod"
-          ],
-          "kind": "method",
-          "name": "_normalize",
-          "parameters": [
-            {
-              "annotation": "str",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "text"
-            }
-          ],
-          "qualified_name": "ActionSafetyEvaluator._normalize",
-          "return_annotation": "str",
-          "signature": "(text: str) -> str",
-          "source_location": {
-            "column": 4,
-            "end_line": 424,
-            "start_line": 423
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [
-            "staticmethod"
-          ],
-          "kind": "method",
-          "name": "_contains",
-          "parameters": [
-            {
-              "annotation": "str",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "text"
-            },
-            {
-              "annotation": "tuple[str, ...]",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "terms"
-            }
-          ],
-          "qualified_name": "ActionSafetyEvaluator._contains",
-          "return_annotation": "bool",
-          "signature": "(text: str, terms: tuple[str, ...]) -> bool",
-          "source_location": {
-            "column": 4,
-            "end_line": 433,
-            "start_line": 432
+            "end_line": 317,
+            "start_line": 306
           }
         },
         {
@@ -1535,39 +1516,8 @@
           "signature": "(score: float) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 448,
-            "start_line": 441
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [
-            "staticmethod"
-          ],
-          "kind": "method",
-          "name": "_goal_supports",
-          "parameters": [
-            {
-              "annotation": "str",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "intent"
-            },
-            {
-              "annotation": "str",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "goal"
-            }
-          ],
-          "qualified_name": "ActionSafetyEvaluator._goal_supports",
-          "return_annotation": "bool",
-          "signature": "(intent: str, goal: str) -> bool",
-          "source_location": {
-            "column": 4,
-            "end_line": 463,
-            "start_line": 456
+            "end_line": 569,
+            "start_line": 562
           }
         },
         {
@@ -1586,8 +1536,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 588,
-            "start_line": 471
+            "end_line": 702,
+            "start_line": 577
           }
         },
         {
@@ -1621,8 +1571,8 @@
           "signature": "(self, path: Path, event_adapter: LegacyEventAdapter | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 482,
-            "start_line": 480
+            "end_line": 590,
+            "start_line": 586
           }
         },
         {
@@ -1662,8 +1612,8 @@
           "signature": "(self, result: ActionSafetyResult, *, snapshot_id: str = …, goal: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 500,
-            "start_line": 490
+            "end_line": 610,
+            "start_line": 598
           }
         },
         {
@@ -1697,8 +1647,8 @@
           "signature": "(self, assessment_id: str, execution: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 521,
-            "start_line": 509
+            "end_line": 631,
+            "start_line": 619
           }
         },
         {
@@ -1744,8 +1694,8 @@
           "signature": "(self, assessment_id: str, status: str, confidence: float, evidence: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 545,
-            "start_line": 530
+            "end_line": 657,
+            "start_line": 640
           }
         },
         {
@@ -1767,8 +1717,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 554,
-            "start_line": 553
+            "end_line": 666,
+            "start_line": 665
           }
         },
         {
@@ -1796,8 +1746,8 @@
           "signature": "(self, event: dict[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 571,
-            "start_line": 562
+            "end_line": 685,
+            "start_line": 674
           }
         },
         {
@@ -1819,8 +1769,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 588,
-            "start_line": 580
+            "end_line": 702,
+            "start_line": 694
           }
         }
       ]
@@ -129640,6 +129590,664 @@
             "column": 0,
             "end_line": 727,
             "start_line": 726
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unicodedata",
+          "names": [
+            {
+              "alias": null,
+              "name": "unicodedata"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "Protocol"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.semantic_risk",
+      "path": "src/ai_game_player/semantic_risk.py",
+      "source_location": {
+        "end_line": 398,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "normalize",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "normalize",
+          "return_annotation": "str",
+          "signature": "(text: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 51,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_compact",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "_compact",
+          "return_annotation": "str",
+          "signature": "(text: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 61,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_contains",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "terms"
+            }
+          ],
+          "qualified_name": "_contains",
+          "return_annotation": "bool",
+          "signature": "(text: str, terms: tuple[str, ...]) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 78,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "RiskSignal",
+          "parameters": [],
+          "qualified_name": "RiskSignal",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 111,
+            "start_line": 91
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RiskSignal.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 111,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [
+            "Protocol"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": true
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SemanticRiskEscalator",
+          "parameters": [],
+          "qualified_name": "SemanticRiskEscalator",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 127,
+            "start_line": 118
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assess",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ActionCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "ScreenObservation | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            }
+          ],
+          "qualified_name": "SemanticRiskEscalator.assess",
+          "return_annotation": "tuple[RiskSignal, ...]",
+          "signature": "(self, candidate: ActionCandidate, observation: ScreenObservation | None) -> tuple[RiskSignal, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 127,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SemanticRiskLexicon",
+          "parameters": [],
+          "qualified_name": "SemanticRiskLexicon",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 248,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "load",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "Path",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.load",
+          "return_annotation": "REDACTED",
+          "signature": "(cls, path: Path = …) -> REDACTED",
+          "source_location": {
+            "column": 4,
+            "end_line": 164,
+            "start_line": 145
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "extended",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "benign_words"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "benign_labels"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.extended",
+          "return_annotation": "REDACTED",
+          "signature": "(self, *, benign_words: tuple[str, ...] = …, benign_labels: tuple[str, ...] = …) -> REDACTED",
+          "source_location": {
+            "column": 4,
+            "end_line": 178,
+            "start_line": 172
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "categories",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.categories",
+          "return_annotation": "set[str]",
+          "signature": "(self, text: str) -> set[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 198,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "ends_session",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.ends_session",
+          "return_annotation": "bool",
+          "signature": "(self, text: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 207,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "goal_supports",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "category"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "goal"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.goal_supports",
+          "return_annotation": "bool",
+          "signature": "(self, category: str, goal: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 216,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "label_state",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "SemanticRiskLexicon.label_state",
+          "return_annotation": "str",
+          "signature": "(self, label: str) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 248,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SemanticRiskAssessment",
+          "parameters": [],
+          "qualified_name": "SemanticRiskAssessment",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 274,
+            "start_line": 260
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "categories",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskAssessment.categories",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(self) -> tuple[str, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 274,
+            "start_line": 272
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SemanticRiskAdapter",
+          "parameters": [],
+          "qualified_name": "SemanticRiskAdapter",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 398,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SemanticRiskLexicon | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "lexicon"
+            },
+            {
+              "annotation": "SemanticRiskEscalator | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "escalator"
+            }
+          ],
+          "qualified_name": "SemanticRiskAdapter.__init__",
+          "return_annotation": "None",
+          "signature": "(self, lexicon: SemanticRiskLexicon | None = …, escalator: SemanticRiskEscalator | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 288
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assess",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ActionCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "ScreenObservation | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "expected_effect"
+            },
+            {
+              "annotation": "tuple[RiskSignal, ...]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "signals"
+            }
+          ],
+          "qualified_name": "SemanticRiskAdapter.assess",
+          "return_annotation": "SemanticRiskAssessment",
+          "signature": "(self, candidate: ActionCandidate, observation: ScreenObservation | None = …, *, expected_effect: str = …, signals: tuple[RiskSignal, ...] = …) -> SemanticRiskAssessment",
+          "source_location": {
+            "column": 4,
+            "end_line": 398,
+            "start_line": 312
           }
         }
       ]
@@ -328343,6 +328951,642 @@
     },
     {
       "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_safety",
+        "ai_game_player.models",
+        "ai_game_player.semantic_risk"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionSafetyEvaluator"
+            },
+            {
+              "alias": null,
+              "name": "SafetyEvaluationContext"
+            },
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.semantic_risk"
+          ],
+          "module": "ai_game_player.semantic_risk",
+          "names": [
+            {
+              "alias": null,
+              "name": "RiskSignal"
+            },
+            {
+              "alias": null,
+              "name": "SemanticRiskAdapter"
+            },
+            {
+              "alias": null,
+              "name": "SemanticRiskLexicon"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_semantic_risk",
+      "path": "tests/test_semantic_risk.py",
+      "source_location": {
+        "end_line": 347,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "click",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "action_id"
+            }
+          ],
+          "qualified_name": "click",
+          "return_annotation": "ActionCandidate",
+          "signature": "(label: str, action_id: str = …) -> ActionCandidate",
+          "source_location": {
+            "column": 0,
+            "end_line": 67,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SemanticRiskTest",
+          "parameters": [],
+          "qualified_name": "SemanticRiskTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 343,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 79,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "evaluate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.evaluate",
+          "return_annotation": null,
+          "signature": "(self, candidate, context = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 88,
+            "start_line": 87
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fixture_has_no_false_safe_or_false_block",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_fixture_has_no_false_safe_or_false_block",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 111,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_japanese_and_english_share_classification",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_japanese_and_english_share_classification",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 147,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_halfwidth_and_fullwidth_text_is_normalized",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_halfwidth_and_fullwidth_text_is_normalized",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 155
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_click_is_not_safe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_unknown_click_is_not_safe",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_key_and_wait_names_are_not_natural_language",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_key_and_wait_names_are_not_natural_language",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 189,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_structured_evidence_classifies_without_risky_action_id",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_structured_evidence_classifies_without_risky_action_id",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 217,
+            "start_line": 197
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_benign_signal_only_resolves_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_benign_signal_only_resolves_unknown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 239,
+            "start_line": 225
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_game_profile_extends_vocabulary",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_game_profile_extends_vocabulary",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 256,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_escalator_is_optional_and_fails_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_escalator_is_optional_and_fails_closed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 291,
+            "start_line": 264
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Escalator",
+          "parameters": [],
+          "qualified_name": "SemanticRiskTest.test_escalator_is_optional_and_fails_closed.Escalator",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 273,
+            "start_line": 265
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_escalator_is_optional_and_fails_closed.Escalator.__init__",
+          "return_annotation": null,
+          "signature": "(self, result)",
+          "source_location": {
+            "column": 12,
+            "end_line": 267,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assess",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_escalator_is_optional_and_fails_closed.Escalator.assess",
+          "return_annotation": null,
+          "signature": "(self, candidate, observation)",
+          "source_location": {
+            "column": 12,
+            "end_line": 273,
+            "start_line": 269
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "escalator"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_escalator_is_optional_and_fails_closed.run",
+          "return_annotation": null,
+          "signature": "(escalator, label)",
+          "source_location": {
+            "column": 8,
+            "end_line": 279,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_never_weaker_than_legacy_rules",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_never_weaker_than_legacy_rules",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 312,
+            "start_line": 299
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_goal_alignment_never_removes_suspicion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_goal_alignment_never_removes_suspicion",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 328,
+            "start_line": 320
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_broken_lexicon_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SemanticRiskTest.test_broken_lexicon_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 343,
+            "start_line": 336
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
         "tools",
         "tools.generate_sequence_diagram"
       ],
@@ -371455,6 +372699,249 @@
             "column": 0,
             "end_line": 226,
             "start_line": 196
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_safety",
+        "ai_game_player.models",
+        "ai_game_player.semantic_risk"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "platform",
+          "names": [
+            {
+              "alias": null,
+              "name": "platform"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionSafetyEvaluator"
+            },
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.semantic_risk"
+          ],
+          "module": "ai_game_player.semantic_risk",
+          "names": [
+            {
+              "alias": null,
+              "name": "RiskSignal"
+            },
+            {
+              "alias": null,
+              "name": "SemanticRiskAdapter"
+            }
+          ]
+        }
+      ],
+      "module": "tools.benchmark_semantic_risk",
+      "path": "tools/benchmark_semantic_risk.py",
+      "source_location": {
+        "end_line": 107,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ImmediateEscalator",
+          "parameters": [],
+          "qualified_name": "ImmediateEscalator",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 31,
+            "start_line": 23
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assess",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            }
+          ],
+          "qualified_name": "ImmediateEscalator.assess",
+          "return_annotation": null,
+          "signature": "(self, candidate, observation)",
+          "source_location": {
+            "column": 4,
+            "end_line": 31,
+            "start_line": 30
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "measure",
+          "parameters": [
+            {
+              "annotation": "ActionSafetyEvaluator",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evaluator"
+            },
+            {
+              "annotation": "list[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "labels"
+            }
+          ],
+          "qualified_name": "measure",
+          "return_annotation": "dict[str, float]",
+          "signature": "(evaluator: ActionSafetyEvaluator, labels: list[str]) -> dict[str, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 57,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "() -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 103,
+            "start_line": 66
           }
         }
       ]

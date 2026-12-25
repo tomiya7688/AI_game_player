@@ -46,6 +46,7 @@ Decision candidate
 - save/data削除・上書き: 高リスク `SUSPICIOUS`
 - game終了/restart/reset: session高リスク `SUSPICIOUS`
 - purchase/resource commitを示す語: `SUSPICIOUS`
+- click/double-clickの表示が空、未知の語・言語、曖昧語: `SUSPICIOUS`（意味を判定できないため）
 - OSへ波及し得るkey表現: system scope `SUSPICIOUS`
 - bboxとclick座標の不整合: 再認識要求
 - current goalと高リスクActionの不整合: goal verification要求
@@ -53,6 +54,10 @@ Decision candidate
 - 高utilityかつ高risk: upstream evaluation anomalyとして記録
 
 低recognition confidenceはSafetyとは分離してinfo evidenceとして保持する。ただし高リスクActionと同時に発生した場合は再認識を要求する。
+
+## 意味リスクの分類（Issue #504）
+
+危険語と安全語は `assets/safety/semantic_risk_lexicon.json` に置きます。`SafetyEvaluationContext` の `risk_signals` と `expected_effect` は独立した根拠になります。詳細は[設計書](design/issue-504-risk-evidence.md)を参照してください。
 
 ## Selective / abstain設計
 

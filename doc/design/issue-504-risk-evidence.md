@@ -1,7 +1,7 @@
 # 多言語・構造化リスクEvidence（Issue #504）
 
 - 目的: 危険操作の意味判定が英語の固定句だけに依存する状態をやめます。
-- 状態: 実装中。
+- 状態: 実装済み（本番の signal 供給と実ゲーム評価は残件）。
 - 最終確認日: 2026-12-26
 - 関連: [Action Safety Evaluator](../ActionSafetyEvaluator機能説明書.md)、Issue #22 / #207 / #447 / #504
 
@@ -79,4 +79,6 @@
 - `pipeline.py` は `risk_signals` と `expected_effect` を設定しません。known UI・過去 Outcome・Profile の本番接続は残件です（#1143 の変更と重なるため）。
 - 本番の OCR 文字（Scene）と目標は現在の経路で使えます。
 - 実ゲームでの FALSE BLOCK / FALSE SAFE は未測定です。fixture の数値は設計した例への一致であり、実ゲームの精度ではありません。
+- 測定結果は[検証記録](../verification/issue-504-semantic-risk.md)にあります。
+- 日本語の目標語は持ちません。日本語の目標では目標確認の要求を残します（緩和を避けるためです）。
 - 英日以外の語彙はありません。英日以外の click は不明になります。

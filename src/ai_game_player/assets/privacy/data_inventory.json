@@ -312,6 +312,8 @@
     "ai_game_player": "SPDホストの確保目印の専用ディレクトリ名（XDG_RUNTIME_DIRや~/.cache の下）。user dataは置かない",
     "assets": "同梱の読取専用asset",
     "players": "同梱の読取専用asset",
+    "safety": "同梱の読取専用asset",
+    "semantic_risk_lexicon.json": "同梱の読取専用asset（危険句と安全語の辞書。user dataは置かない）",
     "wise_misk": "同梱の読取専用asset",
     "pack.json": "同梱の読取専用asset",
     "privacy": "同梱の読取専用asset（本inventory）",
