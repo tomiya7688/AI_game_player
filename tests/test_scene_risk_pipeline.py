@@ -88,6 +88,10 @@ class FakeExecutor:
         return ExecutionResult(candidate.action_id, True, "live", "ok")
 
 
+# {
+#   "責務": "SceneRiskPipelineTest: 画面の文言の区別をpipeline経由で確かめる",
+#   "フィールド": []
+# }
 class SceneRiskPipelineTest(unittest.TestCase):
     # {
     #   "責務": "run_first: 先頭の候補を実入力モードで実行し、実行した表示を返す",
