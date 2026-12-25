@@ -197644,7 +197644,7 @@
       "module": "tests.test_episode_effect_attribution",
       "path": "tests/test_episode_effect_attribution.py",
       "source_location": {
-        "end_line": 198,
+        "end_line": 216,
         "start_line": 1
       },
       "symbols": [
@@ -197685,8 +197685,8 @@
           "signature": "(action_id, sent_s, predicates = …, key = …)",
           "source_location": {
             "column": 0,
-            "end_line": 22,
-            "start_line": 21
+            "end_line": 28,
+            "start_line": 27
           }
         },
         {
@@ -197726,8 +197726,8 @@
           "signature": "(matched = …, contradicted = …, at_s = …, key = …)",
           "source_location": {
             "column": 0,
-            "end_line": 28,
-            "start_line": 25
+            "end_line": 40,
+            "start_line": 37
           }
         },
         {
@@ -197767,8 +197767,8 @@
           "signature": "(eff, history, window_ns = …, max_actions = …)",
           "source_location": {
             "column": 0,
-            "end_line": 32,
-            "start_line": 31
+            "end_line": 50,
+            "start_line": 49
           }
         },
         {
@@ -197782,15 +197782,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "KeyAndRecordTest",
+          "name": "TestKeyAndRecord",
           "parameters": [],
-          "qualified_name": "KeyAndRecordTest",
+          "qualified_name": "TestKeyAndRecord",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 76,
-            "start_line": 35
+            "end_line": 94,
+            "start_line": 53
           }
         },
         {
@@ -197807,13 +197807,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "KeyAndRecordTest.test_key_rejects_bad_generation_and_empty_text",
+          "qualified_name": "TestKeyAndRecord.test_key_rejects_bad_generation_and_empty_text",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 42,
-            "start_line": 36
+            "end_line": 60,
+            "start_line": 54
           }
         },
         {
@@ -197830,13 +197830,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "KeyAndRecordTest.test_record_action_keeps_only_actually_sent_actions",
+          "qualified_name": "TestKeyAndRecord.test_record_action_keeps_only_actually_sent_actions",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 56,
-            "start_line": 44
+            "end_line": 74,
+            "start_line": 62
           }
         },
         {
@@ -197853,13 +197853,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "KeyAndRecordTest.test_sent_action_rejects_invalid_fields",
+          "qualified_name": "TestKeyAndRecord.test_sent_action_rejects_invalid_fields",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 58
+            "end_line": 82,
+            "start_line": 76
           }
         },
         {
@@ -197876,13 +197876,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "KeyAndRecordTest.test_effect_rejects_predicate_both_matched_and_contradicted",
+          "qualified_name": "TestKeyAndRecord.test_effect_rejects_predicate_both_matched_and_contradicted",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 66
+            "end_line": 86,
+            "start_line": 84
           }
         },
         {
@@ -197899,13 +197899,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "KeyAndRecordTest.test_observe_effect_rejects_duplicate_action_ids_and_bad_limits",
+          "qualified_name": "TestKeyAndRecord.test_observe_effect_rejects_duplicate_action_ids_and_bad_limits",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 76,
-            "start_line": 70
+            "end_line": 94,
+            "start_line": 88
           }
         },
         {
@@ -197919,15 +197919,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "AttributionScenarioTest",
+          "name": "TestAttributionScenario",
           "parameters": [],
-          "qualified_name": "AttributionScenarioTest",
+          "qualified_name": "TestAttributionScenario",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 194,
-            "start_line": 79
+            "end_line": 212,
+            "start_line": 97
           }
         },
         {
@@ -197944,13 +197944,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_key_then_move_then_door_credits_only_the_predicting_action",
+          "qualified_name": "TestAttributionScenario.test_key_then_move_then_door_credits_only_the_predicting_action",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 80
+            "end_line": 116,
+            "start_line": 98
           }
         },
         {
@@ -197967,13 +197967,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_button_then_dialog_two_steps_later_keeps_the_predicting_candidate",
+          "qualified_name": "TestAttributionScenario.test_button_then_dialog_two_steps_later_keeps_the_predicting_candidate",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 100
+            "end_line": 129,
+            "start_line": 118
           }
         },
         {
@@ -197990,13 +197990,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_two_actions_predicting_the_same_effect_stay_unresolved",
+          "qualified_name": "TestAttributionScenario.test_two_actions_predicting_the_same_effect_stay_unresolved",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 123,
-            "start_line": 113
+            "end_line": 141,
+            "start_line": 131
           }
         },
         {
@@ -198013,13 +198013,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_clock_increase_without_action_expectation_is_unknown_not_last_action",
+          "qualified_name": "TestAttributionScenario.test_clock_increase_without_action_expectation_is_unknown_not_last_action",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 132,
-            "start_line": 125
+            "end_line": 150,
+            "start_line": 143
           }
         },
         {
@@ -198036,13 +198036,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_effect_after_window_is_outside_window_not_no_effect",
+          "qualified_name": "TestAttributionScenario.test_effect_after_window_is_outside_window_not_no_effect",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 139,
-            "start_line": 134
+            "end_line": 157,
+            "start_line": 152
           }
         },
         {
@@ -198059,13 +198059,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_stop_or_restart_does_not_mix_old_credit_into_new_generation",
+          "qualified_name": "TestAttributionScenario.test_stop_or_restart_does_not_mix_old_credit_into_new_generation",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 145,
-            "start_line": 141
+            "end_line": 163,
+            "start_line": 159
           }
         },
         {
@@ -198082,13 +198082,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_conflicting_expectation_is_kept_as_conflict_and_not_supported",
+          "qualified_name": "TestAttributionScenario.test_conflicting_expectation_is_kept_as_conflict_and_not_supported",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 153,
-            "start_line": 147
+            "end_line": 171,
+            "start_line": 165
           }
         },
         {
@@ -198105,13 +198105,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_nine_actions_with_limit_eight_records_truncation_and_downgrades_support",
+          "qualified_name": "TestAttributionScenario.test_nine_actions_with_limit_eight_records_truncation_and_downgrades_support",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 155
+            "end_line": 205,
+            "start_line": 173
           }
         },
         {
@@ -198128,13 +198128,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "AttributionScenarioTest.test_same_input_gives_the_same_result_so_repeated_calls_do_not_add_credit",
+          "qualified_name": "TestAttributionScenario.test_same_input_gives_the_same_result_so_repeated_calls_do_not_add_credit",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 189
+            "end_line": 212,
+            "start_line": 207
           }
         }
       ]
