@@ -6,3 +6,4 @@
 |---|---|---|
 | 2026-12-11 | 証拠の統合（#554）の処理時間とメモリ | [issue-554-fusion-cost.md](issue-554-fusion-cost.md) |
 | 2026-12-12 | OCR寄与の配線（#555）の統合時間 | [issue-555-wiring-cost.md](issue-555-wiring-cost.md) |
+| 2026-12-26 | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路（#798） | [issue-798-audit-runtime-safety.md](issue-798-audit-runtime-safety.md) |
