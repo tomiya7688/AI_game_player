@@ -335,7 +335,6 @@ class Application:
         )
         self.live_status = ttk.Label(frame)
         self.live_status.pack(anchor=tk.W)
-        self._refresh_execution_controls()
         self.result = ttk.Label(frame, text="待機中")
         self.result.pack(anchor=tk.W)
         self.metrics = ttk.Label(frame, text="指標: 0件")
@@ -354,6 +353,8 @@ class Application:
             on_error=self._on_session_error,
         )
         self.controller = self.session_controller.run_control
+        # 操作表示はSession controllerの状態を読むため、生成後に初めて反映する。
+        self._refresh_execution_controls()
         root.protocol("WM_DELETE_WINDOW", self.close)
         if config.provider == "Ollama":
             self.root.after(0, self.refresh_models)
@@ -394,9 +395,8 @@ class Application:
     # }
     def _refresh_execution_controls(self) -> None:
         execute_label, loop_label, status = execution_labels(self.live_execution.get())
-        session_controller = getattr(self, "session_controller", None)
-        session_is_looping = bool(session_controller and session_controller.is_looping)
-        step_is_pending = bool(session_controller and session_controller.has_pending_step)
+        session_is_looping = self.session_controller.is_looping
+        step_is_pending = self.session_controller.has_pending_step
         if session_is_looping or step_is_pending:
             active_mode = "実入力" if not self._session_dry_run else "dry-run（実入力なし）"
             status = f"連続実行中の動作: {active_mode}" if session_is_looping else f"現在のstepの動作: {active_mode}"
@@ -456,8 +456,6 @@ class Application:
             if not self.live_execution.get():
                 return SessionStep(terminal_reason="live execution permission revoked")
             try:
-                if not hasattr(self, "_validate_live_execution"):
-                    raise ValueError("実入力の許可状態を再検証できません")
                 self._validate_live_execution()
             except ValueError:
                 return SessionStep(terminal_reason="live execution permission revoked")
@@ -809,7 +807,7 @@ class Application:
 
     # {
     #   責務: [_assess_observation: UI状態へ触れず画面状態の評価を計算する]
-    #   処理: [指定されたproviderで評価し、失敗時はローカル評価へフォールバックする]
+    #   処理: [Sessionが実行中ならSessionが所有するProviderで、手動取得など実行外では指定されたproviderで評価し、失敗時はローカル評価へフォールバックする]
     #   引数: [observation: 評価対象, previous: 直前の観測, provider_name: provider名, model: モデル名, endpoint: Ollama endpoint]
     #   戻り値: [OutcomeAssessment: 評価結果]
     # }
@@ -822,9 +820,8 @@ class Application:
         endpoint: str,
     ) -> OutcomeAssessment:
         try:
-            session = getattr(self, "session_controller", None)
-            if session is not None and session.is_running:
-                return session.assess_outcome(observation, previous)
+            if self.session_controller.is_running:
+                return self.session_controller.assess_outcome(observation, previous)
             return self.workflow_service.assess_outcome(
                 provider_name, model, endpoint, observation, previous
             )
