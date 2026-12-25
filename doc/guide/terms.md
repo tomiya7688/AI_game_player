@@ -13,7 +13,7 @@
 | 試験の区分（T1〜T4） | 接続の受入（T2）と、賢者ミスク自身の能力の証明（T3・T4）を分けて報告するための区分です。T1は環境や部品の確認、T3は画面のみの自律攻略、T4は未知ゲームでの自律攻略です。詳しくは[責務の境界と試験の区分](../design/issue-970-connection-capability-boundary.md)です。 | [設計](../design/issue-970-connection-capability-boundary.md) | 該当なし（試験の報告の区分） |
 | 操作経路のプリセット | 入力（マウスとキー）の動かし方の設定です。賢者ミスクの既定は「おばけ（ゆっくり・ゆらぎ）」で、利用者が作るPlayerには標準と速いを用意します。利用者はファインチューニングで変えられます。 | [設計](../design/issue-980-human-like-input.md) | [spd_x11_driver.py](../../src/ai_game_player/spd_x11_driver.py)（現状はまだ瞬間移動のみ） |
 | 友達（GUIの利用者） | GUIでミスクのそばにいる人です。チャットは「提案」であり、命令ではありません。 | [根本目標](../根本目標.md) | `src/ai_game_player/ui/` |
-| 友達の発言・Player提案・ホスト制御 | 友達の発言は、Playerへの提案（PlayerGoalOffer）にだけなれます。「止まって」も提案であり、ホストの停止（HostControlIntent）にはなりません。採否はPlayerだけが決めます。 | [設計](design/issue-536-friend-message.md) | `src/ai_game_player/friend_message.py` |
+| 友達の発言・Player提案・ホスト制御 | 友達の発言は、Playerへの提案（PlayerGoalOffer）にだけなれます。「止まって」も提案であり、ホストの停止（HostControlIntent）にはなりません。採否はPlayerだけが決めます。 | [設計](../design/issue-536-friend-message.md) | `src/ai_game_player/friend_message.py` |
 | ホスト制御 | OSへの入力、停止、プライバシー、費用の管理です。ミスクの同意は不要で、Playerとは分けています。 | [Playerの権限](../architecture/autonomous_player_goal_authority.md) | `src/ai_game_player/action_safety.py`、`src/ai_game_player/fail_safe_runtime.py` |
 | 開発用のClaude（AI） | リポジトリを作る・直す作業者です。製品の登場人物ではありません。作業の規則は[AGENTS.md](../../AGENTS.md)が正本です。 | [AGENTS.md](../../AGENTS.md)、[ワークフロー](../ワークフロー/ワークフロー.md) | （製品のコードではありません） |
 

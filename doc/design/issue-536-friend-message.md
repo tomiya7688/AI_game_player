@@ -52,7 +52,7 @@ Issue #536 の仕様修正（2026-11-07）により、旧名 `UserCommand` / `Ta
 
 ### PlayerDisposition
 
-- 入力: `offer_id`、`decision`（ACCEPT / DECLINE / DEFER / CLARIFY）、`decided_at_ms`、`defer_until_ms`（DEFER のときだけ必須、期限より後）。
+- 入力: `offer_id`、`decision`（ACCEPT / DECLINE / DEFER / CLARIFY）、`decided_at_ms`、`defer_until_ms`（DEFER のときだけ必須、`decided_at_ms` より後かつ提案の `expires_at_ms` 以下）。
 - 検査: 提案が期限切れでないこと、場面世代が一致すること、提案のIDが一致すること。違反は拒否理由つきの `FriendMessageError`。
 
 ### HostControlIntent

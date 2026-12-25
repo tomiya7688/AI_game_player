@@ -382,6 +382,37 @@ class FriendMessageContractTest(unittest.TestCase):
             check_disposition(offer, late, now_ms=3_000, current_scene_generation=7)
         self.assertEqual(ctx.exception.reason, "invalid_decision")
 
+    def test_huge_integer_confidence_is_rejected_with_contract_reason(self):
+        with self.assertRaises(FriendMessageError) as ctx:
+            _offer(confidence=10**400)
+        self.assertEqual(ctx.exception.reason, "invalid_confidence")
+
+    def test_non_integer_ttl_is_rejected_before_addition(self):
+        for ttl in ("1000", None, 1000.0, True):
+            with self.subTest(ttl=ttl):
+                with self.assertRaises(FriendMessageError) as ctx:
+                    _offer(ttl_ms=ttl)
+                self.assertEqual(ctx.exception.reason, "invalid_ttl")
+
+    def test_non_integer_current_scene_generation_is_rejected(self):
+        offer = _offer(now_ms=2_000, ttl_ms=10_000, scene_generation=7)
+        disposition = PlayerDisposition(
+            offer_id=offer.offer_id,
+            decision=Decision.DECLINE,
+            decided_at_ms=3_000,
+            defer_until_ms=None,
+        )
+        for generation in (7.0, True):
+            with self.subTest(generation=generation):
+                with self.assertRaises(FriendMessageError) as ctx:
+                    check_disposition(
+                        offer,
+                        disposition,
+                        now_ms=3_000,
+                        current_scene_generation=generation,
+                    )
+                self.assertEqual(ctx.exception.reason, "invalid_time")
+
 
 if __name__ == "__main__":
     unittest.main()

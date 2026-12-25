@@ -296,7 +296,7 @@ class PlayerGoalOffer:
             self.confidence, (int, float)
         ):
             raise FriendMessageError("invalid_confidence")
-        if not math.isfinite(self.confidence) or not 0 <= self.confidence <= 1:
+        if not 0 <= self.confidence <= 1 or not math.isfinite(self.confidence):
             raise FriendMessageError("invalid_confidence")
         _require_time(self.created_at_ms)
         _require_time(self.expires_at_ms)
@@ -400,6 +400,7 @@ def offer_from_friend_message(
     scene_generation: int,
 ) -> PlayerGoalOffer:
     _require_time(now_ms)
+    _require_int(ttl_ms, MIN_OFFER_TTL_MS, MAX_OFFER_TTL_MS, "invalid_ttl")
     if now_ms >= message.expires_at_ms:
         raise FriendMessageError("expired")
     if scene_generation != message.scene_generation:
@@ -435,6 +436,7 @@ def check_disposition(
     if disposition.offer_id != offer.offer_id:
         raise FriendMessageError("unknown_offer")
     _require_time(now_ms)
+    _require_int(current_scene_generation, 0, 2**62, "invalid_time")
     if is_expired(offer.expires_at_ms, now_ms):
         raise FriendMessageError("expired")
     if current_scene_generation != offer.scene_generation:

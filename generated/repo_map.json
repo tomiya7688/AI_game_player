@@ -56624,7 +56624,7 @@
       "module": "ai_game_player.friend_message",
       "path": "src/ai_game_player/friend_message.py",
       "source_location": {
-        "end_line": 470,
+        "end_line": 472,
         "start_line": 1
       },
       "symbols": [
@@ -57293,7 +57293,7 @@
           "signature": "(message: FriendMessage, *, offer_id: str, offer_kind: OfferKind, summary: str, target_refs: tuple[str, ...] | list[str] = …, constraints: tuple[str, ...] | list[str] = …, stop_timing: StopTiming | None = …, confidence: float, now_ms: int, ttl_ms: int, scene_generation: int) -> PlayerGoalOffer",
           "source_location": {
             "column": 0,
-            "end_line": 419,
+            "end_line": 420,
             "start_line": 388
           }
         },
@@ -57334,8 +57334,8 @@
           "signature": "(offer: PlayerGoalOffer, disposition: PlayerDisposition, *, now_ms: int, current_scene_generation: int) -> PlayerDisposition",
           "source_location": {
             "column": 0,
-            "end_line": 448,
-            "start_line": 428
+            "end_line": 450,
+            "start_line": 429
           }
         },
         {
@@ -57363,8 +57363,8 @@
           "signature": "(expires_at_ms: int, now_ms: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 458,
-            "start_line": 457
+            "end_line": 460,
+            "start_line": 459
           }
         },
         {
@@ -57386,8 +57386,8 @@
           "signature": "(pending_count: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 470,
-            "start_line": 467
+            "end_line": 472,
+            "start_line": 469
           }
         }
       ]
@@ -227630,7 +227630,7 @@
       "module": "tests.test_friend_message",
       "path": "tests/test_friend_message.py",
       "source_location": {
-        "end_line": 387,
+        "end_line": 418,
         "start_line": 1
       },
       "symbols": [
@@ -227710,7 +227710,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 383,
+            "end_line": 414,
             "start_line": 78
           }
         },
@@ -228103,6 +228103,75 @@
             "column": 4,
             "end_line": 383,
             "start_line": 373
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_huge_integer_confidence_is_rejected_with_contract_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_huge_integer_confidence_is_rejected_with_contract_reason",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 388,
+            "start_line": 385
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_integer_ttl_is_rejected_before_addition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_non_integer_ttl_is_rejected_before_addition",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 395,
+            "start_line": 390
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_integer_current_scene_generation_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_non_integer_current_scene_generation_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 414,
+            "start_line": 397
           }
         }
       ]
