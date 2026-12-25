@@ -672,3 +672,8 @@ Key acceptance:
 ## 2026-12-25 有界なChallenger探索Controller（Issue #427）
 
 - Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
+
+## 2026-12-25 遅延・複数行動の効果をepisodeへ関連付ける最初のスライス（Issue #713）
+
+- `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
+- 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
