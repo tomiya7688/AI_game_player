@@ -60,6 +60,7 @@
 | 引数 | 8 | `CAPACITY` |
 | 命令数 | 512（1ノード1命令のため、実際はノード上限が先に効きます） | `CAPACITY` |
 | 式のJSON | 32KiB（UTF-8） | `CAPACITY`。解析前に拒否します |
+| JSONの配列とobjectの入れ子 | 16 | `CAPACITY`。解析前に拒否します |
 | 1 stepの式 | 128 | `CAPACITY` |
 | 1回の評価の信号 | 128（#761の上限） | 結果の理由 `CAPACITY` |
 

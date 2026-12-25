@@ -33,6 +33,8 @@ MAX_DEPTH = 8
 # 可変長の演算子が取れる引数の数の範囲。
 MIN_ARITY = 2
 MAX_ARITY = 8
+# JSONの配列とobjectの入れ子の上限。各ノードはobjectと引数の配列の2段まで使う。
+MAX_JSON_NESTING = MAX_DEPTH * 2
 # 1式の命令数の上限。
 MAX_INSTRUCTIONS = 512
 # 式のJSON（UTF-8）のバイト数の上限。
@@ -204,8 +206,36 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 # {
+#   "責務": "_check_nesting: 解析前にJSONの入れ子の深さを制限する",
+#   "処理": ["文字列の中を除いて括弧を数える", "上限を超えたら例外にする"],
+#   "引数": {"text": "式のJSON文字列"},
+#   "戻り値": []
+# }
+def _check_nesting(text: str) -> None:
+    depth = 0
+    quoted = False
+    escaped = False
+    for char in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in "[{":
+            depth += 1
+            if depth > MAX_JSON_NESTING:
+                raise ExpressionError("CAPACITY", "expression JSON is too deep")
+        elif char in "]}":
+            depth -= 1
+
+
+# {
 #   "責務": "_parse: 大きさを制限して式のJSONを解析する",
-#   "処理": ["型を調べる", "UTF-8のバイト数を調べる", "非有限値と重複keyを拒否して解析する"],
+#   "処理": ["型を調べる", "UTF-8のバイト数と入れ子の深さを調べる", "非有限値と重複keyを拒否して解析する"],
 #   "引数": {"text": "式のJSON文字列またはbytes"},
 #   "戻り値": {"data": "解析した値"}
 # }
@@ -218,15 +248,15 @@ def _parse(text: str | bytes) -> object:
         raw = text.encode("utf-8") if isinstance(text, str) else text
         if len(raw) > MAX_EXPRESSION_BYTES:
             raise ExpressionError("CAPACITY", "expression JSON exceeds 32KiB")
+        decoded = raw.decode("utf-8")
+        _check_nesting(decoded)
         return json.loads(
-            raw.decode("utf-8"),
+            decoded,
             parse_constant=_reject_constant,
             object_pairs_hook=_unique_object,
         )
     except ExpressionError:
         raise
-    except RecursionError as error:
-        raise ExpressionError("CAPACITY", "expression JSON is too deep") from error
     except ValueError as error:
         raise ExpressionError("INVALID", "expression is not valid JSON") from error
 

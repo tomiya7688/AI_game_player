@@ -422,6 +422,9 @@ class RejectTest(unittest.TestCase):
         dsl.compile_expr(padded, REGISTRY)
         self.assert_rejected("CAPACITY", padded + " ")
         self.assert_rejected("CAPACITY", "[" * 20000)
+        self.assert_rejected("CAPACITY", "[" * (dsl.MAX_JSON_NESTING + 1))
+        self.assert_rejected("INVALID", "[" * dsl.MAX_JSON_NESTING)
+        self.assert_rejected("INVALID", json.dumps({"op": "[" * 40}))
 
     # {
     #   "責務": "test_step_capacity: 1 stepの式128件と信号128件の上限を確かめる",
