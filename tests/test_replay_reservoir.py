@@ -106,6 +106,10 @@ FAILURE = {
 UNKNOWN = {"source_refs": ["t:unknown"]}
 
 
+# {
+#   "責務": "下限と上限（class・game・scene）が偏りを防ぐことを確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class FloorAndCapTests(unittest.TestCase):
     # {
     #   "責務": "大量のordinary successに対して、少数のfailureが下限で残ることを確かめる",
@@ -208,6 +212,10 @@ class FloorAndCapTests(unittest.TestCase):
         self.assertEqual(3, result.report.after["scene"]["sceneA"]["count"])
 
 
+# {
+#   "責務": "成果物の大きさと件数・bytesの上限が守られることを確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class BudgetTests(unittest.TestCase):
     # {
     #   "責務": "巨大で高価値な成果物が予算を破綻させないことを確かめる",
@@ -259,6 +267,10 @@ class BudgetTests(unittest.TestCase):
         self.assertLessEqual(result.report.reservoir_bytes, 500)
 
 
+# {
+#   "責務": "unknownの扱いと決定性を確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class UnknownAndDeterminismTests(unittest.TestCase):
     # {
     #   "責務": "unknownの候補が既知の0.0の候補より先に残ることを確かめる",
@@ -311,6 +323,10 @@ class UnknownAndDeterminismTests(unittest.TestCase):
         self.assertEqual(first, reversed_order)
 
 
+# {
+#   "責務": "増分版と参照版の一致、value policyの再計算を確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class IncrementalTests(unittest.TestCase):
     # {
     #   "責務": "乱数で作った多様な候補を、増分版と参照版が同じ結果にすることを確かめる",
@@ -385,6 +401,10 @@ class IncrementalTests(unittest.TestCase):
         self.assertNotEqual(old_result.selected_ids, rebuilt.selected_ids)
 
 
+# {
+#   "責務": "強制条件と同じdigestの群の扱いを確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class ProtectionAndDuplicateTests(unittest.TestCase):
     # {
     #   "責務": "強制削除を選ばず、強制保持を予算の外に残すことを確かめる",
@@ -455,6 +475,10 @@ class ProtectionAndDuplicateTests(unittest.TestCase):
         self.assertEqual(("excluded", "duplicate_digest"), decisions["p2"])
 
 
+# {
+#   "責務": "偏り・bytes・除外理由の報告を確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class ReportTests(unittest.TestCase):
     # {
     #   "責務": "保持前後の構成とbytes、除外理由を報告できることを確かめる",
@@ -490,6 +514,10 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(report.to_dict()["max_items"], 2)
 
 
+# {
+#   "責務": "policyの辞書表現がschemaに適合することを確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class SchemaTests(unittest.TestCase):
     # {
     #   "責務": "policyの辞書表現がschemaに適合し、範囲外・欠落を拒否することを確かめる",
@@ -516,6 +544,10 @@ class SchemaTests(unittest.TestCase):
                 self.assertFalse(self.validator.is_valid(data))
 
 
+# {
+#   "責務": "契約外の入力とpolicyを拒否することを確かめる",
+#   "フィールド": "なし: unittest.TestCaseの試験を束ねる"
+# }
 class NegativeTests(unittest.TestCase):
     # {
     #   "責務": "契約外の入力とpolicyを拒否することを確かめる",
