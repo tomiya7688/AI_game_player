@@ -8,6 +8,7 @@ from ai_game_player.screen_capture import ScreenFrame
 from ai_game_player.ui_recognition import (
     DetectorProviderAdapter,
     KnownUiDetector,
+    UiAdmissionContext,
     UiDetectionImpactEvaluator,
     UiDetectionPipeline,
     UiProviderConfig,
@@ -110,7 +111,8 @@ class UiRecognitionTest(unittest.TestCase):
             self.assertEqual(positive.transition_id, "menu->play")
             self.assertEqual(negative.sample_kind, "hard_negative")
 
-    def test_known_ui_skips_generic_detector(self):
+    def test_known_ui_skips_generic_detector_only_when_explained(self):
+        # 旧仕様（既知要素が1件あれば省略）はIssue #499の欠陥だったため、説明済みの文脈を渡した時だけ省略する形に変えた。
         with tempfile.TemporaryDirectory() as directory:
             memory = UiRecognitionMemory(Path(directory) / "ui_memory.json")
             frame = make_frame()
@@ -127,8 +129,12 @@ class UiRecognitionTest(unittest.TestCase):
                 ],
                 known_threshold=0.8,
             )
-            batch = pipeline.detect_batch(frame)
+            context = UiAdmissionContext(
+                "s1", "s1", ((4, 3, 8, 4),), pipeline.fingerprint(frame)
+            )
+            batch = pipeline.detect_batch(frame, context=context)
             self.assertFalse(batch.generic_used)
+            self.assertEqual(batch.admission_reason, "explained")
             self.assertEqual(generic.calls, 0)
             self.assertEqual(len(batch.elements), 1)
             self.assertEqual(batch.elements[0].text, "START")
@@ -195,6 +201,131 @@ class UiRecognitionTest(unittest.TestCase):
         self.assertEqual(impact.recall, 0.0)
         self.assertTrue(impact.decision_error)
         self.assertTrue(impact.execution_error)
+
+
+def make_frame_with(rects, width=20, height=12):
+    pixels = bytearray(width * height * 4)
+    for left, top, region_width, region_height in rects:
+        for y in range(top, top + region_height):
+            for x in range(left, left + region_width):
+                offset = (y * width + x) * 4
+                pixels[offset : offset + 4] = bytes((255, 255, 255, 255))
+    return ScreenFrame(width, height, bytes(pixels))
+
+
+class UiAdmissionTest(unittest.TestCase):
+    KNOWN = (4, 3, 8, 4)
+
+    def _pipeline(self, known_elements, generic_elements, broken=False):
+        known = FakeProvider(
+            "known", known_elements, error="model load failed" if broken else None
+        )
+        generic = FakeProvider("heavy", generic_elements)
+        pipeline = UiDetectionPipeline(
+            [
+                UiProviderConfig(known, generic=False),
+                UiProviderConfig(generic, generic=True),
+            ],
+            known_threshold=0.8,
+        )
+        return pipeline, generic
+
+    def _known(self, bbox=KNOWN, confidence=0.95):
+        return [DetectedElement("k", "button", bbox, "known", confidence, "START")]
+
+    def test_mixed_known_and_unknown_dialog_calls_generic(self):
+        reference = make_frame_with([self.KNOWN])
+        current = make_frame_with([self.KNOWN, (12, 6, 6, 5)])
+        new_dialog = DetectedElement(
+            "n", "button", (12, 6, 6, 5), "generic", 0.9, "NEW"
+        )
+        pipeline, generic = self._pipeline(self._known(), [new_dialog])
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(reference)
+        )
+        batch = pipeline.detect_batch(current, context=context)
+        self.assertTrue(batch.generic_used)
+        self.assertEqual(batch.admission_reason, "outside_change")
+        self.assertEqual(generic.calls, 1)
+        self.assertIn("NEW", [element.text for element in batch.elements])
+        self.assertIsNotNone(batch.fingerprint)
+
+    def test_overlay_outside_known_region_calls_generic(self):
+        reference = make_frame_with([self.KNOWN])
+        overlay = make_frame_with([self.KNOWN, (0, 0, 20, 12)])
+        pipeline, generic = self._pipeline(self._known(), [])
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(reference)
+        )
+        batch = pipeline.detect_batch(overlay, context=context)
+        self.assertEqual(batch.admission_reason, "outside_change")
+        self.assertEqual(generic.calls, 1)
+
+    def test_scene_change_calls_generic_even_when_explained(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(), [])
+        context = UiAdmissionContext(
+            "s2", "s1", (self.KNOWN,), pipeline.fingerprint(frame)
+        )
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "epoch_changed")
+        self.assertEqual(generic.calls, 1)
+
+    def test_false_high_confidence_element_does_not_explain_required_roi(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(bbox=(0, 0, 2, 2)), [])
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(frame)
+        )
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "unexplained_roi")
+        self.assertEqual(generic.calls, 1)
+
+    def test_low_confidence_element_does_not_explain_required_roi(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(confidence=0.5), [])
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(frame)
+        )
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "unexplained_roi")
+        self.assertEqual(generic.calls, 1)
+
+    def test_provider_error_never_skips_generic(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(), [], broken=True)
+        context = UiAdmissionContext(
+            "s1", "s1", (self.KNOWN,), pipeline.fingerprint(frame)
+        )
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "provider_error")
+        self.assertEqual(generic.calls, 1)
+        status = next(value for value in batch.statuses if value.provider == "known")
+        self.assertEqual(status.state, "error")
+
+    def test_no_context_calls_generic(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(), [])
+        batch = pipeline.detect_batch(frame)
+        self.assertEqual(batch.admission_reason, "no_context")
+        self.assertTrue(batch.generic_used)
+        self.assertEqual(generic.calls, 1)
+
+    def test_missing_reference_calls_generic(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(), [])
+        context = UiAdmissionContext("s1", "s1", (self.KNOWN,), None)
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "no_reference")
+        self.assertEqual(generic.calls, 1)
+
+    def test_fingerprint_length_mismatch_counts_as_change(self):
+        frame = make_frame_with([self.KNOWN])
+        pipeline, generic = self._pipeline(self._known(), [])
+        context = UiAdmissionContext("s1", "s1", (self.KNOWN,), "00")
+        batch = pipeline.detect_batch(frame, context=context)
+        self.assertEqual(batch.admission_reason, "outside_change")
+        self.assertEqual(generic.calls, 1)
 
 
 if __name__ == "__main__":

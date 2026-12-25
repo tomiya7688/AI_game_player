@@ -13,8 +13,7 @@ from ai_game_player.screen_capture import ScreenFrame
 class UiDetectorProvider(Protocol):
     name: str
 
-    def detect(self, frame: ScreenFrame) -> list[DetectedElement]:
-        ...
+    def detect(self, frame: ScreenFrame) -> list[DetectedElement]: ...
 
 
 class DetectorProviderAdapter:
@@ -52,74 +51,254 @@ class UiProviderStatus:
         return self.__dict__.copy()
 
 
+# {
+#   "責務": "1回の画面認識の結果（要素・providerの状態・汎用検出の実行有無・判定理由・画面指紋）を保持する。",
+#   "フィールド": {
+#     "elements": "融合後の検出要素",
+#     "statuses": "providerごとの実行状態",
+#     "generic_used": "汎用検出を実行したかどうか",
+#     "admission_reason": "汎用検出を呼んだ（または省略した）理由。explainedなら省略",
+#     "fingerprint": "汎用検出を実行したときの画面指紋。省略時はNone"
+#   }
+# }
 @dataclass(frozen=True)
 class UiDetectionBatch:
     elements: tuple[DetectedElement, ...]
     statuses: tuple[UiProviderStatus, ...]
     generic_used: bool
+    admission_reason: str = "no_context"
+    fingerprint: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "elements": [element.to_dict() for element in self.elements],
             "statuses": [status.to_dict() for status in self.statuses],
             "generic_used": self.generic_used,
+            "admission_reason": self.admission_reason,
+            "fingerprint": self.fingerprint,
         }
 
 
-class UiDetectionPipeline:
-    """Runs lightweight known-UI providers first and generic providers only when needed."""
+# {
+#   "責務": "汎用検出の呼出し判定に必要な、呼出し側が管理する前回状態（画面世代・説明すべき領域・前回の指紋）を運ぶ。",
+#   "フィールド": {
+#     "scene_epoch": "現在の画面世代（呼出し側が決める）",
+#     "generic_epoch": "前回の汎用検出を実行したときの画面世代。未実行ならNone",
+#     "required_rois": "説明が必要な領域（x, y, width, height）の列",
+#     "reference_fingerprint": "前回の汎用検出を実行したときのfingerprint()の値。無ければNone"
+#   }
+# }
+@dataclass(frozen=True)
+class UiAdmissionContext:
+    scene_epoch: str
+    generic_epoch: str | None = None
+    required_rois: tuple[tuple[int, int, int, int], ...] = ()
+    reference_fingerprint: str | None = None
 
-    def __init__(self, providers: list[UiProviderConfig], known_threshold: float = 0.8, iou_threshold: float = 0.5) -> None:
+
+class UiDetectionPipeline:
+    """Runs lightweight known-UI providers first and generic providers only when the known evidence leaves gaps."""
+
+    # {
+    #   "責務": "軽量providerを先に実行し、説明されていない領域がある時だけ汎用providerを実行する。",
+    #   "処理": ["閾値・格子の設定を検証する", "軽量providerの結果を融合する", "判定条件を順に評価する", "必要な時だけ汎用providerを実行する"],
+    #   "引数": {"providers": "検出providerの設定列", "known_threshold": "説明に数える最小信頼度", "iou_threshold": "同一要素とみなす最小IoU", "grid": "変化検出の格子の一辺", "change_tolerance": "変化とみなす輝度差（0〜255）"},
+    #   "戻り値": "なし"
+    # }
+    def __init__(
+        self,
+        providers: list[UiProviderConfig],
+        known_threshold: float = 0.8,
+        iou_threshold: float = 0.5,
+        grid: int = 8,
+        change_tolerance: int = 24,
+    ) -> None:
         if not 0 <= known_threshold <= 1:
             raise ValueError("known threshold must be between 0 and 1")
         if not 0 <= iou_threshold <= 1:
             raise ValueError("IoU threshold must be between 0 and 1")
+        if grid < 2:
+            raise ValueError("grid must be at least 2")
+        if not 0 <= change_tolerance <= 255:
+            raise ValueError("change tolerance must be between 0 and 255")
         self.providers = list(providers)
         self.known_threshold = known_threshold
         self.iou_threshold = iou_threshold
+        self.grid = grid
+        self.change_tolerance = change_tolerance
 
     def detect(self, frame: ScreenFrame) -> list[DetectedElement]:
         return list(self.detect_batch(frame).elements)
 
-    def detect_batch(self, frame: ScreenFrame) -> UiDetectionBatch:
+    # {
+    #   "責務": "1枚の画面に対して軽量検出と必要時の汎用検出を行い、判定理由付きの結果を返す。",
+    #   "処理": ["軽量providerを実行して融合する", "判定理由を求める", "explainedなら汎用providerを呼ばない", "それ以外は汎用providerを実行し指紋を付ける"],
+    #   "引数": {"frame": "認識する画面", "context": "前回状態。Noneなら汎用検出を呼ぶ（安全側）"},
+    #   "戻り値": {"UiDetectionBatch": "融合した要素、providerの状態、汎用検出の実行有無、判定理由、指紋"}
+    # }
+    def detect_batch(
+        self, frame: ScreenFrame, *, context: UiAdmissionContext | None = None
+    ) -> UiDetectionBatch:
         lightweight = [config for config in self.providers if not config.generic]
         generic = [config for config in self.providers if config.generic]
         evidence, statuses = self._run(lightweight, frame)
         lightweight_elements = self._fuse(evidence)
-        generic_used = not lightweight_elements or max(element.confidence for element in lightweight_elements) < self.known_threshold
-        if generic_used:
-            generic_evidence, generic_statuses = self._run(generic, frame)
-            evidence.extend(generic_evidence)
-            statuses.extend(generic_statuses)
-        else:
+        reason = self._admission_reason(context, lightweight_elements, statuses, frame)
+        if reason == "explained":
             statuses.extend(self._skipped(generic))
-        return UiDetectionBatch(tuple(self._fuse(evidence)), tuple(statuses), generic_used)
+            return UiDetectionBatch(
+                tuple(lightweight_elements), tuple(statuses), False, reason, None
+            )
+        generic_evidence, generic_statuses = self._run(generic, frame)
+        evidence.extend(generic_evidence)
+        statuses.extend(generic_statuses)
+        return UiDetectionBatch(
+            tuple(self._fuse(evidence)),
+            tuple(statuses),
+            True,
+            reason,
+            self.fingerprint(frame),
+        )
 
-    def _run(self, configs: list[UiProviderConfig], frame: ScreenFrame) -> tuple[list[tuple[DetectedElement, float]], list[UiProviderStatus]]:
+    # {
+    #   "責務": "汎用検出を呼ぶかどうかを判定表の上から順に決め、理由を返す。",
+    #   "処理": ["contextが無ければ呼ぶ", "画面世代の不一致を確認する", "軽量providerのerrorを確認する", "指紋の有無を確認する", "required_roisの説明を確認する", "説明済み領域の外の変化を確認する"],
+    #   "引数": {"context": "前回状態", "lightweight_elements": "軽量検出の融合結果", "statuses": "軽量providerの状態", "frame": "今回の画面"},
+    #   "戻り値": {"str": "explainedなら省略、それ以外は汎用検出を呼ぶ理由"}
+    # }
+    def _admission_reason(
+        self,
+        context: UiAdmissionContext | None,
+        lightweight_elements: list[DetectedElement],
+        statuses: list[UiProviderStatus],
+        frame: ScreenFrame,
+    ) -> str:
+        if context is None:
+            return "no_context"
+        if (
+            context.generic_epoch is None
+            or context.generic_epoch != context.scene_epoch
+        ):
+            return "epoch_changed"
+        if any(status.state == "error" for status in statuses):
+            return "provider_error"
+        if context.reference_fingerprint is None:
+            return "no_reference"
+        # 閾値未満の要素は低信頼として説明に数えない
+        explained = [
+            element.bbox
+            for element in lightweight_elements
+            if element.confidence >= self.known_threshold
+        ]
+        for roi in context.required_rois:
+            if not any(self._iou(roi, box) >= self.iou_threshold for box in explained):
+                return "unexplained_roi"
+        if self._changed_outside(frame, explained, context.reference_fingerprint):
+            return "outside_change"
+        return "explained"
+
+    # {
+    #   "責務": "画面を格子で標本化した輝度の指紋を作る。汎用検出の結果と照合する変化検出に使う。",
+    #   "処理": ["各セル中心の1画素の輝度を取る", "2桁の16進数として連結する"],
+    #   "引数": {"frame": "指紋を作る画面"},
+    #   "戻り値": {"str": "セルごとに2桁の16進数を連結した文字列"}
+    # }
+    def fingerprint(self, frame: ScreenFrame) -> str:
+        return "".join(format(luma, "02x") for _, _, luma in self._cells(frame))
+
+    # {
+    #   "責務": "説明済み領域の外側で、参照指紋から輝度が変わったセルがあるかを判定する。",
+    #   "処理": ["指紋の長さが格子と合わなければ変化ありとする", "説明済み領域内のセル中心を除外する", "残るセルの輝度差が許容値を超えれば変化ありとする"],
+    #   "引数": {"frame": "今回の画面", "explained": "説明済み領域（x, y, width, height）の列", "reference": "前回の指紋"},
+    #   "戻り値": {"bool": "説明済み領域の外に変化があればTrue"}
+    # }
+    def _changed_outside(
+        self,
+        frame: ScreenFrame,
+        explained: list[tuple[int, int, int, int]],
+        reference: str,
+    ) -> bool:
+        cells = self._cells(frame)
+        if len(reference) != 2 * len(cells):
+            return True
+        for index, (x, y, luma) in enumerate(cells):
+            if any(
+                bx <= x < bx + bw and by <= y < by + bh for bx, by, bw, bh in explained
+            ):
+                continue
+            previous = int(reference[2 * index : 2 * index + 2], 16)
+            if abs(previous - luma) > self.change_tolerance:
+                return True
+        return False
+
+    # {
+    #   "責務": "格子の各セル中心の座標と輝度を並べる。",
+    #   "処理": ["セル中心の座標を画面内に収める", "BGRAから輝度（0〜255）を計算する"],
+    #   "引数": {"frame": "標本化する画面"},
+    #   "戻り値": {"list[tuple[int, int, int]]": "(x, y, 輝度)の列"}
+    # }
+    def _cells(self, frame: ScreenFrame) -> list[tuple[int, int, int]]:
+        cells: list[tuple[int, int, int]] = []
+        for grid_y in range(self.grid):
+            y = min(
+                frame.height - 1, ((2 * grid_y + 1) * frame.height) // (2 * self.grid)
+            )
+            for grid_x in range(self.grid):
+                x = min(
+                    frame.width - 1, ((2 * grid_x + 1) * frame.width) // (2 * self.grid)
+                )
+                offset = (y * frame.width + x) * 4
+                blue, green, red = frame.bgra[offset : offset + 3]
+                cells.append(
+                    (x, y, min(255, (red * 299 + green * 587 + blue * 114) // 1000))
+                )
+        return cells
+
+    def _run(
+        self, configs: list[UiProviderConfig], frame: ScreenFrame
+    ) -> tuple[list[tuple[DetectedElement, float]], list[UiProviderStatus]]:
         evidence: list[tuple[DetectedElement, float]] = []
         statuses: list[UiProviderStatus] = []
         for config in configs:
             if not config.enabled:
-                statuses.append(UiProviderStatus(config.provider.name, "disabled", config.generic))
+                statuses.append(
+                    UiProviderStatus(config.provider.name, "disabled", config.generic)
+                )
                 continue
             try:
                 elements = config.provider.detect(frame)
                 evidence.extend((element, config.weight) for element in elements)
-                statuses.append(UiProviderStatus(config.provider.name, "success", config.generic, len(elements)))
+                statuses.append(
+                    UiProviderStatus(
+                        config.provider.name, "success", config.generic, len(elements)
+                    )
+                )
             except Exception as exc:  # Providers are independent failure domains.
-                statuses.append(UiProviderStatus(config.provider.name, "error", config.generic, error=str(exc)))
+                statuses.append(
+                    UiProviderStatus(
+                        config.provider.name, "error", config.generic, error=str(exc)
+                    )
+                )
         return evidence, statuses
 
     def _skipped(self, configs: list[UiProviderConfig]) -> list[UiProviderStatus]:
         return [
-            UiProviderStatus(config.provider.name, "disabled" if not config.enabled else "skipped", config.generic)
+            UiProviderStatus(
+                config.provider.name,
+                "disabled" if not config.enabled else "skipped",
+                config.generic,
+            )
             for config in configs
         ]
 
-    def _fuse(self, evidence: list[tuple[DetectedElement, float]]) -> list[DetectedElement]:
+    def _fuse(
+        self, evidence: list[tuple[DetectedElement, float]]
+    ) -> list[DetectedElement]:
         groups: list[list[tuple[DetectedElement, float]]] = []
         for item in evidence:
-            group = next((group for group in groups if self._same(group[0][0], item[0])), None)
+            group = next(
+                (group for group in groups if self._same(group[0][0], item[0])), None
+            )
             if group is None:
                 groups.append([item])
             else:
@@ -136,7 +315,8 @@ class UiDetectionPipeline:
         left, top, width, height = representative.bbox
         identity = f"{representative.element_type}|{self._normalize(representative.text)}|{left}|{top}|{width}|{height}"
         return DetectedElement(
-            "ui-" + sha1(identity.encode("utf-8"), usedforsecurity=False).hexdigest()[:10],
+            "ui-"
+            + sha1(identity.encode("utf-8"), usedforsecurity=False).hexdigest()[:10],
             representative.element_type,
             representative.bbox,
             f"ui_fusion:{sources}",
@@ -147,7 +327,10 @@ class UiDetectionPipeline:
         )
 
     def _same(self, left: DetectedElement, right: DetectedElement) -> bool:
-        if left.element_type != right.element_type or self._iou(left.bbox, right.bbox) < self.iou_threshold:
+        if (
+            left.element_type != right.element_type
+            or self._iou(left.bbox, right.bbox) < self.iou_threshold
+        ):
             return False
         left_text = self._normalize(left.text)
         right_text = self._normalize(right.text)
@@ -156,7 +339,9 @@ class UiDetectionPipeline:
     def _normalize(self, text: str | None) -> str:
         return " ".join(text.casefold().split()) if text else ""
 
-    def _iou(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float:
+    def _iou(
+        self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]
+    ) -> float:
         lx, ly, lw, lh = left
         rx, ry, rw, rh = right
         overlap_width = max(0, min(lx + lw, rx + rw) - max(lx, rx))
@@ -196,8 +381,12 @@ class UiRecognitionSample:
             float(value["confidence"]),
             str(value["sample_kind"]),
             str(value["text"]) if value.get("text") is not None else None,
-            str(value["interaction_id"]) if value.get("interaction_id") is not None else None,
-            str(value["transition_id"]) if value.get("transition_id") is not None else None,
+            str(value["interaction_id"])
+            if value.get("interaction_id") is not None
+            else None,
+            str(value["transition_id"])
+            if value.get("transition_id") is not None
+            else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -273,14 +462,29 @@ class UiRecognitionMemory:
         return sample
 
     def samples(self, game_id: str | None = None) -> list[UiRecognitionSample]:
-        values = [UiRecognitionSample.from_dict(value) for value in self._read()["samples"]]
-        return [value for value in values if game_id is None or value.game_id == game_id]
+        values = [
+            UiRecognitionSample.from_dict(value) for value in self._read()["samples"]
+        ]
+        return [
+            value for value in values if game_id is None or value.game_id == game_id
+        ]
 
     def prototypes(self) -> list[UiPrototype]:
         return [UiPrototype.from_dict(value) for value in self._read()["prototypes"]]
 
-    def detect_game(self, frame: ScreenFrame, game_id: str, similarity_threshold: float = 0.88) -> list[DetectedElement]:
-        return self._detect_samples(frame, [sample for sample in self.samples(game_id) if sample.sample_kind == "positive"], similarity_threshold, f"ui_memory:{game_id}")
+    def detect_game(
+        self, frame: ScreenFrame, game_id: str, similarity_threshold: float = 0.88
+    ) -> list[DetectedElement]:
+        return self._detect_samples(
+            frame,
+            [
+                sample
+                for sample in self.samples(game_id)
+                if sample.sample_kind == "positive"
+            ],
+            similarity_threshold,
+            f"ui_memory:{game_id}",
+        )
 
     def promote_cross_game(self, min_games: int = 2) -> list[UiPrototype]:
         if min_games < 2:
@@ -288,27 +492,49 @@ class UiRecognitionMemory:
         groups: dict[tuple[str, str], list[UiRecognitionSample]] = {}
         for sample in self.samples():
             if sample.sample_kind == "positive":
-                groups.setdefault((sample.visual_id, sample.element_type), []).append(sample)
+                groups.setdefault((sample.visual_id, sample.element_type), []).append(
+                    sample
+                )
         promoted: list[UiPrototype] = []
         for (visual_id, element_type), samples in groups.items():
             games = tuple(sorted({sample.game_id for sample in samples}))
             if len(games) < min_games:
                 continue
-            bbox = tuple(sum(sample.bbox_norm[index] for sample in samples) / len(samples) for index in range(4))
+            bbox = tuple(
+                sum(sample.bbox_norm[index] for sample in samples) / len(samples)
+                for index in range(4)
+            )
             confidence = sum(sample.confidence for sample in samples) / len(samples)
             text = next((sample.text for sample in samples if sample.text), None)
             identity = f"{visual_id}|{element_type}|{'|'.join(games)}"
-            promoted.append(UiPrototype("prototype-" + sha1(identity.encode("utf-8"), usedforsecurity=False).hexdigest()[:10], visual_id, element_type, bbox, games, round(confidence, 6), text))
+            promoted.append(
+                UiPrototype(
+                    "prototype-"
+                    + sha1(identity.encode("utf-8"), usedforsecurity=False).hexdigest()[
+                        :10
+                    ],
+                    visual_id,
+                    element_type,
+                    bbox,
+                    games,
+                    round(confidence, 6),
+                    text,
+                )
+            )
         data = self._read()
         data["prototypes"] = [prototype.to_dict() for prototype in promoted]
         self._write(data)
         return promoted
 
-    def detect_prototypes(self, frame: ScreenFrame, similarity_threshold: float = 0.92) -> list[DetectedElement]:
+    def detect_prototypes(
+        self, frame: ScreenFrame, similarity_threshold: float = 0.92
+    ) -> list[DetectedElement]:
         result: list[DetectedElement] = []
         for prototype in self.prototypes():
             bbox = self._denormalize_bbox(frame, prototype.bbox_norm)
-            similarity = self._similarity(prototype.visual_id, self._fingerprint(frame, bbox))
+            similarity = self._similarity(
+                prototype.visual_id, self._fingerprint(frame, bbox)
+            )
             if similarity < similarity_threshold:
                 continue
             result.append(
@@ -323,11 +549,19 @@ class UiRecognitionMemory:
             )
         return result
 
-    def _detect_samples(self, frame: ScreenFrame, samples: list[UiRecognitionSample], threshold: float, source: str) -> list[DetectedElement]:
+    def _detect_samples(
+        self,
+        frame: ScreenFrame,
+        samples: list[UiRecognitionSample],
+        threshold: float,
+        source: str,
+    ) -> list[DetectedElement]:
         result: list[DetectedElement] = []
         for sample in samples:
             bbox = self._denormalize_bbox(frame, sample.bbox_norm)
-            similarity = self._similarity(sample.visual_id, self._fingerprint(frame, bbox))
+            similarity = self._similarity(
+                sample.visual_id, self._fingerprint(frame, bbox)
+            )
             if similarity < threshold:
                 continue
             result.append(
@@ -346,9 +580,15 @@ class UiRecognitionMemory:
         left, top, width, height = self._clamp_bbox(frame, bbox)
         values: list[str] = []
         for grid_y in range(self.fingerprint_grid):
-            y = min(frame.height - 1, top + ((2 * grid_y + 1) * height) // (2 * self.fingerprint_grid))
+            y = min(
+                frame.height - 1,
+                top + ((2 * grid_y + 1) * height) // (2 * self.fingerprint_grid),
+            )
             for grid_x in range(self.fingerprint_grid):
-                x = min(frame.width - 1, left + ((2 * grid_x + 1) * width) // (2 * self.fingerprint_grid))
+                x = min(
+                    frame.width - 1,
+                    left + ((2 * grid_x + 1) * width) // (2 * self.fingerprint_grid),
+                )
                 offset = (y * frame.width + x) * 4
                 blue, green, red = frame.bgra[offset : offset + 3]
                 brightness = (red * 299 + green * 587 + blue * 114) // 1000
@@ -361,18 +601,29 @@ class UiRecognitionMemory:
         distance = sum(abs(int(a, 16) - int(b, 16)) for a, b in zip(left, right))
         return 1.0 - distance / (15 * len(left))
 
-    def _normalize_bbox(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[float, float, float, float]:
+    def _normalize_bbox(
+        self, frame: ScreenFrame, bbox: tuple[int, int, int, int]
+    ) -> tuple[float, float, float, float]:
         left, top, width, height = self._clamp_bbox(frame, bbox)
-        return (left / frame.width, top / frame.height, width / frame.width, height / frame.height)
+        return (
+            left / frame.width,
+            top / frame.height,
+            width / frame.width,
+            height / frame.height,
+        )
 
-    def _denormalize_bbox(self, frame: ScreenFrame, bbox: tuple[float, float, float, float]) -> tuple[int, int, int, int]:
+    def _denormalize_bbox(
+        self, frame: ScreenFrame, bbox: tuple[float, float, float, float]
+    ) -> tuple[int, int, int, int]:
         left = round(bbox[0] * frame.width)
         top = round(bbox[1] * frame.height)
         width = max(1, round(bbox[2] * frame.width))
         height = max(1, round(bbox[3] * frame.height))
         return self._clamp_bbox(frame, (left, top, width, height))
 
-    def _clamp_bbox(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    def _clamp_bbox(
+        self, frame: ScreenFrame, bbox: tuple[int, int, int, int]
+    ) -> tuple[int, int, int, int]:
         left, top, width, height = bbox
         left = min(max(0, left), frame.width - 1)
         top = min(max(0, top), frame.height - 1)
@@ -384,21 +635,34 @@ class UiRecognitionMemory:
         if not self.path.exists():
             return {"samples": [], "prototypes": []}
         value = json.loads(self.path.read_text(encoding="utf-8"))
-        if not isinstance(value, dict) or not isinstance(value.get("samples"), list) or not isinstance(value.get("prototypes"), list):
-            raise ValueError("UI recognition memory must contain samples and prototypes arrays")
+        if (
+            not isinstance(value, dict)
+            or not isinstance(value.get("samples"), list)
+            or not isinstance(value.get("prototypes"), list)
+        ):
+            raise ValueError(
+                "UI recognition memory must contain samples and prototypes arrays"
+            )
         return value
 
     def _write(self, value: dict[str, list[dict[str, Any]]]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(f".{uuid4().hex}.tmp")
-        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.write_text(
+            json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         temporary.replace(self.path)
 
 
 class KnownUiDetector:
     name = "known_ui"
 
-    def __init__(self, memory: UiRecognitionMemory, game_id: str, similarity_threshold: float = 0.88) -> None:
+    def __init__(
+        self,
+        memory: UiRecognitionMemory,
+        game_id: str,
+        similarity_threshold: float = 0.88,
+    ) -> None:
         self.memory = memory
         self.game_id = game_id
         self.similarity_threshold = similarity_threshold
@@ -410,7 +674,9 @@ class KnownUiDetector:
 class CrossGamePrototypeDetector:
     name = "cross_game_prototype"
 
-    def __init__(self, memory: UiRecognitionMemory, similarity_threshold: float = 0.92) -> None:
+    def __init__(
+        self, memory: UiRecognitionMemory, similarity_threshold: float = 0.92
+    ) -> None:
         self.memory = memory
         self.similarity_threshold = similarity_threshold
 
@@ -433,28 +699,56 @@ class UiTransferEvaluator:
     def __init__(self, iou_threshold: float = 0.5) -> None:
         self.iou_threshold = iou_threshold
 
-    def evaluate(self, reference: list[DetectedElement], detected: list[DetectedElement]) -> UiTransferMetrics:
+    def evaluate(
+        self, reference: list[DetectedElement], detected: list[DetectedElement]
+    ) -> UiTransferMetrics:
         matched: set[int] = set()
         true_positive = 0
         for expected in reference:
-            index = next((index for index, actual in enumerate(detected) if index not in matched and self._same(expected, actual)), None)
+            index = next(
+                (
+                    index
+                    for index, actual in enumerate(detected)
+                    if index not in matched and self._same(expected, actual)
+                ),
+                None,
+            )
             if index is not None:
                 matched.add(index)
                 true_positive += 1
         false_positive = len(detected) - true_positive
         missed = len(reference) - true_positive
-        precision = true_positive / len(detected) if detected else (1.0 if not reference else 0.0)
+        precision = (
+            true_positive / len(detected)
+            if detected
+            else (1.0 if not reference else 0.0)
+        )
         recall = true_positive / len(reference) if reference else 1.0
-        return UiTransferMetrics(len(reference), len(detected), true_positive, false_positive, missed, precision, recall)
+        return UiTransferMetrics(
+            len(reference),
+            len(detected),
+            true_positive,
+            false_positive,
+            missed,
+            precision,
+            recall,
+        )
 
     def _same(self, left: DetectedElement, right: DetectedElement) -> bool:
         if left.element_type != right.element_type:
             return False
-        if left.text and right.text and " ".join(left.text.casefold().split()) != " ".join(right.text.casefold().split()):
+        if (
+            left.text
+            and right.text
+            and " ".join(left.text.casefold().split())
+            != " ".join(right.text.casefold().split())
+        ):
             return False
         return self._iou(left.bbox, right.bbox) >= self.iou_threshold
 
-    def _iou(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float:
+    def _iou(
+        self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]
+    ) -> float:
         lx, ly, lw, lh = left
         rx, ry, rw, rh = right
         overlap_width = max(0, min(lx + lw, rx + rw) - max(lx, rx))
@@ -484,6 +778,12 @@ class UiDetectionImpactEvaluator:
         execution_action_id: str | None = None,
     ) -> UiDetectionImpact:
         metrics = self.transfer_evaluator.evaluate(reference, detected)
-        decision_error = expected_action_id is not None and decision_action_id != expected_action_id
-        execution_error = expected_action_id is not None and execution_action_id is not None and execution_action_id != expected_action_id
+        decision_error = (
+            expected_action_id is not None and decision_action_id != expected_action_id
+        )
+        execution_error = (
+            expected_action_id is not None
+            and execution_action_id is not None
+            and execution_action_id != expected_action_id
+        )
         return UiDetectionImpact(metrics.recall, decision_error, execution_error)

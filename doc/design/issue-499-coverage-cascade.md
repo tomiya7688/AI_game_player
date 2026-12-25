@@ -3,7 +3,7 @@
 ## 目的・状態
 
 - 目的: 軽量検出で高信頼の要素が1件でもあると画面全体の汎用検出を飛ばす欠陥を直す。既知のボタンだけが高信頼でも、未説明の領域（新しいダイアログ、未学習のボタン）があれば汎用検出を呼ぶ。
-- 状態: 実装中（設計は本書が正本）。
+- 状態: 実装済み（残件は末尾の「残件」節）。
 - 最終確認日: 2026-12-25
 - 関連: Issue #499、#10（UI Cascade）、#493（Runtime wiring）、`src/ai_game_player/ui_recognition.py` の `UiDetectionPipeline.detect_batch()`
 
@@ -98,4 +98,20 @@ generic_used = not lightweight_elements or max(element.confidence for element in
 
 ## 計測結果
 
-（実装後に追記する）
+- 条件: 320×180のフレーム、各方式 N=30（`perf_counter`、p50/p95はms）。軽量providerは固定要素を返すfake、汎用providerは `BrightRegionDetector(min_pixels=9)`。計測スクリプトは作業用の一時ファイルで、リポジトリには含めない。
+- 方式: `old_max_confidence`（旧判定の再現: 軽量の最大信頼度が0.8未満なら汎用を呼ぶ）、`always_generic`（`context` 無し）、`new_context`（説明済み文脈を渡す）。
+
+| シナリオ | 方式 | p50 ms | p95 ms | 汎用を呼んだか |
+|---|---|---|---|---|
+| explained（既知ボタンが全て説明） | old_max_confidence | 0.246 | 5.804 | いいえ |
+| explained | always_generic | 153.442 | 357.877 | はい |
+| explained | new_context | 0.297 | 2.335 | いいえ |
+| mixed_dialog（既知＋別位置の新規ダイアログ） | old_max_confidence | 0.203 | 0.721 | いいえ（見逃し） |
+| mixed_dialog | always_generic | 158.801 | 378.451 | はい |
+| mixed_dialog | new_context | 163.275 | 353.626 | はい |
+
+- 読み取り: mixed_dialog では旧判定が汎用を省略し、新規ダイアログを見逃す（Issue #499の欠陥を再現）。新判定は汎用を呼んで見逃さない。explained では新判定が汎用を省略し、汎用1回分（約150ms、このfake条件）を節約する。
+- 呼出し回数: 汎用検出の呼出しは、explained で 0回（新判定）、mixed_dialog で 1回（新判定）。
+- 見逃し率: 同一フィクスチャで、mixed_dialog の新規ダイアログは旧判定で0件、新判定で汎用providerが検出する。実ゲーム画面での見逃し率は未確認。
+- 未確認: 実ゲーム画面の数値、実機のキャプチャ経路での時間。上の数値は fake 軽量provider と `BrightRegionDetector` での比較で、方策の上乗せ時間として読む。
+- 注意: `perception_stage.py` は `context` を渡さないため、#493で配線するまで実運用では常に汎用検出が走る（約150ms/フレームの増加。この条件での数値）。

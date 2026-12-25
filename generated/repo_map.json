@@ -145274,7 +145274,7 @@
       "module": "ai_game_player.ui_recognition",
       "path": "src/ai_game_player/ui_recognition.py",
       "source_location": {
-        "end_line": 489,
+        "end_line": 789,
         "start_line": 1
       },
       "symbols": [
@@ -145296,7 +145296,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 17,
+            "end_line": 16,
             "start_line": 13
           }
         },
@@ -145325,7 +145325,7 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 17,
+            "end_line": 16,
             "start_line": 16
           }
         },
@@ -145345,8 +145345,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 28,
-            "start_line": 20
+            "end_line": 27,
+            "start_line": 19
           }
         },
         {
@@ -145380,8 +145380,8 @@
           "signature": "(self, name: str, detector: Any) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 25,
-            "start_line": 23
+            "end_line": 24,
+            "start_line": 22
           }
         },
         {
@@ -145409,8 +145409,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 28,
-            "start_line": 27
+            "end_line": 27,
+            "start_line": 26
           }
         },
         {
@@ -145431,8 +145431,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 40,
-            "start_line": 32
+            "end_line": 39,
+            "start_line": 31
           }
         },
         {
@@ -145454,8 +145454,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 40,
-            "start_line": 38
+            "end_line": 39,
+            "start_line": 37
           }
         },
         {
@@ -145476,8 +145476,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 52,
-            "start_line": 44
+            "end_line": 51,
+            "start_line": 43
           }
         },
         {
@@ -145499,8 +145499,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 52,
-            "start_line": 51
+            "end_line": 51,
+            "start_line": 50
           }
         },
         {
@@ -145521,8 +145521,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 66,
-            "start_line": 56
+            "end_line": 79,
+            "start_line": 65
           }
         },
         {
@@ -145544,8 +145544,30 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 66,
-            "start_line": 61
+            "end_line": 79,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "UiAdmissionContext",
+          "parameters": [],
+          "qualified_name": "UiAdmissionContext",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 96,
+            "start_line": 92
           }
         },
         {
@@ -145564,8 +145586,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 166,
-            "start_line": 69
+            "end_line": 351,
+            "start_line": 99
           }
         },
         {
@@ -145598,15 +145620,27 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "iou_threshold"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "grid"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "change_tolerance"
             }
           ],
           "qualified_name": "UiDetectionPipeline.__init__",
           "return_annotation": "None",
-          "signature": "(self, providers: list[UiProviderConfig], known_threshold: float = …, iou_threshold: float = …) -> None",
+          "signature": "(self, providers: list[UiProviderConfig], known_threshold: float = …, iou_threshold: float = …, grid: int = …, change_tolerance: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 79,
-            "start_line": 72
+            "end_line": 128,
+            "start_line": 108
           }
         },
         {
@@ -145634,8 +145668,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 81
+            "end_line": 131,
+            "start_line": 130
           }
         },
         {
@@ -145656,15 +145690,167 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "frame"
+            },
+            {
+              "annotation": "UiAdmissionContext | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "context"
             }
           ],
           "qualified_name": "UiDetectionPipeline.detect_batch",
           "return_annotation": "UiDetectionBatch",
-          "signature": "(self, frame: ScreenFrame) -> UiDetectionBatch",
+          "signature": "(self, frame: ScreenFrame, *, context: UiAdmissionContext | None = …) -> UiDetectionBatch",
           "source_location": {
             "column": 4,
-            "end_line": 96,
-            "start_line": 84
+            "end_line": 161,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_admission_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "UiAdmissionContext | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": "list[DetectedElement]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "lightweight_elements"
+            },
+            {
+              "annotation": "list[UiProviderStatus]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "statuses"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            }
+          ],
+          "qualified_name": "UiDetectionPipeline._admission_reason",
+          "return_annotation": "str",
+          "signature": "(self, context: UiAdmissionContext | None, lightweight_elements: list[DetectedElement], statuses: list[UiProviderStatus], frame: ScreenFrame) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 198,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "fingerprint",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            }
+          ],
+          "qualified_name": "UiDetectionPipeline.fingerprint",
+          "return_annotation": "str",
+          "signature": "(self, frame: ScreenFrame) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 207,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_changed_outside",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "list[tuple[int, int, int, int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "explained"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reference"
+            }
+          ],
+          "qualified_name": "UiDetectionPipeline._changed_outside",
+          "return_annotation": "bool",
+          "signature": "(self, frame: ScreenFrame, explained: list[tuple[int, int, int, int]], reference: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 232,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_cells",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            }
+          ],
+          "qualified_name": "UiDetectionPipeline._cells",
+          "return_annotation": "list[tuple[int, int, int]]",
+          "signature": "(self, frame: ScreenFrame) -> list[tuple[int, int, int]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 255,
+            "start_line": 240
           }
         },
         {
@@ -145698,8 +145884,8 @@
           "signature": "(self, configs: list[UiProviderConfig], frame: ScreenFrame) -> tuple[list[tuple[DetectedElement, float]], list[UiProviderStatus]]",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 98
+            "end_line": 282,
+            "start_line": 257
           }
         },
         {
@@ -145727,8 +145913,8 @@
           "signature": "(self, configs: list[UiProviderConfig]) -> list[UiProviderStatus]",
           "source_location": {
             "column": 4,
-            "end_line": 117,
-            "start_line": 113
+            "end_line": 292,
+            "start_line": 284
           }
         },
         {
@@ -145756,8 +145942,8 @@
           "signature": "(self, evidence: list[tuple[DetectedElement, float]]) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 127,
-            "start_line": 119
+            "end_line": 306,
+            "start_line": 294
           }
         },
         {
@@ -145785,8 +145971,8 @@
           "signature": "(self, group: list[tuple[DetectedElement, float]]) -> DetectedElement",
           "source_location": {
             "column": 4,
-            "end_line": 147,
-            "start_line": 129
+            "end_line": 327,
+            "start_line": 308
           }
         },
         {
@@ -145820,8 +146006,8 @@
           "signature": "(self, left: DetectedElement, right: DetectedElement) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 149
+            "end_line": 337,
+            "start_line": 329
           }
         },
         {
@@ -145849,8 +146035,8 @@
           "signature": "(self, text: str | None) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 157,
-            "start_line": 156
+            "end_line": 340,
+            "start_line": 339
           }
         },
         {
@@ -145884,8 +146070,8 @@
           "signature": "(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 166,
-            "start_line": 159
+            "end_line": 351,
+            "start_line": 342
           }
         },
         {
@@ -145906,8 +146092,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 206,
-            "start_line": 170
+            "end_line": 395,
+            "start_line": 355
           }
         },
         {
@@ -145929,8 +146115,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 185,
-            "start_line": 183
+            "end_line": 370,
+            "start_line": 368
           }
         },
         {
@@ -145960,8 +146146,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 201,
-            "start_line": 188
+            "end_line": 390,
+            "start_line": 373
           }
         },
         {
@@ -145983,8 +146169,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 206,
-            "start_line": 203
+            "end_line": 395,
+            "start_line": 392
           }
         },
         {
@@ -146005,8 +146191,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 235,
-            "start_line": 210
+            "end_line": 424,
+            "start_line": 399
           }
         },
         {
@@ -146036,8 +146222,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 229,
-            "start_line": 220
+            "end_line": 418,
+            "start_line": 409
           }
         },
         {
@@ -146059,8 +146245,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 235,
-            "start_line": 231
+            "end_line": 424,
+            "start_line": 420
           }
         },
         {
@@ -146079,8 +146265,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 395,
-            "start_line": 238
+            "end_line": 654,
+            "start_line": 427
           }
         },
         {
@@ -146114,8 +146300,8 @@
           "signature": "(self, path: Path, fingerprint_grid: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 245,
-            "start_line": 241
+            "end_line": 434,
+            "start_line": 430
           }
         },
         {
@@ -146173,8 +146359,8 @@
           "signature": "(self, game_id: str, frame: ScreenFrame, element: DetectedElement, *, sample_kind: str = …, interaction_id: str | None = …, transition_id: str | None = …) -> UiRecognitionSample",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 247
+            "end_line": 462,
+            "start_line": 436
           }
         },
         {
@@ -146202,8 +146388,8 @@
           "signature": "(self, game_id: str | None = …) -> list[UiRecognitionSample]",
           "source_location": {
             "column": 4,
-            "end_line": 277,
-            "start_line": 275
+            "end_line": 470,
+            "start_line": 464
           }
         },
         {
@@ -146225,8 +146411,8 @@
           "signature": "(self) -> list[UiPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 280,
-            "start_line": 279
+            "end_line": 473,
+            "start_line": 472
           }
         },
         {
@@ -146266,8 +146452,8 @@
           "signature": "(self, frame: ScreenFrame, game_id: str, similarity_threshold: float = …) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 283,
-            "start_line": 282
+            "end_line": 487,
+            "start_line": 475
           }
         },
         {
@@ -146295,8 +146481,8 @@
           "signature": "(self, min_games: int = …) -> list[UiPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 305,
-            "start_line": 285
+            "end_line": 527,
+            "start_line": 489
           }
         },
         {
@@ -146330,8 +146516,8 @@
           "signature": "(self, frame: ScreenFrame, similarity_threshold: float = …) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 324,
-            "start_line": 307
+            "end_line": 550,
+            "start_line": 529
           }
         },
         {
@@ -146377,8 +146563,8 @@
           "signature": "(self, frame: ScreenFrame, samples: list[UiRecognitionSample], threshold: float, source: str) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 343,
-            "start_line": 326
+            "end_line": 577,
+            "start_line": 552
           }
         },
         {
@@ -146412,8 +146598,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 345
+            "end_line": 596,
+            "start_line": 579
           }
         },
         {
@@ -146447,8 +146633,8 @@
           "signature": "(self, left: str, right: str) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 362,
-            "start_line": 358
+            "end_line": 602,
+            "start_line": 598
           }
         },
         {
@@ -146482,8 +146668,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[float, float, float, float]",
           "source_location": {
             "column": 4,
-            "end_line": 366,
-            "start_line": 364
+            "end_line": 613,
+            "start_line": 604
           }
         },
         {
@@ -146517,8 +146703,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[float, float, float, float]) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 373,
-            "start_line": 368
+            "end_line": 622,
+            "start_line": 615
           }
         },
         {
@@ -146552,8 +146738,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 381,
-            "start_line": 375
+            "end_line": 632,
+            "start_line": 624
           }
         },
         {
@@ -146575,8 +146761,8 @@
           "signature": "(self) -> dict[str, list[dict[str, Any]]]",
           "source_location": {
             "column": 4,
-            "end_line": 389,
-            "start_line": 383
+            "end_line": 646,
+            "start_line": 634
           }
         },
         {
@@ -146604,8 +146790,8 @@
           "signature": "(self, value: dict[str, list[dict[str, Any]]]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 395,
-            "start_line": 391
+            "end_line": 654,
+            "start_line": 648
           }
         },
         {
@@ -146624,8 +146810,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 407,
-            "start_line": 398
+            "end_line": 671,
+            "start_line": 657
           }
         },
         {
@@ -146665,8 +146851,8 @@
           "signature": "(self, memory: UiRecognitionMemory, game_id: str, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 404,
-            "start_line": 401
+            "end_line": 668,
+            "start_line": 660
           }
         },
         {
@@ -146694,8 +146880,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 407,
-            "start_line": 406
+            "end_line": 671,
+            "start_line": 670
           }
         },
         {
@@ -146714,8 +146900,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 418,
-            "start_line": 410
+            "end_line": 684,
+            "start_line": 674
           }
         },
         {
@@ -146749,8 +146935,8 @@
           "signature": "(self, memory: UiRecognitionMemory, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 415,
-            "start_line": 413
+            "end_line": 681,
+            "start_line": 677
           }
         },
         {
@@ -146778,8 +146964,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 418,
-            "start_line": 417
+            "end_line": 684,
+            "start_line": 683
           }
         },
         {
@@ -146800,8 +146986,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 429,
-            "start_line": 422
+            "end_line": 695,
+            "start_line": 688
           }
         },
         {
@@ -146820,8 +147006,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 464,
-            "start_line": 432
+            "end_line": 758,
+            "start_line": 698
           }
         },
         {
@@ -146849,8 +147035,8 @@
           "signature": "(self, iou_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 434,
-            "start_line": 433
+            "end_line": 700,
+            "start_line": 699
           }
         },
         {
@@ -146884,8 +147070,8 @@
           "signature": "(self, reference: list[DetectedElement], detected: list[DetectedElement]) -> UiTransferMetrics",
           "source_location": {
             "column": 4,
-            "end_line": 448,
-            "start_line": 436
+            "end_line": 735,
+            "start_line": 702
           }
         },
         {
@@ -146919,8 +147105,8 @@
           "signature": "(self, left: DetectedElement, right: DetectedElement) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 455,
-            "start_line": 450
+            "end_line": 747,
+            "start_line": 737
           }
         },
         {
@@ -146954,8 +147140,8 @@
           "signature": "(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 464,
-            "start_line": 457
+            "end_line": 758,
+            "start_line": 749
           }
         },
         {
@@ -146976,8 +147162,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 471,
-            "start_line": 468
+            "end_line": 765,
+            "start_line": 762
           }
         },
         {
@@ -146996,8 +147182,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 489,
-            "start_line": 474
+            "end_line": 789,
+            "start_line": 768
           }
         },
         {
@@ -147025,8 +147211,8 @@
           "signature": "(self, transfer_evaluator: UiTransferEvaluator | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 476,
-            "start_line": 475
+            "end_line": 770,
+            "start_line": 769
           }
         },
         {
@@ -147078,8 +147264,8 @@
           "signature": "(self, reference: list[DetectedElement], detected: list[DetectedElement], expected_action_id: str | None = …, decision_action_id: str | None = …, execution_action_id: str | None = …) -> UiDetectionImpact",
           "source_location": {
             "column": 4,
-            "end_line": 489,
-            "start_line": 478
+            "end_line": 789,
+            "start_line": 772
           }
         }
       ]
@@ -349845,6 +350031,10 @@
             },
             {
               "alias": null,
+              "name": "UiAdmissionContext"
+            },
+            {
+              "alias": null,
               "name": "UiDetectionImpactEvaluator"
             },
             {
@@ -349869,7 +350059,7 @@
       "module": "tests.test_ui_recognition",
       "path": "tests/test_ui_recognition.py",
       "source_location": {
-        "end_line": 201,
+        "end_line": 332,
         "start_line": 1
       },
       "symbols": [
@@ -349889,8 +350079,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 30,
-            "start_line": 19
+            "end_line": 31,
+            "start_line": 20
           }
         },
         {
@@ -349930,8 +350120,8 @@
           "signature": "(self, name, elements = …, error = …)",
           "source_location": {
             "column": 4,
-            "end_line": 24,
-            "start_line": 20
+            "end_line": 25,
+            "start_line": 21
           }
         },
         {
@@ -349959,8 +350149,8 @@
           "signature": "(self, frame)",
           "source_location": {
             "column": 4,
-            "end_line": 30,
-            "start_line": 26
+            "end_line": 31,
+            "start_line": 27
           }
         },
         {
@@ -350000,8 +350190,8 @@
           "signature": "(width = …, height = …, bbox = …, value = …)",
           "source_location": {
             "column": 0,
-            "end_line": 40,
-            "start_line": 33
+            "end_line": 41,
+            "start_line": 34
           }
         },
         {
@@ -350022,8 +350212,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 197,
-            "start_line": 43
+            "end_line": 203,
+            "start_line": 44
           }
         },
         {
@@ -350045,8 +350235,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 51,
-            "start_line": 44
+            "end_line": 52,
+            "start_line": 45
           }
         },
         {
@@ -350068,8 +350258,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 69,
-            "start_line": 53
+            "end_line": 70,
+            "start_line": 54
           }
         },
         {
@@ -350091,8 +350281,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 71
+            "end_line": 83,
+            "start_line": 72
           }
         },
         {
@@ -350114,8 +350304,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 84
+            "end_line": 112,
+            "start_line": 85
           }
         },
         {
@@ -350123,7 +350313,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_known_ui_skips_generic_detector",
+          "name": "test_known_ui_skips_generic_detector_only_when_explained",
           "parameters": [
             {
               "annotation": null,
@@ -350132,13 +350322,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "UiRecognitionTest.test_known_ui_skips_generic_detector",
+          "qualified_name": "UiRecognitionTest.test_known_ui_skips_generic_detector_only_when_explained",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 134,
-            "start_line": 113
+            "end_line": 140,
+            "start_line": 114
           }
         },
         {
@@ -350160,8 +350350,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 136
+            "end_line": 158,
+            "start_line": 142
           }
         },
         {
@@ -350183,8 +350373,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 154
+            "end_line": 178,
+            "start_line": 160
           }
         },
         {
@@ -350206,8 +350396,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 188,
-            "start_line": 174
+            "end_line": 194,
+            "start_line": 180
           }
         },
         {
@@ -350229,8 +350419,348 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 197,
-            "start_line": 190
+            "end_line": 203,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_frame_with",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rects"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "make_frame_with",
+          "return_annotation": null,
+          "signature": "(rects, width = …, height = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 213,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "UiAdmissionTest",
+          "parameters": [],
+          "qualified_name": "UiAdmissionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 328,
+            "start_line": 216
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_pipeline",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "known_elements"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "generic_elements"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "broken"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest._pipeline",
+          "return_annotation": null,
+          "signature": "(self, known_elements, generic_elements, broken = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 231,
+            "start_line": 219
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_known",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest._known",
+          "return_annotation": null,
+          "signature": "(self, bbox = …, confidence = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 234,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_mixed_known_and_unknown_dialog_calls_generic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_mixed_known_and_unknown_dialog_calls_generic",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 251,
+            "start_line": 236
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_overlay_outside_known_region_calls_generic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_overlay_outside_known_region_calls_generic",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 262,
+            "start_line": 253
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_change_calls_generic_even_when_explained",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_scene_change_calls_generic_even_when_explained",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 272,
+            "start_line": 264
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_false_high_confidence_element_does_not_explain_required_roi",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_false_high_confidence_element_does_not_explain_required_roi",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 282,
+            "start_line": 274
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_low_confidence_element_does_not_explain_required_roi",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_low_confidence_element_does_not_explain_required_roi",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 292,
+            "start_line": 284
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_provider_error_never_skips_generic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_provider_error_never_skips_generic",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 304,
+            "start_line": 294
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_context_calls_generic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_no_context_calls_generic",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 312,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_reference_calls_generic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_missing_reference_calls_generic",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 320,
+            "start_line": 314
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fingerprint_length_mismatch_counts_as_change",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiAdmissionTest.test_fingerprint_length_mismatch_counts_as_change",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 328,
+            "start_line": 322
           }
         }
       ]

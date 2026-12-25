@@ -3812,10 +3812,16 @@ classDiagram
     class UiDetectionBatch {
         +to_dict()
     }
+    class UiAdmissionContext {
+    }
     class UiDetectionPipeline {
         +__init__()
         +detect()
         +detect_batch()
+        +_admission_reason()
+        +fingerprint()
+        +_changed_outside()
+        +_cells()
         +_run()
         +_skipped()
         +_fuse()
