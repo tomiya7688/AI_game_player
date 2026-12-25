@@ -1,4 +1,4 @@
-Spec-Status: IN-PROGRESS
+Spec-Status: DONE（実装と試験まで。実機の既定値測定と接続は残件）
 Decision-Gaps: 既定値はすべて仮の値・未測定。reference hardware（GTX1080、32GB RAM）での実測は未実施。
 Parent: #425
 Last-Checked: 2026-12-25
@@ -62,7 +62,7 @@ Depends-On: #221 hardware profile・#222 model cost profile（いずれも本リ
 
 ## 上限（OS強制・安全）
 
-Presetと上書きは、次の硬い上限の内側でしか動きません。硬い上限を外す入力は `ValueError` で拒否し、解決時に上限へ丸める場合は診断に残します。
+Presetと上書きは、次の硬い上限の内側でしか動きません。契約外の型・範囲（負数、NaN、無限大、100超の割合など）は `ValueError` で拒否します。硬い上限を超える値は上限へ丸め、`hard_floor_applied:<項目>` または `hard_cap_applied:<項目>` を診断に残します。
 
 - `reserve_ram` の下限: 総量の 10%、または絶対値で 2 GiB のうち大きい方（仮の値・未測定）
 - `reserve_vram` の下限: VRAM総量の 10%（仮の値・未測定）
@@ -76,9 +76,9 @@ Presetと上書きは、次の硬い上限の内側でしか動きません。�
 | 項目 | Lightweight | Auto（既定の中間） | Balanced | Performance |
 | --- | --- | --- | --- | --- |
 | `max_ram` | 40% | 50% | 60% | 70% |
-| `reserve_ram` | 30% | 25% | 20% | 15%（硬い下限に丸める） |
+| `reserve_ram` | 30% | 25% | 20% | 15% |
 | `max_vram` | 40% | 60% | 75% | 85% |
-| `reserve_vram` | 25% | 20% | 15% | 10%（硬い下限に丸める） |
+| `reserve_vram` | 25% | 20% | 15% | 10% |
 | `max_cpu_percent` | 50 | 70 | 80 | 90 |
 | `max_gpu_percent` | 60 | 80 | 90 | 95 |
 | `max_inference_p95_ms` | 500 | 1000 | 2000 | 4000 |
@@ -102,22 +102,24 @@ Presetと上書きは、次の硬い上限の内側でしか動きません。�
 ## 失敗時の扱い
 
 - VRAMが0または不明: `gpu_training_allowed = False`、`max_vram` の使用量は0。Presetの値は無視せず診断に残します。
-- GPUの総量が不明な項目のRAM・CPUは、Presetの既定値を使います。`None` を0として扱うことはしません。
+- RAMの総量が不明なら、割合の上限は仮の4GiBを使い、診断 `ram_total_unknown:fallback_4GiB` を残します。未測定（`None`）の実測値を0として扱うことはしません。
 - 保存ファイルが無い: 既定値（Auto）を使い、理由 `missing` を返します。ファイルは作りません。
 - 保存ファイルが壊れている・版が違う・サイズが64 KiBを超える: 既定値を使い、理由 `invalid` を返します。壊れたファイルは上書きせず、利用者が直せるように残します。
 - 上書きが契約外（例: 負の値、無限大、NaN、硬い上限を外す値）: `ValueError` を返し、既定値へは黙って戻しません。
 
 ## 操作の分類
 
-`classify_operation(cost, budget, host, pressure)` は、実測コストと予算を比べて次の順に決めます。
+`classify_operation(cost, resolved)` は、次の順に判定します。最初に当たった規則で決まります。
 
-1. 必要な資源の総量が不明なら `BLOCKED`（例: VRAMを使う操作で、VRAMが不明）
-2. GPU学習の許可が偽で、VRAMを使う操作なら `BLOCKED`
-3. 推論p95・キュー待ちが上限を超えたら `HEAVY`
-4. RAM・VRAM・CPU・GPUのいずれかが予算の上限の 50% を超えたら `HEAVY`、25% を超えたら `MODERATE`
-5. それ以外は `LIGHT`
+1. 実測のRAM・VRAM必要量が未測定（`None`）なら `BLOCKED`
+2. VRAMを使う操作で、GPU学習が不可なら `BLOCKED`
+3. RAM・VRAMの必要量が上限（`max_*`）を超えるなら `BLOCKED`
+4. 空きRAMが分かっていて、必要量が `空きRAM - 予約RAM` を超えるなら `BLOCKED`
+5. CPU・GPU・推論p95・キュー待ち・書込み量のどれかが上限を超えるなら `HEAVY`。RAM・VRAMの使用率が 50% を超えても `HEAVY`
+6. CPU・GPU・推論・キュー・書込みのどれかが未測定、またはRAM・VRAMの使用率が 25% を超えるなら `MODERATE`
+7. それ以外は `LIGHT`
 
-資源の上限は予算の `max_*` で、残りの余力は `reserve_*` で判定します。閾値（50%・25%）は仮の値です。
+閾値（50%・25%）は仮の値です。
 
 ## ボトルネック
 
