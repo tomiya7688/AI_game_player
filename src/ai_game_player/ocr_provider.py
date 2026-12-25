@@ -69,15 +69,14 @@ class OcrProvider(Protocol):
     model: str
     preprocessing: str
 
-    def recognize(self, frame: ScreenFrame, frame_id: str = "") -> list[OcrResult]: ...
+    def recognize(self, frame: ScreenFrame, frame_id: str = "") -> list[OcrResult]:
+        ...
 
 
 class RecognizerOcrProvider:
     """Adapts the existing dict-based OCR recognizers to the provider contract."""
 
-    def __init__(
-        self, recognizer: Any, name: str, model: str, preprocessing: str = "default"
-    ) -> None:
+    def __init__(self, recognizer: Any, name: str, model: str, preprocessing: str = "default") -> None:
         self.recognizer = recognizer
         self.name = name
         self.model = model
@@ -180,16 +179,10 @@ class OcrFusionPipeline:
         self.providers = list(providers)
         self.fallback_threshold = fallback_threshold
         self.iou_threshold = iou_threshold
-        self._history: deque[tuple[OcrResult, ...]] = deque(
-            maxlen=temporal_window - 1 if temporal_window > 1 else 0
-        )
+        self._history: deque[tuple[OcrResult, ...]] = deque(maxlen=temporal_window - 1 if temporal_window > 1 else 0)
         self._frame_index = 0
         self._weights = {
-            (
-                config.provider.name,
-                config.provider.model,
-                config.provider.preprocessing,
-            ): config.weight
+            (config.provider.name, config.provider.model, config.provider.preprocessing): config.weight
             for config in self.providers
         }
 
@@ -197,10 +190,10 @@ class OcrFusionPipeline:
         return self.recognize_batch(frame, frame_id).to_candidate_dicts()
 
     # {
-    #   責務: [fuse_results: 既に得たOCR結果を既存の融合規則で要素へまとめる]
-    #   処理: [_fuseへ委譲し、提供元の実行や時間履歴は変えない]
-    #   引数: [results: 融合対象のOcrResult列]
-    #   戻り値: [list[DetectedElement]: 同じ文字かつ近い位置の結果を1要素にした一覧]
+    #   "責務": "既に得たOCR結果を既存の融合規則で要素へまとめる",
+    #   "処理": "_fuseへ委譲し、提供元の実行や時間履歴は変えない",
+    #   "引数": {"results": "融合対象のOcrResult列"},
+    #   "戻り値": "同じ文字かつ近い位置の結果を1要素にまとめたDetectedElementの一覧"
     # }
     def fuse_results(self, results: list[OcrResult]) -> list[DetectedElement]:
         return self._fuse(list(results))
@@ -215,9 +208,7 @@ class OcrFusionPipeline:
         fallback_used = bool(fallback) and self._needs_fallback(elements)
         all_results = list(primary_results)
         if fallback_used:
-            fallback_results, fallback_statuses = self._run(
-                fallback, frame, resolved_frame_id
-            )
+            fallback_results, fallback_statuses = self._run(fallback, frame, resolved_frame_id)
             all_results.extend(fallback_results)
             statuses.extend(fallback_statuses)
             elements = self._fuse(all_results)
@@ -225,13 +216,7 @@ class OcrFusionPipeline:
             statuses.extend(self._not_run_statuses(fallback))
         if self._history.maxlen:
             self._history.append(tuple(all_results))
-        return OcrBatch(
-            resolved_frame_id,
-            tuple(all_results),
-            tuple(elements),
-            tuple(statuses),
-            fallback_used,
-        )
+        return OcrBatch(resolved_frame_id, tuple(all_results), tuple(elements), tuple(statuses), fallback_used)
 
     def _run(
         self,
@@ -244,41 +229,19 @@ class OcrFusionPipeline:
         for config in configs:
             provider = config.provider
             if not config.enabled:
-                statuses.append(
-                    OcrProviderStatus(
-                        provider.name, provider.model, "disabled", config.fallback
-                    )
-                )
+                statuses.append(OcrProviderStatus(provider.name, provider.model, "disabled", config.fallback))
                 continue
             try:
                 provider_results = provider.recognize(frame, frame_id)
                 results.extend(provider_results)
                 statuses.append(
-                    OcrProviderStatus(
-                        provider.name,
-                        provider.model,
-                        "success",
-                        config.fallback,
-                        len(provider_results),
-                    )
+                    OcrProviderStatus(provider.name, provider.model, "success", config.fallback, len(provider_results))
                 )
-            except (
-                Exception
-            ) as exc:  # Provider failure must not take down independent OCR providers.
-                statuses.append(
-                    OcrProviderStatus(
-                        provider.name,
-                        provider.model,
-                        "error",
-                        config.fallback,
-                        error=str(exc),
-                    )
-                )
+            except Exception as exc:  # Provider failure must not take down independent OCR providers.
+                statuses.append(OcrProviderStatus(provider.name, provider.model, "error", config.fallback, error=str(exc)))
         return results, statuses
 
-    def _not_run_statuses(
-        self, configs: list[OcrProviderConfig]
-    ) -> list[OcrProviderStatus]:
+    def _not_run_statuses(self, configs: list[OcrProviderConfig]) -> list[OcrProviderStatus]:
         return [
             OcrProviderStatus(
                 config.provider.name,
@@ -290,17 +253,12 @@ class OcrFusionPipeline:
         ]
 
     def _needs_fallback(self, elements: list[DetectedElement]) -> bool:
-        return (
-            not elements
-            or max(element.confidence for element in elements) < self.fallback_threshold
-        )
+        return not elements or max(element.confidence for element in elements) < self.fallback_threshold
 
     def _fuse(self, results: list[OcrResult]) -> list[DetectedElement]:
         groups: list[list[OcrResult]] = []
         for result in results:
-            group = next(
-                (value for value in groups if self._same(value[0], result)), None
-            )
+            group = next((value for value in groups if self._same(value[0], result)), None)
             if group is None:
                 groups.append([result])
             else:
@@ -314,24 +272,17 @@ class OcrFusionPipeline:
             if key not in evidence or result.confidence > evidence[key].confidence:
                 evidence[key] = result
         values = list(evidence.values())
-        representative = max(
-            values, key=lambda result: result.confidence * self._weight(result)
-        )
+        representative = max(values, key=lambda result: result.confidence * self._weight(result))
         remaining = 1.0
         for result in values:
             remaining *= 1.0 - result.confidence * self._weight(result)
         confidence = 1.0 - remaining
-        confidence = min(
-            1.0, confidence + 0.04 * self._temporal_support(representative)
-        )
+        confidence = min(1.0, confidence + 0.04 * self._temporal_support(representative))
         sources = "+".join(sorted({result.source for result in values}))
         normalized = self._normalize(representative.text)
         x, y, width, height = representative.bbox
         identity = f"{normalized}|{x // 8}|{y // 8}|{width // 8}|{height // 8}"
-        element_id = (
-            "ocr-"
-            + sha1(identity.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
-        )
+        element_id = "ocr-" + sha1(identity.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
         return DetectedElement(
             element_id,
             "text",
@@ -344,9 +295,7 @@ class OcrFusionPipeline:
         )
 
     def _weight(self, result: OcrResult) -> float:
-        return self._weights.get(
-            (result.source, result.model, result.preprocessing), 1.0
-        )
+        return self._weights.get((result.source, result.model, result.preprocessing), 1.0)
 
     def _temporal_support(self, result: OcrResult) -> int:
         support = 0
@@ -356,25 +305,16 @@ class OcrFusionPipeline:
         return support
 
     def _same(self, left: OcrResult, right: OcrResult) -> bool:
-        return (
-            self._normalize(left.text) == self._normalize(right.text)
-            and self._iou(left.bbox, right.bbox) >= self.iou_threshold
-        )
+        return self._normalize(left.text) == self._normalize(right.text) and self._iou(left.bbox, right.bbox) >= self.iou_threshold
 
     def _normalize(self, text: str) -> str:
         return " ".join(text.casefold().split())
 
-    def _iou(
-        self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]
-    ) -> float:
+    def _iou(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float:
         left_x, left_y, left_width, left_height = left
         right_x, right_y, right_width, right_height = right
-        overlap_width = max(
-            0, min(left_x + left_width, right_x + right_width) - max(left_x, right_x)
-        )
-        overlap_height = max(
-            0, min(left_y + left_height, right_y + right_height) - max(left_y, right_y)
-        )
+        overlap_width = max(0, min(left_x + left_width, right_x + right_width) - max(left_x, right_x))
+        overlap_height = max(0, min(left_y + left_height, right_y + right_height) - max(left_y, right_y))
         overlap = overlap_width * overlap_height
         union = left_width * left_height + right_width * right_height - overlap
         return overlap / union if union else 0.0
@@ -402,17 +342,9 @@ class OcrDecisionImpactEvaluator:
         decision_action_id: str | None = None,
         execution_action_id: str | None = None,
     ) -> OcrDecisionImpact:
-        recognition_error = self._normalize(reference_text) != self._normalize(
-            observed_text
-        )
-        decision_error = (
-            expected_action_id is not None and decision_action_id != expected_action_id
-        )
-        execution_error = (
-            expected_action_id is not None
-            and execution_action_id is not None
-            and execution_action_id != expected_action_id
-        )
+        recognition_error = self._normalize(reference_text) != self._normalize(observed_text)
+        decision_error = expected_action_id is not None and decision_action_id != expected_action_id
+        execution_error = expected_action_id is not None and execution_action_id is not None and execution_action_id != expected_action_id
         if execution_error:
             impact = "execution_error"
         elif decision_error:
@@ -421,9 +353,7 @@ class OcrDecisionImpactEvaluator:
             impact = "recognition_only"
         else:
             impact = "none"
-        return OcrDecisionImpact(
-            recognition_error, decision_error, execution_error, impact
-        )
+        return OcrDecisionImpact(recognition_error, decision_error, execution_error, impact)
 
     def _normalize(self, text: str) -> str:
         return " ".join(text.casefold().split())
