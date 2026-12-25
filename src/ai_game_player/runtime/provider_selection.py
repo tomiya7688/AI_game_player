@@ -364,15 +364,15 @@ def catalog_from_factories(
 
 
 # {
-#   "責務": "Providerの選択結果をRuntimeLogへ残す。",
-#   "処理": ["選択と非選択の理由、所要時間を記録する", "診断用のため記録の失敗は無視する"],
+#   "責務": "代替や機能低下があった選択結果をRuntimeLogへ残す。",
+#   "処理": ["要求どおりの選択は記録しない（従来の記録の列を変えない）", "選択と非選択の理由、所要時間を記録する", "診断用のため記録の失敗は無視する"],
 #   "引数": {"runtime_log": "記録先。Noneなら何もしない", "resolution": "選択結果"},
 #   "戻り値": []
 # }
 def record_resolution(
     runtime_log: RuntimeLog | None, resolution: ProviderResolution
 ) -> None:
-    if runtime_log is None:
+    if runtime_log is None or not (resolution.degraded or resolution.reasons):
         return
     try:
         runtime_log.write(

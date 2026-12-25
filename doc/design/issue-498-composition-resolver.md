@@ -39,7 +39,7 @@ Last-Checked: 2026-12-26
 6. 初期化とhealth checkに失敗したProviderは、Resolverが閉じます。成功したProviderは従来どおりSession runtimeが閉じます。
 7. `is_healthy` を持たないProviderは、生成できれば利用可とみなします。組み込みの2件は通信を伴う確認をしません。
 8. 無効化（`disable`）したProviderは表示名の一覧から外れ、選択しても生成しません。代替先があればそちらを使います。
-9. 選択結果（要求名、選んだManifest ID、degraded、理由、所要時間）は `provider_resolution` としてRuntimeLogへ残します。記録の失敗はSession生成を止めません。
+9. 代替や機能低下があった場合は、選択結果（要求名、選んだManifest ID、degraded、理由、所要時間）を `provider_resolution` としてRuntimeLogへ残します。要求どおりに選べた場合は記録せず、従来の記録の列を変えません。記録の失敗はSession生成を止めません。
 
 `GameOutcome` の評価（`assess_outcome`）も同じ登録を使います。`decision.outcome` を持たないProviderは、ローカル評価を使います。
 

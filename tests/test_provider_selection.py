@@ -223,6 +223,14 @@ class ProviderSelectionTest(unittest.TestCase):
             self.assertTrue(context["degraded"])
             self.assertEqual("decision.a", context["reasons"][0]["manifest_id"])
 
+    # {"責務": "代替がない選択は記録を増やさないことを確かめる", "処理": ["Bを直接選ぶ"], "引数": {}, "戻り値": []}
+    def test_direct_selection_writes_no_record(self):
+        catalog, second = self.catalog(Provider())
+        log = Log()
+
+        self.assertIs(second, self.session(catalog, "B", log))
+        self.assertEqual([], log.records)
+
     def test_undeclared_provider_is_never_used_as_fallback(self):
         other = Provider()
         catalog = DecisionProviderCatalog(
