@@ -563,7 +563,7 @@ flowchart LR
 | [`recovery_models`](../src/ai_game_player/recovery_models.py) | `RecoveryAction`, `RecoveryState`, `RecoveryReason` | Recovery Controllerが呼出側へ要求する次の行動を表す | - | 3: `pipeline`, `recovery_controller`, `recovery_session_adapter` |
 | [`recovery_session_adapter`](../src/ai_game_player/recovery_session_adapter.py) | `RecoveryJournal`, `RecoverySessionAdapter` | Recovery記録に必要なEvent Journalのappend契約を表す | 3: `recovery_controller`, `recovery_models`, `self_check_models` | 1: `pipeline` |
 | [`region_detector`](../src/ai_game_player/region_detector.py) | `ConfiguredRegionDetector` | (責務コメントなし) | 1: `models` | - |
-| [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 資源量を絶対値(bytes)か総量に対する割合で表す | 2: `atomic_json`, `knowledge_scope` | - |
+| [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 版付きResourceBudgetと、Auto・Lightweight・Balanced・Performance Presetの解決契約（Issue #544）。 | 2: `atomic_json`, `knowledge_scope` | - |
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 12: `app`, `application_workflow`, `bounded_planner`, `e2e_runner`, `game_session` 他7 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | (責務コメントなし) | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
 | [`self_check`](../src/ai_game_player/self_check.py) | `SelfCheckMonitor` | ゲーム固有presetに依存せず、step履歴から異常兆候を検出する | 1: `self_check_models` | - |
