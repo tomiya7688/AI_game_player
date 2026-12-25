@@ -149,6 +149,7 @@
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
 | [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
+| [`doc/design/issue-762-value-dsl.md`](../doc/design/issue-762-value-dsl.md) | Issue 762 型付きGoal・Value式DSL（最初のスライス） | 式を評価する既存の実装はありません。 | - | - |
 | [`doc/design/issue-776-tables.md`](../doc/design/issue-776-tables.md) | Issue 776 汎用テーブルの検索・集計・期待値・遷移DPを有界計算する | 推論や探索の途中で、表の値を「探す・まとめる・期待値を出す・有限回の先読みをする」処理を、上限つきの決まった手順で行えるようにします。 | - | - |
 | [`doc/design/issue-783-rule-hypotheses.md`](../doc/design/issue-783-rule-hypotheses.md) | Issue 783 操作と状態遷移の規則を、証拠と反例から仮説にする | ゲーム専用の遷移シミュレーターを前提にせず、観測した事実から候補の規則を作ります。 | - | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |

@@ -679,6 +679,9 @@ Key acceptance:
 
 - Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
 
+## 2026-12-25 型付きGoal・Value式DSLの最初のスライス（Issue #762）
+
+- 任意のコードを実行しない型付き式`evaluation_expression`（読込時の型・単位・上限の検査、欠測を0にしない評価）と`config/evaluation_expression_v2.schema.json`を追加した。実行経路・保存・GUIには未接続。区間検査とv1の20 fixture移行は未実装。[設計](design/issue-762-value-dsl.md)。
 ## 2026-12-25 遅延・複数行動の効果をepisodeへ関連付ける最初のスライス（Issue #713）
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
