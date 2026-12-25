@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 # 強い終端として扱える役割の許可リスト。字幕・ボタン・メニュー・本文は含めない。
-TERMINAL_ROLES = frozenset({"terminal_overlay"})
+TERMINAL_ROLES = frozenset({"terminal_overlay", "scene_center"})
 # 強い終端に必要な最低確信度。
 STRONG_CONFIDENCE = 0.7
 # 同じ終端表示が連続して観測された回数の下限。

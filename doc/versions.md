@@ -1,6 +1,6 @@
 ## 2026-12-25 TerminalTextの部分一致だけで成功・失敗を確定しないよう修正（Issue #509）
 
-- OCR行全体が終端語と一致した時だけ終端の候補にし、部分一致（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`等）では確定しない。`terminal_context.py`の`TerminalEvidenceContext`（overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が揃った時だけ`terminal`根拠を返す。文脈が無い時は`terminal_candidate`となり、融合では終端として数えない。失敗は独立した状態根拠がある時だけ確定する。本番経路（`engine.py`）は文脈をまだ渡さないため、実ゲームでの終端検出は未接続。precision・p50/p95は合成fixtureのみで、実ゲームでは未確認。[設計](design/issue-509-terminal-text.md)。
+- OCR行全体が終端語と一致した時だけ終端の候補にし、部分一致（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`等）では確定しない。`terminal_context.py`の`TerminalEvidenceContext`（overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が揃った時だけ`terminal`根拠を返す。文脈が無い時は`terminal_candidate`となり、融合では終端として数えない。失敗は独立した状態根拠がある時だけ確定する。本番経路は、観測の`ocr_results`（bbox・confidence・frame_id）と状態差分から文脈を組み立てる。中央の大きな行の成功・失敗語が、状態差分または後続観測で支えられた時だけ終端になる。後続観測を渡す仕組みは未実装。`scene_center`の位置規則は推定で、実ゲームの検証は未実施。p50/p95は合成入力で約0.1〜0.3ms（p95は約2〜4ms）、precisionは未測定。[設計](design/issue-509-terminal-text.md)。
 
 ## 2026-12-25 共通の積極度(0..100)を各Adapterの更新量・探索幅の上限へ写す純粋な関数を追加（Issue #426）
 

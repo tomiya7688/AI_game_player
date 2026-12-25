@@ -9,6 +9,7 @@ from ai_game_player.outcome_detectors import (
     StateDeltaDetector,
     TemporalChangeDetector,
     TerminalTextDetector,
+    terminal_context_from_observations,
 )
 from ai_game_player.outcome_models import OutcomeEvent, OutcomeEvidence
 from ai_game_player.terminal_context import TerminalEvidenceContext
@@ -381,9 +382,18 @@ class OutcomeDetector:
         *,
         terminal_context: TerminalEvidenceContext | None = None,
     ) -> OutcomeEvent:
-        # 文脈が無い時は終端語を候補にとどめ、成功・失敗を確定しない（fail-closed）。
-        evidence = list(self.terminal.detect(after, terminal_context))
-        evidence.append(self.state_delta.detect(before, after))
+        state_delta = self.state_delta.detect(before, after)
+        # 文脈が明示されない時は、観測の実証拠（ocr_results）から組み立てる。作れない時は候補にとどめる（fail-closed）。
+        context = terminal_context
+        if context is None:
+            context = terminal_context_from_observations(
+                before,
+                after,
+                temporal_observations,
+                independent_state=bool(state_delta.details.get("changed_fields")),
+            )
+        evidence = list(self.terminal.detect(after, context))
+        evidence.append(state_delta)
         evidence.append(self.screen_diff.detect(before, after))
         evidence.append(self.temporal.detect(before, after, temporal_observations))
         event = self.fusion.fuse(action_id, tuple(evidence))

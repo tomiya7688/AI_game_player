@@ -19,7 +19,7 @@
 - 出力: `OutcomeEvidence` の一覧。
   - 文脈あり・全条件を満たす時だけ `signal="terminal"`、`value` は `success` か `failure`。
   - それ以外は `signal="terminal_candidate"` の弱い根拠、または根拠なし。
-- `TerminalEvidenceContext` は呼出側が渡す。本件では、画面のどの領域・どのシーンで出た文字かを示す値の受け口だけを作る。Observationの `features` から文脈を推定する処理は本件では実装しない（残件）。
+- `TerminalEvidenceContext` は、`OutcomeDetector.detect` が観測の実証拠から組み立てる（`terminal_context_from_observations`）。明示された文脈があればそれを優先する。`engine.py` は変更不要（内部の `OutcomeDetector.detect` を通るため）。
 
 ## 判定規則
 
@@ -28,7 +28,7 @@
 3. 否定・説明文: 行一致の条件で既に除外される。`NOT`、`UNLESS` などを含む行も一致しない。
 4. 文脈なし: 行一致した語を `terminal_candidate` として返す。`terminal` の根拠は作らない。
 5. 文脈あり（強い終端）: 次を全て満たす時だけ `terminal` を返す。
-   - `role` が許可リスト（`terminal_overlay`）にある。字幕・ボタン・メニュー・本文の役割は不可。
+   - `role` が許可リスト（`terminal_overlay`、`scene_center`）にある。字幕・ボタン・メニュー・本文の役割は不可。
    - `roi` が設定されている。
    - `scene_id` が設定されている。
    - `persistence_count >= 2`、または `independent_state_evidence` が真。
@@ -80,8 +80,32 @@
 - `tests/test_decision_context.py` の終端テストは、文脈の無い1フレームが結果を確定しないことを確認する形に直した（旧期待値は単発文字列の成功扱い）。
 - precision、false terminal、p50/p95、実ゲームでの再観測数は未測定。
 
+## 本番経路（実OCR Adapterの形式）
+
+- 実OCR Adapter（`frame_analyzer.py` → `features["ocr_results"]`）は、1行ごとに `text`・`bbox`（x, y, 幅, 高さ、画面座標）・`confidence`・`source`・`model`・`frame_id` を出す。役割（role）やScene IDの専用項目は無い。
+- 文脈の組立て（`terminal_context_from_observations`）:
+  - 成功語か失敗語のどちらか一方だけに、行全体が一致する `ocr_results` 項目が1件ある時だけ作る。無い・矛盾・複数は作らない（UNKNOWN）。
+  - `bbox` が正の整数4つでなければ作らない。`confidence` が有限の数でなければ作らない。
+  - `role` は、矩形の中心が画面の25%〜75%にあり、幅が画面幅の20%以上の時だけ `scene_center`。それ以外は空（強い終端にならない）。位置の規則は本件の推定であり、実ゲームでの誤検出は未確認。
+  - `scene_id` は観測の `screen_id`。`persistence_count` は、後続観測（`temporal_observations`）が同じ `screen_id` で同じ語を IoU 0.5 以上の位置に持つ連続数（1から数える）。
+  - `independent_state_evidence` は、状態差分（`state_delta` の `changed_fields`）が空でない時にTrue。
+- 本番で終端が出る条件: 中央の大きな行に成功語または失敗語が一致し、かつ（同じ行が後続観測で2フレーム続く、または状態差分がある）。失敗は状態差分が必須。
+- 出ない条件: `ocr_results` が無い、位置が中央帯の外（角の文字など）、語が行全体と一致しない（`CLEAR CACHE` 等）、単独フレームで状態差分が無い、後続観測のSceneが違う。
+- 現在の `engine.py` は後続観測を渡さないため、単独フレームで成功を出すには状態差分が必要。後続観測の供給（delayed outcome）は未実装。
+
+## 追加の遅延（合成入力、Python 3・同一プロセス・3000回）
+
+| 入力 | p50 | p95 |
+| --- | --- | --- |
+| `ocr_results` 無し（文脈を作らない） | 135.7 µs | 2368.7 µs |
+| 中央の `ocr_results` 1件（状態差分あり） | 243.7 µs | 3519.1 µs |
+| 同、後続観測1件あり | 290.1 µs | 3768.5 µs |
+
+- 合成入力のみ。実OCRの負荷・実機のCPUでは未測定。p95はこの実行環境の揺れを含む参考値。
+
 ## 残件
 
-- Observationの `features` から `TerminalEvidenceContext` を作る処理（OCR候補のbbox・roleの取得）は未実装。現状の本番経路（`engine.py` の `OutcomeDetector.detect`）は文脈を渡さないため、本番では終端根拠が出ない。これは意図した fail-closed の結果だが、実ゲームでの終端検出は未接続。
+- 後続観測（delayed outcome）を engine が渡す仕組みは未実装。単独フレームの成功は状態差分が無いと出ない。
+- `scene_center` の位置規則は推定。実ゲームでの誤検出（中央のボタン）と precision は未測定。
 - `session_composition.py` の `assess_locally` は別の `outcome_evaluator` を使うため、本件の変更対象外。そこに別の部分一致規則があるか未確認。
 - 語の版付きprofile（言語・ゲーム別）は未実装。

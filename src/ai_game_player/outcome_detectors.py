@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import unicodedata
-from math import ceil
+from math import ceil, isfinite
 from typing import Any, Iterable
 
 from ai_game_player.models import ScreenObservation
@@ -68,6 +68,179 @@ def _normalize_line(text: str) -> str:
 def _matched_terms(lines: Iterable[str], terms: tuple[str, ...]) -> list[str]:
     normalized_lines = {_normalize_line(line) for line in lines}
     return [term for term in terms if _normalize_line(term) in normalized_lines]
+
+
+# {
+#   "責務": "本番のOCR結果（features の ocr_results）から、終端語の位置・Scene・安定性の文脈を組み立てる",
+#   "処理": [
+#     "after の ocr_results から成功語か失敗語のどちらか一方だけに一致する行を1件探す",
+#     "行のbboxが画面の中央帯にあれば scene_center、無ければroleは空のまま（強い終端にならない）",
+#     "followups で同じScene・同じ位置（IoU0.5以上）に同じ語が続いた数を persistence_count にする",
+#     "独立した状態根拠は呼出側が渡した changed_fields の有無を使う",
+#     "証拠（bbox・confidence・frame_id）が欠けた時は文脈を作らず None を返す"
+#   ],
+#   "引数": {
+#     "before": "操作前の観測",
+#     "after": "操作後の観測",
+#     "followups": "操作後の継続観測の一覧（古い順）",
+#     "independent_state": "ゲーム状態の差分が見つかった時True"
+#   },
+#   "戻り値": "TerminalEvidenceContext | None: 文脈。根拠が無い・成功と失敗が両方ある・一致が複数の時はNone"
+# }
+def terminal_context_from_observations(
+    before: ScreenObservation,
+    after: ScreenObservation,
+    followups: Iterable[ScreenObservation],
+    *,
+    independent_state: bool,
+) -> TerminalEvidenceContext | None:
+    success = _ocr_result_matches(after, _SUCCESS_TERMS)
+    failure = _ocr_result_matches(after, _FAILURE_TERMS)
+    if len(success) + len(failure) != 1:
+        return None
+    term, item = (success or failure)[0]
+    roi = _roi_of(item)
+    confidence = _confidence_of(item)
+    if roi is None or confidence is None:
+        return None
+    role = "scene_center" if _in_center_band(roi, after.width, after.height) else None
+    persistence = 1
+    for observation in followups:
+        if observation.screen_id != after.screen_id:
+            break
+        if not any(
+            _normalize_line(found) == _normalize_line(term)
+            and _iou_at_least_half(_roi_of(other), roi)
+            for found, other in _ocr_result_matches_any(observation)
+        ):
+            break
+        persistence += 1
+    frame_ref = str(item.get("frame_id") or after.screen_id)
+    return TerminalEvidenceContext(
+        frame_ref=frame_ref,
+        scene_id=after.screen_id,
+        role=role,
+        roi=roi,
+        before_refs=(before.screen_id,),
+        after_refs=(after.screen_id,),
+        persistence_count=persistence,
+        independent_state_evidence=independent_state,
+        confidence=confidence,
+    )
+
+
+# {
+#   "責務": "観測のOCR結果のうち、終端語と行全体が一致する項目を返す",
+#   "処理": "ocr_resultsの各項目の文字を正規化し、語表と照合する",
+#   "引数": {"observation": "照合する観測", "terms": "終端語の一覧"},
+#   "戻り値": "list[tuple[str, dict[str, Any]]]: 一致した語と項目の組"
+# }
+def _ocr_result_matches(
+    observation: ScreenObservation, terms: tuple[str, ...]
+) -> list[tuple[str, dict[str, Any]]]:
+    matches: list[tuple[str, dict[str, Any]]] = []
+    for item in _ocr_results(observation):
+        text = _normalize_line(str(item.get("text", "")))
+        for term in terms:
+            if _normalize_line(term) == text:
+                matches.append((term, item))
+    return matches
+
+
+# {
+#   "責務": "観測のOCR結果を、語に関係なく項目の組として返す",
+#   "処理": "ocr_resultsの各項目の文字を取り出し、語の一覧と合わせる",
+#   "引数": {"observation": "対象の観測"},
+#   "戻り値": "list[tuple[str, dict[str, Any]]]: 文字と項目の組"
+# }
+def _ocr_result_matches_any(
+    observation: ScreenObservation,
+) -> list[tuple[str, dict[str, Any]]]:
+    return [(str(item.get("text", "")), item) for item in _ocr_results(observation)]
+
+
+# {
+#   "責務": "観測の features からOCR結果の項目一覧を取り出す",
+#   "処理": "ocr_resultsが辞書の一覧ならその項目だけを返し、無ければ空にする",
+#   "引数": {"observation": "対象の観測"},
+#   "戻り値": "list[dict[str, Any]]: 辞書の項目"
+# }
+def _ocr_results(observation: ScreenObservation) -> list[dict[str, Any]]:
+    raw = observation.features.get("ocr_results")
+    if not isinstance(raw, list):
+        return []
+    return [item for item in raw if isinstance(item, dict)]
+
+
+# {
+#   "責務": "OCR項目のbboxを、正の幅と高さを持つ整数の矩形として取り出す",
+#   "処理": "bboxが4つの整数で幅と高さが正なら (x, y, 幅, 高さ) を返し、違えばNoneにする",
+#   "引数": {"item": "OCR結果の項目"},
+#   "戻り値": "tuple[int, int, int, int] | None: 矩形。取れない時はNone"
+# }
+def _roi_of(item: dict[str, Any]) -> tuple[int, int, int, int] | None:
+    box = item.get("bbox")
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return None
+    if not all(type(value) is int for value in box):
+        return None
+    x, y, width, height = box
+    if width <= 0 or height <= 0:
+        return None
+    return (x, y, width, height)
+
+
+# {
+#   "責務": "OCR項目の確信度を0から1の値として取り出す",
+#   "処理": "confidenceが有限の数なら0から1に収めて返し、無ければNoneにする",
+#   "引数": {"item": "OCR結果の項目"},
+#   "戻り値": "float | None: 確信度。取れない時はNone"
+# }
+def _confidence_of(item: dict[str, Any]) -> float | None:
+    value = item.get("confidence")
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return None
+    number = float(value)
+    if not isfinite(number):
+        return None
+    return max(0.0, min(1.0, number))
+
+
+# {
+#   "責務": "矩形が画面の中央帯にあり、横幅も十分かを判定する",
+#   "処理": "中心が画面の25%から75%の範囲にあり、幅が画面幅の20%以上かを確認する",
+#   "引数": {"roi": "矩形 (x, y, 幅, 高さ)", "width": "画面幅", "height": "画面高さ"},
+#   "戻り値": "bool: 中央帯の大きな文字ならTrue"
+# }
+def _in_center_band(roi: tuple[int, int, int, int], width: int, height: int) -> bool:
+    x, y, box_width, box_height = roi
+    center_x = x + box_width / 2
+    center_y = y + box_height / 2
+    return (
+        0.25 * width <= center_x <= 0.75 * width
+        and 0.25 * height <= center_y <= 0.75 * height
+        and box_width >= 0.2 * width
+    )
+
+
+# {
+#   "責務": "2つの矩形が十分に重なるか（IoUが0.5以上か）を判定する",
+#   "処理": "交差面積と和集合面積の比を求め、0.5以上かを比べる",
+#   "引数": {"left": "矩形 (x, y, 幅, 高さ)", "right": "矩形。Noneなら重ならない"},
+#   "戻り値": "bool: IoUが0.5以上ならTrue"
+# }
+def _iou_at_least_half(
+    left: tuple[int, int, int, int] | None, right: tuple[int, int, int, int] | None
+) -> bool:
+    if left is None or right is None:
+        return False
+    x1 = max(left[0], right[0])
+    y1 = max(left[1], right[1])
+    x2 = min(left[0] + left[2], right[0] + right[2])
+    y2 = min(left[1] + left[3], right[1] + right[3])
+    intersection = max(0, x2 - x1) * max(0, y2 - y1)
+    union = left[2] * left[3] + right[2] * right[3] - intersection
+    return union > 0 and intersection * 2 >= union
 
 
 # {

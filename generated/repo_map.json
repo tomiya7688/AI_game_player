@@ -84619,6 +84619,10 @@
             {
               "alias": null,
               "name": "ceil"
+            },
+            {
+              "alias": null,
+              "name": "isfinite"
             }
           ]
         },
@@ -84691,7 +84695,7 @@
       "module": "ai_game_player.outcome_detectors",
       "path": "src/ai_game_player/outcome_detectors.py",
       "source_location": {
-        "end_line": 524,
+        "end_line": 697,
         "start_line": 1
       },
       "symbols": [
@@ -84749,6 +84753,232 @@
         },
         {
           "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "terminal_context_from_observations",
+          "parameters": [
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            },
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "after"
+            },
+            {
+              "annotation": "Iterable[ScreenObservation]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "followups"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "independent_state"
+            }
+          ],
+          "qualified_name": "terminal_context_from_observations",
+          "return_annotation": "TerminalEvidenceContext | None",
+          "signature": "(before: ScreenObservation, after: ScreenObservation, followups: Iterable[ScreenObservation], *, independent_state: bool) -> TerminalEvidenceContext | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 129,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_ocr_result_matches",
+          "parameters": [
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "terms"
+            }
+          ],
+          "qualified_name": "_ocr_result_matches",
+          "return_annotation": "list[tuple[str, dict[str, Any]]]",
+          "signature": "(observation: ScreenObservation, terms: tuple[str, ...]) -> list[tuple[str, dict[str, Any]]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 147,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_ocr_result_matches_any",
+          "parameters": [
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            }
+          ],
+          "qualified_name": "_ocr_result_matches_any",
+          "return_annotation": "list[tuple[str, dict[str, Any]]]",
+          "signature": "(observation: ScreenObservation) -> list[tuple[str, dict[str, Any]]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 159,
+            "start_line": 156
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_ocr_results",
+          "parameters": [
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            }
+          ],
+          "qualified_name": "_ocr_results",
+          "return_annotation": "list[dict[str, Any]]",
+          "signature": "(observation: ScreenObservation) -> list[dict[str, Any]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 172,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_roi_of",
+          "parameters": [
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            }
+          ],
+          "qualified_name": "_roi_of",
+          "return_annotation": "tuple[int, int, int, int] | None",
+          "signature": "(item: dict[str, Any]) -> tuple[int, int, int, int] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 190,
+            "start_line": 181
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_confidence_of",
+          "parameters": [
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            }
+          ],
+          "qualified_name": "_confidence_of",
+          "return_annotation": "float | None",
+          "signature": "(item: dict[str, Any]) -> float | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 206,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_in_center_band",
+          "parameters": [
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "roi"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "_in_center_band",
+          "return_annotation": "bool",
+          "signature": "(roi: tuple[int, int, int, int], width: int, height: int) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 223,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_iou_at_least_half",
+          "parameters": [
+            {
+              "annotation": "tuple[int, int, int, int] | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "tuple[int, int, int, int] | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "right"
+            }
+          ],
+          "qualified_name": "_iou_at_least_half",
+          "return_annotation": "bool",
+          "signature": "(left: tuple[int, int, int, int] | None, right: tuple[int, int, int, int] | None) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 243,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
           "data_model": {
             "dataclass": false,
             "enum": false,
@@ -84763,8 +84993,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 176,
-            "start_line": 77
+            "end_line": 349,
+            "start_line": 250
           }
         },
         {
@@ -84798,8 +85028,8 @@
           "signature": "(self, observation: ScreenObservation, context: TerminalEvidenceContext | None = …) -> tuple[OutcomeEvidence, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 135,
-            "start_line": 93
+            "end_line": 308,
+            "start_line": 266
           }
         },
         {
@@ -84835,8 +85065,8 @@
           "signature": "(success: list[str], failure: list[str], context: TerminalEvidenceContext | None) -> tuple[str | None, str]",
           "source_location": {
             "column": 4,
-            "end_line": 176,
-            "start_line": 152
+            "end_line": 349,
+            "start_line": 325
           }
         },
         {
@@ -84855,8 +85085,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 261,
-            "start_line": 179
+            "end_line": 434,
+            "start_line": 352
           }
         },
         {
@@ -84890,8 +85120,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 261,
-            "start_line": 188
+            "end_line": 434,
+            "start_line": 361
           }
         },
         {
@@ -84910,8 +85140,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 312,
-            "start_line": 264
+            "end_line": 485,
+            "start_line": 437
           }
         },
         {
@@ -84939,8 +85169,8 @@
           "signature": "(self, change_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 270,
-            "start_line": 267
+            "end_line": 443,
+            "start_line": 440
           }
         },
         {
@@ -84974,8 +85204,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 278
+            "end_line": 485,
+            "start_line": 451
           }
         },
         {
@@ -84994,8 +85224,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 399,
-            "start_line": 315
+            "end_line": 572,
+            "start_line": 488
           }
         },
         {
@@ -85023,8 +85253,8 @@
           "signature": "(self, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 321,
-            "start_line": 318
+            "end_line": 494,
+            "start_line": 491
           }
         },
         {
@@ -85064,8 +85294,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation, followups: Iterable[ScreenObservation] = …) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 399,
-            "start_line": 323
+            "end_line": 572,
+            "start_line": 496
           }
         },
         {
@@ -85093,8 +85323,8 @@
           "signature": "(before: ScreenObservation, after: ScreenObservation) -> tuple[float | None, str]",
           "source_location": {
             "column": 0,
-            "end_line": 437,
-            "start_line": 408
+            "end_line": 610,
+            "start_line": 581
           }
         },
         {
@@ -85116,8 +85346,8 @@
           "signature": "(observation: ScreenObservation) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 451,
-            "start_line": 440
+            "end_line": 624,
+            "start_line": 613
           }
         },
         {
@@ -85139,8 +85369,8 @@
           "signature": "(values: list[str]) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 461,
-            "start_line": 454
+            "end_line": 634,
+            "start_line": 627
           }
         },
         {
@@ -85162,8 +85392,8 @@
           "signature": "(observation: ScreenObservation) -> tuple[tuple[str, str, str], ...]",
           "source_location": {
             "column": 0,
-            "end_line": 489,
-            "start_line": 470
+            "end_line": 662,
+            "start_line": 643
           }
         },
         {
@@ -85197,8 +85427,8 @@
           "signature": "(details: dict[str, Any], before: dict[str, Any], after: dict[str, Any]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 524,
-            "start_line": 502
+            "end_line": 697,
+            "start_line": 675
           }
         }
       ]
@@ -85296,13 +85526,17 @@
             {
               "alias": null,
               "name": "TerminalTextDetector"
+            },
+            {
+              "alias": null,
+              "name": "terminal_context_from_observations"
             }
           ]
         },
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_models"
@@ -85322,7 +85556,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.terminal_context"
@@ -85339,7 +85573,7 @@
       "module": "ai_game_player.outcome_fusion",
       "path": "src/ai_game_player/outcome_fusion.py",
       "source_location": {
-        "end_line": 407,
+        "end_line": 417,
         "start_line": 1
       },
       "symbols": [
@@ -85361,8 +85595,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 22,
-            "start_line": 17
+            "end_line": 23,
+            "start_line": 18
           }
         },
         {
@@ -85396,8 +85630,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None = …) -> OutcomeAssessment",
           "source_location": {
             "column": 4,
-            "end_line": 22,
-            "start_line": 18
+            "end_line": 23,
+            "start_line": 19
           }
         },
         {
@@ -85416,8 +85650,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 335,
-            "start_line": 25
+            "end_line": 336,
+            "start_line": 26
           }
         },
         {
@@ -85457,8 +85691,8 @@
           "signature": "(self, action_id: str, evidence: tuple[OutcomeEvidence, ...], *, semantic_fallback_used: bool = …) -> OutcomeEvent",
           "source_location": {
             "column": 4,
-            "end_line": 144,
-            "start_line": 55
+            "end_line": 145,
+            "start_line": 56
           }
         },
         {
@@ -85498,8 +85732,8 @@
           "signature": "(self, action_id: str, evidence: tuple[OutcomeEvidence, ...], semantic_fallback_used: bool) -> OutcomeEvent",
           "source_location": {
             "column": 4,
-            "end_line": 254,
-            "start_line": 164
+            "end_line": 255,
+            "start_line": 165
           }
         },
         {
@@ -85535,8 +85769,8 @@
           "signature": "(evidence: tuple[OutcomeEvidence, ...], signal: str, value: str) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 274,
-            "start_line": 267
+            "end_line": 275,
+            "start_line": 268
           }
         },
         {
@@ -85560,8 +85794,8 @@
           "signature": "(value: float) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 278,
-            "start_line": 277
+            "end_line": 279,
+            "start_line": 278
           }
         },
         {
@@ -85591,8 +85825,8 @@
           "signature": "(primary: float, opposing: float) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 285,
-            "start_line": 281
+            "end_line": 286,
+            "start_line": 282
           }
         },
         {
@@ -85664,8 +85898,8 @@
           "signature": "(action_id: str, status: str, confidence: float, conflict: bool, abstained: bool, evidence: tuple[OutcomeEvidence, ...], reason: str, semantic_fallback_used: bool, *, state_changed: bool | None = …) -> OutcomeEvent",
           "source_location": {
             "column": 4,
-            "end_line": 335,
-            "start_line": 311
+            "end_line": 336,
+            "start_line": 312
           }
         },
         {
@@ -85684,8 +85918,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 407,
-            "start_line": 338
+            "end_line": 417,
+            "start_line": 339
           }
         },
         {
@@ -85725,8 +85959,8 @@
           "signature": "(self, semantic_provider: SemanticOutcomeProvider | None = …, semantic_threshold: float = …, fusion: DeterministicOutcomeFusion | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 355,
-            "start_line": 341
+            "end_line": 356,
+            "start_line": 342
           }
         },
         {
@@ -85778,8 +86012,8 @@
           "signature": "(self, before: ScreenObservation, action_id: str, after: ScreenObservation, temporal_observations: tuple[ScreenObservation, ...] = …, *, terminal_context: TerminalEvidenceContext | None = …) -> OutcomeEvent",
           "source_location": {
             "column": 4,
-            "end_line": 407,
-            "start_line": 375
+            "end_line": 417,
+            "start_line": 376
           }
         }
       ]
@@ -344287,6 +344521,8 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.engine",
+        "ai_game_player.execution_receipt",
         "ai_game_player.models",
         "ai_game_player.outcome_detectors",
         "ai_game_player.outcome_fusion",
@@ -344298,6 +344534,19 @@
           "kind": "import",
           "level": 0,
           "line": 1,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -344311,6 +344560,67 @@
           "kind": "from",
           "level": 0,
           "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.engine"
+          ],
+          "module": "ai_game_player.engine",
+          "names": [
+            {
+              "alias": null,
+              "name": "GamePlayerEngine"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.execution_receipt"
+          ],
+          "module": "ai_game_player.execution_receipt",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionReceipt"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -344326,7 +344636,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 4,
+          "line": 10,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_detectors"
@@ -344342,7 +344652,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 5,
+          "line": 11,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_fusion"
@@ -344352,13 +344662,17 @@
             {
               "alias": null,
               "name": "DeterministicOutcomeFusion"
+            },
+            {
+              "alias": null,
+              "name": "OutcomeDetector"
             }
           ]
         },
         {
           "kind": "from",
           "level": 0,
-          "line": 6,
+          "line": 12,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_models"
@@ -344374,7 +344688,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 7,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.terminal_context"
@@ -344391,7 +344705,7 @@
       "module": "tests.test_terminal_context",
       "path": "tests/test_terminal_context.py",
       "source_location": {
-        "end_line": 215,
+        "end_line": 383,
         "start_line": 1
       },
       "symbols": [
@@ -344414,8 +344728,8 @@
           "signature": "(ocr)",
           "source_location": {
             "column": 0,
-            "end_line": 17,
-            "start_line": 16
+            "end_line": 23,
+            "start_line": 22
           }
         },
         {
@@ -344437,8 +344751,8 @@
           "signature": "(**overrides)",
           "source_location": {
             "column": 0,
-            "end_line": 39,
-            "start_line": 26
+            "end_line": 45,
+            "start_line": 32
           }
         },
         {
@@ -344459,8 +344773,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 61
+            "end_line": 78,
+            "start_line": 67
           }
         },
         {
@@ -344482,8 +344796,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 62
+            "end_line": 70,
+            "start_line": 68
           }
         },
         {
@@ -344505,8 +344819,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 66
+            "end_line": 74,
+            "start_line": 72
           }
         },
         {
@@ -344528,8 +344842,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 72,
-            "start_line": 70
+            "end_line": 78,
+            "start_line": 76
           }
         },
         {
@@ -344550,8 +344864,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 90,
-            "start_line": 75
+            "end_line": 96,
+            "start_line": 81
           }
         },
         {
@@ -344573,8 +344887,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 80,
-            "start_line": 76
+            "end_line": 86,
+            "start_line": 82
           }
         },
         {
@@ -344596,8 +344910,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 90,
-            "start_line": 82
+            "end_line": 96,
+            "start_line": 88
           }
         },
         {
@@ -344618,8 +344932,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 109,
-            "start_line": 93
+            "end_line": 115,
+            "start_line": 99
           }
         },
         {
@@ -344641,8 +344955,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 94
+            "end_line": 104,
+            "start_line": 100
           }
         },
         {
@@ -344664,8 +344978,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 103,
-            "start_line": 100
+            "end_line": 109,
+            "start_line": 106
           }
         },
         {
@@ -344687,8 +345001,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 109,
-            "start_line": 105
+            "end_line": 115,
+            "start_line": 111
           }
         },
         {
@@ -344709,8 +345023,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 144,
-            "start_line": 112
+            "end_line": 150,
+            "start_line": 118
           }
         },
         {
@@ -344732,8 +345046,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 121,
-            "start_line": 113
+            "end_line": 127,
+            "start_line": 119
           }
         },
         {
@@ -344755,8 +345069,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 129,
-            "start_line": 123
+            "end_line": 135,
+            "start_line": 129
           }
         },
         {
@@ -344778,8 +345092,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 138,
-            "start_line": 131
+            "end_line": 144,
+            "start_line": 137
           }
         },
         {
@@ -344801,8 +345115,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 144,
-            "start_line": 140
+            "end_line": 150,
+            "start_line": 146
           }
         },
         {
@@ -344823,8 +345137,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 189,
-            "start_line": 147
+            "end_line": 195,
+            "start_line": 153
           }
         },
         {
@@ -344858,8 +345172,8 @@
           "signature": "(self, ocr, context)",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 154
+            "end_line": 166,
+            "start_line": 160
           }
         },
         {
@@ -344881,8 +345195,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 163,
-            "start_line": 162
+            "end_line": 169,
+            "start_line": 168
           }
         },
         {
@@ -344904,8 +345218,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 166,
-            "start_line": 165
+            "end_line": 172,
+            "start_line": 171
           }
         },
         {
@@ -344927,8 +345241,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 169,
-            "start_line": 168
+            "end_line": 175,
+            "start_line": 174
           }
         },
         {
@@ -344950,8 +345264,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 171
+            "end_line": 178,
+            "start_line": 177
           }
         },
         {
@@ -344973,8 +345287,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 175,
-            "start_line": 174
+            "end_line": 181,
+            "start_line": 180
           }
         },
         {
@@ -344996,8 +345310,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 180,
-            "start_line": 177
+            "end_line": 186,
+            "start_line": 183
           }
         },
         {
@@ -345019,8 +345333,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 183,
-            "start_line": 182
+            "end_line": 189,
+            "start_line": 188
           }
         },
         {
@@ -345042,8 +345356,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 185
+            "end_line": 195,
+            "start_line": 191
           }
         },
         {
@@ -345064,8 +345378,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 211,
-            "start_line": 192
+            "end_line": 217,
+            "start_line": 198
           }
         },
         {
@@ -345087,8 +345401,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 198,
-            "start_line": 193
+            "end_line": 204,
+            "start_line": 199
           }
         },
         {
@@ -345110,8 +345424,358 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 200
+            "end_line": 217,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "production_observation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "screen_id"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "state"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "frame_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "confidence"
+            }
+          ],
+          "qualified_name": "production_observation",
+          "return_annotation": null,
+          "signature": "(screen_id, text, bbox, *, state = …, frame_id = …, confidence = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 251,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TestProductionTerminal",
+          "parameters": [],
+          "qualified_name": "TestProductionTerminal",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 353,
+            "start_line": 258
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_centered_success_with_state_change_is_confirmed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_centered_success_with_state_change_is_confirmed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 267,
+            "start_line": 259
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_centered_failure_with_state_change_is_confirmed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_centered_failure_with_state_change_is_confirmed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 277,
+            "start_line": 269
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_centered_success_with_second_frame_is_confirmed_without_state",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_centered_success_with_second_frame_is_confirmed_without_state",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 284,
+            "start_line": 279
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_single_frame_without_state_change_stays_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_single_frame_without_state_change_stays_unknown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 291,
+            "start_line": 286
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failure_without_state_change_stays_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_failure_without_state_change_stays_unknown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 301,
+            "start_line": 293
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_corner_text_is_not_a_scene_centre_terminal",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_corner_text_is_not_a_scene_centre_terminal",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 309,
+            "start_line": 303
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_button_text_is_never_terminal_in_production",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_button_text_is_never_terminal_in_production",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 319,
+            "start_line": 311
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_second_frame_on_other_scene_does_not_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_second_frame_on_other_scene_does_not_count",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 326,
+            "start_line": 321
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_text_without_ocr_results_fails_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_text_without_ocr_results_fails_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 336,
+            "start_line": 328
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_without_bbox_fails_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestProductionTerminal.test_result_without_bbox_fails_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 353,
+            "start_line": 338
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TestEngineTerminal",
+          "parameters": [],
+          "qualified_name": "TestEngineTerminal",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 379,
+            "start_line": 356
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_engine_path_confirms_centered_terminal_with_state_change",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestEngineTerminal.test_engine_path_confirms_centered_terminal_with_state_change",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 379,
+            "start_line": 357
           }
         }
       ]

@@ -1,8 +1,14 @@
+import tempfile
 import unittest
+from pathlib import Path
+
+from ai_game_player.engine import GamePlayerEngine
+from ai_game_player.execution_receipt import ExecutionReceipt
+from ai_game_player.models import ActionCandidate
 
 from ai_game_player.models import ScreenObservation
 from ai_game_player.outcome_detectors import TerminalTextDetector
-from ai_game_player.outcome_fusion import DeterministicOutcomeFusion
+from ai_game_player.outcome_fusion import DeterministicOutcomeFusion, OutcomeDetector
 from ai_game_player.outcome_models import OutcomeEvidence
 from ai_game_player.terminal_context import TerminalEvidenceContext
 
@@ -209,6 +215,168 @@ class TestFusionTerminalSignal(unittest.TestCase):
         )
         event = DeterministicOutcomeFusion().fuse("advance", (candidate,))
         self.assertNotEqual(event.status, "success")
+
+
+# {
+#   "責務": "本番のOCR結果形式（features の ocr_results）で画面観測を組み立てる",
+#   "処理": "1行のOCR結果（文字・bbox・確信度・frame_id）と、任意の状態・署名を持つ観測を作る",
+#   "引数": {
+#     "screen_id": "Sceneの識別子",
+#     "text": "OCR行の文字",
+#     "bbox": "文字の矩形 (x, y, 幅, 高さ)",
+#     "state": "構造化状態。無ければNone",
+#     "frame_id": "フレームID",
+#     "confidence": "OCRの確信度"
+#   },
+#   "戻り値": "ScreenObservation: 本番形式の観測"
+# }
+def production_observation(
+    screen_id, text, bbox, *, state=None, frame_id="frame", confidence=0.95
+):
+    features = {
+        "signature": f"{screen_id}|{text}|{state}",
+        "ocr_results": [
+            {
+                "text": text,
+                "bbox": list(bbox),
+                "confidence": confidence,
+                "source": "ocr",
+                "model": "test-model",
+                "frame_id": frame_id,
+            }
+        ],
+    }
+    if state is not None:
+        features["state"] = state
+    return ScreenObservation(screen_id, 320, 200, [text], features)
+
+
+CENTER = (100, 80, 120, 40)
+CORNER = (5, 5, 60, 20)
+
+
+class TestProductionTerminal(unittest.TestCase):
+    def test_centered_success_with_state_change_is_confirmed(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = production_observation("menu", "VICTORY", CENTER, state={"progress": 2})
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertEqual(event.status, "success")
+        terminal = [item for item in event.evidence if item.signal == "terminal"]
+        self.assertEqual(terminal[0].details["context"]["role"], "scene_center")
+
+    def test_centered_failure_with_state_change_is_confirmed(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = production_observation(
+            "menu", "GAME OVER", CENTER, state={"progress": 2}
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertEqual(event.status, "failure")
+
+    def test_centered_success_with_second_frame_is_confirmed_without_state(self):
+        before = production_observation("menu", "PLAYING", CORNER)
+        after = production_observation("menu", "VICTORY", CENTER, frame_id="frame-2")
+        followup = production_observation("menu", "VICTORY", CENTER, frame_id="frame-3")
+        event = OutcomeDetector().detect(before, "finish", after, (followup,))
+        self.assertEqual(event.status, "success")
+
+    def test_single_frame_without_state_change_stays_unknown(self):
+        before = production_observation("menu", "PLAYING", CORNER)
+        after = production_observation("menu", "VICTORY", CENTER)
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertNotEqual(event.status, "success")
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+    def test_failure_without_state_change_stays_unknown(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 2}
+        )
+        after = production_observation(
+            "menu", "GAME OVER", CENTER, state={"progress": 2}
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertNotEqual(event.status, "failure")
+
+    def test_corner_text_is_not_a_scene_centre_terminal(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = production_observation("menu", "VICTORY", CORNER, state={"progress": 2})
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+    def test_button_text_is_never_terminal_in_production(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = production_observation(
+            "menu", "CLEAR CACHE", CENTER, state={"progress": 2}
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+    def test_second_frame_on_other_scene_does_not_count(self):
+        before = production_observation("menu", "PLAYING", CORNER)
+        after = production_observation("menu", "VICTORY", CENTER)
+        followup = production_observation("other", "VICTORY", CENTER)
+        event = OutcomeDetector().detect(before, "finish", after, (followup,))
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+    def test_text_without_ocr_results_fails_closed(self):
+        before = ScreenObservation(
+            "menu", 320, 200, ["PLAYING"], {"state": {"progress": 1}}
+        )
+        after = ScreenObservation(
+            "menu", 320, 200, ["VICTORY"], {"state": {"progress": 2}}
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+    def test_result_without_bbox_fails_closed(self):
+        after = ScreenObservation(
+            "menu",
+            320,
+            200,
+            ["VICTORY"],
+            {
+                "state": {"progress": 2},
+                "ocr_results": [{"text": "VICTORY", "confidence": 0.95}],
+            },
+        )
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        event = OutcomeDetector().detect(before, "finish", after)
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
+
+
+class TestEngineTerminal(unittest.TestCase):
+    def test_engine_path_confirms_centered_terminal_with_state_change(self):
+        before = production_observation(
+            "menu", "PLAYING", CORNER, state={"progress": 1}
+        )
+        after = production_observation("menu", "VICTORY", CENTER, state={"progress": 2})
+        candidates = [ActionCandidate("advance", "click", "ADVANCE", 50, 50, 0.9)]
+        with tempfile.TemporaryDirectory() as directory:
+            engine = GamePlayerEngine(Path(directory))
+            first = engine.step(before, candidates)
+            receipt = ExecutionReceipt(
+                first.snapshot_id,
+                first.action_id,
+                0,
+                before.screen_id,
+                str(before.features.get("signature", "")),
+                "executed",
+                True,
+            )
+            engine.record_execution_receipt(before, receipt)
+            engine.complete_execution_observation(after, 0)
+            engine.step(after, candidates)
+            trace = engine.trace.recent()
+        self.assertEqual(trace[0]["action_outcome"]["status"], "success")
 
 
 if __name__ == "__main__":
