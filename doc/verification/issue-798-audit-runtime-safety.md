@@ -47,7 +47,7 @@
 | Session | `game_session.py:99` → `app.py:434` → `application_workflow.py:191` → `runtime/session_composition.py:807`、`:506` |
 | Capture | `app.py:541`、`:843` → `observation_service.py:178`、`:303` → `shared_frame_producer.py:34` |
 | Decision | `pipeline.py:449` → `pipeline.py:292` → `engine.py` |
-| Verifier・Safety | `pipeline.py:449`内の`safety_evaluator.evaluate`と信頼度の判定 |
+| Verifier・Safety | `pipeline.py:449`内の`safety_evaluator.evaluate`と信頼度の判定（`action_safety.py`はPR #1156で変更中） |
 | Input | `action_executor.py:175` → `:181`（SafetyGuard）→ `:212`（Fail-safe）→ `windows_input.py` |
 | Outcome | `engine.py:550`（`complete_execution_observation`） |
 | Journal | `runtime/session_composition.py:923` → `journal_adapters.py:57` |
@@ -56,7 +56,8 @@
 
 | 項目 | 結果 |
 |---|---|
-| Clock・Stop | SafetyGuardはmonotonic時刻。Fail-safeのleaseは`time.time`（`fail_safe_runtime.py:533`）。StopはRunControllerの世代で古い判断を捨てる。時計の巻き戻しの影響は未確認 |
+| Clock・Stop | SafetyGuardはmonotonic時刻。Fail-safeのleaseは`time.time`（`fail_safe_runtime.py:533`）。StopはRunControllerの世代で古い判断を捨てる。lease期限は実時刻の比較（下の行） |
+| 壁時計の巻き戻し | 外部watchdogは`time.time()`と期限を比べる（`fail_safe_runtime.py:1329`、`:1362`）。時計が戻ると、その分だけlease切れの停止が遅れる。コードで確認、実測なし |
 | Session generation | `RunController.start`が世代を進め、`pipeline.py`が判断・履歴の公開前に検査する。Runtime |
 | Buffer ownership | `SessionResourceRegistry`はstepの範囲を管理するが、`resources.acquire`を呼ぶ本番codeは検索で見つからない。Core（#786） |
 | Journal correlation | 判断と安全評価は`snapshot_id`を持つ。`execution.result`は持たない（P3） |
@@ -106,7 +107,7 @@ safety_guard、action_executor、fail_safe_runtime、fail_safe_heartbeat_diagnos
 | 受入条件 | 判定・分類 | 根拠 | 未達の扱い |
 |---|---|---|---|
 | 対象の固定と手順の文書化 | 満たす・Tool | `doc/E2E受入試験手順.md` | |
-| 候補JSONの手修正なしで開始 | 満たす・Tool | `tools/run_windows_e2e.py`は画像候補を作る。ただし`:141`、`:172`でsampleの状態fileを使い候補を1つに絞る。画面だけの選択ではない | |
+| 候補JSONの手修正なしで開始 | 満たす・Tool | `tools/run_windows_e2e.py`は画像候補を作る。ただし`:141`、`:172`でsampleの状態fileを使い候補を1つに絞る。画面だけの選択ではない（このfileはPR #1156で変更中） | |
 | 閉loopが自動で連続 | 満たす・Tool | `e2e_runner.py`、`campaign_execution.py:23` | |
 | Windows実入力を1回以上 | 満たす・Tool（CI） | `language-ci`のWindows E2E job | |
 | 10分以上、または定義した区切り | 満たす・Tool（CI） | 2048 campaignのPR profileは600秒。PR #456の記録は601秒。GUIの通常経路で10分続けた記録は確認できない | 後続候補8 |
@@ -122,7 +123,7 @@ safety_guard、action_executor、fail_safe_runtime、fail_safe_heartbeat_diagnos
 | 全ActionがSafetyGuardを通る | 満たす・Runtime | `action_executor.py:181`。SPDのX11入力は標準Sessionに未接続（#947） | action_executor |
 | 対象外window・PID・client areaを拒否 | 満たす・Runtime | `safety_guard.py:474`ほか | safety_guard |
 | 危険key・不正Action・異常repeat/rateを拒否 | 満たす・Runtime | `safety_guard.py:375`。拒否は実行して確認した（P4）。「進捗なし」は下の行 | safety_guard |
-| （関連）進捗なしの検出との接続 | 満たさない・Mismatch | `record_progress`は`pipeline.record_safety_outcome`だけが呼び、その呼び出し元は`e2e_runner.py:199`だけ。GUIでは数が増えない | 後続候補3 |
+| （関連）進捗なしの検出との接続 | 満たさない・Mismatch | `record_progress`は`pipeline.record_safety_outcome`（`:882`）から呼ばれる。その呼び出し元は`e2e_runner.py:199`と`tools/run_2048_campaign.py:1107`だけで、GUIの経路にはない | 後続候補3 |
 | key holdの最大時間 | 満たす・Runtime | `safety_guard.py:448` | safety_guard |
 | 推論停止中でもEmergency Stop | 満たす・Runtime | TkのpollingがF12を監視する（`app.py:693`）。背景監視は1回で終了する（P2） | 後続候補2、#556 |
 | 例外時はblock | 満たす・Runtime | `safety_guard.py:411` | safety_guard |
@@ -353,3 +354,4 @@ GUIの本番の購読者は、観測用のLATEST 1件だけです。
 | 6 | 手動の1stepでもSessionの状態を引き継ぐかを決める | #381が近い |
 | 7 | `RECOVERY_REQUIRED`からの復帰に専用の確認を置くかを決める | #435が近い |
 | 8 | GUIの通常経路で10分以上の受入を記録する | #251が近い |
+| 9 | Fail-safeのlease期限を、壁時計の巻き戻しに影響されない方式にする | 見つからない |
