@@ -37,7 +37,7 @@ MAX_LABEL_LENGTH = 200
 MAX_OCR_LINES = 200
 MAX_SIGNALS = 32
 _PUNCTUATION = str.maketrans(
-    {character: " " for character in ".,!?:;…。、「」『』[]()<>{}'\"・"}
+    {character: " " for character in ".,!?:;/…。、「」『』[]()<>{}'\"・"}
 )
 
 

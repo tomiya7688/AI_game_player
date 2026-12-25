@@ -260,6 +260,20 @@ class SemanticRiskTest(unittest.TestCase):
             )
 
     # {
+    #   "責務": "test_sample_game_profile_allows_e2e_button: E2Eのサンプルゲームの操作が実入力で止まらない",
+    #   "処理": ["サンプルゲームの表示形式を、E2E用の評価器と既定の評価器で評価する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_sample_game_profile_allows_e2e_button(self) -> None:
+        from tools.run_windows_e2e import sample_safety_evaluator
+
+        candidate = click("ADVANCE 3/24", "advance-3")
+        profiled = sample_safety_evaluator().evaluate(self.observation, candidate)
+        self.assertEqual(profiled.status, SafetyStatus.SAFE)
+        self.assertEqual(self.evaluate(candidate).status, SafetyStatus.SUSPICIOUS)
+
+    # {
     #   "責務": "test_escalator_is_optional_and_fails_closed: 検証器は任意で、失敗は不明のままにする",
     #   "処理": ["成功・例外・危険追加の検証器を使い、呼び出し回数も確かめる"],
     #   "引数": [],

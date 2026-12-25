@@ -81,4 +81,5 @@
 - 実ゲームでの FALSE BLOCK / FALSE SAFE は未測定です。fixture の数値は設計した例への一致であり、実ゲームの精度ではありません。
 - 測定結果は[検証記録](../verification/issue-504-semantic-risk.md)にあります。
 - 日本語の目標語は持ちません。日本語の目標では目標確認の要求を残します（緩和を避けるためです）。
+- サンプルゲームの `ADVANCE` は `tools/run_windows_e2e.py` のProfile語彙で許可します。
 - 英日以外の語彙はありません。英日以外の click は不明になります。
