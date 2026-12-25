@@ -37,10 +37,12 @@ _REQUIREMENT_RE = re.compile(
 _SPEC_RE = re.compile(r"^(?:===|==|!=|~=|>=|<=|>|<)")
 # 完全固定（==版）の版文字列。
 _EXACT_RE = re.compile(r"^==\s*(?P<version>[A-Za-z0-9][A-Za-z0-9._+!-]*)$")
-# TOML のテーブル見出し（[[ ]] は使わない）。
-_TABLE_RE = re.compile(r"^\s*\[(?P<name>[^\[\]]+)\]\s*(?:#.*)?$")
-# TOML の配列の開始（key = [）。
-_ARRAY_START_RE = re.compile(r"^\s*(?P<key>[A-Za-z0-9_.-]+)\s*=\s*\[")
+# TOML のテーブル見出し。[[ ]] の配列テーブルも区切りとして扱う（中身を前のテーブルに混ぜない）。
+_TABLE_RE = re.compile(r"^\s*\[\[?(?P<name>[^\[\]]+)\]\]?\s*(?:#.*)?$")
+# TOML の key = value の行（key は裸・単一引用符・二重引用符のいずれか）。
+_KEY_VALUE_RE = re.compile(
+    r"^\s*(?P<key>\"[^\"]*\"|'[^']*'|[A-Za-z0-9_.-]+)\s*=\s*(?P<value>.*)$"
+)
 # CMake の find_package / FetchContent_Declare の名前。
 _CMAKE_FIND_RE = re.compile(r"find_package\(\s*([A-Za-z0-9_]+)")
 _CMAKE_FETCH_RE = re.compile(r"FetchContent_Declare\(\s*([A-Za-z0-9_]+)")
@@ -174,7 +176,7 @@ def _toml_sections(text: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in sections.items()}
 
 
-# {"責務": "二重引用符の文字列だけを含む TOML 配列を読み、閉じ括弧の位置を返す。", "処理": ["文字列の中の ] を無視する", "行末の # コメントを除く", "閉じ括弧で止める"], "引数": {"body": "TOML 本文", "start": "開き括弧の次の位置"}, "戻り値": "文字列の一覧と閉じ括弧の次の位置", "エラー": {"InventoryError": "閉じ括弧が無い、または文字列が閉じていない"}}
+# {"責務": "単一行の文字列だけを含む TOML 配列を読み、閉じ括弧の位置を返す。", "処理": ["空白・改行・カンマ・行末の # コメントを読み飛ばす", "単一引用符と二重引用符の文字列を読む（単一引用符はエスケープなし）", "三重引用符・エスケープ・文字列以外の要素はエラーにする", "閉じ括弧で止める"], "引数": {"body": "TOML 本文", "start": "開き括弧の次の位置"}, "戻り値": "文字列の一覧と閉じ括弧の次の位置", "エラー": {"InventoryError": "閉じ括弧が無い、文字列が閉じていない、または解釈できない要素がある"}}
 def _toml_string_array(body: str, start: int) -> tuple[list[str], int]:
     """TOML の文字列配列を、開き括弧の次の位置から読む。
 
@@ -186,27 +188,41 @@ def _toml_string_array(body: str, start: int) -> tuple[list[str], int]:
         char = body[index]
         if char == "]":
             return values, index + 1
+        if char in " \t\r\n,":
+            index += 1
+            continue
         if char == "#":
             # 行末までコメント。
             newline = body.find("\n", index)
             index = len(body) if newline < 0 else newline
             continue
-        if char == '"':
-            end = body.find('"', index + 1)
+        if body.startswith('"""', index) or body.startswith("'''", index):
+            raise InventoryError("TOML の三重引用符の文字列は対応していません")
+        if char in "\"'":
+            end = body.find(char, index + 1)
             if end < 0:
                 raise InventoryError("TOML の文字列が閉じていません")
-            values.append(body[index + 1 : end])
+            text = body[index + 1 : end]
+            if "\n" in text:
+                raise InventoryError("TOML の文字列が1行で閉じていません")
+            if char == '"' and "\\" in text:
+                raise InventoryError("TOML のエスケープを含む文字列は対応していません")
+            values.append(text)
             index = end + 1
             continue
-        index += 1
+        line_end = body.find("\n", index)
+        rest = body[index : len(body) if line_end < 0 else line_end].strip()
+        raise InventoryError(f"文字列以外の配列要素は対応していません: {rest!r}")
     raise InventoryError("TOML の配列が閉じていません")
 
 
-# {"責務": "テーブル本文の文字列配列を、キー名から文字列の一覧へ写す。", "処理": ["key = [ の行を探す", "配列を閉じ括弧まで読む", "キーごとに文字列の一覧を入れる"], "引数": {"section": "テーブル本文"}, "戻り値": "キー名から文字列の一覧への辞書"}
-def _toml_arrays(section: str) -> dict[str, list[str]]:
+# {"責務": "テーブル本文の文字列配列を、キー名から文字列の一覧へ写す。", "処理": ["key = [ の行を探す", "配列を閉じ括弧まで読む", "キーの引用符を外してキーごとに文字列の一覧を入れる", "配列でない値は must_be_array の対象なら エラーにする"], "引数": {"section": "テーブル本文", "must_be_array": "配列であることを求めるキーの集合。None なら全キー"}, "戻り値": "キー名から文字列の一覧への辞書", "エラー": {"InventoryError": "対象のキーの値が配列でない、または配列の中身が解釈できない"}}
+def _toml_arrays(
+    section: str, must_be_array: set[str] | None = None
+) -> dict[str, list[str]]:
     """テーブル本文にある key = [ ... ] の配列を、キーごとに読む。
 
-    section: テーブル本文。
+    section: テーブル本文。must_be_array: 配列であることを求めるキー（None なら全キー）。
     """
     arrays: dict[str, list[str]] = {}
     position = 0
@@ -215,14 +231,21 @@ def _toml_arrays(section: str) -> dict[str, list[str]]:
         if line_end < 0:
             line_end = len(section)
         line = section[position:line_end]
-        match = _ARRAY_START_RE.match(line)
-        if match is not None:
-            start = position + match.end()
-            values, after = _toml_string_array(section, start)
-            arrays[match.group("key")] = values
-            position = after
+        match = _KEY_VALUE_RE.match(line)
+        if match is None:
+            position = line_end + 1
             continue
-        position = line_end + 1
+        key = match.group("key").strip("\"'")
+        if not match.group("value").startswith("["):
+            if must_be_array is None or key in must_be_array:
+                raise InventoryError(f"配列であるべき値が配列ではありません: {key}")
+            position = line_end + 1
+            continue
+        # 値の [ の位置を行頭からの相対で求め、本文の添字に直す。
+        start = position + match.start("value") + 1
+        values, after = _toml_string_array(section, start)
+        arrays[key] = values
+        position = after
     return arrays
 
 
@@ -234,9 +257,13 @@ def parse_pyproject(path: Path, rel: str) -> list[Dependency]:
     """
     sections = _toml_sections(path.read_text(encoding="utf-8"))
     deps: list[Dependency] = []
-    runtime = _toml_arrays(sections.get("project", "")).get("dependencies", [])
+    # [project] の dependencies は配列でなければならない（他のキーは name 等の文字列でよい）。
+    runtime = _toml_arrays(sections.get("project", ""), {"dependencies"}).get(
+        "dependencies", []
+    )
     for text in runtime:
         deps.append(_parse_requirement(text, rel, None, "runtime"))
+    # optional-dependencies の値はすべて配列でなければならない。
     extras = _toml_arrays(sections.get("project.optional-dependencies", ""))
     for extra in sorted(extras):
         for text in extras[extra]:
@@ -307,7 +334,7 @@ def parse_cargo(
     return deps
 
 
-# {"責務": "Cargo.toml の [dependencies] 系の節にある依存名を集める。", "処理": ["見出しが dependencies で終わる節を選ぶ", "key = の行の名前を取り出す"], "引数": {"toml_text": "Cargo.toml の本文"}, "戻り値": "直接依存の名前の集合"}
+# {"責務": "Cargo.toml の [dependencies] 系の節にある依存名を集める。", "処理": ["見出しが dependencies で終わる節を選ぶ", "key = の行の名前（ドット形式は先頭の名前）を取り出す", "[dependencies.<name>] の見出しは <name> を直接依存にする"], "引数": {"toml_text": "Cargo.toml の本文"}, "戻り値": "直接依存の名前の集合"}
 def _cargo_direct_names(toml_text: str) -> set[str]:
     """Cargo.toml の dependencies 系の節から直接依存の名前を集める。
 
@@ -315,11 +342,20 @@ def _cargo_direct_names(toml_text: str) -> set[str]:
     """
     names: set[str] = set()
     in_dependencies = False
-    key_re = re.compile(r"^\s*([A-Za-z0-9_-]+)\s*=")
+    # 名前は裸・引用符つきのどちらも可。ドット形式（serde.workspace = true）は先頭の名前を使う。
+    key_re = re.compile(r"^\s*[\"']?([A-Za-z0-9_-]+)[\"']?\s*(?:\.[^=]*)?=")
+    # [dependencies.<name>] の表形式は、その <name> を直接依存にする。
+    table_entry_re = re.compile(r"dependencies\.[\"']?([A-Za-z0-9_-]+)[\"']?$")
     for line in toml_text.splitlines():
         table = _TABLE_RE.match(line)
         if table is not None:
-            in_dependencies = table.group("name").strip().endswith("dependencies")
+            table_name = table.group("name").strip()
+            entry = table_entry_re.search(table_name)
+            if entry is not None:
+                names.add(entry.group(1))
+                in_dependencies = False
+            else:
+                in_dependencies = table_name.endswith("dependencies")
             continue
         if in_dependencies:
             key = key_re.match(line)

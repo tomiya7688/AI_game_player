@@ -126,6 +126,116 @@ class SyntheticSourceTest(unittest.TestCase):
         self.assertEqual(by_name[("Pillow", "optional:ocr")].version_spec, "")
         self.assertNotIn("not-a-dependency", {d.name for d in deps})
 
+    # {"責務": "単一引用符の TOML 文字列が依存として取りこぼされないことを確かめる。", "処理": ["単一引用符と二重引用符を混ぜた配列を読む", "末尾カンマを許すことを確かめる", "依存が1件も欠けないことを確かめる"], "引数": {}, "戻り値": []}
+    def test_pyproject_single_quoted_strings_are_read(self) -> None:
+        """単一引用符の requirement も二重引用符と同じく依存1件として読むこと。"""
+        text = (
+            "[project]\n"
+            "dependencies = ['requests>=2', \"rich==13.7.1\"]\n"
+            "\n"
+            "[project.optional-dependencies]\n"
+            "dev = [\n"
+            "  'ruff==0.15.22',\n"
+            "  'jsonschema[format]==4.26.0',\n"
+            "]\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            _write(Path(tmp), "pyproject.toml", text)
+            deps = inventory.parse_pyproject(
+                Path(tmp) / "pyproject.toml", "pyproject.toml"
+            )
+        by_name = {(d.name, d.scope): d for d in deps}
+        self.assertEqual(len(deps), 4)
+        self.assertEqual(by_name[("requests", "runtime")].version_spec, ">=2")
+        self.assertEqual(by_name[("rich", "runtime")].version, "13.7.1")
+        self.assertEqual(by_name[("ruff", "optional:dev")].version, "0.15.22")
+        self.assertEqual(by_name[("jsonschema", "optional:dev")].version, "4.26.0")
+
+    # {"責務": "読めない配列の要素や値があるとき、黙って飛ばさず InventoryError にすることを確かめる。", "処理": ["三重引用符・裸の名前・表・数値の要素を作る", "各場合で InventoryError になることを確かめる"], "引数": {}, "戻り値": []}
+    def test_pyproject_unreadable_array_items_raise(self) -> None:
+        """三重引用符、裸の名前、インラインテーブル、数値の要素はエラーになること。"""
+        cases = [
+            '[project]\ndependencies = """\nrequests\n"""\n',
+            "[project]\ndependencies = [requests]\n",
+            '[project]\ndependencies = [{ name = "x" }]\n',
+            "[project]\ndependencies = [1]\n",
+            '[project]\ndependencies = ["a\\"b"]\n',
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                with tempfile.TemporaryDirectory() as tmp:
+                    _write(Path(tmp), "pyproject.toml", text)
+                    with self.assertRaises(inventory.InventoryError):
+                        inventory.parse_pyproject(
+                            Path(tmp) / "pyproject.toml", "pyproject.toml"
+                        )
+
+    # {"責務": "依存の配列が配列でない値を、黙って飛ばさずエラーにすることを確かめる。", "処理": ["dependencies が文字列の場合を作る", "extras が文字列の場合を作る", "各場合で InventoryError になることを確かめる"], "引数": {}, "戻り値": []}
+    def test_pyproject_non_array_dependency_values_raise(self) -> None:
+        """dependencies や extras の値が配列でなければエラーになること。"""
+        cases = [
+            '[project]\ndependencies = "requests"\n',
+            '[project.optional-dependencies]\nocr = "Pillow"\n',
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                with tempfile.TemporaryDirectory() as tmp:
+                    _write(Path(tmp), "pyproject.toml", text)
+                    with self.assertRaises(inventory.InventoryError):
+                        inventory.parse_pyproject(
+                            Path(tmp) / "pyproject.toml", "pyproject.toml"
+                        )
+
+    # {"責務": "引用符つきの extras 名を読み、[[ ]] の表でテーブルが区切られることを確かめる。", "処理": ["二重引用符の extras キーを読む", "[[tool.x]] の配列が extras に混ざらないことを確かめる"], "引数": {}, "戻り値": []}
+    def test_pyproject_quoted_extra_key_and_array_of_tables_boundary(self) -> None:
+        """引用符つきの extras 名を読み、[[ ]] の後の配列を依存に混ぜないこと。"""
+        text = (
+            "[project.optional-dependencies]\n"
+            '"dev-tools" = ["ruff==0.15.22"]\n'
+            "\n"
+            "[[tool.x]]\n"
+            'lint = ["not-a-dependency"]\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            _write(Path(tmp), "pyproject.toml", text)
+            deps = inventory.parse_pyproject(
+                Path(tmp) / "pyproject.toml", "pyproject.toml"
+            )
+        self.assertEqual(
+            [(d.name, d.scope) for d in deps], [("ruff", "optional:dev-tools")]
+        )
+
+    # {"責務": "Cargo.toml の直接依存の書き方（ドット形式・表形式）を取りこぼさないことを確かめる。", "処理": ["serde.workspace と [dependencies.tokio] を書く", "[[bin]] の後の鍵は直接依存にしないことを確かめる", "直接依存の印を確かめる"], "引数": {}, "戻り値": []}
+    def test_cargo_direct_dependency_forms(self) -> None:
+        """ドット形式と表形式の直接依存を direct とし、[[bin]] の鍵は direct にしないこと。"""
+        toml = (
+            '[package]\nname = "app-core"\n\n'
+            "[dependencies]\nserde.workspace = true\n\n"
+            '[dependencies.tokio]\nversion = "1"\n\n'
+            '[[bin]]\nbin_only = "1"\n'
+        )
+        lock = "".join(
+            f'[[package]]\nname = "{name}"\nversion = "1.0.0"\n'
+            'source = "registry+https://github.com/rust-lang/crates.io-index"\n\n'
+            for name in ["serde", "tokio", "bin_only"]
+        )
+        notices = "## Rust crates (core/rust)\n\n| Crate | Version | License |\n|---|---|---|\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, "core/rust/Cargo.lock", lock)
+            _write(root, "core/rust/Cargo.toml", toml)
+            _write(root, "THIRD_PARTY_NOTICES.md", notices)
+            deps = inventory.build_inventory(root)["dependencies"]
+        self.assertEqual(
+            _find(deps, "serde", "core/rust/Cargo.lock")["scope"], "direct"
+        )
+        self.assertEqual(
+            _find(deps, "tokio", "core/rust/Cargo.lock")["scope"], "direct"
+        )
+        self.assertEqual(
+            _find(deps, "bin_only", "core/rust/Cargo.lock")["scope"], "transitive"
+        )
+
     # {"責務": "requirements 形式の読み取りを確かめる。", "処理": ["オプション行と空行を飛ばす", "行末コメントを除く", "constraint の名前は scope を分ける"], "引数": {}, "戻り値": []}
     def test_requirements_skip_options_and_comments(self) -> None:
         """requirements の空行、オプション行、コメントを飛ばし、制約ファイルの scope を分けること。"""

@@ -198427,7 +198427,7 @@
       "module": "tests.test_dependency_inventory",
       "path": "tests/test_dependency_inventory.py",
       "source_location": {
-        "end_line": 251,
+        "end_line": 361,
         "start_line": 1
       },
       "symbols": [
@@ -198610,7 +198610,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 212,
+            "end_line": 322,
             "start_line": 84
           }
         },
@@ -198665,6 +198665,121 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_pyproject_single_quoted_strings_are_read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticSourceTest.test_pyproject_single_quoted_strings_are_read",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 152,
+            "start_line": 130
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pyproject_unreadable_array_items_raise",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticSourceTest.test_pyproject_unreadable_array_items_raise",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 171,
+            "start_line": 155
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pyproject_non_array_dependency_values_raise",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticSourceTest.test_pyproject_non_array_dependency_values_raise",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 187,
+            "start_line": 174
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pyproject_quoted_extra_key_and_array_of_tables_boundary",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticSourceTest.test_pyproject_quoted_extra_key_and_array_of_tables_boundary",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 206,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cargo_direct_dependency_forms",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SyntheticSourceTest.test_cargo_direct_dependency_forms",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 237,
+            "start_line": 209
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_requirements_skip_options_and_comments",
           "parameters": [
             {
@@ -198679,8 +198794,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 149,
-            "start_line": 130
+            "end_line": 259,
+            "start_line": 240
           }
         },
         {
@@ -198702,8 +198817,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 152
+            "end_line": 306,
+            "start_line": 262
           }
         },
         {
@@ -198725,8 +198840,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 212,
-            "start_line": 199
+            "end_line": 322,
+            "start_line": 309
           }
         },
         {
@@ -198747,8 +198862,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 247,
-            "start_line": 216
+            "end_line": 357,
+            "start_line": 326
           }
         },
         {
@@ -198770,8 +198885,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 231,
-            "start_line": 220
+            "end_line": 341,
+            "start_line": 330
           }
         },
         {
@@ -198793,8 +198908,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 247,
-            "start_line": 234
+            "end_line": 357,
+            "start_line": 344
           }
         }
       ]
@@ -377131,7 +377246,7 @@
       "module": "tools.dependency_inventory",
       "path": "tools/dependency_inventory.py",
       "source_location": {
-        "end_line": 465,
+        "end_line": 501,
         "start_line": 1
       },
       "symbols": [
@@ -377153,8 +377268,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 53
+            "end_line": 79,
+            "start_line": 55
           }
         },
         {
@@ -377176,8 +377291,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 77,
-            "start_line": 66
+            "end_line": 79,
+            "start_line": 68
           }
         },
         {
@@ -377198,8 +377313,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 82,
-            "start_line": 81
+            "end_line": 84,
+            "start_line": 83
           }
         },
         {
@@ -377227,8 +377342,8 @@
           "signature": "(source: str, line_no: int | None) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 91,
-            "start_line": 86
+            "end_line": 93,
+            "start_line": 88
           }
         },
         {
@@ -377268,8 +377383,8 @@
           "signature": "(text: str, source: str, line_no: int | None, scope: str) -> Dependency",
           "source_location": {
             "column": 0,
-            "end_line": 122,
-            "start_line": 95
+            "end_line": 124,
+            "start_line": 97
           }
         },
         {
@@ -377291,8 +377406,8 @@
           "signature": "(line: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 137,
-            "start_line": 126
+            "end_line": 139,
+            "start_line": 128
           }
         },
         {
@@ -377320,8 +377435,8 @@
           "signature": "(path: Path, rel: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 156,
-            "start_line": 141
+            "end_line": 158,
+            "start_line": 143
           }
         },
         {
@@ -377343,8 +377458,8 @@
           "signature": "(text: str) -> dict[str, str]",
           "source_location": {
             "column": 0,
-            "end_line": 174,
-            "start_line": 160
+            "end_line": 176,
+            "start_line": 162
           }
         },
         {
@@ -377372,8 +377487,8 @@
           "signature": "(body: str, start: int) -> tuple[list[str], int]",
           "source_location": {
             "column": 0,
-            "end_line": 202,
-            "start_line": 178
+            "end_line": 216,
+            "start_line": 180
           }
         },
         {
@@ -377388,15 +377503,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "section"
+            },
+            {
+              "annotation": "set[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "must_be_array"
             }
           ],
           "qualified_name": "_toml_arrays",
           "return_annotation": "dict[str, list[str]]",
-          "signature": "(section: str) -> dict[str, list[str]]",
+          "signature": "(section: str, must_be_array: set[str] | None = …) -> dict[str, list[str]]",
           "source_location": {
             "column": 0,
-            "end_line": 226,
-            "start_line": 206
+            "end_line": 249,
+            "start_line": 220
           }
         },
         {
@@ -377424,8 +377545,8 @@
           "signature": "(path: Path, rel: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 244,
-            "start_line": 230
+            "end_line": 271,
+            "start_line": 253
           }
         },
         {
@@ -377447,8 +377568,8 @@
           "signature": "(notices: str) -> dict[tuple[str, str], str]",
           "source_location": {
             "column": 0,
-            "end_line": 269,
-            "start_line": 248
+            "end_line": 296,
+            "start_line": 275
           }
         },
         {
@@ -377494,8 +377615,8 @@
           "signature": "(lock_path: Path, toml_path: Path, notices_path: Path, rel_lock: str, rel_notices: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 307,
-            "start_line": 273
+            "end_line": 334,
+            "start_line": 300
           }
         },
         {
@@ -377517,8 +377638,8 @@
           "signature": "(toml_text: str) -> set[str]",
           "source_location": {
             "column": 0,
-            "end_line": 328,
-            "start_line": 311
+            "end_line": 364,
+            "start_line": 338
           }
         },
         {
@@ -377546,8 +377667,8 @@
           "signature": "(lock_text: str, rel_lock: str) -> list[dict[str, str]]",
           "source_location": {
             "column": 0,
-            "end_line": 353,
-            "start_line": 332
+            "end_line": 389,
+            "start_line": 368
           }
         },
         {
@@ -377575,8 +377696,8 @@
           "signature": "(package: dict[str, str], rel_lock: str) -> dict[str, str]",
           "source_location": {
             "column": 0,
-            "end_line": 364,
-            "start_line": 357
+            "end_line": 400,
+            "start_line": 393
           }
         },
         {
@@ -377604,8 +377725,8 @@
           "signature": "(cmake_path: Path, rel: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 385,
-            "start_line": 368
+            "end_line": 421,
+            "start_line": 404
           }
         },
         {
@@ -377627,8 +377748,8 @@
           "signature": "(repo_root: Path) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 426,
-            "start_line": 389
+            "end_line": 462,
+            "start_line": 425
           }
         },
         {
@@ -377650,8 +377771,8 @@
           "signature": "(argv: list[str] | None) -> argparse.Namespace",
           "source_location": {
             "column": 0,
-            "end_line": 439,
-            "start_line": 430
+            "end_line": 475,
+            "start_line": 466
           }
         },
         {
@@ -377673,8 +377794,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 461,
-            "start_line": 443
+            "end_line": 497,
+            "start_line": 479
           }
         }
       ]
