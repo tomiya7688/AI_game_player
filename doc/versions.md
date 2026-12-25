@@ -1,3 +1,6 @@
+## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
+
+- `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
