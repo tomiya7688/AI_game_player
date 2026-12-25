@@ -655,6 +655,9 @@ Key acceptance:
 ## 2026-12-25 クリック前の連続カーソル移動（Issue #390）
 
 - mouse方式のクリックを、距離に応じた時間の連続移動へ置き換えた（`cursor_trajectory`、`expand_action`と`spd_motion`の経路の式を再利用）。停止・対象の喪失や移動・前面や最前面の変化・手動のマウス移動・`SetCursorPos`失敗ではクリックせず、押下中の入力は解放する。停止監視は経路全体を自動移動とみなす。Player Profileとの接続と実画面の確認は未実施。[設計](design/issue-390-cursor-trajectory.md)。
+## 2026-12-25 旧loop互換の分岐を削除し、実行状態機械をGameSessionControllerだけにした（Issue #381）
+
+- 旧loopの3メソッドは#32で削除済みだった。残っていたController欠落向けの分岐（操作表示、状態評価、step前の検証）を削除し、操作表示の初回反映をController生成後へ移した。F12・Escape・対象喪失の停止をテストで固定した。[設計](design/issue-381-legacy-loop.md)。
 
 ## 2026-12-25 有界なChallenger探索Controller（Issue #427）
 
