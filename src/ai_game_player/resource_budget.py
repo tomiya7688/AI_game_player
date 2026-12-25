@@ -39,6 +39,10 @@ HEAVY_UTILIZATION_RATIO = 0.50
 RESOURCE_NAMES = ("ram", "vram", "cpu", "gpu", "inference", "queue", "disk")
 
 
+# {
+#   "責務": "Preset: 利用者が選ぶ資源の既定セットを表す。既定値の選択だけに使う",
+#   "フィールド": "AUTO/LIGHTWEIGHT/BALANCED/PERFORMANCE: 各Presetの識別値"
+# }
 class Preset(str, Enum):
     """利用者が選ぶ資源の既定セット。Presetは既定値の選択だけに使う。"""
 
@@ -48,6 +52,10 @@ class Preset(str, Enum):
     PERFORMANCE = "performance"
 
 
+# {
+#   "責務": "OperationClass: 操作の資源区分を表す。BLOCKEDは実行しないことを表す",
+#   "フィールド": "LIGHT/MODERATE/HEAVY/BLOCKED: 資源区分の識別値"
+# }
 class OperationClass(str, Enum):
     """操作の資源区分。BLOCKEDは実行しないことを表す。"""
 
