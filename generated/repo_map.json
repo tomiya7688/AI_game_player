@@ -198427,7 +198427,7 @@
       "module": "tests.test_dependency_inventory",
       "path": "tests/test_dependency_inventory.py",
       "source_location": {
-        "end_line": 270,
+        "end_line": 251,
         "start_line": 1
       },
       "symbols": [
@@ -198462,8 +198462,8 @@
           "signature": "(root: Path, rel: str, text: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 28,
-            "start_line": 19
+            "end_line": 27,
+            "start_line": 20
           }
         },
         {
@@ -198497,7 +198497,7 @@
           "signature": "(deps: list[dict], name: str, source: str) -> dict",
           "source_location": {
             "column": 0,
-            "end_line": 40,
+            "end_line": 38,
             "start_line": 31
           }
         },
@@ -198519,8 +198519,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 87,
-            "start_line": 43
+            "end_line": 80,
+            "start_line": 42
           }
         },
         {
@@ -198542,7 +198542,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 62,
+            "end_line": 59,
             "start_line": 46
           }
         },
@@ -198565,8 +198565,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 76,
-            "start_line": 64
+            "end_line": 71,
+            "start_line": 62
           }
         },
         {
@@ -198588,8 +198588,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 87,
-            "start_line": 78
+            "end_line": 80,
+            "start_line": 74
           }
         },
         {
@@ -198610,8 +198610,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 228,
-            "start_line": 90
+            "end_line": 212,
+            "start_line": 84
           }
         },
         {
@@ -198633,8 +198633,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 101,
-            "start_line": 93
+            "end_line": 93,
+            "start_line": 88
           }
         },
         {
@@ -198656,8 +198656,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 137,
-            "start_line": 103
+            "end_line": 127,
+            "start_line": 96
           }
         },
         {
@@ -198679,8 +198679,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 161,
-            "start_line": 139
+            "end_line": 149,
+            "start_line": 130
           }
         },
         {
@@ -198702,8 +198702,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 210,
-            "start_line": 163
+            "end_line": 196,
+            "start_line": 152
           }
         },
         {
@@ -198725,8 +198725,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 228,
-            "start_line": 212
+            "end_line": 212,
+            "start_line": 199
           }
         },
         {
@@ -198747,8 +198747,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 266,
-            "start_line": 231
+            "end_line": 247,
+            "start_line": 216
           }
         },
         {
@@ -198770,8 +198770,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 248,
-            "start_line": 234
+            "end_line": 231,
+            "start_line": 220
           }
         },
         {
@@ -198793,8 +198793,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 266,
-            "start_line": 250
+            "end_line": 247,
+            "start_line": 234
           }
         }
       ]
@@ -377131,7 +377131,7 @@
       "module": "tools.dependency_inventory",
       "path": "tools/dependency_inventory.py",
       "source_location": {
-        "end_line": 484,
+        "end_line": 465,
         "start_line": 1
       },
       "symbols": [
@@ -377153,7 +377153,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 79,
+            "end_line": 77,
             "start_line": 53
           }
         },
@@ -377176,8 +377176,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 79,
-            "start_line": 65
+            "end_line": 77,
+            "start_line": 66
           }
         },
         {
@@ -377198,8 +377198,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 84,
-            "start_line": 83
+            "end_line": 82,
+            "start_line": 81
           }
         },
         {
@@ -377227,8 +377227,8 @@
           "signature": "(source: str, line_no: int | None) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 94,
-            "start_line": 87
+            "end_line": 91,
+            "start_line": 86
           }
         },
         {
@@ -377268,8 +377268,8 @@
           "signature": "(text: str, source: str, line_no: int | None, scope: str) -> Dependency",
           "source_location": {
             "column": 0,
-            "end_line": 126,
-            "start_line": 97
+            "end_line": 122,
+            "start_line": 95
           }
         },
         {
@@ -377291,8 +377291,8 @@
           "signature": "(line: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 142,
-            "start_line": 129
+            "end_line": 137,
+            "start_line": 126
           }
         },
         {
@@ -377320,8 +377320,8 @@
           "signature": "(path: Path, rel: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 162,
-            "start_line": 145
+            "end_line": 156,
+            "start_line": 141
           }
         },
         {
@@ -377343,8 +377343,8 @@
           "signature": "(text: str) -> dict[str, str]",
           "source_location": {
             "column": 0,
-            "end_line": 181,
-            "start_line": 165
+            "end_line": 174,
+            "start_line": 160
           }
         },
         {
@@ -377372,8 +377372,8 @@
           "signature": "(body: str, start: int) -> tuple[list[str], int]",
           "source_location": {
             "column": 0,
-            "end_line": 210,
-            "start_line": 184
+            "end_line": 202,
+            "start_line": 178
           }
         },
         {
@@ -377395,8 +377395,8 @@
           "signature": "(section: str) -> dict[str, list[str]]",
           "source_location": {
             "column": 0,
-            "end_line": 235,
-            "start_line": 213
+            "end_line": 226,
+            "start_line": 206
           }
         },
         {
@@ -377424,8 +377424,8 @@
           "signature": "(path: Path, rel: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 254,
-            "start_line": 238
+            "end_line": 244,
+            "start_line": 230
           }
         },
         {
@@ -377447,8 +377447,8 @@
           "signature": "(notices: str) -> dict[tuple[str, str], str]",
           "source_location": {
             "column": 0,
-            "end_line": 280,
-            "start_line": 257
+            "end_line": 269,
+            "start_line": 248
           }
         },
         {
@@ -377494,8 +377494,8 @@
           "signature": "(lock_path: Path, toml_path: Path, notices_path: Path, rel_lock: str, rel_notices: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 319,
-            "start_line": 283
+            "end_line": 307,
+            "start_line": 273
           }
         },
         {
@@ -377517,8 +377517,8 @@
           "signature": "(toml_text: str) -> set[str]",
           "source_location": {
             "column": 0,
-            "end_line": 341,
-            "start_line": 322
+            "end_line": 328,
+            "start_line": 311
           }
         },
         {
@@ -377546,8 +377546,8 @@
           "signature": "(lock_text: str, rel_lock: str) -> list[dict[str, str]]",
           "source_location": {
             "column": 0,
-            "end_line": 367,
-            "start_line": 344
+            "end_line": 353,
+            "start_line": 332
           }
         },
         {
@@ -377575,8 +377575,8 @@
           "signature": "(package: dict[str, str], rel_lock: str) -> dict[str, str]",
           "source_location": {
             "column": 0,
-            "end_line": 379,
-            "start_line": 370
+            "end_line": 364,
+            "start_line": 357
           }
         },
         {
@@ -377604,8 +377604,8 @@
           "signature": "(cmake_path: Path, rel: str) -> list[Dependency]",
           "source_location": {
             "column": 0,
-            "end_line": 401,
-            "start_line": 382
+            "end_line": 385,
+            "start_line": 368
           }
         },
         {
@@ -377627,8 +377627,8 @@
           "signature": "(repo_root: Path) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 443,
-            "start_line": 404
+            "end_line": 426,
+            "start_line": 389
           }
         },
         {
@@ -377650,8 +377650,8 @@
           "signature": "(argv: list[str] | None) -> argparse.Namespace",
           "source_location": {
             "column": 0,
-            "end_line": 457,
-            "start_line": 446
+            "end_line": 439,
+            "start_line": 430
           }
         },
         {
@@ -377673,8 +377673,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 480,
-            "start_line": 460
+            "end_line": 461,
+            "start_line": 443
           }
         }
       ]

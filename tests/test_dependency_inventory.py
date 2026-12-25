@@ -16,10 +16,9 @@ from tools import dependency_inventory as inventory
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+# {"責務": "試験用の合成ファイルを一時ディレクトリに書く。", "処理": ["親ディレクトリを作る", "UTF-8 で書く"], "引数": {"root": "一時ディレクトリの根", "rel": "相対パス", "text": "書く本文"}, "戻り値": []}
 def _write(root: Path, rel: str, text: str) -> None:
     """一時ディレクトリに UTF-8 のファイルを作る。
-
-    # {"責務": "試験用の合成ファイルを一時ディレクトリに書く。", "処理": ["親ディレクトリを作る", "UTF-8 で書く"], "引数": {"root": "一時ディレクトリの根", "rel": "相対パス", "text": "書く本文"}, "戻り値": []}
 
     root: 一時ディレクトリの根。rel: 相対パス。text: 本文。
     """
@@ -28,10 +27,9 @@ def _write(root: Path, rel: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+# {"責務": "出力の依存一覧から名前と出所が一致する1件を探す。", "処理": ["一致する件を集める", "ちょうど1件であることを確かめて返す"], "引数": {"deps": "依存の辞書の一覧", "name": "依存名", "source": "出所"}, "戻り値": "一致した依存の辞書", "エラー": {"AssertionError": "0件または2件以上"}}
 def _find(deps: list[dict], name: str, source: str) -> dict:
     """名前と出所で依存を1件探す。
-
-    # {"責務": "出力の依存一覧から名前と出所が一致する1件を探す。", "処理": ["一致する件を集める", "ちょうど1件であることを確かめて返す"], "引数": {"deps": "依存の辞書の一覧", "name": "依存名", "source": "出所"}, "戻り値": "一致した依存の辞書", "エラー": {"AssertionError": "0件または2件以上"}}
 
     deps: 依存の辞書の一覧。name: 依存名。source: 相対パス。
     """
@@ -40,14 +38,13 @@ def _find(deps: list[dict], name: str, source: str) -> dict:
     return hits[0]
 
 
+# {"責務": {"RealRepositoryTest": "実リポジトリの宣言から作った依存インベントリを確かめる試験群。"}, "フィールド": {}}
 class RealRepositoryTest(unittest.TestCase):
     """実リポジトリの宣言から依存インベントリを作る試験。"""
 
+    # {"責務": "実リポジトリの既知の宣言が正しい scope と License で出ることを確かめる。", "処理": ["インベントリを作る", "optional の Pillow が ocr と spd の2件あることを確かめる", "requirements の bandit の固定版を確かめる", "Rust 直接依存 serde の License を確かめる", "ローカル package が入っていないことを確かめる"], "引数": {}, "戻り値": []}
     def test_real_repository_declarations_are_listed(self) -> None:
-        """実リポジトリの pyproject・requirements・Cargo.lock・notices を読めること。
-
-        # {"責務": "実リポジトリの既知の宣言が正しい scope と License で出ることを確かめる。", "処理": ["インベントリを作る", "optional の Pillow が ocr と spd の2件あることを確かめる", "requirements の bandit の固定版を確かめる", "Rust 直接依存 serde の License を確かめる", "ローカル package が入っていないことを確かめる"], "引数": {}, "戻り値": []}
-        """
+        """実リポジトリの pyproject・requirements・Cargo.lock・notices を読めること。"""
         data = inventory.build_inventory(REPO_ROOT)
         deps = data["dependencies"]
         scopes = {d["scope"] for d in deps if d["name"] == "Pillow"}
@@ -61,11 +58,9 @@ class RealRepositoryTest(unittest.TestCase):
         names = {d["name"] for d in deps if d["ecosystem"] == "rust"}
         self.assertNotIn("ai-game-player-core", names)
 
+    # {"責務": "出力の決定性と並び順を確かめる。", "処理": ["2回作って JSON を比べる", "並びのキーを比べる"], "引数": {}, "戻り値": []}
     def test_output_is_deterministic_and_sorted(self) -> None:
-        """2回の実行で同じ JSON になり、並びが (ecosystem, name, version, source) の昇順であること。
-
-        # {"責務": "出力の決定性と並び順を確かめる。", "処理": ["2回作って JSON を比べる", "並びのキーを比べる"], "引数": {}, "戻り値": []}
-        """
+        """2回の実行で同じ JSON になり、並びが (ecosystem, name, version, source) の昇順であること。"""
         first = json.dumps(inventory.build_inventory(REPO_ROOT), ensure_ascii=False)
         second = json.dumps(inventory.build_inventory(REPO_ROOT), ensure_ascii=False)
         self.assertEqual(first, second)
@@ -75,11 +70,9 @@ class RealRepositoryTest(unittest.TestCase):
         ]
         self.assertEqual(keys, sorted(keys))
 
+    # {"責務": "出力に絶対パスや利用者の場所を含めないことを確かめる。", "処理": ["出力の全 source を見る", "絶対パスでないことを確かめる", "リポジトリの絶対パスの文字列が無いことを確かめる"], "引数": {}, "戻り値": []}
     def test_output_has_no_absolute_paths(self) -> None:
-        """出力に利用者のパスや絶対パスが入らないこと。
-
-        # {"責務": "出力に絶対パスや利用者の場所を含めないことを確かめる。", "処理": ["出力の全 source を見る", "絶対パスでないことを確かめる", "リポジトリの絶対パスの文字列が無いことを確かめる"], "引数": {}, "戻り値": []}
-        """
+        """出力に利用者のパスや絶対パスが入らないこと。"""
         text = json.dumps(inventory.build_inventory(REPO_ROOT), ensure_ascii=False)
         self.assertNotIn(str(REPO_ROOT), text)
         for dep in json.loads(text)["dependencies"]:
@@ -87,24 +80,21 @@ class RealRepositoryTest(unittest.TestCase):
             self.assertNotIn("\\", dep["source"])
 
 
+# {"責務": {"SyntheticSourceTest": "一時ディレクトリの合成ファイルで各解析器を確かめる試験群。"}, "フィールド": {}}
 class SyntheticSourceTest(unittest.TestCase):
     """一時ディレクトリの合成ファイルで各解析器を確かめる試験。"""
 
+    # {"責務": "宣言が無いリポジトリで0件を返すことを確かめる。", "処理": ["空の一時ディレクトリを作る", "インベントリを作る", "件数が0であることを確かめる"], "引数": {}, "戻り値": []}
     def test_empty_repository_has_no_dependencies(self) -> None:
-        """宣言が無ければ0件になること（未検出を推測で埋めない）。
-
-        # {"責務": "宣言が無いリポジトリで0件を返すことを確かめる。", "処理": ["空の一時ディレクトリを作る", "インベントリを作る", "件数が0であることを確かめる"], "引数": {}, "戻り値": []}
-        """
+        """宣言が無ければ0件になること（未検出を推測で埋めない）。"""
         with tempfile.TemporaryDirectory() as tmp:
             data = inventory.build_inventory(Path(tmp))
         self.assertEqual(data["dependency_count"], 0)
         self.assertEqual(data["dependencies"], [])
 
+    # {"責務": "pyproject の TOML 配列の読み取りを確かめる。", "処理": ["複数行の dependencies を読む", "コメントと角括弧つきの extras を読む", "マーカーを捨てる", "optional の名前ごとに scope を付ける"], "引数": {}, "戻り値": []}
     def test_pyproject_arrays_comments_and_markers(self) -> None:
-        """pyproject の複数行配列、コメント、extras、マーカーを正しく読むこと。
-
-        # {"責務": "pyproject の TOML 配列の読み取りを確かめる。", "処理": ["複数行の dependencies を読む", "コメントと角括弧つきの extras を読む", "マーカーを捨てる", "optional の名前ごとに scope を付ける"], "引数": {}, "戻り値": []}
-        """
+        """pyproject の複数行配列、コメント、extras、マーカーを正しく読むこと。"""
         text = (
             "[project]\n"
             'name = "x"\n'
@@ -136,11 +126,9 @@ class SyntheticSourceTest(unittest.TestCase):
         self.assertEqual(by_name[("Pillow", "optional:ocr")].version_spec, "")
         self.assertNotIn("not-a-dependency", {d.name for d in deps})
 
+    # {"責務": "requirements 形式の読み取りを確かめる。", "処理": ["オプション行と空行を飛ばす", "行末コメントを除く", "constraint の名前は scope を分ける"], "引数": {}, "戻り値": []}
     def test_requirements_skip_options_and_comments(self) -> None:
-        """requirements の空行、オプション行、コメントを飛ばし、制約ファイルの scope を分けること。
-
-        # {"責務": "requirements 形式の読み取りを確かめる。", "処理": ["オプション行と空行を飛ばす", "行末コメントを除く", "constraint の名前は scope を分ける"], "引数": {}, "戻り値": []}
-        """
+        """requirements の空行、オプション行、コメントを飛ばし、制約ファイルの scope を分けること。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _write(
@@ -160,11 +148,9 @@ class SyntheticSourceTest(unittest.TestCase):
         self.assertEqual(pip["scope"], "constraint")
         self.assertIsNone(pip["version"])
 
+    # {"責務": "Cargo.lock 解析の直接依存と License の付け方を確かめる。", "処理": ["直接依存と推移依存の scope を確かめる", "版が一致する License だけ付くことを確かめる", "source の無い local package を除くことを確かめる"], "引数": {}, "戻り値": []}
     def test_cargo_lock_direct_flag_and_notices_license(self) -> None:
-        """Cargo.lock の直接依存の印と、notices の版一致による License を付けること。
-
-        # {"責務": "Cargo.lock 解析の直接依存と License の付け方を確かめる。", "処理": ["直接依存と推移依存の scope を確かめる", "版が一致する License だけ付くことを確かめる", "source の無い local package を除くことを確かめる"], "引数": {}, "戻り値": []}
-        """
+        """Cargo.lock の直接依存の印と、notices の版一致による License を付けること。"""
         lock = (
             "version = 4\n\n"
             "[[package]]\n"
@@ -209,11 +195,9 @@ class SyntheticSourceTest(unittest.TestCase):
         self.assertEqual(zzz["license_source"], "unknown")
         self.assertNotIn("app-core", {d["name"] for d in deps})
 
+    # {"責務": "native の CMake 宣言から外部依存の名前を読むことを確かめる。", "処理": ["find_package と FetchContent の名前を集める", "重複を1件にする", "版は None のままにする"], "引数": {}, "戻り値": []}
     def test_native_cmake_names_are_listed(self) -> None:
-        """find_package と FetchContent_Declare の名前を重複なく declared として出すこと。
-
-        # {"責務": "native の CMake 宣言から外部依存の名前を読むことを確かめる。", "処理": ["find_package と FetchContent の名前を集める", "重複を1件にする", "版は None のままにする"], "引数": {}, "戻り値": []}
-        """
+        """find_package と FetchContent_Declare の名前を重複なく declared として出すこと。"""
         cmake = (
             "find_package(Threads REQUIRED)\n"
             "FetchContent_Declare(\n  zlib\n  GIT_TAG v1\n)\n"
@@ -228,14 +212,13 @@ class SyntheticSourceTest(unittest.TestCase):
         )
 
 
+# {"責務": {"CliTest": "コマンドラインの終了コードと出力ファイルを確かめる試験群。"}, "フィールド": {}}
 class CliTest(unittest.TestCase):
     """コマンドラインの終了コードと出力ファイルを確かめる試験。"""
 
+    # {"責務": "不正な入力で終了コード2と行番号つきの報告になることを確かめる。", "処理": ["不正な requirement を置く", "main を実行する", "終了コードと標準エラーを確かめる"], "引数": {}, "戻り値": []}
     def test_invalid_requirement_exits_2_with_line_number(self) -> None:
-        """形式が不正な行は終了コード2になり、行番号を標準エラーに出すこと。
-
-        # {"責務": "不正な入力で終了コード2と行番号つきの報告になることを確かめる。", "処理": ["不正な requirement を置く", "main を実行する", "終了コードと標準エラーを確かめる"], "引数": {}, "戻り値": []}
-        """
+        """形式が不正な行は終了コード2になり、行番号を標準エラーに出すこと。"""
         with tempfile.TemporaryDirectory() as tmp:
             _write(Path(tmp), "requirements/bad.txt", "ok==1.0\n!!bad\n")
             err = io.StringIO()
@@ -247,11 +230,9 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("requirements/bad.txt:2", err.getvalue())
 
+    # {"責務": "出力ファイルの内容が build_inventory の結果と一致することを確かめる。", "処理": ["--output 付きで main を実行する", "戻り値0を確かめる", "ファイルの内容を比べる"], "引数": {}, "戻り値": []}
     def test_output_file_matches_stdout_inventory(self) -> None:
-        """--output で書いたファイルが、インベントリの JSON と一致すること。
-
-        # {"責務": "出力ファイルの内容が build_inventory の結果と一致することを確かめる。", "処理": ["--output 付きで main を実行する", "戻り値0を確かめる", "ファイルの内容を比べる"], "引数": {}, "戻り値": []}
-        """
+        """--output で書いたファイルが、インベントリの JSON と一致すること。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _write(root, "requirements/a.txt", "rich==13.0.0\n")

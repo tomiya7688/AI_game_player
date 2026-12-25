@@ -62,11 +62,9 @@ class Dependency:
     license: str = UNKNOWN
     license_source: str = UNKNOWN
 
+    # {"責務": "JSON 出力の項目順を固定して辞書を返す。", "処理": ["フィールドを決まった順に並べる"], "引数": {}, "戻り値": "出力用の辞書"}
     def as_dict(self) -> dict[str, Any]:
-        """依存1件を出力用の辞書にする。
-
-        # {"責務": "JSON 出力の項目順を固定して辞書を返す。", "処理": ["フィールドを決まった順に並べる"], "引数": {}, "戻り値": "出力用の辞書"}
-        """
+        """依存1件を出力用の辞書にする。"""
         return {
             "ecosystem": self.ecosystem,
             "name": self.name,
@@ -79,27 +77,25 @@ class Dependency:
         }
 
 
-# {"責務": {"InventoryError": "宣言の形式が合わず、依存インベントリを作れないことを示す例外。"}}
+# {"責務": {"InventoryError": "宣言の形式が合わず、依存インベントリを作れないことを示す例外。"}, "フィールド": {}}
 class InventoryError(ValueError):
     """入力の形式が合わず、インベントリを作れないことを示す。"""
 
 
+# {"責務": "エラー表示に使う 相対パス:行番号 の文字列を作る。", "処理": ["行番号が無ければファイル名だけにする", "あれば 相対パス:行番号 にする"], "引数": {"source": "リポジトリ相対パス", "line_no": "行番号、不明なら None"}, "戻り値": "エラー表示用の文字列"}
 def _location(source: str, line_no: int | None) -> str:
     """エラー表示用の場所（ファイル名と、分かれば行番号）を作る。
-
-    # {"責務": "エラー表示に使う 相対パス:行番号 の文字列を作る。", "処理": ["行番号が無ければファイル名だけにする", "あれば 相対パス:行番号 にする"], "引数": {"source": "リポジトリ相対パス", "line_no": "行番号、不明なら None"}, "戻り値": "エラー表示用の文字列"}
 
     source: リポジトリ相対パス。line_no: 行番号。不明なら None。
     """
     return source if line_no is None else f"{source}:{line_no}"
 
 
+# {"責務": "name[extras] ver_spec ; marker 形式の文字列を依存1件にする。", "処理": ["marker を捨てる", "名前と版の制約を分ける", "==版なら版を取り出す"], "引数": {"text": "requirement 文字列", "source": "リポジトリ相対パス", "line_no": "行番号（不明なら None）", "scope": "宣言の種類"}, "戻り値": "依存1件", "エラー": {"InventoryError": "名前が読めない、または版の制約の形が不正"}}
 def _parse_requirement(
     text: str, source: str, line_no: int | None, scope: str
 ) -> Dependency:
     """requirement 1行（PEP 508 の簡易形）を依存1件にする。
-
-    # {"責務": "name[extras] ver_spec ; marker 形式の文字列を依存1件にする。", "処理": ["marker を捨てる", "名前と版の制約を分ける", "==版なら版を取り出す"], "引数": {"text": "requirement 文字列", "source": "リポジトリ相対パス", "line_no": "行番号（不明なら None）", "scope": "宣言の種類"}, "戻り値": "依存1件", "エラー": {"InventoryError": "名前が読めない、または版の制約の形が不正"}}
 
     text: requirement 文字列。source: 相対パス。line_no: 行番号（不明なら None）。scope: 宣言の種類。
     """
@@ -126,10 +122,9 @@ def _parse_requirement(
     )
 
 
+# {"責務": "requirements の行から # 以降のコメントを除く。", "処理": ["# を探す", "前の部分だけ残して空白を整える"], "引数": {"line": "1行の文字列"}, "戻り値": "コメントを除いた文字列"}
 def _strip_comment(line: str) -> str:
     """行末の # コメントを取り除く。
-
-    # {"責務": "requirements の行から # 以降のコメントを除く。", "処理": ["# を探す", "前の部分だけ残して空白を整える"], "引数": {"line": "1行の文字列"}, "戻り値": "コメントを除いた文字列"}
 
     line: 1行の文字列。
     """
@@ -142,10 +137,9 @@ def _strip_comment(line: str) -> str:
     return line.strip()
 
 
+# {"責務": "requirements ファイル1つを読み、依存の一覧を返す。", "処理": ["行ごとにコメントを除く", "空行と -r や -c の行を飛ばす", "requirement 行を依存にする"], "引数": {"path": "読むファイル", "rel": "リポジトリ相対パス"}, "戻り値": "依存の一覧（ファイル順）", "エラー": {"InventoryError": "形式が不正な行がある"}}
 def parse_requirements_file(path: Path, rel: str) -> list[Dependency]:
     """requirements 形式のファイルを読み、依存の一覧にする。
-
-    # {"責務": "requirements ファイル1つを読み、依存の一覧を返す。", "処理": ["行ごとにコメントを除く", "空行と -r や -c の行を飛ばす", "requirement 行を依存にする"], "引数": {"path": "読むファイル", "rel": "リポジトリ相対パス"}, "戻り値": "依存の一覧（ファイル順）", "エラー": {"InventoryError": "形式が不正な行がある"}}
 
     path: 読むファイル。rel: 出力に使うリポジトリ相対パス。
     """
@@ -162,10 +156,9 @@ def parse_requirements_file(path: Path, rel: str) -> list[Dependency]:
     return deps
 
 
+# {"責務": "TOML 本文を [テーブル名] ごとの本文に分ける。", "処理": ["テーブル見出しを探す", "次の見出しまでを本文にする", "見出しの無い先頭部分は空のテーブル名にする"], "引数": {"text": "TOML の本文"}, "戻り値": "テーブル名から本文への辞書"}
 def _toml_sections(text: str) -> dict[str, str]:
     """TOML 本文をテーブル名ごとの本文に分ける。
-
-    # {"責務": "TOML 本文を [テーブル名] ごとの本文に分ける。", "処理": ["テーブル見出しを探す", "次の見出しまでを本文にする", "見出しの無い先頭部分は空のテーブル名にする"], "引数": {"text": "TOML の本文"}, "戻り値": "テーブル名から本文への辞書"}
 
     text: TOML 本文。
     """
@@ -181,10 +174,9 @@ def _toml_sections(text: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in sections.items()}
 
 
+# {"責務": "二重引用符の文字列だけを含む TOML 配列を読み、閉じ括弧の位置を返す。", "処理": ["文字列の中の ] を無視する", "行末の # コメントを除く", "閉じ括弧で止める"], "引数": {"body": "TOML 本文", "start": "開き括弧の次の位置"}, "戻り値": "文字列の一覧と閉じ括弧の次の位置", "エラー": {"InventoryError": "閉じ括弧が無い、または文字列が閉じていない"}}
 def _toml_string_array(body: str, start: int) -> tuple[list[str], int]:
     """TOML の文字列配列を、開き括弧の次の位置から読む。
-
-    # {"責務": "二重引用符の文字列だけを含む TOML 配列を読み、閉じ括弧の位置を返す。", "処理": ["文字列の中の ] を無視する", "行末の # コメントを除く", "閉じ括弧で止める"], "引数": {"body": "TOML 本文", "start": "開き括弧の次の位置"}, "戻り値": "文字列の一覧と閉じ括弧の次の位置", "エラー": {"InventoryError": "閉じ括弧が無い、または文字列が閉じていない"}}
 
     body: TOML 本文。start: 開き括弧 [ の次の添字。
     """
@@ -210,10 +202,9 @@ def _toml_string_array(body: str, start: int) -> tuple[list[str], int]:
     raise InventoryError("TOML の配列が閉じていません")
 
 
+# {"責務": "テーブル本文の文字列配列を、キー名から文字列の一覧へ写す。", "処理": ["key = [ の行を探す", "配列を閉じ括弧まで読む", "キーごとに文字列の一覧を入れる"], "引数": {"section": "テーブル本文"}, "戻り値": "キー名から文字列の一覧への辞書"}
 def _toml_arrays(section: str) -> dict[str, list[str]]:
     """テーブル本文にある key = [ ... ] の配列を、キーごとに読む。
-
-    # {"責務": "テーブル本文の文字列配列を、キー名から文字列の一覧へ写す。", "処理": ["key = [ の行を探す", "配列を閉じ括弧まで読む", "キーごとに文字列の一覧を入れる"], "引数": {"section": "テーブル本文"}, "戻り値": "キー名から文字列の一覧への辞書"}
 
     section: テーブル本文。
     """
@@ -235,10 +226,9 @@ def _toml_arrays(section: str) -> dict[str, list[str]]:
     return arrays
 
 
+# {"責務": "pyproject.toml の runtime 依存と optional 依存を依存の一覧にする。", "処理": ["[project] の dependencies を runtime とする", "[project.optional-dependencies] の各 extra を optional:<extra> とする", "各 requirement を依存にする"], "引数": {"path": "pyproject.toml のパス", "rel": "リポジトリ相対パス"}, "戻り値": "依存の一覧", "エラー": {"InventoryError": "配列や requirement の形が不正"}}
 def parse_pyproject(path: Path, rel: str) -> list[Dependency]:
     """pyproject.toml の [project] と optional-dependencies から依存を読む。
-
-    # {"責務": "pyproject.toml の runtime 依存と optional 依存を依存の一覧にする。", "処理": ["[project] の dependencies を runtime とする", "[project.optional-dependencies] の各 extra を optional:<extra> とする", "各 requirement を依存にする"], "引数": {"path": "pyproject.toml のパス", "rel": "リポジトリ相対パス"}, "戻り値": "依存の一覧", "エラー": {"InventoryError": "配列や requirement の形が不正"}}
 
     path: pyproject.toml。rel: 出力に使うリポジトリ相対パス。
     """
@@ -254,10 +244,9 @@ def parse_pyproject(path: Path, rel: str) -> list[Dependency]:
     return deps
 
 
+# {"責務": "Rust crates の表だけを読み、名前と版の組から License への対応を作る。", "処理": ["Rust crates の節を見つける", "次の見出しまでの表の行を読む", "区切り行と見出し行を飛ばす"], "引数": {"notices": "THIRD_PARTY_NOTICES.md の本文"}, "戻り値": "(名前, 版) から License への辞書"}
 def _notice_licenses(notices: str) -> dict[tuple[str, str], str]:
     """THIRD_PARTY_NOTICES.md の Rust crates 表から、(名前, 版) と License の対応を作る。
-
-    # {"責務": "Rust crates の表だけを読み、名前と版の組から License への対応を作る。", "処理": ["Rust crates の節を見つける", "次の見出しまでの表の行を読む", "区切り行と見出し行を飛ばす"], "引数": {"notices": "THIRD_PARTY_NOTICES.md の本文"}, "戻り値": "(名前, 版) から License への辞書"}
 
     notices: THIRD_PARTY_NOTICES.md の本文。
     """
@@ -280,6 +269,7 @@ def _notice_licenses(notices: str) -> dict[tuple[str, str], str]:
     return licenses
 
 
+# {"責務": "Cargo.lock の外部 crate を依存の一覧にし、直接依存と既知の License を付ける。", "処理": ["Cargo.toml の依存名を直接依存として集める", "lock の [[package]] を1件ずつ読む", "source の無いローカル package は除く", "THIRD_PARTY_NOTICES に名前と版が一致する License を付ける"], "引数": {"lock_path": "Cargo.lock のパス", "toml_path": "Cargo.toml のパス", "notices_path": "THIRD_PARTY_NOTICES.md のパス", "rel_lock": "lock の相対パス", "rel_notices": "notices の相対パス"}, "戻り値": "依存の一覧", "エラー": {"InventoryError": "lock の [[package]] の形が不正"}}
 def parse_cargo(
     lock_path: Path,
     toml_path: Path,
@@ -288,8 +278,6 @@ def parse_cargo(
     rel_notices: str,
 ) -> list[Dependency]:
     """Cargo.lock の依存を読み、直接依存の印と THIRD_PARTY_NOTICES の License を付ける。
-
-    # {"責務": "Cargo.lock の外部 crate を依存の一覧にし、直接依存と既知の License を付ける。", "処理": ["Cargo.toml の依存名を直接依存として集める", "lock の [[package]] を1件ずつ読む", "source の無いローカル package は除く", "THIRD_PARTY_NOTICES に名前と版が一致する License を付ける"], "引数": {"lock_path": "Cargo.lock のパス", "toml_path": "Cargo.toml のパス", "notices_path": "THIRD_PARTY_NOTICES.md のパス", "rel_lock": "lock の相対パス", "rel_notices": "notices の相対パス"}, "戻り値": "依存の一覧", "エラー": {"InventoryError": "lock の [[package]] の形が不正"}}
 
     lock_path: Cargo.lock。toml_path: Cargo.toml。notices_path: THIRD_PARTY_NOTICES.md。rel_lock・rel_notices: 出力に使う相対パス。
     """
@@ -319,10 +307,9 @@ def parse_cargo(
     return deps
 
 
+# {"責務": "Cargo.toml の [dependencies] 系の節にある依存名を集める。", "処理": ["見出しが dependencies で終わる節を選ぶ", "key = の行の名前を取り出す"], "引数": {"toml_text": "Cargo.toml の本文"}, "戻り値": "直接依存の名前の集合"}
 def _cargo_direct_names(toml_text: str) -> set[str]:
     """Cargo.toml の dependencies 系の節から直接依存の名前を集める。
-
-    # {"責務": "Cargo.toml の [dependencies] 系の節にある依存名を集める。", "処理": ["見出しが dependencies で終わる節を選ぶ", "key = の行の名前を取り出す"], "引数": {"toml_text": "Cargo.toml の本文"}, "戻り値": "直接依存の名前の集合"}
 
     toml_text: Cargo.toml の本文。
     """
@@ -341,10 +328,9 @@ def _cargo_direct_names(toml_text: str) -> set[str]:
     return names
 
 
+# {"責務": "Cargo.lock の [[package]] の各 name・version・source を辞書の一覧にする。", "処理": ["[[package]] の見出しで区切る", "name・version・source の行を読む", "name か version が無い塊はエラーにする"], "引数": {"lock_text": "Cargo.lock の本文", "rel_lock": "エラー表示用の相対パス"}, "戻り値": "package の辞書の一覧", "エラー": {"InventoryError": "name か version が欠けている"}}
 def _cargo_packages(lock_text: str, rel_lock: str) -> list[dict[str, str]]:
     """Cargo.lock の [[package]] 1件ごとに name・version・source を読む。
-
-    # {"責務": "Cargo.lock の [[package]] の各 name・version・source を辞書の一覧にする。", "処理": ["[[package]] の見出しで区切る", "name・version・source の行を読む", "name か version が無い塊はエラーにする"], "引数": {"lock_text": "Cargo.lock の本文", "rel_lock": "エラー表示用の相対パス"}, "戻り値": "package の辞書の一覧", "エラー": {"InventoryError": "name か version が欠けている"}}
 
     lock_text: Cargo.lock の本文。rel_lock: エラー表示用の相対パス。
     """
@@ -367,10 +353,9 @@ def _cargo_packages(lock_text: str, rel_lock: str) -> list[dict[str, str]]:
     return packages
 
 
+# {"責務": "package の塊に name と version があることを確かめる。", "処理": ["name と version の有無を調べる", "欠けていればエラーにする"], "引数": {"package": "読み取った辞書", "rel_lock": "エラー表示用の相対パス"}, "戻り値": "同じ辞書", "エラー": {"InventoryError": "name か version が無い"}}
 def _finish_package(package: dict[str, str], rel_lock: str) -> dict[str, str]:
     """1件の package が name と version を持つことを確かめて返す。
-
-    # {"責務": "package の塊に name と version があることを確かめる。", "処理": ["name と version の有無を調べる", "欠けていればエラーにする"], "引数": {"package": "読み取った辞書", "rel_lock": "エラー表示用の相対パス"}, "戻り値": "同じ辞書", "エラー": {"InventoryError": "name か version が無い"}}
 
     package: 読み取った package の辞書。rel_lock: エラー表示用の相対パス。
     """
@@ -379,10 +364,9 @@ def _finish_package(package: dict[str, str], rel_lock: str) -> dict[str, str]:
     return package
 
 
+# {"責務": "native のビルド定義から宣言された外部依存の名前を依存の一覧にする。", "処理": ["find_package の名前を集める", "FetchContent_Declare の名前を集める", "重複を除いて名前順にする"], "引数": {"cmake_path": "CMakeLists.txt のパス", "rel": "リポジトリ相対パス"}, "戻り値": "依存の一覧（版は不明のため None）"}
 def parse_native(cmake_path: Path, rel: str) -> list[Dependency]:
     """native の CMakeLists.txt から find_package と FetchContent の依存名を読む。
-
-    # {"責務": "native のビルド定義から宣言された外部依存の名前を依存の一覧にする。", "処理": ["find_package の名前を集める", "FetchContent_Declare の名前を集める", "重複を除いて名前順にする"], "引数": {"cmake_path": "CMakeLists.txt のパス", "rel": "リポジトリ相対パス"}, "戻り値": "依存の一覧（版は不明のため None）"}
 
     cmake_path: CMakeLists.txt。rel: 出力に使うリポジトリ相対パス。
     """
@@ -401,10 +385,9 @@ def parse_native(cmake_path: Path, rel: str) -> list[Dependency]:
     ]
 
 
+# {"責務": "リポジトリ内の宣言と lock から、決定論的な依存インベントリの辞書を作る。", "処理": ["Python の pyproject と requirements を読む", "Rust の Cargo.lock を読む", "native の CMakeLists を読む", "宣言が無いファイルは0件として扱う", "並びを (ecosystem, name, version, source) の昇順にする"], "引数": {"repo_root": "リポジトリの根"}, "戻り値": "schema_version・dependency_count・dependencies を持つ辞書", "エラー": {"InventoryError": "宣言の形式が不正"}}
 def build_inventory(repo_root: Path) -> dict[str, Any]:
     """リポジトリ内の宣言から依存インベントリの辞書を作る。
-
-    # {"責務": "リポジトリ内の宣言と lock から、決定論的な依存インベントリの辞書を作る。", "処理": ["Python の pyproject と requirements を読む", "Rust の Cargo.lock を読む", "native の CMakeLists を読む", "宣言が無いファイルは0件として扱う", "並びを (ecosystem, name, version, source) の昇順にする"], "引数": {"repo_root": "リポジトリの根"}, "戻り値": "schema_version・dependency_count・dependencies を持つ辞書", "エラー": {"InventoryError": "宣言の形式が不正"}}
 
     repo_root: リポジトリの根ディレクトリ。
     """
@@ -443,10 +426,9 @@ def build_inventory(repo_root: Path) -> dict[str, Any]:
     }
 
 
+# {"責務": "コマンドライン引数を解析する。", "処理": ["リポジトリの根と出力先を受け取る"], "引数": {"argv": "引数の一覧。None なら sys.argv"}, "戻り値": "解析済みの引数"}
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     """コマンドライン引数を読む。
-
-    # {"責務": "コマンドライン引数を解析する。", "処理": ["リポジトリの根と出力先を受け取る"], "引数": {"argv": "引数の一覧。None なら sys.argv"}, "戻り値": "解析済みの引数"}
 
     argv: 引数の一覧。None なら sys.argv。
     """
@@ -457,10 +439,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+# {"責務": "依存インベントリを作って JSON を出力し、終了コードを返す。", "処理": ["引数を読む", "インベントリを作る", "キー順を固定して JSON を書く", "形式エラーは行番号つきで標準エラーへ出す"], "引数": {"argv": "引数の一覧。None なら sys.argv"}, "戻り値": "終了コード（0 は成功、2 は入力の形式が不正）", "副作用": {"出力先": "JSON を書き出す（--output 指定時はそのファイル）"}, "エラー": {"InventoryError": "宣言の形式が不正なら終了コード2"}}
 def main(argv: list[str] | None = None) -> int:
     """依存インベントリを作り、標準出力または指定ファイルへ書く。
-
-    # {"責務": "依存インベントリを作って JSON を出力し、終了コードを返す。", "処理": ["引数を読む", "インベントリを作る", "キー順を固定して JSON を書く", "形式エラーは行番号つきで標準エラーへ出す"], "引数": {"argv": "引数の一覧。None なら sys.argv"}, "戻り値": "終了コード（0 は成功、2 は入力の形式が不正）", "副作用": {"出力先": "JSON を書き出す（--output 指定時はそのファイル）"}, "エラー": {"InventoryError": "宣言の形式が不正なら終了コード2"}}
 
     argv: 引数の一覧。None なら sys.argv。
     """
