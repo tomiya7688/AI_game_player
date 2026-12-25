@@ -488,12 +488,20 @@ class TestDuplicateOcr(unittest.TestCase):
         self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
 
 
+# {
+#   "責務": "標準のTesseract Adapterと同じく recognize だけを持つ偽のOCRを表す",
+#   "フィールド": {"text": "認識結果として返す文字"}
+# }
 class FakeStandardOcr:
-    """標準のTesseract Adapterと同じく recognize だけを持つ偽のOCR。"""
-
     def __init__(self, text):
         self.text = text
 
+    # {
+    #   "責務": "固定の文字を1件返す（標準経路のrecognizeの代わり）",
+    #   "処理": "文字が VICTORY なら中央、それ以外は角の矩形で1件の候補を返す",
+    #   "引数": {"frame": "解析する画面（使わない）"},
+    #   "戻り値": "list[dict]: 座標付きのOCR候補1件"
+    # }
     def recognize(self, frame):
         x, y, width, height = CENTER if self.text == "VICTORY" else CORNER
         return [
@@ -509,6 +517,12 @@ class FakeStandardOcr:
 
 
 class TestStandardOcrPath(unittest.TestCase):
+    # {
+    #   "責務": "偽のOCRを使い、標準経路のFrameAnalyzerでObservationを作る",
+    #   "処理": "黒い画面を作り、FrameAnalyzerで解析する",
+    #   "引数": {"text": "偽のOCRが返す文字", "screen_id": "Scene ID"},
+    #   "戻り値": "ScreenObservation: 標準経路の観測"
+    # }
     def analyze(self, text, screen_id="menu"):
         frame = ScreenFrame(320, 200, bytes(320 * 200 * 4))
         return FrameAnalyzer(ocr=FakeStandardOcr(text)).analyze(frame, screen_id)

@@ -37,10 +37,11 @@ class FrameAnalyzer:
         )
 
     # {
-    #   責務: [analyze: ROI pixelだけを画像/OCR解析し、操作候補とObservationをwindowまたはscreen座標へ戻す]
-    #   引数: [frame: packed BGRAと任意のcapture geometryを持つ画面, screen_id: Observation識別名]
-    #   戻り値: [ScreenObservation: ROI由来のfeaturesと、geometryがある場合は全座標系寸法を持つ状態]
-    #   エラー: [BGRA寸法不一致またはanalyzer/OCR失敗: 部分Observationを返さず原因を送出]
+    #   "責務": "ROI pixelだけを画像・OCRで解析し、操作候補とObservationをwindowまたはscreen座標へ戻す",
+    #   "処理": "画素から色・署名・知覚ハッシュを作り、OCRの候補を座標変換して、終端判定用のocr_resultsも作る",
+    #   "引数": {"frame": "packed BGRAと任意のcapture geometryを持つ画面", "screen_id": "Observation識別名"},
+    #   "戻り値": "ScreenObservation: ROI由来のfeaturesと、geometryがある場合は全座標系寸法を持つ状態",
+    #   "エラー": "BGRA寸法不一致またはanalyzer/OCR失敗: 部分Observationを返さず原因を送出"
     # }
     def analyze(
         self, frame: ScreenFrame, screen_id: str = "screen"

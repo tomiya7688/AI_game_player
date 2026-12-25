@@ -55496,7 +55496,7 @@
       "module": "ai_game_player.frame_analyzer",
       "path": "src/ai_game_player/frame_analyzer.py",
       "source_location": {
-        "end_line": 238,
+        "end_line": 239,
         "start_line": 1
       },
       "symbols": [
@@ -55516,7 +55516,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 111,
+            "end_line": 112,
             "start_line": 17
           }
         },
@@ -55598,8 +55598,8 @@
           "signature": "(self, frame: ScreenFrame, screen_id: str = …) -> ScreenObservation",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 45
+            "end_line": 112,
+            "start_line": 46
           }
         },
         {
@@ -55633,8 +55633,8 @@
           "signature": "(ocr: Any, candidates: list[dict[str, Any]], frame_id: str) -> list[dict[str, Any]]",
           "source_location": {
             "column": 0,
-            "end_line": 155,
-            "start_line": 124
+            "end_line": 156,
+            "start_line": 125
           }
         },
         {
@@ -55662,8 +55662,8 @@
           "signature": "(elements: list[DetectedElement] | tuple[DetectedElement, ...], geometry: CaptureGeometry | None) -> list[DetectedElement]",
           "source_location": {
             "column": 0,
-            "end_line": 183,
-            "start_line": 163
+            "end_line": 184,
+            "start_line": 164
           }
         },
         {
@@ -55691,8 +55691,8 @@
           "signature": "(candidates: list[dict[str, Any]], geometry: CaptureGeometry | None) -> list[dict[str, Any]]",
           "source_location": {
             "column": 0,
-            "end_line": 238,
-            "start_line": 191
+            "end_line": 239,
+            "start_line": 192
           }
         }
       ]
@@ -346765,7 +346765,7 @@
       "module": "tests.test_terminal_context",
       "path": "tests/test_terminal_context.py",
       "source_location": {
-        "end_line": 541,
+        "end_line": 555,
         "start_line": 1
       },
       "symbols": [
@@ -348048,8 +348048,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 508,
-            "start_line": 491
+            "end_line": 516,
+            "start_line": 495
           }
         },
         {
@@ -348077,8 +348077,8 @@
           "signature": "(self, text)",
           "source_location": {
             "column": 4,
-            "end_line": 495,
-            "start_line": 494
+            "end_line": 497,
+            "start_line": 496
           }
         },
         {
@@ -348106,8 +348106,8 @@
           "signature": "(self, frame)",
           "source_location": {
             "column": 4,
-            "end_line": 508,
-            "start_line": 497
+            "end_line": 516,
+            "start_line": 505
           }
         },
         {
@@ -348128,8 +348128,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 537,
-            "start_line": 511
+            "end_line": 551,
+            "start_line": 519
           }
         },
         {
@@ -348163,8 +348163,8 @@
           "signature": "(self, text, screen_id = …)",
           "source_location": {
             "column": 4,
-            "end_line": 514,
-            "start_line": 512
+            "end_line": 528,
+            "start_line": 526
           }
         },
         {
@@ -348186,8 +348186,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 524,
-            "start_line": 516
+            "end_line": 538,
+            "start_line": 530
           }
         },
         {
@@ -348209,8 +348209,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 531,
-            "start_line": 526
+            "end_line": 545,
+            "start_line": 540
           }
         },
         {
@@ -348232,8 +348232,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 537,
-            "start_line": 533
+            "end_line": 551,
+            "start_line": 547
           }
         }
       ]
