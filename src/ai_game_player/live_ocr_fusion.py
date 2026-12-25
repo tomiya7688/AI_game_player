@@ -4,6 +4,7 @@ from math import isfinite
 from threading import Lock
 from time import monotonic
 
+from ai_game_player.evidence_fusion import MAX_INPUTS
 from ai_game_player.ocr_provider import (
     OcrBatch,
     OcrFusionPipeline,
@@ -66,6 +67,8 @@ class LiveOcrFusionConfig:
             raise ValueError("max_results must be an integer")
         if self.max_results < 1:
             raise ValueError("max_results must be at least 1")
+        if self.max_results > MAX_INPUTS:
+            raise ValueError(f"max_results must not exceed {MAX_INPUTS}")
         if (
             isinstance(self.max_latency_ms, bool)
             or not isinstance(self.max_latency_ms, (int, float))
@@ -208,6 +211,17 @@ class SessionOcrFusionAdapter:
                         len(results),
                     )
                 )
+            if len(results) > self._config.max_results:
+                statuses.append(
+                    OcrProviderStatus(
+                        FUSION_STATUS_PROVIDER,
+                        "adapter",
+                        "truncated_results",
+                        False,
+                        len(results),
+                    )
+                )
+                results = tuple(results[: self._config.max_results])
             if len(elements) > self._config.max_results:
                 ordered = sorted(elements, key=lambda element: -element.confidence)
                 statuses.append(

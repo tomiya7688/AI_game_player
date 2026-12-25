@@ -266,6 +266,24 @@ class LiveObservationService:
             self._fused_generation = None
 
     # {
+    #   "責務": "融合OCRの時間履歴を捨て、Sceneが変わった後の観測を新しい履歴から始める",
+    #   "処理": [
+    #     "融合Adapterがまだ無ければ何もしない",
+    #     "Adapterがあれば時間履歴のresetを呼び、次のFrameの世代比較も初期化する"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": {
+    #     "融合Adapterのreset失敗": "呼び出し元へ送出する"
+    #   }
+    # }
+    def reset_ocr_fusion_history(self) -> None:
+        with self._ocr_fusion_lock:
+            if self._fused_analyzer is not None:
+                self._fused_analyzer[1].reset()
+            self._fused_generation = None
+
+    # {
     #   責務: [subscribe_frames: Observationと同じcapture streamを使う追加consumerへbounded subscriptionを渡す]
     #   処理: [対象windowをproducerへ設定してから、consumer指定のlatestまたはordered queueを登録する]
     #   引数: [window_handle: frameを取得する対象window, mode: latest置換または順序維持の配送方針, max_pending: ORDERED queueの保持上限]

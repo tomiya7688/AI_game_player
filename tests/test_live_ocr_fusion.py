@@ -1,8 +1,14 @@
 import json
 import unittest
+import tempfile
 from pathlib import Path
+from time import monotonic, perf_counter
 
+from ai_game_player.capture_region import CaptureRegion, CaptureRegionMode, PixelRect
 from ai_game_player.frame_analyzer import FrameAnalyzer
+from ai_game_player.models import ActionDecision
+from ai_game_player.pipeline import DecisionPipeline
+from ai_game_player.provider import RuleProvider
 from ai_game_player.live_ocr_fusion import (
     FUSION_STATUS_PROVIDER,
     LiveOcrFusionConfig,
@@ -33,6 +39,7 @@ class FakeProvider:
         self.error = error
         self.calls = 0
         self.frame_ids = []
+        self.frames = []
         self.closed = 0
 
     # {
@@ -44,6 +51,7 @@ class FakeProvider:
     def recognize(self, frame, frame_id=""):
         self.calls += 1
         self.frame_ids.append(frame_id)
+        self.frames.append(frame)
         if self.error is not None:
             raise RuntimeError(self.error)
         return [
@@ -490,6 +498,329 @@ class LiveObservationServiceFusionTests(unittest.TestCase):
         service.close()
 
         self.assertEqual(primary.closed, 1)
+
+
+class LiveOcrFusionEdgeTests(unittest.TestCase):
+    # {
+    #   "責務": "融合の上限・提供元の失敗・上限超過の境界を試験する",
+    #   "フィールド": {}
+    # }
+    def test_result_limit_caps_raw_results_to_stay_within_downstream_input_limit(self):
+        block = FIXTURE["same_text_other_box"]
+        adapter = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(
+                    OcrProviderConfig(provider_from_fixture(block)),
+                    OcrProviderConfig(provider_from_fixture(block, "secondary")),
+                ),
+                max_results=1,
+            )
+        )
+        self.addCleanup(adapter.close)
+
+        batch = adapter.recognize_batch(make_frame(), "frame-1")
+
+        self.assertEqual(len(batch.results), 1)
+        states = [
+            status.state
+            for status in batch.statuses
+            if status.provider == FUSION_STATUS_PROVIDER
+        ]
+        self.assertIn("truncated_results", states)
+
+    def test_provider_without_model_fails_alone(self):
+        block = FIXTURE["agree"]
+        broken = FakeProvider("ocr_bad", "", block["primary"]["results"])
+        working = provider_from_fixture(block)
+        adapter = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(OcrProviderConfig(broken), OcrProviderConfig(working)),
+            )
+        )
+        self.addCleanup(adapter.close)
+
+        batch = adapter.recognize_batch(make_frame(), "frame-1")
+
+        states = {status.provider: status.state for status in batch.statuses}
+        self.assertEqual(states["ocr_bad"], "error")
+        self.assertEqual(states["ocr_a"], "success")
+        self.assertEqual([element.text for element in batch.elements], ["PLAY"])
+
+    def test_max_results_above_downstream_limit_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must not exceed"):
+            LiveOcrFusionConfig(max_results=257)
+
+
+class LiveObservationServiceFusionEdgeTests(unittest.TestCase):
+    # {
+    #   "責務": "融合経路のframe・ROI・Scene切替・Pipeline接続を試験する",
+    #   "フィールド": {}
+    # }
+    def make_service(
+        self,
+        config,
+        capture_frame=None,
+        maximum_frame_age_seconds=1.0,
+        capture_region=None,
+    ):
+        service = LiveObservationService(
+            capture_frame=capture_frame or (lambda _handle: make_frame()),
+            analyzer_factory=lambda recognizer: FrameAnalyzer(recognizer),
+            ocr_factory=lambda: None,
+            capture_region=capture_region,
+            capture_interval_seconds=0.01,
+            frame_wait_timeout_seconds=0.5,
+            maximum_frame_age_seconds=maximum_frame_age_seconds,
+            ocr_fusion_config=config,
+        )
+        self.addCleanup(service.close)
+        return service
+
+    def fused_config(self, *providers):
+        return LiveOcrFusionConfig(
+            mode="fused", providers=tuple(OcrProviderConfig(p) for p in providers)
+        )
+
+    def test_stale_frames_never_reach_the_providers(self):
+        block = FIXTURE["agree"]
+        primary = provider_from_fixture(block)
+
+        def stale(_handle):
+            return ScreenFrame(
+                FRAME_WIDTH,
+                FRAME_HEIGHT,
+                bytes(FRAME_WIDTH * FRAME_HEIGHT * 4),
+                captured_at=monotonic() - 10,
+            )
+
+        service = self.make_service(self.fused_config(primary), capture_frame=stale)
+
+        with self.assertRaises(TimeoutError):
+            service.capture_observation(None)
+        self.assertEqual(primary.calls, 0)
+
+    def test_frame_object_is_passed_to_provider_without_copy(self):
+        block = FIXTURE["agree"]
+        primary = provider_from_fixture(block)
+        frame = make_frame()
+        service = self.make_service(
+            self.fused_config(primary),
+            capture_frame=lambda _handle: frame,
+            maximum_frame_age_seconds=60.0,
+        )
+
+        service.capture_observation(None)
+
+        self.assertGreaterEqual(primary.calls, 1)
+        self.assertIs(primary.frames[0], frame)
+
+    def test_scene_reset_and_roi_change_clear_temporal_support(self):
+        block = FIXTURE["agree"]
+        service = self.make_service(
+            self.fused_config(
+                provider_from_fixture(block), provider_from_fixture(block, "secondary")
+            )
+        )
+
+        def confidence():
+            return service.capture_observation(1).features["ocr_candidates"][0][
+                "confidence"
+            ]
+
+        first = confidence()
+        repeated = confidence()
+        service.reset_ocr_fusion_history()
+        after_scene = confidence()
+        repeated_again = confidence()
+        service.set_capture_region(
+            CaptureRegion(CaptureRegionMode.FIXED_REGION, PixelRect(0, 0, 32, 24))
+        )
+        after_roi = confidence()
+
+        self.assertGreater(repeated, first)
+        self.assertEqual(after_scene, first)
+        self.assertGreater(repeated_again, after_scene)
+        self.assertEqual(after_roi, first)
+
+    def test_roi_local_boxes_are_mapped_back_to_the_capture_coordinates(self):
+        provider = FakeProvider(
+            "ocr_a",
+            "model-a",
+            [
+                {
+                    "text": "PLAY",
+                    "x": 2,
+                    "y": 3,
+                    "width": 10,
+                    "height": 5,
+                    "confidence": 0.6,
+                }
+            ],
+        )
+        service = self.make_service(
+            self.fused_config(provider),
+            capture_frame=lambda _handle: ScreenFrame(96, 96, bytes(96 * 96 * 4)),
+            capture_region=CaptureRegion(
+                CaptureRegionMode.FIXED_REGION, PixelRect(10, 20, 30, 40)
+            ),
+        )
+
+        observation = service.capture_observation(None)
+
+        self.assertEqual(
+            observation.features["ocr_results"][0]["bbox"], (12, 23, 10, 5)
+        )
+
+    def test_decision_pipeline_receives_the_fused_candidate(self):
+        block = FIXTURE["agree"]
+        service = self.make_service(
+            self.fused_config(
+                provider_from_fixture(block), provider_from_fixture(block, "secondary")
+            )
+        )
+        seen = {}
+
+        class LiveSource:
+            def read(self):
+                return service.capture_observation(None), []
+
+        class RecordingProvider(RuleProvider):
+            def choose(self, candidates, observation, purpose="", personality=""):
+                seen["candidates"] = candidates
+                seen["observation"] = observation
+                target = next(c for c in candidates if c.label == "PLAY")
+                return ActionDecision(target.action_id, "fused PLAY", "test")
+
+        with tempfile.TemporaryDirectory() as directory:
+            pipeline = DecisionPipeline(
+                LiveSource(), Path(directory), RecordingProvider()
+            )
+            decision = pipeline.run()
+
+        self.assertTrue(decision.action_id.startswith("ocr-"))
+        fused = seen["observation"].features["ocr_candidates"]
+        self.assertEqual(fused[0]["source"], "ocr_fusion:ocr_a+ocr_b")
+        self.assertEqual(
+            {item["frame_id"] for item in seen["observation"].features["ocr_results"]},
+            {seen["observation"].features["capture_metadata"]["frame_id"]},
+        )
+
+
+def measure_frames(fused, frames=50, timings=None):
+    """同じ合成Frame列で単一OCRと融合を比べ、生成回数・候補数・上位1件の誤りを数える。
+
+    単一OCRと融合のocr_aは同じ出力（PLAYと、5フレームに1回だけ高信頼で誤読するPLAV）を返す。
+    融合のocr_bはPLAYだけを返す。両者の差は融合の効果だけになるようにする。
+    """
+    index_holder = [0]
+    counters = {"ocr_built": 0, "analyzer_built": 0}
+
+    def rows_for(index, with_misread):
+        rows = [
+            {
+                "text": "PLAY",
+                "x": 10,
+                "y": 10,
+                "width": 40,
+                "height": 12,
+                "confidence": 0.6,
+            }
+        ]
+        if with_misread:
+            rows.append(
+                {
+                    "text": "PLAV",
+                    "x": 10,
+                    "y": 10,
+                    "width": 40,
+                    "height": 12,
+                    "confidence": 0.9 if index % 5 == 0 else 0.3,
+                }
+            )
+        return rows
+
+    class SingleRecognizer:
+        def recognize(self, frame):
+            return rows_for(index_holder[0], True)
+
+    class IndexedProvider(FakeProvider):
+        def __init__(self, name, model, with_misread):
+            super().__init__(name, model)
+            self.with_misread = with_misread
+
+        def recognize(self, frame, frame_id=""):
+            self.rows = rows_for(index_holder[0], self.with_misread)
+            return super().recognize(frame, frame_id)
+
+    def ocr_factory():
+        counters["ocr_built"] += 1
+        return SingleRecognizer()
+
+    def analyzer_factory(recognizer):
+        counters["analyzer_built"] += 1
+        return FrameAnalyzer(recognizer)
+
+    if fused:
+        config = LiveOcrFusionConfig(
+            mode="fused",
+            providers=(
+                OcrProviderConfig(IndexedProvider("ocr_a", "model-a", True)),
+                OcrProviderConfig(IndexedProvider("ocr_b", "model-b", False)),
+            ),
+        )
+    else:
+        config = None
+    service = LiveObservationService(
+        capture_frame=lambda _handle: make_frame(),
+        analyzer_factory=analyzer_factory,
+        ocr_factory=ocr_factory,
+        capture_interval_seconds=0.01,
+        frame_wait_timeout_seconds=2.0,
+        ocr_fusion_config=config,
+    )
+    top_wrong = 0
+    candidate_total = 0
+    try:
+        for index in range(frames):
+            index_holder[0] = index
+            started = perf_counter()
+            observation = service.capture_observation(None)
+            if timings is not None:
+                timings.append(perf_counter() - started)
+            candidates = observation.features["ocr_candidates"]
+            candidate_total += len(candidates)
+            top = max(candidates, key=lambda item: item["confidence"])
+            if top["text"] != "PLAY":
+                top_wrong += 1
+    finally:
+        service.close()
+    return {
+        "frames": frames,
+        "ocr_built": counters["ocr_built"],
+        "analyzer_built": counters["analyzer_built"],
+        "candidates_per_frame": candidate_total / frames,
+        "top1_wrong_frames": top_wrong,
+    }
+
+
+class LiveOcrFusionMeasurementTests(unittest.TestCase):
+    # {
+    #   "責務": "同じ合成Frame列での単一OCRと融合の生成回数・候補数・上位1件の誤りを比べる",
+    #   "フィールド": {}
+    # }
+    def test_fifty_frames_build_each_resource_once_for_fused_and_per_frame_for_single(
+        self,
+    ):
+        single = measure_frames(fused=False, frames=50)
+        fused = measure_frames(fused=True, frames=50)
+
+        self.assertEqual(single["ocr_built"], 50)
+        self.assertEqual(single["analyzer_built"], 50)
+        self.assertEqual(fused["ocr_built"], 0)
+        self.assertEqual(fused["analyzer_built"], 1)
+        self.assertEqual(fused["frames"], 50)
 
 
 if __name__ == "__main__":

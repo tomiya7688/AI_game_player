@@ -53,7 +53,7 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 
 ## 上限と期限
 
-- 融合要素は`max_results`で切ります。切った時は、`statuses`に`state="truncated"`と切る前の件数を残します。部分結果を黙って確定しません。
+- 融合要素は`max_results`で切ります。切った時は、`statuses`に`state="truncated"`と切る前の件数を残します。生の結果（`results`）も同じ上限で切り、`state="truncated_results"`を残します。下流の`fusion_context`は`ocr_results`が`MAX_INPUTS`（256）を超えると拒否するため、`max_results`は256以下に制限します。部分結果を黙って確定しません。
 - 融合の期限は`max_latency_ms`です。同期的な提供元は途中で止められないため、期限は実行後の判定です。超過した時は、主系（fallback以外）の提供元の結果だけを使う単一OCRに戻し、`state="deadline_exceeded"`を残します。
 - 提供元の数は設定の数で決まり、Adapterは追加の提供元を作りません。
 - 融合の計算と時間履歴は`OcrFusionPipeline`の既存の上限（`temporal_window=3`）を使います。閾値は既存の既定値のままで、新しく調整しません。
@@ -77,22 +77,42 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 
 ## 受入条件ごとの試験
 
-| 受入条件 | 試験 | 状態 |
+試験は `tests/test_live_ocr_fusion.py`（26件）と既存の `test_observation_service.py`・`test_ocr_provider.py`・`test_frame_analyzer.py` の回帰、`test_fusion_context.py`を含む関連7ファイル（計78件）が通過しました。
+
+| 受入条件 | 試験 | 結果 |
 | --- | --- | --- |
-| 既定の単一OCRを変えない | 既存の`test_observation_service.py`と`test_ocr_provider.py`の回帰。`fused`未指定でFrameごとに`ocr_factory`が呼ばれること | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| fake OCR 2種＋fallbackを同一Sessionで使う | `tests/test_live_ocr_fusion.py`で、2種の一致（融合要素の出所が両方）、同文字で別bbox（別要素）、主系が空でfallback使用 | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| 1提供元の欠落・例外 | 例外の提供元の状態が`error`、他の結果は残る | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| OCR/Analyzerの生成回数が有界 | 同じServiceで複数Frameの`capture_observation`を実行し、`ocr_factory`と`analyzer_factory`が1回ずつ | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| 時間窓・世代 | 世代が変わると履歴がresetされ、同じ文字の時間支持が消える | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| 期限超過・上限超過 | 時計を差し替えて期限超過を再現。上限超過は`truncated`の監査 | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| Stop・最後のclose | `close`は提供元の`close`を1回だけ呼ぶ。閉じた後の呼び出しは失敗する | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| 結果がObservationまで届く | `FrameAnalyzer`経由で`ocr_results`・`ocr_provider_status`・`ocr_fallback_used`が入り、`capture_metadata.frame_id`と一致する | 実施済み（tests/test_live_ocr_fusion.py・既存試験の回帰、計42件通過） |
-| Decision候補・Verifierまで届く | 未実施。`DecisionPipeline.run`の結線試験は本PRでは行わない | 残件 |
-| p50/p95・heap・Frame copy | 未実施。実機のOCRを使う計測はしない | 残件 |
+| 既定の単一OCRを変えない | 既存試験の回帰。`test_default_path_still_builds_ocr_per_frame`（Frameごとに`ocr_factory`が呼ばれる） | 通過 |
+| fake OCR 2種＋fallbackを同一Sessionで使う | `test_two_providers_agreeing_are_fused_into_one_element`、`test_same_text_in_different_boxes_stays_separate`、`test_empty_primary_uses_fallback` | 通過 |
+| 1提供元の例外・Model無し | `test_provider_error_is_isolated`、`test_provider_without_model_fails_alone` | 通過 |
+| OCR/Analyzerの生成回数が有界 | `test_fused_session_builds_analyzer_once_and_reuses_provider`、`LiveOcrFusionMeasurementTests`（50 Frame） | 通過 |
+| 時間窓・世代 | `test_temporal_history_boosts_repeats_until_reset`、`test_source_generation_change_resets_temporal_history`、`test_scene_reset_and_roi_change_clear_temporal_support` | 通過 |
+| 期限超過・上限超過 | `test_deadline_exceeded_returns_primary_only`、`test_result_limit_truncates_and_records_status`、`test_result_limit_caps_raw_results_to_stay_within_downstream_input_limit` | 通過 |
+| Stop・最後のclose | `test_close_releases_each_provider_once_and_rejects_later_use`、`test_close_releases_fusion_provider_once` | 通過 |
+| stale frame | `test_stale_frames_never_reach_the_providers`（提供元の呼び出し0回） | 通過 |
+| Frameサイズ変換（ROI） | `test_roi_local_boxes_are_mapped_back_to_the_capture_coordinates`（ROI内の(2,3)が(12,23)へ戻る） | 通過 |
+| Frameの同一性 | `test_frame_object_is_passed_to_provider_without_copy`（提供元が受けた物が元のFrameと同一object） | 通過 |
+| 結果がObservationまで届く | `test_fused_results_reach_observation_with_matching_frame_id` | 通過 |
+| 結果がDecisionの候補まで届く | `test_decision_pipeline_receives_the_fused_candidate`（`DecisionPipeline.run()`の候補にfused sourceとframe_idが届く） | 通過 |
+
+### 計測（合成Frame・50枚・同一出力源）
+
+単一OCRと融合の`ocr_a`は同じ出力（PLAYと、5枚に1枚だけ0.9で誤読するPLAV）を返します。融合の`ocr_b`はPLAYだけを返します。実行は`measure_frames`（試験モジュール内）で行いました。
+
+| 経路 | OCR生成 | Analyzer生成 | 候補数/Frame | 上位1件が誤り | p50 ms | p95 ms | tracemalloc峰 KiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 単一OCR | 50 | 50 | 2.0 | 10/50 | 28.6 | 82.8 | 66 |
+| 融合（2提供元） | 0 | 1 | 2.0 | 10/50 | 30.6 | 55.2 | 649 |
+
+- 読み取り: 融合はOCR生成を毎Frameから1回のAdapterに減らした。一方、高信頼の誤読（0.9）は融合でも覆らず、誤りの件数は単一OCRと同じだった。今回の合成条件では精度改善は確認できない。
+- p50/p95はProducerの待ちを含む1回の`capture_observation`の時間で、OCR単独の時間ではない。合成の単発計測で、ばらつきが大きい。
+- tracemalloc峰は融合の方が大きい（649 KiB対66 KiB）。原因は未調査。Frame copyは行っていないことを上の試験で確かめた。
+- 実機・実OCR言語データでの数値ではない。
 
 ## 残件
 
-- `DecisionPipeline`までの統合試験、GUI・Headless既定Sessionからの構成（`perception_stage.py`を触らないため、供給は次の作業）。
-- 同期提供元を途中で止める事前のtimeoutは実装しません（スレッド化が必要になるため）。期限は実行後の判定です。
-- 実ゲーム・実OCR言語データでの精度比較、単一OCRとの差の数値は未確認です。
-- Remote OCR（#226）は使いません。
+- GUI・Headless既定Sessionからの構成（`perception_stage.py`がPR #1138で変更中のため触らない）。設定の供給元は次の作業。
+- 同期提供元を途中で止める事前のtimeoutは実装しない（スレッド化が必要になるため）。期限は実行後の判定。
+- 実ゲーム・実OCR言語データでの精度比較は未実施。合成の計測では融合の改善が出なかった。
+- Trace（Journal）へ書き出された後の内容は未確認。試験は`DecisionPipeline.run()`が受け取る候補・観測までを確認した。
+- 融合時のtracemalloc峰の増加の原因は未調査。
+- Remote OCR（#226）は使わない。
