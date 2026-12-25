@@ -58,8 +58,8 @@ class OperationClass(str, Enum):
 
 
 # {
-#   責務: [ResourceAmount: 資源量を絶対値(bytes)か総量に対する割合で表す]
-#   フィールド: [kind: absolute または ratio, value: absoluteは0以上のbyte数、ratioは0より大きく1以下の割合]
+#   "責務": "ResourceAmount: 資源量を絶対値(bytes)か総量に対する割合で表す",
+#   "フィールド": "kind: absolute または ratio, value: absoluteは0以上のbyte数、ratioは0より大きく1以下の割合"
 # }
 @dataclass(frozen=True, slots=True)
 class ResourceAmount:
@@ -67,10 +67,11 @@ class ResourceAmount:
     value: float
 
     # {
-    #   責務: [__post_init__: 型と範囲が契約外の資源量を作らせない]
-    #   処理: [kindを固定語彙で検査し、absoluteは整数byte、ratioは有限の割合として検査する]
-    #   引数: [self: 検査対象] 戻り値: [なし]
-    #   エラー: [ValueError: 契約外のkindか値]
+    #   "責務": "__post_init__: 型と範囲が契約外の資源量を作らせない",
+    #   "処理": "kindを固定語彙で検査し、absoluteは整数byte、ratioは有限の割合として検査する",
+    #   "引数": "self: 検査対象",
+    #   "戻り値": [],
+    #   "エラー": "ValueError: 契約外のkindか値"
     # }
     def __post_init__(self) -> None:
         if self.kind == "absolute":
@@ -87,10 +88,10 @@ class ResourceAmount:
             raise ValueError("resource amount kind must be absolute or ratio")
 
     # {
-    #   責務: [resolve_bytes: 資源量を総量を使ってbyte数へ変換する]
-    #   処理: [absoluteはそのまま返し、ratioは総量に掛けて切り捨てる。総量が不明ならNoneを返す]
-    #   引数: [total: 総量のbyte数。不明ならNone]
-    #   戻り値: [int|None: byte数。総量が無いratioはNone]
+    #   "責務": "resolve_bytes: 資源量を総量を使ってbyte数へ変換する",
+    #   "処理": "absoluteはそのまま返し、ratioは総量に掛けて切り捨てる。総量が不明ならNoneを返す",
+    #   "引数": "total: 総量のbyte数。不明ならNone",
+    #   "戻り値": "int|None: byte数。総量が無いratioはNone"
     # }
     def resolve_bytes(self, total: int | None) -> int | None:
         if self.kind == "absolute":
@@ -101,10 +102,8 @@ class ResourceAmount:
 
 
 # {
-#   責務: [ResourceBudget: 版付きの資源予算を不変の値として保持する]
-#   フィールド: [schema_version: 契約版(1のみ), max_ram/reserve_ram/max_vram/reserve_vram: 絶対値または割合の資源量,
-#     max_cpu_percent/max_gpu_percent: 0より大きく100以下の割合, max_inference_p95_ms/max_queue_wait_ms: 時間の上限ms,
-#     max_disk_write_bytes_per_s: 書込み量の上限, training_priority: 1が最優先の優先度, pressure_hysteresis: 0以上0.5未満]
+#   "責務": "ResourceBudget: 版付きの資源予算を不変の値として保持する",
+#   "フィールド": "schema_version: 契約版(1のみ), max_ram/reserve_ram/max_vram/reserve_vram: 絶対値または割合の資源量,     max_cpu_percent/max_gpu_percent: 0より大きく100以下の割合, max_inference_p95_ms/max_queue_wait_ms: 時間の上限ms,     max_disk_write_bytes_per_s: 書込み量の上限, training_priority: 1が最優先の優先度, pressure_hysteresis: 0以上0.5未満"
 # }
 @dataclass(frozen=True, slots=True)
 class ResourceBudget:
@@ -122,10 +121,11 @@ class ResourceBudget:
     schema_version: int = SCHEMA_VERSION
 
     # {
-    #   責務: [__post_init__: 契約外の予算を作らせない]
-    #   処理: [版・各資源量・割合・時間・優先度・ヒステリシスの型と範囲を検査する。硬い上限の丸めは行わない]
-    #   引数: [self: 検査対象] 戻り値: [なし]
-    #   エラー: [ValueError: 契約外の値]
+    #   "責務": "__post_init__: 契約外の予算を作らせない",
+    #   "処理": "版・各資源量・割合・時間・優先度・ヒステリシスの型と範囲を検査する。硬い上限の丸めは行わない",
+    #   "引数": "self: 検査対象",
+    #   "戻り値": [],
+    #   "エラー": "ValueError: 契約外の値"
     # }
     def __post_init__(self) -> None:
         if (
@@ -151,9 +151,10 @@ class ResourceBudget:
             raise ValueError("pressure_hysteresis must be below 0.5")
 
     # {
-    #   責務: [to_mapping: 保存用の平らな辞書へ変換する]
-    #   処理: [資源量は{kind, value}へ、その他は値のまま写す]
-    #   引数: [self: 予算] 戻り値: [dict: JSONへ変換できる辞書]
+    #   "責務": "to_mapping: 保存用の平らな辞書へ変換する",
+    #   "処理": "資源量は{kind, value}へ、その他は値のまま写す",
+    #   "引数": "self: 予算",
+    #   "戻り値": "dict: JSONへ変換できる辞書"
     # }
     def to_mapping(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -166,10 +167,11 @@ class ResourceBudget:
         return out
 
     # {
-    #   責務: [from_mapping: 保存済みの辞書から予算を作り、未知・欠落の項目を拒否する]
-    #   処理: [項目名の集合を厳密に照合し、資源量を作ってから__post_init__で検証する]
-    #   引数: [data: 保存済みの辞書] 戻り値: [ResourceBudget: 検証済みの予算]
-    #   エラー: [ValueError: 未知・欠落の項目、型違い、契約外の値]
+    #   "責務": "from_mapping: 保存済みの辞書から予算を作り、未知・欠落の項目を拒否する",
+    #   "処理": "項目名の集合を厳密に照合し、資源量を作ってから__post_init__で検証する",
+    #   "引数": "data: 保存済みの辞書",
+    #   "戻り値": "ResourceBudget: 検証済みの予算",
+    #   "エラー": "ValueError: 未知・欠落の項目、型違い、契約外の値"
     # }
     @classmethod
     def from_mapping(cls, data: Mapping[str, Any]) -> ResourceBudget:
@@ -190,10 +192,11 @@ class ResourceBudget:
 
 
 # {
-#   責務: [_check_range: 有限の数値が範囲内にあるか検査する]
-#   処理: [boolを除外し、NaNと無限大を拒否し、下限の開閉を見る]
-#   引数: [value: 検査値, name: 項目名, low: 下限, high: 上限, open_low: 下限を含まないか]
-#   戻り値: [なし] エラー: [ValueError: 範囲外]
+#   "責務": "_check_range: 有限の数値が範囲内にあるか検査する",
+#   "処理": "boolを除外し、NaNと無限大を拒否し、下限の開閉を見る",
+#   "引数": "value: 検査値, name: 項目名, low: 下限, high: 上限, open_low: 下限を含まないか",
+#   "戻り値": [],
+#   "エラー": "ValueError: 範囲外"
 # }
 def _check_range(
     value: object, name: str, low: float, high: float, open_low: bool = False
@@ -206,10 +209,11 @@ def _check_range(
 
 
 # {
-#   責務: [_check_int: 整数が範囲内にあるか検査する]
-#   処理: [boolを除外して整数型を確かめ、範囲を見る]
-#   引数: [value: 検査値, name: 項目名, low: 下限, high: 上限]
-#   戻り値: [なし] エラー: [ValueError: 整数でない、または範囲外]
+#   "責務": "_check_int: 整数が範囲内にあるか検査する",
+#   "処理": "boolを除外して整数型を確かめ、範囲を見る",
+#   "引数": "value: 検査値, name: 項目名, low: 下限, high: 上限",
+#   "戻り値": [],
+#   "エラー": "ValueError: 整数でない、または範囲外"
 # }
 def _check_int(value: object, name: str, low: int, high: int) -> None:
     if type(value) is not int or not low <= value <= high:
@@ -217,8 +221,8 @@ def _check_int(value: object, name: str, low: int, high: int) -> None:
 
 
 # {
-#   責務: [PRESET_BUDGETS: Presetごとの既定予算を保持する（仮の値・未測定）]
-#   フィールド: [Auto/Lightweight/Balanced/Performance: 各Presetの既定の予算]
+#   "責務": "PRESET_BUDGETS: Presetごとの既定予算を保持する（仮の値・未測定）",
+#   "フィールド": "Auto/Lightweight/Balanced/Performance: 各Presetの既定の予算"
 # }
 PRESET_BUDGETS: dict[Preset, ResourceBudget] = {
     Preset.LIGHTWEIGHT: ResourceBudget(
@@ -277,9 +281,8 @@ PRESET_BUDGETS: dict[Preset, ResourceBudget] = {
 
 
 # {
-#   責務: [HostFacts: hardwareの実測値を持つ。取れない項目はNoneで未知を表す]
-#   フィールド: [total_ram_bytes/available_ram_bytes: RAMのbyte数, total_vram_bytes: VRAMのbyte数(0はVRAMなし),
-#     gpu_present: GPUの有無(不明はNone), cpu_percent/gpu_percent: 現在の使用率]
+#   "責務": "HostFacts: hardwareの実測値を持つ。取れない項目はNoneで未知を表す",
+#   "フィールド": "total_ram_bytes/available_ram_bytes: RAMのbyte数, total_vram_bytes: VRAMのbyte数(0はVRAMなし),     gpu_present: GPUの有無(不明はNone), cpu_percent/gpu_percent: 現在の使用率"
 # }
 @dataclass(frozen=True, slots=True)
 class HostFacts:
@@ -291,9 +294,11 @@ class HostFacts:
     gpu_percent: float | None = None
 
     # {
-    #   責務: [__post_init__: 負の値・非有限値で実測値を偽らない]
-    #   処理: [Noneは未知として通し、与えられた値はbyte数・割合として検査する]
-    #   引数: [self: 実測値] 戻り値: [なし] エラー: [ValueError: 契約外の値]
+    #   "責務": "__post_init__: 負の値・非有限値で実測値を偽らない",
+    #   "処理": "Noneは未知として通し、与えられた値はbyte数・割合として検査する",
+    #   "引数": "self: 実測値",
+    #   "戻り値": [],
+    #   "エラー": "ValueError: 契約外の値"
     # }
     def __post_init__(self) -> None:
         for name in ("total_ram_bytes", "available_ram_bytes", "total_vram_bytes"):
@@ -309,9 +314,8 @@ class HostFacts:
 
 
 # {
-#   責務: [ResolvedBudget: Presetと上書きとハードウェアから解決した最終予算と根拠を保持する]
-#   フィールド: [budget: 解決後の予算, preset: 選んだPreset, host: 使ったhardware実測,
-#     sources: 項目ごとの出所(preset/user), diagnostics: 補正・未知の理由, gpu_training_allowed: GPU学習の可否]
+#   "責務": "ResolvedBudget: Presetと上書きとハードウェアから解決した最終予算と根拠を保持する",
+#   "フィールド": "budget: 解決後の予算, preset: 選んだPreset, host: 使ったhardware実測,     sources: 項目ごとの出所(preset/user), diagnostics: 補正・未知の理由, gpu_training_allowed: GPU学習の可否"
 # }
 @dataclass(frozen=True, slots=True)
 class ResolvedBudget:
@@ -323,27 +327,30 @@ class ResolvedBudget:
     diagnostics: tuple[str, ...] = field(default_factory=tuple)
 
     # {
-    #   責務: [ram_limit_bytes: RAMの使用上限をbyteで返す]
-    #   処理: [総量が不明なら仮の上限を使い、診断へ残すのは解決時に行う]
-    #   引数: [self: 解決済み予算] 戻り値: [int: 使用上限のbyte数]
+    #   "責務": "ram_limit_bytes: RAMの使用上限をbyteで返す",
+    #   "処理": "総量が不明なら仮の上限を使い、診断へ残すのは解決時に行う",
+    #   "引数": "self: 解決済み予算",
+    #   "戻り値": "int: 使用上限のbyte数"
     # }
     def ram_limit_bytes(self) -> int:
         resolved = self.budget.max_ram.resolve_bytes(self.host.total_ram_bytes)
         return resolved if resolved is not None else UNKNOWN_TOTAL_RAM_FALLBACK_BYTES
 
     # {
-    #   責務: [ram_reserve_bytes: RAMの余力(reserve)をbyteで返す]
-    #   処理: [総量が不明ならOS強制の下限(絶対値)を使う。割合の余力は総量に掛ける]
-    #   引数: [self: 解決済み予算] 戻り値: [int: 残すべきRAMのbyte数]
+    #   "責務": "ram_reserve_bytes: RAMの余力(reserve)をbyteで返す",
+    #   "処理": "総量が不明ならOS強制の下限(絶対値)を使う。割合の余力は総量に掛ける",
+    #   "引数": "self: 解決済み予算",
+    #   "戻り値": "int: 残すべきRAMのbyte数"
     # }
     def ram_reserve_bytes(self) -> int:
         resolved = self.budget.reserve_ram.resolve_bytes(self.host.total_ram_bytes)
         return resolved if resolved is not None else HARD_RESERVE_RAM_ABSOLUTE_FLOOR
 
     # {
-    #   責務: [vram_limit_bytes: VRAMの使用上限をbyteで返す]
-    #   処理: [GPU学習が不可なら0を返し、総量が不明でも0を返す]
-    #   引数: [self: 解決済み予算] 戻り値: [int: VRAM使用上限のbyte数]
+    #   "責務": "vram_limit_bytes: VRAMの使用上限をbyteで返す",
+    #   "処理": "GPU学習が不可なら0を返し、総量が不明でも0を返す",
+    #   "引数": "self: 解決済み予算",
+    #   "戻り値": "int: VRAM使用上限のbyte数"
     # }
     def vram_limit_bytes(self) -> int:
         if not self.gpu_training_allowed:
@@ -352,9 +359,10 @@ class ResolvedBudget:
         return resolved if resolved is not None else 0
 
     # {
-    #   責務: [limits: 資源名ごとの使用上限を返す]
-    #   処理: [RESOURCE_NAMES順に、各上限を数値で並べる]
-    #   引数: [self: 解決済み予算] 戻り値: [dict[str, float]: 資源名から上限値]
+    #   "責務": "limits: 資源名ごとの使用上限を返す",
+    #   "処理": "RESOURCE_NAMES順に、各上限を数値で並べる",
+    #   "引数": "self: 解決済み予算",
+    #   "戻り値": "dict[str, float]: 資源名から上限値"
     # }
     def limits(self) -> dict[str, float]:
         return {
@@ -369,9 +377,8 @@ class ResolvedBudget:
 
 
 # {
-#   責務: [OperationCost: 操作1件の実測コストを持つ。Noneは未測定（未知）を表す]
-#   フィールド: [name: 操作の識別子, ram_bytes/vram_bytes: 必要量(0は使わない), cpu_percent/gpu_percent: 必要な割合,
-#     inference_p95_ms/queue_wait_ms: 時間, disk_write_bytes_per_s: 書込み量]
+#   "責務": "OperationCost: 操作1件の実測コストを持つ。Noneは未測定（未知）を表す",
+#   "フィールド": "name: 操作の識別子, ram_bytes/vram_bytes: 必要量(0は使わない), cpu_percent/gpu_percent: 必要な割合,     inference_p95_ms/queue_wait_ms: 時間, disk_write_bytes_per_s: 書込み量"
 # }
 @dataclass(frozen=True, slots=True)
 class OperationCost:
@@ -385,9 +392,11 @@ class OperationCost:
     disk_write_bytes_per_s: int | None = None
 
     # {
-    #   責務: [__post_init__: 操作名と測定値の型を検査する]
-    #   処理: [名前を識別子として検査し、数値はNone以外を有限・非負として検査する]
-    #   引数: [self: 測定値] 戻り値: [なし] エラー: [ValueError: 契約外の名前や値]
+    #   "責務": "__post_init__: 操作名と測定値の型を検査する",
+    #   "処理": "名前を識別子として検査し、数値はNone以外を有限・非負として検査する",
+    #   "引数": "self: 測定値",
+    #   "戻り値": [],
+    #   "エラー": "ValueError: 契約外の名前や値"
     # }
     def __post_init__(self) -> None:
         validate_identifier(self.name, "operation name")
@@ -406,11 +415,11 @@ class OperationCost:
 
 
 # {
-#   責務: [resolve_budget: Preset・上書き・hardwareから最終予算を決める]
-#   処理: [Presetの既定値を取り、上書きを検証して適用し、硬い上限へ丸めて診断に残す。VRAMが0か不明ならGPU学習を不可にする]
-#   引数: [preset: 選ぶPreset, host: hardware実測, overrides: 上書きの項目名と値（任意）]
-#   戻り値: [ResolvedBudget: 解決結果と根拠]
-#   エラー: [ValueError: 未知の上書き項目、契約外の値]
+#   "責務": "resolve_budget: Preset・上書き・hardwareから最終予算を決める",
+#   "処理": "Presetの既定値を取り、上書きを検証して適用し、硬い上限へ丸めて診断に残す。VRAMが0か不明ならGPU学習を不可にする",
+#   "引数": "preset: 選ぶPreset, host: hardware実測, overrides: 上書きの項目名と値（任意）",
+#   "戻り値": "ResolvedBudget: 解決結果と根拠",
+#   "エラー": "ValueError: 未知の上書き項目、契約外の値"
 # }
 def resolve_budget(
     preset: Preset,
@@ -448,9 +457,10 @@ def resolve_budget(
 
 
 # {
-#   責務: [_apply_hard_limits: OS強制・安全の硬い上限を予算へ適用する]
-#   処理: [資源量の下限と割合の上限を超えた値を上限へ丸め、丸めた項目を診断として返す]
-#   引数: [budget: 上書き後の予算] 戻り値: [tuple[ResourceBudget, tuple[str, ...]]: 丸め後の予算と診断]
+#   "責務": "_apply_hard_limits: OS強制・安全の硬い上限を予算へ適用する",
+#   "処理": "資源量の下限と割合の上限を超えた値を上限へ丸め、丸めた項目を診断として返す",
+#   "引数": "budget: 上書き後の予算",
+#   "戻り値": "tuple[ResourceBudget, tuple[str, ...]]: 丸め後の予算と診断"
 # }
 def _apply_hard_limits(
     budget: ResourceBudget,
@@ -498,10 +508,10 @@ def _apply_hard_limits(
 
 
 # {
-#   責務: [classify_operation: 操作の実測コストを予算と比べ、LIGHT・MODERATE・HEAVY・BLOCKEDのどれかに分類する]
-#   処理: [総量不明・GPU学習不可のVRAM使用・未測定のRAM/VRAMをBLOCKEDにする。上限超えはHEAVY。使用率が閾値を超えるとHEAVY/MODERATE。未測定の項目は最低MODERATE]
-#   引数: [cost: 操作の実測, resolved: 解決済み予算]
-#   戻り値: [OperationClass: 分類結果]
+#   "責務": "classify_operation: 操作の実測コストを予算と比べ、LIGHT・MODERATE・HEAVY・BLOCKEDのどれかに分類する",
+#   "処理": "総量不明・GPU学習不可のVRAM使用・未測定のRAM/VRAMをBLOCKEDにする。上限超えはHEAVY。使用率が閾値を超えるとHEAVY/MODERATE。未測定の項目は最低MODERATE",
+#   "引数": "cost: 操作の実測, resolved: 解決済み予算",
+#   "戻り値": "OperationClass: 分類結果"
 # }
 def classify_operation(cost: OperationCost, resolved: ResolvedBudget) -> OperationClass:
     if cost.ram_bytes is None or cost.vram_bytes is None:
@@ -553,11 +563,11 @@ def classify_operation(cost: OperationCost, resolved: ResolvedBudget) -> Operati
 
 
 # {
-#   責務: [dominant_bottleneck: 使用量が上限に最も近い資源を返す]
-#   処理: [資源名ごとに使用量÷上限を求め、1以上の中で最大のものを返す。上限0で使用中なら無限大として扱う]
-#   引数: [usage: 資源名から現在の使用量, resolved: 解決済み予算]
-#   戻り値: [str|None: 支配的な資源名。どれも上限未満ならNone]
-#   エラー: [ValueError: 未知の資源名]
+#   "責務": "dominant_bottleneck: 使用量が上限に最も近い資源を返す",
+#   "処理": "資源名ごとに使用量÷上限を求め、1以上の中で最大のものを返す。上限0で使用中なら無限大として扱う",
+#   "引数": "usage: 資源名から現在の使用量, resolved: 解決済み予算",
+#   "戻り値": "str|None: 支配的な資源名。どれも上限未満ならNone",
+#   "エラー": "ValueError: 未知の資源名"
 # }
 def dominant_bottleneck(
     usage: Mapping[str, float], resolved: ResolvedBudget
@@ -581,10 +591,10 @@ def dominant_bottleneck(
 
 
 # {
-#   責務: [apply_hysteresis: 圧迫状態を境界付近で振動させずに切り替える]
-#   処理: [未圧迫から入るのは値が上限以上のとき、圧迫から出るのは上限×(1-ヒステリシス)未満のときだけ]
-#   引数: [was_active: 直前の圧迫状態, value: 現在値, limit: 上限, hysteresis: 0以上0.5未満の割合]
-#   戻り値: [bool: 新しい圧迫状態]
+#   "責務": "apply_hysteresis: 圧迫状態を境界付近で振動させずに切り替える",
+#   "処理": "未圧迫から入るのは値が上限以上のとき、圧迫から出るのは上限×(1-ヒステリシス)未満のときだけ",
+#   "引数": "was_active: 直前の圧迫状態, value: 現在値, limit: 上限, hysteresis: 0以上0.5未満の割合",
+#   "戻り値": "bool: 新しい圧迫状態"
 # }
 def apply_hysteresis(
     was_active: bool, value: float, limit: float, hysteresis: float
@@ -595,8 +605,8 @@ def apply_hysteresis(
 
 
 # {
-#   責務: [LoadResult: 予算の読込結果と、既定値へ戻った理由を持つ]
-#   フィールド: [budget: 読込またはPreset既定の予算, source: file または default, reason: 固定語彙の理由]
+#   "責務": "LoadResult: 予算の読込結果と、既定値へ戻った理由を持つ",
+#   "フィールド": "budget: 読込またはPreset既定の予算, source: file または default, reason: 固定語彙の理由"
 # }
 @dataclass(frozen=True, slots=True)
 class LoadResult:
@@ -606,11 +616,11 @@ class LoadResult:
 
 
 # {
-#   責務: [save_budget: 予算を版付きJSONとして原子的に保存する]
-#   処理: [保存先と同じディレクトリの一時ファイルへ書き、公開する]
-#   引数: [path: 保存先, budget: 検証済みの予算]
-#   戻り値: [なし]
-#   エラー: [OSError: 保存できない, ValueError: 予算が契約外]
+#   "責務": "save_budget: 予算を版付きJSONとして原子的に保存する",
+#   "処理": "保存先と同じディレクトリの一時ファイルへ書き、公開する",
+#   "引数": "path: 保存先, budget: 検証済みの予算",
+#   "戻り値": [],
+#   "エラー": "OSError: 保存できない, ValueError: 予算が契約外"
 # }
 def save_budget(path: Path, budget: ResourceBudget) -> None:
     if not isinstance(budget, ResourceBudget):
@@ -626,10 +636,10 @@ def save_budget(path: Path, budget: ResourceBudget) -> None:
 
 
 # {
-#   責務: [load_budget: 保存済み予算を読み、検証できない場合は既定値へ戻す]
-#   処理: [無い・大きすぎる・壊れた・版違いのファイルは既定値(Auto)を返す。ファイルは書き換えない]
-#   引数: [path: 読込元]
-#   戻り値: [LoadResult: 予算・出所・理由]
+#   "責務": "load_budget: 保存済み予算を読み、検証できない場合は既定値へ戻す",
+#   "処理": "無い・大きすぎる・壊れた・版違いのファイルは既定値(Auto)を返す。ファイルは書き換えない",
+#   "引数": "path: 読込元",
+#   "戻り値": "LoadResult: 予算・出所・理由"
 # }
 def load_budget(path: Path) -> LoadResult:
     default = PRESET_BUDGETS[Preset.AUTO]
