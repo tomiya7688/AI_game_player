@@ -266546,7 +266546,7 @@
       "module": "tests.test_perception_stage",
       "path": "tests/test_perception_stage.py",
       "source_location": {
-        "end_line": 425,
+        "end_line": 426,
         "start_line": 1
       },
       "symbols": [
@@ -267195,8 +267195,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 421,
-            "start_line": 378
+            "end_line": 422,
+            "start_line": 379
           }
         },
         {
@@ -267218,8 +267218,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 390,
-            "start_line": 385
+            "end_line": 391,
+            "start_line": 386
           }
         },
         {
@@ -267241,8 +267241,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 421,
-            "start_line": 402
+            "end_line": 422,
+            "start_line": 403
           }
         }
       ]
