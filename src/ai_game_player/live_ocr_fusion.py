@@ -202,6 +202,14 @@ class SessionOcrFusionAdapter:
                 )
                 elements = tuple(self._pipeline.fuse_results(list(results)))
                 fallback_used = False
+                statuses = [
+                    OcrProviderStatus(
+                        item.provider, item.model, "skipped", item.fallback, 0
+                    )
+                    if item.fallback and item.state == "success"
+                    else item
+                    for item in statuses
+                ]
                 statuses.append(
                     OcrProviderStatus(
                         FUSION_STATUS_PROVIDER,
@@ -211,6 +219,7 @@ class SessionOcrFusionAdapter:
                         len(results),
                     )
                 )
+            ordered_results = sorted(results, key=lambda result: -result.confidence)
             if len(results) > self._config.max_results:
                 statuses.append(
                     OcrProviderStatus(
@@ -221,7 +230,7 @@ class SessionOcrFusionAdapter:
                         len(results),
                     )
                 )
-                results = tuple(results[: self._config.max_results])
+                results = tuple(ordered_results[: self._config.max_results])
             if len(elements) > self._config.max_results:
                 ordered = sorted(elements, key=lambda element: -element.confidence)
                 statuses.append(

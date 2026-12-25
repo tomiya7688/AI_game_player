@@ -5,8 +5,19 @@ from pathlib import Path
 from time import monotonic, perf_counter
 
 from ai_game_player.capture_region import CaptureRegion, CaptureRegionMode, PixelRect
+from ai_game_player.evidence_fusion import FusionPolicy
+from ai_game_player.fusion_context import (
+    ContributionAdapter,
+    FusionScope,
+    ocr_method_key,
+)
 from ai_game_player.frame_analyzer import FrameAnalyzer
-from ai_game_player.models import ActionDecision
+from ai_game_player.method_reliability import (
+    MethodReliabilityProfile,
+    MethodReliabilityTable,
+    TaskCategory,
+)
+from ai_game_player.models import ActionDecision, ScreenObservation
 from ai_game_player.pipeline import DecisionPipeline
 from ai_game_player.provider import RuleProvider
 from ai_game_player.live_ocr_fusion import (
@@ -436,6 +447,64 @@ class LiveObservationServiceFusionTests(unittest.TestCase):
 #   "責務": "融合の上限・提供元の失敗・上限超過の境界を試験する",
 #   "フィールド": {}
 # }
+class DownstreamReadTests(unittest.TestCase):
+    # {
+    #   "責務": "上限・期限の監査を含む融合結果を既存のContributionAdapterが読めることを試験する",
+    #   "フィールド": {}
+    # }
+    def test_capped_and_deadline_observations_are_read_by_the_contribution_adapter(
+        self,
+    ):
+        block = FIXTURE["agree"]
+        capped = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(
+                    OcrProviderConfig(provider_from_fixture(block)),
+                    OcrProviderConfig(provider_from_fixture(block, "secondary")),
+                ),
+                max_results=1,
+            )
+        )
+        self.addCleanup(capped.close)
+        report = fusion_adapter_for_report(
+            ("ocr_a", "model-a"), ("ocr_b", "model-b")
+        ).report(
+            observation_from_batch(capped.recognize_batch(make_frame(), "frame-1"))
+        )
+        self.assertIsNotNone(report)
+
+        deadline_block = FIXTURE["primary_empty_fallback"]
+        clock = iter([0.0, 1.0])
+        late = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(
+                    OcrProviderConfig(provider_from_fixture(deadline_block)),
+                    OcrProviderConfig(
+                        provider_from_fixture(deadline_block, "fallback"), fallback=True
+                    ),
+                ),
+                max_latency_ms=250.0,
+            ),
+            clock=lambda: next(clock),
+        )
+        self.addCleanup(late.close)
+        batch = late.recognize_batch(make_frame(), "frame-1")
+        report = fusion_adapter_for_report(
+            ("ocr_a", "model-a"), ("ocr_fallback", "model-f")
+        ).report(observation_from_batch(batch))
+        self.assertIsNotNone(report)
+        self.assertEqual(
+            {
+                status.provider: status.state
+                for status in batch.statuses
+                if status.provider == "ocr_fallback"
+            },
+            {"ocr_fallback": "skipped"},
+        )
+
+
 class LiveOcrFusionEdgeTests(unittest.TestCase):
     def test_result_limit_caps_raw_results_to_stay_within_downstream_input_limit(self):
         block = FIXTURE["same_text_other_box"]
@@ -642,14 +711,52 @@ class LiveObservationServiceFusionEdgeTests(unittest.TestCase):
                 LiveSource(), Path(directory), RecordingProvider()
             )
             decision = pipeline.run()
+            saved = "\n".join(
+                path.read_text(encoding="utf-8", errors="ignore")
+                for path in Path(directory).rglob("*")
+                if path.is_file()
+            )
 
         self.assertTrue(decision.action_id.startswith("ocr-"))
         fused = seen["observation"].features["ocr_candidates"]
         self.assertEqual(fused[0]["source"], "ocr_fusion:ocr_a+ocr_b")
+        frame_id = seen["observation"].features["capture_metadata"]["frame_id"]
         self.assertEqual(
             {item["frame_id"] for item in seen["observation"].features["ocr_results"]},
-            {seen["observation"].features["capture_metadata"]["frame_id"]},
+            {frame_id},
         )
+        self.assertIn(frame_id, saved)
+
+
+def fusion_adapter_for_report(*providers):
+    """融合結果を既存のContributionAdapterへ渡すための信頼度表を作る。"""
+    profiles = tuple(
+        MethodReliabilityProfile(
+            ocr_method_key(name, model, "default"), TaskCategory.TEXT, 0.8
+        )
+        for name, model in providers
+    )
+    return ContributionAdapter(
+        MethodReliabilityTable("table-1", profiles),
+        FusionPolicy("policy-1"),
+        lambda: FusionScope("game-a", "scene-a", 3, 7, 1000),
+    )
+
+
+def observation_from_batch(batch):
+    """FrameAnalyzerが作る形のfeaturesを、融合のOcrBatchから組み立てる。"""
+    return ScreenObservation(
+        "live",
+        FRAME_WIDTH,
+        FRAME_HEIGHT,
+        [item["text"] for item in batch.to_candidate_dicts()],
+        {
+            "ocr_results": [result.to_dict() for result in batch.results],
+            "ocr_candidates": batch.to_candidate_dicts(),
+            "ocr_provider_status": [status.to_dict() for status in batch.statuses],
+            "ocr_fallback_used": batch.fallback_used,
+        },
+    )
 
 
 # {

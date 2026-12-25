@@ -62,7 +62,8 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 
 - 提供元の例外: 既存の隔離により、その提供元だけ`error`になり、他の提供元の結果は使います。
 - 提供元が全部空: fallbackを実行します。fallbackも空なら、要素は空です。低信頼の結果を高信頼へ上げません。
-- 期限超過: 上の単一OCRへ戻します。
+- 期限超過: 上の単一OCRへ戻します。戻した時、fallbackの提供元の状態は`skipped`（結果は捨てた）にします。
+- 監査の項目（`provider="live_ocr_fusion"`）は、`fusion_context`が手法の数にも失敗にも数えません。未知の状態で`fusion_context`が例外にならないよう、この項目だけ読み飛ばします。
 - Frameの世代が変わった時（ウィンドウ変更・ROI変更による`source_generation`の変化、Scene変更時の呼び出し元の`reset`）: `LiveObservationService`が時間履歴を`reset`します。
 - Adapterを閉じた後の`recognize_batch`: `RuntimeError`を送出します。
 - `config`が不正（`mode`が不明、`fused`で提供元が0、提供元の`(name, model, preprocessing)`が重複、`max_results`や`max_latency_ms`が不正）: 生成時に`ValueError`を送出します。
@@ -73,11 +74,12 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 - `mode="fused"`の時は、初回のFrameでAdapterとAnalyzerを1回だけ作り、Service寿命で保持します。Frameごとに作り直しません。
 - 各Frameの前に`begin_frame(capture_frame_id)`を呼び、`analyze`の後に終了します。結果の`frame_id`は`capture_metadata`と一致します。
 - `source_generation`が前回と変わった時に`reset`します。
+- `reset_ocr_fusion_history()`は、呼び出し元がSceneの切替を知った時に時間履歴を捨てます。
 - `close()`は、producerの停止が成功した後にAdapterを`close`します。
 
 ## 受入条件ごとの試験
 
-試験は `tests/test_live_ocr_fusion.py`（26件）と既存の `test_observation_service.py`・`test_ocr_provider.py`・`test_frame_analyzer.py` の回帰、`test_fusion_context.py`を含む関連7ファイル（計78件）が通過しました。
+試験は `tests/test_live_ocr_fusion.py`（27件）と既存の `test_observation_service.py`・`test_ocr_provider.py`・`test_frame_analyzer.py` の回帰、`test_fusion_context.py`を含む関連7ファイル（計79件）が通過しました。
 
 | 受入条件 | 試験 | 結果 |
 | --- | --- | --- |
@@ -92,6 +94,7 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 | Frameサイズ変換（ROI） | `test_roi_local_boxes_are_mapped_back_to_the_capture_coordinates`（ROI内の(2,3)が(12,23)へ戻る） | 通過 |
 | Frameの同一性 | `test_frame_object_is_passed_to_provider_without_copy`（提供元が受けた物が元のFrameと同一object） | 通過 |
 | 結果がObservationまで届く | `test_fused_results_reach_observation_with_matching_frame_id` | 通過 |
+| 下流（`fusion_context`）が上限・期限の監査を読める | `test_capped_and_deadline_observations_are_read_by_the_contribution_adapter`（監査の項目は手法の数・失敗に数えない） | 通過 |
 | 結果がDecisionの候補まで届く | `test_decision_pipeline_receives_the_fused_candidate`（`DecisionPipeline.run()`の候補にfused sourceとframe_idが届く） | 通過 |
 
 ### 計測（合成Frame・50枚・同一出力源）
@@ -113,6 +116,6 @@ Depends-On: #405・#407・#509は閉じない（精度改善の比較は実数�
 - GUI・Headless既定Sessionからの構成（`perception_stage.py`がPR #1138で変更中のため触らない）。設定の供給元は次の作業。
 - 同期提供元を途中で止める事前のtimeoutは実装しない（スレッド化が必要になるため）。期限は実行後の判定。
 - 実ゲーム・実OCR言語データでの精度比較は未実施。合成の計測では融合の改善が出なかった。
-- Trace（Journal）へ書き出された後の内容は未確認。試験は`DecisionPipeline.run()`が受け取る候補・観測までを確認した。
+- Trace（Journal）の書式と件数は未確認。試験は`DecisionPipeline.run()`の後、保存先ディレクトリ内のファイルに`frame_id`が含まれることを確かめた。
 - 融合時のtracemalloc峰の増加の原因は未調査。
 - Remote OCR（#226）は使わない。
