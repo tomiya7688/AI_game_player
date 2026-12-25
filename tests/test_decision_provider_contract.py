@@ -25,6 +25,12 @@ from ai_game_player.decision_provider_contract import (
 from ai_game_player.models import ActionDecision
 
 
+# {
+#   "責務": "試験用の能力宣言を作る",
+#   "処理": ["指定された種類と能力で宣言を作る", "残りは非LLMの既定値にする"],
+#   "引数": {"kind": "Providerの種類", "provider_id": "Provider識別子", "probability": "確率分布の可否", "calibrated": "校正済み確信度の可否", "capabilities": "判断の種類"},
+#   "戻り値": {"ProviderCapability": "試験用の宣言"}
+# }
 def make_capability(
     kind: ProviderKind = ProviderKind.DETERMINISTIC,
     *,
@@ -35,12 +41,6 @@ def make_capability(
         {DecisionCapability.CANDIDATE_CHOICE}
     ),
 ) -> ProviderCapability:
-    # {
-    #   "責務": "試験用の能力宣言を作る",
-    #   "処理": ["指定された種類と能力で宣言を作る", "残りは非LLMの既定値にする"],
-    #   "引数": {"kind": "Providerの種類", "provider_id": "Provider識別子", "probability": "確率分布の可否", "calibrated": "校正済み確信度の可否", "capabilities": "判断の種類"},
-    #   "戻り値": {"ProviderCapability": "試験用の宣言"}
-    # }
     return ProviderCapability(
         provider_kind=kind,
         provider_id=provider_id,
@@ -55,13 +55,13 @@ def make_capability(
     )
 
 
+# {
+#   "責務": "試験用の判断要求を作る",
+#   "処理": ["候補3件・期限100msの既定要求を作る", "指定された項目だけ置き換える"],
+#   "引数": {"overrides": "置き換える要求の項目"},
+#   "戻り値": {"CandidateDecisionRequest": "試験用の要求"}
+# }
 def make_request(**overrides: object) -> CandidateDecisionRequest:
-    # {
-    #   "責務": "試験用の判断要求を作る",
-    #   "処理": ["候補3件・期限100msの既定要求を作る", "指定された項目だけ置き換える"],
-    #   "引数": {"overrides": "置き換える要求の項目"},
-    #   "戻り値": {"CandidateDecisionRequest": "試験用の要求"}
-    # }
     values: dict[str, object] = {
         "request_id": "req-1",
         "snapshot_id": "snap-1",
@@ -74,13 +74,13 @@ def make_request(**overrides: object) -> CandidateDecisionRequest:
     return CandidateDecisionRequest(**values)  # type: ignore[arg-type]
 
 
+# {
+#   "責務": "試験用の応答を作る",
+#   "処理": ["要求と一致する既定の応答を作る", "指定された項目だけ置き換える"],
+#   "引数": {"overrides": "置き換える応答の項目"},
+#   "戻り値": {"CandidateDecisionResult": "試験用の応答"}
+# }
 def make_result(**overrides: object) -> CandidateDecisionResult:
-    # {
-    #   "責務": "試験用の応答を作る",
-    #   "処理": ["要求と一致する既定の応答を作る", "指定された項目だけ置き換える"],
-    #   "引数": {"overrides": "置き換える応答の項目"},
-    #   "戻り値": {"CandidateDecisionResult": "試験用の応答"}
-    # }
     values: dict[str, object] = {
         "request_id": "req-1",
         "snapshot_id": "snap-1",
@@ -94,13 +94,13 @@ def make_result(**overrides: object) -> CandidateDecisionResult:
     return CandidateDecisionResult(**values)  # type: ignore[arg-type]
 
 
+# {
+#   "責務": "関数が指定の拒否コードで失敗することを確かめる",
+#   "処理": ["関数を実行する", "DecisionContractErrorのcodeを比べる"],
+#   "引数": {"code": "期待する拒否コード", "call": "実行する関数"},
+#   "戻り値": []
+# }
 def assert_code(code: str, call) -> None:
-    # {
-    #   "責務": "関数が指定の拒否コードで失敗することを確かめる",
-    #   "処理": ["関数を実行する", "DecisionContractErrorのcodeを比べる"],
-    #   "引数": {"code": "期待する拒否コード", "call": "実行する関数"},
-    #   "戻り値": []
-    # }
     with pytest.raises(DecisionContractError) as info:
         call()
     assert info.value.code == code

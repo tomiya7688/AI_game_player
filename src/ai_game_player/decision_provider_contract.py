@@ -100,15 +100,15 @@ class DecisionContractError(ValueError):
         self.message = message
 
 
+# {
+#   "責務": "文字列フィールドの型・空でないこと・長さを検査する",
+#   "処理": ["str型か確かめる", "空の扱いを確かめる", "上限文字数を超えないか確かめる"],
+#   "引数": {"name": "フィールド名", "value": "検査する値", "max_length": "上限文字数", "allow_empty": "空を許すか"},
+#   "戻り値": {"str": "検査に通った文字列"}
+# }
 def _require_text(
     name: str, value: object, max_length: int, *, allow_empty: bool = False
 ) -> str:
-    # {
-    #   "責務": "文字列フィールドの型・空でないこと・長さを検査する",
-    #   "処理": ["str型か確かめる", "空の扱いを確かめる", "上限文字数を超えないか確かめる"],
-    #   "引数": {"name": "フィールド名", "value": "検査する値", "max_length": "上限文字数", "allow_empty": "空を許すか"},
-    #   "戻り値": {"str": "検査に通った文字列"}
-    # }
     if not isinstance(value, str):
         raise DecisionContractError(
             "invalid_value", f"{name} は文字列である必要があります"
@@ -122,13 +122,13 @@ def _require_text(
     return value
 
 
+# {
+#   "責務": "数値フィールドが真偽値を含まない有限の数であることを検査する",
+#   "処理": ["真偽値を拒否する", "数値以外を拒否する", "NaNと無限大を拒否する"],
+#   "引数": {"name": "フィールド名", "value": "検査する値"},
+#   "戻り値": {"float": "検査に通った値"}
+# }
 def _require_number(name: str, value: object) -> float:
-    # {
-    #   "責務": "数値フィールドが真偽値を含まない有限の数であることを検査する",
-    #   "処理": ["真偽値を拒否する", "数値以外を拒否する", "NaNと無限大を拒否する"],
-    #   "引数": {"name": "フィールド名", "value": "検査する値"},
-    #   "戻り値": {"float": "検査に通った値"}
-    # }
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise DecisionContractError(
             "invalid_value", f"{name} は数値である必要があります"
@@ -141,13 +141,13 @@ def _require_number(name: str, value: object) -> float:
     return number
 
 
+# {
+#   "責務": "真偽値フィールドが本物の真偽値であることを検査する",
+#   "処理": ["bool型か確かめる"],
+#   "引数": {"name": "フィールド名", "value": "検査する値"},
+#   "戻り値": {"bool": "検査に通った値"}
+# }
 def _require_bool(name: str, value: object) -> bool:
-    # {
-    #   "責務": "真偽値フィールドが本物の真偽値であることを検査する",
-    #   "処理": ["bool型か確かめる"],
-    #   "引数": {"name": "フィールド名", "value": "検査する値"},
-    #   "戻り値": {"bool": "検査に通った値"}
-    # }
     if not isinstance(value, bool):
         raise DecisionContractError(
             "invalid_value", f"{name} は真偽値である必要があります"
@@ -155,13 +155,13 @@ def _require_bool(name: str, value: object) -> bool:
     return value
 
 
+# {
+#   "責務": "JSON辞書に既知の項目以外が無いことを確かめ、自由座標などの混入を境界で止める",
+#   "処理": ["既知でないキーを集める", "1件でもあれば拒否する"],
+#   "引数": {"data": "検査するJSON辞書", "allowed": "許可するキーの集合"},
+#   "戻り値": []
+# }
 def _check_known_keys(data: dict[str, Any], allowed: set[str]) -> None:
-    # {
-    #   "責務": "JSON辞書に既知の項目以外が無いことを確かめ、自由座標などの混入を境界で止める",
-    #   "処理": ["既知でないキーを集める", "1件でもあれば拒否する"],
-    #   "引数": {"data": "検査するJSON辞書", "allowed": "許可するキーの集合"},
-    #   "戻り値": []
-    # }
     unknown = sorted(set(data) - allowed)
     if unknown:
         raise DecisionContractError(
@@ -169,13 +169,13 @@ def _check_known_keys(data: dict[str, Any], allowed: set[str]) -> None:
         )
 
 
+# {
+#   "責務": "文字列または列挙の値を、指定の列挙へ変換する",
+#   "処理": ["既に列挙なら返す", "文字列として列挙に変換し、失敗なら拒否する"],
+#   "引数": {"enum_type": "変換先の列挙型", "value": "変換する値", "name": "フィールド名"},
+#   "戻り値": {"Enum": "変換後の列挙値"}
+# }
 def _to_enum(enum_type: type[Enum], value: object, name: str) -> Any:
-    # {
-    #   "責務": "文字列または列挙の値を、指定の列挙へ変換する",
-    #   "処理": ["既に列挙なら返す", "文字列として列挙に変換し、失敗なら拒否する"],
-    #   "引数": {"enum_type": "変換先の列挙型", "value": "変換する値", "name": "フィールド名"},
-    #   "戻り値": {"Enum": "変換後の列挙値"}
-    # }
     if isinstance(value, enum_type):
         return value
     try:
