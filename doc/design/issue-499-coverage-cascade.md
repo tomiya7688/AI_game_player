@@ -1,0 +1,101 @@
+# Issue #499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定）
+
+## 目的・状態
+
+- 目的: 軽量検出で高信頼の要素が1件でもあると画面全体の汎用検出を飛ばす欠陥を直す。既知のボタンだけが高信頼でも、未説明の領域（新しいダイアログ、未学習のボタン）があれば汎用検出を呼ぶ。
+- 状態: 実装中（設計は本書が正本）。
+- 最終確認日: 2026-12-25
+- 関連: Issue #499、#10（UI Cascade）、#493（Runtime wiring）、`src/ai_game_player/ui_recognition.py` の `UiDetectionPipeline.detect_batch()`
+
+## 欠陥
+
+`detect_batch()` の旧判定は次の1行だった。
+
+```python
+generic_used = not lightweight_elements or max(element.confidence for element in lightweight_elements) < self.known_threshold
+```
+
+高信頼の既知要素が1件でもあると、画面のどこに未知のUIがあっても汎用検出を呼ばない。#10の「未知UIでは汎用検出、既知UIだけ軽量化」に反する。
+
+## 範囲
+
+- 含む: `UiDetectionPipeline.detect_batch()` の呼出し判定、判定理由の記録、画面の粗い変化検出、既存試験の書換え、単体試験、計測。
+- 含まない: `perception_stage.py`、`safety_guard.py`、`pipeline.py`（別の未マージPRが変更中のため触らない）。ROI限定の汎用検出（providerはframe全体しか受け取らないため。残件）。
+- 含まない: シーン・行動のepochを自動で作る仕組み。呼出し側（#493の配線）が `UiAdmissionContext` で渡す。
+
+## 入出力
+
+- 入力: `detect_batch(frame, *, context: UiAdmissionContext | None = None)`。`context` を省略した場合は汎用検出を呼ぶ（安全側）。
+- `UiAdmissionContext`:
+  - `scene_epoch`: 現在の画面世代（呼出し側が決める文字列）
+  - `generic_epoch`: 前回の汎用検出を実行したときの世代（未実行なら `None`）
+  - `required_rois`: 説明が必要な領域（呼出し側が前回の汎用検出結果から作る）
+  - `reference_fingerprint`: 前回の汎用検出を実行したときの `fingerprint(frame)`
+- 出力: `UiDetectionBatch` に末尾の既定値付きフィールドを追加する。
+  - `admission_reason: str`（判定理由）
+  - `fingerprint: str | None`（今回の画面指紋。汎用検出を呼んだときだけ値を入れる。呼出し側はこれを次回の `reference_fingerprint` にする）
+- 既存フィールド（`elements`、`statuses`、`generic_used`）と `to_dict()` の既存キーは変えない。
+
+## 判定表
+
+上から順に評価し、最初に当てはまった行で決める。
+
+| 順 | 条件 | 結果 | `admission_reason` |
+|---|---|---|---|
+| 1 | `context` が `None` | 呼ぶ | `no_context` |
+| 2 | `generic_epoch` が `None` または `scene_epoch` と違う | 呼ぶ | `epoch_changed` |
+| 3 | 軽量providerに error がある | 呼ぶ（低信頼扱い） | `provider_error` |
+| 4 | `reference_fingerprint` が `None` | 呼ぶ | `no_reference` |
+| 5 | `required_rois` のどれかが、閾値以上の成功した軽量要素とIoU一致していない | 呼ぶ | `unexplained_roi` |
+| 6 | 説明済み領域の外側で、グリッド輝度が参照と閾値を超えて違う | 呼ぶ | `outside_change` |
+| 7 | 上のどれにも当てはまらない | 省略 | `explained` |
+
+- 閾値（`known_threshold`）未満の要素は「説明」に数えない。
+- 閾値以上の要素は、`required_rois` を説明する根拠になる。
+- 説明済み領域は、閾値以上の軽量要素のbbox。
+
+## 画面指紋（変化検出）
+
+- 画面を `GRID × GRID`（既定 8×8）に分け、各セル中心の1画素の輝度（BGRA から `(R*299+G*587+B*114)//1000`）を取る。
+- 6番の判定では、セル中心が説明済み領域の外にあるセルだけを比べる。差が `CHANGE_TOLERANCE`（既定 24、0〜255）を超えるセルが1つでもあれば呼ぶ。
+- 制約: セルごとに1画素しか見ない。1セルより小さい overlay は見逃す可能性がある（既知の制約。残件に書く）。
+
+## 旧挙動との差
+
+- 既定（`context` 無し）は常に汎用検出を呼ぶ。これまでは高信頼の既知要素があれば省略していた。`perception_stage.py` は `context` を渡さないため、実運用の汎用検出呼出しは増える。省略の効果は #493 の配線で `context` を渡すまで出ない。
+- 既存試験 `test_known_ui_skips_generic_detector` は、既知要素が1件あれば省略する旧挙動を検証していた。この挙動が #499 の欠陥そのものなので、削除せず `context`（同じ世代、`required_rois` 説明済み、指紋一致）を渡す形に書き換えた。
+
+## テスト（完了条件との対応）
+
+| 完了条件 | 試験 |
+|---|---|
+| 既知が1件あっても未説明の新規UIで汎用検出を呼ぶ | mixed known/unknown dialog（既知ボタン＋別位置の新規ダイアログ） |
+| 世代・epoch・coverageで判定する | epoch変化、required_rois未説明、指紋一致時の省略 |
+| 説明済みなら高価な検出を省略できる | 同世代・説明済み・指紋一致で呼び出し回数0 |
+| 低信頼・出所不明で未知領域を硬く除外しない | provider error で呼ぶ、閾値未満の要素は説明に数えない |
+| mixed / overlay / scene change / false-high-confidence | 各 fixture を1つずつ（overlay: 説明済み外の変化、scene change: epoch変化、false-high: 高信頼だがbboxが別位置） |
+| Provider timeout/unsupported と Safety の区別 | error ステータスは `provider_error` として呼ぶ理由にだけ使い、Safety側の処理は変えない |
+
+## 計測（完了条件6）
+
+- 方式: 旧 max-confidence、常時汎用、新方式（context あり）の3つ。
+- 指標: 汎用検出の呼出し回数、見逃し率（`UiTransferEvaluator` の recall）、p50/p95（`perf_counter`、各方式 N 回）。
+- 数値は `doc/design/issue-499-coverage-cascade.md` の「計測結果」節に、条件（フレームサイズ、N、汎用provider）と一緒に書く。
+- 実ゲーム画面での数値は未確認。fake provider の数値は方策の上乗せ時間として読む。
+
+## 代替案
+
+- 画面全体の面積カバー率で判定する案: ゲーム画面は大半がUIではないため、省略がほぼ起きない。不採用。
+- 軽量検出の信頼度を上げて閾値を調整する案: 未知UIの見逃しは閾値では直らない。不採用。
+- 毎回汎用検出を呼ぶ案: 安全だがコストが増える。既定として採用（`context` 無し時）。
+
+## 残件
+
+- ROI限定の汎用検出（provider Protocol の変更が必要）。
+- 呼出し側（#493）で `UiAdmissionContext` を組み立てる配線。
+- 1画素サンプリングの限界（小さな overlay の見逃し）。
+- 実ゲーム画面でのカバレッジ・見逃し率の測定。
+
+## 計測結果
+
+（実装後に追記する）
