@@ -67,6 +67,10 @@ def click(label: str, action_id: str = "target") -> ActionCandidate:
     return ActionCandidate(action_id, "click", label, 50, 40, 0.95)
 
 
+# {
+#   "責務": "SemanticRiskTest: 意味リスクの分類と安全側の下限を確かめる",
+#   "フィールド": ["evaluator: 既定の評価器", "observation: 試験用の画面"]
+# }
 class SemanticRiskTest(unittest.TestCase):
     # {
     #   "責務": "setUp: 既定の評価器と画面を用意する",

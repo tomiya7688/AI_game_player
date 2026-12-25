@@ -75,20 +75,18 @@ class SafetyEvidence:
 
 @dataclass(frozen=True)
 # {
-#   責務: [
-#     SafetyEvaluationContext: 操作が危険かを調べるため、ゲーム目標・操作後の予測・候補選択の検査結果を評価器へ渡す
-#   ]
-#   フィールド: [
-#     current_goal: 今回のプレイで最後に達成したいゲーム内の目的。危険を伴う操作が目的に必要かを評価器が判断する
-#     short_term_goal: 次の数手で達成したい中間目的。最終目的だけでは操作の意図を決められない場合に使う
-#     expected_effect_consistent: 操作後に観測した変化が、操作前に予測した変化と一致したか。未実行ならNone
-#     utility_score: 候補が目的を進める見込みを-1から1で表す。-1は妨げる、0は影響なし、1は大きく進める
-#     utility_confidence: utility_scoreの根拠の強さを0から1で表す。0は根拠なし、1は強い根拠がある
-#     target_scope_hint: 操作の影響範囲の予測。localは画面の一部、gameはゲーム内、sessionは今回の実行、systemはOS全体
-#     reversible_hint: 操作前の状態へ戻せる見込み。判断できない場合はNone
-#     decision_reliability: 候補が許可一覧に含まれ、現在画面と理由に食い違いがないかを別の検査器が調べた結果
-#     expected_effect: 操作で起きると予測した効果の説明。危険句があれば独立した根拠にする
-#     risk_signals: 既知UI・Scene・ゲームProfile・過去Outcomeなどの型を持つ危険Evidence
+#   "責務": "SafetyEvaluationContext: 操作の危険を調べるための目標・予測・検査結果・構造化Evidenceを評価器へ渡す",
+#   "フィールド": [
+#     "current_goal: 今回のプレイの最終目的",
+#     "short_term_goal: 次の数手の中間目的",
+#     "expected_effect_consistent: 観測した変化が予測と一致したか。未実行ならNone",
+#     "utility_score: 目的を進める見込み（-1から1）",
+#     "utility_confidence: utility_scoreの根拠の強さ（0から1）",
+#     "target_scope_hint: 影響範囲の予測（local、game、session、system）",
+#     "reversible_hint: 元へ戻せる見込み。不明ならNone",
+#     "decision_reliability: 別の検査器による候補選択の検査結果",
+#     "expected_effect: 予測した効果の説明。危険句は独立した根拠になる",
+#     "risk_signals: 既知UI・Scene・ゲームProfile・過去Outcomeなどの危険Evidence"
 #   ]
 # }
 class SafetyEvaluationContext:
@@ -224,32 +222,31 @@ class ActionSafetyResult:
 
 
 # {
-#   責務: [
-#     ActionSafetyEvaluator: 選択された操作が画面範囲・ゲーム目的・既知の危険条件に反しないか実行前に判定する
-#   ]
-#   フィールド: [
-#     suspicious_threshold: risk_scoreがこの値以上なら注意対象としてSUSPICIOUS判定にする境界
-#     high_risk_threshold: risk_scoreがこの値以上なら高リスクとして追加確認を求める境界
-#     semantic_adapter: 言語辞書と構造化Evidenceから意味上の危険を分類する変換器
-#   ]
-#   処理: [
-#     1: 操作種別、画面内座標、対象範囲、目的との整合、予測した効果を規則で検査する
-#     2: 実行禁止・追加確認・既知の危険なしのいずれかと、その根拠を返す
-#     3: 操作の危険度と候補選択の信頼性を別の記録として保つ
-#   ]
-#   補足: [
-#     ここでは危険度を評価する。実際の入力送信を最後に遮断する安全装置の代わりにはならない
+#   "責務": "ActionSafetyEvaluator: 選ばれた操作が画面範囲・目的・危険条件に反しないか実行前に判定する。最後の遮断装置の代わりではない",
+#   "フィールド": [
+#     "suspicious_threshold: SUSPICIOUSにする危険点数の境界",
+#     "high_risk_threshold: 高リスクとして追加確認を求める境界",
+#     "semantic_adapter: 意味上の危険を分類する変換器"
 #   ]
 # }
 class ActionSafetyEvaluator:
     SUPPORTED_KINDS = frozenset({"click", "double_click", "key", "wait"})
 
     # {
-    #   責務: [__init__: 注意判定と高リスク判定の点数の境界と、意味リスクの分類器を設定する]
-    #   処理: [境界を検証し、分類器が未指定なら同梱辞書の分類器を作る]
-    #   引数: [suspicious_threshold: SUSPICIOUS判定を始める危険点数, high_risk_threshold: 高リスクとして追加確認を強める点数, semantic_adapter: 意味リスクの分類器]
-    #   戻り値: []
-    #   エラー: [ValueError: 0から1の範囲外、または注意境界が高リスク境界を超える場合]
+    #   "責務": "__init__: 危険点数の境界と意味リスクの分類器を設定する",
+    #   "処理": [
+    #     "境界を検証する",
+    #     "分類器が未指定なら同梱辞書の分類器を作る"
+    #   ],
+    #   "引数": [
+    #     "suspicious_threshold: SUSPICIOUSを始める点数",
+    #     "high_risk_threshold: 高リスクの点数",
+    #     "semantic_adapter: 意味リスクの分類器"
+    #   ],
+    #   "戻り値": [],
+    #   "エラー": [
+    #     "ValueError: 境界が範囲外または順序が逆の場合"
+    #   ]
     # }
     def __init__(
         self,
@@ -266,21 +263,19 @@ class ActionSafetyEvaluator:
         self.semantic_adapter = semantic_adapter or SemanticRiskAdapter()
 
     # {
-    #   責務: [
-    #     evaluate: 画面上で選ばれた操作候補を検査し、安全判定と追加確認事項を返す
-    #   ]
-    #   処理: [
-    #     1: クリック位置や範囲が現在の画面内か確認し、辞書と構造化Evidenceで意味上の危険を分類する。判定できないclickは追加確認にする
-    #     2: ゲーム目標と予測効果に照らして追加確認の要否を決める
-    #     3: 危険度の根拠と、上流で行った候補選択検査を別項目として結果に残す
-    #   ]
-    #   引数: [
-    #     observation: 操作位置が画面内か検証するための現在画面と幅・高さ
-    #     candidate: 種類、対象座標、説明、認識確信度を持つ今回の操作候補
-    #     context: 現在のゲーム目標、予測効果、候補選択の検査記録。省略時は未評価として扱う
-    #   ]
-    #   戻り値: [
-    #     ActionSafetyResult: SAFE・SUSPICIOUS・BLOCKの判定、点数、根拠、必要な追加確認
+    #   "責務": "evaluate: 操作候補を検査し、安全判定と追加確認事項を返す",
+    #   "処理": [
+    #     "座標・操作種別・危険フラグを検査する",
+    #     "辞書と構造化Evidenceで意味上の危険を分類し、判定できないclickは追加確認にする",
+    #     "目標と予測効果に照らして根拠と確認事項を結果に残す"
+    #   ],
+    #   "引数": [
+    #     "observation: 現在の画面",
+    #     "candidate: 今回の操作候補",
+    #     "context: 目標・予測効果・構造化Evidence。省略時は未評価"
+    #   ],
+    #   "戻り値": [
+    #     "ActionSafetyResult: 判定、点数、根拠、追加確認"
     #   ]
     # }
     def evaluate(
@@ -590,10 +585,16 @@ class ActionSafetyAuditLog:
         self.event_adapter = event_adapter
 
     # {
-    #   責務: [append_evaluation: 操作を送る前に行った危険度判定を、その判定に使った画面とともに保存する]
-    #   処理: [評価結果・目標・画面観測IDを1件の記録へまとめる]
-    #   引数: [result: ActionSafetyEvaluatorが返した危険度判定, snapshot_id: 判断に使った画面観測ID, goal: 判断元へ渡した目標]
-    #   戻り値: []
+    #   "責務": "append_evaluation: 入力前の危険度判定を、使った画面とともに保存する",
+    #   "処理": [
+    #     "評価結果・目標・画面観測IDを1件の記録にまとめる"
+    #   ],
+    #   "引数": [
+    #     "result: 危険度判定",
+    #     "snapshot_id: 画面観測ID",
+    #     "goal: 判断元へ渡した目標"
+    #   ],
+    #   "戻り値": []
     # }
     def append_evaluation(
         self, result: ActionSafetyResult, *, snapshot_id: str = "", goal: str = ""
@@ -631,11 +632,20 @@ class ActionSafetyAuditLog:
         )
 
     # {
-    #   責務: [append_outcome: 入力後に観測したゲーム結果を、入力前の危険度判定へ関連付ける]
-    #   処理: [結果区分・確信度・観測根拠を検証し、実行後の結果として追記する]
-    #   引数: [assessment_id: 結果の対象となる危険度判定ID, status: successは成功、failureは失敗、ongoingは進行中、unknownは不明, confidence: 結果判定の確信度, evidence: statusを支持する観測内容]
-    #   戻り値: []
-    #   エラー: [ValueError: ID・status・confidenceが契約を満たさない場合]
+    #   "責務": "append_outcome: 入力後のゲーム結果を入力前の危険度判定へ関連付ける",
+    #   "処理": [
+    #     "結果区分と確信度を検証して追記する"
+    #   ],
+    #   "引数": [
+    #     "assessment_id: 危険度判定ID",
+    #     "status: success、failure、ongoing、unknownのいずれか",
+    #     "confidence: 結果判定の確信度",
+    #     "evidence: 観測内容"
+    #   ],
+    #   "戻り値": [],
+    #   "エラー": [
+    #     "ValueError: ID・status・confidenceが不正な場合"
+    #   ]
     # }
     def append_outcome(
         self, assessment_id: str, status: str, confidence: float, evidence: str = ""
