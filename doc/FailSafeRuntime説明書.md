@@ -83,7 +83,7 @@ Observationは既定2秒で失効する。Pipelineが実際にsourceからObserv
 
 `record_observation()` は有限正数と既存の未来許容条件を検査し、不正時は受理済み時刻を変更せずRecoveryへ移します。外部watchdogもlease fileの期限と観測時刻の非有限・非数値を拒否し、`invalid_lease_timestamp` として期限を0へ失効させます。これはPython互換Runtimeの防御で、Rustの安全停止（#667）やNative ABIの新たな実装証拠ではありません。
 
-時計は既存の `time.time()` と同じ秒基準で、有限の現在時刻を返すtrusted providerを前提とします。任意に壊れたclock callback全体、壁時計の大幅な逆行、他のID/sequence/ledger objectの包括的schema再設計は今回の成果物に含めません。入力なしの実Runtimeで、1000秒の観測→1003秒のheartbeat後も正常設定はstale拒否、NaN設定は構築時拒否、NaN commandは不受理のまま正常commandを受理できることを回帰確認します。実OS入力・Windows watchdog連携は対応CIで検証します。
+時計はOS起動起点の `fail_safe_clock()` の秒基準で、壁時計の変更に左右されません（[Issue #1159の設計](design/issue-1159-lease-monotonic.md)）。有限の現在時刻を返すtrusted providerを前提とします。任意に壊れたclock callback全体、他のID/sequence/ledger objectの包括的schema再設計は今回の成果物に含めません。入力なしの実Runtimeで、1000秒の観測→1003秒のheartbeat後も正常設定はstale拒否、NaN設定は構築時拒否、NaN commandは不受理のまま正常commandを受理できることを回帰確認します。実OS入力・Windows watchdog連携は対応CIで検証します。
 
 ## Command contract
 

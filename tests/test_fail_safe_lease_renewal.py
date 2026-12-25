@@ -400,10 +400,9 @@ class WatchdogRaceTests(unittest.TestCase):
         self.assertGreater(reads["n"], 3)
 
     def test_runtime_does_not_resume_after_watchdog_wrote_expiry(self):
-        import time
 
         with tempfile.TemporaryDirectory() as directory:
-            clock = FakeClock(time.time() - 10.0)
+            clock = FakeClock(runtime_module.fail_safe_clock() - 10.0)
             runtime = FailSafeRuntime(
                 Path(directory), clock=clock, external_watchdog=False
             )

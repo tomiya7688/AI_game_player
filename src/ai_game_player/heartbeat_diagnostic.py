@@ -45,7 +45,7 @@ def _sample_monotonic_ns() -> int:
 #   責務: [_Entry: 一heartbeatの固定長診断と完了状態を所有する]
 #   フィールド: [sequence: 有界連番, phase/result: 固定enum語彙, clock_invalid: 診断値不正,
 #     *_mono_ns: 同一processの処理時刻または未計測None,
-#     renewal_unix_seconds/lease_expires_unix_seconds: 既存renewが取得したUnix秒の複製,
+#     renewal_unix_seconds/lease_expires_unix_seconds: 既存renewが取得したauthority時計の秒の複製（項目名は互換のため維持。値はOS起動起点で、Unix秒ではない）,
 #     _last_ns/_done: 診断内の後退検査と二重完了防止。authorityやStopを変更しない]
 # }
 @dataclass(slots=True)
