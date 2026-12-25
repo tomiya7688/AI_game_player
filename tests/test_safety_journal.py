@@ -17,64 +17,64 @@ from ai_game_player.safety_guard import (
 
 
 # {
-#   責務: [RecordingSink: 追記された判定のevent typeと項目を記録する偽のJournal]
-#   フィールド: [calls: 追記呼出しの一覧]
+#   "責務": "RecordingSink: 追記された判定のevent typeと項目を記録する偽のJournal",
+#   "フィールド": "calls: 追記呼出しの一覧"
 # }
 class RecordingSink:
     # {
-    #   責務: [__init__: 空の記録領域を作る]
-    #   処理: [calls を空リストにする]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "__init__: 空の記録領域を作る"
+    #   "処理": "calls を空リストにする"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, object]]] = []
 
     # {
-    #   責務: [append: 追記呼出しを記録する]
-    #   処理: [event_typeと項目を calls へ追加する]
-    #   引数: [event_type: 追記するevent種別, kwargs: envelope項目]
-    #   戻り値: [None: 記録のみ]
+    #   "責務": "append: 追記呼出しを記録する"
+    #   "処理": "event_typeと項目を calls へ追加する"
+    #   "引数": "event_type: 追記するevent種別, kwargs: envelope項目"
+    #   "戻り値": "None: 記録のみ"
     # }
     def append(self, event_type: str, **kwargs: object) -> None:
         self.calls.append((event_type, kwargs))
 
 
 # {
-#   責務: [FailingSink: 追記のたびに例外を投げ、Journal障害を再現する偽のJournal]
-#   フィールド: [error: 投げる例外]
+#   "責務": "FailingSink: 追記のたびに例外を投げ、Journal障害を再現する偽のJournal",
+#   "フィールド": "error: 投げる例外"
 # }
 class FailingSink:
     # {
-    #   責務: [__init__: 投げる例外を保持する]
-    #   処理: [errorを保存する]
-    #   引数: [error: append時に投げる例外]
-    #   戻り値: []
+    #   "責務": "__init__: 投げる例外を保持する"
+    #   "処理": "errorを保存する"
+    #   "引数": "error: append時に投げる例外"
+    #   "戻り値": ""
     # }
     def __init__(self, error: Exception) -> None:
         self.error = error
 
     # {
-    #   責務: [append: Journal障害として例外を投げる]
-    #   処理: [保持した例外をそのまま送出する]
-    #   引数: [event_type: 追記種別, kwargs: 追記項目]
-    #   戻り値: []
-    #   エラー: [Exception: 保持した例外]
+    #   "責務": "append: Journal障害として例外を投げる"
+    #   "処理": "保持した例外をそのまま送出する"
+    #   "引数": "event_type: 追記種別, kwargs: 追記項目"
+    #   "戻り値": ""
+    #   "エラー": "Exception: 保持した例外"
     # }
     def append(self, event_type: str, **kwargs: object) -> None:
         raise self.error
 
 
 # {
-#   責務: [SafetyJournalTest: 拒否・許可の判定をSession Journalへ相関付けて記録する挙動を検証する]
+#   "責務": "SafetyJournalTest: 拒否・許可の判定をSession Journalへ相関付けて記録する挙動を検証する"
 #   フィールド: なし
 # }
 class SafetyJournalTest(unittest.TestCase):
     # {
-    #   責務: [_guard: 対象窓を要求しない決定論的なSafetyGuardを作る]
-    #   処理: [require_targetを外した設定でSafetyGuardを作り、logだけ差し替える]
-    #   引数: [log: 判定の保存先]
-    #   戻り値: [SafetyGuard: 検証用のguard]
+    #   "責務": "_guard: 対象窓を要求しない決定論的なSafetyGuardを作る"
+    #   "処理": "require_targetを外した設定でSafetyGuardを作り、logだけ差し替える"
+    #   "引数": "log: 判定の保存先"
+    #   "戻り値": "SafetyGuard: 検証用のguard"
     # }
     def _guard(self, log: SafetyLog) -> SafetyGuard:
         config = SafetyGuardConfig(require_target=False, require_foreground=False)
@@ -83,10 +83,10 @@ class SafetyJournalTest(unittest.TestCase):
         )
 
     # {
-    #   責務: [test_journal_failure_keeps_allow_and_block: Journal追記が失敗しても許可と拒否の結果が変わらないことを確かめる]
-    #   処理: [同じ候補を失敗Journal付きと無しのguardで判定し、結果を比べて失敗件数を確かめる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_journal_failure_keeps_allow_and_block: Journal追記が失敗しても許可と拒否の結果が変わらないことを確かめる"
+    #   "処理": "同じ候補を失敗Journal付きと無しのguardで判定し、結果を比べて失敗件数を確かめる"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def test_journal_failure_keeps_allow_and_block(self) -> None:
         for error in (OSError("disk full"), EventJournalClosedError("closed")):
@@ -106,10 +106,10 @@ class SafetyJournalTest(unittest.TestCase):
             self.assertEqual(failing_log.last_journal_error, type(error).__name__)
 
     # {
-    #   責務: [test_one_event_per_check_with_correlation: 1回の判定につき1件だけ相関付きで追記されることを確かめる]
-    #   処理: [束縛した相関情報の中で2回判定し、追記件数と項目を確かめる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_one_event_per_check_with_correlation: 1回の判定につき1件だけ相関付きで追記されることを確かめる"
+    #   "処理": "束縛した相関情報の中で2回判定し、追記件数と項目を確かめる"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def test_one_event_per_check_with_correlation(self) -> None:
         sink = RecordingSink()
@@ -129,10 +129,10 @@ class SafetyJournalTest(unittest.TestCase):
         self.assertEqual(sink.calls[1][1]["payload"]["code"], "invalid_action")
 
     # {
-    #   責務: [test_payload_excludes_coordinates_and_truncates_reason: 座標を記録せず理由文を上限で切ることを確かめる]
-    #   処理: [長い理由を持つ判定を記録し、payloadのキーと理由の長さを確かめる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_payload_excludes_coordinates_and_truncates_reason: 座標を記録せず理由文を上限で切ることを確かめる"
+    #   "処理": "長い理由を持つ判定を記録し、payloadのキーと理由の長さを確かめる"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def test_payload_excludes_coordinates_and_truncates_reason(self) -> None:
         sink = RecordingSink()
@@ -152,10 +152,10 @@ class SafetyJournalTest(unittest.TestCase):
         self.assertEqual(len(recorded["reason"]), 200)
 
     # {
-    #   責務: [test_real_journal_appends_and_legacy_jsonl_unchanged: 実Journalへの追記と従来JSONLの内容が変わらないことを確かめる]
-    #   処理: [同じ判定を従来のみとJournal付きで記録し、JSONLが同一でJournalの連番が1増えることを確かめる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_real_journal_appends_and_legacy_jsonl_unchanged: 実Journalへの追記と従来JSONLの内容が変わらないことを確かめる"
+    #   "処理": "同じ判定を従来のみとJournal付きで記録し、JSONLが同一でJournalの連番が1増えることを確かめる"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def test_real_journal_appends_and_legacy_jsonl_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -176,10 +176,10 @@ class SafetyJournalTest(unittest.TestCase):
             )
 
     # {
-    #   責務: [test_executor_passes_journal_to_default_log: ActionExecutorが指定されたJournalを既定のSafetyLogへ渡すことを確かめる]
-    #   処理: [dry-runのExecutorへ偽Journalを渡して許可された候補を実行し、1件追記されることを確かめる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_executor_passes_journal_to_default_log: ActionExecutorが指定されたJournalを既定のSafetyLogへ渡すことを確かめる"
+    #   "処理": "dry-runのExecutorへ偽Journalを渡して許可された候補を実行し、1件追記されることを確かめる"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def test_executor_passes_journal_to_default_log(self) -> None:
         sink = RecordingSink()
@@ -189,10 +189,10 @@ class SafetyJournalTest(unittest.TestCase):
         self.assertEqual(len(sink.calls), 1)
 
     # {
-    #   責務: [test_blocked_action_still_raises_without_dispatch: 拒否時にExecutorが例外を投げ入力を送らないことを確かめる]
-    #   処理: [失敗するJournal付きExecutorで拒否候補を実行し、RuntimeErrorになることを確かめる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_blocked_action_still_raises_without_dispatch: 拒否時にExecutorが例外を投げ入力を送らないことを確かめる"
+    #   "処理": "失敗するJournal付きExecutorで拒否候補を実行し、RuntimeErrorになることを確かめる"
+    #   "引数": ""
+    #   "戻り値": ""
     # }
     def test_blocked_action_still_raises_without_dispatch(self) -> None:
         class Live:

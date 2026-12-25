@@ -131,20 +131,26 @@ class SafetyEvent:
 
 
 # {
-#   責務: [SafetyJournalSink: SafetyGuard判定をSession Journalへ追記できる最小の契約を表す]
-#   処理: [append: 判定のevent typeとenvelope項目を受け取り、追記したeventを返す]
-#   引数: [なし]
-#   戻り値: [なし]
+#   "責務": "SafetyJournalSink: SafetyGuard判定をSession Journalへ追記できる最小の契約を表す",
+#   "処理": "append: 判定のevent typeとenvelope項目を受け取り、追記したeventを返す",
+#   "引数": "なし",
+#   "戻り値": "なし"
 # }
 class SafetyJournalSink(Protocol):
+    # {
+    #   "責務": "append: 判定1件をJournalへ追記する契約を表す",
+    #   "処理": "event typeと項目を受け取り、追記結果を返す",
+    #   "引数": "event_type: 追記種別, kwargs: envelope項目",
+    #   "戻り値": "追記結果"
+    # }
     def append(self, event_type: str, **kwargs: Any) -> Any: ...
 
 
 # {
-#   責務: [_SAFETY_CORRELATION: 判断中のsnapshot・assessmentの相関情報を現在の呼出し文脈だけに束縛する]
-#   処理: [safety_correlation_scopeがmappingを設定し、終了時に必ず元へ戻す]
-#   引数: [なし]
-#   戻り値: [なし]
+#   "責務": "_SAFETY_CORRELATION: 判断中のsnapshot・assessmentの相関情報を現在の呼出し文脈だけに束縛する",
+#   "処理": "safety_correlation_scopeがmappingを設定し、終了時に必ず元へ戻す",
+#   "引数": "なし",
+#   "戻り値": "なし"
 # }
 _SAFETY_CORRELATION: contextvars.ContextVar[Mapping[str, str] | None] = (
     contextvars.ContextVar("kadoka_safety_correlation", default=None)
@@ -154,10 +160,10 @@ SAFETY_JOURNAL_REASON_LIMIT = 200
 
 
 # {
-#   責務: [safety_correlation_scope: Executor呼出しの間だけSafetyGuard判定へ相関IDを渡す]
-#   処理: [contextvarへmappingを設定してyieldし、終了時に直前の値へ戻す]
-#   引数: [correlation: snapshot_id・assessment_idなどの相関情報。Noneなら束縛しない]
-#   戻り値: [Iterator[None]: with文で使う文脈]
+#   "責務": "safety_correlation_scope: Executor呼出しの間だけSafetyGuard判定へ相関IDを渡す",
+#   "処理": "contextvarへmappingを設定してyieldし、終了時に直前の値へ戻す",
+#   "引数": "correlation: snapshot_id・assessment_idなどの相関情報。Noneなら束縛しない",
+#   "戻り値": "Iterator[None]: with文で使う文脈"
 # }
 @contextmanager
 def safety_correlation_scope(correlation: Mapping[str, str] | None) -> Iterator[None]:
@@ -170,10 +176,10 @@ def safety_correlation_scope(correlation: Mapping[str, str] | None) -> Iterator[
 
 class SafetyLog:
     # {
-    #   責務: [SafetyLog: 判定を従来のメモリ・JSONLに保存し、任意でSession Journalへも追記する]
-    #   処理: [pathとjournalを保持し、journal追記の失敗件数を数える]
-    #   引数: [path: 従来のJSONL保存先, journal: 任意のSession Journal追記先]
-    #   戻り値: []
+    #   "責務": "SafetyLog: 判定を従来のメモリ・JSONLに保存し、任意でSession Journalへも追記する"
+    #   "処理": "pathとjournalを保持し、journal追記の失敗件数を数える"
+    #   "引数": "path: 従来のJSONL保存先, journal: 任意のSession Journal追記先"
+    #   "戻り値": ""
     # }
     def __init__(
         self, path: Path | None = None, *, journal: SafetyJournalSink | None = None
@@ -186,12 +192,12 @@ class SafetyLog:
         self._lock = threading.Lock()
 
     # {
-    #   責務: [append: 判定を従来どおり保存し、Journalが設定されていれば1件追記する]
-    #   処理: [メモリとJSONLへ書いたあと、Journal追記をtry内で行い、失敗は件数と例外型名だけに残す]
-    #   引数: [event: 1回のguard判定]
-    #   戻り値: []
-    #   エラー: [OSError: 従来のJSONL書込みに失敗した場合（従来どおり上へ投げる）]
-    #   副作用: [Journal追記に失敗しても判定は変えず、journal_failuresを増やす]
+    #   "責務": "append: 判定を従来どおり保存し、Journalが設定されていれば1件追記する"
+    #   "処理": "メモリとJSONLへ書いたあと、Journal追記をtry内で行い、失敗は件数と例外型名だけに残す"
+    #   "引数": "event: 1回のguard判定"
+    #   "戻り値": ""
+    #   "エラー": "OSError: 従来のJSONL書込みに失敗した場合（従来どおり上へ投げる）"
+    #   "副作用": "Journal追記に失敗しても判定は変えず、journal_failuresを増やす"
     # }
     def append(self, event: SafetyEvent) -> None:
         with self._lock:
@@ -207,11 +213,11 @@ class SafetyLog:
                 self._append_journal(event)
 
     # {
-    #   責務: [_append_journal: 判定1件をSession Journalへ相関付きで追記し、失敗を判定へ伝播させない]
-    #   処理: [束縛された相関情報とeventの項目からenvelopeを作り追記する。Exceptionは捕捉して件数を増やす]
-    #   引数: [event: 追記対象のguard判定]
-    #   戻り値: []
-    #   副作用: [失敗時はjournal_failuresとlast_journal_errorを更新する]
+    #   "責務": "_append_journal: 判定1件をSession Journalへ相関付きで追記し、失敗を判定へ伝播させない"
+    #   "処理": "束縛された相関情報とeventの項目からenvelopeを作り追記する。Exceptionは捕捉して件数を増やす"
+    #   "引数": "event: 追記対象のguard判定"
+    #   "戻り値": ""
+    #   "副作用": "失敗時はjournal_failuresとlast_journal_errorを更新する"
     # }
     def _append_journal(self, event: SafetyEvent) -> None:
         correlation = _SAFETY_CORRELATION.get() or {}
@@ -439,6 +445,13 @@ class NativeSafetyValidator:
                 continue
         return None
 
+    # {
+    #   "責務": "validate: 候補をNative SafetyGuardへ渡し、許可と理由コードを受け取る",
+    #   "処理": "候補をstructへ詰めてDLL関数を呼び、戻り値のallowedとreason_codeを返す",
+    #   "引数": "candidate: 実行候補, width/height: 対象のクライアント寸法, max_hold_seconds: 長押しの上限秒",
+    #   "戻り値": "(allowed, reason_code): 許可の真偽と理由コード",
+    #   "エラー": "RuntimeError: Native関数の呼出しが失敗した場合"
+    # }
     def validate(
         self,
         candidate: ActionCandidate,
