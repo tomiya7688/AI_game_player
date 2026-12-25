@@ -80,6 +80,13 @@ class CompositionResolver:
         )
         self._preferred = dict(preferred or {})
 
+    # {
+    #   "責務": "Capabilityを提供するProviderを優先順に選んで初期化する。",
+    #   "処理": ["優先指定を先頭にして候補と代替先を試す", "使える候補がなければ理由をまとめて失敗する"],
+    #   "引数": {"capability": "必要なCapability", "preferred_manifest_id": "優先するManifest ID"},
+    #   "戻り値": {"ResolvedFeature": "初期化済みProviderと理由"},
+    #   "エラー": {"LookupError": "使える候補がない", "ValueError": "優先指定がCapabilityを持たない"}
+    # }
     def resolve(
         self, capability: str, *, preferred_manifest_id: str | None = None
     ) -> ResolvedFeature:
