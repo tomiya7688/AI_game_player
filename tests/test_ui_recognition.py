@@ -203,6 +203,21 @@ class UiRecognitionTest(unittest.TestCase):
         self.assertTrue(impact.execution_error)
 
 
+# {
+#   "責務": "指定した矩形を白で塗ったテスト用の画面を作る。",
+#   "処理": [
+#     "画素配列を作る",
+#     "矩形の画素を白にする"
+#   ],
+#   "引数": {
+#     "rects": "(x, y, 幅, 高さ)の列",
+#     "width": "画面の幅",
+#     "height": "画面の高さ"
+#   },
+#   "戻り値": {
+#     "ScreenFrame": "テスト用の画面"
+#   }
+# }
 def make_frame_with(rects, width=20, height=12):
     pixels = bytearray(width * height * 4)
     for left, top, region_width, region_height in rects:
@@ -213,9 +228,30 @@ def make_frame_with(rects, width=20, height=12):
     return ScreenFrame(width, height, bytes(pixels))
 
 
+# {
+#   "責務": "UiAdmissionTest の判定条件（説明済み・画面変化・低信頼・providerのerror）を検証する。",
+#   "フィールド": {
+#     "KNOWN": "既知要素のbbox"
+#   }
+# }
 class UiAdmissionTest(unittest.TestCase):
     KNOWN = (4, 3, 8, 4)
 
+    # {
+    #   "責務": "テスト用に軽量providerと汎用providerを組んだパイプラインを作る。",
+    #   "処理": [
+    #     "既知providerと汎用providerを設定する",
+    #     "パイプラインを返す"
+    #   ],
+    #   "引数": {
+    #     "known_elements": "軽量providerが返す要素",
+    #     "generic_elements": "汎用providerが返す要素",
+    #     "broken": "軽量providerを失敗させるか"
+    #   },
+    #   "戻り値": {
+    #     "tuple": "(パイプライン, 汎用provider)"
+    #   }
+    # }
     def _pipeline(self, known_elements, generic_elements, broken=False):
         known = FakeProvider(
             "known", known_elements, error="model load failed" if broken else None
@@ -230,6 +266,19 @@ class UiAdmissionTest(unittest.TestCase):
         )
         return pipeline, generic
 
+    # {
+    #   "責務": "テスト用の既知ボタン要素を作る。",
+    #   "処理": [
+    #     "指定bboxと信頼度でDetectedElementを作る"
+    #   ],
+    #   "引数": {
+    #     "bbox": "bbox",
+    #     "confidence": "信頼度"
+    #   },
+    #   "戻り値": {
+    #     "list[DetectedElement]": "既知要素を1件含む列"
+    #   }
+    # }
     def _known(self, bbox=KNOWN, confidence=0.95):
         return [DetectedElement("k", "button", bbox, "known", confidence, "START")]
 

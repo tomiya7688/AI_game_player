@@ -13,6 +13,18 @@ from ai_game_player.screen_capture import ScreenFrame
 class UiDetectorProvider(Protocol):
     name: str
 
+    # {
+    #   "責務": "汎用・軽量の検出providerの共通の形を定義する。",
+    #   "処理": [
+    #     "frameから要素を検出する"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面"
+    #   },
+    #   "戻り値": {
+    #     "list[DetectedElement]": "検出した要素の列"
+    #   }
+    # }
     def detect(self, frame: ScreenFrame) -> list[DetectedElement]: ...
 
 
@@ -254,6 +266,21 @@ class UiDetectionPipeline:
                 )
         return cells
 
+    # {
+    #   "責務": "指定したproviderを順に実行し、検出結果と状態を集める。providerごとの失敗は他へ広げない。",
+    #   "処理": [
+    #     "providerごとに検出を実行する",
+    #     "成功は要素数、失敗はエラーとして記録する",
+    #     "無効なproviderは無効として記録する"
+    #   ],
+    #   "引数": {
+    #     "configs": "実行するprovider設定の列",
+    #     "frame": "検出する画面"
+    #   },
+    #   "戻り値": {
+    #     "tuple": "(重み付きの検出結果の列, providerごとの状態の列)"
+    #   }
+    # }
     def _run(
         self, configs: list[UiProviderConfig], frame: ScreenFrame
     ) -> tuple[list[tuple[DetectedElement, float]], list[UiProviderStatus]]:
@@ -291,6 +318,19 @@ class UiDetectionPipeline:
             for config in configs
         ]
 
+    # {
+    #   "責務": "同じ要素とみなせる検出を1要素ごとのグループにまとめる。",
+    #   "処理": [
+    #     "既存のグループと同一判定できれば追加する",
+    #     "なければ新しいグループを作る"
+    #   ],
+    #   "引数": {
+    #     "evidence": "(検出要素, 重み)の列"
+    #   },
+    #   "戻り値": {
+    #     "list[DetectedElement]": "グループごとに融合した要素"
+    #   }
+    # }
     def _fuse(
         self, evidence: list[tuple[DetectedElement, float]]
     ) -> list[DetectedElement]:
@@ -339,6 +379,20 @@ class UiDetectionPipeline:
     def _normalize(self, text: str | None) -> str:
         return " ".join(text.casefold().split()) if text else ""
 
+    # {
+    #   "責務": "2つのbboxの重なり率（IoU）を計算する。",
+    #   "処理": [
+    #     "重なりの面積と和の面積を求める",
+    #     "和が0なら0を返す"
+    #   ],
+    #   "引数": {
+    #     "left": "bbox（x, y, 幅, 高さ）",
+    #     "right": "bbox（x, y, 幅, 高さ）"
+    #   },
+    #   "戻り値": {
+    #     "float": "0以上1以下のIoU"
+    #   }
+    # }
     def _iou(
         self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]
     ) -> float:
@@ -472,6 +526,21 @@ class UiRecognitionMemory:
     def prototypes(self) -> list[UiPrototype]:
         return [UiPrototype.from_dict(value) for value in self._read()["prototypes"]]
 
+    # {
+    #   "責務": "ゲーム固有の記憶から、正例サンプルと一致する要素を検出する。",
+    #   "処理": [
+    #     "対象ゲームの正例を取り出す",
+    #     "指紋の類似度が閾値以上のものを要素にする"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面",
+    #     "game_id": "ゲームID",
+    #     "similarity_threshold": "一致とみなす類似度"
+    #   },
+    #   "戻り値": {
+    #     "list[DetectedElement]": "一致した要素の列"
+    #   }
+    # }
     def detect_game(
         self, frame: ScreenFrame, game_id: str, similarity_threshold: float = 0.88
     ) -> list[DetectedElement]:
@@ -526,6 +595,20 @@ class UiRecognitionMemory:
         self._write(data)
         return promoted
 
+    # {
+    #   "責務": "ゲーム間で共有する部品（prototype）と一致する要素を検出する。",
+    #   "処理": [
+    #     "各prototypeの位置を画面に合わせる",
+    #     "指紋の類似度が閾値以上なら要素にする"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面",
+    #     "similarity_threshold": "一致とみなす類似度"
+    #   },
+    #   "戻り値": {
+    #     "list[DetectedElement]": "一致した要素の列"
+    #   }
+    # }
     def detect_prototypes(
         self, frame: ScreenFrame, similarity_threshold: float = 0.92
     ) -> list[DetectedElement]:
@@ -549,6 +632,23 @@ class UiRecognitionMemory:
             )
         return result
 
+    # {
+    #   "責務": "サンプル群を画面と照合し、指紋の類似度が閾値以上の要素を作る。",
+    #   "処理": [
+    #     "各サンプルの位置を画面に合わせる",
+    #     "指紋の類似度を計算する",
+    #     "閾値以上なら要素を作る"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面",
+    #     "samples": "照合するサンプルの列",
+    #     "threshold": "一致とみなす類似度",
+    #     "source": "要素の出所名"
+    #   },
+    #   "戻り値": {
+    #     "list[DetectedElement]": "一致した要素の列"
+    #   }
+    # }
     def _detect_samples(
         self,
         frame: ScreenFrame,
@@ -601,6 +701,20 @@ class UiRecognitionMemory:
         distance = sum(abs(int(a, 16) - int(b, 16)) for a, b in zip(left, right))
         return 1.0 - distance / (15 * len(left))
 
+    # {
+    #   "責務": "bboxを画面サイズで割り、0から1の正規化した値にする。",
+    #   "処理": [
+    #     "bboxを画面内に収める",
+    #     "幅と高さで割る"
+    #   ],
+    #   "引数": {
+    #     "frame": "基準の画面",
+    #     "bbox": "画素単位のbbox"
+    #   },
+    #   "戻り値": {
+    #     "tuple": "正規化したbbox"
+    #   }
+    # }
     def _normalize_bbox(
         self, frame: ScreenFrame, bbox: tuple[int, int, int, int]
     ) -> tuple[float, float, float, float]:
@@ -612,6 +726,21 @@ class UiRecognitionMemory:
             height / frame.height,
         )
 
+    # {
+    #   "責務": "正規化されたbboxを画面の画素単位に戻す。",
+    #   "処理": [
+    #     "画面サイズを掛けて丸める",
+    #     "幅と高さは1以上にする",
+    #     "画面内に収める"
+    #   ],
+    #   "引数": {
+    #     "frame": "基準の画面",
+    #     "bbox": "正規化したbbox"
+    #   },
+    #   "戻り値": {
+    #     "tuple": "画素単位のbbox"
+    #   }
+    # }
     def _denormalize_bbox(
         self, frame: ScreenFrame, bbox: tuple[float, float, float, float]
     ) -> tuple[int, int, int, int]:
@@ -621,6 +750,20 @@ class UiRecognitionMemory:
         height = max(1, round(bbox[3] * frame.height))
         return self._clamp_bbox(frame, (left, top, width, height))
 
+    # {
+    #   "責務": "bboxを画面内に収め、幅と高さを1以上にする。",
+    #   "処理": [
+    #     "左上を画面内に収める",
+    #     "幅と高さを画面の残りに収める"
+    #   ],
+    #   "引数": {
+    #     "frame": "基準の画面",
+    #     "bbox": "画素単位のbbox"
+    #   },
+    #   "戻り値": {
+    #     "tuple": "画面内に収めたbbox"
+    #   }
+    # }
     def _clamp_bbox(
         self, frame: ScreenFrame, bbox: tuple[int, int, int, int]
     ) -> tuple[int, int, int, int]:
@@ -699,6 +842,20 @@ class UiTransferEvaluator:
     def __init__(self, iou_threshold: float = 0.5) -> None:
         self.iou_threshold = iou_threshold
 
+    # {
+    #   "責務": "検出結果を基準の要素と照合し、再現率・適合率などの指標を計算する。",
+    #   "処理": [
+    #     "基準の要素ごとに未使用の検出とIoU一致を探す",
+    #     "一致数から指標を計算する"
+    #   ],
+    #   "引数": {
+    #     "reference": "基準の要素",
+    #     "detected": "検出した要素"
+    #   },
+    #   "戻り値": {
+    #     "UiTransferMetrics": "一致数・誤検出・見逃し・適合率・再現率"
+    #   }
+    # }
     def evaluate(
         self, reference: list[DetectedElement], detected: list[DetectedElement]
     ) -> UiTransferMetrics:
@@ -746,6 +903,20 @@ class UiTransferEvaluator:
             return False
         return self._iou(left.bbox, right.bbox) >= self.iou_threshold
 
+    # {
+    #   "責務": "2つのbboxの重なり率（IoU）を計算する。",
+    #   "処理": [
+    #     "重なりの面積と和の面積を求める",
+    #     "和が0なら0を返す"
+    #   ],
+    #   "引数": {
+    #     "left": "bbox（x, y, 幅, 高さ）",
+    #     "right": "bbox（x, y, 幅, 高さ）"
+    #   },
+    #   "戻り値": {
+    #     "float": "0以上1以下のIoU"
+    #   }
+    # }
     def _iou(
         self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]
     ) -> float:
