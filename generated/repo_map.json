@@ -35983,6 +35983,874 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.decision_context",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "TYPE_CHECKING"
+            },
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionDecision"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context"
+          ],
+          "module": "ai_game_player.decision_context",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionContext"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.decision_provider_contract",
+      "path": "src/ai_game_player/decision_provider_contract.py",
+      "source_location": {
+        "end_line": 713,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ProviderKind",
+          "parameters": [],
+          "qualified_name": "ProviderKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 42,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "InputModality",
+          "parameters": [],
+          "qualified_name": "InputModality",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 53,
+            "start_line": 49
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DecisionCapability",
+          "parameters": [],
+          "qualified_name": "DecisionCapability",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 64,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LatencyClass",
+          "parameters": [],
+          "qualified_name": "LatencyClass",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 74,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LocalOrRemote",
+          "parameters": [],
+          "qualified_name": "LocalOrRemote",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 83,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DecisionContractError",
+          "parameters": [],
+          "qualified_name": "DecisionContractError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 100,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "DecisionContractError.__init__",
+          "return_annotation": "None",
+          "signature": "(self, code: str, message: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 100,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_text",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_length"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "allow_empty"
+            }
+          ],
+          "qualified_name": "_require_text",
+          "return_annotation": "str",
+          "signature": "(name: str, value: object, max_length: int, *, allow_empty: bool = …) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 122,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_number",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_number",
+          "return_annotation": "float",
+          "signature": "(name: str, value: object) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 141,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_bool",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_bool",
+          "return_annotation": "bool",
+          "signature": "(name: str, value: object) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 155,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_known_keys",
+          "parameters": [
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "allowed"
+            }
+          ],
+          "qualified_name": "_check_known_keys",
+          "return_annotation": "None",
+          "signature": "(data: dict[str, Any], allowed: set[str]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 169,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_to_enum",
+          "parameters": [
+            {
+              "annotation": "type[Enum]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "enum_type"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_to_enum",
+          "return_annotation": "Any",
+          "signature": "(enum_type: type[Enum], value: object, name: str) -> Any",
+          "source_location": {
+            "column": 0,
+            "end_line": 186,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ProviderCapability",
+          "parameters": [],
+          "qualified_name": "ProviderCapability",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 324,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ProviderCapability.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 271,
+            "start_line": 225
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ProviderCapability.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 279
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "ProviderCapability.from_dict",
+          "return_annotation": "ProviderCapability",
+          "signature": "(cls, data: dict[str, Any]) -> ProviderCapability",
+          "source_location": {
+            "column": 4,
+            "end_line": 324,
+            "start_line": 303
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CandidateDecisionRequest",
+          "parameters": [],
+          "qualified_name": "CandidateDecisionRequest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 452,
+            "start_line": 356
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CandidateDecisionRequest.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 415,
+            "start_line": 372
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_decision_context",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "DecisionContext",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "request_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "turn_id"
+            },
+            {
+              "annotation": "DecisionCapability",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "decision_capability"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "deadline_ms"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "goal"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "strategic_prior_id"
+            }
+          ],
+          "qualified_name": "CandidateDecisionRequest.from_decision_context",
+          "return_annotation": "CandidateDecisionRequest",
+          "signature": "(cls, context: DecisionContext, *, request_id: str, turn_id: str, decision_capability: DecisionCapability, deadline_ms: int, goal: str = …, strategic_prior_id: str = …) -> CandidateDecisionRequest",
+          "source_location": {
+            "column": 4,
+            "end_line": 452,
+            "start_line": 432
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CandidateDecisionResult",
+          "parameters": [],
+          "qualified_name": "CandidateDecisionResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 584,
+            "start_line": 471
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CandidateDecisionResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 533,
+            "start_line": 489
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CandidateDecisionResult.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 557,
+            "start_line": 541
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "CandidateDecisionResult.from_dict",
+          "return_annotation": "CandidateDecisionResult",
+          "signature": "(cls, data: dict[str, Any]) -> CandidateDecisionResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 584,
+            "start_line": 566
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "validate_result",
+          "parameters": [
+            {
+              "annotation": "ProviderCapability",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capability"
+            },
+            {
+              "annotation": "CandidateDecisionRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": "CandidateDecisionResult",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "validate_result",
+          "return_annotation": "None",
+          "signature": "(capability: ProviderCapability, request: CandidateDecisionRequest, result: CandidateDecisionResult) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 652,
+            "start_line": 619
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_validate_probability",
+          "parameters": [
+            {
+              "annotation": "ProviderCapability",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capability"
+            },
+            {
+              "annotation": "CandidateDecisionRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": "dict[str, float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "probabilities"
+            }
+          ],
+          "qualified_name": "_validate_probability",
+          "return_annotation": "None",
+          "signature": "(capability: ProviderCapability, request: CandidateDecisionRequest, probabilities: dict[str, float]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 688,
+            "start_line": 661
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "to_action_decision",
+          "parameters": [
+            {
+              "annotation": "ProviderCapability",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capability"
+            },
+            {
+              "annotation": "CandidateDecisionRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": "CandidateDecisionResult",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "to_action_decision",
+          "return_annotation": "ActionDecision",
+          "signature": "(capability: ProviderCapability, request: CandidateDecisionRequest, result: CandidateDecisionResult) -> ActionDecision",
+          "source_location": {
+            "column": 0,
+            "end_line": 713,
+            "start_line": 702
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.models"
       ],
       "imports": [
@@ -196891,6 +197759,713 @@
             "column": 4,
             "end_line": 233,
             "start_line": 217
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_provider_contract",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "SimpleNamespace"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "pytest",
+          "names": [
+            {
+              "alias": null,
+              "name": "pytest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "CandidateDecisionRequest"
+            },
+            {
+              "alias": null,
+              "name": "CandidateDecisionResult"
+            },
+            {
+              "alias": null,
+              "name": "DecisionCapability"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            },
+            {
+              "alias": null,
+              "name": "InputModality"
+            },
+            {
+              "alias": null,
+              "name": "LatencyClass"
+            },
+            {
+              "alias": null,
+              "name": "LocalOrRemote"
+            },
+            {
+              "alias": null,
+              "name": "ProviderCapability"
+            },
+            {
+              "alias": null,
+              "name": "ProviderKind"
+            },
+            {
+              "alias": null,
+              "name": "to_action_decision"
+            },
+            {
+              "alias": null,
+              "name": "validate_result"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 25,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionDecision"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_decision_provider_contract",
+      "path": "tests/test_decision_provider_contract.py",
+      "source_location": {
+        "end_line": 339,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_capability",
+          "parameters": [
+            {
+              "annotation": "ProviderKind",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "provider_id"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "probability"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "calibrated"
+            },
+            {
+              "annotation": "frozenset[DecisionCapability]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "capabilities"
+            }
+          ],
+          "qualified_name": "make_capability",
+          "return_annotation": "ProviderCapability",
+          "signature": "(kind: ProviderKind = …, *, provider_id: str = …, probability: bool = …, calibrated: bool = …, capabilities: frozenset[DecisionCapability] = …) -> ProviderCapability",
+          "source_location": {
+            "column": 0,
+            "end_line": 55,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_request",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "make_request",
+          "return_annotation": "CandidateDecisionRequest",
+          "signature": "(**overrides: object) -> CandidateDecisionRequest",
+          "source_location": {
+            "column": 0,
+            "end_line": 74,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_result",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "make_result",
+          "return_annotation": "CandidateDecisionResult",
+          "signature": "(**overrides: object) -> CandidateDecisionResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 94,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "assert_code",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "call"
+            }
+          ],
+          "qualified_name": "assert_code",
+          "return_annotation": "None",
+          "signature": "(code: str, call) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 106,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_deterministic_result_without_reason_is_accepted",
+          "parameters": [],
+          "qualified_name": "test_deterministic_result_without_reason_is_accepted",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 113,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_classifier_result_without_reason_is_accepted",
+          "parameters": [],
+          "qualified_name": "test_classifier_result_without_reason_is_accepted",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 119,
+            "start_line": 116
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_freeform_reason_is_optional_and_bounded",
+          "parameters": [],
+          "qualified_name": "test_freeform_reason_is_optional_and_bounded",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 126,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_probability_distribution_is_accepted_when_supported",
+          "parameters": [],
+          "qualified_name": "test_probability_distribution_is_accepted_when_supported",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 138,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_probability_rejected_when_capability_lacks_it",
+          "parameters": [],
+          "qualified_name": "test_probability_rejected_when_capability_lacks_it",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 147,
+            "start_line": 141
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_probability_key_outside_allowed_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_probability_key_outside_allowed_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 156,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_nan_negative_and_over_one_probability_are_rejected",
+          "parameters": [],
+          "qualified_name": "test_nan_negative_and_over_one_probability_are_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 166,
+            "start_line": 159
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_probability_sum_mismatch_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_probability_sum_mismatch_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 175,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_boolean_probability_value_is_invalid",
+          "parameters": [],
+          "qualified_name": "test_boolean_probability_value_is_invalid",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 179,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_calibrated_confidence_requires_capability",
+          "parameters": [],
+          "qualified_name": "test_calibrated_confidence_requires_capability",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 188,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_calibrated_flag_without_confidence_is_invalid",
+          "parameters": [],
+          "qualified_name": "test_calibrated_flag_without_confidence_is_invalid",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 192,
+            "start_line": 191
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_confidence_out_of_range_is_invalid",
+          "parameters": [],
+          "qualified_name": "test_confidence_out_of_range_is_invalid",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 196,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_candidate_outside_allowed_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_candidate_outside_allowed_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 204,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_stale_snapshot_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_stale_snapshot_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 212,
+            "start_line": 207
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_mismatched_turn_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_mismatched_turn_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 220,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_latency_over_deadline_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_latency_over_deadline_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 228,
+            "start_line": 223
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_unknown_field_such_as_coordinates_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_unknown_field_such_as_coordinates_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 235,
+            "start_line": 231
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_nan_latency_is_invalid",
+          "parameters": [],
+          "qualified_name": "test_nan_latency_is_invalid",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 239,
+            "start_line": 238
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_allowed_ids_duplicates_and_limits_are_rejected",
+          "parameters": [],
+          "qualified_name": "test_allowed_ids_duplicates_and_limits_are_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 248,
+            "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_deadline_out_of_range_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_deadline_out_of_range_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 254,
+            "start_line": 251
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_provider_id_mismatch_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_provider_id_mismatch_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 262,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_undeclared_decision_capability_is_rejected",
+          "parameters": [],
+          "qualified_name": "test_undeclared_decision_capability_is_rejected",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 271,
+            "start_line": 265
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_to_action_decision_keeps_selected_action_for_verifier",
+          "parameters": [],
+          "qualified_name": "test_to_action_decision_keeps_selected_action_for_verifier",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 282,
+            "start_line": 274
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_to_action_decision_rejects_invalid_result",
+          "parameters": [],
+          "qualified_name": "test_to_action_decision_rejects_invalid_result",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 290,
+            "start_line": 285
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "pytest.mark.parametrize(REDACTED, list(ProviderKind))"
+          ],
+          "kind": "function",
+          "name": "test_provider_kind_round_trip_for_all_kinds",
+          "parameters": [
+            {
+              "annotation": "ProviderKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            }
+          ],
+          "qualified_name": "test_provider_kind_round_trip_for_all_kinds",
+          "return_annotation": "None",
+          "signature": "(kind: ProviderKind) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 309,
+            "start_line": 294
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_result_without_optional_fields_round_trips",
+          "parameters": [],
+          "qualified_name": "test_result_without_optional_fields_round_trips",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 320,
+            "start_line": 312
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_request_from_decision_context_uses_snapshot_and_allowed_ids",
+          "parameters": [],
+          "qualified_name": "test_request_from_decision_context_uses_snapshot_and_allowed_ids",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 335,
+            "start_line": 323
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "test_capability_requires_at_least_one_decision_capability",
+          "parameters": [],
+          "qualified_name": "test_capability_requires_at_least_one_decision_capability",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 339,
+            "start_line": 338
           }
         }
       ]
