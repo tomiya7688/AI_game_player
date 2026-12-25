@@ -66,8 +66,8 @@ class FailingSink:
 
 
 # {
-#   "責務": "SafetyJournalTest: 拒否・許可の判定をSession Journalへ相関付けて記録する挙動を検証する"
-#   フィールド: なし
+#   "責務": "SafetyJournalTest: 拒否・許可の判定をSession Journalへ相関付けて記録する挙動を検証する",
+#   "フィールド": "なし"
 # }
 class SafetyJournalTest(unittest.TestCase):
     # {
