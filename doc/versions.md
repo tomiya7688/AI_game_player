@@ -1,3 +1,6 @@
+## 2026-12-25 固定容量のReplay Reservoir選択（強制条件・class下限・件数/bytes上限）を追加（Issue #796）
+
+- `replay_reservoir.py` に、#793のRetentionValueVectorをpolicyで投影し、同じdigestの群、強制削除・強制保持、大きい成果物を先に分けてから、class下限と残容量greedyで固定容量の集合を選ぶ `select_replay_reservoir`（参照版）と、順位を二分挿入で保つ `ReplayReservoirIndex`（増分版）を追加した。unknownの候補はpriorで並べ、価値0として除外しない。保持前後のclass・game・scene別の件数とbytesを報告する。試験は`tests/test_replay_reservoir.py`の22件（増分と参照版の一致を含む）。候補プールの有界化、per_game/per_scene下限、保存層・削除・Training samplerへの接続は未実装。[設計](design/issue-796-replay-reservoir.md)。
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
