@@ -62,6 +62,12 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | Named Pipe（名前付きパイプ） | 同じPCの中の2つのプログラムが文字の列をやり取りする、Windowsの通り道です。通常の要求用（control）と停止専用（stop）の2本を分けます。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
 | logon SID | Windowsのサインイン1回ごとに付く番号です。パイプを開ける相手を、今のサインインに限るために使います。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
 
+## 厳密な計算（Math Kernel）まわりの言葉
+
+| 言葉 | ここでの意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| Math Kernel（計算の芯） | 言語モデルの暗算の代わりに、整数と分数を誤差なしで計算する部品です。大きすぎる数や時間切れは、答えを作らず理由を返します。まだ判断の流れにはつながっていません。 | [厳密算術Kernel](../design/issue-775-math-kernel.md) | [lib.rs](../../native/math_kernel/src/lib.rs) |
+
 ## 一般の用語
 
 | 言葉 | ここでの意味 |
