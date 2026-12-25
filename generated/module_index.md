@@ -16,7 +16,7 @@
 | [campaign_*](#group-pfx-campaign) | 5 | 直下の`campaign_`で始まるモジュール |
 | [challenger_*](#group-pfx-challenger) | 9 | 直下の`challenger_`で始まるモジュール |
 | [decision_*](#group-pfx-decision) | 5 | 直下の`decision_`で始まるモジュール |
-| [evaluation_*](#group-pfx-evaluation) | 7 | 直下の`evaluation_`で始まるモジュール |
+| [evaluation_*](#group-pfx-evaluation) | 8 | 直下の`evaluation_`で始まるモジュール |
 | [frame_*](#group-pfx-frame) | 4 | 直下の`frame_`で始まるモジュール |
 | [game_*](#group-pfx-game) | 5 | 直下の`game_`で始まるモジュール |
 | [hook_*](#group-pfx-hook) | 4 | 直下の`hook_`で始まるモジュール |
@@ -63,7 +63,7 @@ flowchart LR
     group_pfx_campaign["campaign_* (5)"]
     group_pfx_challenger["challenger_* (9)"]
     group_pfx_decision["decision_* (5)"]
-    group_pfx_evaluation["evaluation_* (7)"]
+    group_pfx_evaluation["evaluation_* (8)"]
     group_pfx_frame["frame_* (4)"]
     group_pfx_game["game_* (5)"]
     group_pfx_hook["hook_* (4)"]
@@ -248,12 +248,13 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`evaluation_axis_registry`](../src/ai_game_player/evaluation_axis_registry.py) | `AxisKind`, `EvaluationAxisSpecV2`, `ProducerSpec` | 評価軸のレジストリ v2 を定義します。 | 2: `evaluation_primitives`, `evaluation_signals` | - |
+| [`evaluation_axis_registry`](../src/ai_game_player/evaluation_axis_registry.py) | `AxisKind`, `EvaluationAxisSpecV2`, `ProducerSpec` | 評価軸のレジストリ v2 を定義します。 | 2: `evaluation_primitives`, `evaluation_signals` | 1: `evaluation_expression` |
+| [`evaluation_expression`](../src/ai_game_player/evaluation_expression.py) | `ValueType`, `EvaluationKind`, `Reason` | 汎用評価の型付き式（DSL）を検証して評価します。 | 2: `evaluation_axis_registry`, `evaluation_signals` | - |
 | [`evaluation_prediction`](../src/ai_game_player/evaluation_prediction.py) | `AxisPrediction`, `CandidatePrediction`, `EvaluationPredictionBatch` | 観測済みと主張しない一軸の数値仮説と出所を保持する | 3: `evaluation_primitives`, `knowledge_scope`, `models` | 3: `evaluation_vector`, `runtime.session_composition`, `runtime_evaluation_adapter` |
 | [`evaluation_primitives`](../src/ai_game_player/evaluation_primitives.py) | `EvaluationAxis`, `EvaluationResult`, `PrimitiveEvaluator` | (責務コメントなし) | 2: `outcome`, `outcome_models` | 5: `evaluation_axis_registry`, `evaluation_prediction`, `evaluation_profile`, `evaluation_vector`, `runtime_evaluation_projection` |
 | [`evaluation_profile`](../src/ai_game_player/evaluation_profile.py) | `EvaluationProfile` | 価値基準とその適用範囲をimmutableに保持する | 2: `evaluation_primitives`, `knowledge_scope` | 4: `evaluation_vector`, `runtime.session_composition`, `runtime_evaluation_adapter`, `runtime_evaluation_projection` |
 | [`evaluation_quality`](../src/ai_game_player/evaluation_quality.py) | `NumericQuality` | 観測/候補の意味を外側に保ったまま有限の品質と不確かさを渡す | - | 5: `evaluation_vector`, `expectimax_search`, `planning_2048`, `planning_contract`, `runtime_evaluation_projection` |
-| [`evaluation_signals`](../src/ai_game_player/evaluation_signals.py) | `SignalKind`, `Availability`, `ConfidenceKind` | 汎用評価の信号 v2 の契約を定義します。 | - | 3: `evaluation_axis_registry`, `world_model_hypotheses`, `world_model_hypothesis_types` |
+| [`evaluation_signals`](../src/ai_game_player/evaluation_signals.py) | `SignalKind`, `Availability`, `ConfidenceKind` | 汎用評価の信号 v2 の契約を定義します。 | - | 4: `evaluation_axis_registry`, `evaluation_expression`, `world_model_hypotheses`, `world_model_hypothesis_types` |
 | [`evaluation_vector`](../src/ai_game_player/evaluation_vector.py) | - | typed数値根拠だけを既存6軸と不確かさ付き品質へ変換する | 5: `evaluation_prediction`, `evaluation_primitives`, `evaluation_profile`, `evaluation_quality`, `outcome` | 2: `runtime_evaluation_adapter`, `runtime_evaluation_projection` |
 
 <a id="group-pfx-frame"></a>
