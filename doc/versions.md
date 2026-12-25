@@ -1,3 +1,7 @@
+## 2026-12-25 既知UIの照合をfingerprint・dHash・未実装SSIM段のcascadeで判定する純粋関数を追加（Issue #403）
+
+- `known_ui_cascade.py`で、4x4明るさfingerprintを下限で除外し、bbox単位のdHash（`PerceptualHasher.hash_region`を追加）で一致・不一致を確定する`KnownUiCascade`を追加した。fingerprintだけでは一致にせず、中間値はSSIM段（未実装）としてundecidedを返す。`UiRecognitionMemory`と既存の判定経路は変えていない。試験は合成画面のみ。同一ゲームfixtureでのprecision/recall、latency、SSIM段は未実施。[設計](design/issue-403-similarity.md)。
+
 ## 2026-12-25 Fitts則でマウス移動時間を距離と対象の有効幅から決める機能を追加（Issue #401）
 
 - `MouseMotionProfile` に `fitts_enabled`（既定は偽）、`fitts_a_seconds`、`fitts_b_seconds_per_bit` を追加した。有効時は `MT = a + b * log2(1 + D / W)` で移動時間を決め、既存の最短と最長に収める。`W` は目標を通る移動方向の線分の、矩形内の長さ。対象の大きさが不明・不正な時は距離比例の既存の時間に戻し、根拠（`MovementTiming`）を `InputPlan.movement` に残す。`windows_input` は window内の座標へ移すときに矩形も移す。Trace（Event）への書出し、マスク・多角形の有効幅、実マウス入力での確認は未実施。[設計](design/issue-401-fitts-timing.md)。
@@ -659,6 +663,9 @@ Key acceptance:
 
 - 旧loopの3メソッドは#32で削除済みだった。残っていたController欠落向けの分岐（操作表示、状態評価、step前の検証）を削除し、操作表示の初回反映をController生成後へ移した。F12・Escape・対象喪失の停止をテストで固定した。[設計](design/issue-381-legacy-loop.md)。
 
+## 2026-12-25 Temporal Target Stabilizerの追跡器の最初のスライス（Issue #402）
+
+- 複数frameの検出要素をIoUと中心距離で対応付け、EMAで位置と大きさを平滑化し、stable・moving・lost・ambiguous・tentativeを判定するtrackerを追加した（`temporal_target_tracker.py`）。`decide_click`で、安定した対象だけをclickにし、それ以外は再観測（observe_more）にする。副作用なし。実行経路（`windows_input.py`・`app.py`）・Trace書込み・cursor中の再計画（#390）への接続は未実装。[設計](design/issue-402-target-stabilizer.md)。
 ## 2026-12-25 有界なChallenger探索Controller（Issue #427）
 
 - Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
@@ -666,4 +673,4 @@ Key acceptance:
 ## 2026-12-25 遅延・複数行動の効果をepisodeへ関連付ける最初のスライス（Issue #713）
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
-- 試験は`tests/test_episode_effect_attribution.py`の14件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+- 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。

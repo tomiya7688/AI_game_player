@@ -69,9 +69,47 @@ class TestKeyAndRecord(unittest.TestCase):
         blocked = ExecutionReceipt(
             "snap", "click-3", 1, "screen", "sig", "executed", True, False
         )
-        self.assertIsNotNone(record_action(sent, KEY, 0, ["dialog"]))
-        self.assertIsNone(record_action(not_sent, KEY, 0, ["dialog"]))
-        self.assertIsNone(record_action(blocked, KEY, 0, ["dialog"]))
+        self.assertIsNotNone(
+            record_action(sent, KEY, 0, ["dialog"], execution_id="exec-1")
+        )
+        self.assertIsNone(
+            record_action(not_sent, KEY, 0, ["dialog"], execution_id="exec-2")
+        )
+        self.assertIsNone(
+            record_action(blocked, KEY, 0, ["dialog"], execution_id="exec-3")
+        )
+
+    def test_same_candidate_sent_twice_is_kept_as_two_actions(self):
+        # 同じ操作候補を2回送っても、送信IDが別なら履歴の重複にならない。
+        receipt = ExecutionReceipt(
+            "snap", "click-1", 1, "screen", "sig", "executed", True, True
+        )
+        first = record_action(receipt, KEY, 1 * SEC, ["dialog"], execution_id="exec-a")
+        second = record_action(receipt, KEY, 3 * SEC, ["dialog"], execution_id="exec-b")
+        self.assertEqual(first.candidate_id, "click-1")
+        self.assertEqual(second.candidate_id, "click-1")
+        effect = ObservedEffect("effect-1", KEY, 4 * SEC, ("dialog",))
+        batch = observe_effect(
+            effect, [first, second], window_ns=10 * SEC, max_actions=8
+        )
+        self.assertEqual(len(batch.candidates), 2)
+
+    def test_same_execution_id_twice_is_rejected(self):
+        receipt = ExecutionReceipt(
+            "snap", "click-1", 1, "screen", "sig", "executed", True, True
+        )
+        first = record_action(receipt, KEY, 1 * SEC, ["dialog"], execution_id="exec-a")
+        second = record_action(receipt, KEY, 2 * SEC, ["dialog"], execution_id="exec-a")
+        effect = ObservedEffect("effect-1", KEY, 4 * SEC, ("dialog",))
+        with self.assertRaises(ValueError):
+            observe_effect(effect, [first, second], window_ns=10 * SEC, max_actions=8)
+
+    def test_single_string_expectation_is_rejected_not_split_into_characters(self):
+        receipt = ExecutionReceipt(
+            "snap", "click-1", 1, "screen", "sig", "executed", True, True
+        )
+        with self.assertRaises(ValueError):
+            record_action(receipt, KEY, 0, "dialog", execution_id="exec-1")
 
     def test_sent_action_rejects_invalid_fields(self):
         with self.assertRaises(ValueError):

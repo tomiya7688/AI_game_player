@@ -1784,6 +1784,19 @@ classDiagram
     class KnowledgeUpdateSample {
         +from_event()
     }
+    class CascadeStage {
+        +to_dict()
+    }
+    class UiCascadeReference {
+        +__post_init__()
+    }
+    class UiCascadeDecision {
+        +to_dict()
+    }
+    class KnownUiCascade {
+        +__init__()
+        +decide()
+    }
     class LearningCapabilityManifest {
         +__post_init__()
         +from_dict()
@@ -2215,6 +2228,7 @@ classDiagram
     }
     class PerceptualHasher {
         +hash()
+        +hash_region()
         +similarity()
         +_brightness()
         +_hash_value()
@@ -3573,6 +3587,23 @@ classDiagram
     }
     class EphemeralEvidence {
         +__post_init__()
+    }
+    class TrackState {
+        +to_dict()
+    }
+    class TrackingUpdate {
+        +to_dict()
+    }
+    class ClickDecision {
+        +to_dict()
+    }
+    class _Track {
+        +__init__()
+        +observe()
+    }
+    class TemporalTargetTracker {
+        +__init__()
+        +update()
     }
     class DiagnosisCase {
         +__post_init__()

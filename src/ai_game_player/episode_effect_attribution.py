@@ -109,7 +109,7 @@ class EpisodeKey:
 
 # {
 #   "責務": {"SentAction": "実際に送信された行動1件と、操作前に固定した期待（述語ID）を不変の値として保持する"},
-#   "フィールド": {"action_id": "行動ID", "key": "行動が属する範囲", "sent_at_ns": "送信した時刻（ナノ秒）", "expected_predicate_ids": "操作前の期待の述語ID", "skill_ref": "複合技能の参照（無ければNone）"}
+#   "フィールド": {"action_id": "送信1回ごとの一意なID（呼出側が渡す実行ID。重複検査に使う）", "key": "行動が属する範囲", "sent_at_ns": "送信した時刻（ナノ秒）", "expected_predicate_ids": "操作前の期待の述語ID", "skill_ref": "複合技能の参照（無ければNone）", "candidate_id": "操作候補のID（同じ候補の複数回の送信を区別しない参照。無ければNone）"}
 # }
 @dataclass(frozen=True, slots=True)
 class SentAction:
@@ -118,6 +118,7 @@ class SentAction:
     sent_at_ns: int
     expected_predicate_ids: tuple[str, ...]
     skill_ref: str | None = None
+    candidate_id: str | None = None
 
     # {
     #   "責務": {"__post_init__": "送信行動の各項目を検査し、期待の述語IDを正規化する"},
@@ -137,6 +138,8 @@ class SentAction:
         )
         if self.skill_ref is not None:
             _require_text("skill_ref", self.skill_ref)
+        if self.candidate_id is not None:
+            _require_text("candidate_id", self.candidate_id)
 
 
 # {
@@ -174,7 +177,7 @@ class ObservedEffect:
 
 # {
 #   "責務": {"Candidate": "1効果に対する候補行動1件の帰属結果を、根拠と共に不変の値として保持する"},
-#   "フィールド": {"action_id": "候補の行動ID", "attribution_status": "SUPPORTED_ASSOCIATION・CONFLICT・UNRESOLVEDのいずれか", "matched_expectation_refs": "効果と一致した期待の述語ID", "contradiction_refs": "効果が否定した期待の述語ID", "background_alternative_refs": "同じ範囲で一致しなかった他の行動ID（代替原因の候補）", "confidence_kind": "確信度の種類。校正前は uncalibrated", "score": "数値の確信度。本スライスでは常にNone", "provenance": "判定の出所"}
+#   "フィールド": {"action_id": "候補の送信ID（実行ごとの一意ID）", "candidate_id": "操作候補のID（送信元の候補ID。無ければNone）", "attribution_status": "SUPPORTED_ASSOCIATION・CONFLICT・UNRESOLVEDのいずれか", "matched_expectation_refs": "効果と一致した期待の述語ID", "contradiction_refs": "効果が否定した期待の述語ID", "background_alternative_refs": "同じ範囲で一致しなかった他の行動ID（代替原因の候補）", "confidence_kind": "確信度の種類。校正前は uncalibrated", "score": "数値の確信度。本スライスでは常にNone", "provenance": "判定の出所"}
 # }
 @dataclass(frozen=True, slots=True)
 class Candidate:
@@ -186,6 +189,7 @@ class Candidate:
     confidence_kind: str = "uncalibrated"
     score: float | None = None
     provenance: str = PROVENANCE
+    candidate_id: str | None = None
 
 
 # {
@@ -205,8 +209,8 @@ class AttributionBatch:
 
 # {
 #   "責務": {"record_action": "受信した実行結果から、学習に使ってよい送信済みの行動だけを履歴用に作る"},
-#   "処理": "入力送信が確認でき、学習への利用が許可された実行結果だけ SentAction にする。それ以外は履歴に入れない",
-#   "引数": {"receipt": "実行結果", "key": "行動が属する範囲", "sent_at_ns": "送信した時刻（ナノ秒）", "expected_predicate_ids": "操作前に固定した期待の述語ID", "skill_ref": "複合技能の参照（無ければNone）"},
+#   "処理": "入力送信が確認でき、学習への利用が許可された実行結果だけ SentAction にする。それ以外は履歴に入れない。期待の述語IDは文字列を含め、そのまま検査に渡す（文字列を文字ごとに分解しない）",
+#   "引数": {"receipt": "実行結果", "key": "行動が属する範囲", "sent_at_ns": "送信した時刻（ナノ秒）", "expected_predicate_ids": "操作前に固定した期待の述語ID（述語IDの列。単一の文字列は不可）", "skill_ref": "複合技能の参照（無ければNone）", "execution_id": "この送信1回を識別する一意なID（呼出側が発行する。候補IDでは代用しない）"},
 #   "戻り値": "送信済みの行動、または送信が確認できない場合 None",
 #   "副作用": "なし",
 #   "エラー": "項目が不正な場合 ValueError"
@@ -217,15 +221,19 @@ def record_action(
     sent_at_ns: int,
     expected_predicate_ids: Iterable[str],
     skill_ref: str | None = None,
+    *,
+    execution_id: str,
 ) -> SentAction | None:
     if receipt.input_dispatch_started is not True or not receipt.eligible_for_learning:
         return None
+    # 文字列を tuple() で分解すると文字ごとの述語IDになるため、元の入力をそのまま渡す。
     return SentAction(
-        action_id=receipt.action_id,
+        action_id=execution_id,
         key=key,
         sent_at_ns=sent_at_ns,
-        expected_predicate_ids=tuple(expected_predicate_ids),
+        expected_predicate_ids=expected_predicate_ids,
         skill_ref=skill_ref,
+        candidate_id=receipt.action_id,
     )
 
 
@@ -320,6 +328,7 @@ def observe_effect(
                     matched_expectation_refs=supporting[action.action_id],
                     contradiction_refs=(),
                     background_alternative_refs=background,
+                    candidate_id=action.candidate_id,
                 )
             )
         elif action.action_id in conflicting:
@@ -331,6 +340,7 @@ def observe_effect(
                     matched_expectation_refs=matched,
                     contradiction_refs=contradicted,
                     background_alternative_refs=background,
+                    candidate_id=action.candidate_id,
                 )
             )
 

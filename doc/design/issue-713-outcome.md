@@ -92,7 +92,10 @@ flowchart TD
 | 矛盾する期待: CONFLICT で支持に数えない | `test_conflicting_expectation_is_kept_as_conflict_and_not_supported` |
 | 実行の受領記録: 送信済みと学習可能な行動だけを履歴に入れる | `test_record_action_keeps_only_actually_sent_actions` |
 
-実行: `PYTHONPATH="src;.;tools;tests" PYTHONUTF8=1 python -m unittest tests.test_episode_effect_attribution`
+実行（区切りはOSで異なります）。
+
+- Windows（PowerShell）: `$env:PYTHONPATH="src;.;tools;tests"; $env:PYTHONUTF8="1"; python -m unittest tests.test_episode_effect_attribution`
+- Linux/macOS（bash）: `PYTHONPATH="src:.:tools:tests" PYTHONUTF8=1 python -m unittest tests.test_episode_effect_attribution`
 
 ## 範囲外と残件
 
