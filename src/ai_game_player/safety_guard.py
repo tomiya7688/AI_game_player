@@ -308,11 +308,11 @@ class EmergencyStopMonitor:
         self._thread: threading.Thread | None = None
 
     # {
-    #   責務: [start: 監視threadを起動する。起動中なら何もしない]
-    #   処理: [生存中で停止要求のないthreadがあれば戻る。なければ新しい停止Eventを作り、そのEventを持つthreadを起動する]
-    #   引数: []
-    #   戻り値: []
-    #   補足: [停止後の再起動で旧threadと停止Eventを共有しないよう、起動ごとにEventを作り直す]
+    #   "責務": ["start: 監視threadを起動する。起動中なら何もしない"],
+    #   "処理": ["生存中で停止要求のないthreadがあれば戻る。なければ新しい停止Eventを作り、そのEventを持つthreadを起動する"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": ["停止後の再起動で旧threadと停止Eventを共有しないよう、起動ごとにEventを作り直す"]
     # }
     def start(self) -> None:
         if (
@@ -332,10 +332,10 @@ class EmergencyStopMonitor:
         self._thread.start()
 
     # {
-    #   責務: [stop: 監視threadへ停止を要求し、終了を短く待つ]
-    #   処理: [停止Eventを立て、threadが生きていれば猶予付きで終了を待つ]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": ["stop: 監視threadへ停止を要求し、終了を短く待つ"],
+    #   "処理": ["停止Eventを立て、threadが生きていれば猶予付きで終了を待つ"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def stop(self) -> None:
         self._shutdown.set()
@@ -348,11 +348,11 @@ class EmergencyStopMonitor:
             thread.join(timeout=max(0.2, self.interval_seconds * 4))
 
     # {
-    #   責務: [poll_once: F12の状態を1回確認し、押下中なら共有EmergencyStopを停止させる]
-    #   処理: [pollerを呼ぶ。押下中で未停止なら停止する（押しっぱなしでは停止済みの間は再triggerしない）。pollerが例外を出した場合は安全側で停止する]
-    #   引数: []
-    #   戻り値: [bool: 押下中ならTrue。pollerが例外を出した場合はTrue]
-    #   補足: [停止解除(rearm)後もまだ押下中なら、次の確認で再び停止する]
+    #   "責務": ["poll_once: F12の状態を1回確認し、押下中なら共有EmergencyStopを停止させる"],
+    #   "処理": ["pollerを呼ぶ。押下中で未停止なら停止する（停止済みの間は再triggerしない）。pollerが例外を出した場合は安全側で停止する"],
+    #   "引数": [],
+    #   "戻り値": ["bool: 押下中ならTrue。pollerが例外を出した場合はTrue"],
+    #   "補足": ["停止解除(rearm)後もまだ押下中なら、次の確認で再び停止する"]
     # }
     def poll_once(self) -> bool:
         try:
@@ -366,11 +366,11 @@ class EmergencyStopMonitor:
         return pressed
 
     # {
-    #   責務: [_run: 停止要求が来るまで、一定間隔でF12を確認し続ける]
-    #   処理: [停止Eventが立つまでpoll_onceを繰り返す。想定外の例外は停止として記録し、監視を止めない]
-    #   引数: [shutdown: この監視threadの停止要求Event]
-    #   戻り値: []
-    #   補足: [押下を検出しても戻らない。監視が黙って止まると停止機能が失われるため]
+    #   "責務": ["_run: 停止要求が来るまで、一定間隔でF12を確認し続ける"],
+    #   "処理": ["停止Eventが立つまでpoll_onceを繰り返す。想定外の例外は停止として記録し、監視を止めない"],
+    #   "引数": ["shutdown: この監視threadの停止要求Event"],
+    #   "戻り値": [],
+    #   "補足": ["押下を検出しても戻らない。監視が黙って止まると停止機能が失われるため"]
     # }
     def _run(self, shutdown: threading.Event) -> None:
         while not shutdown.wait(self.interval_seconds):
@@ -824,11 +824,11 @@ def default_emergency_stop() -> EmergencyStop:
 
 
 # {
-#   責務: [ensure_default_emergency_monitor: 既定の共有F12監視を用意し、動いている状態にする]
-#   処理: [Windows以外はNoneを返す。未作成なら作成し、start()を呼ぶ（起動中なら何もしない。停止していた場合は再起動する）]
-#   引数: []
-#   戻り値: [EmergencyStopMonitor | None: Windowsでは既定の監視。それ以外はNone]
-#   補足: [ActionExecutorの実入力経路の初期化から呼ばれる]
+#   "責務": ["ensure_default_emergency_monitor: 既定の共有F12監視を用意し、動いている状態にする"],
+#   "処理": ["Windows以外はNoneを返す。未作成なら作成し、start()を呼ぶ（起動中なら何もしない。停止していた場合は再起動する）"],
+#   "引数": [],
+#   "戻り値": ["EmergencyStopMonitor | None: Windowsでは既定の監視。それ以外はNone"],
+#   "補足": ["ActionExecutorの実入力経路の初期化から呼ばれる"]
 # }
 def ensure_default_emergency_monitor() -> EmergencyStopMonitor | None:
     global _DEFAULT_MONITOR
