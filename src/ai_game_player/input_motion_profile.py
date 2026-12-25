@@ -28,6 +28,12 @@ PROFILE_VERSION = 1
 DEFAULT_MAX_ACTION_SECONDS = 3.0
 # 設定の許容範囲。範囲外の値は丸めずに拒否する。
 TRAVEL_SECONDS_RANGE = (0.0, ACTION_SECONDS_LIMIT_S)
+# Fitts則 MT = a + b * log2(1 + D / W) の係数の範囲（a は秒、b は1ビットあたりの秒）。
+FITTS_A_RANGE_S = (0.0, ACTION_SECONDS_LIMIT_S)
+FITTS_B_RANGE_S_PER_BIT = (0.0, 1.0)
+# 実機で測る前の暫定の係数（Fitts則を有効にした時だけ使う）。
+DEFAULT_FITTS_A_SECONDS = 0.1
+DEFAULT_FITTS_B_SECONDS_PER_BIT = 0.15
 UPDATE_CADENCE_RANGE_S = (0.01, 1.0)
 DOUBLE_CLICK_INTERVAL_RANGE_S = (0.01, 1.0)
 # 待機中に停止要求を確認する間隔（秒）。
@@ -103,9 +109,9 @@ def _check_total(total_seconds: float, limit_seconds: float) -> None:
 
 # {
 #   "責務": ["MouseMotionProfile: マウス移動とクリックの時間・経路の設定を保持する"],
-#   "フィールド": ["speed_px_per_s: 距離から所要時間を決める速さ, min_travel_seconds: 移動の最短時間, max_travel_seconds: 移動の最長時間, easing: 加減速, path_style: 経路の形, lateral_deviation_px: 経路の横ずれの最大幅（DIRECTは0）, update_cadence_seconds: 経路を更新する間隔, click_down_seconds: クリックの押下時間, double_click_interval_seconds: 2回のクリックの間隔"],
-#   "エラー": ["ValueError: 範囲外、有限でない値、列挙でない値、最短が最長を超える、DIRECTなのに横ずれがある"],
-#   "補足": ["既定値は実機で測る前の暫定値"]
+#   "フィールド": ["speed_px_per_s: 距離から所要時間を決める速さ, min_travel_seconds: 移動の最短時間, max_travel_seconds: 移動の最長時間, easing: 加減速, path_style: 経路の形, lateral_deviation_px: 経路の横ずれの最大幅（DIRECTは0）, update_cadence_seconds: 経路を更新する間隔, click_down_seconds: クリックの押下時間, double_click_interval_seconds: 2回のクリックの間隔, fitts_enabled: Fitts則で移動時間を決めるか（既定は偽）, fitts_a_seconds: Fitts則の切片a, fitts_b_seconds_per_bit: Fitts則の傾きb（1ビットあたりの秒）"],
+#   "エラー": ["ValueError: 範囲外、有限でない値、列挙でない値、最短が最長を超える、DIRECTなのに横ずれがある、fitts_enabledが真偽値でない"],
+#   "補足": ["既定値は実機で測る前の暫定値。fitts_enabledが偽の時は、fitts_a_secondsとfitts_b_seconds_per_bitは使われない"]
 # }
 @dataclass(frozen=True)
 class MouseMotionProfile:
@@ -118,14 +124,25 @@ class MouseMotionProfile:
     update_cadence_seconds: float = 0.02
     click_down_seconds: float = 0.05
     double_click_interval_seconds: float = 0.1
+    fitts_enabled: bool = False
+    fitts_a_seconds: float = DEFAULT_FITTS_A_SECONDS
+    fitts_b_seconds_per_bit: float = DEFAULT_FITTS_B_SECONDS_PER_BIT
 
     # {
     #   "責務": ["__post_init__: マウスの各設定が範囲内で、互いに矛盾しないかを確かめる"],
-    #   "処理": ["各値を範囲と型で検査し、最短が最長以下、最長が正、DIRECTの横ずれが0であることを要求する"],
+    #   "処理": ["各値を範囲と型で検査し、最短が最長以下、最長が正、DIRECTの横ずれが0であることを要求する。Fitts則の係数も範囲で検査する"],
     #   "引数": [],
     #   "戻り値": []
     # }
     def __post_init__(self) -> None:
+        if not isinstance(self.fitts_enabled, bool):
+            raise ValueError("fitts_enabled must be a bool")
+        _check_number("fitts_a_seconds", self.fitts_a_seconds, FITTS_A_RANGE_S)
+        _check_number(
+            "fitts_b_seconds_per_bit",
+            self.fitts_b_seconds_per_bit,
+            FITTS_B_RANGE_S_PER_BIT,
+        )
         _check_number("speed_px_per_s", self.speed_px_per_s, SPEED_RANGE_PX_PER_S)
         _check_number(
             "min_travel_seconds", self.min_travel_seconds, TRAVEL_SECONDS_RANGE
@@ -306,6 +323,98 @@ def mouse_travel_seconds(distance_px: float, mouse: MouseMotionProfile) -> float
 
 
 # {
+#   "責務": ["effective_target_width: 移動方向に沿った対象の有効幅（px）を矩形から求める"],
+#   "処理": ["目標点を通り移動方向の直線が矩形の内側に作る線分の長さを求める。目標点が矩形の内側（右と下は含まない）にない、方向が零、結果が正でない時は不明にする"],
+#   "引数": ["bbox: (x, y, 幅, 高さ)、目標と同じ座標系, target: 目標点 (x, y), direction: 出発から目標への向き (dx, dy)"],
+#   "戻り値": ["float | None: 有効幅（px）。不明ならNone"]
+# }
+def effective_target_width(
+    bbox: tuple[int, int, int, int] | None,
+    target: tuple[float, float],
+    direction: tuple[float, float],
+) -> float | None:
+    if bbox is None:
+        return None
+    left, top, width, height = bbox
+    if width <= 0 or height <= 0:
+        return None
+    if not (left <= target[0] < left + width and top <= target[1] < top + height):
+        return None
+    length = math.hypot(direction[0], direction[1])
+    if length == 0 or not math.isfinite(length):
+        return None
+    unit = (direction[0] / length, direction[1] / length)
+    # 各軸で、目標から矩形の縁までの符号つきの距離（移動量の単位）の範囲を求め、共通部分をとる。
+    low, high = -math.inf, math.inf
+    for axis in (0, 1):
+        if unit[axis] == 0:
+            continue
+        edge_low = (bbox[axis] - target[axis]) / unit[axis]
+        edge_high = (bbox[axis] + (width, height)[axis] - target[axis]) / unit[axis]
+        low = max(low, min(edge_low, edge_high))
+        high = min(high, max(edge_low, edge_high))
+    chord = high - low
+    if not math.isfinite(chord) or chord <= 0:
+        return None
+    return chord
+
+
+# {
+#   "責務": ["fitts_index_of_difficulty: 距離と有効幅から、Fitts則の難しさの指数（ビット）を求める"],
+#   "処理": ["log2(1 + 距離 / 有効幅) を返す"],
+#   "引数": ["distance_px: 移動距離（px、0以上）, width_px: 有効幅（px、正）"],
+#   "戻り値": ["float: 難しさの指数（ビット）"],
+#   "エラー": ["ValueError: 距離が負、有効幅が正でない、または有限でない"]
+# }
+def fitts_index_of_difficulty(distance_px: float, width_px: float) -> float:
+    if (
+        not math.isfinite(distance_px)
+        or distance_px < 0
+        or not math.isfinite(width_px)
+        or width_px <= 0
+    ):
+        raise ValueError("distance_px must be >= 0 and width_px must be > 0")
+    return math.log2(1 + distance_px / width_px)
+
+
+# {
+#   "責務": ["MovementTiming: 1回の移動の時間の根拠（距離・有効幅・指数・解決した時間・決め方）を保持する"],
+#   "フィールド": ["distance_px: 移動距離, width_px: 有効幅（不明ならNone）, index_of_difficulty: Fitts則の指数（不明ならNone）, seconds: 解決した移動時間, source: 決め方（distance・fitts・fallback）"],
+#   "補足": ["sourceは、距離比例で決めた（distance）、Fitts則で決めた（fitts）、Fitts則を有効にしたが対象の大きさが不明で距離比例に戻した（fallback）のいずれか"]
+# }
+@dataclass(frozen=True)
+class MovementTiming:
+    distance_px: float
+    width_px: float | None
+    index_of_difficulty: float | None
+    seconds: float
+    source: str
+
+
+# {
+#   "責務": ["mouse_travel_timing: 距離・有効幅・設定から移動時間を決め、根拠を返す"],
+#   "処理": ["距離0は0秒。Fitts則が無効なら既存の距離比例にする。有効で有効幅があればMT = a + b * log2(1 + D / W)を最短と最長に収める。有効幅が無ければ距離比例に戻す"],
+#   "引数": ["distance_px: 移動距離（px、0以上の有限値）, width_px: 有効幅（px）かNone, mouse: マウスの設定"],
+#   "戻り値": ["MovementTiming: 解決した移動時間と根拠"],
+#   "エラー": ["ValueError: 距離が負または有限でない"]
+# }
+def mouse_travel_timing(
+    distance_px: float, width_px: float | None, mouse: MouseMotionProfile
+) -> MovementTiming:
+    legacy = mouse_travel_seconds(distance_px, mouse)
+    if distance_px == 0:
+        return MovementTiming(distance_px, width_px, None, 0.0, "distance")
+    if not mouse.fitts_enabled:
+        return MovementTiming(distance_px, width_px, None, legacy, "distance")
+    if width_px is None or width_px <= 0:
+        return MovementTiming(distance_px, None, None, legacy, "fallback")
+    index = fitts_index_of_difficulty(distance_px, width_px)
+    raw = mouse.fitts_a_seconds + mouse.fitts_b_seconds_per_bit * index
+    seconds = min(max(raw, mouse.min_travel_seconds), mouse.max_travel_seconds)
+    return MovementTiming(distance_px, width_px, index, seconds, "fitts")
+
+
+# {
 #   "責務": ["InputStep: 入力計画の1つの段階（開始時刻・長さ・種類・対象）を保持する"],
 #   "フィールド": ["kind: 段階の種類, start_seconds: 計画の先頭からの開始秒, duration_seconds: 長さ, key: キー名（キー操作のみ）, from_xy: 移動の出発点, to_xy: 移動の目標, easing: 移動の加減速, path_style: 経路の形, cadence_seconds: 経路の更新間隔, lateral_deviation_px: 横ずれの最大幅"],
 #   "補足": ["軌跡の点の列は持たない。経路の点の生成は残件"]
@@ -340,13 +449,14 @@ class StepKind(Enum):
 
 # {
 #   "責務": ["InputPlan: 意味Actionを展開した、時刻つきの入力計画を保持する"],
-#   "フィールド": ["steps: 開始時刻の昇順の段階, total_seconds: 計画の総時間"],
+#   "フィールド": ["steps: 開始時刻の昇順の段階, total_seconds: 計画の総時間, movement: マウス移動の時間の根拠（移動がない時はNone）"],
 #   "補足": ["各計画は押した入力を必ず離す段階で終わる"]
 # }
 @dataclass(frozen=True)
 class InputPlan:
     steps: tuple[InputStep, ...]
     total_seconds: float
+    movement: MovementTiming | None = None
 
 
 # {
@@ -377,9 +487,9 @@ def expand_action(
 
 # {
 #   "責務": ["_expand_click: クリック（1回または2回）を移動・押下・離すの時間列にする"],
-#   "処理": ["距離が0より大きい時だけ移動を入れる。各クリックは押下・保持・離すの順。2回目の前には2回のクリック間隔を入れる"],
+#   "処理": ["距離が0より大きい時だけ移動を入れる。移動の長さはmouse_travel_timingで決め、Fitts則が有効で対象の矩形があれば有効幅を求めて使う。各クリックは押下・保持・離すの順。2回目の前には2回のクリック間隔を入れる"],
 #   "引数": ["candidate: click・double_click, start_xy: 出発点, profile: 入力の設定, hold_ttl_seconds: 押下台帳の期限"],
-#   "戻り値": ["InputPlan: 検査済みの計画"],
+#   "戻り値": ["InputPlan: 検査済みの計画（移動の根拠を含む）"],
 #   "エラー": ["ValueError: 座標がない、押下時間が台帳の期限以上、総時間が上限超過"]
 # }
 def _expand_click(
@@ -397,9 +507,19 @@ def _expand_click(
     target = (candidate.x, candidate.y)
     steps: list[InputStep] = []
     now = 0.0
+    movement: MovementTiming | None = None
     distance = math.hypot(target[0] - start_xy[0], target[1] - start_xy[1])
     if distance > 0:
-        duration = mouse_travel_seconds(distance, mouse)
+        # 有効幅は、Fitts則が有効な時だけ矩形から求める（無効なら求めない）。
+        width = None
+        if mouse.fitts_enabled:
+            width = effective_target_width(
+                candidate.bbox,
+                target,
+                (target[0] - start_xy[0], target[1] - start_xy[1]),
+            )
+        movement = mouse_travel_timing(distance, width, mouse)
+        duration = movement.seconds
         steps.append(
             InputStep(
                 kind=StepKind.MOVE_CURSOR,
@@ -426,7 +546,7 @@ def _expand_click(
         now += mouse.click_down_seconds
         steps.append(InputStep(StepKind.MOUSE_UP, now, 0.0))
     _check_total(now, profile.max_action_seconds)
-    return InputPlan(tuple(steps), now)
+    return InputPlan(tuple(steps), now, movement)
 
 
 # {
@@ -605,11 +725,15 @@ __all__ = [
     "InputStep",
     "MotionScheduler",
     "MouseMotionProfile",
+    "MovementTiming",
     "PathStyle",
     "PROFILE_VERSION",
     "StepKind",
+    "effective_target_width",
     "expand_action",
+    "fitts_index_of_difficulty",
     "load_input_motion_profile",
     "mouse_travel_seconds",
+    "mouse_travel_timing",
     "run_input_plan",
 ]
