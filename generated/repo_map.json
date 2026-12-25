@@ -411737,6 +411737,1161 @@
     },
     {
       "dependencies": [],
+      "imports": [],
+      "module": "tools.test_games.referees",
+      "path": "tools/test_games/referees/__init__.py",
+      "source_location": {
+        "end_line": 5,
+        "start_line": 1
+      },
+      "symbols": []
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "hashlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "hashlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "Counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "asdict"
+            },
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "TextIO"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [],
+          "module": "shogi",
+          "names": [
+            {
+              "alias": null,
+              "name": "shogi"
+            }
+          ]
+        }
+      ],
+      "module": "tools.test_games.referees.shogi_referee",
+      "path": "tools/test_games/referees/shogi_referee.py",
+      "source_location": {
+        "end_line": 814,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ShogiRefereeError",
+          "parameters": [],
+          "qualified_name": "ShogiRefereeError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 45,
+            "start_line": 44
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "MoveReceipt",
+          "parameters": [],
+          "qualified_name": "MoveReceipt",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 66,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "MatchResult",
+          "parameters": [],
+          "qualified_name": "MatchResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 97,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "load_profile",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "load_profile",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(name: str) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 110,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_legal",
+          "parameters": [
+            {
+              "annotation": "shogi.Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "shogi.Move",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "move"
+            }
+          ],
+          "qualified_name": "_is_legal",
+          "return_annotation": "bool",
+          "signature": "(board: shogi.Board, move: shogi.Move) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 131,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "legal_moves",
+          "parameters": [
+            {
+              "annotation": "shogi.Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            }
+          ],
+          "qualified_name": "legal_moves",
+          "return_annotation": "list[str]",
+          "signature": "(board: shogi.Board) -> list[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 146,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_position",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sfen"
+            }
+          ],
+          "qualified_name": "parse_position",
+          "return_annotation": "shogi.Board",
+          "signature": "(sfen: str) -> shogi.Board",
+          "source_location": {
+            "column": 0,
+            "end_line": 193,
+            "start_line": 159
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "refusal_reason",
+          "parameters": [
+            {
+              "annotation": "shogi.Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "usi"
+            }
+          ],
+          "qualified_name": "refusal_reason",
+          "return_annotation": "str",
+          "signature": "(board: shogi.Board, usi: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 237,
+            "start_line": 202
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "jishogi_points",
+          "parameters": [
+            {
+              "annotation": "shogi.Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "Mapping[str, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rule"
+            }
+          ],
+          "qualified_name": "jishogi_points",
+          "return_annotation": "int",
+          "signature": "(board: shogi.Board, color: int, rule: Mapping[str, int]) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 257,
+            "start_line": 246
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ShogiMatch",
+          "parameters": [],
+          "qualified_name": "ShogiMatch",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 740,
+            "start_line": 277
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "match_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "initial_sfen"
+            },
+            {
+              "annotation": "Mapping[str, str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "players"
+            },
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "Mapping[str, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "time_control"
+            }
+          ],
+          "qualified_name": "ShogiMatch.__init__",
+          "return_annotation": "None",
+          "signature": "(self, match_id: str, initial_sfen: str, players: Mapping[str, str], profile: Mapping[str, Any], time_control: Mapping[str, int]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 309,
+            "start_line": 292
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "start",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "match_id"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "initial_sfen"
+            },
+            {
+              "annotation": "Mapping[str, str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "players"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "rule_profile"
+            },
+            {
+              "annotation": "Mapping[str, int] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "time_control"
+            }
+          ],
+          "qualified_name": "ShogiMatch.start",
+          "return_annotation": "ShogiMatch",
+          "signature": "(cls, match_id: str, initial_sfen: str | None, players: Mapping[str, str], rule_profile: str = …, time_control: Mapping[str, int] | None = …) -> ShogiMatch",
+          "source_location": {
+            "column": 4,
+            "end_line": 350,
+            "start_line": 324
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_new_game",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiMatch._new_game",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 373,
+            "start_line": 358
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_position_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiMatch._position_key",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 382,
+            "start_line": 381
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_turn",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiMatch._turn",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 391,
+            "start_line": 390
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "public_observation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            }
+          ],
+          "qualified_name": "ShogiMatch.public_observation",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self, side: str) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 416,
+            "start_line": 399
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_check_side",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            }
+          ],
+          "qualified_name": "ShogiMatch._check_side",
+          "return_annotation": "None",
+          "signature": "(self, side: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 426,
+            "start_line": 424
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_receipt",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event_type"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "accepted"
+            }
+          ],
+          "qualified_name": "ShogiMatch._receipt",
+          "return_annotation": "MoveReceipt",
+          "signature": "(self, event_type: str, before: str, reason: str = …, accepted: bool = …) -> MoveReceipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 449,
+            "start_line": 439
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_end",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outcome"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "unresolved"
+            }
+          ],
+          "qualified_name": "ShogiMatch._end",
+          "return_annotation": "None",
+          "signature": "(self, outcome: str, reason: str, unresolved: bool = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 469,
+            "start_line": 461
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_lose",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "ShogiMatch._lose",
+          "return_annotation": "None",
+          "signature": "(self, side: str, reason: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 478,
+            "start_line": 477
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_replay",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "ShogiMatch._replay",
+          "return_annotation": "bool",
+          "signature": "(self, reason: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 493,
+            "start_line": 486
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_spend",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elapsed_ms"
+            }
+          ],
+          "qualified_name": "ShogiMatch._spend",
+          "return_annotation": "bool",
+          "signature": "(self, side: str, elapsed_ms: int) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 508,
+            "start_line": 501
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_refusal",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            }
+          ],
+          "qualified_name": "ShogiMatch._refusal",
+          "return_annotation": "MoveReceipt | None",
+          "signature": "(self, side: str) -> MoveReceipt | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 524,
+            "start_line": 516
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "submit_usi_move",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "usi"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elapsed_ms"
+            }
+          ],
+          "qualified_name": "ShogiMatch.submit_usi_move",
+          "return_annotation": "MoveReceipt",
+          "signature": "(self, side: str, usi: str, elapsed_ms: int) -> MoveReceipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 567,
+            "start_line": 540
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_judge_position",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            }
+          ],
+          "qualified_name": "ShogiMatch._judge_position",
+          "return_annotation": "MoveReceipt",
+          "signature": "(self, side: str, before: str) -> MoveReceipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 603,
+            "start_line": 579
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "declare_nyugyoku",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elapsed_ms"
+            }
+          ],
+          "qualified_name": "ShogiMatch.declare_nyugyoku",
+          "return_annotation": "MoveReceipt",
+          "signature": "(self, side: str, elapsed_ms: int) -> MoveReceipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 624,
+            "start_line": 611
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "agree_jishogi",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            }
+          ],
+          "qualified_name": "ShogiMatch.agree_jishogi",
+          "return_annotation": "MoveReceipt",
+          "signature": "(self, side: str) -> MoveReceipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 667,
+            "start_line": 636
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "report_infra_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "ShogiMatch.report_infra_failure",
+          "return_annotation": "MoveReceipt",
+          "signature": "(self, reason: str) -> MoveReceipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 681,
+            "start_line": 675
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "finalize",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiMatch.finalize",
+          "return_annotation": "MatchResult",
+          "signature": "(self) -> MatchResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 710,
+            "start_line": 689
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_header",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiMatch._header",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 725,
+            "start_line": 718
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "export_record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiMatch.export_record",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 740,
+            "start_line": 733
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "verify_record",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            }
+          ],
+          "qualified_name": "verify_record",
+          "return_annotation": "MatchResult",
+          "signature": "(record: Mapping[str, Any]) -> MatchResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 775,
+            "start_line": 758
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "serve",
+          "parameters": [
+            {
+              "annotation": "TextIO",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reader"
+            },
+            {
+              "annotation": "TextIO",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "writer"
+            }
+          ],
+          "qualified_name": "serve",
+          "return_annotation": "None",
+          "signature": "(reader: TextIO, writer: TextIO) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 810,
+            "start_line": 788
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
       "imports": [
         {
           "kind": "import",
@@ -413422,6 +414577,702 @@
             "column": 4,
             "end_line": 76,
             "start_line": 75
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "tools",
+        "tools.test_games",
+        "tools.test_games.referees",
+        "tools.test_games.referees.shogi_referee"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "subprocess",
+          "names": [
+            {
+              "alias": null,
+              "name": "subprocess"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "shogi",
+          "names": [
+            {
+              "alias": null,
+              "name": "shogi"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "tools",
+            "tools.test_games",
+            "tools.test_games.referees",
+            "tools.test_games.referees.shogi_referee"
+          ],
+          "module": "tools.test_games.referees",
+          "names": [
+            {
+              "alias": "referee",
+              "name": "shogi_referee"
+            }
+          ]
+        }
+      ],
+      "module": "tools.test_games.tests.test_shogi_referee",
+      "path": "tools/test_games/tests/test_shogi_referee.py",
+      "source_location": {
+        "end_line": 316,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "start",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "sfen"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "time_control"
+            }
+          ],
+          "qualified_name": "start",
+          "return_annotation": null,
+          "signature": "(sfen = …, time_control = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 33,
+            "start_line": 32
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "play",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "match"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "moves"
+            }
+          ],
+          "qualified_name": "play",
+          "return_annotation": null,
+          "signature": "(match, moves)",
+          "source_location": {
+            "column": 0,
+            "end_line": 47,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ShogiRefereeTest",
+          "parameters": [],
+          "qualified_name": "ShogiRefereeTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 312,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_perft_from_the_initial_position",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_perft_from_the_initial_position",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "depth"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_perft_from_the_initial_position.count",
+          "return_annotation": null,
+          "signature": "(board, depth)",
+          "source_location": {
+            "column": 8,
+            "end_line": 71,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_illegal_moves_forfeit_with_a_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_illegal_moves_forfeit_with_a_reason",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 99,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_mandatory_and_optional_promotion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_mandatory_and_optional_promotion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 107,
+            "start_line": 101
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pawn_drop_mate_is_refused_even_when_the_defender_is_pinned",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_pawn_drop_mate_is_refused_even_when_the_defender_is_pinned",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 118,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_checkmate_by_a_gold_drop_is_a_win",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_checkmate_by_a_gold_drop_is_a_win",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 125,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repetition_is_replayed_with_colors_swapped_until_the_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_repetition_is_replayed_with_colors_swapped_until_the_limit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 148,
+            "start_line": 127
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_perpetual_check_is_a_loss_for_the_checking_side",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_perpetual_check_is_a_loss_for_the_checking_side",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 159,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_jishogi_points_decide_or_replay",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_jishogi_points_decide_or_replay",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 184,
+            "start_line": 161
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_jishogi_needs_entered_kings_and_a_move_cancels_the_offer",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_jishogi_needs_entered_kings_and_a_move_cancels_the_offer",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 192,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_entering_king_declaration_is_never_a_win",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_entering_king_declaration_is_never_a_win",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 201,
+            "start_line": 194
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_clock_boundary",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_clock_boundary",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 203
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_out_of_turn_and_finished_submissions_are_refused",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_out_of_turn_and_finished_submissions_are_refused",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 226,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_infrastructure_failure_has_no_winner",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_infrastructure_failure_has_no_winner",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 232,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_record_replays_to_the_same_position_and_signature",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_record_replays_to_the_same_position_and_signature",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 234
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_positions_and_inputs_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_invalid_positions_and_inputs_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 264,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hand_order_does_not_change_the_repetition_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_hand_order_does_not_change_the_repetition_key",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 270,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_observation_is_identical_and_hides_referee_state",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_observation_is_identical_and_hides_referee_state",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 281,
+            "start_line": 272
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_line_protocol_serves_a_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_line_protocol_serves_a_match",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 297,
+            "start_line": 283
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_referee_loads_without_the_gui_fixture",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_referee_loads_without_the_gui_fixture",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 305,
+            "start_line": 299
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_runtime_sources_do_not_import_gpl_fixtures",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ShogiRefereeTest.test_runtime_sources_do_not_import_gpl_fixtures",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 312,
+            "start_line": 307
           }
         }
       ]

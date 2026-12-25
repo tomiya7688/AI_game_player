@@ -1,0 +1,12 @@
+{
+  "rule_profile": "shogi-24point-v1",
+  "version": 1,
+  "official_text_verified": false,
+  "source": "Issue #737",
+  "initial_sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+  "time_control": { "main_ms": 900000, "byoyomi_ms": 30000 },
+  "repetition_count": 4,
+  "jishogi": { "major_points": 5, "minor_points": 1, "minimum_points": 24 },
+  "max_replays": 3,
+  "nyugyoku_declaration": "unresolved"
+}
