@@ -69,6 +69,12 @@ class OcrProvider(Protocol):
     model: str
     preprocessing: str
 
+    # {
+    #   "責務": "1Frameを認識し、OCR結果の一覧を返す",
+    #   "処理": "提供元の実装に任せる",
+    #   "引数": {"frame": "認識対象の画面", "frame_id": "結果に入れる識別子"},
+    #   "戻り値": "OcrResultの一覧"
+    # }
     def recognize(self, frame: ScreenFrame, frame_id: str = "") -> list[OcrResult]: ...
 
 
@@ -291,7 +297,7 @@ class OcrFusionPipeline:
                 )
             except (
                 Exception
-            ) as exc:  # Provider failure must not take down independent OCR providers.
+            ) as exc:  # 提供元の失敗で、独立した他の提供元を止めないための捕捉
                 statuses.append(
                     OcrProviderStatus(
                         provider.name,
@@ -303,6 +309,12 @@ class OcrFusionPipeline:
                 )
         return results, statuses
 
+    # {
+    #   "責務": "実行しなかった提供元の状態を作る",
+    #   "処理": "無効なら disabled、有効なら skipped の状態を提供元ごとに作る",
+    #   "引数": {"configs": "実行しなかった提供元の設定列"},
+    #   "戻り値": "OcrProviderStatusの一覧"
+    # }
     def _not_run_statuses(
         self, configs: list[OcrProviderConfig]
     ) -> list[OcrProviderStatus]:
@@ -391,6 +403,12 @@ class OcrFusionPipeline:
     def _normalize(self, text: str) -> str:
         return " ".join(text.casefold().split())
 
+    # {
+    #   "責務": "2つの矩形の重なり率（IoU）を返す",
+    #   "処理": "交差面積を和集合面積で割る",
+    #   "引数": {"left": "左の矩形（x, y, 幅, 高さ）", "right": "右の矩形（x, y, 幅, 高さ）"},
+    #   "戻り値": "0から1の重なり率"
+    # }
     def _iou(
         self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]
     ) -> float:
