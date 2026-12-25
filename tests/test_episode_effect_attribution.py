@@ -18,21 +18,39 @@ KEY = EpisodeKey("target-a", "session-1", "episode-1", 0)
 OTHER_GENERATION = EpisodeKey("target-a", "session-1", "episode-1", 1)
 
 
+# {
+#   "責務": {"action": "試験用の送信済み行動を作る"},
+#   "処理": "行動IDと秒単位の送信時刻からSentActionを組み立てる",
+#   "引数": {"action_id": "行動ID", "sent_s": "送信時刻（秒）", "predicates": "期待の述語ID", "key": "範囲"},
+#   "戻り値": "SentAction"
+# }
 def action(action_id, sent_s, predicates=(), key=KEY):
     return SentAction(action_id, key, sent_s * SEC, tuple(predicates))
 
 
+# {
+#   "責務": {"effect": "試験用の観測効果を作る"},
+#   "処理": "一致・矛盾の述語IDと秒単位の観測時刻からObservedEffectを組み立てる",
+#   "引数": {"matched": "一致した述語ID", "contradicted": "矛盾した述語ID", "at_s": "観測時刻（秒）", "key": "範囲"},
+#   "戻り値": "ObservedEffect"
+# }
 def effect(matched=(), contradicted=(), at_s=0, key=KEY):
     return ObservedEffect(
         "effect-1", key, at_s * SEC, tuple(matched), tuple(contradicted)
     )
 
 
+# {
+#   "責務": {"run": "試験用に observe_effect を既定の窓と上限で呼ぶ"},
+#   "処理": "引数をobserve_effectへ渡し、結果を返す",
+#   "引数": {"eff": "観測効果", "history": "送信済み行動の列", "window_ns": "窓（ナノ秒）", "max_actions": "行動数の上限"},
+#   "戻り値": "AttributionBatch"
+# }
 def run(eff, history, window_ns=WINDOW, max_actions=MAX_ACTIONS):
     return observe_effect(eff, history, window_ns=window_ns, max_actions=max_actions)
 
 
-class KeyAndRecordTest(unittest.TestCase):
+class TestKeyAndRecord(unittest.TestCase):
     def test_key_rejects_bad_generation_and_empty_text(self):
         with self.assertRaises(ValueError):
             EpisodeKey("t", "s", "e", -1)
@@ -76,7 +94,7 @@ class KeyAndRecordTest(unittest.TestCase):
             run(effect(matched=("p",)), [], max_actions=0)
 
 
-class AttributionScenarioTest(unittest.TestCase):
+class TestAttributionScenario(unittest.TestCase):
     def test_key_then_move_then_door_credits_only_the_predicting_action(self):
         # 鍵取得→移動→扉を開く。扉の効果は「扉を開く」の期待だけが一致する。
         history = [
