@@ -133,18 +133,26 @@ class SafetyEvent:
 # {
 #   "責務": "SafetyJournalSink: SafetyGuard判定をSession Journalへ追記できる最小の契約を表す",
 #   "フィールド": "なし",
-#   "処理": "append: 判定のevent typeとenvelope項目を受け取り、追記したeventを返す",
+#   "処理": "append: SafetyLogが渡すevent typeとenvelope項目を受け取り、追記したeventを返す",
 #   "引数": "なし",
 #   "戻り値": "なし"
 # }
 class SafetyJournalSink(Protocol):
     # {
-    #   "責務": "append: 判定1件をJournalへ追記する契約を表す",
-    #   "処理": "event typeと項目を受け取り、追記結果を返す",
-    #   "引数": "event_type: 追記種別, kwargs: envelope項目",
-    #   "戻り値": "追記結果"
+    #   "責務": "append: 判定1件をJournalへ追記する契約を表す。EventJournal.appendと同じキーワード引数名を公開する",
+    #   "処理": "event typeと、SafetyLogが渡すenvelope項目（status・snapshot_id・correlation_id・payload）を受け取り、追記結果を返す",
+    #   "引数": "event_type: 追記種別, status: allowed/blocked, snapshot_id: 判断時点のsnapshot, correlation_id: 判定の相関ID, payload: 判定内容",
+    #   "戻り値": "追記したイベントの記録（EventEnvelope等）"
     # }
-    def append(self, event_type: str, **kwargs: Any) -> Any: ...
+    def append(
+        self,
+        event_type: str,
+        *,
+        status: str | None = None,
+        snapshot_id: str | None = None,
+        correlation_id: str | None = None,
+        payload: Mapping[str, Any] | None = None,
+    ) -> object: ...
 
 
 # {
