@@ -3872,6 +3872,45 @@ classDiagram
         +__init__()
         +assess()
     }
+    str <|-- UnknownActionKind
+    Enum <|-- UnknownActionKind
+    class UnknownActionKind {
+    }
+    str <|-- AdmissionVerdict
+    Enum <|-- AdmissionVerdict
+    class AdmissionVerdict {
+    }
+    str <|-- ConstraintStatus
+    Enum <|-- ConstraintStatus
+    class ConstraintStatus {
+    }
+    str <|-- EscalationCapability
+    Enum <|-- EscalationCapability
+    class EscalationCapability {
+    }
+    class ProtectedConstraint {
+        +__post_init__()
+    }
+    class CandidateAssessment {
+        +__post_init__()
+    }
+    class EvidenceOption {
+        +__post_init__()
+    }
+    class UnknownActionBudget {
+        +__post_init__()
+    }
+    class RemainingBudget {
+    }
+    class EscalationRequest {
+    }
+    class UnknownActionContext {
+        +__post_init__()
+    }
+    class UnknownActionDecision {
+        +requires_reverify()
+        +to_planning_outcome()
+    }
     str <|-- UnknownnessType
     Enum <|-- UnknownnessType
     class UnknownnessType {

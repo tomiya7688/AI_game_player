@@ -9,7 +9,7 @@
 
 - 目的: 未知の場面で、ACT・EXPLORE・OBSERVE_MORE・ABSTAIN・STOPのどれを選ぶかを、入力だけから決める純粋関数を作る。
 - 状態: 外部副作用の無い型と関数、試験を追加する。実入力、リスク推定モデル、Orchestratorは作らない。
-- 関連: `src/ai_game_player/unknown_action_policy.py`、`tests/test_unknown_action_policy.py`、[Unknownness](../README.md)
+- 関連: `src/ai_game_player/unknown_action_policy.py`、`tests/test_unknown_action_policy.py`、[Unknownness配線（#1014）](issue-1014-unknownness-recovery-wiring.md)
 
 ## 責務の分離
 
