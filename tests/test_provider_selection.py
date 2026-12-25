@@ -22,37 +22,92 @@ from ai_game_player.runtime.session_composition import (
 )
 
 
+# {
+#   "責務": "状態を指定できるfake Provider",
+#   "フィールド": {
+#     "healthy": "health checkの結果",
+#     "fail_initialize": "初期化を失敗させるか",
+#     "closed": "close回数"
+#   }
+# }
 class Provider:
     def __init__(self, *, healthy: bool = True, fail_initialize: bool = False):
         self.healthy = healthy
         self.fail_initialize = fail_initialize
         self.closed = 0
 
+    # {
+    #   "責務": "初期化を模す",
+    #   "処理": "指定があれば例外を送出する",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def initialize(self) -> None:
         if self.fail_initialize:
             raise RuntimeError("startup failed")
 
+    # {
+    #   "責務": "健全性を返す",
+    #   "処理": "指定値を返す",
+    #   "引数": {},
+    #   "戻り値": "真偽値"
+    # }
     def is_healthy(self) -> bool:
         return self.healthy
 
+    # {
+    #   "責務": "解放を数える",
+    #   "処理": "回数を増やす",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def close(self) -> None:
         self.closed += 1
 
 
+# {
+#   "責務": "ProviderとJournalだけを持つfake pipeline",
+#   "フィールド": {
+#     "provider": "注入されたProvider",
+#     "journal": "Session Journal"
+#   }
+# }
 class Pipeline:
     def __init__(self, source, game_directory, provider, controller, **arguments):
         self.provider = provider
         self.journal = arguments.get("event_journal")
 
+    # {
+    #   "責務": "Journalを閉じる",
+    #   "処理": "Journalがあれば閉じる",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def close(self) -> None:
         if self.journal is not None:
             self.journal.close()
 
 
+# {
+#   "責務": "記録を保持するfake RuntimeLog",
+#   "フィールド": {
+#     "records": "記録の列"
+#   }
+# }
 class Log:
     def __init__(self):
         self.records = []
 
+    # {
+    #   "責務": "記録を追加する",
+    #   "処理": "イベントと文脈を保持する",
+    #   "引数": {
+    #     "event": "種類",
+    #     "message": "本文",
+    #     "context": "文脈"
+    #   },
+    #   "戻り値": []
+    # }
     def write(self, event, message="", context=None):
         self.records.append((event, context))
 
@@ -77,11 +132,35 @@ def entry(name, manifest_id, factory, *, fallback=None, remote=False):
     )
 
 
+# {
+#   "責務": "生成失敗を模す",
+#   "処理": "例外を送出する",
+#   "引数": {
+#     "_model": "未使用",
+#     "_endpoint": "未使用"
+#   },
+#   "戻り値": []
+# }
 def raise_startup(_model, _endpoint):
     raise RuntimeError("factory failed")
 
 
+# {
+#   "責務": "Provider選択の受入条件を確かめる",
+#   "フィールド": {}
+# }
 class ProviderSelectionTest(unittest.TestCase):
+    # {
+    #   "責務": "AからBへ代替する登録を作る",
+    #   "処理": "2件を登録する",
+    #   "引数": {
+    #     "first": "A",
+    #     "second": "B",
+    #     "remote": "Bのremote区分",
+    #     "options": "catalogの指定"
+    #   },
+    #   "戻り値": "catalogとB"
+    # }
     def catalog(self, first, second=None, *, remote=False, **options):
         second = second or Provider()
         catalog = DecisionProviderCatalog(
@@ -93,6 +172,16 @@ class ProviderSelectionTest(unittest.TestCase):
         )
         return catalog, second
 
+    # {
+    #   "責務": "同じSession APIでProviderを生成して解放する",
+    #   "処理": "Session runtimeを作り、使われたProviderを取り出して閉じる",
+    #   "引数": {
+    #     "catalog": "登録",
+    #     "name": "選ぶ名前",
+    #     "log": "記録先"
+    #   },
+    #   "戻り値": "pipelineへ渡ったProvider"
+    # }
     def session(self, catalog, name, log=None):
         with tempfile.TemporaryDirectory() as directory:
             if log is not None:
