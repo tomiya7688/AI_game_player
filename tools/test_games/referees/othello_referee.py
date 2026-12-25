@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later（このファイルのライセンス表示）
 """WOF準拠の8×8オセロの独立審判。
 
 AIの判断コードや描画・入力のfixtureに依存せず、盤面・合法手・反転・pass・終局・石数を計算する。
@@ -104,13 +104,13 @@ class Move:
     def is_pass(self) -> bool:
         return self.x is None and self.y is None
 
+    # {
+    #   "責務": "着手を表記（a1〜h8またはpass）へ変える",
+    #   "処理": ["passならpassを返す", "盤内の座標なら列の文字と行の番号を連結する"],
+    #   "引数": [],
+    #   "戻り値": {"text": "表記。盤外の座標は呼ばない前提"}
+    # }
     def notation(self) -> str:
-        # {
-        #   "責務": "着手を表記（a1〜h8またはpass）へ変える",
-        #   "処理": ["passならpassを返す", "盤内の座標なら列の文字と行の番号を連結する"],
-        #   "引数": [],
-        #   "戻り値": {"text": "表記。盤外の座標は呼ばない前提"}
-        # }
         if self.is_pass:
             return "pass"
         return cell_notation((self.x, self.y))  # type: ignore[arg-type]
@@ -166,13 +166,13 @@ class MatchResult:
     move_count: int
     digest: str
 
+    # {
+    #   "責務": "結果を棋譜へ書ける辞書に変える",
+    #   "処理": ["全フィールドを同じ名前のキーへ写す"],
+    #   "引数": [],
+    #   "戻り値": {"result": "結果の辞書"}
+    # }
     def to_dict(self) -> dict[str, Any]:
-        # {
-        #   "責務": "結果を棋譜へ書ける辞書に変える",
-        #   "処理": ["全フィールドを同じ名前のキーへ写す"],
-        #   "引数": [],
-        #   "戻り値": {"result": "結果の辞書"}
-        # }
         return {
             "outcome": self.outcome,
             "winner": self.winner,
@@ -408,25 +408,25 @@ class OthelloReferee:
         self._forfeit: tuple[str, Move, str] | None = None
         self._standard_start = True
 
+    # {
+    #   "責務": "標準初期局面の新しい対局を作る",
+    #   "処理": ["既定の初期化を行う"],
+    #   "引数": [],
+    #   "戻り値": {"referee": "新しい審判"}
+    # }
     @classmethod
     def start(cls) -> OthelloReferee:
-        # {
-        #   "責務": "標準初期局面の新しい対局を作る",
-        #   "処理": ["既定の初期化を行う"],
-        #   "引数": [],
-        #   "戻り値": {"referee": "新しい審判"}
-        # }
         return cls()
 
+    # {
+    #   "責務": "試験用に任意の局面から審判を作る。この局面は棋譜の起点にできない",
+    #   "処理": ["8行・各8文字・文字が.BWだけか確かめる", "手番の色を確かめる", "局面を置き、標準初期局面ではない印を付ける", "終局していなければplayingにする"],
+    #   "引数": {"rows": "1段目から8段目の文字列（.は空き、Bは黒、Wは白）", "turn": "手番の色"},
+    #   "戻り値": {"referee": "局面の審判"},
+    #   "エラー": {"RefereeError": "行の数・文字・手番が不正"}
+    # }
     @classmethod
     def from_rows(cls, rows: Sequence[str], turn: str) -> OthelloReferee:
-        # {
-        #   "責務": "試験用に任意の局面から審判を作る。この局面は棋譜の起点にできない",
-        #   "処理": ["8行・各8文字・文字が.BWだけか確かめる", "手番の色を確かめる", "局面を置き、標準初期局面ではない印を付ける", "終局していなければplayingにする"],
-        #   "引数": {"rows": "1段目から8段目の文字列（.は空き、Bは黒、Wは白）", "turn": "手番の色"},
-        #   "戻り値": {"referee": "局面の審判"},
-        #   "エラー": {"RefereeError": "行の数・文字・手番が不正"}
-        # }
         if len(rows) != SIZE or any(len(row) != SIZE for row in rows):
             raise RefereeError("局面は8行・各8文字で指定してください")
         symbols = {".": EMPTY, "B": BLACK, "W": WHITE}
@@ -443,14 +443,14 @@ class OthelloReferee:
         referee._standard_start = False
         return referee
 
+    # {
+    #   "責務": "現在の局面を読み取り専用で返す",
+    #   "処理": ["内部の不変な局面を返す"],
+    #   "引数": [],
+    #   "戻り値": {"board": "局面"}
+    # }
     @property
     def board(self) -> Board:
-        # {
-        #   "責務": "現在の局面を読み取り専用で返す",
-        #   "処理": ["内部の不変な局面を返す"],
-        #   "引数": [],
-        #   "戻り値": {"board": "局面"}
-        # }
         return self._board
 
     @property
@@ -473,24 +473,24 @@ class OthelloReferee:
     def digest(self) -> str:
         return position_digest(self._board, self._turn)
 
+    # {
+    #   "責務": "指定の色の現在の合法手を返す",
+    #   "処理": ["色を確かめる", "局面から合法手を計算する"],
+    #   "引数": {"color": "色"},
+    #   "戻り値": {"moves": "合法手の座標"},
+    #   "エラー": {"RefereeError": "色が不正"}
+    # }
     def legal_moves(self, color: str) -> tuple[Cell, ...]:
-        # {
-        #   "責務": "指定の色の現在の合法手を返す",
-        #   "処理": ["色を確かめる", "局面から合法手を計算する"],
-        #   "引数": {"color": "色"},
-        #   "戻り値": {"moves": "合法手の座標"},
-        #   "エラー": {"RefereeError": "色が不正"}
-        # }
         _require_color(color)
         return legal_moves(self._board, color)
 
+    # {
+    #   "責務": "1手の提出を審判し、受理・拒否・負けのどれかを返す",
+    #   "処理": ["終局後と色・手番を確かめ、拒否なら状態を変えずに返す", "表記なら読み、形が不正なら拒否する", "passは合法手が無い時だけ受理する", "配置は合法なら反転して記録する。違法なら負けにする", "次の手番か終局を決める"],
+    #   "引数": {"color": "提出する色", "move": "着手（Moveまたは表記の文字列）"},
+    #   "戻り値": {"receipt": "応答"}
+    # }
     def submit(self, color: object, move: object) -> Receipt:
-        # {
-        #   "責務": "1手の提出を審判し、受理・拒否・負けのどれかを返す",
-        #   "処理": ["終局後と色・手番を確かめ、拒否なら状態を変えずに返す", "表記なら読み、形が不正なら拒否する", "passは合法手が無い時だけ受理する", "配置は合法なら反転して記録する。違法なら負けにする", "次の手番か終局を決める"],
-        #   "引数": {"color": "提出する色", "move": "着手（Moveまたは表記の文字列）"},
-        #   "戻り値": {"receipt": "応答"}
-        # }
         if self._status == STATUS_FINISHED:
             return self._refuse("match_finished", move)
         if not isinstance(color, str) or color not in COLORS:
@@ -516,14 +516,14 @@ class OthelloReferee:
         self._board = apply_place(self._board, color, move.x, move.y, flips)  # type: ignore[arg-type]
         return self._advance(color, move, flips)
 
+    # {
+    #   "責務": "標準初期局面からの対局を、読み直せる棋譜の辞書にする",
+    #   "処理": ["標準初期局面か確かめる", "各手を色・表記・反転・digestで書く", "負けの記録と結果を書く"],
+    #   "引数": [],
+    #   "戻り値": {"record": "棋譜の辞書"},
+    #   "エラー": {"RecordError": "標準初期局面以外から始まった"}
+    # }
     def to_record(self) -> dict[str, Any]:
-        # {
-        #   "責務": "標準初期局面からの対局を、読み直せる棋譜の辞書にする",
-        #   "処理": ["標準初期局面か確かめる", "各手を色・表記・反転・digestで書く", "負けの記録と結果を書く"],
-        #   "引数": [],
-        #   "戻り値": {"record": "棋譜の辞書"},
-        #   "エラー": {"RecordError": "標準初期局面以外から始まった"}
-        # }
         if not self._standard_start:
             raise RecordError("start", "試験用の局面は棋譜にできません")
         moves = [
@@ -549,13 +549,13 @@ class OthelloReferee:
             "result": self._result.to_dict() if self._result is not None else None,
         }
 
+    # {
+    #   "責務": "状態を変えずに、提出を拒否した応答を作る",
+    #   "処理": ["拒否の理由と現在の状態を応答に入れる"],
+    #   "引数": {"reason": "拒否の理由コード", "move": "提出された着手"},
+    #   "戻り値": {"receipt": "拒否の応答"}
+    # }
     def _refuse(self, reason: str, move: object) -> Receipt:
-        # {
-        #   "責務": "状態を変えずに、提出を拒否した応答を作る",
-        #   "処理": ["拒否の理由と現在の状態を応答に入れる"],
-        #   "引数": {"reason": "拒否の理由コード", "move": "提出された着手"},
-        #   "戻り値": {"receipt": "拒否の応答"}
-        # }
         return Receipt(
             status=STATUS_REFUSED,
             reason=reason,
@@ -566,13 +566,13 @@ class OthelloReferee:
             result=self._result,
         )
 
+    # {
+    #   "責務": "違法な手や不正なpassの当該プレイヤーの負けを確定する",
+    #   "処理": ["負けの記録を残す", "状態を終局にする", "相手を勝者とする結果を作る"],
+    #   "引数": {"color": "負けた色", "move": "違法な着手", "reason": "理由コード"},
+    #   "戻り値": {"receipt": "負けの応答"}
+    # }
     def _forfeit_now(self, color: str, move: Move, reason: str) -> Receipt:
-        # {
-        #   "責務": "違法な手や不正なpassの当該プレイヤーの負けを確定する",
-        #   "処理": ["負けの記録を残す", "状態を終局にする", "相手を勝者とする結果を作る"],
-        #   "引数": {"color": "負けた色", "move": "違法な着手", "reason": "理由コード"},
-        #   "戻り値": {"receipt": "負けの応答"}
-        # }
         self._forfeit = (color, move, reason)
         self._status = STATUS_FINISHED
         self._turn = None
@@ -587,13 +587,13 @@ class OthelloReferee:
             result=self._result,
         )
 
+    # {
+    #   "責務": "受理した手の後に、次の手番か終局を決める",
+    #   "処理": ["相手に合法手があれば手番を渡す", "相手に無く自分に有れば相手がpassする番にする", "双方に無ければ終局の結果を作る"],
+    #   "引数": {"last": "着手した色", "move": "着手", "flips": "反転した石"},
+    #   "戻り値": {"receipt": "受理の応答"}
+    # }
     def _advance(self, last: str, move: Move, flips: tuple[Cell, ...]) -> Receipt:
-        # {
-        #   "責務": "受理した手の後に、次の手番か終局を決める",
-        #   "処理": ["相手に合法手があれば手番を渡す", "相手に無く自分に有れば相手がpassする番にする", "双方に無ければ終局の結果を作る"],
-        #   "引数": {"last": "着手した色", "move": "着手", "flips": "反転した石"},
-        #   "戻り値": {"receipt": "受理の応答"}
-        # }
         nxt = opponent(last)
         finished = not legal_moves(self._board, nxt) and not legal_moves(
             self._board, last
@@ -613,13 +613,13 @@ class OthelloReferee:
             result=self._result if finished else None,
         )
 
+    # {
+    #   "責務": "現在の石数から結果を作る。outcomeがNoneなら石数で勝敗を決める",
+    #   "処理": ["黒と白の石数と空きを数える", "outcomeが無ければ石数の多い色を勝ちとし、同数はDRAWにする"],
+    #   "引数": {"outcome": "確定済みの結果。無ければNone", "winner": "確定済みの勝者"},
+    #   "戻り値": {"result": "対局の結果"}
+    # }
     def _make_result(self, outcome: str | None, winner: str | None) -> MatchResult:
-        # {
-        #   "責務": "現在の石数から結果を作る。outcomeがNoneなら石数で勝敗を決める",
-        #   "処理": ["黒と白の石数と空きを数える", "outcomeが無ければ石数の多い色を勝ちとし、同数はDRAWにする"],
-        #   "引数": {"outcome": "確定済みの結果。無ければNone", "winner": "確定済みの勝者"},
-        #   "戻り値": {"result": "対局の結果"}
-        # }
         black = count_stones(self._board, BLACK)
         white = count_stones(self._board, WHITE)
         if outcome is None:

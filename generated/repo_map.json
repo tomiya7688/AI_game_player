@@ -411998,7 +411998,7 @@
           "source_location": {
             "column": 4,
             "end_line": 116,
-            "start_line": 107
+            "start_line": 113
           }
         },
         {
@@ -412065,7 +412065,7 @@
           "source_location": {
             "column": 4,
             "end_line": 184,
-            "start_line": 169
+            "start_line": 175
           }
         },
         {
@@ -412473,7 +412473,7 @@
           "source_location": {
             "column": 4,
             "end_line": 419,
-            "start_line": 412
+            "start_line": 418
           }
         },
         {
@@ -412510,7 +412510,7 @@
           "source_location": {
             "column": 4,
             "end_line": 444,
-            "start_line": 422
+            "start_line": 429
           }
         },
         {
@@ -412535,7 +412535,7 @@
           "source_location": {
             "column": 4,
             "end_line": 454,
-            "start_line": 447
+            "start_line": 453
           }
         },
         {
@@ -412689,7 +412689,7 @@
           "source_location": {
             "column": 4,
             "end_line": 485,
-            "start_line": 476
+            "start_line": 483
           }
         },
         {
@@ -412724,7 +412724,7 @@
           "source_location": {
             "column": 4,
             "end_line": 517,
-            "start_line": 487
+            "start_line": 493
           }
         },
         {
@@ -412747,7 +412747,7 @@
           "source_location": {
             "column": 4,
             "end_line": 550,
-            "start_line": 519
+            "start_line": 526
           }
         },
         {
@@ -412782,7 +412782,7 @@
           "source_location": {
             "column": 4,
             "end_line": 567,
-            "start_line": 552
+            "start_line": 558
           }
         },
         {
@@ -412823,7 +412823,7 @@
           "source_location": {
             "column": 4,
             "end_line": 588,
-            "start_line": 569
+            "start_line": 575
           }
         },
         {
@@ -412864,7 +412864,7 @@
           "source_location": {
             "column": 4,
             "end_line": 614,
-            "start_line": 590
+            "start_line": 596
           }
         },
         {
@@ -412899,7 +412899,7 @@
           "source_location": {
             "column": 4,
             "end_line": 640,
-            "start_line": 616
+            "start_line": 622
           }
         },
         {
@@ -414796,7 +414796,7 @@
           "source_location": {
             "column": 0,
             "end_line": 34,
-            "start_line": 24
+            "start_line": 30
           }
         },
         {
@@ -414819,7 +414819,7 @@
           "source_location": {
             "column": 0,
             "end_line": 49,
-            "start_line": 37
+            "start_line": 43
           }
         },
         {
@@ -414842,7 +414842,7 @@
           "source_location": {
             "column": 0,
             "end_line": 64,
-            "start_line": 52
+            "start_line": 58
           }
         },
         {
@@ -414856,9 +414856,9 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "InitialPositionTest",
+          "name": "TestInitialPosition",
           "parameters": [],
-          "qualified_name": "InitialPositionTest",
+          "qualified_name": "TestInitialPosition",
           "return_annotation": null,
           "signature": null,
           "source_location": {
@@ -414881,7 +414881,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "InitialPositionTest.test_black_opening_moves",
+          "qualified_name": "TestInitialPosition.test_black_opening_moves",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -414904,7 +414904,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "InitialPositionTest.test_initial_stone_counts",
+          "qualified_name": "TestInitialPosition.test_initial_stone_counts",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -414927,7 +414927,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "InitialPositionTest.test_perft_matches_known_values",
+          "qualified_name": "TestInitialPosition.test_perft_matches_known_values",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -414947,9 +414947,9 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "MoveRuleTest",
+          "name": "TestMoveRules",
           "parameters": [],
-          "qualified_name": "MoveRuleTest",
+          "qualified_name": "TestMoveRules",
           "return_annotation": null,
           "signature": null,
           "source_location": {
@@ -414972,7 +414972,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_flip_in_one_direction",
+          "qualified_name": "TestMoveRules.test_flip_in_one_direction",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -414995,7 +414995,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_multi_direction_flips_are_simultaneous",
+          "qualified_name": "TestMoveRules.test_multi_direction_flips_are_simultaneous",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415018,7 +415018,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_square_without_flip_is_forfeit",
+          "qualified_name": "TestMoveRules.test_square_without_flip_is_forfeit",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415041,7 +415041,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_occupied_square_is_forfeit",
+          "qualified_name": "TestMoveRules.test_occupied_square_is_forfeit",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415064,7 +415064,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_out_of_board_is_forfeit",
+          "qualified_name": "TestMoveRules.test_out_of_board_is_forfeit",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415087,7 +415087,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_malformed_and_wrong_turn_are_refused_without_state_change",
+          "qualified_name": "TestMoveRules.test_malformed_and_wrong_turn_are_refused_without_state_change",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415110,7 +415110,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_pass_with_legal_moves_is_forfeit",
+          "qualified_name": "TestMoveRules.test_pass_with_legal_moves_is_forfeit",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415133,7 +415133,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_pass_is_accepted_when_no_legal_move",
+          "qualified_name": "TestMoveRules.test_pass_is_accepted_when_no_legal_move",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415156,7 +415156,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "MoveRuleTest.test_neither_side_can_move_ends_the_game",
+          "qualified_name": "TestMoveRules.test_neither_side_can_move_ends_the_game",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415176,9 +415176,9 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "EndgameTest",
+          "name": "TestEndgame",
           "parameters": [],
-          "qualified_name": "EndgameTest",
+          "qualified_name": "TestEndgame",
           "return_annotation": null,
           "signature": null,
           "source_location": {
@@ -415201,7 +415201,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "EndgameTest.test_equal_stones_is_draw",
+          "qualified_name": "TestEndgame.test_equal_stones_is_draw",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415224,7 +415224,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "EndgameTest.test_one_stone_difference_is_win_for_the_larger_color",
+          "qualified_name": "TestEndgame.test_one_stone_difference_is_win_for_the_larger_color",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415247,7 +415247,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "EndgameTest.test_move_after_finish_is_refused",
+          "qualified_name": "TestEndgame.test_move_after_finish_is_refused",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415270,7 +415270,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "EndgameTest.test_board_square_empty_value",
+          "qualified_name": "TestEndgame.test_board_square_empty_value",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415290,9 +415290,9 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "RecordTest",
+          "name": "TestRecord",
           "parameters": [],
-          "qualified_name": "RecordTest",
+          "qualified_name": "TestRecord",
           "return_annotation": null,
           "signature": null,
           "source_location": {
@@ -415315,13 +415315,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest._finished_game",
+          "qualified_name": "TestRecord._finished_game",
           "return_annotation": "dict",
           "signature": "(self) -> dict",
           "source_location": {
             "column": 4,
             "end_line": 215,
-            "start_line": 206
+            "start_line": 212
           }
         },
         {
@@ -415338,7 +415338,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_round_trip_reproduces_result_and_digest",
+          "qualified_name": "TestRecord.test_round_trip_reproduces_result_and_digest",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415361,7 +415361,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_recorded_multi_flip_move_is_present",
+          "qualified_name": "TestRecord.test_recorded_multi_flip_move_is_present",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415384,7 +415384,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_dropped_flip_is_detected",
+          "qualified_name": "TestRecord.test_dropped_flip_is_detected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415407,7 +415407,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_changed_digest_is_detected",
+          "qualified_name": "TestRecord.test_changed_digest_is_detected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415430,7 +415430,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_wrong_color_is_detected",
+          "qualified_name": "TestRecord.test_wrong_color_is_detected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415453,7 +415453,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_changed_result_is_detected",
+          "qualified_name": "TestRecord.test_changed_result_is_detected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415476,7 +415476,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_move_after_finish_is_detected",
+          "qualified_name": "TestRecord.test_move_after_finish_is_detected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415499,7 +415499,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_forfeit_record_is_replayed_and_checked",
+          "qualified_name": "TestRecord.test_forfeit_record_is_replayed_and_checked",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415522,7 +415522,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_position_from_rows_cannot_be_recorded",
+          "qualified_name": "TestRecord.test_position_from_rows_cannot_be_recorded",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415545,7 +415545,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_bad_text_is_rejected_with_a_typed_code",
+          "qualified_name": "TestRecord.test_bad_text_is_rejected_with_a_typed_code",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415568,7 +415568,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_unknown_version_is_rejected",
+          "qualified_name": "TestRecord.test_unknown_version_is_rejected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415591,7 +415591,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "RecordTest.test_bad_notation_is_schema_error",
+          "qualified_name": "TestRecord.test_bad_notation_is_schema_error",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
@@ -415626,13 +415626,13 @@
               "name": "code"
             }
           ],
-          "qualified_name": "RecordTest._assert_record_error",
+          "qualified_name": "TestRecord._assert_record_error",
           "return_annotation": "None",
           "signature": "(self, record: dict, code: str) -> None",
           "source_location": {
             "column": 4,
             "end_line": 305,
-            "start_line": 296
+            "start_line": 302
           }
         }
       ]

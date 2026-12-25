@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later（このファイルのライセンス表示）
 """オセロ審判（tools/test_games/referees/othello_referee.py）の単体試験。"""
 
 from __future__ import annotations
@@ -21,26 +21,26 @@ from tools.test_games.referees.othello_referee import (
 KNOWN_PERFT = {1: 4, 2: 12, 3: 56, 4: 244, 5: 1396}
 
 
+# {
+#   "責務": "指定したマスだけを置いた8行の局面を作る",
+#   "処理": ["全マスを既定値で埋める", "指定のマスを書き換える", "行ごとの文字列にする"],
+#   "引数": {"cells": "座標と文字の対応", "default": "既定の文字"},
+#   "戻り値": {"rows": "8行の文字列"}
+# }
 def _rows_with(cells: dict[tuple[int, int], str], default: str = ".") -> list[str]:
-    # {
-    #   "責務": "指定したマスだけを置いた8行の局面を作る",
-    #   "処理": ["全マスを既定値で埋める", "指定のマスを書き換える", "行ごとの文字列にする"],
-    #   "引数": {"cells": "座標と文字の対応", "default": "既定の文字"},
-    #   "戻り値": {"rows": "8行の文字列"}
-    # }
     grid = [[default] * 8 for _ in range(8)]
     for (x, y), char in cells.items():
         grid[y][x] = char
     return ["".join(row) for row in grid]
 
 
+# {
+#   "責務": "最後の1マス（h8）だけが空いた局面を作り、黒が打つと終局する形にする",
+#   "処理": ["h8を空け、g8の白をf8の黒で挟む形を置く", "残りのマスを黒と白に分けて数を調整する"],
+#   "引数": {"extra_black": "残りのマスのうち黒にする数"},
+#   "戻り値": {"rows": "8行の局面"}
+# }
 def _endgame_rows(extra_black: int) -> list[str]:
-    # {
-    #   "責務": "最後の1マス（h8）だけが空いた局面を作り、黒が打つと終局する形にする",
-    #   "処理": ["h8を空け、g8の白をf8の黒で挟む形を置く", "残りのマスを黒と白に分けて数を調整する"],
-    #   "引数": {"extra_black": "残りのマスのうち黒にする数"},
-    #   "戻り値": {"rows": "8行の局面"}
-    # }
     cells = {(6, 7): "W", (5, 7): "B", (7, 6): "B", (6, 6): "B"}
     cells[(7, 7)] = "."
     remaining = [(x, y) for y in range(8) for x in range(8) if (x, y) not in cells]
@@ -49,13 +49,13 @@ def _endgame_rows(extra_black: int) -> list[str]:
     return _rows_with(cells)
 
 
+# {
+#   "責務": "各手番で最初の合法手を選び、終局まで指す（試験用の決まった対局）",
+#   "処理": ["終局まで繰り返す", "合法手が無ければpassを提出する", "合法手があれば先頭の手を提出する"],
+#   "引数": {"referee": "対局"},
+#   "戻り値": []
+# }
 def _play_greedy(referee: OthelloReferee) -> None:
-    # {
-    #   "責務": "各手番で最初の合法手を選び、終局まで指す（試験用の決まった対局）",
-    #   "処理": ["終局まで繰り返す", "合法手が無ければpassを提出する", "合法手があれば先頭の手を提出する"],
-    #   "引数": {"referee": "対局"},
-    #   "戻り値": []
-    # }
     while referee.status == ref.STATUS_PLAYING:
         color = referee.turn
         moves = referee.legal_moves(color)
@@ -64,7 +64,7 @@ def _play_greedy(referee: OthelloReferee) -> None:
         assert receipt.status == ref.STATUS_ACCEPTED, receipt
 
 
-class InitialPositionTest(unittest.TestCase):
+class TestInitialPosition(unittest.TestCase):
     """初期局面と合法手の試験。"""
 
     def test_black_opening_moves(self) -> None:
@@ -85,7 +85,7 @@ class InitialPositionTest(unittest.TestCase):
                 self.assertEqual(ref.perft(ref.initial_board(), BLACK, depth), expected)
 
 
-class MoveRuleTest(unittest.TestCase):
+class TestMoveRules(unittest.TestCase):
     """着手の合法性・反転・拒否の試験。"""
 
     def test_flip_in_one_direction(self) -> None:
@@ -169,7 +169,7 @@ class MoveRuleTest(unittest.TestCase):
         self.assertEqual(referee.submit(WHITE, "pass").reason, "match_finished")
 
 
-class EndgameTest(unittest.TestCase):
+class TestEndgame(unittest.TestCase):
     """終局と石数の試験。"""
 
     def test_equal_stones_is_draw(self) -> None:
@@ -200,16 +200,16 @@ class EndgameTest(unittest.TestCase):
         self.assertEqual(OthelloReferee.start().board.count(EMPTY), 60)
 
 
-class RecordTest(unittest.TestCase):
+class TestRecord(unittest.TestCase):
     """棋譜の書出し・読直し・改ざん検出の試験。"""
 
+    # {
+    #   "責務": "試験用の終局した棋譜を作る",
+    #   "処理": ["貪欲な対局を終局まで指す", "棋譜の辞書を作って返す"],
+    #   "引数": [],
+    #   "戻り値": {"record": "棋譜の辞書"}
+    # }
     def _finished_game(self) -> dict:
-        # {
-        #   "責務": "試験用の終局した棋譜を作る",
-        #   "処理": ["貪欲な対局を終局まで指す", "棋譜の辞書を作って返す"],
-        #   "引数": [],
-        #   "戻り値": {"record": "棋譜の辞書"}
-        # }
         referee = OthelloReferee.start()
         _play_greedy(referee)
         return referee.to_record()
@@ -293,13 +293,13 @@ class RecordTest(unittest.TestCase):
         tampered["moves"][0]["move"] = "z9"
         self._assert_record_error(tampered, "schema")
 
+    # {
+    #   "責務": "棋譜の再検証が指定の種類の誤りで拒否することを確かめる",
+    #   "処理": ["棋譜を再生する", "RecordErrorのcodeを比べる"],
+    #   "引数": {"record": "改ざんした棋譜", "code": "期待する誤りの種類"},
+    #   "戻り値": []
+    # }
     def _assert_record_error(self, record: dict, code: str) -> None:
-        # {
-        #   "責務": "棋譜の再検証が指定の種類の誤りで拒否することを確かめる",
-        #   "処理": ["棋譜を再生する", "RecordErrorのcodeを比べる"],
-        #   "引数": {"record": "改ざんした棋譜", "code": "期待する誤りの種類"},
-        #   "戻り値": []
-        # }
         with self.assertRaises(RecordError) as ctx:
             ref.replay(record)
         self.assertEqual(ctx.exception.code, code)
