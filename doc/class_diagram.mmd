@@ -412,6 +412,30 @@ classDiagram
         +_current_error()
         +_fallback()
     }
+    ValueError <|-- TableError
+    class TableError {
+        +__init__()
+    }
+    class TableLimits {
+        +__post_init__()
+    }
+    class Column {
+        +__post_init__()
+    }
+    class TableSnapshot {
+        +__post_init__()
+        +_compute_hash()
+    }
+    class _Budget {
+        +__init__()
+        +spend()
+    }
+    class LookupResult {
+    }
+    class GroupResult {
+    }
+    class BellmanResult {
+    }
     class BrightRegionDetector {
         +__init__()
         +detect()
