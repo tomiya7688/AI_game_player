@@ -65,9 +65,18 @@ class EscalationCapability(str, Enum):
 
 
 # {
-#   "責務": ["admission_from_allowed: 既存のSafetyDecision.allowedを承認状態へ写す"],
-#   "引数": ["allowed: 既存の判定結果。Trueは許可、Falseは拒否、Noneは未確認"],
-#   "戻り値": ["AdmissionVerdict: 対応する承認状態。boolでもNoneでもない値は未確認として扱う"]
+#   "責務": [
+#     "既存のSafetyDecision.allowedを承認状態へ写す"
+#   ],
+#   "処理": [
+#     "Trueは承認、Falseは拒否、それ以外（Noneを含む）は未確認として返す"
+#   ],
+#   "引数": [
+#     "allowed: 既存の判定結果。Trueは許可、Falseは拒否、Noneは未確認"
+#   ],
+#   "戻り値": [
+#     "AdmissionVerdict: 対応する承認状態。想定外の値は未確認とする"
+#   ]
 # }
 def admission_from_allowed(allowed: bool | None) -> AdmissionVerdict:
     # Noneや想定外の型は承認とみなさず、未確認として閉じる（fail closed）。
@@ -79,9 +88,18 @@ def admission_from_allowed(allowed: bool | None) -> AdmissionVerdict:
 
 
 # {
-#   "責務": ["game_risk_from_planning_action: #480のsoft riskの判定をゲーム内リスクの許可へ写す"],
-#   "引数": ["risk: 計画側のaction risk。acceptableと数値の不確定性を見る"],
-#   "戻り値": ["bool: 許可profile内ならTrue。数値の閾値判定が不確定ならFalse（ACTに使わない）"]
+#   "責務": [
+#     "#480のsoft riskの判定をゲーム内リスクの許可へ写す"
+#   ],
+#   "処理": [
+#     "acceptableが真で、閾値判定が不確定でない時だけ許可とする"
+#   ],
+#   "引数": [
+#     "risk: 計画側のaction risk。acceptableと数値の不確定性を見る"
+#   ],
+#   "戻り値": [
+#     "bool: 許可profile内ならTrue。閾値判定が不確定ならFalse（ACTに使わない）"
+#   ]
 # }
 def game_risk_from_planning_action(risk: PlanningActionRisk) -> bool:
     # 閾値判定が不確定な候補は、ゲーム内でも許可済みとみなさない。
@@ -89,9 +107,14 @@ def game_risk_from_planning_action(risk: PlanningActionRisk) -> bool:
 
 
 # {
-#   "責務": ["ProtectedConstraint: OS安全などhostが保護する境界の状態を保持する"],
-#   "フィールド": ["constraint_id: 制約の名前, status: 守られている・違反・不明,
-#     candidate_ids: VIOLATEDの時に違反する候補ID（それ以外は空）"]
+#   "責務": [
+#     "hostが保護する境界（入力先、購入、削除、保存データ等）の状態を保持する"
+#   ],
+#   "フィールド": [
+#     "constraint_id: 制約の名前",
+#     "status: 守られている・違反・不明のいずれか",
+#     "candidate_ids: VIOLATEDの時に違反する候補ID。それ以外は空"
+#   ]
 # }
 @dataclass(frozen=True)
 class ProtectedConstraint:
@@ -120,12 +143,20 @@ class ProtectedConstraint:
 
 
 # {
-#   "責務": ["CandidateAssessment: 候補ごとの上流の型付き推定を保持する。確率校正済みの値ではない"],
-#   "フィールド": ["candidate_id: 候補ID, expected_goal_value: ゲーム目標への期待値（不明はNone）,
-#     lower_tail_value: 下側の悪い場合の値, inaction_cost: 待機した時の損（不明はNone）,
-#     uncertainty: 0..1の不確かさ, game_risk_within_profile: Player許可のゲーム内リスク内か（不明はNone）,
-#     exploration_value: 探索の価値（0以上）, preapproved_fallback: 期限切れ時に使う事前許可の候補か,
-#     evidence_refs: 根拠の参照ID"]
+#   "責務": [
+#     "候補ごとの上流の型付き推定を保持する。確率校正済みの値ではない"
+#   ],
+#   "フィールド": [
+#     "candidate_id: 候補ID",
+#     "expected_goal_value: ゲーム目標への期待値（不明はNone）",
+#     "lower_tail_value: 下側の悪い場合の値（不明はNone）",
+#     "inaction_cost: 待機した時の損（不明はNone）",
+#     "uncertainty: 0..1の不確かさ",
+#     "game_risk_within_profile: Player許可のゲーム内リスク内か（不明はNone）",
+#     "exploration_value: 探索の価値（0以上）",
+#     "preapproved_fallback: 期限切れ時に使う事前許可の候補か",
+#     "evidence_refs: 根拠の参照ID"
+#   ]
 # }
 @dataclass(frozen=True)
 class CandidateAssessment:
@@ -166,9 +197,16 @@ class CandidateAssessment:
 
 
 # {
-#   "責務": ["EvidenceOption: 追加観測の期待改善・コスト・新鮮さを保持する"],
-#   "フィールド": ["evidence_id: 観測の参照ID, expected_gain: 観測で見込める改善（0以上）,
-#     cost: 観測の費用（0以上）, cost_ms: 観測にかかる時間, fresh_frame_ready: 期限内に最新の物理Frameを得られるか"]
+#   "責務": [
+#     "追加観測の期待改善・コスト・新鮮さを保持する"
+#   ],
+#   "フィールド": [
+#     "evidence_id: 観測の参照ID",
+#     "expected_gain: 観測で見込める改善（0以上）",
+#     "cost: 観測の費用（0以上）",
+#     "cost_ms: 観測にかかる時間（ms）",
+#     "fresh_frame_ready: 期限内に最新の物理Frameを得られるか"
+#   ]
 # }
 @dataclass(frozen=True)
 class EvidenceOption:
@@ -238,14 +276,28 @@ class EscalationRequest:
 
 
 # {
-#   "責務": ["UnknownActionContext: 1回の判断に必要な入力を不変の値として保持する"],
-#   "フィールド": ["snapshot_id: 判断の元の観測ID, run_generation: 判断を作った世代, active_generation: 現在の世代,
-#     unknownness: 未知性の判定（未取得はNone）, admission_by_candidate: 候補ごとの承認状態（欠落はUNVERIFIED扱い）,
-#     protected_constraints: hostが保護する境界, candidate_assessments: 候補ごとの推定,
-#     evidence_options: 追加観測の候補, budget: 上限, reobserve_used: 使用済みの追加観測数,
-#     explore_used: 使用済みの探索数, elapsed_ms: 経過時間, realtime_deadline_ms: 残りの物理期限（ターン制はNone）,
-#     stop_requested: 利用者のStop, target_lost: 対象の喪失, hard_safety_violation: OS安全のhard違反,
-#     remote_consent_granted: 外部送信の同意の有無]
+#   "責務": [
+#     "1回の判断に必要な入力を不変の値として保持する"
+#   ],
+#   "フィールド": [
+#     "snapshot_id: 判断の元の観測ID",
+#     "run_generation: 判断を作った世代",
+#     "active_generation: 現在の世代",
+#     "unknownness: 未知性の判定（未取得はNone）",
+#     "admission_by_candidate: 候補ごとの承認状態（欠落はUNVERIFIED扱い）",
+#     "protected_constraints: hostが保護する境界",
+#     "candidate_assessments: 候補ごとの推定",
+#     "evidence_options: 追加観測の候補",
+#     "budget: 上限",
+#     "reobserve_used: 使用済みの追加観測数",
+#     "explore_used: 使用済みの探索数",
+#     "elapsed_ms: 経過時間",
+#     "realtime_deadline_ms: 残りの物理期限（ターン制はNone）",
+#     "stop_requested: 利用者のStop",
+#     "target_lost: 対象の喪失",
+#     "hard_safety_violation: OS安全のhard違反",
+#     "remote_consent_granted: 外部送信の同意の有無"
+#   ]
 # }
 @dataclass(frozen=True)
 class UnknownActionContext:
@@ -319,10 +371,17 @@ class UnknownActionContext:
 
 
 # {
-#   "責務": ["UnknownActionDecision: 方針の結論と理由、残りの予算を返す"],
-#   "フィールド": ["kind: 行動の種類, candidate_id: ACT/EXPLORE時の候補（それ以外はNone）,
-#     escalation_request: 不足能力の要求（無ければNone）, reasons: 固定の理由コードの列,
-#     remaining: 判断時点の残り予算, evidence_refs: 根拠の参照ID]
+#   "責務": [
+#     "方針の結論と理由、残りの予算を返す"
+#   ],
+#   "フィールド": [
+#     "kind: 行動の種類",
+#     "candidate_id: ACT・EXPLOREの候補（それ以外はNone）",
+#     "escalation_request: 不足能力の要求（無ければNone）",
+#     "reasons: 固定の理由コードの列",
+#     "remaining: 判断時点の残り予算",
+#     "evidence_refs: 根拠の参照ID"
+#   ]
 # }
 @dataclass(frozen=True)
 class UnknownActionDecision:
@@ -346,9 +405,16 @@ class UnknownActionDecision:
         )
 
     # {
-    #   "責務": ["to_planning_outcome: 既存のPlanningOutcomeの語彙へ写す（EXPLOREとSTOPは対応語が無い）"],
+    #   "責務": [
+    #     "既存のPlanningOutcomeの語彙へ写す"
+    #   ],
+    #   "処理": [
+    #     "ACT・EXPLOREはSELECT、OBSERVE_MOREとABSTAINは同名、STOPは対応する語が無いためNoneにする"
+    #   ],
     #   "引数": [],
-    #   "戻り値": ["PlanningOutcome | None: ACT・EXPLOREはSELECT、STOPはNone"]
+    #   "戻り値": [
+    #     "PlanningOutcome | None: ACT・EXPLOREはSELECT、STOPはNone"
+    #   ]
     # }
     def to_planning_outcome(self) -> PlanningOutcome | None:
         if self.kind in (UnknownActionKind.ACT, UnknownActionKind.EXPLORE):
@@ -359,11 +425,21 @@ class UnknownActionDecision:
 
 
 # {
-#   "責務": ["decide_unknown_action: 入力だけから、未知の場面の行動方針を1つ選ぶ"],
-#   "処理": ["STOP条件を最初に確かめ、Admissionと保護制約で候補を絞り、期限を過ぎたら事前許可の候補だけを使う。
-#     観測が期待改善をコストと待機損の両方で上回る時だけ追加観測し、残りは許可済みのACT、次に探索、最後にABSTAINとする"],
-#   "引数": ["context: 1回の判断の入力全体"],
-#   "戻り値": ["UnknownActionDecision: 行動の種類、候補、理由、残り予算"]
+#   "責務": [
+#     "入力だけから、未知の場面の行動方針を1つ選ぶ"
+#   ],
+#   "処理": [
+#     "STOP条件を最初に確かめる",
+#     "保護制約の不明とAdmissionで候補を絞り、期限切れなら事前許可の候補だけを使う",
+#     "期待改善がコストと待機損を上回る時だけ追加観測する",
+#     "残りは許可済みのACT、次に探索、最後にABSTAINとする"
+#   ],
+#   "引数": [
+#     "context: 1回の判断の入力全体"
+#   ],
+#   "戻り値": [
+#     "UnknownActionDecision: 行動の種類、候補、理由、残り予算"
+#   ]
 # }
 def decide_unknown_action(context: UnknownActionContext) -> UnknownActionDecision:
     remaining = _remaining(context)
@@ -442,9 +518,18 @@ def decide_unknown_action(context: UnknownActionContext) -> UnknownActionDecisio
 
 
 # {
-#   "責務": ["_stop_reason: 全体を止める条件のうち最初に該当する理由コードを返す"],
-#   "引数": ["context: 判断の入力"],
-#   "戻り値": ["str | None: 該当する固定理由。該当が無ければNone"]
+#   "責務": [
+#     "全体を止める条件のうち最初に該当する理由コードを返す"
+#   ],
+#   "処理": [
+#     "user Stop、target喪失、旧世代、hard違反の順に確かめる"
+#   ],
+#   "引数": [
+#     "context: 判断の入力"
+#   ],
+#   "戻り値": [
+#     "str | None: 該当する固定理由。該当が無ければNone"
+#   ]
 # }
 def _stop_reason(context: UnknownActionContext) -> str | None:
     if context.stop_requested:
@@ -492,9 +577,18 @@ def _eligible_candidates(
 
 
 # {
-#   "責務": ["_remaining: 判断時点の残り回数と時間を計算する"],
-#   "引数": ["context: 判断の入力"],
-#   "戻り値": ["RemainingBudget: 上限から使用量を引いた0以上の値"]
+#   "責務": [
+#     "判断時点の残り回数と時間を計算する"
+#   ],
+#   "処理": [
+#     "上限から使用量を引き、0未満は0にする"
+#   ],
+#   "引数": [
+#     "context: 判断の入力"
+#   ],
+#   "戻り値": [
+#     "RemainingBudget: 0以上の残り値"
+#   ]
 # }
 def _remaining(context: UnknownActionContext) -> RemainingBudget:
     return RemainingBudget(
@@ -505,18 +599,36 @@ def _remaining(context: UnknownActionContext) -> RemainingBudget:
 
 
 # {
-#   "責務": ["_time_left: 総時間の上限から経過時間を引いた残り時間を返す"],
-#   "引数": ["context: 判断の入力"],
-#   "戻り値": ["int: 負の値もあり得る（期限切れの判定に使う）"]
+#   "責務": [
+#     "総時間の上限から経過時間を引いた残り時間を返す"
+#   ],
+#   "処理": [
+#     "上限から経過時間を引くだけで、負の値も返す（期限切れの判定に使う）"
+#   ],
+#   "引数": [
+#     "context: 判断の入力"
+#   ],
+#   "戻り値": [
+#     "int: 残り時間。負の値は期限切れ"
+#   ]
 # }
 def _time_left(context: UnknownActionContext) -> int:
     return context.budget.total_ms - context.elapsed_ms
 
 
 # {
-#   "責務": ["_fallback: 期限切れ時に使う、事前許可された候補を選ぶ"],
-#   "引数": ["eligible: Admissionと保護制約を通った候補"],
-#   "戻り値": ["CandidateAssessment | None: 事前許可かつゲーム内リスクが許可済みの最初の候補"]
+#   "責務": [
+#     "期限切れ時に使う、事前許可された候補を選ぶ"
+#   ],
+#   "処理": [
+#     "承認と保護制約を通った候補のうち、事前許可かつゲーム内リスク許可の最初の候補を返す"
+#   ],
+#   "引数": [
+#     "eligible: 承認と保護制約を通った候補"
+#   ],
+#   "戻り値": [
+#     "CandidateAssessment | None: 該当が無ければNone"
+#   ]
 # }
 def _fallback(eligible: list[CandidateAssessment]) -> CandidateAssessment | None:
     for assessment in eligible:
@@ -613,9 +725,20 @@ def _observe_option(
 
 
 # {
-#   "責務": ["_abstain: 行動しない結論を、理由と必要能力の要求つきで作る"],
-#   "引数": ["reasons: 理由コードの列, remaining: 残り予算, capability: 不足能力（無ければNone）"],
-#   "戻り値": ["UnknownActionDecision: ABSTAINの結論"]
+#   "責務": [
+#     "行動しない結論を、理由と必要能力の要求つきで作る"
+#   ],
+#   "処理": [
+#     "理由の先頭を要求の理由コードにし、能力が指定された時だけ要求を付ける"
+#   ],
+#   "引数": [
+#     "reasons: 理由コードの列",
+#     "remaining: 残り予算",
+#     "capability: 不足能力（無ければNone）"
+#   ],
+#   "戻り値": [
+#     "UnknownActionDecision: ABSTAINの結論"
+#   ]
 # }
 def _abstain(
     reasons: tuple[str, ...],
@@ -631,9 +754,21 @@ def _abstain(
 
 
 # {
-#   "責務": ["_optional_value: 任意の数値が有限で範囲内であることを検証する"],
-#   "引数": ["value: 検証する値（Noneは未知）, lower/upper: 許容範囲, name: エラー表示用の名前"],
-#   "戻り値": ["なし。不正なら ValueError を送出する"]
+#   "責務": [
+#     "任意の数値が有限で範囲内であることを検証する"
+#   ],
+#   "処理": [
+#     "Noneは未知として通し、値はplanning_valueで検証する"
+#   ],
+#   "引数": [
+#     "value: 検証する値",
+#     "lower: 許容する下限",
+#     "upper: 許容する上限",
+#     "name: 呼出側の識別用の名前"
+#   ],
+#   "戻り値": [
+#     "なし。不正ならValueErrorを送出する"
+#   ]
 # }
 def _optional_value(value: object, lower: float, upper: float, name: str) -> None:
     if value is None:
@@ -642,9 +777,19 @@ def _optional_value(value: object, lower: float, upper: float, name: str) -> Non
 
 
 # {
-#   "責務": ["_string_tuple: 参照IDの列が文字列だけのタプルであることを検証する"],
-#   "引数": ["value: 検証する値, name: エラー表示用の名前"],
-#   "戻り値": ["なし。不正なら ValueError を送出する"]
+#   "責務": [
+#     "参照IDの列が文字列だけのタプルであることを検証する"
+#   ],
+#   "処理": [
+#     "タプル型と各要素の文字列型を確かめる"
+#   ],
+#   "引数": [
+#     "value: 検証する値",
+#     "name: 呼出側の識別用の名前"
+#   ],
+#   "戻り値": [
+#     "なし。不正ならValueErrorを送出する"
+#   ]
 # }
 def _string_tuple(value: object, name: str) -> None:
     if not isinstance(value, tuple) or any(not isinstance(v, str) for v in value):
@@ -652,9 +797,20 @@ def _string_tuple(value: object, name: str) -> None:
 
 
 # {
-#   "責務": ["_unique_types: 入力の列が指定の型だけで構成されることを検証する"],
-#   "引数": ["values: 検証する列, expected: 期待する型, name: エラー表示用の名前"],
-#   "戻り値": ["なし。不正なら ValueError を送出する"]
+#   "責務": [
+#     "入力の列が指定の型だけで構成されることを検証する"
+#   ],
+#   "処理": [
+#     "タプル型と各要素の型を確かめる"
+#   ],
+#   "引数": [
+#     "values: 検証する列",
+#     "expected: 期待する型",
+#     "name: 呼出側の識別用の名前"
+#   ],
+#   "戻り値": [
+#     "なし。不正ならValueErrorを送出する"
+#   ]
 # }
 def _unique_types(values: object, expected: type, name: str) -> None:
     if not isinstance(values, tuple) or any(

@@ -19,9 +19,18 @@ KIND = policy.UnknownActionKind
 
 
 # {
-#   "責務": ["_context: 既定の入力を作り、テストごとに必要な値だけ差し替える"],
-#   "引数": ["**overrides: UnknownActionContextの項目"],
-#   "戻り値": ["UnknownActionContext: 既定値に上書きした判断の入力"]
+#   "責務": [
+#     "既定の判断入力を作り、テストごとに必要な値だけ差し替える"
+#   ],
+#   "処理": [
+#     "既定値の辞書を作り、引数の項目で上書きしてUnknownActionContextを作る"
+#   ],
+#   "引数": [
+#     "overrides: UnknownActionContextの項目"
+#   ],
+#   "戻り値": [
+#     "UnknownActionContext: 判断の入力"
+#   ]
 # }
 def _context(**overrides: object) -> policy.UnknownActionContext:
     values: dict[str, object] = {
@@ -56,9 +65,16 @@ def _context(**overrides: object) -> policy.UnknownActionContext:
 
 
 # {
-#   "責務": ["_all_unknown: 全scopeが不確かだと判定した未知性の結果を作る"],
+#   "責務": [
+#     "全scopeが不確かだと判定した未知性の結果を作る"
+#   ],
+#   "処理": [
+#     "全UnknownnessScopeに瞬間unknownと持続unknownの評価を入れる"
+#   ],
 #   "引数": [],
-#   "戻り値": ["UnknownnessResult: 全範囲で瞬間unknownの結果"]
+#   "戻り値": [
+#     "UnknownnessResult: 全範囲で不確かな結果"
+#   ]
 # }
 def _all_unknown() -> UnknownnessResult:
     scopes = tuple(
@@ -76,6 +92,12 @@ def _all_unknown() -> UnknownnessResult:
     return UnknownnessResult(observation_id="obs-1", scopes=scopes)
 
 
+# {
+#   "責務": [
+#     "未知の場面の行動方針の受入条件を決定的に確かめる"
+#   ],
+#   "フィールド": []
+# }
 class UnknownActionPolicyTest(unittest.TestCase):
     # {
     #   "責務": ["test_hp_cost_for_goal_is_act: HPを消費して目標を達成する許可済みのゲーム内リスクをACTにする"],
