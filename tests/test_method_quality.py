@@ -74,6 +74,10 @@ def _snap(
     return snapshot
 
 
+# {
+#   "責務": {"MethodQualityTest": "手法品質の増分推定と補正、上限、拒否の振る舞いを検証する"},
+#   "フィールド": {"対象": "MethodQualityLedgerとQualitySample"}
+# }
 class MethodQualityTest(unittest.TestCase):
     # {
     #   "責務": {"test_actual_outcome_corrects_past_proxy": "実結果が過去の代理指標の推定を修正することを確かめる"},
