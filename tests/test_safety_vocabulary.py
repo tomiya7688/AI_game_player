@@ -74,6 +74,10 @@ def unlabeled(label="region", dangerous=False):
     )
 
 
+# {
+#   "責務": "SafetyVocabularyPipelineTest: 利用者の許可の有無で実入力が実行または停止することを確かめる",
+#   "フィールド": ["directory: 一時のゲームディレクトリ"]
+# }
 class SafetyVocabularyPipelineTest(unittest.TestCase):
     # {
     #   "責務": "setUp: 一時のゲームディレクトリを作る",
