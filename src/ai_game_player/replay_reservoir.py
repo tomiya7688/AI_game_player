@@ -629,6 +629,22 @@ def _select(
     for members in groups.values():
         members.sort(key=lambda item: item.candidate.stable_id)
         if any(m.projection.forced_action == "delete" for m in members):
+            keep_ids = [
+                m.candidate.stable_id
+                for m in members
+                if m.projection.forced_action == "keep"
+            ]
+            if keep_ids:
+                # 保持と削除の強制が同じ内容に同時に立つ時は、どちらも覆さず拒否する（#793と同じ扱い）。
+                delete_ids = [
+                    m.candidate.stable_id
+                    for m in members
+                    if m.projection.forced_action == "delete"
+                ]
+                raise ReplayReservoirError(
+                    f"同じdigestに保持と削除の強制が同時にあります: digest={members[0].candidate.digest}"
+                    f" keep={keep_ids} delete={delete_ids}"
+                )
             for m in members:
                 reason = (
                     "forced_delete"

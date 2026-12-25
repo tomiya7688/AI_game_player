@@ -474,6 +474,37 @@ class ProtectionAndDuplicateTests(unittest.TestCase):
         self.assertEqual(("selected", "greedy"), decisions["p1"])
         self.assertEqual(("excluded", "duplicate_digest"), decisions["p2"])
 
+    # {
+    #   "責務": "同じdigestに保持と削除の強制が同時にある時、どちらも覆さず拒否することを確かめる",
+    #   "処理": ["同じdigestに保持の候補と削除の候補を作る", "参照版と増分版の両方がReplayReservoirErrorになること"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_keep_and_delete_in_same_digest_is_rejected(self) -> None:
+        candidates = [
+            _cand(
+                "kp",
+                "ordinary_success",
+                ORDINARY,
+                digest="cf",
+                protection=HardProtection(user_keep=True),
+            ),
+            _cand(
+                "dl",
+                "ordinary_success",
+                ORDINARY,
+                digest="cf",
+                protection=HardProtection(user_delete=True),
+            ),
+        ]
+        with self.assertRaises(ReplayReservoirError):
+            select_replay_reservoir(candidates, _policy())
+        index = ReplayReservoirIndex(_policy())
+        for candidate in candidates:
+            index.add(candidate)
+        with self.assertRaises(ReplayReservoirError):
+            index.select()
+
 
 # {
 #   "責務": "偏り・bytes・除外理由の報告を確かめる",
@@ -495,15 +526,9 @@ class ReportTests(unittest.TestCase):
         result = select_replay_reservoir(candidates, _policy(max_items=2))
         report = result.report
         self.assertEqual(2, report.before["class"]["ordinary_success"]["count"])
-        self.assertEqual(
-            60, sum(v["bytes"] for v in report.before["game"].values()) * 1
-        )
+        self.assertEqual(60, sum(v["bytes"] for v in report.before["game"].values()))
         self.assertEqual(2, sum(v["count"] for v in report.after["class"].values()))
-        self.assertEqual(
-            1,
-            report.reason_counts.get("dropped", 0)
-            + report.reason_counts.get("not_selected", 0),
-        )
+        self.assertEqual(1, report.reason_counts.get("not_selected", 0))
         self.assertEqual(
             report.reservoir_bytes,
             sum(

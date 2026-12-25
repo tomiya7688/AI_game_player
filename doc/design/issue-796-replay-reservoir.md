@@ -31,13 +31,14 @@ Experience を多数保存したあとも、上限（件数・bytes）を守り�
 
 1. **同じ digest の群**（強制削除を含む候補も含めて集める）
    - 群のどれかに `privacy_delete_required` または `user_delete` が立つ場合は、**群ごと除外**して報告します（同じ内容のコピーを残すと privacy 削除の意味がなくなるため。安全側の既定）。
+   - ただし、同じ群に保持（keep）と削除（delete）の強制が同時にある場合は、どちらも覆さず **`ReplayReservoirError` で拒否**します（digest と両側の stable_id をエラー文に入れる。#793 と同じ扱い。運用上の優先順位は未決）。
    - 群に強制保持（keep）の候補がある場合は、keep の候補を全部残し、keep でない候補は重複として落とします。keep の候補は重複除去で落としません。
    - 群に keep が無い場合は、`stable_id` が最小の候補だけを残します。
 2. `project_retention_value`（#793）で投影する。`forced_action` が keep の候補は **強制保持**として予算の外に置く（件数・bytes に数えず、報告の別欄に出す）。
 3. `cost.storage_cost_bytes > max_item_bytes` の候補は **大きい成果物**として予算対象から外し、報告に残す（後続の compaction で metadata だけに落とす対象）。
 4. 残りを順位づけします。キーは次の並び（前の項目が同じ時だけ次で比べる）です。
-   - `(score の有無, prior 付き score)`：score が無い（unknown）候補は `unknown_score_prior` を使う。価値0として扱わず、既知の0.0より上に並ぶことがあります（報告は「prior で並べた」と区別します）。
-   - `(diversity の有無, -diversity)`：diversity は score と別の軸。unknown の候補は 0 として比べる。
+   - `-score`：score が無い（unknown）候補は `unknown_score_prior` を使う。価値0として扱わず、既知の0.0より上に並ぶことがあります（報告は「prior で並べた」と区別します）。
+   - `(diversity の有無, -diversity)`：diversity は score と別の軸。既知の候補を先に、大きい順に並べる。unknown の候補は既知の候補の後ろに置く（0 として比べない）。
    - `storage_cost_bytes` の昇順（bytes は score と別の軸。同点時だけ効く）。
    - `sha256(seed + "\0" + stable_id)` の昇順（決定的な tie-break）。
    - `stable_id` の昇順。
@@ -75,6 +76,7 @@ Experience を多数保存したあとも、上限（件数・bytes）を守り�
 | value policy version 変更で再計算できる（版が合わない時は拒否） | `test_rebuild_matches_reference_with_new_policy`、`NegativeTests.test_value_policy_version_mismatch_is_rejected` |
 | 強制削除・強制保持を破らない（群の扱いを含む） | `test_forced_delete_and_keep_are_respected`、`test_duplicate_group_keeps_forced_and_drops_delete_group` |
 | 同じ digest の群で keep を落とさない | `test_duplicate_group_keeps_forced_and_drops_delete_group` |
+| 同じ digest に keep と delete が同時にあれば拒否（参照版・増分版とも） | `ProtectionAndDuplicateTests.test_keep_and_delete_in_same_digest_is_rejected` |
 | `to_dict()` が schema に適合し、範囲外・欠落を拒否する | `SchemaTests` |
 | 負例（不正 class・重複 id・不正な上限・下限合計超過・policy version 不一致） | `NegativeTests` |
 | 偏りの報告と before/after の bytes | `test_report_shows_composition_before_and_after` |
@@ -98,6 +100,7 @@ Experience を多数保存したあとも、上限（件数・bytes）を守り�
 
 - per_game_floor・per_scene_floor・recent_window_floor は未実装です（Issue 本文で任意とされているため。必要になった時点で policy に追加します）。
 - 候補プールの有界化（選ばれなかった候補の破棄）は未実装です。破棄して良いことの証明（支配関係）が必要で、本件では確認していません。Issue の完了条件「deterministic/incremental」は、増分（全件 sort なし）まで満たし、有界化は未実装として報告します。
+- 同じ digest に保持と削除の強制が同時にある場合の運用上の優先順位は未決です（現在は拒否します）。
 - near-duplicate のクラスタ化・prototype 化は範囲外（Issue の非対象）です。
 - 保存層への接続、削除の実行、Training sampler は範囲外です。
 - 実 Experience の metadata からの変換（#793 の残件と同じ）は接続 Issue で行います。
