@@ -71491,6 +71491,422 @@
       ]
     },
     {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.perceptual_hasher",
+        "ai_game_player.screen_capture"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.perceptual_hasher"
+          ],
+          "module": "ai_game_player.perceptual_hasher",
+          "names": [
+            {
+              "alias": null,
+              "name": "PerceptualHasher"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.known_ui_cascade",
+      "path": "src/ai_game_player/known_ui_cascade.py",
+      "source_location": {
+        "end_line": 237,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CascadeStage",
+          "parameters": [],
+          "qualified_name": "CascadeStage",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 35,
+            "start_line": 23
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeStage.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 35,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "UiCascadeReference",
+          "parameters": [],
+          "qualified_name": "UiCascadeReference",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 69,
+            "start_line": 48
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiCascadeReference.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 69,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "UiCascadeDecision",
+          "parameters": [],
+          "qualified_name": "UiCascadeDecision",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiCascadeDecision.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 93
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "KnownUiCascade",
+          "parameters": [],
+          "qualified_name": "KnownUiCascade",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 169,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "PerceptualHasher | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "hasher"
+            }
+          ],
+          "qualified_name": "KnownUiCascade.__init__",
+          "return_annotation": "None",
+          "signature": "(self, hasher: PerceptualHasher | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 111,
+            "start_line": 110
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "decide",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": "UiCascadeReference",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reference"
+            }
+          ],
+          "qualified_name": "KnownUiCascade.decide",
+          "return_annotation": "UiCascadeDecision",
+          "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int], reference: UiCascadeReference) -> UiCascadeDecision",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 123
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "brightness_fingerprint",
+          "parameters": [
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "grid"
+            }
+          ],
+          "qualified_name": "brightness_fingerprint",
+          "return_annotation": "str",
+          "signature": "(frame: ScreenFrame, bbox: tuple[int, int, int, int], grid: int = …) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 196,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fingerprint_similarity",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "right"
+            }
+          ],
+          "qualified_name": "fingerprint_similarity",
+          "return_annotation": "float",
+          "signature": "(left: str, right: str) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 209,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_validate_bbox",
+          "parameters": [
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            }
+          ],
+          "qualified_name": "_validate_bbox",
+          "return_annotation": "None",
+          "signature": "(frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 227,
+            "start_line": 218
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_hex",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_is_hex",
+          "return_annotation": "bool",
+          "signature": "(value: str) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 237,
+            "start_line": 236
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [],
       "imports": [
         {
@@ -86767,7 +87183,7 @@
       "module": "ai_game_player.perceptual_hasher",
       "path": "src/ai_game_player/perceptual_hasher.py",
       "source_location": {
-        "end_line": 41,
+        "end_line": 69,
         "start_line": 1
       },
       "symbols": [
@@ -86787,7 +87203,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 41,
+            "end_line": 69,
             "start_line": 4
           }
         },
@@ -86816,8 +87232,43 @@
           "signature": "(self, frame: ScreenFrame) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 21,
-            "start_line": 10
+            "end_line": 17,
+            "start_line": 16
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "hash_region",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            }
+          ],
+          "qualified_name": "PerceptualHasher.hash_region",
+          "return_annotation": "str",
+          "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 38,
+            "start_line": 25
           }
         },
         {
@@ -86851,8 +87302,8 @@
           "signature": "(self, first_hash: str, second_hash: str) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 26,
-            "start_line": 23
+            "end_line": 43,
+            "start_line": 40
           }
         },
         {
@@ -86875,6 +87326,12 @@
               "name": "frame"
             },
             {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
               "annotation": "int",
               "has_default": false,
               "kind": "positional_or_keyword",
@@ -86889,11 +87346,11 @@
           ],
           "qualified_name": "PerceptualHasher._brightness",
           "return_annotation": "int",
-          "signature": "(self, frame: ScreenFrame, column: int, row: int) -> int",
+          "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int], column: int, row: int) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 33,
-            "start_line": 28
+            "end_line": 59,
+            "start_line": 51
           }
         },
         {
@@ -86921,8 +87378,8 @@
           "signature": "(self, value: str) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 41,
-            "start_line": 35
+            "end_line": 69,
+            "start_line": 61
           }
         }
       ]
@@ -138541,6 +138998,585 @@
             "column": 0,
             "end_line": 302,
             "start_line": 274
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.candidate_identity",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "hypot"
+            },
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "iou"
+            },
+            {
+              "alias": null,
+              "name": "valid_bbox"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.temporal_target_tracker",
+      "path": "src/ai_game_player/temporal_target_tracker.py",
+      "source_location": {
+        "end_line": 630,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_int",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_int",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 64,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_center",
+          "parameters": [
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            }
+          ],
+          "qualified_name": "_center",
+          "return_annotation": "tuple[float, float]",
+          "signature": "(bbox: tuple[int, int, int, int]) -> tuple[float, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 83,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "TrackState",
+          "parameters": [],
+          "qualified_name": "TrackState",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 149,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TrackState.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "TrackingUpdate",
+          "parameters": [],
+          "qualified_name": "TrackingUpdate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 188,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TrackingUpdate.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ClickDecision",
+          "parameters": [],
+          "qualified_name": "ClickDecision",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 230,
+            "start_line": 204
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickDecision.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 230,
+            "start_line": 223
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Track",
+          "parameters": [],
+          "qualified_name": "_Track",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 334,
+            "start_line": 254
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "track_id"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "monotonic_s"
+            }
+          ],
+          "qualified_name": "_Track.__init__",
+          "return_annotation": "None",
+          "signature": "(self, track_id: int, element: DetectedElement, frame_id: int, monotonic_s: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 277,
+            "start_line": 255
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "observe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "monotonic_s"
+            }
+          ],
+          "qualified_name": "_Track.observe",
+          "return_annotation": "bool",
+          "signature": "(self, element: DetectedElement, frame_id: int, monotonic_s: float) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 334,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_pair_score",
+          "parameters": [
+            {
+              "annotation": "_Track",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "track"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            }
+          ],
+          "qualified_name": "_pair_score",
+          "return_annotation": "float | None",
+          "signature": "(track: _Track, element: DetectedElement) -> float | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 365,
+            "start_line": 349
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_contested_pairs",
+          "parameters": [
+            {
+              "annotation": "Sequence[tuple[float, int, int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pairs"
+            }
+          ],
+          "qualified_name": "_contested_pairs",
+          "return_annotation": "set[tuple[int, int]]",
+          "signature": "(pairs: Sequence[tuple[float, int, int]]) -> set[tuple[int, int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 402,
+            "start_line": 384
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TemporalTargetTracker",
+          "parameters": [],
+          "qualified_name": "TemporalTargetTracker",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 566,
+            "start_line": 416
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTracker.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 427,
+            "start_line": 417
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "update",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "monotonic_s"
+            },
+            {
+              "annotation": "Sequence[DetectedElement]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "detections"
+            }
+          ],
+          "qualified_name": "TemporalTargetTracker.update",
+          "return_annotation": "TrackingUpdate",
+          "signature": "(self, frame_id: int, monotonic_s: float, detections: Sequence[DetectedElement]) -> TrackingUpdate",
+          "source_location": {
+            "column": 4,
+            "end_line": 566,
+            "start_line": 451
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "decide_click",
+          "parameters": [
+            {
+              "annotation": "TrackState | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            }
+          ],
+          "qualified_name": "decide_click",
+          "return_annotation": "ClickDecision",
+          "signature": "(state: TrackState | None) -> ClickDecision",
+          "source_location": {
+            "column": 0,
+            "end_line": 611,
+            "start_line": 586
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_observe",
+          "parameters": [
+            {
+              "annotation": "TrackState",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_observe",
+          "return_annotation": "ClickDecision",
+          "signature": "(state: TrackState, reason: str) -> ClickDecision",
+          "source_location": {
+            "column": 0,
+            "end_line": 630,
+            "start_line": 629
           }
         }
       ]
@@ -243451,6 +244487,508 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.known_ui_cascade",
+        "ai_game_player.perceptual_hasher",
+        "ai_game_player.screen_capture",
+        "ai_game_player.ui_recognition"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.known_ui_cascade"
+          ],
+          "module": "ai_game_player.known_ui_cascade",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnownUiCascade"
+            },
+            {
+              "alias": null,
+              "name": "UiCascadeReference"
+            },
+            {
+              "alias": null,
+              "name": "brightness_fingerprint"
+            },
+            {
+              "alias": null,
+              "name": "fingerprint_similarity"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.perceptual_hasher"
+          ],
+          "module": "ai_game_player.perceptual_hasher",
+          "names": [
+            {
+              "alias": null,
+              "name": "PerceptualHasher"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.ui_recognition"
+          ],
+          "module": "ai_game_player.ui_recognition",
+          "names": [
+            {
+              "alias": null,
+              "name": "UiRecognitionMemory"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_known_ui_cascade",
+      "path": "tests/test_known_ui_cascade.py",
+      "source_location": {
+        "end_line": 164,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "gray_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "brightness_at"
+            }
+          ],
+          "qualified_name": "gray_frame",
+          "return_annotation": null,
+          "signature": "(width, height, brightness_at)",
+          "source_location": {
+            "column": 0,
+            "end_line": 33,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "gradient_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "shift"
+            }
+          ],
+          "qualified_name": "gradient_frame",
+          "return_annotation": null,
+          "signature": "(shift = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TestKnownUiCascade",
+          "parameters": [],
+          "qualified_name": "TestKnownUiCascade",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 160,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fingerprint_matches_existing_ui_recognition_memory",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_fingerprint_matches_existing_ui_recognition_memory",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 54,
+            "start_line": 47
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_region_hash_of_whole_frame_equals_existing_hash",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_region_hash_of_whole_frame_equals_existing_hash",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 59,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_translated_known_ui_matches_without_exact_fingerprint",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_translated_known_ui_matches_without_exact_fingerprint",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 70,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hard_negative_with_same_fingerprint_is_rejected_by_dhash",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_hard_negative_with_same_fingerprint_is_rejected_by_dhash",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 92,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "hard_negative",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_hard_negative_with_same_fingerprint_is_rejected_by_dhash.hard_negative",
+          "return_annotation": null,
+          "signature": "(x, y)",
+          "source_location": {
+            "column": 8,
+            "end_line": 79,
+            "start_line": 75
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ambiguous_dhash_is_undecided_and_recorded_as_ssim_not_implemented",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_ambiguous_dhash_is_undecided_and_recorded_as_ssim_not_implemented",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 117,
+            "start_line": 94
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "flip_top_row",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_ambiguous_dhash_is_undecided_and_recorded_as_ssim_not_implemented.flip_top_row",
+          "return_annotation": null,
+          "signature": "(x, y)",
+          "source_location": {
+            "column": 8,
+            "end_line": 105,
+            "start_line": 101
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_brightness_mismatch_stops_at_fingerprint_stage",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_brightness_mismatch_stops_at_fingerprint_stage",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_dhash_reference_is_undecided_not_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_missing_dhash_reference_is_undecided_not_match",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 138,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_region_is_undecided",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_invalid_region_is_undecided",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 148,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_reference_rejects_malformed_values",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_reference_rejects_malformed_values",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 156,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fingerprint_similarity_handles_length_mismatch",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestKnownUiCascade.test_fingerprint_similarity_handles_length_mismatch",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 160,
+            "start_line": 158
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.learning"
       ],
       "imports": [
@@ -341639,6 +343177,748 @@
             "column": 4,
             "end_line": 178,
             "start_line": 143
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.models",
+        "ai_game_player.temporal_target_tracker"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.temporal_target_tracker"
+          ],
+          "module": "ai_game_player.temporal_target_tracker",
+          "names": [
+            {
+              "alias": null,
+              "name": "ACTION_CLICK"
+            },
+            {
+              "alias": null,
+              "name": "ACTION_OBSERVE"
+            },
+            {
+              "alias": null,
+              "name": "AMBIGUITY_MARGIN"
+            },
+            {
+              "alias": null,
+              "name": "MAX_DETECTIONS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_MISSED_FRAMES"
+            },
+            {
+              "alias": null,
+              "name": "MIN_CLICK_CONFIDENCE"
+            },
+            {
+              "alias": null,
+              "name": "REASON_AMBIGUOUS"
+            },
+            {
+              "alias": null,
+              "name": "REASON_LOST"
+            },
+            {
+              "alias": null,
+              "name": "REASON_LOW_CONFIDENCE"
+            },
+            {
+              "alias": null,
+              "name": "REASON_MOVING"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_TRACK"
+            },
+            {
+              "alias": null,
+              "name": "REASON_SETTLING"
+            },
+            {
+              "alias": null,
+              "name": "REASON_STABLE"
+            },
+            {
+              "alias": null,
+              "name": "REASON_UNCONFIRMED"
+            },
+            {
+              "alias": null,
+              "name": "RESET_NON_MONOTONIC"
+            },
+            {
+              "alias": null,
+              "name": "RESET_TOO_MANY_DETECTIONS"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_AMBIGUOUS"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_LOST"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_MOVING"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_STABLE"
+            },
+            {
+              "alias": null,
+              "name": "STATUS_TENTATIVE"
+            },
+            {
+              "alias": null,
+              "name": "TemporalTargetTracker"
+            },
+            {
+              "alias": null,
+              "name": "TrackState"
+            },
+            {
+              "alias": null,
+              "name": "_contested_pairs"
+            },
+            {
+              "alias": null,
+              "name": "decide_click"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_temporal_target_tracker",
+      "path": "tests/test_temporal_target_tracker.py",
+      "source_location": {
+        "end_line": 460,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_element",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "element_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "element_type"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            }
+          ],
+          "qualified_name": "_element",
+          "return_annotation": null,
+          "signature": "(bbox, element_id = …, element_type = …, text = …, confidence = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 45,
+            "start_line": 44
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TemporalTargetTrackerTest",
+          "parameters": [],
+          "qualified_name": "TemporalTargetTrackerTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 456,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_element_keeps_track_id",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_same_element_keeps_track_id",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 65,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_two_still_frames_are_stable_and_clickable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_two_still_frames_are_stable_and_clickable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 86,
+            "start_line": 73
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_animation_is_not_clicked_until_it_rests",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_animation_is_not_clicked_until_it_rests",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 113,
+            "start_line": 94
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_velocity_is_estimated_from_monotonic_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_velocity_is_estimated_from_monotonic_time",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_size_change_counts_as_motion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_size_change_counts_as_motion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 144,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disappearance_is_lost_then_dropped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_disappearance_is_lost_then_dropped",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 168,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_large_jump_starts_new_track",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_large_jump_starts_new_track",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 187,
+            "start_line": 176
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_type_mismatch_is_not_associated",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_type_mismatch_is_not_associated",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 200,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_identical_duplicates_are_ambiguous",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_identical_duplicates_are_ambiguous",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 220,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_two_separate_buttons_keep_their_identity",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_two_separate_buttons_keep_their_identity",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 243,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_monotonic_frame_resets_tracks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_non_monotonic_frame_resets_tracks",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 258,
+            "start_line": 251
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_too_many_detections_resets",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_too_many_detections_resets",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 275,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_low_confidence_is_not_clicked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_low_confidence_is_not_clicked",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 292,
+            "start_line": 283
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unsettled_smoothed_center_blocks_click",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_unsettled_smoothed_center_blocks_click",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 319,
+            "start_line": 300
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stable_ui_needs_no_extra_frames",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_stable_ui_needs_no_extra_frames",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 331,
+            "start_line": 327
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_contested_track_gets_no_other_candidate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_contested_track_gets_no_other_candidate",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 358,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_click_point_stays_inside_bbox",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_click_point_stays_inside_bbox",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 393,
+            "start_line": 366
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "stable_state",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "center"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_click_point_stays_inside_bbox.stable_state",
+          "return_annotation": null,
+          "signature": "(bbox, center)",
+          "source_location": {
+            "column": 8,
+            "end_line": 388,
+            "start_line": 373
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_contested_pairs_matches_pairwise_definition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_contested_pairs_matches_pairwise_definition",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 420,
+            "start_line": 401
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_inputs_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_invalid_inputs_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 438,
+            "start_line": 428
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_trace_dicts_are_json_serializable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalTargetTrackerTest.test_trace_dicts_are_json_serializable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 456,
+            "start_line": 446
           }
         }
       ]
