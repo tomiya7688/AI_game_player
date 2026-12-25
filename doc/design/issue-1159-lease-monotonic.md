@@ -27,6 +27,16 @@ lease・観測期限・command age・保持入力のTTLは `fail_safe_clock()` �
 - Windowsの分解能は約16msです。lease 0.75秒に対して小さい値です。
 - 子プロセスの読取値が親の前後の読取値に挟まれることを `tests/test_fail_safe_lease_clock.py` で確認します。
 
+根拠は次のとおりです。
+
+- 別プロセスで基準が共通であることは、上記の試験がCIのWindowsとUbuntuで実測します。
+- 休止中の時間を含むことは、実測していません。根拠はMicrosoft Learnの `GetTickCount64` と、Linuxの `clock_gettime(2)` の `CLOCK_BOOTTIME` の説明です。
+
+時刻を渡す側の契約は次のとおりです。
+
+- `record_observation(observed_at)` と `FailSafeCommand.issued_at` は、`fail_safe_clock()` の基準で渡します。
+- Windowsの `time.monotonic()` は同じ基準とは限りません。frameの取得時刻を渡す後続の作業では、この時計で取得します。
+
 journalの `timestamp` は人が読む記録なので、壁時計のままです。
 
 ## 古い状態ファイル

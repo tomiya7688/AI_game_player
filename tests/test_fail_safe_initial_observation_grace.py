@@ -57,7 +57,7 @@ class FailSafeInitialObservationGraceTest(unittest.TestCase):
         # グローバルなtimeモジュールは変更せず、watchdogのsleepだけで時計を進めます。
         with patch(
             "ai_game_player.fail_safe_runtime.time",
-            SimpleNamespace(sleep=clock.advance),
+            SimpleNamespace(time=clock, sleep=clock.advance),
         ):
             return run_external_watchdog(
                 state_directory, max_runtime_seconds=duration, clock=clock
