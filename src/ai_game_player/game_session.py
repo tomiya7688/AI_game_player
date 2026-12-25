@@ -267,10 +267,10 @@ class GameSessionController:
         return True
 
     # {
-    #   "責務": "連続実行の操作間隔を指定して、loopの予約を開始する"
-    #   "処理": ["間隔を検証する", "profileが指定されたらPolicyで下限と上限を適用する", "実行中なら何もしない"]
-    #   "引数": {"command": "実行するコマンド名", "interval_ms": "操作間隔（ミリ秒。profile未指定時はこの値を使う）", "profile": "間隔の選び方（未指定なら変換しない）", "measured_critical_path_p95_ms": "auto用の計測p95（任意）"}
-    #   "戻り値": []
+    #   "責務": "連続実行の操作間隔を指定して、loopの予約を開始する",
+    #   "処理": ["間隔を検証する", "profileが指定されたらPolicyで下限と上限を適用する", "実行中なら何もしない"],
+    #   "引数": {"command": "実行するコマンド名", "interval_ms": "操作間隔（ミリ秒。profile未指定時はこの値を使う）", "profile": "間隔の選び方（未指定なら変換しない）", "measured_critical_path_p95_ms": "auto用の計測p95（任意）"},
+    #   "戻り値": [],
     #   "エラー": {"ValueError": "間隔が0以下の場合", "RuntimeError": "schedulerや観測元が無い場合"}
     # }
     def start_loop(
