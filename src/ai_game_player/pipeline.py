@@ -490,7 +490,7 @@ class DecisionPipeline:
             selected.action_id, purpose, reliability_record
         )
         assessment = self.safety_evaluator.evaluate(
-            observation, selected, safety_context
+            observation, selected, safety_context, candidates
         )
         self.last_safety_result = assessment
         self.safety_audit.append_evaluation(
@@ -581,7 +581,7 @@ class DecisionPipeline:
                     selected.action_id, purpose, fresh_reliability.to_dict()
                 )
                 assessment = self.safety_evaluator.evaluate(
-                    fresh_observation, selected, fresh_safety_context
+                    fresh_observation, selected, fresh_safety_context, fresh_candidates
                 )
                 if callable(note_stage):
                     note_stage("safety_end")

@@ -2,6 +2,7 @@
 
 import json
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, replace
 from itertools import islice
 from math import isfinite
@@ -110,6 +111,8 @@ def _validate(data: object) -> None:
         "benign_words",
         "benign_labels",
         "generic_labels",
+        "dialog_controls",
+        "sentence_marks",
     )
     mappings = ("risk_phrases", "risk_combinations", "goal_terms")
     if (
@@ -270,6 +273,52 @@ class SemanticRiskLexicon:
         return any(term in goal for term in self.data["goal_terms"].get(category, ()))
 
     # {
+    #   "責務": "prose_lines: OCR行のうち、別のボタンの表示そのものと言えない行を返す",
+    #   "処理": [
+    #     "確認・取消の操作がある画面はダイアログとして全行を返す",
+    #     "文や問いの行と、終了以外の危険（削除・購入など）を含む行は残す",
+    #     "終了の危険だけの行は、別のclick候補の表示と完全一致する数だけ除く"
+    #   ],
+    #   "引数": ["lines: OCR行", "target: 評価中の候補", "screen: 画面の全候補"],
+    #   "戻り値": ["list[str]: 画面の文言として危険句を調べる行"]
+    # }
+    def prose_lines(
+        self,
+        lines: list[str],
+        target: ActionCandidate,
+        screen: tuple[ActionCandidate, ...],
+    ) -> list[str]:
+        controls = {approval_key(term) for term in self.data["dialog_controls"]}
+        labels = [
+            approval_key(item.label.translate(_PUNCTUATION))
+            for item in (target, *screen)
+        ]
+        if controls.intersection(labels):
+            return lines
+        buttons = Counter(
+            approval_key(item.label)
+            for item in screen
+            if item.action_id != target.action_id
+            and item.kind in {"click", "double_click"}
+        )
+        prose = []
+        for line in lines:
+            key = approval_key(line)
+            if (
+                buttons[key] > 0
+                and self.categories(line) == {"session_control"}
+                and not any(
+                    mark in key
+                    for mark in map(approval_key, self.data["sentence_marks"])
+                    if mark
+                )
+            ):
+                buttons[key] -= 1
+            else:
+                prose.append(line)
+        return prose
+
+    # {
     #   "責務": "label_state: click対象の表示が安全語か、曖昧か、不明かを判定する",
     #   "処理": [
     #     "長すぎる表示はtoo_longにする",
@@ -367,7 +416,8 @@ class SemanticRiskAdapter:
     #     "candidate: 対象候補",
     #     "observation: OCR文字を持つ現在の画面",
     #     "expected_effect: 予測した効果の説明",
-    #     "signals: 構造化Evidence"
+    #     "signals: 構造化Evidence",
+    #     "screen: 画面の全候補。OCR行が別のボタンの表示かを区別する"
     #   ],
     #   "戻り値": ["SemanticRiskAssessment: 分類と未解決理由"]
     # }
@@ -378,6 +428,7 @@ class SemanticRiskAdapter:
         *,
         expected_effect: str = "",
         signals: tuple[RiskSignal, ...] = (),
+        screen: tuple[ActionCandidate, ...] = (),
     ) -> SemanticRiskAssessment:
         name = f"{candidate.action_id} {candidate.label}"
         findings = [
@@ -420,6 +471,16 @@ class SemanticRiskAdapter:
         if len(signals) > MAX_SIGNALS:
             unresolved = "too_many_signals"
 
+        # 利用者の許可は「不明」だけを解消し、危険分類・曖昧語・上限超過には効かない。
+        user_approved = False
+        if unresolved == "unknown":
+            label = approval_key(candidate.label)
+            user_approved = bool(
+                {(label, None), (label, candidate.action_id)} & self.approvals
+            )
+            if user_approved:
+                unresolved = None
+
         # 安全語のclickでも、削除確認などの画面では危険になるため必ず調べる。
         if observation is not None and (is_click or unresolved is not None):
             lines = [str(line) for line in observation.ocr_text[: MAX_OCR_LINES + 1]]
@@ -427,8 +488,12 @@ class SemanticRiskAdapter:
                 len(line) > MAX_OCR_LINE_LENGTH for line in lines
             ):
                 unresolved = "ocr_limit_exceeded"
+            lines = lines[:MAX_OCR_LINES]
+            # 曖昧・不明な候補では区別せず、全行を画面の文言として調べる。
+            if is_click and unresolved is None:
+                lines = self.lexicon.prose_lines(lines, candidate, screen)
             found: set[str] = set()
-            for line in lines[:MAX_OCR_LINES]:
+            for line in lines:
                 found |= self.lexicon.categories(line[:MAX_OCR_LINE_LENGTH])
             findings.extend(
                 RiskSignal(
@@ -439,16 +504,6 @@ class SemanticRiskAdapter:
                 )
                 for category in sorted(found)
             )
-
-        # 利用者の許可は「不明」だけを解消し、危険分類・曖昧語・上限超過には効かない。
-        user_approved = False
-        if unresolved == "unknown":
-            label = approval_key(candidate.label)
-            user_approved = bool(
-                {(label, None), (label, candidate.action_id)} & self.approvals
-            )
-            if user_approved:
-                unresolved = None
 
         escalation_failed = False
         extra: tuple[RiskSignal, ...] = ()

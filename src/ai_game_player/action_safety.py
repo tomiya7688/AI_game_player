@@ -291,7 +291,8 @@ class ActionSafetyEvaluator:
     #   "引数": [
     #     "observation: 現在の画面",
     #     "candidate: 今回の操作候補",
-    #     "context: 目標・予測効果・構造化Evidence。省略時は未評価"
+    #     "context: 目標・予測効果・構造化Evidence。省略時は未評価",
+    #     "screen: 画面の全候補。省略時はOCRの全行を画面の文言として調べる"
     #   ],
     #   "戻り値": [
     #     "ActionSafetyResult: 判定、点数、根拠、追加確認"
@@ -302,6 +303,7 @@ class ActionSafetyEvaluator:
         observation: ScreenObservation,
         candidate: ActionCandidate,
         context: SafetyEvaluationContext | None = None,
+        screen: tuple[ActionCandidate, ...] = (),
     ) -> ActionSafetyResult:
         context = context or SafetyEvaluationContext()
         evidence: list[SafetyEvidence] = []
@@ -409,6 +411,7 @@ class ActionSafetyEvaluator:
             observation,
             expected_effect=context.expected_effect,
             signals=context.risk_signals,
+            screen=tuple(screen),
         )
         intent: str | None = None
         # 優先度の低い分類から適用し、最後の分類の影響範囲と目標照合を使う。

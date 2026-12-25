@@ -44,6 +44,14 @@
   "generic_labels": [
     "region", "button", "icon", "text", "image", "ui", "element", "panel", "control", "unknown"
   ],
+  "dialog_controls": [
+    "はい", "いいえ", "ok", "okay", "yes", "no", "cancel", "confirm", "accept",
+    "キャンセル", "確定", "決定", "承諾", "同意", "やめる"
+  ],
+  "sentence_marks": [
+    "?", "？", "!", "！", "。", ".", "…", "ますか", "ですか", "ます", "です", "ません", "ください",
+    "よろしい", "しますか", "are you sure", "do you", "will "
+  ],
   "goal_terms": {
     "irreversible_data_change": ["delete save", "erase save", "reset save", "start over", "new game"],
     "session_control": ["quit game", "exit game", "close game", "restart game", "reset game", "stop playing"],
