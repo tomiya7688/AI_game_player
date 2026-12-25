@@ -286,7 +286,7 @@
       "module": "ai_game_player.action_cadence",
       "path": "src/ai_game_player/action_cadence.py",
       "source_location": {
-        "end_line": 156,
+        "end_line": 164,
         "start_line": 1
       },
       "symbols": [
@@ -309,8 +309,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 29,
-            "start_line": 23
+            "end_line": 33,
+            "start_line": 27
           }
         },
         {
@@ -331,8 +331,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 39,
-            "start_line": 37
+            "end_line": 47,
+            "start_line": 45
           }
         },
         {
@@ -366,8 +366,8 @@
           "signature": "(profile: CadenceProfile, *, fixed_interval_ms: int = …, measured_critical_path_p95_ms: float | None = …) -> CadenceDecision",
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 49
+            "end_line": 80,
+            "start_line": 57
           }
         },
         {
@@ -389,8 +389,8 @@
           "signature": "(value: float | None) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 82,
-            "start_line": 81
+            "end_line": 90,
+            "start_line": 89
           }
         },
         {
@@ -409,8 +409,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 118,
-            "start_line": 89
+            "end_line": 126,
+            "start_line": 97
           }
         },
         {
@@ -438,8 +438,8 @@
           "signature": "(self, window_size: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 94,
-            "start_line": 90
+            "end_line": 102,
+            "start_line": 98
           }
         },
         {
@@ -473,8 +473,8 @@
           "signature": "(self, scheduling_wait_ms: float, critical_path_ms: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 106,
-            "start_line": 102
+            "end_line": 114,
+            "start_line": 110
           }
         },
         {
@@ -496,8 +496,8 @@
           "signature": "(self) -> dict[str, dict[str, float | int | None]]",
           "source_location": {
             "column": 4,
-            "end_line": 118,
-            "start_line": 114
+            "end_line": 126,
+            "start_line": 122
           }
         },
         {
@@ -519,8 +519,8 @@
           "signature": "(value: float) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 128,
-            "start_line": 127
+            "end_line": 136,
+            "start_line": 135
           }
         },
         {
@@ -542,8 +542,8 @@
           "signature": "(values: deque[float]) -> dict[str, float | int | None]",
           "source_location": {
             "column": 0,
-            "end_line": 143,
-            "start_line": 137
+            "end_line": 151,
+            "start_line": 145
           }
         },
         {
@@ -571,8 +571,8 @@
           "signature": "(ordered: list[float], percentile: int) -> float | None",
           "source_location": {
             "column": 0,
-            "end_line": 156,
-            "start_line": 152
+            "end_line": 164,
+            "start_line": 160
           }
         }
       ]
@@ -157478,7 +157478,7 @@
       "module": "tests.test_action_cadence",
       "path": "tests/test_action_cadence.py",
       "source_location": {
-        "end_line": 277,
+        "end_line": 319,
         "start_line": 1
       },
       "symbols": [
@@ -157498,8 +157498,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 30,
-            "start_line": 23
+            "end_line": 34,
+            "start_line": 27
           }
         },
         {
@@ -157521,8 +157521,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 27,
-            "start_line": 26
+            "end_line": 31,
+            "start_line": 30
           }
         },
         {
@@ -157544,8 +157544,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 30,
-            "start_line": 29
+            "end_line": 34,
+            "start_line": 33
           }
         },
         {
@@ -157564,8 +157564,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 40,
-            "start_line": 33
+            "end_line": 54,
+            "start_line": 41
           }
         },
         {
@@ -157587,8 +157587,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 37,
-            "start_line": 36
+            "end_line": 45,
+            "start_line": 44
           }
         },
         {
@@ -157610,8 +157610,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 40,
-            "start_line": 39
+            "end_line": 54,
+            "start_line": 53
           }
         },
         {
@@ -157630,8 +157630,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 43
+            "end_line": 100,
+            "start_line": 61
           }
         },
         {
@@ -157653,8 +157653,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 50,
-            "start_line": 46
+            "end_line": 68,
+            "start_line": 64
           }
         },
         {
@@ -157688,8 +157688,8 @@
           "signature": "(self, delay_ms: int, callback: Callable[[], None]) -> object",
           "source_location": {
             "column": 4,
-            "end_line": 56,
-            "start_line": 52
+            "end_line": 80,
+            "start_line": 76
           }
         },
         {
@@ -157717,8 +157717,8 @@
           "signature": "(self, token: object) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 60,
-            "start_line": 58
+            "end_line": 90,
+            "start_line": 88
           }
         },
         {
@@ -157740,8 +157740,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 62
+            "end_line": 100,
+            "start_line": 98
           }
         },
         {
@@ -157755,15 +157755,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "ResolveLoopIntervalTests",
+          "name": "TestResolveLoopInterval",
           "parameters": [],
-          "qualified_name": "ResolveLoopIntervalTests",
+          "qualified_name": "TestResolveLoopInterval",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 141,
-            "start_line": 67
+            "end_line": 177,
+            "start_line": 103
           }
         },
         {
@@ -157780,13 +157780,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_fixed_profile_keeps_the_current_default_interval",
+          "qualified_name": "TestResolveLoopInterval.test_fixed_profile_keeps_the_current_default_interval",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 75,
-            "start_line": 70
+            "end_line": 111,
+            "start_line": 106
           }
         },
         {
@@ -157803,13 +157803,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_fast_realtime_profile_selects_an_independent_short_interval",
+          "qualified_name": "TestResolveLoopInterval.test_fast_realtime_profile_selects_an_independent_short_interval",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 77
+            "end_line": 118,
+            "start_line": 113
           }
         },
         {
@@ -157826,13 +157826,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_turn_based_profile_uses_the_turn_interval",
+          "qualified_name": "TestResolveLoopInterval.test_turn_based_profile_uses_the_turn_interval",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 87,
-            "start_line": 84
+            "end_line": 123,
+            "start_line": 120
           }
         },
         {
@@ -157849,13 +157849,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_fixed_interval_below_the_floor_is_raised_to_the_floor",
+          "qualified_name": "TestResolveLoopInterval.test_fixed_interval_below_the_floor_is_raised_to_the_floor",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 93,
-            "start_line": 89
+            "end_line": 129,
+            "start_line": 125
           }
         },
         {
@@ -157872,13 +157872,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_fixed_interval_above_the_ceiling_is_lowered_to_the_ceiling",
+          "qualified_name": "TestResolveLoopInterval.test_fixed_interval_above_the_ceiling_is_lowered_to_the_ceiling",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 101,
-            "start_line": 95
+            "end_line": 137,
+            "start_line": 131
           }
         },
         {
@@ -157895,13 +157895,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_non_positive_fixed_interval_is_rejected",
+          "qualified_name": "TestResolveLoopInterval.test_non_positive_fixed_interval_is_rejected",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 105,
-            "start_line": 103
+            "end_line": 141,
+            "start_line": 139
           }
         },
         {
@@ -157918,13 +157918,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_auto_without_measurement_falls_back_to_the_default",
+          "qualified_name": "TestResolveLoopInterval.test_auto_without_measurement_falls_back_to_the_default",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 107
+            "end_line": 147,
+            "start_line": 143
           }
         },
         {
@@ -157941,13 +157941,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_auto_with_invalid_measurement_falls_back_to_the_default",
+          "qualified_name": "TestResolveLoopInterval.test_auto_with_invalid_measurement_falls_back_to_the_default",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 121,
-            "start_line": 113
+            "end_line": 157,
+            "start_line": 149
           }
         },
         {
@@ -157964,13 +157964,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ResolveLoopIntervalTests.test_auto_uses_a_usable_measurement_within_the_bounds",
+          "qualified_name": "TestResolveLoopInterval.test_auto_uses_a_usable_measurement_within_the_bounds",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 141,
-            "start_line": 123
+            "end_line": 177,
+            "start_line": 159
           }
         },
         {
@@ -157984,15 +157984,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "LoopCadenceMetricsTests",
+          "name": "TestLoopCadenceMetrics",
           "parameters": [],
-          "qualified_name": "LoopCadenceMetricsTests",
+          "qualified_name": "TestLoopCadenceMetrics",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 182,
-            "start_line": 144
+            "end_line": 218,
+            "start_line": 180
           }
         },
         {
@@ -158009,13 +158009,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoopCadenceMetricsTests.test_empty_metrics_report_no_percentiles",
+          "qualified_name": "TestLoopCadenceMetrics.test_empty_metrics_report_no_percentiles",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 147
+            "end_line": 188,
+            "start_line": 183
           }
         },
         {
@@ -158032,13 +158032,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoopCadenceMetricsTests.test_scheduling_wait_and_critical_path_are_kept_separate",
+          "qualified_name": "TestLoopCadenceMetrics.test_scheduling_wait_and_critical_path_are_kept_separate",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 164,
-            "start_line": 154
+            "end_line": 200,
+            "start_line": 190
           }
         },
         {
@@ -158055,13 +158055,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoopCadenceMetricsTests.test_invalid_samples_are_ignored",
+          "qualified_name": "TestLoopCadenceMetrics.test_invalid_samples_are_ignored",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 174,
-            "start_line": 166
+            "end_line": 210,
+            "start_line": 202
           }
         },
         {
@@ -158078,13 +158078,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "LoopCadenceMetricsTests.test_window_is_bounded",
+          "qualified_name": "TestLoopCadenceMetrics.test_window_is_bounded",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 182,
-            "start_line": 176
+            "end_line": 218,
+            "start_line": 212
           }
         },
         {
@@ -158098,15 +158098,15 @@
           },
           "decorators": [],
           "kind": "class",
-          "name": "CadenceSessionTests",
+          "name": "TestCadenceSession",
           "parameters": [],
-          "qualified_name": "CadenceSessionTests",
+          "qualified_name": "TestCadenceSession",
           "return_annotation": null,
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 273,
-            "start_line": 185
+            "end_line": 315,
+            "start_line": 221
           }
         },
         {
@@ -158135,13 +158135,13 @@
               "name": "clock"
             }
           ],
-          "qualified_name": "CadenceSessionTests.make_controller",
+          "qualified_name": "TestCadenceSession.make_controller",
           "return_annotation": null,
           "signature": "(self, step_handler = …, clock = …)",
           "source_location": {
             "column": 4,
-            "end_line": 205,
-            "start_line": 188
+            "end_line": 247,
+            "start_line": 230
           }
         },
         {
@@ -158164,13 +158164,13 @@
               "name": "command"
             }
           ],
-          "qualified_name": "CadenceSessionTests.make_controller.step_handler",
+          "qualified_name": "TestCadenceSession.make_controller.step_handler",
           "return_annotation": null,
           "signature": "(_runtime, command)",
           "source_location": {
             "column": 12,
-            "end_line": 196,
-            "start_line": 194
+            "end_line": 238,
+            "start_line": 236
           }
         },
         {
@@ -158187,13 +158187,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_profile_without_explicit_interval_uses_the_fast_interval",
+          "qualified_name": "TestCadenceSession.test_profile_without_explicit_interval_uses_the_fast_interval",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 215,
-            "start_line": 207
+            "end_line": 257,
+            "start_line": 249
           }
         },
         {
@@ -158210,13 +158210,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_without_profile_the_caller_interval_is_passed_through",
+          "qualified_name": "TestCadenceSession.test_without_profile_the_caller_interval_is_passed_through",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 217
+            "end_line": 265,
+            "start_line": 259
           }
         },
         {
@@ -158233,13 +158233,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_fast_profile_never_overlaps_a_deferred_step",
+          "qualified_name": "TestCadenceSession.test_fast_profile_never_overlaps_a_deferred_step",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 238,
-            "start_line": 225
+            "end_line": 280,
+            "start_line": 267
           }
         },
         {
@@ -158262,13 +158262,13 @@
               "name": "_command"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_fast_profile_never_overlaps_a_deferred_step.deferred_step",
+          "qualified_name": "TestCadenceSession.test_fast_profile_never_overlaps_a_deferred_step.deferred_step",
           "return_annotation": null,
           "signature": "(_runtime, _command)",
           "source_location": {
             "column": 8,
-            "end_line": 227,
-            "start_line": 226
+            "end_line": 269,
+            "start_line": 268
           }
         },
         {
@@ -158285,13 +158285,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_stop_and_rearm_invalidate_the_old_fast_callback",
+          "qualified_name": "TestCadenceSession.test_stop_and_rearm_invalidate_the_old_fast_callback",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 254,
-            "start_line": 240
+            "end_line": 296,
+            "start_line": 282
           }
         },
         {
@@ -158308,13 +158308,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_timing_splits_scheduling_wait_from_critical_path",
+          "qualified_name": "TestCadenceSession.test_timing_splits_scheduling_wait_from_critical_path",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 256
+            "end_line": 315,
+            "start_line": 298
           }
         },
         {
@@ -158337,13 +158337,13 @@
               "name": "_command"
             }
           ],
-          "qualified_name": "CadenceSessionTests.test_timing_splits_scheduling_wait_from_critical_path.timed_step",
+          "qualified_name": "TestCadenceSession.test_timing_splits_scheduling_wait_from_critical_path.timed_step",
           "return_annotation": null,
           "signature": "(_runtime, _command)",
           "source_location": {
             "column": 8,
-            "end_line": 261,
-            "start_line": 259
+            "end_line": 303,
+            "start_line": 301
           }
         }
       ]
