@@ -411737,6 +411737,1528 @@
     },
     {
       "dependencies": [],
+      "imports": [],
+      "module": "tools.test_games.referees",
+      "path": "tools/test_games/referees/__init__.py",
+      "source_location": {
+        "end_line": 5,
+        "start_line": 1
+      },
+      "symbols": []
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "hashlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "hashlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        }
+      ],
+      "module": "tools.test_games.referees.othello_referee",
+      "path": "tools/test_games/referees/othello_referee.py",
+      "source_location": {
+        "end_line": 872,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RefereeError",
+          "parameters": [],
+          "qualified_name": "RefereeError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 57,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [
+            "RefereeError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RecordError",
+          "parameters": [],
+          "qualified_name": "RecordError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 78,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "RecordError.__init__",
+          "return_annotation": "None",
+          "signature": "(self, code: str, message: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 78,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [
+            "RefereeError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MoveFormatError",
+          "parameters": [],
+          "qualified_name": "MoveFormatError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 86,
+            "start_line": 85
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "Move",
+          "parameters": [],
+          "qualified_name": "Move",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 116,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "is_pass",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Move.is_pass",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 105,
+            "start_line": 104
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "notation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Move.notation",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 116,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "MoveEntry",
+          "parameters": [],
+          "qualified_name": "MoveEntry",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 142,
+            "start_line": 136
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "MatchResult",
+          "parameters": [],
+          "qualified_name": "MatchResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 184,
+            "start_line": 158
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MatchResult.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 184,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "Receipt",
+          "parameters": [],
+          "qualified_name": "Receipt",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 209,
+            "start_line": 200
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_notation",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "parse_notation",
+          "return_annotation": "Move",
+          "signature": "(text: object) -> Move",
+          "source_location": {
+            "column": 0,
+            "end_line": 225,
+            "start_line": 219
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_cell",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "parse_cell",
+          "return_annotation": "Cell",
+          "signature": "(text: str) -> Cell",
+          "source_location": {
+            "column": 0,
+            "end_line": 243,
+            "start_line": 235
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "cell_notation",
+          "parameters": [
+            {
+              "annotation": "Cell",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cell"
+            }
+          ],
+          "qualified_name": "cell_notation",
+          "return_annotation": "str",
+          "signature": "(cell: Cell) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 254,
+            "start_line": 252
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "initial_board",
+          "parameters": [],
+          "qualified_name": "initial_board",
+          "return_annotation": "Board",
+          "signature": "() -> Board",
+          "source_location": {
+            "column": 0,
+            "end_line": 269,
+            "start_line": 263
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "opponent",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            }
+          ],
+          "qualified_name": "opponent",
+          "return_annotation": "str",
+          "signature": "(color: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 281,
+            "start_line": 279
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_place",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "check_place",
+          "return_annotation": "tuple[str | None, tuple[Cell, ...]]",
+          "signature": "(board: Board, color: str, x: int, y: int) -> tuple[str | None, tuple[Cell, ...]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 301,
+            "start_line": 290
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "legal_moves",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            }
+          ],
+          "qualified_name": "legal_moves",
+          "return_annotation": "tuple[Cell, ...]",
+          "signature": "(board: Board, color: str) -> tuple[Cell, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 317,
+            "start_line": 310
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "apply_place",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            },
+            {
+              "annotation": "Sequence[Cell]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "flips"
+            }
+          ],
+          "qualified_name": "apply_place",
+          "return_annotation": "Board",
+          "signature": "(board: Board, color: str, x: int, y: int, flips: Sequence[Cell]) -> Board",
+          "source_location": {
+            "column": 0,
+            "end_line": 333,
+            "start_line": 326
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "count_stones",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            }
+          ],
+          "qualified_name": "count_stones",
+          "return_annotation": "int",
+          "signature": "(board: Board, color: str) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 343,
+            "start_line": 342
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "position_digest",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "turn"
+            }
+          ],
+          "qualified_name": "position_digest",
+          "return_annotation": "str",
+          "signature": "(board: Board, turn: str | None) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 355,
+            "start_line": 352
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "perft",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "depth"
+            }
+          ],
+          "qualified_name": "perft",
+          "return_annotation": "int",
+          "signature": "(board: Board, color: str, depth: int) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 378,
+            "start_line": 364
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "OthelloReferee",
+          "parameters": [],
+          "qualified_name": "OthelloReferee",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 640,
+            "start_line": 393
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 409,
+            "start_line": 396
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "start",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            }
+          ],
+          "qualified_name": "OthelloReferee.start",
+          "return_annotation": "OthelloReferee",
+          "signature": "(cls) -> OthelloReferee",
+          "source_location": {
+            "column": 4,
+            "end_line": 419,
+            "start_line": 412
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_rows",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "Sequence[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rows"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "turn"
+            }
+          ],
+          "qualified_name": "OthelloReferee.from_rows",
+          "return_annotation": "OthelloReferee",
+          "signature": "(cls, rows: Sequence[str], turn: str) -> OthelloReferee",
+          "source_location": {
+            "column": 4,
+            "end_line": 444,
+            "start_line": 422
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "board",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.board",
+          "return_annotation": "Board",
+          "signature": "(self) -> Board",
+          "source_location": {
+            "column": 4,
+            "end_line": 454,
+            "start_line": 447
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "turn",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.turn",
+          "return_annotation": "str | None",
+          "signature": "(self) -> str | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 458,
+            "start_line": 457
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "status",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.status",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 462,
+            "start_line": 461
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.result",
+          "return_annotation": "MatchResult | None",
+          "signature": "(self) -> MatchResult | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 466,
+            "start_line": 465
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "history",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.history",
+          "return_annotation": "tuple[MoveEntry, ...]",
+          "signature": "(self) -> tuple[MoveEntry, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 470,
+            "start_line": 469
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "digest",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.digest",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 474,
+            "start_line": 473
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "legal_moves",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            }
+          ],
+          "qualified_name": "OthelloReferee.legal_moves",
+          "return_annotation": "tuple[Cell, ...]",
+          "signature": "(self, color: str) -> tuple[Cell, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 485,
+            "start_line": 476
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "submit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "move"
+            }
+          ],
+          "qualified_name": "OthelloReferee.submit",
+          "return_annotation": "Receipt",
+          "signature": "(self, color: object, move: object) -> Receipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 517,
+            "start_line": 487
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OthelloReferee.to_record",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 550,
+            "start_line": 519
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_refuse",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "move"
+            }
+          ],
+          "qualified_name": "OthelloReferee._refuse",
+          "return_annotation": "Receipt",
+          "signature": "(self, reason: str, move: object) -> Receipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 567,
+            "start_line": 552
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_forfeit_now",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "Move",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "move"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "OthelloReferee._forfeit_now",
+          "return_annotation": "Receipt",
+          "signature": "(self, color: str, move: Move, reason: str) -> Receipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 588,
+            "start_line": 569
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_advance",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "last"
+            },
+            {
+              "annotation": "Move",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "move"
+            },
+            {
+              "annotation": "tuple[Cell, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "flips"
+            }
+          ],
+          "qualified_name": "OthelloReferee._advance",
+          "return_annotation": "Receipt",
+          "signature": "(self, last: str, move: Move, flips: tuple[Cell, ...]) -> Receipt",
+          "source_location": {
+            "column": 4,
+            "end_line": 614,
+            "start_line": 590
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_make_result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outcome"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "winner"
+            }
+          ],
+          "qualified_name": "OthelloReferee._make_result",
+          "return_annotation": "MatchResult",
+          "signature": "(self, outcome: str | None, winner: str | None) -> MatchResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 640,
+            "start_line": 616
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "replay",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            }
+          ],
+          "qualified_name": "replay",
+          "return_annotation": "OthelloReferee",
+          "signature": "(record: Mapping[str, Any]) -> OthelloReferee",
+          "source_location": {
+            "column": 0,
+            "end_line": 662,
+            "start_line": 650
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_header",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            }
+          ],
+          "qualified_name": "_check_header",
+          "return_annotation": "None",
+          "signature": "(record: Mapping[str, Any]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 684,
+            "start_line": 671
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_replay_move",
+          "parameters": [
+            {
+              "annotation": "OthelloReferee",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "referee"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entry"
+            }
+          ],
+          "qualified_name": "_replay_move",
+          "return_annotation": "None",
+          "signature": "(referee: OthelloReferee, index: int, entry: Any) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 722,
+            "start_line": 693
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_replay_forfeit",
+          "parameters": [
+            {
+              "annotation": "OthelloReferee",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "referee"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "forfeit"
+            }
+          ],
+          "qualified_name": "_replay_forfeit",
+          "return_annotation": "None",
+          "signature": "(referee: OthelloReferee, forfeit: Any) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 746,
+            "start_line": 731
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_result",
+          "parameters": [
+            {
+              "annotation": "OthelloReferee",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "referee"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "_check_result",
+          "return_annotation": "None",
+          "signature": "(referee: OthelloReferee, result: Any) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 763,
+            "start_line": 755
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "to_text",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            }
+          ],
+          "qualified_name": "to_text",
+          "return_annotation": "str",
+          "signature": "(record: Mapping[str, Any]) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 773,
+            "start_line": 772
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "from_text",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "from_text",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(text: str) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 794,
+            "start_line": 783
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reject_duplicate_keys",
+          "parameters": [
+            {
+              "annotation": "list[tuple[str, Any]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pairs"
+            }
+          ],
+          "qualified_name": "_reject_duplicate_keys",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(pairs: list[tuple[str, Any]]) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 810,
+            "start_line": 804
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_color",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            }
+          ],
+          "qualified_name": "_require_color",
+          "return_annotation": "None",
+          "signature": "(color: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 821,
+            "start_line": 819
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_in_board",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "_in_board",
+          "return_annotation": "bool",
+          "signature": "(x: int, y: int) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 831,
+            "start_line": 830
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_index",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "_index",
+          "return_annotation": "int",
+          "signature": "(x: int, y: int) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 841,
+            "start_line": 840
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_int",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_is_int",
+          "return_annotation": "bool",
+          "signature": "(value: object) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 851,
+            "start_line": 850
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_flips",
+          "parameters": [
+            {
+              "annotation": "Board",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "board"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "color"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "_flips",
+          "return_annotation": "tuple[Cell, ...]",
+          "signature": "(board: Board, color: str, x: int, y: int) -> tuple[Cell, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 872,
+            "start_line": 860
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
       "imports": [
         {
           "kind": "import",
@@ -413129,6 +414651,988 @@
             "column": 8,
             "end_line": 36,
             "start_line": 35
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "tools",
+        "tools.test_games",
+        "tools.test_games.referees",
+        "tools.test_games.referees.othello_referee"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "copy",
+          "names": [
+            {
+              "alias": null,
+              "name": "copy"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "tools",
+            "tools.test_games",
+            "tools.test_games.referees",
+            "tools.test_games.referees.othello_referee"
+          ],
+          "module": "tools.test_games.referees",
+          "names": [
+            {
+              "alias": "ref",
+              "name": "othello_referee"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "tools",
+            "tools.test_games",
+            "tools.test_games.referees",
+            "tools.test_games.referees.othello_referee"
+          ],
+          "module": "tools.test_games.referees.othello_referee",
+          "names": [
+            {
+              "alias": null,
+              "name": "BLACK"
+            },
+            {
+              "alias": null,
+              "name": "EMPTY"
+            },
+            {
+              "alias": null,
+              "name": "PASS"
+            },
+            {
+              "alias": null,
+              "name": "WHITE"
+            },
+            {
+              "alias": null,
+              "name": "Move"
+            },
+            {
+              "alias": null,
+              "name": "OthelloReferee"
+            },
+            {
+              "alias": null,
+              "name": "RecordError"
+            }
+          ]
+        }
+      ],
+      "module": "tools.test_games.tests.test_othello_referee",
+      "path": "tools/test_games/tests/test_othello_referee.py",
+      "source_location": {
+        "end_line": 309,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_rows_with",
+          "parameters": [
+            {
+              "annotation": "dict[tuple[int, int], str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cells"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "default"
+            }
+          ],
+          "qualified_name": "_rows_with",
+          "return_annotation": "list[str]",
+          "signature": "(cells: dict[tuple[int, int], str], default: str = …) -> list[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_endgame_rows",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "extra_black"
+            }
+          ],
+          "qualified_name": "_endgame_rows",
+          "return_annotation": "list[str]",
+          "signature": "(extra_black: int) -> list[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 49,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_play_greedy",
+          "parameters": [
+            {
+              "annotation": "OthelloReferee",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "referee"
+            }
+          ],
+          "qualified_name": "_play_greedy",
+          "return_annotation": "None",
+          "signature": "(referee: OthelloReferee) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 64,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "InitialPositionTest",
+          "parameters": [],
+          "qualified_name": "InitialPositionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 85,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_black_opening_moves",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InitialPositionTest.test_black_opening_moves",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_initial_stone_counts",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InitialPositionTest.test_initial_stone_counts",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_perft_matches_known_values",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InitialPositionTest.test_perft_matches_known_values",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 85,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MoveRuleTest",
+          "parameters": [],
+          "qualified_name": "MoveRuleTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 169,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_flip_in_one_direction",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_flip_in_one_direction",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 96,
+            "start_line": 91
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_multi_direction_flips_are_simultaneous",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_multi_direction_flips_are_simultaneous",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 112,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_square_without_flip_is_forfeit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_square_without_flip_is_forfeit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 121,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_occupied_square_is_forfeit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_occupied_square_is_forfeit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 127,
+            "start_line": 123
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_out_of_board_is_forfeit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_out_of_board_is_forfeit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 133,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_malformed_and_wrong_turn_are_refused_without_state_change",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_malformed_and_wrong_turn_are_refused_without_state_change",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 146,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pass_with_legal_moves_is_forfeit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_pass_with_legal_moves_is_forfeit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 153,
+            "start_line": 148
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pass_is_accepted_when_no_legal_move",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_pass_is_accepted_when_no_legal_move",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 155
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_neither_side_can_move_ends_the_game",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MoveRuleTest.test_neither_side_can_move_ends_the_game",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EndgameTest",
+          "parameters": [],
+          "qualified_name": "EndgameTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 200,
+            "start_line": 172
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_equal_stones_is_draw",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EndgameTest.test_equal_stones_is_draw",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 184,
+            "start_line": 175
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_one_stone_difference_is_win_for_the_larger_color",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EndgameTest.test_one_stone_difference_is_win_for_the_larger_color",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 192,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_move_after_finish_is_refused",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EndgameTest.test_move_after_finish_is_refused",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 197,
+            "start_line": 194
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_board_square_empty_value",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EndgameTest.test_board_square_empty_value",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 200,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RecordTest",
+          "parameters": [],
+          "qualified_name": "RecordTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 305,
+            "start_line": 203
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_finished_game",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest._finished_game",
+          "return_annotation": "dict",
+          "signature": "(self) -> dict",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_round_trip_reproduces_result_and_digest",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_round_trip_reproduces_result_and_digest",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 224,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_recorded_multi_flip_move_is_present",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_recorded_multi_flip_move_is_present",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 228,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_dropped_flip_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_dropped_flip_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 235,
+            "start_line": 230
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_changed_digest_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_changed_digest_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 240,
+            "start_line": 237
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wrong_color_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_wrong_color_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_changed_result_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_changed_result_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 250,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_move_after_finish_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_move_after_finish_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 255,
+            "start_line": 252
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_forfeit_record_is_replayed_and_checked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_forfeit_record_is_replayed_and_checked",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 265,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_position_from_rows_cannot_be_recorded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_position_from_rows_cannot_be_recorded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 271,
+            "start_line": 267
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bad_text_is_rejected_with_a_typed_code",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_bad_text_is_rejected_with_a_typed_code",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 284,
+            "start_line": 273
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_version_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_unknown_version_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 289,
+            "start_line": 286
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bad_notation_is_schema_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RecordTest.test_bad_notation_is_schema_error",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_assert_record_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "dict",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "record"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            }
+          ],
+          "qualified_name": "RecordTest._assert_record_error",
+          "return_annotation": "None",
+          "signature": "(self, record: dict, code: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 305,
+            "start_line": 296
           }
         }
       ]
