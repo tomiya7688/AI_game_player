@@ -53,6 +53,7 @@ class FriendMessageError(ValueError):
 
 # {
 #   "責務": "Provenance: 入力の出所を表す。Chat以外の出所は友達の発言にならない",
+#   "フィールド": "FRIEND_CHAT, GAME_TEXT, HOST_UI, PLAYER_INTERNAL の列挙値",
 #   "処理": "列挙値として出所を固定する"
 # }
 class Provenance(str, Enum):
@@ -64,6 +65,7 @@ class Provenance(str, Enum):
 
 # {
 #   "責務": "OfferKind: Playerへの提案の種類を表す。制御・課題・問い合わせを1つの型に混ぜない",
+#   "フィールド": "PLAY_STOP_PROPOSAL, TASK_PROPOSAL, QUERY_RESPONSE の列挙値",
 #   "処理": "列挙値として提案の種類を固定する"
 # }
 class OfferKind(str, Enum):
@@ -74,6 +76,7 @@ class OfferKind(str, Enum):
 
 # {
 #   "責務": "StopTiming: 停止提案の停止タイミングを表す。差を失わず#438へ渡すため",
+#   "フィールド": "NOW, SAFE_BOUNDARY, AFTER_ACTION, AFTER_TASK, AFTER_CONDITION の列挙値",
 #   "処理": "列挙値として停止タイミングを固定する"
 # }
 class StopTiming(str, Enum):
@@ -86,6 +89,7 @@ class StopTiming(str, Enum):
 
 # {
 #   "責務": "Decision: Playerが提案に与える採否の結果を表す",
+#   "フィールド": "ACCEPT, DECLINE, DEFER, CLARIFY の列挙値",
 #   "処理": "列挙値として採否の種類を固定する"
 # }
 class Decision(str, Enum):
@@ -97,6 +101,7 @@ class Decision(str, Enum):
 
 # {
 #   "責務": "Authority: 提案が持つ権限の種類を表す。友達の提案は常にNONE",
+#   "フィールド": "NONE の列挙値（友達の提案は権限を持たない）",
 #   "処理": "列挙値として権限を固定し、提案に別の権限が入ることを防ぐ"
 # }
 class Authority(str, Enum):
@@ -105,6 +110,7 @@ class Authority(str, Enum):
 
 # {
 #   "責務": "HostKind: ホストが行う制御の種類を表す",
+#   "フィールド": "PAUSE, RESUME, STOP_NOW の列挙値",
 #   "処理": "列挙値として制御の種類を固定する"
 # }
 class HostKind(str, Enum):
@@ -115,6 +121,7 @@ class HostKind(str, Enum):
 
 # {
 #   "責務": "HostOrigin: ホスト制御の発生元。Chatや画面文字列は含めない",
+#   "フィールド": "HOST_UI, HOST_HOTKEY, EMERGENCY_BUTTON の列挙値（Chatや画面文字列は含めない）",
 #   "処理": "列挙値として発生元を固定する"
 # }
 class HostOrigin(str, Enum):
