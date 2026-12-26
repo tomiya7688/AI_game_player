@@ -1,6 +1,12 @@
 ## 2026-12-25 未知の場面の行動方針（ACT・EXPLORE・OBSERVE_MORE・ABSTAIN・STOP）の純粋な決定関数を追加（Issue #206）
 
 - `unknown_action_policy.py` に、OS安全のhard制限とゲーム内リスクを分けた決定関数 `decide_unknown_action` を追加した。OS安全（Admission・保護制約・Stop・旧世代・target喪失）は候補の拒否やSTOPに使い、ゲーム内の被弾・敗北・不可逆な一手は、Player許可のprofile内かどうかだけで見る。未知性は停止の理由にしない。追加観測は期待改善がコストと待機損を上回り期限内に実行できる時だけ選ぶ。再観測・探索・総時間は有限予算で制限する。実入力・実観測・Orchestrator・Learning markerは未接続で、ACT/EXPLOREは既存のVerifier/Safetyの再通過を要求する印を返すだけ。試験は合成入力のみで、実ゲームでの行動率・目標達成は未確認。[設計](design/issue-206-unknown-action-policy.md)。
+## 2026-12-25 友達の発言・Player提案・Playerの採否・ホスト制御の版付き型とTTL契約を追加（Issue #536）
+
+- `friend_message.py` に、認証済みの友達の発言（`FriendMessage`）、Playerへの提案（`PlayerGoalOffer`、権限は常に `NONE`）、Playerの採否（`PlayerDisposition`）、ホスト制御（`HostControlIntent`）を追加した。Chat由来の発言からホスト制御は作れず、ゲーム内文字列の出所は拒否する。TTL・文字数・項目数・未処理件数の上限と拒否理由（`FriendMessageError.reason`）を定めた。Goal・TaskQueue・停止機構・Chat入力は変更していない。自然文の解釈、Playerの採否判断（#843）、停止タイミングの実行（#438）は未実装。[設計](design/issue-536-friend-message.md)。
+## 2026-12-25 Session単位のOCR融合Adapterを追加し、LiveObservationServiceで既存のOcrFusionPipelineを同じSessionで使えるようにした（Issue #492）
+
+- `live_ocr_fusion.py` に、融合modeの設定 `LiveOcrFusionConfig` と、Session（`LiveObservationService`の寿命）ごとに1回だけ組み立てる `SessionOcrFusionAdapter` を追加した。融合の計算は既存の `OcrFusionPipeline` をそのまま使う。`LiveObservationService` は `ocr_fusion_config` を `fused` にした時だけ、AnalyzerとAdapterをFrameごとに作り直さず保持し、画面の世代が変わった時に時間履歴をresetし、closeで提供元を1回だけ解放する。未指定・singleの既定の単一OCR経路は変えていない。期限超過は主系の結果だけに戻し、要素の上限超過は信頼度の高い順に切って監査に残す。`OcrFusionPipeline.fuse_results` を公開した。試験は合成のfakeとfixtureだけで、DecisionPipeline.run()までの接続と、保存先への`frame_id`の出現、下流の読み取りも確認した。合成50フレームでは、単一OCRと融合の上位1件の誤りは同じ10/50で、融合の精度改善は確認できなかった。GUI・Headless既定Sessionからの構成、実ゲーム・実OCRでの精度は未実施。[設計](design/issue-492-live-ocr-fusion.md)。
 ## 2026-12-26 UIの文字ハッシュ埋め込みをlexicalと宣言し、任意の検索Adapterを追加（Issue #494）
 
 - `HashedTextEmbeddingProvider` のlaneを `semantic` から `lexical` に改めた（旧データは読む時に変換し、形式は変えない）。`embedding_retrieval.py` に既定で無効の `EmbeddingRetrievalAdapter` を追加した。空のcacheを渡すと捨てていた `EmbeddingPipeline` の不具合を直した。Live接続、実機の測定、意味の学習済みモデルは未実装。[設計](design/issue-494-embedding-capability.md)。
