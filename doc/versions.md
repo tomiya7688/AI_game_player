@@ -1,6 +1,9 @@
 ## 2026-12-25 固定容量のReplay Reservoir選択（強制条件・class下限・件数/bytes上限）を追加（Issue #796）
 
 - `replay_reservoir.py` に、#793のRetentionValueVectorをpolicyで投影し、同じdigestの群、強制削除・強制保持、大きい成果物を先に分けてから、class下限と残容量greedyで固定容量の集合を選ぶ `select_replay_reservoir`（参照版）と、順位を二分挿入で保つ `ReplayReservoirIndex`（増分版）を追加した。unknownの候補はpriorで並べ、価値0として除外しない。保持前後のclass・game・scene別の件数とbytesを報告する。試験は`tests/test_replay_reservoir.py`の23件（増分と参照版の一致、保持と削除の衝突の拒否を含む）。候補プールの有界化、per_game/per_scene下限、保存層・削除・Training samplerへの接続は未実装。[設計](design/issue-796-replay-reservoir.md)。
+## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
+
+- `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。
 ## 2026-12-25 未知の場面の行動方針（ACT・EXPLORE・OBSERVE_MORE・ABSTAIN・STOP）の純粋な決定関数を追加（Issue #206）
 
 - `unknown_action_policy.py` に、OS安全のhard制限とゲーム内リスクを分けた決定関数 `decide_unknown_action` を追加した。OS安全（Admission・保護制約・Stop・旧世代・target喪失）は候補の拒否やSTOPに使い、ゲーム内の被弾・敗北・不可逆な一手は、Player許可のprofile内かどうかだけで見る。未知性は停止の理由にしない。追加観測は期待改善がコストと待機損を上回り期限内に実行できる時だけ選ぶ。再観測・探索・総時間は有限予算で制限する。実入力・実観測・Orchestrator・Learning markerは未接続で、ACT/EXPLOREは既存のVerifier/Safetyの再通過を要求する印を返すだけ。試験は合成入力のみで、実ゲームでの行動率・目標達成は未確認。[設計](design/issue-206-unknown-action-policy.md)。
