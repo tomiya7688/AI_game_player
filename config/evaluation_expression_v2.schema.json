@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-game-player:evaluation-expression:2",
+  "title": "Evaluation expression v2 AST",
+  "description": "構造の検査用です。単位・型・ノード数・深さ・32KiBの上限は compile_expr が検査します。",
+  "$ref": "#/$defs/node",
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,127}$" },
+    "unit": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" },
+    "ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "args": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/node" } },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "value"],
+          "properties": { "op": { "const": "constant" }, "value": { "type": "number" }, "unit": { "$ref": "#/$defs/unit" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "value"],
+          "properties": { "op": { "const": "constant" }, "value": { "type": "boolean" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "key", "expected_unit"],
+          "properties": {
+            "op": { "const": "signal" }, "key": { "$ref": "#/$defs/key" },
+            "expected_unit": { "$ref": "#/$defs/unit" }, "expected_kind": { "enum": ["NUMERIC", "BOOLEAN"] }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "key", "before_ref", "after_ref", "expected_unit"],
+          "properties": {
+            "op": { "const": "difference" }, "key": { "$ref": "#/$defs/key" },
+            "before_ref": { "$ref": "#/$defs/ref" }, "after_ref": { "$ref": "#/$defs/ref" },
+            "expected_unit": { "$ref": "#/$defs/unit" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "child", "min", "max"],
+          "properties": {
+            "op": { "const": "normalize" }, "child": { "$ref": "#/$defs/node" },
+            "min": { "type": "number" }, "max": { "type": "number" }, "clip": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "child"],
+          "properties": { "op": { "enum": ["negate", "abs"] }, "child": { "$ref": "#/$defs/node" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "child", "min", "max"],
+          "properties": {
+            "op": { "const": "clamp" }, "child": { "$ref": "#/$defs/node" },
+            "min": { "type": "number" }, "max": { "type": "number" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "args"],
+          "properties": { "op": { "enum": ["add", "multiply", "min", "max"] }, "args": { "$ref": "#/$defs/args" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "operator", "left", "right"],
+          "properties": {
+            "op": { "const": "compare" }, "operator": { "enum": [">=", ">", "==", "<", "<="] },
+            "left": { "$ref": "#/$defs/node" }, "right": { "$ref": "#/$defs/node" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "condition", "then", "else"],
+          "properties": {
+            "op": { "const": "if" }, "condition": { "$ref": "#/$defs/node" },
+            "then": { "$ref": "#/$defs/node" }, "else": { "$ref": "#/$defs/node" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "first", "fallback"],
+          "properties": {
+            "op": { "const": "select_unknown" }, "first": { "$ref": "#/$defs/node" }, "fallback": { "$ref": "#/$defs/node" }
+          }
+        }
+      ]
+    }
+  }
+}
