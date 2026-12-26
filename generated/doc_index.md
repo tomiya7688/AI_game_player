@@ -153,6 +153,7 @@
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
 | [`doc/design/issue-736-othello-referee.md`](../doc/design/issue-736-othello-referee.md) | Issue 736 設計: WOF準拠の独立審判・棋譜・合法手検証 | 署名はTomiyaです。 | - | - |
+| [`doc/design/issue-737-shogi-referee.md`](../doc/design/issue-737-shogi-referee.md) | Issue 737 設計: 通常9×9将棋の独立審判 | 署名はTomiyaです。 | - | - |
 | [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
 | [`doc/design/issue-762-value-dsl.md`](../doc/design/issue-762-value-dsl.md) | Issue 762 型付きGoal・Value式DSL（最初のスライス） | 式を評価する既存の実装はありません。 | - | - |
 | [`doc/design/issue-775-math-kernel.md`](../doc/design/issue-775-math-kernel.md) | 純Rustの厳密算術Kernel math.compute/v1（Issue 775） | 賢者ミスクがゲーム内の数（所持数、組合せ、当たりの確率）を考えるとき、言語モデルの暗算は間違えます。 | - | - |
