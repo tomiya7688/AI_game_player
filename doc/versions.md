@@ -1,3 +1,7 @@
+## 2026-12-25 WOF準拠の8×8オセロの独立審判（盤面・合法手・反転・pass・終局・棋譜の再検証）の最初のスライスを追加（Issue #736）
+
+- `tools/test_games/referees/othello_referee.py` に、標準ライブラリだけのオセロ審判を追加した。合法手・反転・pass・終局と石数、局面digest、棋譜の書出しと標準初期局面からの再検証、型付きの拒否（`RecordError` のcode）を持つ。初期局面からのperft（深さ1〜5で 4, 12, 56, 244, 1396）を試験で固定した。時計・opening・公開情報の隔離・Match Runner・統計・INFRA_INVALID・protocol JSONは未実装。WOFの原典は未確認で、規則はIssue本文と一般の規則に限る。[設計](design/issue-736-othello-referee.md)。
+
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
@@ -676,6 +680,9 @@ Key acceptance:
 
 - Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
 
+## 2026-12-25 型付きGoal・Value式DSLの最初のスライス（Issue #762）
+
+- 任意のコードを実行しない型付き式`evaluation_expression`（読込時の型・単位・上限の検査、欠測を0にしない評価）と`config/evaluation_expression_v2.schema.json`を追加した。実行経路・保存・GUIには未接続。区間検査とv1の20 fixture移行は未実装。[設計](design/issue-762-value-dsl.md)。
 ## 2026-12-25 遅延・複数行動の効果をepisodeへ関連付ける最初のスライス（Issue #713）
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
@@ -684,3 +691,7 @@ Key acceptance:
 ## 2026-12-25 Outcome由来の手法品質と校正不確実性の増分推定（Issue #540）
 
 - Issue #540: 区分（手法・問題種別・game・scene・risk）ごとの手法品質を、代理指標と遅れて届く実結果から増分に推定する`method_quality`を追加。実結果は同じ`sample_id`の代理指標を置き換え、同じ相関IDの標本は1件として数える。品質・不確実性・件数・代理指標の偏り・自己申告信頼度の差は別欄で出し、自己申告だけでは品質は変わらない。区分数・区分内の標本数・保留・保存の各上限を持ち、追い出しと拒否は件数に残す。実行経路（pipeline・perception_stage・safety_guard）へは接続していない。区分の階層fallback、重みへの反映、Runtime・実プレイ検証は残件。[設計](design/issue-540-method-quality.md)
+## 2026-12-25 SafetyGuardの拒否・許可をSession Journalへ相関付けた（Issue #502）
+
+- `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。
+- 追加I/Oのp50/p95は一時Journalで`check()`を2000回測った1回の参考値。JSONLのみはp50 1.156ms・p95 8.635ms、Journal付きはp50 2.257ms・p95 4.917ms（Windows、ノイズが大きい）。受入条件の一部（Recorder/DecisionTrace側の関連付け、旧JSONLの移行）は未実施。
