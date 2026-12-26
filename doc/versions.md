@@ -2,6 +2,13 @@
 
 - OCR行全体が終端語と一致した時だけ終端の候補にし、部分一致（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`等）では確定しない。`terminal_context.py`の`TerminalEvidenceContext`（overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が揃った時だけ`terminal`根拠を返す。文脈が無い時は`terminal_candidate`となり、融合では終端として数えない。失敗は独立した状態根拠がある時だけ確定する。本番経路は、観測の`ocr_results`（bbox・confidence・frame_id）と状態差分から文脈を組み立てる。中央の大きな行の成功・失敗語が、状態差分または後続観測で支えられた時だけ終端になる。後続観測を渡す仕組みは未実装。`scene_center`の位置規則は推定で、実ゲームの検証は未実施。p50/p95は合成入力で約0.1〜0.3ms（p95は約2〜4ms）、precisionは未測定。[設計](design/issue-509-terminal-text.md)。
 - 単語単位のOCRは同じ行に結合してから終端語と照合し、同じ文字・位置の重複は1件に数える。標準のTesseract経路も`ocr_results`を作る（PRレビュー指摘への対応）。
+## 2026-12-26 UIの文字ハッシュ埋め込みをlexicalと宣言し、任意の検索Adapterを追加（Issue #494）
+
+- `HashedTextEmbeddingProvider` のlaneを `semantic` から `lexical` に改めた（旧データは読む時に変換し、形式は変えない）。`embedding_retrieval.py` に既定で無効の `EmbeddingRetrievalAdapter` を追加した。空のcacheを渡すと捨てていた `EmbeddingPipeline` の不具合を直した。Live接続、実機の測定、意味の学習済みモデルは未実装。[設計](design/issue-494-embedding-capability.md)。
+## 2026-12-26 型付きDecision Providerを既存Engineへ接続する参照Adapterを追加（Issue #526）
+
+- `decision_provider_adapter.py`の`DecisionProviderAdapter`を`GamePlayerEngine`の`provider`引数へ渡すと、許可候補だけの要求でProviderを呼び、VerifierとSafetyの境界を通った場合だけ判断が確定する。無効・期限超過・Provider失敗は非操作の保留、候補外は契約エラーにする。確率と応答時間は`journal_result_recorder`でSession Journalへ記録できる。試験は固定値のFakeだけで、実モデル、Registry（#441）、Router（#161）、Background（#162）、設定での選択は未実装。[設計](design/issue-526-provider-wiring.md)。
+
 ## 2026-12-25 通常9×9将棋の独立審判（合法手・千日手・持将棋・時計・棋譜の再生）を追加（Issue #737）
 
 - `tools/test_games/referees/shogi_referee.py` に、`python-shogi==1.1.1`を再利用する独立審判を追加した。打ち歩詰めは審判が独立に判定し、反則・時間切れ・投了の負け、通常の千日手の先後交代の指し直し（上限3回で未解決）、連続王手の負け、持将棋の24点法、入玉宣言の未解決、障害の`INFRA_INVALID`、棋譜の再生と署名照合、1行1JSONの別プロセス利用を持つ。日本将棋連盟の公式原文との照合、入玉宣言の条件、GUIとの接続は未実装のため、Issueは開いたままにする。[設計](design/issue-737-shogi-referee.md)。
