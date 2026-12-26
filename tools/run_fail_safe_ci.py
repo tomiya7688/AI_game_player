@@ -7,7 +7,11 @@ import sys
 import time
 from pathlib import Path
 
-from ai_game_player.fail_safe_runtime import AtomicJsonStore, InputLedger
+from ai_game_player.fail_safe_runtime import (
+    AtomicJsonStore,
+    InputLedger,
+    fail_safe_clock,
+)
 
 
 def _owner() -> subprocess.Popen[bytes]:
@@ -35,6 +39,12 @@ def _watchdog(root: Path, state_dir: Path) -> subprocess.Popen[bytes]:
     )
 
 
+# {
+#   "責務": "watchdog検証用のactive leaseと台帳を現行形式で書く",
+#   "処理": "watchdogと同じfail_safe_clock基準で期限を作る",
+#   "引数": "state_dir: 保存先, owner_pid/target_pid: 監視対象, lease_seconds/observation_seconds: 期限までの秒, hold_ttl: 保持入力の秒",
+#   "戻り値": "InputLedger: 作成した台帳"
+# }
 def _write_active(
     state_dir: Path,
     *,
@@ -45,10 +55,10 @@ def _write_active(
     hold_ttl: float | None = None,
 ) -> InputLedger:
     state_dir.mkdir(parents=True, exist_ok=True)
-    now = time.time()
+    now = fail_safe_clock()
     AtomicJsonStore(state_dir / "lease.json").write(
         {
-            "schema": "kadoka-control-lease/v1",
+            "schema": "kadoka-control-lease/v2",
             "state": "active",
             "reason": "ci_active",
             "epoch": "ci-epoch",
