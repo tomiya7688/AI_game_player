@@ -153,6 +153,7 @@
 | [`doc/design/issue-736-othello-referee.md`](../doc/design/issue-736-othello-referee.md) | Issue 736 設計: WOF準拠の独立審判・棋譜・合法手検証 | 署名はTomiyaです。 | - | - |
 | [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
 | [`doc/design/issue-762-value-dsl.md`](../doc/design/issue-762-value-dsl.md) | Issue 762 型付きGoal・Value式DSL（最初のスライス） | 式を評価する既存の実装はありません。 | - | - |
+| [`doc/design/issue-775-math-kernel.md`](../doc/design/issue-775-math-kernel.md) | 純Rustの厳密算術Kernel math.compute/v1（Issue 775） | 賢者ミスクがゲーム内の数（所持数、組合せ、当たりの確率）を考えるとき、言語モデルの暗算は間違えます。 | - | - |
 | [`doc/design/issue-776-tables.md`](../doc/design/issue-776-tables.md) | Issue 776 汎用テーブルの検索・集計・期待値・遷移DPを有界計算する | 推論や探索の途中で、表の値を「探す・まとめる・期待値を出す・有限回の先読みをする」処理を、上限つきの決まった手順で行えるようにします。 | - | - |
 | [`doc/design/issue-783-rule-hypotheses.md`](../doc/design/issue-783-rule-hypotheses.md) | Issue 783 操作と状態遷移の規則を、証拠と反例から仮説にする | ゲーム専用の遷移シミュレーターを前提にせず、観測した事実から候補の規則を作ります。 | - | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |
