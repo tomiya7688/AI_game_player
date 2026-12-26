@@ -362,7 +362,12 @@ class ProviderSelectionTest(unittest.TestCase):
     def test_injected_factories_keep_remote_restriction_on_fallback(self):
         for target in ("decision.ollama", "decision.injected_1"):
             created = []
-            factory = lambda *_: created.append(1) or Provider()
+
+            # {"責務": "生成されたかを数える", "処理": ["回数を記録してProviderを返す"], "引数": {"_": "未使用"}, "戻り値": "Provider"}
+            def factory(*_, created=created):
+                created.append(1)
+                return Provider()
+
             catalog = catalog_from_factories(
                 {"Ollama": factory, "custom": factory}
                 if target == "decision.injected_1"

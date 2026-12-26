@@ -291104,7 +291104,7 @@
       "module": "tests.test_provider_selection",
       "path": "tests/test_provider_selection.py",
       "source_location": {
-        "end_line": 428,
+        "end_line": 433,
         "start_line": 1
       },
       "symbols": [
@@ -291506,7 +291506,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 424,
+            "end_line": 429,
             "start_line": 156
           }
         },
@@ -291928,8 +291928,37 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 377,
+            "end_line": 382,
             "start_line": 362
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "factory",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "_"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "created"
+            }
+          ],
+          "qualified_name": "ProviderSelectionTest.test_injected_factories_keep_remote_restriction_on_fallback.factory",
+          "return_annotation": null,
+          "signature": "(*_, created = …)",
+          "source_location": {
+            "column": 12,
+            "end_line": 369,
+            "start_line": 367
           }
         },
         {
@@ -291951,8 +291980,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 400,
-            "start_line": 380
+            "end_line": 405,
+            "start_line": 385
           }
         },
         {
@@ -291974,8 +292003,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 424,
-            "start_line": 403
+            "end_line": 429,
+            "start_line": 408
           }
         },
         {
@@ -291994,8 +292023,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 409,
-            "start_line": 407
+            "end_line": 414,
+            "start_line": 412
           }
         },
         {
@@ -292029,8 +292058,8 @@
           "signature": "(self, _observation, _previous = …)",
           "source_location": {
             "column": 12,
-            "end_line": 409,
-            "start_line": 408
+            "end_line": 414,
+            "start_line": 413
           }
         }
       ]
