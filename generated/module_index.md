@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 52件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 53件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 135 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 137 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -44,8 +44,8 @@
 | [`ai_game_player.experience`](../src/ai_game_player/experience.py) | 19 | (責務コメントなし) |
 | [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 18 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.decision_context`](../src/ai_game_player/decision_context.py) | 18 | DecisionTraceStoreがメモリに保持する直近trace件数の上限 |
-| [`ai_game_player.planning_outcome`](../src/ai_game_player/planning_outcome.py) | 17 | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す |
-| [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 16 | 自由文・パスを含まない有界の参照IDを検証する |
+| [`ai_game_player.planning_outcome`](../src/ai_game_player/planning_outcome.py) | 18 | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す |
+| [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 17 | 自由文・パスを含まない有界の参照IDを検証する |
 | [`ai_game_player.decision_withheld`](../src/ai_game_player/decision_withheld.py) | 13 | 入力を提案しなかった判断をSessionへ伝える |
 | [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 13 | 停止または再開で失効した実行を表す |
 | [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 13 | (責務コメントなし) |
@@ -78,9 +78,9 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (135)"]
+    group_misc_top["(その他の直下) (137)"]
     group_misc_top -->|6| group_pfx_artifact
-    group_misc_top -->|7| group_pfx_belief
+    group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
     group_misc_top -->|15| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
@@ -89,7 +89,7 @@ flowchart LR
     group_misc_top -->|6| group_pfx_hook
     group_misc_top -->|17| group_pfx_knowledge
     group_misc_top -->|9| group_pfx_outcome
-    group_misc_top -->|13| group_pfx_planning
+    group_misc_top -->|16| group_pfx_planning
     group_misc_top -->|5| group_pfx_retention
     group_misc_top -->|6| group_pkg_runtime
     group_misc_top -->|12| group_pfx_runtime
@@ -130,7 +130,7 @@ flowchart LR
     group_pfx_light -->|1| group_pfx_decision
     group_pfx_light -->|16| group_pfx_knowledge
     group_pfx_light -->|5| group_pfx_runtime
-    group_pfx_outcome -->|3| group_misc_top
+    group_pfx_outcome -->|5| group_misc_top
     group_pfx_planner -->|11| group_misc_top
     group_pfx_planner -->|6| group_pfx_belief
     group_pfx_planner -->|5| group_pfx_decision
@@ -204,7 +204,7 @@ flowchart LR
 | [`belief_likelihood`](../src/ai_game_player/belief_likelihood.py) | `BeliefActionRef`, `BeliefLikelihoodBatch`, `BeliefEstimatorPolicy` | 実行元が確認した直前操作と仮説の世代を照合する | 2: `belief_contract`, `belief_validation` | 4: `belief_estimator`, `belief_prediction`, `planner_provider`, `planning_reobservation` |
 | [`belief_prediction`](../src/ai_game_player/belief_prediction.py) | - | 確定操作とchanceを分離して排他経路の確率だけを合算する | 5: `belief_contract`, `belief_likelihood`, `belief_snapshot`, `transition_model`, `world_state_hypothesis` | 1: `belief_estimator` |
 | [`belief_snapshot`](../src/ai_game_player/belief_snapshot.py) | `BeliefDiagnostics`, `BeliefSnapshot` | 更新コストと切詰め・相関の件数を有界metadataへ固定する | 3: `belief_contract`, `belief_validation`, `world_state_hypothesis` | 11: `belief_candidate_store`, `belief_estimator`, `belief_prediction`, `bounded_planner`, `planner_2048_observation` 他6 |
-| [`belief_validation`](../src/ai_game_player/belief_validation.py) | - | 自由文・パスを含まない有界の参照IDを検証する | - | 16: `belief_candidate_store`, `belief_contract`, `belief_estimator`, `belief_likelihood`, `belief_snapshot` 他11 |
+| [`belief_validation`](../src/ai_game_player/belief_validation.py) | - | 自由文・パスを含まない有界の参照IDを検証する | - | 17: `belief_candidate_store`, `belief_contract`, `belief_estimator`, `belief_likelihood`, `belief_snapshot` 他12 |
 
 <a id="group-pfx-campaign"></a>
 ## campaign_*
@@ -328,8 +328,8 @@ flowchart LR
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
 | [`outcome`](../src/ai_game_player/outcome.py) | `OutcomeAssessment`, `OutcomeEvaluator` | (責務コメントなし) | 1: `models` | 12: `app`, `application_workflow`, `decision_context`, `engine`, `evaluation_primitives` 他7 |
-| [`outcome_detectors`](../src/ai_game_player/outcome_detectors.py) | `TerminalTextDetector`, `StateDeltaDetector`, `ScreenDiffDetector` | (責務コメントなし) | 2: `models`, `outcome_models` | 1: `outcome_fusion` |
-| [`outcome_fusion`](../src/ai_game_player/outcome_fusion.py) | `SemanticOutcomeProvider`, `DeterministicOutcomeFusion`, `OutcomeDetector` | 画面解析器と任意の意味評価器が返した根拠を統合し、成功・失敗・状態変化を不確実性とともに判定する | 4: `models`, `outcome`, `outcome_detectors`, `outcome_models` | 1: `engine` |
+| [`outcome_detectors`](../src/ai_game_player/outcome_detectors.py) | `TerminalTextDetector`, `StateDeltaDetector`, `ScreenDiffDetector` | (責務コメントなし) | 3: `models`, `outcome_models`, `terminal_context` | 1: `outcome_fusion` |
+| [`outcome_fusion`](../src/ai_game_player/outcome_fusion.py) | `SemanticOutcomeProvider`, `DeterministicOutcomeFusion`, `OutcomeDetector` | 画面解析器と任意の意味評価器が返した根拠を統合し、成功・失敗・状態変化を不確実性とともに判定する | 5: `models`, `outcome`, `outcome_detectors`, `outcome_models`, `terminal_context` | 1: `engine` |
 | [`outcome_models`](../src/ai_game_player/outcome_models.py) | `OutcomeEvidence`, `OutcomeEvent` | 操作後に推定したゲーム結果と、画面状態が変化したかを別々に記録する | 1: `outcome` | 6: `engine`, `evaluation_primitives`, `execution_receipt`, `outcome_detectors`, `outcome_fusion` 他1 |
 
 <a id="group-pfx-planner"></a>
@@ -353,14 +353,14 @@ flowchart LR
 | [`planning_file_reader`](../src/ai_game_player/planning_file_reader.py) | - | JSONとraw checkpoint検査で同じ有界readerを使う | - | 3: `bounded_planner`, `planning_wire`, `planning_worker` |
 | [`planning_information`](../src/ai_game_player/planning_information.py) | `PlanningObservationModel`, `PlanningInformationValue` | 再観測で得るsignalの校正済み条件付き確率を固定する | 3: `belief_contract`, `belief_validation`, `planning_risk` | 5: `planner_observation`, `planning_observation_policy`, `planning_policy_authority`, `planning_policy_contract`, `planning_risk_policy` |
 | [`planning_observation_policy`](../src/ai_game_player/planning_observation_policy.py) | `PlanningObservationPolicyGain` | 観測後mappingの改善と全体riskを一対で保持する | 5: `belief_snapshot`, `planning_information`, `planning_policy_contract`, `planning_policy_projection`, `planning_result` | 1: `planning_risk_policy` |
-| [`planning_outcome`](../src/ai_game_player/planning_outcome.py) | `PlanningOutcome` | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す | - | 17: `baseline_provider`, `bounded_planner`, `decision_orchestrator`, `decision_provider_adapter`, `decision_withheld` 他12 |
+| [`planning_outcome`](../src/ai_game_player/planning_outcome.py) | `PlanningOutcome` | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す | - | 18: `baseline_provider`, `bounded_planner`, `decision_orchestrator`, `decision_provider_adapter`, `decision_withheld` 他13 |
 | [`planning_policy_authority`](../src/ai_game_player/planning_policy_authority.py) | - | 現在の候補と不可侵vetoを数値評価の前に適用する | 7: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_information`, `planning_outcome` 他2 | 1: `planning_risk_policy` |
-| [`planning_policy_contract`](../src/ai_game_player/planning_policy_contract.py) | `PlanningRiskPolicyConfig`, `PlanningComputationEstimate`, `PlanningActionRisk` | 利益の下振れを許容するsoft objectiveとpolicy処理上限を固定する | 5: `belief_contract`, `belief_validation`, `planning_information`, `planning_outcome`, `planning_risk` | 6: `planner_factory`, `planner_provider`, `planning_observation_policy`, `planning_policy_authority`, `planning_policy_projection` 他1 |
+| [`planning_policy_contract`](../src/ai_game_player/planning_policy_contract.py) | `PlanningRiskPolicyConfig`, `PlanningComputationEstimate`, `PlanningActionRisk` | 利益の下振れを許容するsoft objectiveとpolicy処理上限を固定する | 5: `belief_contract`, `belief_validation`, `planning_information`, `planning_outcome`, `planning_risk` | 7: `planner_factory`, `planner_provider`, `planning_observation_policy`, `planning_policy_authority`, `planning_policy_projection` 他2 |
 | [`planning_policy_projection`](../src/ai_game_player/planning_policy_projection.py) | - | interval leafの両端で下側riskを包絡する | 5: `belief_contract`, `belief_snapshot`, `planning_policy_contract`, `planning_result`, `planning_risk` | 2: `planning_observation_policy`, `planning_risk_policy` |
 | [`planning_readiness`](../src/ai_game_player/planning_readiness.py) | `PlannerNotReady` | 起動待ち期限内にworker往復が通常予算へ収まらなかったことを示す | 2: `belief_snapshot`, `planning_contract` | 1: `planner_factory` |
 | [`planning_reobservation`](../src/ai_game_player/planning_reobservation.py) | `PlanningObservationBudget`, `PlanningDecisionEpisode` | 一つのGoal episodeに使える追加観測を制限する | 4: `belief_contract`, `belief_likelihood`, `belief_validation`, `planning_risk` | 2: `planner_provider`, `planning_risk_policy` |
 | [`planning_result`](../src/ai_game_player/planning_result.py) | `WeightedValue`, `HypothesisActionValue`, `PlanningActionValue` | 排他的な仮想leafの絶対または明示条件付きchance質量を保持する | 3: `belief_contract`, `belief_validation`, `planning_outcome` | 9: `bounded_planner`, `expectimax_search`, `planner_provider`, `planning_observation_policy`, `planning_policy_authority` 他4 |
-| [`planning_risk`](../src/ai_game_player/planning_risk.py) | `PlanningTailRisk` | 未表現質量も含む利益分布の保守的な下振れ指標を保持する | - | 5: `planning_information`, `planning_policy_contract`, `planning_policy_projection`, `planning_reobservation`, `planning_risk_policy` |
+| [`planning_risk`](../src/ai_game_player/planning_risk.py) | `PlanningTailRisk` | 未表現質量も含む利益分布の保守的な下振れ指標を保持する | - | 6: `planning_information`, `planning_policy_contract`, `planning_policy_projection`, `planning_reobservation`, `planning_risk_policy` 他1 |
 | [`planning_risk_policy`](../src/ai_game_player/planning_risk_policy.py) | `PlanningRiskPolicy` | 許可/鮮度のhard境界を維持し、soft riskとVOIで次の提案を選ぶ | 12: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_information`, `planning_observation_policy` 他7 | 1: `planner_provider` |
 | [`planning_selection_guard`](../src/ai_game_player/planning_selection_guard.py) | `PlanningSelectionGuard` | 元planと選択候補を同じRun世代・実画面へ束縛する | 6: `belief_contract`, `decision_withheld`, `models`, `observation_freshness`, `planner_observation` 他1 | 1: `planner_provider` |
 | [`planning_wire`](../src/ai_game_player/planning_wire.py) | - | 一時IPCのJSONを一度だけ同一UTF-8 byte列へ固定する | 6: `belief_contract`, `planning_file_publisher`, `planning_file_reader`, `planning_outcome`, `planning_result` 他1 | 4: `bounded_planner`, `planner_provider`, `planning_worker`, `planning_worker_diagnostic` |
@@ -514,7 +514,7 @@ flowchart LR
 | [`episode_effect_attribution`](../src/ai_game_player/episode_effect_attribution.py) | `AttributionStatus`, `BatchStatus`, `EpisodeKey` | 送信済みの行動列と観測された効果から、効果ごとの候補行動を関連付ける純粋な関数を置く。 | 1: `execution_receipt` | - |
 | [`evaluator`](../src/ai_game_player/evaluator.py) | `ActionEvaluator` | 候補ごとの許可・拒否理由を監査可能な形式で返す | 1: `models` | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`event_journal`](../src/ai_game_player/event_journal.py) | `EventJournalError`, `EventJournalCorruptionError`, `EventJournalClosedError` | access・resource failureとして扱うSQLite primary result codeを列挙する | 1: `experience` | 9: `decision_provider_adapter`, `engine`, `journal_adapters`, `pipeline`, `runtime.retention_adapter` 他4 |
-| [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 2: `fusion_context`, `live_ocr_fusion` |
+| [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 3: `fusion_context`, `live_ocr_fusion`, `perception_stage` |
 | [`evidence_plan`](../src/ai_game_player/evidence_plan.py) | `EvidenceNeed`, `EvidenceScope`, `EvidenceSignals` | Issue #551: EvidencePlanの型付き契約と、Cheap-firstのdeterministic policy。 | 5: `action_safety`, `decision_reliability`, `knowledge_scope`, `method_reliability`, `planning_outcome` | - |
 | [`execution_history`](../src/ai_game_player/execution_history.py) | `ExecutionHistory` | 実行結果を旧JSON互換readerまたはSession Event Journalで管理する | 3: `action_executor`, `atomic_json`, `journal_adapters` | 1: `pipeline` |
 | [`execution_mode`](../src/ai_game_player/execution_mode.py) | - | (責務コメントなし) | - | 1: `app` |
@@ -561,7 +561,7 @@ flowchart LR
 | [`ocr_recognizer`](../src/ai_game_player/ocr_recognizer.py) | `TesseractOcrRecognizer` | (責務コメントなし) | 1: `screen_capture` | 1: `observation_service` |
 | [`orphan_reconciler`](../src/ai_game_player/orphan_reconciler.py) | `LiveReferenceSnapshot`, `LiveReferenceSource`, `OrphanReconcilerConfig` | 1つの保持者が1時点で返す、生きているArtifact参照の集合 | 13: `admission_pending_store`, `artifact_admission`, `artifact_quarantine`, `artifact_store`, `artifact_trash` 他8 | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
-| [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 7: `frame_analyzer`, `judge_layer`, `models`, `ocr_provider`, `screen_capture` 他2 | 1: `pipeline` |
+| [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 8: `evidence_fusion`, `frame_analyzer`, `judge_layer`, `models`, `ocr_provider` 他3 | 1: `pipeline` |
 | [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 8: `frame_analyzer`, `frame_preprocessor`, `known_ui_cascade`, `runtime.frame_preprocess_selection`, `screen_condition_matcher` 他3 |
 | [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 新しい画面の観測完了時刻をFailSafeRuntimeへ記録する | 29: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他24 | 4: `e2e_runner`, `light_session`, `runtime.session_composition`, `spd_session` |
 | [`player_character`](../src/ai_game_player/player_character.py) | `PlayerState`, `PlayerAssetPack` | Player Seatが表示するPlayer Characterの状態を、描画方法から独立した値として定義する | - | 3: `app`, `ui.player_seat`, `ui.shell` |
@@ -591,6 +591,7 @@ flowchart LR
 | [`state_class`](../src/ai_game_player/state_class.py) | `StateClassifier` | (責務コメントなし) | 1: `perceptual_hasher` | 1: `macro_trigger` |
 | [`strategic_prior`](../src/ai_game_player/strategic_prior.py) | `MacroBinding`, `StrategicPrior`, `EphemeralEvidence` | マクロ判断の応答から作る、短命で助言だけの StrategicPrior と、ミクロ層へ渡す一時 evidence。 | 2: `candidate_category`, `knowledge_scope` | 6: `knowledge_feature_adapter`, `light_adaptation`, `light_session`, `prior_compiler`, `prior_holder` 他1 |
 | [`temporal_target_tracker`](../src/ai_game_player/temporal_target_tracker.py) | `TrackState`, `TrackingUpdate`, `ClickDecision` | (責務コメントなし) | 2: `candidate_identity`, `models` | - |
+| [`terminal_context`](../src/ai_game_player/terminal_context.py) | `TerminalEvidenceContext` | (責務コメントなし) | - | 2: `outcome_detectors`, `outcome_fusion` |
 | [`training_diagnosis`](../src/ai_game_player/training_diagnosis.py) | - | Experience episode群からcaseを抽出し、診断報告を作る | 5: `experience`, `knowledge_update_sample`, `learning_dataset`, `training_diagnosis_models`, `training_diagnosis_policy` | 1: `improvement_path` |
 | [`training_diagnosis_models`](../src/ai_game_player/training_diagnosis_models.py) | `DiagnosisCase`, `ComponentAttribution`, `CaseDiagnosis` | 一つの実行操作について診断に使う型付き信号を保持する | 4: `knowledge_scope`, `knowledge_update_sample`, `learning_dataset`, `training_diagnosis_policy` | 4: `challenger_evaluation_models`, `challenger_update`, `challenger_update_models`, `training_diagnosis` |
 | [`training_diagnosis_policy`](../src/ai_game_player/training_diagnosis_policy.py) | `TrainingDiagnosisPolicy` | 二つの確定度のうち弱い方を返し、文脈eventによる格上げを防ぐ | - | 3: `improvement_path`, `training_diagnosis`, `training_diagnosis_models` |
@@ -598,7 +599,8 @@ flowchart LR
 | [`ui`](../src/ai_game_player/ui/__init__.py) | - | Presentation components for the desktop application. | - | 4: `app`, `ui.player_seat`, `ui.shell`, `ui.tooltip` |
 | [`ui_embedding`](../src/ai_game_player/ui_embedding.py) | `EmbeddingVector`, `EmbeddingProvider`, `GridVisualEmbeddingProvider` | (責務コメントなし) | 3: `models`, `screen_capture`, `ui_recognition` | 2: `embedding_retrieval`, `perception_stage` |
 | [`ui_recognition`](../src/ai_game_player/ui_recognition.py) | `UiDetectorProvider`, `DetectorProviderAdapter`, `UiProviderConfig` | (責務コメントなし) | 2: `models`, `screen_capture` | 2: `perception_stage`, `ui_embedding` |
-| [`unknownness`](../src/ai_game_player/unknownness.py) | `UnknownnessType`, `UnknownnessScope`, `UnknownnessEvidence` | 判断の不確かさを示す観測原因を、保存・集計で共通の名前にする | - | 2: `pipeline`, `unknownness_recovery_bridge` |
+| [`unknown_action_policy`](../src/ai_game_player/unknown_action_policy.py) | `UnknownActionKind`, `AdmissionVerdict`, `ConstraintStatus` | #206 OS安全とゲーム内リスクを分け、未知の場面でACT・EXPLORE・OBSERVE_MORE・ABSTAIN・STOPを選ぶ純粋な方針。 | 5: `belief_validation`, `planning_outcome`, `planning_policy_contract`, `planning_risk`, `unknownness` | - |
+| [`unknownness`](../src/ai_game_player/unknownness.py) | `UnknownnessType`, `UnknownnessScope`, `UnknownnessEvidence` | 判断の不確かさを示す観測原因を、保存・集計で共通の名前にする | - | 3: `pipeline`, `unknown_action_policy`, `unknownness_recovery_bridge` |
 | [`unknownness_recovery_bridge`](../src/ai_game_player/unknownness_recovery_bridge.py) | - | (責務コメントなし) | 2: `self_check_models`, `unknownness` | 1: `pipeline` |
 | [`window_selector`](../src/ai_game_player/window_selector.py) | `WindowInfo`, `WindowsWindowSelector` | 対象ウィンドウをHWNDと所有PIDで識別する | 1: `windows_abi` | 1: `app` |
 | [`windows_abi`](../src/ai_game_player/windows_abi.py) | - | ctypesがC intと解釈しないようWin32関数の引数・戻り値を宣言する | - | 3: `screen_capture`, `window_selector`, `windows_input` |

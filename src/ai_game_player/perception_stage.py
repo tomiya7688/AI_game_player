@@ -6,7 +6,9 @@ import threading
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from queue import Empty, Queue
+from typing import Any
 
+from ai_game_player.evidence_fusion import MAX_INPUTS
 from ai_game_player.frame_analyzer import _transform_detected_elements
 from ai_game_player.judge_layer import (
     JudgeDeclaration,
@@ -37,6 +39,57 @@ MAX_EMBEDDED_ELEMENTS = 16
 
 # 結果を作成元の画面に結び付けるkey（screen_id、画素のsignature、frameの幅と高さ）。
 PerceptionKey = tuple[str, str, int, int]
+
+
+# {
+#   "責務": "非同期OCRの要素を、終端判定が読むocr_results形式（text・bbox・confidence・source・model・preprocessing・frame_id・dangerous）へ変換し、既存のocr_resultsと重複を除いて合わせる",
+#   "処理": [
+#     "文字が空・bboxの幅か高さが正でない要素は入れない",
+#     "既存の項目と同じ文字かつ同じbboxの要素は入れない",
+#     "合計がMAX_INPUTSを超える分は入れない（evidence_fusionの上限を超えないため）",
+#     "既存の項目は変えずに先頭に残す"
+#   ],
+#   "引数": {
+#     "elements": "座標変換済みのOCR要素（画面またはwindow座標）",
+#     "existing": "観測の既存のocr_results（無ければ空の一覧）",
+#     "frame_id": "観測のscreen_id"
+#   },
+#   "戻り値": "list[dict[str, Any]]: 既存の項目に新しい項目を足した一覧。新しい項目が無ければ既存の内容をそのまま返す"
+# }
+def _merge_ocr_results(
+    elements: Iterable[DetectedElement],
+    existing: list[dict[str, Any]],
+    frame_id: str,
+) -> list[dict[str, Any]]:
+    merged = [dict(item) for item in existing]
+    seen = {
+        (" ".join(str(item.get("text", "")).split()), tuple(item.get("bbox", ())))
+        for item in merged
+    }
+    for element in elements:
+        text = " ".join((element.text or "").split())
+        x, y, width, height = (int(value) for value in element.bbox)
+        if not text or width <= 0 or height <= 0:
+            continue
+        if len(merged) >= MAX_INPUTS:
+            break
+        key = (text, (x, y, width, height))
+        if key in seen:
+            continue
+        seen.add(key)
+        merged.append(
+            {
+                "text": text,
+                "bbox": [x, y, width, height],
+                "confidence": float(element.confidence),
+                "source": element.source,
+                "model": "ocr_fusion",
+                "preprocessing": "default",
+                "frame_id": frame_id,
+                "dangerous": bool(element.dangerous),
+            }
+        )
+    return merged
 
 
 # {
@@ -137,7 +190,7 @@ class PerceptionStage:
     #   "責務": "現在の画面に一致する認識結果を観測へ反映する。無ければ非同期の認識を始める。待たない。",
     #   "処理": [
     #     "signatureとframeが無い観測は何もしない",
-    #     "keyが一致する結果があれば、要素を現在の座標へ変換し、OCR文字と状態を観測へ足す",
+    #     "keyが一致する結果があれば、要素を現在の座標へ変換し、OCR文字と状態を観測へ足す。位置と確信度つきのOCR要素はocr_resultsへも足す（終端判定が読むため）",
     #     "一致する結果が無ければworkerへ投入する"
     #   ],
     #   "引数": {"observation": "今読んだ画面の観測"},
@@ -157,17 +210,29 @@ class PerceptionStage:
         if result is None or result.key != key:
             self._submit(key, frame)
             return observation, []
-        elements = _transform_detected_elements(
-            result.ui_elements + result.ocr_elements, frame.capture_geometry
+        ocr_elements = _transform_detected_elements(
+            result.ocr_elements, frame.capture_geometry
+        )
+        elements = (
+            _transform_detected_elements(result.ui_elements, frame.capture_geometry)
+            + ocr_elements
         )
         texts = list(observation.ocr_text)
-        for element in result.ocr_elements:
+        for element in ocr_elements:
             if element.text and element.text not in texts:
                 texts.append(element.text)
         features = {
             **observation.features,
             "perception": {"signature": signature, "statuses": dict(result.statuses)},
         }
+        # 終端判定は ocr_results を読むため、非同期OCRの位置つき文字も同じ形式で足す。無ければ既存の形式を変えない。
+        existing = features.get("ocr_results")
+        if ocr_elements or isinstance(existing, list):
+            features["ocr_results"] = _merge_ocr_results(
+                ocr_elements,
+                existing if isinstance(existing, list) else [],
+                observation.screen_id,
+            )
         return replace(observation, ocr_text=texts, features=features), elements
 
     # {

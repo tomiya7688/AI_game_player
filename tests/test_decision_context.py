@@ -245,13 +245,17 @@ class DecisionContextTest(unittest.TestCase):
         self.assertEqual(next_context.recent_history[0]["outcome"], "changed")
         self.assertTrue(next_context.previous_outcome["state_changed"])
 
-    def test_terminal_outcome_trace_preserves_simultaneous_state_change(self):
-        for terminal_text, terminal_status in (
-            ("VICTORY", "success"),
-            ("GAME OVER", "failure"),
+    def test_terminal_text_without_context_does_not_decide_outcome_and_keeps_state_change(
+        self,
+    ):
+        # 文脈の無い終端語1フレームは成功・失敗を確定しない（#509 fail-closed）。
+        # 同時に起きた状態変化は、結果を変えずに trace へ残す。
+        for terminal_text, unconfirmed_status in (
+            ("VICTORY", "changed"),
+            ("GAME OVER", "changed"),
         ):
             with (
-                self.subTest(terminal_status=terminal_status),
+                self.subTest(terminal_text=terminal_text),
                 tempfile.TemporaryDirectory() as directory,
             ):
                 before = ScreenObservation(
@@ -285,7 +289,9 @@ class DecisionContextTest(unittest.TestCase):
                 engine.step(after, candidates)
                 trace = engine.trace.recent()
 
-                self.assertEqual(trace[0]["action_outcome"]["status"], terminal_status)
+                self.assertEqual(
+                    trace[0]["action_outcome"]["status"], unconfirmed_status
+                )
                 self.assertTrue(trace[0]["action_outcome"]["state_changed"])
 
     def test_trace_binds_snapshot_decision_evaluations_and_knowledge(self):
