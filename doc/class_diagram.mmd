@@ -858,6 +858,11 @@ classDiagram
         +run()
         +_deadline_check()
     }
+    class DecisionProviderAdapter {
+        +__init__()
+        +choose_context()
+        +_withheld()
+    }
     str <|-- ProviderKind
     Enum <|-- ProviderKind
     class ProviderKind {
