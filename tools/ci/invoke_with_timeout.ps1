@@ -53,15 +53,26 @@ function Invoke-OneAttempt {
         return [pscustomobject]@{ Status = "start-failed"; ExitCode = -1; Detail = "プロセスを作成できませんでした" }
     }
     if (-not $process.WaitForExit($TimeoutSec * 1000)) {
-        # 子プロセス（インストーラ等）も含めて止める。既に終了していた場合は何もしない。
+        # 子プロセス（インストーラ等）も含めて止める。停止を確認できたかを StopConfirmed に残す。
+        # 試験用の停止失敗の再現: 環境変数 CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE=1 のとき、停止命令を出さずに例外にする。
+        $stopConfirmed = $false
+        $detail = ""
         try {
+            if ($env:CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE -eq "1") {
+                throw "試験用の停止失敗（停止命令を出していません）"
+            }
             $process.Kill($true)
-            $process.WaitForExit(10000) | Out-Null
+            $stopConfirmed = $process.WaitForExit(10000)
+            if (-not $stopConfirmed) {
+                $detail = "停止命令の後も終了を確認できませんでした"
+            }
         }
         catch {
-            Write-Host "注意: 超過したプロセスの停止中に例外が出ました（既に終了した可能性）: $($_.Exception.Message)"
+            # 既に終了していた場合は停止済みとみなす。それ以外は停止未確認。
+            $stopConfirmed = $process.HasExited
+            $detail = "停止命令が例外になりました: $($_.Exception.Message)"
         }
-        return [pscustomobject]@{ Status = "timeout"; ExitCode = -1; Detail = "" }
+        return [pscustomobject]@{ Status = "timeout"; ExitCode = -1; Detail = $detail; StopConfirmed = $stopConfirmed; ProcessId = $process.Id }
     }
     return [pscustomobject]@{ Status = "exited"; ExitCode = $process.ExitCode; Detail = "" }
 }
@@ -89,6 +100,11 @@ for ($attempt = 1; $attempt -le $attempts; $attempt++) {
     }
     $reason = Get-FailureReason -Result $result -TimeoutSec $TimeoutSec
     Write-Host "[$Name] 試行 $attempt/$attempts は失敗: $reason"
+    # 停止を確認できなければ、残存したプロセスと重なる再試行をせず、残存の旨を出して終える。
+    if ($result.Status -eq "timeout" -and -not $result.StopConfirmed) {
+        [Console]::Error.WriteLine("::error::[$Name] 上限超過後にプロセス木の停止を確認できませんでした（PID $($result.ProcessId)、$($result.Detail)）。プロセスが残存している可能性があるため再試行せず終了します。")
+        exit 1
+    }
 }
 
 [Console]::Error.WriteLine("::error::[$Name] $attempts 回の試行がすべて失敗しました。最後の原因: $reason")

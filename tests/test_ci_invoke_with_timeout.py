@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,7 @@ def ps_quote(value):
 #   "引数": {"args": "Python側のコマンド配列", "timeout_sec": "1試行の上限秒", "retries": "再試行回数"},
 #   "戻り値": ["終了コードと標準出力・標準エラーを持つ CompletedProcess"]
 # }
-def run_wrapper(args, timeout_sec, retries=1):
+def run_wrapper(args, timeout_sec, retries=1, extra_env=None):
     arg_list = ", ".join(ps_quote(a) for a in args)
     # 出力の文字化けを避けるため、pwsh の標準出力を UTF-8 にしてから実行する。
     command = (
@@ -44,6 +45,7 @@ def run_wrapper(args, timeout_sec, retries=1):
         text=True,
         encoding="utf-8",
         errors="replace",
+        env={**os.environ, **(extra_env or {})},
         timeout=120,
     )
 
@@ -117,6 +119,25 @@ class CiInvokeWithTimeoutTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("試行 2/2", result.stdout)
         self.assertIn("成功しました（試行 2/2）", result.stdout)
+
+    # {
+    #   "責務": {"test_unconfirmed_stop_fails_without_retry_and_reports_leftover": "停止を確認できない超過は再試行せず、残存の旨を出して非0で終わることを検証する"},
+    #   "処理": ["停止失敗の試験用環境変数を立てる", "3秒眠る偽コマンドを上限1秒・再試行1回で実行する", "停止命令が出ないため停止未確認になり、試行2回目が無く、残存の旨が標準エラーに出ることを確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_unconfirmed_stop_fails_without_retry_and_reports_leftover(self):
+        result = run_wrapper(
+            ["-c", "import time; time.sleep(3)"],
+            timeout_sec=1,
+            retries=1,
+            extra_env={"CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE": "1"},
+        )
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("試行 1/2", result.stdout)
+        self.assertNotIn("試行 2/2", result.stdout)
+        self.assertIn("停止を確認できませんでした", result.stderr)
+        self.assertIn("残存", result.stderr)
 
 
 if __name__ == "__main__":
