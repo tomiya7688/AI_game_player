@@ -79771,6 +79771,1111 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.knowledge_scope",
+        "ai_game_player.method_reliability"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "isfinite"
+            },
+            {
+              "alias": null,
+              "name": "sqrt"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_scope"
+          ],
+          "module": "ai_game_player.knowledge_scope",
+          "names": [
+            {
+              "alias": null,
+              "name": "validate_identifier"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_reliability"
+          ],
+          "module": "ai_game_player.method_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "MethodKey"
+            },
+            {
+              "alias": null,
+              "name": "TaskCategory"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.method_quality",
+      "path": "src/ai_game_player/method_quality.py",
+      "source_location": {
+        "end_line": 724,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EvidenceType",
+          "parameters": [],
+          "qualified_name": "EvidenceType",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 65,
+            "start_line": 49
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "is_actual",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidenceType.is_actual",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 65,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "AddResult",
+          "parameters": [],
+          "qualified_name": "AddResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 101,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_unit",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require_unit",
+          "return_annotation": "float",
+          "signature": "(value: object, name: str) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 117,
+            "start_line": 111
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_turn",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_turn",
+          "return_annotation": "int",
+          "signature": "(value: object) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 130,
+            "start_line": 127
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "score_for_label",
+          "parameters": [
+            {
+              "annotation": "EvidenceType",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evidence_type"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "score_for_label",
+          "return_annotation": "float",
+          "signature": "(evidence_type: EvidenceType, label: str) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 144,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "BucketKey",
+          "parameters": [],
+          "qualified_name": "BucketKey",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 175,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "sort_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BucketKey.sort_key",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(self) -> tuple[str, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 175,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "QualitySample",
+          "parameters": [],
+          "qualified_name": "QualitySample",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 290,
+            "start_line": 183
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QualitySample.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 219,
+            "start_line": 203
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "bucket_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QualitySample.bucket_key",
+          "return_annotation": "BucketKey",
+          "signature": "(self) -> BucketKey",
+          "source_location": {
+            "column": 4,
+            "end_line": 231,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "group_id",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QualitySample.group_id",
+          "return_annotation": "str",
+          "signature": "(self) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 241,
+            "start_line": 240
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "value_units",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QualitySample.value_units",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 251,
+            "start_line": 250
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "weight_units",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QualitySample.weight_units",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 263,
+            "start_line": 260
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "QualitySample.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 290,
+            "start_line": 271
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "MethodQualitySnapshot",
+          "parameters": [],
+          "qualified_name": "MethodQualitySnapshot",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 309,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Bucket",
+          "parameters": [],
+          "qualified_name": "_Bucket",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 388,
+            "start_line": 316
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "BucketKey",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "_Bucket.__init__",
+          "return_annotation": "None",
+          "signature": "(self, key: BucketKey) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 331,
+            "start_line": 323
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "add",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "QualitySample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            }
+          ],
+          "qualified_name": "_Bucket.add",
+          "return_annotation": "None",
+          "signature": "(self, sample: QualitySample) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 342,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "remove",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample_id"
+            }
+          ],
+          "qualified_name": "_Bucket.remove",
+          "return_annotation": "QualitySample",
+          "signature": "(self, sample_id: str) -> QualitySample",
+          "source_location": {
+            "column": 4,
+            "end_line": 355,
+            "start_line": 350
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "oldest",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Bucket.oldest",
+          "return_annotation": "QualitySample",
+          "signature": "(self) -> QualitySample",
+          "source_location": {
+            "column": 4,
+            "end_line": 364,
+            "start_line": 363
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_refresh",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "group_id"
+            }
+          ],
+          "qualified_name": "_Bucket._refresh",
+          "return_annotation": "None",
+          "signature": "(self, group_id: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 388,
+            "start_line": 372
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MethodQualityLedger",
+          "parameters": [],
+          "qualified_name": "MethodQualityLedger",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 608,
+            "start_line": 395
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 406,
+            "start_line": 402
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "add_observation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "QualitySample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.add_observation",
+          "return_annotation": "AddResult",
+          "signature": "(self, sample: QualitySample) -> AddResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 435,
+            "start_line": 415
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_add_new",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "QualitySample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger._add_new",
+          "return_annotation": "AddResult",
+          "signature": "(self, sample: QualitySample) -> AddResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 464,
+            "start_line": 443
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_replace_proxy",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "_Bucket",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bucket"
+            },
+            {
+              "annotation": "QualitySample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "old"
+            },
+            {
+              "annotation": "QualitySample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "actual"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger._replace_proxy",
+          "return_annotation": "AddResult",
+          "signature": "(self, bucket: _Bucket, old: QualitySample, actual: QualitySample) -> AddResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 482,
+            "start_line": 472
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_forget",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample_id"
+            },
+            {
+              "annotation": "_Bucket",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bucket"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger._forget",
+          "return_annotation": "None",
+          "signature": "(self, sample_id: str, bucket: _Bucket) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 493,
+            "start_line": 490
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_evict_oldest_pending",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger._evict_oldest_pending",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 504,
+            "start_line": 501
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "expire_pending",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now_turn"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.expire_pending",
+          "return_annotation": "int",
+          "signature": "(self, now_turn: int) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 522,
+            "start_line": 512
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "snapshot",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "BucketKey",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.snapshot",
+          "return_annotation": "MethodQualitySnapshot | None",
+          "signature": "(self, key: BucketKey) -> MethodQualitySnapshot | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 534,
+            "start_line": 530
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "snapshots",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.snapshots",
+          "return_annotation": "list[MethodQualitySnapshot]",
+          "signature": "(self) -> list[MethodQualitySnapshot]",
+          "source_location": {
+            "column": 4,
+            "end_line": 544,
+            "start_line": 542
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "rebuild",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.rebuild",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 559,
+            "start_line": 552
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 585,
+            "start_line": 567
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "MethodQualityLedger.from_dict",
+          "return_annotation": "MethodQualityLedger",
+          "signature": "(cls, data: dict[str, object]) -> MethodQualityLedger",
+          "source_location": {
+            "column": 4,
+            "end_line": 608,
+            "start_line": 595
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_snapshot_of",
+          "parameters": [
+            {
+              "annotation": "_Bucket",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bucket"
+            }
+          ],
+          "qualified_name": "_snapshot_of",
+          "return_annotation": "MethodQualitySnapshot",
+          "signature": "(bucket: _Bucket) -> MethodQualitySnapshot",
+          "source_location": {
+            "column": 0,
+            "end_line": 649,
+            "start_line": 617
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_key_to_dict",
+          "parameters": [
+            {
+              "annotation": "BucketKey",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "_key_to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(key: BucketKey) -> dict[str, object]",
+          "source_location": {
+            "column": 0,
+            "end_line": 671,
+            "start_line": 658
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_key_from_dict",
+          "parameters": [
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "_key_from_dict",
+          "return_annotation": "BucketKey",
+          "signature": "(data: dict[str, object]) -> BucketKey",
+          "source_location": {
+            "column": 0,
+            "end_line": 694,
+            "start_line": 680
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_sample_from_dict",
+          "parameters": [
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "_sample_from_dict",
+          "return_annotation": "QualitySample",
+          "signature": "(data: dict[str, object]) -> QualitySample",
+          "source_location": {
+            "column": 0,
+            "end_line": 724,
+            "start_line": 704
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.knowledge_scope"
       ],
       "imports": [
@@ -255660,6 +256765,537 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.method_quality",
+        "ai_game_player.method_reliability"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_quality"
+          ],
+          "module": "ai_game_player.method_quality",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_BUCKETS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_PENDING"
+            },
+            {
+              "alias": null,
+              "name": "MAX_SAMPLES_PER_BUCKET"
+            },
+            {
+              "alias": null,
+              "name": "PENDING_TTL_TURNS"
+            },
+            {
+              "alias": null,
+              "name": "PRIOR_STRENGTH"
+            },
+            {
+              "alias": null,
+              "name": "AddResult"
+            },
+            {
+              "alias": null,
+              "name": "BucketKey"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceType"
+            },
+            {
+              "alias": null,
+              "name": "MethodQualityLedger"
+            },
+            {
+              "alias": null,
+              "name": "MethodQualitySnapshot"
+            },
+            {
+              "alias": null,
+              "name": "QualitySample"
+            },
+            {
+              "alias": null,
+              "name": "score_for_label"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_reliability"
+          ],
+          "module": "ai_game_player.method_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "MethodKey"
+            },
+            {
+              "alias": null,
+              "name": "TaskCategory"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_method_quality",
+      "path": "tests/test_method_quality.py",
+      "source_location": {
+        "end_line": 319,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_key",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "method_id"
+            }
+          ],
+          "qualified_name": "_key",
+          "return_annotation": "MethodKey",
+          "signature": "(method_id: str = …) -> MethodKey",
+          "source_location": {
+            "column": 0,
+            "end_line": 29,
+            "start_line": 28
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_sample",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample_id"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "EvidenceType",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "evidence_type"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "turn"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "game_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "scene_id"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "correlation_id"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            }
+          ],
+          "qualified_name": "_sample",
+          "return_annotation": "QualitySample",
+          "signature": "(sample_id: str, value: float, evidence_type: EvidenceType = …, turn: int = …, game_id: str = …, scene_id: str = …, correlation_id: str | None = …, confidence: float | None = …) -> QualitySample",
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_snap",
+          "parameters": [
+            {
+              "annotation": "MethodQualityLedger",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ledger"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "game_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "scene_id"
+            }
+          ],
+          "qualified_name": "_snap",
+          "return_annotation": "MethodQualitySnapshot",
+          "signature": "(ledger: MethodQualityLedger, game_id: str = …, scene_id: str = …) -> MethodQualitySnapshot",
+          "source_location": {
+            "column": 0,
+            "end_line": 74,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MethodQualityTest",
+          "parameters": [],
+          "qualified_name": "MethodQualityTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 315,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_actual_outcome_corrects_past_proxy",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_actual_outcome_corrects_past_proxy",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 103,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_correlated_samples_count_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_correlated_samples_count_once",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 119,
+            "start_line": 111
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_single_outlier_moves_quality_within_bound",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_single_outlier_moves_quality_within_bound",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 137,
+            "start_line": 127
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_self_reported_confidence_does_not_change_quality",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_self_reported_confidence_does_not_change_quality",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 156,
+            "start_line": 145
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_incremental_matches_rebuild_and_round_trip",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_incremental_matches_rebuild_and_round_trip",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 190,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_duplicate_and_conflict_are_handled",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_duplicate_and_conflict_are_handled",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 216,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_inputs_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_invalid_inputs_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 231,
+            "start_line": 224
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_game_and_scene_buckets_stay_separate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_game_and_scene_buckets_stay_separate",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 249,
+            "start_line": 239
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expired_pending_proxies_are_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_expired_pending_proxies_are_counted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 263,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bucket_limit_rejects_new_buckets",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_bucket_limit_rejects_new_buckets",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 283,
+            "start_line": 271
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_sample_and_pending_limits_evict_and_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_sample_and_pending_limits_evict_and_count",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 303,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_actual_without_proxy_is_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "MethodQualityTest.test_actual_without_proxy_is_counted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 315,
+            "start_line": 311
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.method_reliability"
       ],
       "imports": [
@@ -371162,6 +372798,228 @@
             "column": 0,
             "end_line": 173,
             "start_line": 148
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.method_quality",
+        "ai_game_player.method_reliability"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "platform",
+          "names": [
+            {
+              "alias": null,
+              "name": "platform"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "statistics",
+          "names": [
+            {
+              "alias": null,
+              "name": "statistics"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_quality"
+          ],
+          "module": "ai_game_player.method_quality",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_BUCKETS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_SAMPLES_PER_BUCKET"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceType"
+            },
+            {
+              "alias": null,
+              "name": "MethodQualityLedger"
+            },
+            {
+              "alias": null,
+              "name": "QualitySample"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_reliability"
+          ],
+          "module": "ai_game_player.method_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "MethodKey"
+            },
+            {
+              "alias": null,
+              "name": "TaskCategory"
+            }
+          ]
+        }
+      ],
+      "module": "tools.benchmark_method_quality",
+      "path": "tools/benchmark_method_quality.py",
+      "source_location": {
+        "end_line": 120,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_build_full_ledger",
+          "parameters": [
+            {
+              "annotation": "MethodQualityLedger",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ledger"
+            }
+          ],
+          "qualified_name": "_build_full_ledger",
+          "return_annotation": "int",
+          "signature": "(ledger: MethodQualityLedger) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 47,
+            "start_line": 30
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_percentile",
+          "parameters": [
+            {
+              "annotation": "list[float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "percent"
+            }
+          ],
+          "qualified_name": "_percentile",
+          "return_annotation": "float",
+          "signature": "(values: list[float], percent: int) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 60,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "list[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: list[str] | None = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 116,
+            "start_line": 69
           }
         }
       ]
