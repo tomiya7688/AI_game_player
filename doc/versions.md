@@ -1,6 +1,9 @@
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 
 - `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。
+## 2026-12-26 不可逆・高リスク操作の判定を多言語・構造化Evidenceにし、判定できないclickをSAFEにしないようにした（Issue #504）
+
+- `semantic_risk.py` を追加し、危険句・曖昧語・安全語を `assets/safety/semantic_risk_lexicon.json`（英日）へ移した。`SafetyEvaluationContext` の `risk_signals` / `expected_effect` と画面のOCR文字も根拠にする。空・未知言語・曖昧語のclickは `SUSPICIOUS` になり、実入力は止まる。従来の英語句の判定は弱めていない。安全語のclickも画面の危険句を調べる（別のボタンの終了表示は、確認の操作や文の目印がない場合だけ除く。削除・課金などのメニュー項目は `safety_vocabulary allow-menu` で利用者が宣言した場合だけ除く）。利用者は `python -m ai_game_player.safety_vocabulary allow` でゲームごとに不明な表示を許可できる（危険分類・曖昧語・BLOCKは解除できない）。`pipeline.py` からのsignal供給、実ゲームでの誤判定率は未実施。[設計](design/issue-504-risk-evidence.md)。
 ## 2026-12-26 連続実行の操作間隔をProfileで解決するCadence Policyと、スケジュール待ち・critical pathの計測を追加（Issue #506）
 
 - `action_cadence.py` に、Profile（fixed・turn_based・fast_realtime・auto）から操作間隔を決める純粋な関数 `resolve_loop_interval_ms` を追加した。既定は現行と同じ1000msで、下限100ms・上限60000msの範囲に丸める。auto は計測p95が無ければ1000msへ戻す。

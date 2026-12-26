@@ -15,7 +15,7 @@ sequenceDiagram
     caller->>target: DecisionPipeline.safety_audit.append_evaluation()
     caller->>target: DecisionPipeline.engine.mark_last_decision_not_executed()
     caller->>target: DecisionPipeline._evaluate_unknownness()
-    caller->>target: ', '.join()
+    caller->>target: assessment.request_text()
     caller->>target: DecisionPipeline.engine.mark_last_decision_not_executed()
     caller->>target: DecisionPipeline.engine.mark_last_decision_not_executed()
     caller->>target: DecisionPipeline.controller.ensure_running()
