@@ -23,7 +23,24 @@ CandidateInput = ActionCandidate | DetectedElement
 CandidateView = tuple[ActionCandidate, str, str | None]
 
 
+# {
+#   "責務": "自動操作・OCR・画像由来の候補を、証拠に基づいて重複排除し統合する",
+#   "フィールド": {
+#     "proximity": "同一と見なす中心座標の近さ（画素数）",
+#     "iou_threshold": "同一と見なす矩形の重なり率（IoU）の下限（0から1）"
+#   }
+# }
 class CandidateMerger:
+    # {
+    #   "責務": "近接・重なりの閾値を検査して保持する",
+    #   "処理": ["iou_thresholdが0から1の範囲か検査する", "proximityとiou_thresholdを属性に保存する"],
+    #   "引数": {
+    #     "proximity": "同一と見なす中心座標の近さ（既定20画素）",
+    #     "iou_threshold": "同一と見なすIoUの下限（既定0.5）"
+    #   },
+    #   "戻り値": [],
+    #   "エラー": {"ValueError": "iou_thresholdが0から1の範囲外"}
+    # }
     def __init__(self, proximity: int = 20, iou_threshold: float = 0.5) -> None:
         if not 0 <= iou_threshold <= 1:
             raise ValueError("IoU threshold must be between 0 and 1")
@@ -256,6 +273,19 @@ class CandidateMerger:
             # 巨大な整数座標はfloat変換できず、数値でない値は検査できないため不正な幾何として扱う
             return False
 
+    # {
+    #   "責務": "候補を、同一性の照合に使う証拠（ID・種別・矩形・中心・入力元・座標系・Frame・世代・正規化文字）へまとめる",
+    #   "処理": [
+    #     "中心座標はxかyが無ければNoneにする",
+    #     "文字は_normalize_textで正規化する",
+    #     "入力元ごとの座標系・Frame参照・世代をcontextから引く"
+    #   ],
+    #   "引数": {
+    #     "view": "(候補, 入力元名, 文字)の組",
+    #     "context": "入力元ごとの座標系・Frame・世代"
+    #   },
+    #   "戻り値": {"CandidateIdentity": "照合用の証拠一式"}
+    # }
     def _identity(
         self, view: CandidateView, context: MergeContext
     ) -> CandidateIdentity:
@@ -277,6 +307,18 @@ class CandidateMerger:
             self._normalize_text(text),
         )
 
+    # {
+    #   "責務": "入力値を、統合で扱う(候補, 入力元名, 文字)の組へ揃える",
+    #   "処理": [
+    #     "DetectedElementなら矩形から中心を求めてActionCandidateに変換する",
+    #     "文字はDetectedElementならtext、ActionCandidateならlabelを使う。画像由来は文字を持たないためNoneにする"
+    #   ],
+    #   "引数": {
+    #     "value": "利用者設定・自動操作の候補、またはDetectedElement",
+    #     "group": "入力元名（automation・ocr・image）"
+    #   },
+    #   "戻り値": {"CandidateView": "(ActionCandidate, 入力元名, 文字またはNone)の組"}
+    # }
     def _view(self, value: CandidateInput, group: str) -> CandidateView:
         if isinstance(value, DetectedElement):
             left, top, width, height = value.bbox
@@ -294,6 +336,18 @@ class CandidateMerger:
         text = None if group == "image" else value.label
         return value, group, text
 
+    # {
+    #   "責務": "統合時に代表として残す候補を、入力元の優先度と確信度で決める",
+    #   "処理": [
+    #     "両者の入力元優先度（_priority）を比べ、高い方を代表にする",
+    #     "優先度が同じなら確信度が高い方を代表にする"
+    #   ],
+    #   "引数": {
+    #     "incoming": "今回追加する候補の組",
+    #     "existing": "既に統合済みの代表候補の組"
+    #   },
+    #   "戻り値": {"bool": "追加する候補を代表にするならTrue"}
+    # }
     def _prefer(self, incoming: CandidateView, existing: CandidateView) -> bool:
         incoming_candidate, incoming_group, _ = incoming
         existing_candidate, existing_group, _ = existing
@@ -303,8 +357,20 @@ class CandidateMerger:
             return incoming_priority > existing_priority
         return incoming_candidate.confidence > existing_candidate.confidence
 
+    # {
+    #   "責務": "入力元名を統合時の優先度（数値が大きいほど優先）へ変換する",
+    #   "処理": ["automationは3、ocrは2、imageは1とする", "それ以外の名前は0とする"],
+    #   "引数": {"group": "入力元名"},
+    #   "戻り値": {"int": "優先度"}
+    # }
     def _priority(self, group: str) -> int:
         return {"automation": 3, "ocr": 2, "image": 1}.get(group, 0)
 
+    # {
+    #   "責務": "文字を、大文字小文字と空白の差を無視して比べられる形へ正規化する",
+    #   "処理": ["Noneまたは空ならば空文字を返す", "casefoldで大文字小文字を揃え、連続する空白を1つにまとめる"],
+    #   "引数": {"text": "正規化する文字、またはNone"},
+    #   "戻り値": {"str": "正規化後の文字（無ければ空文字）"}
+    # }
     def _normalize_text(self, text: str | None) -> str:
         return " ".join(text.casefold().split()) if text else ""
