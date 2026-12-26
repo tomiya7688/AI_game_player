@@ -130,6 +130,7 @@
 | [`doc/design/issue-498-composition-resolver.md`](../doc/design/issue-498-composition-resolver.md) | Issue 498: CompositionResolverを実Session生成へ接続する | 実Sessionの判断Providerを、固定の名前辞書ではなく、登録したCapability ManifestとCompositionResolverから選びます。 | #220 | 2026-12-26 |
 | [`doc/design/issue-499-coverage-cascade.md`](../doc/design/issue-499-coverage-cascade.md) | Issue 499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定） | detect_batch() の旧判定は次の1行だった。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
+| [`doc/design/issue-504-risk-evidence.md`](../doc/design/issue-504-risk-evidence.md) | 多言語・構造化リスクEvidence（Issue 504） | judge_layer.GameProfile、LaunchProfile、EvaluationProfile、ConfigStore には許可語彙の設定がありません。 | - | - |
 | [`doc/design/issue-506-action-cadence.md`](../doc/design/issue-506-action-cadence.md) | Issue 506: GUI操作ループの固定1000msをCadence Policyへ置き換える | 連続実行（GUI の「連続実行」ボタン）の操作間隔は app.py の LOOP_STEP_DELAY_MS = 1000 で全ゲーム共通に固定されている。 | #19 / #161 / #409 / #411 / #425 / #44（関連） | - |
 | [`doc/design/issue-525-decision-provider-contract.md`](../doc/design/issue-525-decision-provider-contract.md) | Issue 525 非LLMを含む型付きcandidate Decision Providerの契約と境界検証 | 利用者の操作はありません。 | #417。関連: #447、#522、#866（D7 Provider APIへの載せ方）、#161（Router。未実装）、#162（Background。未実装）。 | 2026-12-25 |
 | [`doc/design/issue-526-provider-wiring.md`](../doc/design/issue-526-provider-wiring.md) | Issue 526 Fake Decision Model AdapterのGamePlayerEngine・Verifierへの実配線 | Adapterは既存のchoose_contextの形を持ちます。 | #417。関連: #525（契約）、#447・#522（Inference API v2。未実装）。さらに、#441（Provider Registry。未実装）、#161（Realtime Router。未実装）、#162（Background経路。未実装）。 | 2026-12-26 |
@@ -260,6 +261,7 @@
 | [`doc/security/python_security_profile.md`](../doc/security/python_security_profile.md) | Python Security Profile | この文書は、Python層のセキュリティ静的解析（Issue 114）の判定規則、抑制の管理方法、CIでの実行方法を説明します。 | - | - |
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
+| [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |
 | [`doc/verification/issue-526-adapter-cost.md`](../doc/verification/issue-526-adapter-cost.md) | Decision Provider Adapterの処理時間（526） | 固定値のFakeを使うと、Adapterの1回の判断は、候補256件でも中央値が約0.12ミリ秒、95パーセンタイルが約0.25ミリ秒でした。 | - | - |
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
