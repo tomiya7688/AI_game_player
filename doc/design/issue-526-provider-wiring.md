@@ -73,7 +73,7 @@ Parent: #417。関連: #525（契約）、#447・#522（Inference API v2。未�
 ### 出力
 
 - 戻り値: `ActionDecision`（`to_action_decision()`の結果。Engineの`raw_decision`として渡されます）。
-- 副作用: 検査を通った結果を`recorder`へ渡し、`last_result`に保持します（D3）。失敗した判断の後の`last_result`は`None`です。`latency_ms`は、Providerの申告値と観測値の大きい方です。
+- 副作用: 検査を通った結果を`recorder`へ渡し、`last_result`に保持します（D3）。`last_result`が`None`になるのは、Adapter内で保留または契約違反になった時だけです。`latency_ms`は、Providerの申告値と観測値の大きい方です。
 
 ### エラー
 
@@ -168,6 +168,9 @@ Parent: #417。関連: #525（契約）、#447・#522（Inference API v2。未�
 - D1: 空の`reason`は拒否しません。扱いはVerifierに任せます。`reason`が無い応答でも`step()`が成功することを試験で固定しました。
 - D2: 保留は`DecisionWithheld`（`PlanningOutcome.ABSTAIN`）です。理由codeは、既存codeと同じsnake_caseで、`decision_provider_`を前置しました。
 - D3: `ActionDecision`は変えません。結果全体をAdapter外の記録器（`recorder`）へ渡します。#526の「Trace/Journalへ伝達」は、`journal_result_recorder`による`decision.provider_result`イベントで満たします。構成側がrecorderを渡さない場合は記録しません。
+  - イベントは、契約検査を通ったProviderの出力です。Verifierより前に、`commit_guard`の外で記録します。
+  - そのため、VerifierがREJECTした応答や停止で取り消された判断も残ります。traceとは`snapshot_id`で照合します。
+  - `decision.provider_result`は新しい種別です。`src/`と`schemas/`に同名の利用はなく、種別の登録先もありません。
 - D4: p50/p95の閾値は置かず、記録のみとします。
 - D5: 参照Adapterは`src/`、固定値のFakeは試験と計測スクリプトに置きます。
 

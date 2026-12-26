@@ -36,6 +36,7 @@ CandidateProvider = Callable[[CandidateDecisionRequest], CandidateDecisionResult
 ResultRecorder = Callable[[CandidateDecisionResult], None]
 
 
+# 記録はVerifierの判定前に行うため、後で拒否される応答も残る。traceとはsnapshot_idで照合する。
 # {
 #   "責務": "検査を通ったProviderの応答（確率と応答時間を含む）をSession Journalへ書く記録器を作る",
 #   "処理": ["応答をJSONへ変換し、decision.provider_resultイベントとして追記する関数を返す"],
@@ -63,7 +64,7 @@ def journal_result_recorder(journal: EventJournal) -> ResultRecorder:
 #     "enabled": "偽ならProviderを呼ばずに保留する",
 #     "clock": "秒を返す単調時計",
 #     "recorder": "検査を通った結果を受け取る任意の記録器",
-#     "last_result": "直近に検査を通った結果。失敗した判断の後はNone"
+#     "last_result": "直近に契約検査を通った結果（Verifierの判定前）。Adapter内で保留・契約違反になった後はNone"
 #   }
 # }
 class DecisionProviderAdapter:
