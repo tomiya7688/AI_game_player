@@ -1,3 +1,6 @@
+## 2026-12-25 固定容量のReplay Reservoir選択（強制条件・class下限・件数/bytes上限）を追加（Issue #796）
+
+- `replay_reservoir.py` に、#793のRetentionValueVectorをpolicyで投影し、同じdigestの群、強制削除・強制保持、大きい成果物を先に分けてから、class下限と残容量greedyで固定容量の集合を選ぶ `select_replay_reservoir`（参照版）と、順位を二分挿入で保つ `ReplayReservoirIndex`（増分版）を追加した。unknownの候補はpriorで並べ、価値0として除外しない。保持前後のclass・game・scene別の件数とbytesを報告する。試験は`tests/test_replay_reservoir.py`の23件（増分と参照版の一致、保持と削除の衝突の拒否を含む）。候補プールの有界化、per_game/per_scene下限、保存層・削除・Training samplerへの接続は未実装。[設計](design/issue-796-replay-reservoir.md)。
 ## 2026-12-25 整数と有理数を誤差なしで計算する純RustのKernelを追加（Issue #775の最初のスライス）
 
 - `native/math_kernel`に`compute`（`math.compute/v1`）を追加した。四則・整数べき・最小/最大/合計/積・切り詰め・比較・階乗・順列・組合せ・超幾何分布を、bit長（入出力256、途中512）と時間の上限つきで計算する。超過や不正入力は型付きエラーになる。浮動小数点・10進数・統計・行列・判断への接続は未実装。設計は[issue-775](design/issue-775-math-kernel.md)

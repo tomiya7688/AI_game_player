@@ -2690,6 +2690,38 @@ classDiagram
         +__init__()
         +detect()
     }
+    RetentionValueError <|-- ReplayReservoirError
+    class ReplayReservoirError {
+    }
+    class ReplayReservoirPolicy {
+        +__post_init__()
+        +class_item_cap()
+        +game_item_cap()
+        +scene_item_cap()
+        +to_dict()
+    }
+    class ReservoirCandidate {
+        +__post_init__()
+    }
+    class _Entry {
+    }
+    class ReservoirResult {
+    }
+    class ReservoirReport {
+        +to_dict()
+    }
+    class _Ledger {
+        +__init__()
+        +fits()
+        +take()
+    }
+    class ReplayReservoirIndex {
+        +__init__()
+        +add()
+        +rebuild()
+        +select()
+        +__len__()
+    }
     RuntimeError <|-- RetentionSafetyError
     class RetentionSafetyError {
     }
