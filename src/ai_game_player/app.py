@@ -239,7 +239,7 @@ class Application:
         settings = ttk.Frame(frame)
         settings.pack(fill=tk.X)
         ttk.Label(settings, text="Provider").pack(side=tk.LEFT)
-        provider_combo = ttk.Combobox(settings, textvariable=self.provider, values=("ローカル規則", "Ollama"), state="readonly", width=12)
+        provider_combo = ttk.Combobox(settings, textvariable=self.provider, values=runtime_composition.provider_catalog.names(), state="readonly", width=12)
         provider_combo.pack(side=tk.LEFT, padx=5)
         provider_combo.bind("<<ComboboxSelected>>", lambda _event: self.refresh_models() if self.provider.get() == "Ollama" else None)
         ttk.Label(settings, text="モデル").pack(side=tk.LEFT)

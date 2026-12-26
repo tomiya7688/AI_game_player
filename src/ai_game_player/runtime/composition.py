@@ -4,13 +4,32 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from ai_game_player.runtime.manifest import CapabilityManifest, CapabilityManifestRegistry
+from ai_game_player.runtime.manifest import (
+    CapabilityManifest,
+    CapabilityManifestRegistry,
+)
 
 
 @dataclass(frozen=True)
 class ResolutionFailure:
     manifest_id: str
     reason: str
+
+
+# {
+#   "責務": {"ResolutionError": "使えるProviderがないことを候補ごとの理由つきで伝える。"},
+#   "フィールド": {"failures": "候補ごとの失敗理由"}
+# }
+class ResolutionError(LookupError):
+    # {
+    #   "責務": "文面と失敗理由を保持する。",
+    #   "処理": ["理由を複製して保持する"],
+    #   "引数": {"message": "例外の文面", "failures": "候補ごとの失敗理由"},
+    #   "戻り値": []
+    # }
+    def __init__(self, message: str, failures: tuple[ResolutionFailure, ...]) -> None:
+        super().__init__(message)
+        self.failures = failures
 
 
 class LifecycleHandle:
@@ -52,6 +71,12 @@ class ResolvedFeature:
 class CompositionResolver:
     """Selects and initializes a provider for one declared capability."""
 
+    # {
+    #   "責務": "Manifest、生成関数、利用可能な依存、優先指定を保持する。",
+    #   "処理": ["入力を複製して保持する"],
+    #   "引数": {"manifests": "Manifest登録", "factories": "Manifest IDごとの生成関数", "available_dependencies": "利用可能な依存", "preferred": "Capabilityごとの優先Manifest", "default_health_check": "is_healthyを持たないProviderの判定。省略時は利用不可"},
+    #   "戻り値": []
+    # }
     def __init__(
         self,
         manifests: CapabilityManifestRegistry,
@@ -59,15 +84,28 @@ class CompositionResolver:
         *,
         available_dependencies: set[str] | frozenset[str] | None = None,
         preferred: Mapping[str, str] | None = None,
+        default_health_check: Callable[[Any], bool] | None = None,
     ) -> None:
+        self._default_health_check = default_health_check
         self._manifests = manifests
         self._factories = dict(factories)
         self._available_dependencies = (
-            None if available_dependencies is None else frozenset(available_dependencies)
+            None
+            if available_dependencies is None
+            else frozenset(available_dependencies)
         )
         self._preferred = dict(preferred or {})
 
-    def resolve(self, capability: str, *, preferred_manifest_id: str | None = None) -> ResolvedFeature:
+    # {
+    #   "責務": "Capabilityを提供するProviderを優先順に選んで初期化する。",
+    #   "処理": ["優先指定を先頭にして候補と代替先を試す", "使える候補がなければ理由をまとめて失敗する"],
+    #   "引数": {"capability": "必要なCapability", "preferred_manifest_id": "優先するManifest ID"},
+    #   "戻り値": {"ResolvedFeature": "初期化済みProviderと理由"},
+    #   "エラー": {"ResolutionError": "使える候補がない（LookupErrorの派生）", "ValueError": "優先指定がCapabilityを持たない"}
+    # }
+    def resolve(
+        self, capability: str, *, preferred_manifest_id: str | None = None
+    ) -> ResolvedFeature:
         candidates = self._manifests.manifests_for(capability)
         if not candidates:
             raise LookupError(f"capability unavailable: {capability}")
@@ -76,8 +114,12 @@ class CompositionResolver:
         if preferred_id is not None:
             preferred_manifest = self._manifests.get(preferred_id)
             if capability not in preferred_manifest.capabilities:
-                raise ValueError(f"preferred manifest {preferred_id} does not provide capability {capability}")
-            candidates = (preferred_manifest,) + tuple(item for item in candidates if item.manifest_id != preferred_id)
+                raise ValueError(
+                    f"preferred manifest {preferred_id} does not provide capability {capability}"
+                )
+            candidates = (preferred_manifest,) + tuple(
+                item for item in candidates if item.manifest_id != preferred_id
+            )
 
         failures: list[ResolutionFailure] = []
         attempted: set[str] = set()
@@ -87,8 +129,17 @@ class CompositionResolver:
                 return resolved
 
         reasons = "; ".join(f"{item.manifest_id}: {item.reason}" for item in failures)
-        raise LookupError(f"no provider available for capability {capability}: {reasons or 'no usable provider'}")
+        raise ResolutionError(
+            f"no provider available for capability {capability}: {reasons or 'no usable provider'}",
+            tuple(failures),
+        )
 
+    # {
+    #   "責務": "候補とその代替先を順に初期化し、最初に使えるProviderを返す。",
+    #   "処理": ["依存と生成関数を確認する", "初期化とhealth checkに失敗したProviderは閉じて代替へ進む"],
+    #   "引数": {"capability": "必要なCapability", "manifest": "開始候補", "failures": "失敗理由の追記先", "attempted": "試行済みID"},
+    #   "戻り値": {"ResolvedFeature | None": "使える候補がなければNone"}
+    # }
     def _try_chain(
         self,
         capability: str,
@@ -109,7 +160,11 @@ class CompositionResolver:
 
             factory = self._factories.get(current.manifest_id)
             if factory is None:
-                failures.append(ResolutionFailure(current.manifest_id, "provider factory is not registered"))
+                failures.append(
+                    ResolutionFailure(
+                        current.manifest_id, "provider factory is not registered"
+                    )
+                )
                 current = self._fallback(current)
                 continue
 
@@ -120,9 +175,12 @@ class CompositionResolver:
                 if initialize is not None:
                     initialize()
                 health_check = getattr(provider, "is_healthy", None)
-                if health_check is None:
+                if health_check is None and self._default_health_check is not None:
+                    if not self._default_health_check(provider):
+                        raise RuntimeError("provider health check failed")
+                elif health_check is None:
                     raise RuntimeError("provider does not expose a health check")
-                if not health_check():
+                if health_check is not None and not health_check():
                     raise RuntimeError("provider health check failed")
             except Exception as exc:
                 if provider is not None:
@@ -130,9 +188,16 @@ class CompositionResolver:
                         _close_provider(provider)
                     except Exception as cleanup_exc:
                         failures.append(
-                            ResolutionFailure(current.manifest_id, f"cleanup after initialization failure: {cleanup_exc}")
+                            ResolutionFailure(
+                                current.manifest_id,
+                                f"cleanup after initialization failure: {cleanup_exc}",
+                            )
                         )
-                failures.append(ResolutionFailure(current.manifest_id, f"initialization failed: {exc}"))
+                failures.append(
+                    ResolutionFailure(
+                        current.manifest_id, f"initialization failed: {exc}"
+                    )
+                )
                 current = self._fallback(current)
                 continue
 
@@ -153,7 +218,12 @@ class CompositionResolver:
                 )
             if current.optional_dependencies and self._available_dependencies is None:
                 degraded = True
-                failures.append(ResolutionFailure(current.manifest_id, "optional dependency availability is unknown"))
+                failures.append(
+                    ResolutionFailure(
+                        current.manifest_id,
+                        "optional dependency availability is unknown",
+                    )
+                )
             return ResolvedFeature(
                 capability=capability,
                 manifest=current,
