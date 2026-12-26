@@ -10,7 +10,17 @@ WORKFLOWS = (
 CALL = "./tools/ci/ensure_tesseract_eng.ps1 -OcrPath $ocr"
 
 
+# {
+#   "責務": {"TesseractEngCheckWorkflowTests": "eng確認スクリプトの存在と、両workflowでの呼出し位置を検証する"},
+#   "フィールド": {}
+# }
 class TesseractEngCheckWorkflowTests(unittest.TestCase):
+    # {
+    #   "責務": {"test_script_exists_and_forces_one_reinstall_then_fails_loudly": "確認スクリプトが存在し、再インストール1回と失敗時throwを持つことを検証する"},
+    #   "処理": ["スクリプト本文を読む", "--list-langs確認、再インストール命令の1回出現、throwの存在を検査する"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
     def test_script_exists_and_forces_one_reinstall_then_fails_loudly(self):
         text = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("--list-langs", text)
