@@ -687,3 +687,8 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 SafetyGuardの拒否・許可をSession Journalへ相関付けた（Issue #502）
+
+- `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。
+- 追加I/Oのp50/p95は一時Journalで`check()`を2000回測った1回の参考値。JSONLのみはp50 1.156ms・p95 8.635ms、Journal付きはp50 2.257ms・p95 4.917ms（Windows、ノイズが大きい）。受入条件の一部（Recorder/DecisionTrace側の関連付け、旧JSONLの移行）は未実施。
