@@ -1,6 +1,13 @@
 ## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
 
 - `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
+## 2026-12-26 連続実行の操作間隔をProfileで解決するCadence Policyと、スケジュール待ち・critical pathの計測を追加（Issue #506）
+
+- `action_cadence.py` に、Profile（fixed・turn_based・fast_realtime・auto）から操作間隔を決める純粋な関数 `resolve_loop_interval_ms` を追加した。既定は現行と同じ1000msで、下限100ms・上限60000msの範囲に丸める。auto は計測p95が無ければ1000msへ戻す。
+- `GameSessionController.start_loop` に任意の `profile` を追加した。省略時は従来どおり `interval_ms` をそのまま使う。
+- `GameSessionController` が、予約時刻からの遅れ（スケジュール待ち）と、loop発火から次の予約までの時間（critical path）を有界の窓（200件）に記録し、p50・p95を返す（`cadence_metrics`）。時計は注入できる。
+- GUI と Headless からの Profile 選択・保存は未実装（`app.py` が行数上限を超えているため）。実ゲームでの効果は未確認。設計は `doc/design/issue-506-action-cadence.md`。
+- 試験: `tests/test_action_cadence.py`（決定的な fake clock）と既存の `tests/test_game_session.py` など。
 ## 2026-12-25 友達の発言・Player提案・Playerの採否・ホスト制御の版付き型とTTL契約を追加（Issue #536）
 
 - `friend_message.py` に、認証済みの友達の発言（`FriendMessage`）、Playerへの提案（`PlayerGoalOffer`、権限は常に `NONE`）、Playerの採否（`PlayerDisposition`）、ホスト制御（`HostControlIntent`）を追加した。Chat由来の発言からホスト制御は作れず、ゲーム内文字列の出所は拒否する。TTL・文字数・項目数・未処理件数の上限と拒否理由（`FriendMessageError.reason`）を定めた。Goal・TaskQueue・停止機構・Chat入力は変更していない。自然文の解釈、Playerの採否判断（#843）、停止タイミングの実行（#438）は未実装。[設計](design/issue-536-friend-message.md)。
@@ -710,6 +717,9 @@ Key acceptance:
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
 
+## 2026-12-25 EvidencePlanの型付き契約とCheap-first policy（Issue #551）
+
+- `evidence_plan.plan_evidence`を追加した。Vision・Decision・Verifyの需要を、予算（Frame数・判断回数・計算量・追加件数・時間）の中でcheap-firstに1件ずつ選ぶ純粋なpolicy。SafetyのBLOCKは追加を選ばずABSTAINにする。予算切れはABSTAIN・OBSERVE_MORE・STOPに分ける。実行経路（pipeline・perception・safety・ui_recognition）への接続は#552で行う。閾値は既定値で、測定値ではない。[設計](design/issue-551-evidence-plan.md)。
 ## 2026-12-25 UIカスケードのカバレッジ対応（Issue #499）
 
 - `UiDetectionPipeline.detect_batch()`の汎用検出の呼出し判定を、高信頼の既知要素が1件あれば省略する旧判定から、説明すべき領域（`required_rois`）・画面世代・説明済み外の輝度変化を見る判定へ変えた。`context`が無い時は汎用検出を呼ぶ（安全側）。判定理由`admission_reason`と画面指紋`fingerprint`を結果に追加した。既知ボタンの横に新規ダイアログがある場合の見逃しを、試験で再現・解消した。[設計](design/issue-499-coverage-cascade.md)。
