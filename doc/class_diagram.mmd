@@ -1,4 +1,15 @@
 classDiagram
+    str <|-- CadenceProfile
+    Enum <|-- CadenceProfile
+    class CadenceProfile {
+    }
+    class CadenceDecision {
+    }
+    class LoopCadenceMetrics {
+        +__init__()
+        +record()
+        +summary()
+    }
     class ExecutionResult {
     }
     Protocol <|-- LiveExecutor
@@ -1204,6 +1215,28 @@ classDiagram
     class FusionResult {
         +to_dict()
     }
+    str <|-- EvidenceNeed
+    Enum <|-- EvidenceNeed
+    class EvidenceNeed {
+    }
+    class EvidenceScope {
+        +__post_init__()
+    }
+    class EvidenceSignals {
+        +__post_init__()
+    }
+    class EvidenceOption {
+        +__post_init__()
+    }
+    class EvidenceBudget {
+        +__post_init__()
+    }
+    class EvidencePlan {
+        +to_dict()
+    }
+    class EvidencePlanResult {
+        +to_dict()
+    }
     class ExecutionHistory {
         +__init__()
         +load()
@@ -1650,6 +1683,7 @@ classDiagram
     }
     class GameSessionController {
         +__init__()
+        +cadence_metrics()
         +status()
         +snapshot()
         +is_running()
