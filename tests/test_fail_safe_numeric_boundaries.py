@@ -204,6 +204,8 @@ class FailSafeNumericBoundaryTests(unittest.TestCase):
                     store = AtomicJsonStore(Path(directory) / "lease.json")
                     store.write(
                         {
+                            "schema": "kadoka-control-lease/v2",
+                            "updated_at": 999.0,
                             "state": "active",
                             "owner_pid": 123,
                             "target_pid": 0,
@@ -216,7 +218,7 @@ class FailSafeNumericBoundaryTests(unittest.TestCase):
                     )
                     with (
                         patch(
-                            "ai_game_player.fail_safe_runtime.time.time",
+                            "ai_game_player.fail_safe_runtime.fail_safe_clock",
                             return_value=1000.0,
                         ),
                         patch(

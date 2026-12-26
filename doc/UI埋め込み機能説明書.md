@@ -4,7 +4,9 @@
 
 ## 基本方針
 
-Embeddingを1本の共通空間へ強制統合しない。`EmbeddingVector` は `lane / provider / model / version / preprocessing / dimension / confidence` を保持し、`visual`、`semantic`、将来の `interaction` 等を独立した検索空間として扱う。
+Embeddingを1本の共通空間へ強制統合しない。
+
+`EmbeddingVector` は `lane / provider / model / version / preprocessing / dimension / confidence` を保持します。`visual`、`lexical`（文字の一致）、`semantic`（意味の一致）、将来の `interaction` 等を独立した検索空間として扱います。
 
 異なる `model / version / preprocessing / dimension` のvectorはcosine比較しない。モデル交換時に旧vectorを誤比較しないことを優先する。
 
@@ -13,7 +15,7 @@ Embeddingを1本の共通空間へ強制統合しない。`EmbeddingVector` は 
 `EmbeddingProvider` が共通interfaceである。初期の外部依存なしbaselineとして以下を持つ。
 
 - `GridVisualEmbeddingProvider`: UI領域を小さなbrightness gridへ変換する軽量visual embedding。
-- `HashedTextEmbeddingProvider`: OCR/textがある場合だけ生成する決定的semantic embedding。
+- `HashedTextEmbeddingProvider`: OCR/textがある場合だけ生成する、単語のハッシュによる決定的なlexical embeddingです。文字の一致を見るだけで、意味は理解しません。
 
 これらは精度上限を決める固定モデルではない。CLIP系visual encoder、text encoder、Metric Learning済みモデル等へProvider単位で差し替えられる。
 
@@ -24,6 +26,10 @@ Provider障害は他Providerから分離し、`success / empty / skipped / disab
 ## Cache
 
 `EmbeddingCache` はprovider metadata、UI bbox、text、crop bytesからexact cache keyを作る。同一crop/modelへの再推論を避ける。pathを指定した場合はJSONへ永続化する。
+
+## 任意の検索Adapter
+
+`embedding_retrieval.py` の `EmbeddingRetrievalAdapter` は既定で無効です。能力の区分（visual / lexical / semantic）と検証状態を結果に付けます。詳細は[設計書](design/issue-494-embedding-capability.md)です。Playerの本番の流れには未接続です。
 
 ## Retrieval Memory
 

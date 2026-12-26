@@ -14,6 +14,7 @@ from ai_game_player.safety_guard import (
     EmergencyStop,
     SafetyGuard,
     SafetyGuardConfig,
+    SafetyJournalSink,
     SafetyLog,
     TargetState,
     default_emergency_stop,
@@ -84,6 +85,7 @@ class ActionExecutor:
         safety_guard: SafetyGuard | None = None,
         safety_config: SafetyGuardConfig | None = None,
         safety_log_path: Path | None = None,
+        safety_journal: SafetyJournalSink | None = None,
         emergency_stop: EmergencyStop | None = None,
         fail_safe_runtime: FailSafeRuntime | None = None,
         fail_safe_config: FailSafeConfig | None = None,
@@ -123,7 +125,7 @@ class ActionExecutor:
                 safety_config,
                 window_handle=window_handle,
                 emergency_stop=stop,
-                log=SafetyLog(safety_log_path),
+                log=SafetyLog(safety_log_path, journal=safety_journal),
             )
         self.safety_guard = safety_guard
         self.emergency_stop = safety_guard.emergency_stop
