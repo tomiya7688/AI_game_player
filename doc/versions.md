@@ -1,3 +1,6 @@
+## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
+
+- `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。
 ## 2026-12-25 整数と有理数を誤差なしで計算する純RustのKernelを追加（Issue #775の最初のスライス）
 
 - `native/math_kernel`に`compute`（`math.compute/v1`）を追加した。四則・整数べき・最小/最大/合計/積・切り詰め・比較・階乗・順列・組合せ・超幾何分布を、bit長（入出力256、途中512）と時間の上限つきで計算する。超過や不正入力は型付きエラーになる。浮動小数点・10進数・統計・行列・判断への接続は未実装。設計は[issue-775](design/issue-775-math-kernel.md)
