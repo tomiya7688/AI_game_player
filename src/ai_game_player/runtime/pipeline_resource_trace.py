@@ -7,8 +7,8 @@ from typing import Any
 
 
 # {
-#   責務: [PipelineResourceTrace: Resource TraceをPipelineのruntime log/event journalへ書く]
-#   フィールド: [_pipeline: 出力先を持つPipeline(属性は書込時に解決する)]
+#   "責務": {"PipelineResourceTrace": "Resource TraceをPipelineのruntime logかevent journalへ書く"},
+#   "フィールド": {"_pipeline": "出力先を持つPipeline（属性は書込時に解決する）"}
 # }
 class PipelineResourceTrace:
     # {
@@ -21,9 +21,10 @@ class PipelineResourceTrace:
         self._pipeline = pipeline
 
     # {
-    #   責務: [record: payload(ID・量・状態・時間・例外型名のみ)を1件記録する]
-    #   引数: [event: event名, payload: JSON化できる値]
-    #   戻り値: []
+    #   "責務": "payload（ID・量・状態・時間・例外型名のみ）を1件記録する",
+    #   "処理": ["runtime logがあれば書き、なければevent journalへ追記する"],
+    #   "引数": {"event": "event名", "payload": "JSON化できる値"},
+    #   "戻り値": []
     # }
     def record(self, event: str, payload: Mapping[str, Any]) -> None:
         runtime_log = getattr(self._pipeline, "runtime_log", None)

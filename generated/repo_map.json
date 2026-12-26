@@ -112192,7 +112192,7 @@
       "module": "ai_game_player.runtime.pipeline_resource_trace",
       "path": "src/ai_game_player/runtime/pipeline_resource_trace.py",
       "source_location": {
-        "end_line": 45,
+        "end_line": 46,
         "start_line": 1
       },
       "symbols": [
@@ -112212,7 +112212,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 45,
+            "end_line": 46,
             "start_line": 13
           }
         },
@@ -112276,8 +112276,8 @@
           "signature": "(self, event: str, payload: Mapping[str, Any]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 45,
-            "start_line": 28
+            "end_line": 46,
+            "start_line": 29
           }
         }
       ]
