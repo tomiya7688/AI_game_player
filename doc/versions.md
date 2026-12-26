@@ -1,6 +1,9 @@
 ## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
 
 - `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
+## 2026-12-25 友達の発言・Player提案・Playerの採否・ホスト制御の版付き型とTTL契約を追加（Issue #536）
+
+- `friend_message.py` に、認証済みの友達の発言（`FriendMessage`）、Playerへの提案（`PlayerGoalOffer`、権限は常に `NONE`）、Playerの採否（`PlayerDisposition`）、ホスト制御（`HostControlIntent`）を追加した。Chat由来の発言からホスト制御は作れず、ゲーム内文字列の出所は拒否する。TTL・文字数・項目数・未処理件数の上限と拒否理由（`FriendMessageError.reason`）を定めた。Goal・TaskQueue・停止機構・Chat入力は変更していない。自然文の解釈、Playerの採否判断（#843）、停止タイミングの実行（#438）は未実装。[設計](design/issue-536-friend-message.md)。
 ## 2026-12-25 Session単位のOCR融合Adapterを追加し、LiveObservationServiceで既存のOcrFusionPipelineを同じSessionで使えるようにした（Issue #492）
 
 - `live_ocr_fusion.py` に、融合modeの設定 `LiveOcrFusionConfig` と、Session（`LiveObservationService`の寿命）ごとに1回だけ組み立てる `SessionOcrFusionAdapter` を追加した。融合の計算は既存の `OcrFusionPipeline` をそのまま使う。`LiveObservationService` は `ocr_fusion_config` を `fused` にした時だけ、AnalyzerとAdapterをFrameごとに作り直さず保持し、画面の世代が変わった時に時間履歴をresetし、closeで提供元を1回だけ解放する。未指定・singleの既定の単一OCR経路は変えていない。期限超過は主系の結果だけに戻し、要素の上限超過は信頼度の高い順に切って監査に残す。`OcrFusionPipeline.fuse_results` を公開した。試験は合成のfakeとfixtureだけで、DecisionPipeline.run()までの接続と、保存先への`frame_id`の出現、下流の読み取りも確認した。合成50フレームでは、単一OCRと融合の上位1件の誤りは同じ10/50で、融合の精度改善は確認できなかった。GUI・Headless既定Sessionからの構成、実ゲーム・実OCRでの精度は未実施。[設計](design/issue-492-live-ocr-fusion.md)。
