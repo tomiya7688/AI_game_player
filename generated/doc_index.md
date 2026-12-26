@@ -124,13 +124,16 @@
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
+| [`doc/design/issue-492-live-ocr-fusion.md`](../doc/design/issue-492-live-ocr-fusion.md) | Issue 492 LiveObservationServiceの同一Sessionで既存OcrFusionPipelineを使うLiveOcrFusionAdapter | 通常のLiveObservationService.capture_observation()は、Frameごとにocr_factory()とanalyzer_factory()を呼び、OCRとAn… | #9（Closed残件）、#70 | 2026-12-25 |
 | [`doc/design/issue-494-embedding-capability.md`](../doc/design/issue-494-embedding-capability.md) | Issue 494: 埋め込みの能力の正しい宣言と、任意の検索Adapter | 人間に近さの判定基準のうち「結果から学ぶ」の前提になります。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
+| [`doc/design/issue-498-composition-resolver.md`](../doc/design/issue-498-composition-resolver.md) | Issue 498: CompositionResolverを実Session生成へ接続する | 実Sessionの判断Providerを、固定の名前辞書ではなく、登録したCapability ManifestとCompositionResolverから選びます。 | #220 | 2026-12-26 |
 | [`doc/design/issue-499-coverage-cascade.md`](../doc/design/issue-499-coverage-cascade.md) | Issue 499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定） | detect_batch() の旧判定は次の1行だった。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
 | [`doc/design/issue-509-terminal-text.md`](../doc/design/issue-509-terminal-text.md) | Issue 509 TerminalText の部分一致による誤判定の防止 | - | - | - |
 | [`doc/design/issue-525-decision-provider-contract.md`](../doc/design/issue-525-decision-provider-contract.md) | Issue 525 非LLMを含む型付きcandidate Decision Providerの契約と境界検証 | 利用者の操作はありません。 | #417。関連: #447、#522、#866（D7 Provider APIへの載せ方）、#161（Router。未実装）、#162（Background。未実装）。 | 2026-12-25 |
 | [`doc/design/issue-526-provider-wiring.md`](../doc/design/issue-526-provider-wiring.md) | Issue 526 Fake Decision Model AdapterのGamePlayerEngine・Verifierへの実配線 | Adapterは既存のchoose_contextの形を持ちます。 | #417。関連: #525（契約）、#447・#522（Inference API v2。未実装）。さらに、#441（Provider Registry。未実装）、#161（Realtime Router。未実装）、#162（Background経路。未実装）。 | 2026-12-26 |
+| [`doc/design/issue-536-friend-message.md`](../doc/design/issue-536-friend-message.md) | Issue 536 友達の発言・Player提案・ホスト制御の版付き型とTTL契約 | 友達が隣から「止まって」と言っても、賢者ミスク本人が遊びを止めるかどうかを決めます。 | - | - |
 | [`doc/design/issue-540-method-quality.md`](../doc/design/issue-540-method-quality.md) | Issue 540 Outcome由来の手法品質と校正不確実性の増分推定 | 手法（認識・評価・判断の手法）の「判断の質」を、実行中に得られる証拠から増分に推定します。 | #409 | 2026-12-25 |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
@@ -259,6 +262,8 @@
 | [`doc/verification/issue-526-adapter-cost.md`](../doc/verification/issue-526-adapter-cost.md) | Decision Provider Adapterの処理時間（526） | 固定値のFakeを使うと、Adapterの1回の判断は、候補256件でも中央値が約0.12ミリ秒、95パーセンタイルが約0.25ミリ秒でした。 | - | - |
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
+| [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
+| [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |
 | [`doc/キャプチャ観測Source機能説明書.md`](../doc/キャプチャ観測Source機能説明書.md) | キャプチャ観測Source | CapturedObservationSource はFrameCaptureとFrameAnalyzerを接続し、実画面のBGRAフレームを ScreenObservation へ変換する。 | - | - |
 | [`doc/コア判断ループ機能説明書.md`](../doc/コア判断ループ機能説明書.md) | (題名なし) | - | - | - |
