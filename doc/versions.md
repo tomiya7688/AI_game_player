@@ -1,6 +1,10 @@
 ## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
 
 - `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
+## 2026-12-26 型付きDecision Providerを既存Engineへ接続する参照Adapterを追加（Issue #526）
+
+- `decision_provider_adapter.py`の`DecisionProviderAdapter`を`GamePlayerEngine`の`provider`引数へ渡すと、許可候補だけの要求でProviderを呼び、VerifierとSafetyの境界を通った場合だけ判断が確定する。無効・期限超過・Provider失敗は非操作の保留、候補外は契約エラーにする。確率と応答時間は`journal_result_recorder`でSession Journalへ記録できる。試験は固定値のFakeだけで、実モデル、Registry（#441）、Router（#161）、Background（#162）、設定での選択は未実装。[設計](design/issue-526-provider-wiring.md)。
+
 ## 2026-12-25 通常9×9将棋の独立審判（合法手・千日手・持将棋・時計・棋譜の再生）を追加（Issue #737）
 
 - `tools/test_games/referees/shogi_referee.py` に、`python-shogi==1.1.1`を再利用する独立審判を追加した。打ち歩詰めは審判が独立に判定し、反則・時間切れ・投了の負け、通常の千日手の先後交代の指し直し（上限3回で未解決）、連続王手の負け、持将棋の24点法、入玉宣言の未解決、障害の`INFRA_INVALID`、棋譜の再生と署名照合、1行1JSONの別プロセス利用を持つ。日本将棋連盟の公式原文との照合、入玉宣言の条件、GUIとの接続は未実装のため、Issueは開いたままにする。[設計](design/issue-737-shogi-referee.md)。
