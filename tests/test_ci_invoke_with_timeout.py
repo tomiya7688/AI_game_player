@@ -70,23 +70,32 @@ class CiInvokeWithTimeoutTests(unittest.TestCase):
         self.assertNotIn("試行 2/2", result.stdout)
 
     # {
-    #   "責務": {"test_timeout_is_killed_retried_once_and_fails_loudly": "上限を超えたコマンドが止められ、1回だけ再試行されて失敗することを検証する"},
-    #   "処理": ["60秒眠る偽コマンドを上限1秒・再試行1回で実行する", "終了コード1、2回の試行、原因の表示、短時間で終わることを確かめる"],
+    #   "責務": {"test_timeout_is_killed_without_retry_and_fails_loudly": "上限を超えたコマンドが止められ、再試行されずに失敗することを検証する"},
+    #   "処理": ["起動のたびに記録ファイルへ1行追記してから60秒眠る偽コマンドを、上限1秒・再試行1回で実行する", "記録が1行だけであること（起動1回）、終了コード1、再試行しない旨、短時間で終わることを確かめる"],
     #   "引数": {"self": "unittest のテストケース"},
     #   "戻り値": []
     # }
-    def test_timeout_is_killed_retried_once_and_fails_loudly(self):
-        started = time.monotonic()
-        result = run_wrapper(
-            ["-c", "import time; time.sleep(60)"], timeout_sec=1, retries=1
-        )
-        elapsed = time.monotonic() - started
+    def test_timeout_is_killed_without_retry_and_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            launches = Path(tmp) / "launches.txt"
+            code = (
+                "import pathlib,sys,time; "
+                "pathlib.Path(sys.argv[1]).open('a', encoding='utf-8').write('launch\\n'); "
+                "time.sleep(60)"
+            )
+            started = time.monotonic()
+            result = run_wrapper(["-c", code, str(launches)], timeout_sec=1, retries=1)
+            elapsed = time.monotonic() - started
+            # 起動回数は決定論的に1回だけであることを、記録ファイルの行数で確かめる。
+            launched_count = launches.read_text(encoding="utf-8").count("launch")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(1, launched_count, "上限超過後に再起動されています")
         self.assertIn("試行 1/2", result.stdout)
-        self.assertIn("試行 2/2", result.stdout)
-        self.assertNotIn("試行 3/3", result.stdout)
+        self.assertNotIn("試行 2/2", result.stdout)
         self.assertIn("上限 1 秒を超えた", result.stdout)
-        self.assertIn("::error::[fake] 2 回の試行がすべて失敗", result.stderr)
+        self.assertIn("止めました", result.stdout)
+        self.assertIn("再試行せず終了します", result.stderr)
+        self.assertIn("::error::[fake] 試行 1/2 で失敗しました", result.stderr)
         self.assertLess(elapsed, 60, "上限超過のプロセスが止められていません")
 
     # {
@@ -104,26 +113,26 @@ class CiInvokeWithTimeoutTests(unittest.TestCase):
         self.assertIn("終了コード 3", result.stderr)
 
     # {
-    #   "責務": {"test_retry_can_succeed_after_timeout": "1回目だけ超過し2回目で成功する場合に、全体が成功することを検証する"},
-    #   "処理": ["初回は目印ファイルを作って眠り、2回目は目印を見て即終了0する偽コマンドを使う", "終了コード0と2回目の成功を確かめる"],
+    #   "責務": {"test_nonzero_exit_then_success_is_retried": "非0終了の後の2回目で成功する場合に、全体が成功することを検証する"},
+    #   "処理": ["初回は目印ファイルを作って終了コード9、2回目は目印を見て終了コード0で終わる偽コマンドを使う", "終了コード0と2回目の成功を確かめる"],
     #   "引数": {"self": "unittest のテストケース"},
     #   "戻り値": []
     # }
-    def test_retry_can_succeed_after_timeout(self):
+    def test_nonzero_exit_then_success_is_retried(self):
         with tempfile.TemporaryDirectory() as tmp:
             flag = str(Path(tmp) / "flag.txt")
             code = (
-                "import os,sys,time; p=sys.argv[1]; exists=os.path.exists(p); "
-                "open(p,'a').close(); time.sleep(0 if exists else 60); sys.exit(0 if exists else 9)"
+                "import os,sys; p=sys.argv[1]; exists=os.path.exists(p); "
+                "open(p,'a').close(); sys.exit(0 if exists else 9)"
             )
-            result = run_wrapper(["-c", code, flag], timeout_sec=2, retries=1)
+            result = run_wrapper(["-c", code, flag], timeout_sec=30, retries=1)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("試行 2/2", result.stdout)
         self.assertIn("成功しました（試行 2/2）", result.stdout)
 
     # {
-    #   "責務": {"test_unconfirmed_stop_fails_without_retry_and_reports_leftover": "停止を確認できない超過は再試行せず、残存の旨を出して非0で終わることを検証する"},
-    #   "処理": ["停止失敗の試験用環境変数を立てる", "8秒眠る偽コマンドを上限1秒・再試行1回で実行する", "停止命令が出ないため停止未確認になり、試行2回目が無く、残存の旨が標準エラーに出ることを確かめる"],
+    #   "責務": {"test_unconfirmed_stop_fails_without_retry_and_reports_leftover": "停止を確認できない超過は再試行せず、停止未確認の旨を出して非0で終わることを検証する"},
+    #   "処理": ["停止失敗の試験用環境変数を立てる", "8秒眠る偽コマンドを上限1秒・再試行1回で実行する", "停止命令が出ないため停止未確認になり、試行2回目が無く、停止未確認と再試行しない旨が標準エラーに出ることを確かめる"],
     #   "引数": {"self": "unittest のテストケース"},
     #   "戻り値": []
     # }
@@ -138,7 +147,7 @@ class CiInvokeWithTimeoutTests(unittest.TestCase):
         self.assertIn("試行 1/2", result.stdout)
         self.assertNotIn("試行 2/2", result.stdout)
         self.assertIn("停止を確認できませんでした", result.stderr)
-        self.assertIn("残存", result.stderr)
+        self.assertIn("再試行せず終了します", result.stderr)
         self.assertIn("停止を確認できませんでした", result.stdout)
         self.assertNotIn("止めました", result.stdout)
 

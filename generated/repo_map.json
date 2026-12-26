@@ -198546,7 +198546,7 @@
       "module": "tests.test_ci_invoke_with_timeout",
       "path": "tests/test_ci_invoke_with_timeout.py",
       "source_location": {
-        "end_line": 198,
+        "end_line": 207,
         "start_line": 1
       },
       "symbols": [
@@ -198634,7 +198634,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 194,
+            "end_line": 203,
             "start_line": 59
           }
         },
@@ -198666,7 +198666,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_timeout_is_killed_retried_once_and_fails_loudly",
+          "name": "test_timeout_is_killed_without_retry_and_fails_loudly",
           "parameters": [
             {
               "annotation": null,
@@ -198675,12 +198675,12 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CiInvokeWithTimeoutTests.test_timeout_is_killed_retried_once_and_fails_loudly",
+          "qualified_name": "CiInvokeWithTimeoutTests.test_timeout_is_killed_without_retry_and_fails_loudly",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 90,
+            "end_line": 99,
             "start_line": 78
           }
         },
@@ -198703,8 +198703,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 104,
-            "start_line": 98
+            "end_line": 113,
+            "start_line": 107
           }
         },
         {
@@ -198712,7 +198712,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_retry_can_succeed_after_timeout",
+          "name": "test_nonzero_exit_then_success_is_retried",
           "parameters": [
             {
               "annotation": null,
@@ -198721,13 +198721,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "CiInvokeWithTimeoutTests.test_retry_can_succeed_after_timeout",
+          "qualified_name": "CiInvokeWithTimeoutTests.test_nonzero_exit_then_success_is_retried",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 122,
-            "start_line": 112
+            "end_line": 131,
+            "start_line": 121
           }
         },
         {
@@ -198749,8 +198749,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 143,
-            "start_line": 130
+            "end_line": 152,
+            "start_line": 139
           }
         },
         {
@@ -198772,8 +198772,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 151
+            "end_line": 168,
+            "start_line": 160
           }
         },
         {
@@ -198795,8 +198795,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 167
+            "end_line": 203,
+            "start_line": 176
           }
         }
       ]

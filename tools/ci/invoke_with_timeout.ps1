@@ -1,5 +1,8 @@
-# Issue #1169: 停止しうる外部コマンドに上限時間を付け、超過または失敗時に1回だけ再試行する。
+# Issue #1169: 停止しうる外部コマンドに上限時間を付け、自分で非0終了した時だけ1回再試行する。
 # 上限を超えたプロセス木（子プロセスを含む）は止め、試行の結果を標準出力に残す。
+# 再試行は、コマンドが自分で終了して非0を返した場合だけ行う（Issue #1169 の決定）。
+# 上限超過（停止できたかどうかを問わない）と起動失敗は再試行せず、非0で終了する。
+# 停止を確認できなかった場合、残存プロセスと並行して再実行しないためである。
 # 全試行が失敗した時は原因（タイムアウトか終了コード）を含むエラーを標準エラーへ出して終了する。
 #
 # 引数:
@@ -7,11 +10,12 @@
 #   -FilePath      実行ファイル（必須。例: choco、python）
 #   -ArgumentList  引数の配列（既定 空）
 #   -TimeoutSec    1試行の上限秒（既定 240）
-#   -Retries       超過・失敗後の再試行回数（既定 1。合計試行回数は 1 + Retries）
+#   -Retries       コマンドが自分で非0終了した後の再試行回数（既定 1。合計試行回数は 1 + Retries）
+#                  上限超過・起動失敗の後は、Retries の値にかかわらず再試行しない。
 #
 # 終了コード:
-#   0 = いずれかの試行が終了コード0で終わった
-#   1 = 全試行が失敗した（タイムアウト・起動失敗・非0終了のいずれか）
+#   0 = 試行が終了コード0で終わった
+#   1 = 失敗した（上限超過・起動失敗・再試行後も非0終了のいずれか）
 
 param(
     [Parameter(Mandatory = $true)]
@@ -177,9 +181,11 @@ for ($attempt = 1; $attempt -le $attempts; $attempt++) {
     }
     $reason = Get-FailureReason -Result $result -TimeoutSec $TimeoutSec
     Write-Host "[$Name] 試行 $attempt/$attempts は失敗: $reason"
-    # 停止を確認できなければ、残存したプロセスと重なる再試行をせず、残存の旨を出して終える。
-    if ($result.Status -eq "timeout" -and -not $result.StopConfirmed) {
-        [Console]::Error.WriteLine("::error::[$Name] 上限超過後にプロセス木の停止を確認できませんでした（PID $($result.ProcessId)、$($result.Detail)）。プロセスが残存している可能性があるため再試行せず終了します。")
+    # 上限超過・起動失敗は、停止の成否にかかわらず再試行しない。
+    # 超過したプロセスが残っている可能性があり、再試行すると並行実行になるため。
+    if ($result.Status -ne "exited") {
+        $detail = if ($result.Status -eq "timeout") { "（PID $($result.ProcessId)、停止確認: $($result.StopConfirmed)、$($result.Detail)）" } else { "（$($result.Detail)）" }
+        [Console]::Error.WriteLine("::error::[$Name] 試行 $attempt/$attempts で失敗しました: $reason $detail。上限超過・起動失敗のため再試行せず終了します。")
         exit 1
     }
 }
