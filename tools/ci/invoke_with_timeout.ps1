@@ -25,7 +25,88 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# 処理: 1回の試行として外部プロセスを起動し、上限秒まで待つ。上限を超えたらプロセス木を止める。
+# 処理: プロセス一覧（PID・親PID・開始時刻）を取得する。取得できなければ例外にする。
+# 引数: なし
+# 戻り値: [pscustomobject[]] Id・ParentId・Started
+function Get-ProcessTable {
+    # 試験用の列挙失敗の再現: 運用では設定しない。
+    if ($env:CI_INVOKE_WITH_TIMEOUT_TEST_ENUM_FAILURE -eq "1") {
+        throw "試験用の列挙失敗"
+    }
+    if ($IsWindows) {
+        return @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, CreationDate -OperationTimeoutSec 30 |
+            Where-Object { $_.CreationDate } |
+            ForEach-Object { [pscustomobject]@{ Id = [int]$_.ProcessId; ParentId = [int]$_.ParentProcessId; Started = $_.CreationDate } })
+    }
+    return @(Get-Process | ForEach-Object {
+            # 列挙中に終了したプロセスは読めないため除く。
+            try { [pscustomobject]@{ Id = $_.Id; ParentId = [int]$_.Parent.Id; Started = $_.StartTime } } catch { }
+        })
+}
+
+# 処理: 既知のプロセスを親に持つプロセスを、増えなくなるまで既知の集合へ加える。PIDの再利用は開始時刻で除く。
+# 引数:
+#   $Known = PIDから開始時刻への表（呼出し先で追記する）
+# 戻り値: なし
+function Add-Descendant {
+    param([hashtable]$Known)
+    $table = Get-ProcessTable
+    do {
+        $added = $false
+        foreach ($row in $table) {
+            if (-not $Known.ContainsKey($row.Id) -and $Known.ContainsKey($row.ParentId) -and $row.Started -ge $Known[$row.ParentId].AddSeconds(-1)) {
+                $Known[$row.Id] = $row.Started
+                $added = $true
+            }
+        }
+    } while ($added)
+}
+
+# 処理: プロセス木を止め、親と記録済みの子孫がすべて消えたことを最大10秒確かめる。
+# 引数:
+#   $Process = 起動した親プロセス
+#   $Known = 待機中に記録したPIDから開始時刻への表
+# 戻り値: [pscustomobject] Confirmed（全て消えたか）と Detail（未確認の理由）
+function Stop-ProcessTree {
+    param([System.Diagnostics.Process]$Process, [hashtable]$Known)
+    # 試験用の停止失敗の再現: 停止命令を出さない。運用では設定しない。
+    if ($env:CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE -eq "1") {
+        return [pscustomobject]@{ Confirmed = $false; Detail = "試験用の停止失敗（停止命令を出していません）" }
+    }
+    $killError = ""
+    $enumError = ""
+    # 親が生きているうちに子孫を記録してから止める。
+    try { Add-Descendant -Known $Known } catch { $enumError = $_.Exception.Message }
+    try { $Process.Kill($true) } catch { $killError = "停止命令が例外になりました: $($_.Exception.Message)" }
+    if ($enumError) {
+        return [pscustomobject]@{ Confirmed = $false; Detail = "子孫を列挙できませんでした: $enumError $killError" }
+    }
+    $deadline = (Get-Date).AddSeconds(10)
+    while ($true) {
+        try {
+            Add-Descendant -Known $Known
+            $survivors = @(Get-ProcessTable | Where-Object {
+                    $_.Id -ne $Process.Id -and $Known.ContainsKey($_.Id) -and [math]::Abs(($_.Started - $Known[$_.Id]).TotalSeconds) -lt 1
+                } | ForEach-Object { $_.Id })
+        }
+        catch {
+            return [pscustomobject]@{ Confirmed = $false; Detail = "子孫を列挙できませんでした: $($_.Exception.Message) $killError" }
+        }
+        if ($Process.HasExited -and $survivors.Count -eq 0) {
+            return [pscustomobject]@{ Confirmed = $true; Detail = "" }
+        }
+        if ((Get-Date) -ge $deadline) {
+            return [pscustomobject]@{ Confirmed = $false; Detail = "停止命令の後も終了を確認できませんでした（残存の子孫PID: $($survivors -join ',')） $killError" }
+        }
+        # 親が先に終了して木から外れた子孫は、記録済みのPIDを指定して止める。
+        foreach ($id in $survivors) {
+            Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
+# 処理: 1回の試行として外部プロセスを起動し、子孫を記録しながら上限秒まで待つ。上限を超えたらプロセス木を止める。
 # 引数:
 #   $FilePath = 実行ファイル
 #   $ArgumentList = 引数の配列
@@ -37,6 +118,7 @@ function Invoke-OneAttempt {
         [string[]]$ArgumentList,
         [int]$TimeoutSec
     )
+    $launched = Get-Date
     try {
         $psi = [System.Diagnostics.ProcessStartInfo]::new()
         $psi.FileName = $FilePath
@@ -52,27 +134,19 @@ function Invoke-OneAttempt {
     if ($null -eq $process) {
         return [pscustomobject]@{ Status = "start-failed"; ExitCode = -1; Detail = "プロセスを作成できませんでした" }
     }
-    if (-not $process.WaitForExit($TimeoutSec * 1000)) {
-        # 子プロセス（インストーラ等）も含めて止める。停止を確認できたかを StopConfirmed に残す。
-        # 試験用の停止失敗の再現: 環境変数 CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE=1 のとき、停止命令を出さずに例外にする。
-        $stopConfirmed = $false
-        $detail = ""
-        try {
-            if ($env:CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE -eq "1") {
-                throw "試験用の停止失敗（停止命令を出していません）"
-            }
-            $process.Kill($true)
-            $stopConfirmed = $process.WaitForExit(10000)
-            if (-not $stopConfirmed) {
-                $detail = "停止命令の後も終了を確認できませんでした"
-            }
-        }
-        catch {
-            # 既に終了していた場合は停止済みとみなす。それ以外は停止未確認。
-            $stopConfirmed = $process.HasExited
-            $detail = "停止命令が例外になりました: $($_.Exception.Message)"
-        }
-        return [pscustomobject]@{ Status = "timeout"; ExitCode = -1; Detail = $detail; StopConfirmed = $stopConfirmed; ProcessId = $process.Id }
+    # 中間の親が先に終了しても子孫を見失わないよう、待機中も2秒ごとに記録する。
+    $known = @{ $process.Id = $launched }
+    $deadline = $launched.AddSeconds($TimeoutSec)
+    while (($remaining = ($deadline - (Get-Date)).TotalMilliseconds) -gt 0) {
+        if ($process.WaitForExit([int][math]::Min(2000, [math]::Ceiling($remaining)))) { break }
+        # 上限に達したら列挙で判定を遅らせない（停止処理が改めて列挙する）。
+        if ((Get-Date) -ge $deadline) { break }
+        # ここでの列挙失敗は、超過時の停止確認で改めて判定する。
+        try { Add-Descendant -Known $known } catch { }
+    }
+    if (-not $process.HasExited) {
+        $stop = Stop-ProcessTree -Process $process -Known $known
+        return [pscustomobject]@{ Status = "timeout"; ExitCode = -1; Detail = $stop.Detail; StopConfirmed = $stop.Confirmed; ProcessId = $process.Id }
     }
     return [pscustomobject]@{ Status = "exited"; ExitCode = $process.ExitCode; Detail = "" }
 }
@@ -83,7 +157,10 @@ function Invoke-OneAttempt {
 function Get-FailureReason {
     param([pscustomobject]$Result, [int]$TimeoutSec)
     switch ($Result.Status) {
-        "timeout" { return "上限 $TimeoutSec 秒を超えたため、プロセスを止めました" }
+        "timeout" {
+            if ($Result.StopConfirmed) { return "上限 $TimeoutSec 秒を超えたため、プロセス木を止めました" }
+            return "上限 $TimeoutSec 秒を超え、プロセス木の停止を確認できませんでした"
+        }
         "start-failed" { return "起動できませんでした: $($Result.Detail)" }
         default { return "終了コード $($Result.ExitCode)" }
     }

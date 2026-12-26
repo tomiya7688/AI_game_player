@@ -1,75 +1,89 @@
-# Issue #1169: Windows比較jobのOCRインストール停止を上限時間つきで打ち切る
+# Issue #1169: Windows比較jobのOCRインストール停止を防ぐ
 
 ## 要約
 
-- 目的: Windows比較jobで `choco install tesseract --force` が止まり、job が `timeout-minutes: 20` で取り消される問題を、原因の分かる失敗に変える。
-- 状態: 実装・試験済み。CIでの再実行による最終確認は、PRのCIで行う。
+- 目的: Windows比較jobで `choco install tesseract --force` が止まる問題をなくし、失敗する時は原因の分かる失敗にする。
+- 状態: 実装済み。偽のコマンドによる試験は通過。実機のeng欠落時の回復は未観測。
 - 最終確認日: 2026-12-27
-- 関連: Issue #1169、Issue #1166（eng確認）、`tools/ci/ensure_tesseract_eng.ps1`、`tools/ci/invoke_with_timeout.ps1`
+- 関連: Issue #1169、Issue #1166（eng確認）、PR #1170、`tools/ci/ensure_tesseract_eng.ps1`、`tools/ci/invoke_with_timeout.ps1`
 
 ## 1. 現象と調査（ジョブログの確認）
 
-対象は check-run 160765658944（language-ci.yml の Windows planning comparison、seed 479）。`gh api repos/tomiya7688/AI_game_player/actions/jobs/160765658944/logs` の内容は次のとおりです。
+最初の現象は check-run 160765658944（seed 479）です。`--force` の再インストールが「Installing 64-bit tesseract...」の後で止まり、job の上限20分で取り消されました。
 
-| 時刻（UTC） | 出来事 |
+PR #1170 の job 160791369039（seed 481）では、上限240秒の打ち切りと再試行を入れても回復しませんでした。
+
+| 時刻（UTC、2026-12-26） | 出来事 |
 | --- | --- |
-| 19:38:55 | step 開始。`python -m pip install -e ".[ocr,browser-validation]" psutil==7.1.0` |
-| 19:39:04 | pip は成功（数秒で完了） |
-| 19:39:08〜19:39:23 | 1回目の `choco install tesseract --no-progress --yes` は成功（v5.5.3.20260724） |
-| 19:39:23 | `ensure_tesseract_eng.ps1` が eng 無しを検出し、`choco install tesseract --force` を1回実行 |
-| 19:39:30 | 「Installing 64-bit tesseract...」の後、ログが途絶える |
-| 19:58:41 | job の timeout（20分）で `The operation was canceled.` |
+| 20:31:58〜20:32:13 | 初回の `choco install tesseract`（v5.5.3.20260724）が成功 |
+| 20:32:13 | eng 無しと判定し `--force` を開始 |
+| 20:32:19〜20:36:13 | インストーラが停止し、240秒で打ち切り |
+| 20:36:13〜20:40:13 | 再試行も同じ場所で停止し、job が失敗 |
 
-後処理では、残っていた `tesseract-ocr-w64-setup-5.5.3.20260724` と `tesseract-uninstall` のプロセスが見つかりました。
+確認できたことは次のとおりです。
 
-**結論**: 止まったコマンドは、eng確認後の `choco install tesseract --force`（tesseract インストーラの実行中）です。pip と1回目の choco は正常終了しています。インストーラが止まった理由（旧版の削除、確認待ちなど）は、ログからは特定できません。上限時間で止め、再試行で回復するかを確認する方針にしました。
+- `--force` の再インストールは、2回とも同じ場所で止まりました。上限と再試行では回復しません。
+- 同じ run の seed 479 と 480 は、同じ版・同じ runner image で eng の確認を通過しました。欠落は間欠的です。
+- `--list-langs` は終了コード0で、`eng` の行がありませんでした（非0なら別のエラーになります）。
+
+確認できていないことは次のとおりです。
+
+- `--list-langs` の出力、tessdata の中身、`TESSDATA_PREFIX`。当時のスクリプトは何も出力していません。
+- eng が欠けた原因（インストーラの取りこぼし、場所の違いなど）。
+- `--force` のインストーラが止まる理由。旧版の削除や確認待ちは推定です。
 
 ## 2. 目的と範囲
 
-- 目的: 停止しうる `choco install tesseract`（初回と `--force` の再インストール）に上限時間を付け、超過時はプロセス木を止めて1回だけ再試行する。全試行が失敗したら、タイムアウトか終了コードを含むエラーで終える。
-- 範囲: `tools/ci/` の新スクリプト、`tools/ci/ensure_tesseract_eng.ps1`、`language-ci.yml` と `windows-long-comparison.yml` の該当 step、試験。
-- 対象外: pip の呼出し（ログで6秒で完了しており、停止していないため）。job の `timeout-minutes` の変更（延長しない）。検査の中身の変更。
+- 目的: 停止する再インストールに頼らず eng を使える状態にする。停止しうるコマンドには上限時間を付ける。
+- 範囲: `tools/ci/` の2スクリプト、`language-ci.yml` と `windows-long-comparison.yml` の該当 step、試験。
+- 対象外: pip の呼出し、job の `timeout-minutes`、OCR の検査内容。
 
 ## 3. 構成
 
-- `tools/ci/invoke_with_timeout.ps1`: 上限時間つきの実行ラッパー。引数は `-Name`、`-FilePath`、`-ArgumentList`、`-TimeoutSec`（既定240）、`-Retries`（既定1）。
-- `tools/ci/ensure_tesseract_eng.ps1`: `--force` の再インストールをラッパー経由で実行する（上限240秒、再試行1回）。eng 判定は変えない。
-- 両 workflow: 初回の `choco install tesseract` をラッパー経由にする（上限240秒、再試行1回）。その直後の eng 確認の呼出し位置は変えない。
-- 試験: `tests/test_ci_invoke_with_timeout.py`（偽のコマンドを使う）、`tests/test_tesseract_eng_check_workflow.py`（呼出し形の検査を新しい形に更新）。
+- `tools/ci/ensure_tesseract_eng.ps1`: eng が無い時は固定版の `eng.traineddata` を配置する。
+  - 取得元: `tesseract-ocr/tessdata_fast` の commit `923915d4ced2a7235221788285785a29c4a42d4a`。
+  - SHA256: `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`（4,113,088バイト）。
+- `tools/ci/invoke_with_timeout.ps1`: 上限時間つきの実行ラッパー。初回の choco（上限240秒）と eng の取得（上限150秒）に使う。どちらも再試行は1回。
+- 試験: `tests/test_ci_invoke_with_timeout.py`、`tests/test_tesseract_eng_check_workflow.py`。
+
+採用しなかった案は次のとおりです。
+
+- `--force` の上限延長: 停止しているため、延長しても終わらない見込みです。
+- `choco uninstall` の後の再導入: 同じインストーラとアンインストーラを使うため、停止の危険が残ります。
 
 ## 4. 処理の流れ
 
-1. ラッパーが、試行番号と上限秒を標準出力に出して、外部コマンドを起動する。
-2. 上限内に終了し、終了コードが0なら成功として0で終える。
-3. 上限を超えたら、プロセス木を `Process.Kill($true)` で止め、10秒まで終了を待つ。非0で終了した場合は、その終了コードを原因として残す。
-4. 停止命令が例外になった、または停止後も終了を確認できなかった場合は、`timeout` として記録し、停止未確認（`StopConfirmed = false`）とする。例外のうちプロセスが既に終了していた場合は停止済みとみなす。
-5. 停止未確認なら、再試行せず `::error::` で PID と理由（残存の可能性）を出して終了コード1で終える。残存プロセスと重なる再試行を防ぐためである。
-6. 停止を確認できた超過・非0終了は、試行回数が残っていれば同じコマンドを再試行する（合計は最大2回）。
-7. 全試行が失敗したら、`::error::` の原因付きメッセージを標準エラーに出し、終了コード1で終える。
+### eng の確認
 
-試験用の停止失敗の再現: 環境変数 `CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE=1` のとき、停止命令を出さずに例外にする。運用では設定しない。
+1. `--list-langs` に `eng` の行があれば成功です。
+2. 無ければ、出力、`TESSDATA_PREFIX`、tessdata の場所とファイル一覧を出力します。場所は出力の見出し行を優先します。
+3. 固定版を一時ディレクトリへ取得し、SHA256 が一致した時だけ tessdata へ配置します。
+4. もう一度 `--list-langs` を確認し、`eng` が無ければ失敗します。
+
+### 上限時間つきの実行
+
+1. コマンドを起動し、待機中は2秒ごとに子孫の PID と開始時刻を記録します。
+2. 終了コード0なら成功です。
+3. 上限を超えたら子孫を列挙してから `Process.Kill($true)` で止め、親と子孫がすべて消えたことを最大10秒確かめます。
+4. 列挙に失敗した場合や残存がある場合は停止未確認とし、再試行せず終了コード1で終えます。
+5. 停止を確認できた超過と非0終了は、1回だけ再試行します。
+
+試験用の環境変数 `CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE` と `CI_INVOKE_WITH_TIMEOUT_TEST_ENUM_FAILURE` は、停止失敗と列挙失敗を再現します。運用では設定しません。
 
 ## 5. 時間予算
 
-- choco の最悪ケースは、初回 2×240秒 と `--force` 2×240秒で、合計960秒（16分）。
-- job の上限は20分のままで、pip（通常6秒）と checkout・setup の時間を含めても、通常の失敗経路で上限を超えないようにした。
-- pip 側は上限を付けていない。pip が止まる事例は今回のログにないため。
+- 初回の choco は最悪 2×240秒、eng の取得は最悪 2×150秒で、合計780秒（13分）です。
+- job の上限20分は変えません。
 
 ## 6. テスト
 
-`tests/test_ci_invoke_with_timeout.py`（pwsh が無い環境では省略）:
+すべてネットワークを使いません。pwsh が無い環境では実行の試験を省略します。
 
-- 終了コード0の偽コマンドは1回で成功する。
-- 60秒眠る偽コマンドは、上限1秒で止まり、2回試行して終了コード1で失敗する（経過時間は60秒未満）。
-- 終了コード3の偽コマンドは、再試行の後に「終了コード 3」を原因として残す。
-- 1回目だけ超過し、2回目で成功する場合は全体が成功する。
-- 停止を確認できない超過（試験用の環境変数で停止命令を出さない）は、再試行せず残存の旨を出して終了コード1になる。
-
-すべて偽のコマンドを使い、ネットワークは使いません。
+- ラッパー: 成功、超過、非0終了、再試行での成功、停止失敗、列挙失敗、中間の親が終了した孫の停止。
+- eng 確認: 偽の tesseract と `file://` の取得元を使い、一致時の配置と、不一致時の非配置を確かめます。
 
 ## 7. 制約と未決事項
 
-- インストーラが止まった根本原因は未特定です。上限と再試行で、CIが無限に止まらないことを保証します。
-- 孤立した子プロセス（親が先に終了したインストーラ）は、`Kill($true)` の木をたどれないことがあります。その場合は後処理に任せます。
-- PRのCIでの実際の再現・回復は、次回のCI実行で確認します。
-- 既存のOCR導入の代替手段（インストーラの静音化など）は採用していません。
+- 2秒の記録間隔より短命な中間プロセスの子は、追跡できない場合があります。完全な保証には Job Object が必要です。
+- `tessdata_fast` の固定版が、インストーラ同梱の eng と同一かは未確認です。配置は欠落時だけです。
+- 実機で欠落が起きた時の回復は未観測です。次に起きた時は、出力した状態から原因を確認します。

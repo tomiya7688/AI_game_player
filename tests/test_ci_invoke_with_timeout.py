@@ -11,7 +11,8 @@ from pathlib import Path
 # 偽のコマンド（Python の sleep と sys.exit）だけを使い、ネットワークは使わない。
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "ci" / "invoke_with_timeout.ps1"
-PWSH = shutil.which("pwsh") or shutil.which("powershell")
+# ラッパーは PowerShell 7 の API を使うため、5.1（powershell）では代替しない。
+PWSH = shutil.which("pwsh")
 
 
 # {
@@ -122,13 +123,13 @@ class CiInvokeWithTimeoutTests(unittest.TestCase):
 
     # {
     #   "責務": {"test_unconfirmed_stop_fails_without_retry_and_reports_leftover": "停止を確認できない超過は再試行せず、残存の旨を出して非0で終わることを検証する"},
-    #   "処理": ["停止失敗の試験用環境変数を立てる", "3秒眠る偽コマンドを上限1秒・再試行1回で実行する", "停止命令が出ないため停止未確認になり、試行2回目が無く、残存の旨が標準エラーに出ることを確かめる"],
+    #   "処理": ["停止失敗の試験用環境変数を立てる", "8秒眠る偽コマンドを上限1秒・再試行1回で実行する", "停止命令が出ないため停止未確認になり、試行2回目が無く、残存の旨が標準エラーに出ることを確かめる"],
     #   "引数": {"self": "unittest のテストケース"},
     #   "戻り値": []
     # }
     def test_unconfirmed_stop_fails_without_retry_and_reports_leftover(self):
         result = run_wrapper(
-            ["-c", "import time; time.sleep(3)"],
+            ["-c", "import time; time.sleep(8)"],
             timeout_sec=1,
             retries=1,
             extra_env={"CI_INVOKE_WITH_TIMEOUT_TEST_STOP_FAILURE": "1"},
@@ -138,6 +139,59 @@ class CiInvokeWithTimeoutTests(unittest.TestCase):
         self.assertNotIn("試行 2/2", result.stdout)
         self.assertIn("停止を確認できませんでした", result.stderr)
         self.assertIn("残存", result.stderr)
+        self.assertIn("停止を確認できませんでした", result.stdout)
+        self.assertNotIn("止めました", result.stdout)
+
+    # {
+    #   "責務": {"test_enumeration_failure_is_treated_as_unconfirmed": "子孫を列挙できない超過は、親を止めても停止未確認にすることを検証する"},
+    #   "処理": ["列挙失敗の試験用環境変数を立てて超過させる", "再試行せず非0で終わることを確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_enumeration_failure_is_treated_as_unconfirmed(self):
+        result = run_wrapper(
+            ["-c", "import time; time.sleep(30)"],
+            timeout_sec=1,
+            extra_env={"CI_INVOKE_WITH_TIMEOUT_TEST_ENUM_FAILURE": "1"},
+        )
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn("試行 2/2", result.stdout)
+        self.assertIn("子孫を列挙できませんでした", result.stderr)
+
+    # {
+    #   "責務": {"test_orphaned_grandchild_is_stopped_before_confirmation": "中間の親が先に終了した孫も、停止確認の時点で消えていることを検証する"},
+    #   "処理": ["親が中間プロセスを、中間が孫を起動する偽コマンドを使う", "中間は記録される時間だけ待って終了し、親は超過する", "停止確認の成功後に孫が書くはずのファイルが無いことを確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_orphaned_grandchild_is_stopped_before_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            started = Path(tmp) / "started.txt"
+            survived = Path(tmp) / "survived.txt"
+            grandchild = (
+                "import sys,time,pathlib; pathlib.Path(sys.argv[1]).touch(); "
+                "time.sleep(20); pathlib.Path(sys.argv[2]).touch()"
+            )
+            middle = (
+                "import subprocess,sys,time; "
+                "subprocess.Popen([sys.executable,'-c',*sys.argv[1:]]); time.sleep(6)"
+            )
+            parent = (
+                "import subprocess,sys,time; "
+                "subprocess.Popen([sys.executable,'-c',*sys.argv[1:]]); time.sleep(60)"
+            )
+            begin = time.monotonic()
+            result = run_wrapper(
+                ["-c", parent, middle, grandchild, str(started), str(survived)],
+                timeout_sec=10,
+                retries=0,
+            )
+            self.assertTrue(started.exists(), result.stdout + result.stderr)
+            # 孫が生き残っていれば書き込む時刻まで待ってから確かめる。
+            time.sleep(max(0.0, 24 - (time.monotonic() - begin)))
+            self.assertFalse(survived.exists(), result.stdout + result.stderr)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("プロセス木を止めました", result.stdout)
 
 
 if __name__ == "__main__":

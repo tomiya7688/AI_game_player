@@ -1,6 +1,7 @@
-## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を、上限時間つきの実行と1回の再試行で打ち切るようにした（Issue #1169）
+## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を直した（Issue #1169）
 
-- `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時はプロセス木を止めて1回だけ再試行し、全試行が失敗すれば原因（タイムアウトか終了コード）を出して終了コード1で終える。CIのログでは、停止したのは eng 確認後の `choco install tesseract --force` だった（19:39:30〜19:58:41）。pip と1回目の choco は正常終了していた。`ensure_tesseract_eng.ps1` の再インストールと、`language-ci.yml`・`windows-long-comparison.yml` の初回の choco 導入をラッパー経由にした（上限240秒、再試行1回）。job の timeout は変更していない。試験は `tests/test_ci_invoke_with_timeout.py` の偽コマンド4件。インストーラの停止の根本原因は未特定。[設計](design/issue-1169-ci-ocr-install-hang.md)。
+- `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木の停止を確かめてから1回だけ再試行する。
+- eng 欠落時の `choco install tesseract --force` をやめ、固定 commit の `eng.traineddata` を SHA256 照合して配置する。欠落時は判定に使った状態を出力する。
 
 ## 2026-12-25 TerminalTextの部分一致だけで成功・失敗を確定しないよう修正（Issue #509）
 
