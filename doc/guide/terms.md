@@ -62,6 +62,12 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | Named Pipe（名前付きパイプ） | 同じPCの中の2つのプログラムが文字の列をやり取りする、Windowsの通り道です。通常の要求用（control）と停止専用（stop）の2本を分けます。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
 | logon SID | Windowsのサインイン1回ごとに付く番号です。パイプを開ける相手を、今のサインインに限るために使います。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
 
+## 厳密な計算（Math Kernel）まわりの言葉
+
+| 言葉 | ここでの意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| Math Kernel（計算の芯） | 言語モデルの暗算の代わりに、整数と分数を誤差なしで計算する部品です。大きすぎる数や時間切れは、答えを作らず理由を返します。まだ判断の流れにはつながっていません。 | [厳密算術Kernel](../design/issue-775-math-kernel.md) | [lib.rs](../../native/math_kernel/src/lib.rs) |
+
 ## 一般の用語
 
 | 言葉 | ここでの意味 |
@@ -94,6 +100,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 記録 | 何を観測し、どう判断し、入力したか・拒否したかなどを後で追える形で残すこと。 |
 | 学習用データ | 将来モデルを学習・評価するために整えた材料。データを作っただけでモデルが自動更新されるわけではありません。 |
 | ネイティブ処理 | この資料では主にC++側の処理。使える部品があっても標準経路で使われるとは限りません。 |
+| オセロ審判（Othello Referee） | 8×8オセロの勝敗を、AIの判断コードや描画から独立に計算する審判です。合法手・反転・pass・終局と石数を計算し、棋譜を標準初期局面から読み直して照合します。ゲームの結果の正本を作るための部品で、AIの判断には使いません。設計: [issue-736-othello-referee.md](../design/issue-736-othello-referee.md)。ソース: `tools/test_games/referees/othello_referee.py`。試験: `tools/test_games/tests/test_othello_referee.py`。 |
 
 ### 実装状態の言い分け
 
@@ -103,6 +110,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 - **設計上の予定**：これから作る・調べるもの。上の3つへ読み替えません。
 
 言葉の意味はページを開いたときにも説明します。用語集を読まないと入口を理解できない書き方は避けます。
+
 
 ## Session終了・再起動の条件（Condition List）
 

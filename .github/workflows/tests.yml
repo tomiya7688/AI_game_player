@@ -61,6 +61,14 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
+      # Issue #775: 厳密算術Kernelの検査。同じjobに置く。
+      - name: Rust math kernel format, lint and tests
+        shell: bash
+        working-directory: native/math_kernel
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       - name: Require bounded SafetyLog retention
         shell: bash
         run: |
