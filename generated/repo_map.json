@@ -17935,7 +17935,7 @@
       "module": "ai_game_player.bright_region_detector",
       "path": "src/ai_game_player/bright_region_detector.py",
       "source_location": {
-        "end_line": 97,
+        "end_line": 179,
         "start_line": 1
       },
       "symbols": [
@@ -17955,8 +17955,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 97,
-            "start_line": 24
+            "end_line": 179,
+            "start_line": 28
           }
         },
         {
@@ -17990,8 +17990,8 @@
           "signature": "(self, brightness_threshold: int = …, min_pixels: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 37,
-            "start_line": 27
+            "end_line": 57,
+            "start_line": 47
           }
         },
         {
@@ -18019,8 +18019,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 49,
-            "start_line": 39
+            "end_line": 80,
+            "start_line": 70
           }
         },
         {
@@ -18060,8 +18060,8 @@
           "signature": "(self, frame: ScreenFrame, start: int, visited: bytearray) -> list[int]",
           "source_location": {
             "column": 4,
-            "end_line": 66,
-            "start_line": 51
+            "end_line": 121,
+            "start_line": 97
           }
         },
         {
@@ -18101,8 +18101,8 @@
           "signature": "(self, component: list[int], width: int, index: int) -> DetectedElement | None",
           "source_location": {
             "column": 4,
-            "end_line": 89,
-            "start_line": 74
+            "end_line": 158,
+            "start_line": 138
           }
         },
         {
@@ -18136,8 +18136,8 @@
           "signature": "(self, frame: ScreenFrame, index: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 91
+            "end_line": 179,
+            "start_line": 173
           }
         }
       ]
@@ -21555,7 +21555,7 @@
       "module": "ai_game_player.candidate_merger",
       "path": "src/ai_game_player/candidate_merger.py",
       "source_location": {
-        "end_line": 310,
+        "end_line": 376,
         "start_line": 1
       },
       "symbols": [
@@ -21575,8 +21575,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 310,
-            "start_line": 26
+            "end_line": 376,
+            "start_line": 33
           }
         },
         {
@@ -21610,8 +21610,8 @@
           "signature": "(self, proximity: int = …, iou_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 31,
-            "start_line": 27
+            "end_line": 48,
+            "start_line": 44
           }
         },
         {
@@ -21657,8 +21657,8 @@
           "signature": "(self, automation: list[ActionCandidate], ocr: Sequence[CandidateInput], image: Sequence[CandidateInput] | None = …, context: MergeContext | None = …) -> list[ActionCandidate]",
           "source_location": {
             "column": 4,
-            "end_line": 63,
-            "start_line": 51
+            "end_line": 80,
+            "start_line": 68
           }
         },
         {
@@ -21704,8 +21704,8 @@
           "signature": "(self, automation: list[ActionCandidate], ocr: Sequence[CandidateInput], image: Sequence[CandidateInput] | None = …, context: MergeContext | None = …) -> list[tuple[ActionCandidate, tuple[str, ...]]]",
           "source_location": {
             "column": 4,
-            "end_line": 91,
-            "start_line": 83
+            "end_line": 108,
+            "start_line": 100
           }
         },
         {
@@ -21751,8 +21751,8 @@
           "signature": "(self, automation: list[ActionCandidate], ocr: Sequence[CandidateInput], image: Sequence[CandidateInput] | None = …, context: MergeContext | None = …) -> CandidateMergeReport",
           "source_location": {
             "column": 4,
-            "end_line": 218,
-            "start_line": 118
+            "end_line": 235,
+            "start_line": 135
           }
         },
         {
@@ -21782,8 +21782,8 @@
           "signature": "(collisions: tuple[ActionCandidate, ...], rejected: list[tuple[ActionCandidate, str]]) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 222
+            "end_line": 247,
+            "start_line": 239
           }
         },
         {
@@ -21811,8 +21811,8 @@
           "signature": "(self, candidate: ActionCandidate) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 257,
-            "start_line": 248
+            "end_line": 274,
+            "start_line": 265
           }
         },
         {
@@ -21846,8 +21846,8 @@
           "signature": "(self, view: CandidateView, context: MergeContext) -> CandidateIdentity",
           "source_location": {
             "column": 4,
-            "end_line": 278,
-            "start_line": 259
+            "end_line": 308,
+            "start_line": 289
           }
         },
         {
@@ -21881,8 +21881,8 @@
           "signature": "(self, value: CandidateInput, group: str) -> CandidateView",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 280
+            "end_line": 337,
+            "start_line": 322
           }
         },
         {
@@ -21916,8 +21916,8 @@
           "signature": "(self, incoming: CandidateView, existing: CandidateView) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 304,
-            "start_line": 297
+            "end_line": 358,
+            "start_line": 351
           }
         },
         {
@@ -21945,8 +21945,8 @@
           "signature": "(self, group: str) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 307,
-            "start_line": 306
+            "end_line": 367,
+            "start_line": 366
           }
         },
         {
@@ -21974,8 +21974,8 @@
           "signature": "(self, text: str | None) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 310,
-            "start_line": 309
+            "end_line": 376,
+            "start_line": 375
           }
         }
       ]
@@ -82704,7 +82704,7 @@
       "module": "ai_game_player.ocr_detector",
       "path": "src/ai_game_player/ocr_detector.py",
       "source_location": {
-        "end_line": 31,
+        "end_line": 50,
         "start_line": 1
       },
       "symbols": [
@@ -82724,8 +82724,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 31,
-            "start_line": 6
+            "end_line": 50,
+            "start_line": 10
           }
         },
         {
@@ -82759,8 +82759,8 @@
           "signature": "(self, observation: ScreenObservation, texts: list[dict[str, Any]]) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 31,
-            "start_line": 7
+            "end_line": 50,
+            "start_line": 24
           }
         }
       ]
@@ -83959,7 +83959,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 14,
+          "line": 36,
           "local_dependencies": [],
           "module": "pytesseract",
           "names": [
@@ -83972,7 +83972,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 37,
           "local_dependencies": [],
           "module": "PIL",
           "names": [
@@ -83986,7 +83986,7 @@
       "module": "ai_game_player.ocr_recognizer",
       "path": "src/ai_game_player/ocr_recognizer.py",
       "source_location": {
-        "end_line": 75,
+        "end_line": 110,
         "start_line": 1
       },
       "symbols": [
@@ -84006,8 +84006,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 75,
-            "start_line": 5
+            "end_line": 110,
+            "start_line": 11
           }
         },
         {
@@ -84035,8 +84035,8 @@
           "signature": "(self, tesseract = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 9,
-            "start_line": 8
+            "end_line": 21,
+            "start_line": 20
           }
         },
         {
@@ -84060,8 +84060,8 @@
           "signature": "(cls) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 19,
-            "start_line": 12
+            "end_line": 41,
+            "start_line": 34
           }
         },
         {
@@ -84095,8 +84095,8 @@
           "signature": "(self, frame: ScreenFrame, *, mode: str = …) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 75,
-            "start_line": 28
+            "end_line": 110,
+            "start_line": 63
           }
         }
       ]
@@ -104520,7 +104520,7 @@
       "module": "ai_game_player.region_detector",
       "path": "src/ai_game_player/region_detector.py",
       "source_location": {
-        "end_line": 27,
+        "end_line": 67,
         "start_line": 1
       },
       "symbols": [
@@ -104540,8 +104540,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 27,
-            "start_line": 7
+            "end_line": 67,
+            "start_line": 13
           }
         },
         {
@@ -104569,8 +104569,8 @@
           "signature": "(self, config_path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 11,
-            "start_line": 10
+            "end_line": 23,
+            "start_line": 22
           }
         },
         {
@@ -104598,8 +104598,8 @@
           "signature": "(self, observation: ScreenObservation) -> list[ActionCandidate]",
           "source_location": {
             "column": 4,
-            "end_line": 27,
-            "start_line": 13
+            "end_line": 67,
+            "start_line": 42
           }
         }
       ]
