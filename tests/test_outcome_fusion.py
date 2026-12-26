@@ -9,6 +9,7 @@ from ai_game_player.models import ActionCandidate, ScreenObservation
 from ai_game_player.outcome import OutcomeAssessment
 from ai_game_player.outcome_fusion import DeterministicOutcomeFusion, OutcomeDetector
 from ai_game_player.outcome_models import OutcomeEvidence
+from ai_game_player.terminal_context import TerminalEvidenceContext
 
 
 def observation(
@@ -161,11 +162,18 @@ class OutcomeFusionTests(unittest.TestCase):
         self.assertEqual(event.status, "unchanged")
 
     def test_conflicting_terminal_evidence_is_preserved(self):
-        detector = OutcomeDetector()
-        before = observation(ocr=["playing"])
-        after = observation(ocr=["VICTORY GAME OVER"])
-
-        event = detector.detect(before, "finish", after)
+        # 矛盾した終端根拠は融合側で unknown かつ conflict として残す。
+        event = DeterministicOutcomeFusion().fuse(
+            "finish",
+            (
+                OutcomeEvidence(
+                    "terminal_text", "terminal", "success", 0.9, 0.95, "test/terminal"
+                ),
+                OutcomeEvidence(
+                    "terminal_text", "terminal", "failure", 0.9, 0.95, "test/terminal"
+                ),
+            ),
+        )
 
         self.assertEqual(event.status, "unknown")
         self.assertTrue(event.conflict)
@@ -174,6 +182,16 @@ class OutcomeFusionTests(unittest.TestCase):
             item.value for item in event.evidence if item.signal == "terminal"
         }
         self.assertEqual(terminal_values, {"success", "failure"})
+
+    def test_conflicting_text_without_context_never_becomes_terminal(self):
+        detector = OutcomeDetector()
+        before = observation(ocr=["playing"])
+        after = observation(ocr=["VICTORY", "GAME OVER"])
+
+        event = detector.detect(before, "finish", after)
+
+        self.assertNotIn(event.status, {"success", "failure"})
+        self.assertFalse(any(item.signal == "terminal" for item in event.evidence))
 
     def test_semantic_provider_is_used_only_for_low_confidence_transition(self):
         semantic = SemanticStub(OutcomeAssessment("success", 0.8, "semantic clear"))
@@ -192,8 +210,16 @@ class OutcomeFusionTests(unittest.TestCase):
         detector = OutcomeDetector(semantic)
         before = observation(ocr=["playing"])
         after = observation(ocr=["VICTORY"])
+        context = TerminalEvidenceContext(
+            frame_ref="frame-3",
+            scene_id="scene-end",
+            role="terminal_overlay",
+            roi=(10, 10, 50, 20),
+            persistence_count=2,
+            confidence=0.9,
+        )
 
-        event = detector.detect(before, "finish", after)
+        event = detector.detect(before, "finish", after, terminal_context=context)
 
         self.assertEqual(event.status, "success")
         self.assertEqual(semantic.calls, 0)
