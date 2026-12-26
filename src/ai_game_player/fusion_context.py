@@ -22,6 +22,7 @@ from ai_game_player.evidence_fusion import (
     fuse_evidence,
 )
 from ai_game_player.knowledge_scope import validate_identifier
+from ai_game_player.live_ocr_fusion import FUSION_STATUS_PROVIDER
 from ai_game_player.method_reliability import (
     MethodEvidence,
     MethodKey,
@@ -313,6 +314,9 @@ def _parse_statuses(
         count = item.get("result_count", 0)
         if type(state) is not str or type(count) is not int:
             raise ValueError("ocr provider status is malformed")
+        if provider == FUSION_STATUS_PROVIDER:
+            # 融合Adapterの監査項目（上限・期限）は提供元の結果ではないため、手法の数にも失敗にも数えない。
+            continue
         states.append(
             {
                 "provider": provider,
