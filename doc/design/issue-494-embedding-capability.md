@@ -36,6 +36,7 @@
 
 - 保存済みの記憶で lane が `semantic`、かつ model が `signed-token-hash` のものは、読む時に `lexical` として扱います。変換は `EmbeddingVector.from_dict` の1か所です。
 - ファイルの形式は変えません。読むだけでは書き換えません。
+- `build_from_ui_prototypes` を作り直すと、ハッシュ由来のprototypeのIDは変わります。IDの計算にlaneを使うためです。
 - cacheのキーには lane が入っています。旧いキーは当たらず、再計算します。旧い項目は永続cacheのファイルに残ります。
 
 ## 検索Adapter
@@ -51,7 +52,7 @@ flowchart LR
     E --> F[能力の区分を付けた結果]
 ```
 
-- 既定は無効です。無効の時は、Providerも記憶も呼びません。
+- 既定は無効です。無効の時は、Providerと記憶のどちらも呼びません。
 - 比較するのは、lane・model・version・前処理・次元が全て同じベクトルだけです。`similarity` は違う空間の計算を拒否します。
 - lexicalの結果は、問い合わせと記録に同じ単語がある時だけ返します。ハッシュの衝突だけの一致は返しません。
 - 範囲は、同じゲーム（`same_game`）と、他のゲーム（`cross_game`）を選べます。

@@ -4,7 +4,9 @@
 
 ## 基本方針
 
-Embeddingを1本の共通空間へ強制統合しない。`EmbeddingVector` は `lane / provider / model / version / preprocessing / dimension / confidence` を保持し、`visual`、`lexical`（文字の一致）、`semantic`（意味の一致）、将来の `interaction` 等を独立した検索空間として扱う。
+Embeddingを1本の共通空間へ強制統合しない。
+
+`EmbeddingVector` は `lane / provider / model / version / preprocessing / dimension / confidence` を保持します。`visual`、`lexical`（文字の一致）、`semantic`（意味の一致）、将来の `interaction` 等を独立した検索空間として扱います。
 
 異なる `model / version / preprocessing / dimension` のvectorはcosine比較しない。モデル交換時に旧vectorを誤比較しないことを優先する。
 
