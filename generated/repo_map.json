@@ -215,6 +215,369 @@
       ]
     },
     {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "deque"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.action_cadence",
+      "path": "src/ai_game_player/action_cadence.py",
+      "source_location": {
+        "end_line": 164,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CadenceProfile",
+          "parameters": [],
+          "qualified_name": "CadenceProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 33,
+            "start_line": 27
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CadenceDecision",
+          "parameters": [],
+          "qualified_name": "CadenceDecision",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 47,
+            "start_line": 45
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "resolve_loop_interval_ms",
+          "parameters": [
+            {
+              "annotation": "CadenceProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "fixed_interval_ms"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "measured_critical_path_p95_ms"
+            }
+          ],
+          "qualified_name": "resolve_loop_interval_ms",
+          "return_annotation": "CadenceDecision",
+          "signature": "(profile: CadenceProfile, *, fixed_interval_ms: int = …, measured_critical_path_p95_ms: float | None = …) -> CadenceDecision",
+          "source_location": {
+            "column": 0,
+            "end_line": 80,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_usable_measurement",
+          "parameters": [
+            {
+              "annotation": "float | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_is_usable_measurement",
+          "return_annotation": "bool",
+          "signature": "(value: float | None) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 90,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LoopCadenceMetrics",
+          "parameters": [],
+          "qualified_name": "LoopCadenceMetrics",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 126,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "window_size"
+            }
+          ],
+          "qualified_name": "LoopCadenceMetrics.__init__",
+          "return_annotation": "None",
+          "signature": "(self, window_size: int = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 102,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scheduling_wait_ms"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "critical_path_ms"
+            }
+          ],
+          "qualified_name": "LoopCadenceMetrics.record",
+          "return_annotation": "None",
+          "signature": "(self, scheduling_wait_ms: float, critical_path_ms: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 114,
+            "start_line": 110
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "summary",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LoopCadenceMetrics.summary",
+          "return_annotation": "dict[str, dict[str, float | int | None]]",
+          "signature": "(self) -> dict[str, dict[str, float | int | None]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 126,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_non_negative_finite",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_is_non_negative_finite",
+          "return_annotation": "bool",
+          "signature": "(value: float) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 136,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_summarize",
+          "parameters": [
+            {
+              "annotation": "deque[float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            }
+          ],
+          "qualified_name": "_summarize",
+          "return_annotation": "dict[str, float | int | None]",
+          "signature": "(values: deque[float]) -> dict[str, float | int | None]",
+          "source_location": {
+            "column": 0,
+            "end_line": 151,
+            "start_line": 145
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_nearest_rank",
+          "parameters": [
+            {
+              "annotation": "list[float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ordered"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "percentile"
+            }
+          ],
+          "qualified_name": "_nearest_rank",
+          "return_annotation": "float | None",
+          "signature": "(ordered: list[float], percentile: int) -> float | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 164,
+            "start_line": 160
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [
         "ai_game_player",
         "ai_game_player.fail_safe_runtime",
@@ -48425,6 +48788,746 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.action_safety",
+        "ai_game_player.decision_reliability",
+        "ai_game_player.knowledge_scope",
+        "ai_game_player.method_reliability",
+        "ai_game_player.planning_outcome"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_reliability"
+          ],
+          "module": "ai_game_player.decision_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "ReliabilityStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_scope"
+          ],
+          "module": "ai_game_player.knowledge_scope",
+          "names": [
+            {
+              "alias": null,
+              "name": "validate_identifier"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_reliability"
+          ],
+          "module": "ai_game_player.method_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "TaskCategory"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.planning_outcome"
+          ],
+          "module": "ai_game_player.planning_outcome",
+          "names": [
+            {
+              "alias": null,
+              "name": "PlanningOutcome"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.evidence_plan",
+      "path": "src/ai_game_player/evidence_plan.py",
+      "source_location": {
+        "end_line": 609,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_unit",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require_unit",
+          "return_annotation": "None",
+          "signature": "(value: object, name: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 51,
+            "start_line": 45
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_optional_unit",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require_optional_unit",
+          "return_annotation": "None",
+          "signature": "(value: object, name: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 64,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_bool",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require_bool",
+          "return_annotation": "None",
+          "signature": "(value: object, name: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_int_in",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "tuple[int, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "allowed"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require_int_in",
+          "return_annotation": "None",
+          "signature": "(value: object, allowed: tuple[int, ...], name: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 88,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_non_negative_ms",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_require_non_negative_ms",
+          "return_annotation": "None",
+          "signature": "(value: object, name: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 104,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EvidenceNeed",
+          "parameters": [],
+          "qualified_name": "EvidenceNeed",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 114,
+            "start_line": 111
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidenceScope",
+          "parameters": [],
+          "qualified_name": "EvidenceScope",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 141,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidenceScope.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 141,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidenceSignals",
+          "parameters": [],
+          "qualified_name": "EvidenceSignals",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 197,
+            "start_line": 156
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidenceSignals.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 197,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidenceOption",
+          "parameters": [],
+          "qualified_name": "EvidenceOption",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 249,
+            "start_line": 209
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidenceOption.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 249,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidenceBudget",
+          "parameters": [],
+          "qualified_name": "EvidenceBudget",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 292,
+            "start_line": 261
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidenceBudget.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 292,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidencePlan",
+          "parameters": [],
+          "qualified_name": "EvidencePlan",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 332,
+            "start_line": 304
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlan.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 332,
+            "start_line": 321
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "EvidencePlanResult",
+          "parameters": [],
+          "qualified_name": "EvidencePlanResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 365,
+            "start_line": 343
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanResult.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 365,
+            "start_line": 357
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_triggers",
+          "parameters": [
+            {
+              "annotation": "EvidenceSignals",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "signals"
+            }
+          ],
+          "qualified_name": "_triggers",
+          "return_annotation": "tuple[tuple[str, ...], frozenset[EvidenceNeed]]",
+          "signature": "(signals: EvidenceSignals) -> tuple[tuple[str, ...], frozenset[EvidenceNeed]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 421,
+            "start_line": 374
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_agreement",
+          "parameters": [
+            {
+              "annotation": "EvidenceSignals",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "signals"
+            },
+            {
+              "annotation": "frozenset[EvidenceNeed]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "needs"
+            }
+          ],
+          "qualified_name": "_agreement",
+          "return_annotation": "float",
+          "signature": "(signals: EvidenceSignals, needs: frozenset[EvidenceNeed]) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 435,
+            "start_line": 430
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_ordered_candidates",
+          "parameters": [
+            {
+              "annotation": "tuple[EvidenceOption, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "options"
+            },
+            {
+              "annotation": "EvidenceNeed",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "need"
+            }
+          ],
+          "qualified_name": "_ordered_candidates",
+          "return_annotation": "list[EvidenceOption]",
+          "signature": "(options: tuple[EvidenceOption, ...], need: EvidenceNeed) -> list[EvidenceOption]",
+          "source_location": {
+            "column": 0,
+            "end_line": 451,
+            "start_line": 444
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "plan_evidence",
+          "parameters": [
+            {
+              "annotation": "EvidenceSignals",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "signals"
+            },
+            {
+              "annotation": "EvidenceBudget",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "budget"
+            },
+            {
+              "annotation": "tuple[EvidenceOption, ...]",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "options"
+            }
+          ],
+          "qualified_name": "plan_evidence",
+          "return_annotation": "EvidencePlanResult",
+          "signature": "(signals: EvidenceSignals, *, budget: EvidenceBudget, options: tuple[EvidenceOption, ...]) -> EvidencePlanResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 582,
+            "start_line": 469
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_judge",
+          "parameters": [
+            {
+              "annotation": "EvidencePlan",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plan"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reasons"
+            },
+            {
+              "annotation": "tuple[EvidenceNeed, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "unmet"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "deadline_hit"
+            }
+          ],
+          "qualified_name": "_judge",
+          "return_annotation": "EvidencePlanResult",
+          "signature": "(plan: EvidencePlan, reasons: tuple[str, ...], unmet: tuple[EvidenceNeed, ...], deadline_hit: bool) -> EvidencePlanResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 609,
+            "start_line": 591
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.action_executor",
         "ai_game_player.atomic_json",
         "ai_game_player.journal_adapters"
@@ -59856,6 +60959,833 @@
       ]
     },
     {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.friend_message",
+      "path": "src/ai_game_player/friend_message.py",
+      "source_location": {
+        "end_line": 472,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FriendMessageError",
+          "parameters": [],
+          "qualified_name": "FriendMessageError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 51,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "FriendMessageError.__init__",
+          "return_annotation": "None",
+          "signature": "(self, reason: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 51,
+            "start_line": 49
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Provenance",
+          "parameters": [],
+          "qualified_name": "Provenance",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 63,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "OfferKind",
+          "parameters": [],
+          "qualified_name": "OfferKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 74,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopTiming",
+          "parameters": [],
+          "qualified_name": "StopTiming",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 87,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Decision",
+          "parameters": [],
+          "qualified_name": "Decision",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 99,
+            "start_line": 95
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Authority",
+          "parameters": [],
+          "qualified_name": "Authority",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 108,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "HostKind",
+          "parameters": [],
+          "qualified_name": "HostKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 119,
+            "start_line": 116
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "HostOrigin",
+          "parameters": [],
+          "qualified_name": "HostOrigin",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 130,
+            "start_line": 127
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_enum",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "type[Enum]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "enum_cls"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_require_enum",
+          "return_annotation": "Enum",
+          "signature": "(value: object, enum_cls: type[Enum], reason: str) -> Enum",
+          "source_location": {
+            "column": 0,
+            "end_line": 142,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_text",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_chars"
+            }
+          ],
+          "qualified_name": "_require_text",
+          "return_annotation": "str",
+          "signature": "(value: object, max_chars: int) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 154,
+            "start_line": 151
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_int",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "low"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "high"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_require_int",
+          "return_annotation": "int",
+          "signature": "(value: object, low: int, high: int, reason: str) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 168,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_time",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_time",
+          "return_annotation": "int",
+          "signature": "(value: object) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 178,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_items",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_chars"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "unique"
+            }
+          ],
+          "qualified_name": "_require_items",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(value: object, max_chars: int, reason: str, unique: bool) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 199,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "FriendMessage",
+          "parameters": [],
+          "qualified_name": "FriendMessage",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 245,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessage.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 235,
+            "start_line": 224
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "expires_at_ms",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessage.expires_at_ms",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 244
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "PlayerGoalOffer",
+          "parameters": [],
+          "qualified_name": "PlayerGoalOffer",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 311,
+            "start_line": 254
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlayerGoalOffer.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 311,
+            "start_line": 276
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "PlayerDisposition",
+          "parameters": [],
+          "qualified_name": "PlayerDisposition",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 346,
+            "start_line": 320
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlayerDisposition.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 346,
+            "start_line": 333
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "HostControlIntent",
+          "parameters": [],
+          "qualified_name": "HostControlIntent",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 379,
+            "start_line": 355
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "HostControlIntent.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 379,
+            "start_line": 369
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "offer_from_friend_message",
+          "parameters": [
+            {
+              "annotation": "FriendMessage",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "offer_id"
+            },
+            {
+              "annotation": "OfferKind",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "offer_kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "summary"
+            },
+            {
+              "annotation": "tuple[str, ...] | list[str]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "target_refs"
+            },
+            {
+              "annotation": "tuple[str, ...] | list[str]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "constraints"
+            },
+            {
+              "annotation": "StopTiming | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "stop_timing"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "confidence"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "now_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "ttl_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "scene_generation"
+            }
+          ],
+          "qualified_name": "offer_from_friend_message",
+          "return_annotation": "PlayerGoalOffer",
+          "signature": "(message: FriendMessage, *, offer_id: str, offer_kind: OfferKind, summary: str, target_refs: tuple[str, ...] | list[str] = …, constraints: tuple[str, ...] | list[str] = …, stop_timing: StopTiming | None = …, confidence: float, now_ms: int, ttl_ms: int, scene_generation: int) -> PlayerGoalOffer",
+          "source_location": {
+            "column": 0,
+            "end_line": 420,
+            "start_line": 388
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_disposition",
+          "parameters": [
+            {
+              "annotation": "PlayerGoalOffer",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "offer"
+            },
+            {
+              "annotation": "PlayerDisposition",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "disposition"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "now_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "current_scene_generation"
+            }
+          ],
+          "qualified_name": "check_disposition",
+          "return_annotation": "PlayerDisposition",
+          "signature": "(offer: PlayerGoalOffer, disposition: PlayerDisposition, *, now_ms: int, current_scene_generation: int) -> PlayerDisposition",
+          "source_location": {
+            "column": 0,
+            "end_line": 450,
+            "start_line": 429
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "is_expired",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expires_at_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now_ms"
+            }
+          ],
+          "qualified_name": "is_expired",
+          "return_annotation": "bool",
+          "signature": "(expires_at_ms: int, now_ms: int) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 460,
+            "start_line": 459
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_pending_limit",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pending_count"
+            }
+          ],
+          "qualified_name": "check_pending_limit",
+          "return_annotation": "None",
+          "signature": "(pending_count: int) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 472,
+            "start_line": 469
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [
         "ai_game_player",
         "ai_game_player.decision_context",
@@ -62152,6 +64082,7 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.action_cadence",
         "ai_game_player.action_executor",
         "ai_game_player.decision_withheld",
         "ai_game_player.loop_guard",
@@ -62161,9 +64092,22 @@
       ],
       "imports": [
         {
-          "kind": "from",
+          "kind": "import",
           "level": 0,
           "line": 3,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -62176,7 +64120,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 4,
+          "line": 5,
           "local_dependencies": [],
           "module": "enum",
           "names": [
@@ -62189,7 +64133,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 5,
+          "line": 6,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -62210,7 +64154,31 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 7,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_cadence"
+          ],
+          "module": "ai_game_player.action_cadence",
+          "names": [
+            {
+              "alias": null,
+              "name": "CadenceProfile"
+            },
+            {
+              "alias": null,
+              "name": "LoopCadenceMetrics"
+            },
+            {
+              "alias": null,
+              "name": "resolve_loop_interval_ms"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.action_executor"
@@ -62226,7 +64194,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 8,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.loop_guard"
@@ -62242,7 +64210,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -62262,7 +64230,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 16,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome"
@@ -62278,7 +64246,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.run_control"
@@ -62294,7 +64262,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.decision_withheld"
@@ -62311,7 +64279,7 @@
       "module": "ai_game_player.game_session",
       "path": "src/ai_game_player/game_session.py",
       "source_location": {
-        "end_line": 503,
+        "end_line": 562,
         "start_line": 1
       },
       "symbols": [
@@ -62333,8 +64301,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 58,
-            "start_line": 18
+            "end_line": 64,
+            "start_line": 24
           }
         },
         {
@@ -62362,8 +64330,8 @@
           "signature": "(self, **arguments: Any) -> ActionDecision | DecisionDisposition",
           "source_location": {
             "column": 4,
-            "end_line": 24,
-            "start_line": 24
+            "end_line": 30,
+            "start_line": 30
           }
         },
         {
@@ -62391,8 +64359,8 @@
           "signature": "(self, **arguments: Any) -> ExecutionResult | DecisionDisposition",
           "source_location": {
             "column": 4,
-            "end_line": 33,
-            "start_line": 31
+            "end_line": 39,
+            "start_line": 37
           }
         },
         {
@@ -62414,8 +64382,8 @@
           "signature": "(self) -> list[ExecutionResult]",
           "source_location": {
             "column": 4,
-            "end_line": 40,
-            "start_line": 40
+            "end_line": 46,
+            "start_line": 46
           }
         },
         {
@@ -62449,8 +64417,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None) -> OutcomeAssessment",
           "source_location": {
             "column": 4,
-            "end_line": 51,
-            "start_line": 47
+            "end_line": 57,
+            "start_line": 53
           }
         },
         {
@@ -62472,8 +64440,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 58,
-            "start_line": 58
+            "end_line": 64,
+            "start_line": 64
           }
         },
         {
@@ -62494,8 +64462,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 61
+            "end_line": 70,
+            "start_line": 67
           }
         },
         {
@@ -62529,8 +64497,8 @@
           "signature": "(self, delay_ms: int, callback: Callable[[], None]) -> object",
           "source_location": {
             "column": 4,
-            "end_line": 62,
-            "start_line": 62
+            "end_line": 68,
+            "start_line": 68
           }
         },
         {
@@ -62558,8 +64526,8 @@
           "signature": "(self, token: object) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 64
+            "end_line": 70,
+            "start_line": 70
           }
         },
         {
@@ -62581,8 +64549,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 67
+            "end_line": 78,
+            "start_line": 73
           }
         },
         {
@@ -62603,8 +64571,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 79,
-            "start_line": 76
+            "end_line": 85,
+            "start_line": 82
           }
         },
         {
@@ -62625,8 +64593,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 87,
-            "start_line": 83
+            "end_line": 93,
+            "start_line": 89
           }
         },
         {
@@ -62647,8 +64615,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 96,
-            "start_line": 91
+            "end_line": 102,
+            "start_line": 97
           }
         },
         {
@@ -62667,8 +64635,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 503,
-            "start_line": 99
+            "end_line": 562,
+            "start_line": 105
           }
         },
         {
@@ -62725,15 +64693,46 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "run_control"
+            },
+            {
+              "annotation": "Callable[[], float] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "clock"
             }
           ],
           "qualified_name": "GameSessionController.__init__",
           "return_annotation": "None",
-          "signature": "(self, runtime_factory: Callable[[], SessionRuntime], step_handler: Callable[[SessionRuntime, str], SessionStep], scheduler: SessionScheduler | None = …, loop_observer: Callable[[], LoopObservation] | None = …, on_state_change: Callable[[SessionSnapshot], None] | None = …, on_error: Callable[[Exception], None] | None = …, run_control: RunController | None = …) -> None",
+          "signature": "(self, runtime_factory: Callable[[], SessionRuntime], step_handler: Callable[[SessionRuntime, str], SessionStep], scheduler: SessionScheduler | None = …, loop_observer: Callable[[], LoopObservation] | None = …, on_state_change: Callable[[SessionSnapshot], None] | None = …, on_error: Callable[[Exception], None] | None = …, run_control: RunController | None = …, clock: Callable[[], float] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 133,
-            "start_line": 102
+            "end_line": 152,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "cadence_metrics",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "GameSessionController.cadence_metrics",
+          "return_annotation": "LoopCadenceMetrics",
+          "signature": "(self) -> LoopCadenceMetrics",
+          "source_location": {
+            "column": 4,
+            "end_line": 156,
+            "start_line": 155
           }
         },
         {
@@ -62757,8 +64756,8 @@
           "signature": "(self) -> SessionStatus",
           "source_location": {
             "column": 4,
-            "end_line": 137,
-            "start_line": 136
+            "end_line": 160,
+            "start_line": 159
           }
         },
         {
@@ -62782,8 +64781,8 @@
           "signature": "(self) -> SessionSnapshot",
           "source_location": {
             "column": 4,
-            "end_line": 143,
-            "start_line": 140
+            "end_line": 166,
+            "start_line": 163
           }
         },
         {
@@ -62807,8 +64806,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 147,
-            "start_line": 146
+            "end_line": 170,
+            "start_line": 169
           }
         },
         {
@@ -62832,8 +64831,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 151,
-            "start_line": 150
+            "end_line": 174,
+            "start_line": 173
           }
         },
         {
@@ -62857,8 +64856,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 161,
-            "start_line": 160
+            "end_line": 184,
+            "start_line": 183
           }
         },
         {
@@ -62880,8 +64879,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 163
+            "end_line": 204,
+            "start_line": 186
           }
         },
         {
@@ -62915,8 +64914,8 @@
           "signature": "(self, command: str = …, *, from_loop: bool = …) -> SessionStep",
           "source_location": {
             "column": 4,
-            "end_line": 209,
-            "start_line": 183
+            "end_line": 232,
+            "start_line": 206
           }
         },
         {
@@ -62950,8 +64949,8 @@
           "signature": "(self, result: SessionStep | None = …, error: Exception | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 244,
-            "start_line": 217
+            "end_line": 267,
+            "start_line": 240
           }
         },
         {
@@ -62978,15 +64977,27 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "interval_ms"
+            },
+            {
+              "annotation": "CadenceProfile | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "profile"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "measured_critical_path_p95_ms"
             }
           ],
           "qualified_name": "GameSessionController.start_loop",
           "return_annotation": "None",
-          "signature": "(self, command: str = …, interval_ms: int = …) -> None",
+          "signature": "(self, command: str = …, interval_ms: int = …, *, profile: CadenceProfile | None = …, measured_critical_path_p95_ms: float | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 262,
-            "start_line": 246
+            "end_line": 308,
+            "start_line": 276
           }
         },
         {
@@ -63014,8 +65025,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 281,
-            "start_line": 264
+            "end_line": 327,
+            "start_line": 310
           }
         },
         {
@@ -63037,8 +65048,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 285,
-            "start_line": 283
+            "end_line": 331,
+            "start_line": 329
           }
         },
         {
@@ -63072,8 +65083,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None) -> OutcomeAssessment",
           "source_location": {
             "column": 4,
-            "end_line": 302,
-            "start_line": 294
+            "end_line": 348,
+            "start_line": 340
           }
         },
         {
@@ -63097,8 +65108,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 306,
-            "start_line": 305
+            "end_line": 352,
+            "start_line": 351
           }
         },
         {
@@ -63132,8 +65143,8 @@
           "signature": "(self, generation: int, delay_ms: int | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 318,
-            "start_line": 308
+            "end_line": 372,
+            "start_line": 354
           }
         },
         {
@@ -63161,8 +65172,8 @@
           "signature": "(self, generation: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 345,
-            "start_line": 326
+            "end_line": 404,
+            "start_line": 380
           }
         },
         {
@@ -63190,8 +65201,8 @@
           "signature": "(self, observation: LoopObservation) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 364,
-            "start_line": 353
+            "end_line": 423,
+            "start_line": 412
           }
         },
         {
@@ -63225,8 +65236,8 @@
           "signature": "(self, observation: LoopObservation, generation: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 402,
-            "start_line": 372
+            "end_line": 461,
+            "start_line": 431
           }
         },
         {
@@ -63260,8 +65271,8 @@
           "signature": "(self, status: SessionStatus, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 432,
-            "start_line": 410
+            "end_line": 491,
+            "start_line": 469
           }
         },
         {
@@ -63289,8 +65300,8 @@
           "signature": "(self, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 445,
-            "start_line": 440
+            "end_line": 504,
+            "start_line": 499
           }
         },
         {
@@ -63324,8 +65335,8 @@
           "signature": "(self, error: Exception, runtime_already_closed: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 470,
-            "start_line": 453
+            "end_line": 529,
+            "start_line": 512
           }
         },
         {
@@ -63347,8 +65358,8 @@
           "signature": "(self) -> Exception | None",
           "source_location": {
             "column": 4,
-            "end_line": 481,
-            "start_line": 472
+            "end_line": 540,
+            "start_line": 531
           }
         },
         {
@@ -63370,8 +65381,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 491,
-            "start_line": 483
+            "end_line": 550,
+            "start_line": 542
           }
         },
         {
@@ -63399,8 +65410,8 @@
           "signature": "(self, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 497,
-            "start_line": 493
+            "end_line": 556,
+            "start_line": 552
           }
         },
         {
@@ -63422,8 +65433,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 503,
-            "start_line": 499
+            "end_line": 562,
+            "start_line": 558
           }
         }
       ]
@@ -163583,6 +165594,1002 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.action_cadence",
+        "ai_game_player.game_session",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_cadence"
+          ],
+          "module": "ai_game_player.action_cadence",
+          "names": [
+            {
+              "alias": null,
+              "name": "DEFAULT_LOOP_INTERVAL_MS"
+            },
+            {
+              "alias": null,
+              "name": "FAST_REALTIME_INTERVAL_MS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_LOOP_INTERVAL_MS"
+            },
+            {
+              "alias": null,
+              "name": "MIN_LOOP_INTERVAL_MS"
+            },
+            {
+              "alias": null,
+              "name": "TURN_BASED_INTERVAL_MS"
+            },
+            {
+              "alias": null,
+              "name": "CadenceProfile"
+            },
+            {
+              "alias": null,
+              "name": "LoopCadenceMetrics"
+            },
+            {
+              "alias": null,
+              "name": "resolve_loop_interval_ms"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.game_session"
+          ],
+          "module": "ai_game_player.game_session",
+          "names": [
+            {
+              "alias": null,
+              "name": "GameSessionController"
+            },
+            {
+              "alias": null,
+              "name": "LoopObservation"
+            },
+            {
+              "alias": null,
+              "name": "SessionStatus"
+            },
+            {
+              "alias": null,
+              "name": "SessionStep"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_action_cadence",
+      "path": "tests/test_action_cadence.py",
+      "source_location": {
+        "end_line": 319,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeClock",
+          "parameters": [],
+          "qualified_name": "FakeClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 27
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 31,
+            "start_line": 30
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__call__",
+          "return_annotation": "float",
+          "signature": "(self) -> float",
+          "source_location": {
+            "column": 4,
+            "end_line": 34,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeRuntime",
+          "parameters": [],
+          "qualified_name": "FakeRuntime",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 54,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeRuntime.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 45,
+            "start_line": 44
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "close",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeRuntime.close",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 54,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeScheduler",
+          "parameters": [],
+          "qualified_name": "FakeScheduler",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 100,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeScheduler.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 68,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "schedule",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "delay_ms"
+            },
+            {
+              "annotation": "Callable[[], None]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "callback"
+            }
+          ],
+          "qualified_name": "FakeScheduler.schedule",
+          "return_annotation": "object",
+          "signature": "(self, delay_ms: int, callback: Callable[[], None]) -> object",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 76
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "cancel",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "token"
+            }
+          ],
+          "qualified_name": "FakeScheduler.cancel",
+          "return_annotation": "None",
+          "signature": "(self, token: object) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 90,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run_next",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeScheduler.run_next",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 100,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TestResolveLoopInterval",
+          "parameters": [],
+          "qualified_name": "TestResolveLoopInterval",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 177,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fixed_profile_keeps_the_current_default_interval",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_fixed_profile_keeps_the_current_default_interval",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 111,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fast_realtime_profile_selects_an_independent_short_interval",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_fast_realtime_profile_selects_an_independent_short_interval",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 118,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_turn_based_profile_uses_the_turn_interval",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_turn_based_profile_uses_the_turn_interval",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 123,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fixed_interval_below_the_floor_is_raised_to_the_floor",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_fixed_interval_below_the_floor_is_raised_to_the_floor",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fixed_interval_above_the_ceiling_is_lowered_to_the_ceiling",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_fixed_interval_above_the_ceiling_is_lowered_to_the_ceiling",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 137,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_positive_fixed_interval_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_non_positive_fixed_interval_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 141,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_auto_without_measurement_falls_back_to_the_default",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_auto_without_measurement_falls_back_to_the_default",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 147,
+            "start_line": 143
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_auto_with_invalid_measurement_falls_back_to_the_default",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_auto_with_invalid_measurement_falls_back_to_the_default",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 157,
+            "start_line": 149
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_auto_uses_a_usable_measurement_within_the_bounds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestResolveLoopInterval.test_auto_uses_a_usable_measurement_within_the_bounds",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 177,
+            "start_line": 159
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TestLoopCadenceMetrics",
+          "parameters": [],
+          "qualified_name": "TestLoopCadenceMetrics",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 218,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_empty_metrics_report_no_percentiles",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestLoopCadenceMetrics.test_empty_metrics_report_no_percentiles",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 183
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scheduling_wait_and_critical_path_are_kept_separate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestLoopCadenceMetrics.test_scheduling_wait_and_critical_path_are_kept_separate",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 200,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_samples_are_ignored",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestLoopCadenceMetrics.test_invalid_samples_are_ignored",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 210,
+            "start_line": 202
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_window_is_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestLoopCadenceMetrics.test_window_is_bounded",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TestCadenceSession",
+          "parameters": [],
+          "qualified_name": "TestCadenceSession",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 315,
+            "start_line": 221
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "make_controller",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "step_handler"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.make_controller",
+          "return_annotation": null,
+          "signature": "(self, step_handler = …, clock = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 247,
+            "start_line": 230
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "step_handler",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_runtime"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.make_controller.step_handler",
+          "return_annotation": null,
+          "signature": "(_runtime, command)",
+          "source_location": {
+            "column": 12,
+            "end_line": 238,
+            "start_line": 236
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_profile_without_explicit_interval_uses_the_fast_interval",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_profile_without_explicit_interval_uses_the_fast_interval",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 257,
+            "start_line": 249
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_without_profile_the_caller_interval_is_passed_through",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_without_profile_the_caller_interval_is_passed_through",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 265,
+            "start_line": 259
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fast_profile_never_overlaps_a_deferred_step",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_fast_profile_never_overlaps_a_deferred_step",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 280,
+            "start_line": 267
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "deferred_step",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_runtime"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_command"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_fast_profile_never_overlaps_a_deferred_step.deferred_step",
+          "return_annotation": null,
+          "signature": "(_runtime, _command)",
+          "source_location": {
+            "column": 8,
+            "end_line": 269,
+            "start_line": 268
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_and_rearm_invalidate_the_old_fast_callback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_stop_and_rearm_invalidate_the_old_fast_callback",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 296,
+            "start_line": 282
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_timing_splits_scheduling_wait_from_critical_path",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_timing_splits_scheduling_wait_from_critical_path",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 315,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "timed_step",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_runtime"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_command"
+            }
+          ],
+          "qualified_name": "TestCadenceSession.test_timing_splits_scheduling_wait_from_critical_path.timed_step",
+          "return_annotation": null,
+          "signature": "(_runtime, _command)",
+          "source_location": {
+            "column": 8,
+            "end_line": 303,
+            "start_line": 301
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.action_executor",
         "ai_game_player.models"
       ],
@@ -216787,6 +219794,579 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.action_safety",
+        "ai_game_player.decision_reliability",
+        "ai_game_player.evidence_plan",
+        "ai_game_player.method_reliability",
+        "ai_game_player.planning_outcome"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "perf_counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_reliability"
+          ],
+          "module": "ai_game_player.decision_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "ReliabilityStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.evidence_plan"
+          ],
+          "module": "ai_game_player.evidence_plan",
+          "names": [
+            {
+              "alias": null,
+              "name": "EvidenceBudget"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceNeed"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceOption"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceScope"
+            },
+            {
+              "alias": null,
+              "name": "EvidenceSignals"
+            },
+            {
+              "alias": null,
+              "name": "plan_evidence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.method_reliability"
+          ],
+          "module": "ai_game_player.method_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "TaskCategory"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.planning_outcome"
+          ],
+          "module": "ai_game_player.planning_outcome",
+          "names": [
+            {
+              "alias": null,
+              "name": "PlanningOutcome"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_evidence_plan",
+      "path": "tests/test_evidence_plan.py",
+      "source_location": {
+        "end_line": 462,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_clear",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "_clear",
+          "return_annotation": "EvidenceSignals",
+          "signature": "(**changes: object) -> EvidenceSignals",
+          "source_location": {
+            "column": 0,
+            "end_line": 47,
+            "start_line": 32
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_budget",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_frames"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_compute_units"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_escalations"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "deadline_ms"
+            }
+          ],
+          "qualified_name": "_budget",
+          "return_annotation": "EvidenceBudget",
+          "signature": "(max_frames: int = …, max_compute_units: int = …, max_escalations: int = …, deadline_ms: float = …) -> EvidenceBudget",
+          "source_location": {
+            "column": 0,
+            "end_line": 68,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_options",
+          "parameters": [],
+          "qualified_name": "_options",
+          "return_annotation": "tuple[EvidenceOption, ...]",
+          "signature": "() -> tuple[EvidenceOption, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 91,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EvidencePlanTest",
+          "parameters": [],
+          "qualified_name": "EvidencePlanTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 458,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_easy_case_is_one_pass_early_exit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_easy_case_is_one_pass_early_exit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 116,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_vision_and_decision_choose_different_methods",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_vision_and_decision_choose_different_methods",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 138,
+            "start_line": 124
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_high_risk_raises_required_agreement",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_high_risk_raises_required_agreement",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 155,
+            "start_line": 146
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cheap_method_is_preferred",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_cheap_method_is_preferred",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 168,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_budget_exhaustion_maps_to_abstain_observe_more_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_budget_exhaustion_maps_to_abstain_observe_more_stop",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 203,
+            "start_line": 176
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_stop_counts_only_unmet_needs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_deadline_stop_counts_only_unmet_needs",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 274,
+            "start_line": 216
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_safety_block_adds_no_compute",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_safety_block_adds_no_compute",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 282
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_negative_fixtures_success_noise_error_stale_generation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_negative_fixtures_success_noise_error_stale_generation",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 322,
+            "start_line": 302
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_verifier_path_for_suspicious_safety",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_verifier_path_for_suspicious_safety",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 336,
+            "start_line": 330
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rejects_invalid_inputs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_rejects_invalid_inputs",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 390,
+            "start_line": 344
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_to_dict_is_json_serializable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_result_to_dict_is_json_serializable",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 408,
+            "start_line": 398
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bounded_output_for_many_options",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_bounded_output_for_many_options",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 437,
+            "start_line": 416
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_plan_latency_is_recorded_not_asserted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EvidencePlanTest.test_plan_latency_is_recorded_not_asserted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 458,
+            "start_line": 445
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.action_executor",
         "ai_game_player.execution_history"
       ],
@@ -238763,6 +242343,677 @@
             "column": 4,
             "end_line": 129,
             "start_line": 123
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.friend_message"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclasses"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "pathlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.friend_message"
+          ],
+          "module": "ai_game_player.friend_message",
+          "names": [
+            {
+              "alias": null,
+              "name": "Authority"
+            },
+            {
+              "alias": null,
+              "name": "Decision"
+            },
+            {
+              "alias": null,
+              "name": "FriendMessage"
+            },
+            {
+              "alias": null,
+              "name": "FriendMessageError"
+            },
+            {
+              "alias": null,
+              "name": "HostControlIntent"
+            },
+            {
+              "alias": null,
+              "name": "HostKind"
+            },
+            {
+              "alias": null,
+              "name": "HostOrigin"
+            },
+            {
+              "alias": null,
+              "name": "OfferKind"
+            },
+            {
+              "alias": null,
+              "name": "PlayerDisposition"
+            },
+            {
+              "alias": null,
+              "name": "PlayerGoalOffer"
+            },
+            {
+              "alias": null,
+              "name": "Provenance"
+            },
+            {
+              "alias": null,
+              "name": "StopTiming"
+            },
+            {
+              "alias": null,
+              "name": "check_disposition"
+            },
+            {
+              "alias": null,
+              "name": "check_pending_limit"
+            },
+            {
+              "alias": null,
+              "name": "is_expired"
+            },
+            {
+              "alias": null,
+              "name": "offer_from_friend_message"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_friend_message",
+      "path": "tests/test_friend_message.py",
+      "source_location": {
+        "end_line": 418,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_message",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_message",
+          "return_annotation": "FriendMessage",
+          "signature": "(text: str = …, **overrides) -> FriendMessage",
+          "source_location": {
+            "column": 0,
+            "end_line": 49,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_offer",
+          "parameters": [
+            {
+              "annotation": "FriendMessage | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_offer",
+          "return_annotation": "PlayerGoalOffer",
+          "signature": "(message: FriendMessage | None = …, **overrides) -> PlayerGoalOffer",
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FriendMessageContractTest",
+          "parameters": [],
+          "qualified_name": "FriendMessageContractTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 414,
+            "start_line": 78
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_offer_kinds_are_separate_and_each_is_representable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_offer_kinds_are_separate_and_each_is_representable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 106,
+            "start_line": 79
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_timing_is_preserved_for_each_stop_variant",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_stop_timing_is_preserved_for_each_stop_variant",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 113,
+            "start_line": 108
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_game_text_provenance_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_game_text_provenance_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 115
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unauthenticated_message_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_unauthenticated_message_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 132,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_host_control_cannot_be_built_from_friend_message",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_host_control_cannot_be_built_from_friend_message",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 167,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_offer_kind_and_disposition_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_unknown_offer_kind_and_disposition_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 205,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_ttl_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_invalid_ttl_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 228,
+            "start_line": 207
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_target_refs_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_invalid_target_refs_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 268,
+            "start_line": 230
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_empty_or_oversized_text_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_empty_or_oversized_text_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 276,
+            "start_line": 270
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expired_message_cannot_make_an_offer",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_expired_message_cannot_make_an_offer",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 282,
+            "start_line": 278
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expired_offer_cannot_be_disposed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_expired_offer_cannot_be_disposed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 300,
+            "start_line": 284
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stale_scene_offer_cannot_be_disposed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_stale_scene_offer_cannot_be_disposed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 314,
+            "start_line": 302
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_offer_id_is_rejected_in_disposition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_unknown_offer_id_is_rejected_in_disposition",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 328,
+            "start_line": 316
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disposition_check_does_not_mutate_offer",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_disposition_check_does_not_mutate_offer",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 345,
+            "start_line": 330
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_module_does_not_depend_on_goal_taskqueue_or_host_control",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_module_does_not_depend_on_goal_taskqueue_or_host_control",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 363,
+            "start_line": 347
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pending_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_pending_limit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 371,
+            "start_line": 365
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_defer_is_only_allowed_with_a_later_deadline_inside_offer_ttl",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_defer_is_only_allowed_with_a_later_deadline_inside_offer_ttl",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 383,
+            "start_line": 373
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_huge_integer_confidence_is_rejected_with_contract_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_huge_integer_confidence_is_rejected_with_contract_reason",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 388,
+            "start_line": 385
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_integer_ttl_is_rejected_before_addition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_non_integer_ttl_is_rejected_before_addition",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 395,
+            "start_line": 390
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_integer_current_scene_generation_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FriendMessageContractTest.test_non_integer_current_scene_generation_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 414,
+            "start_line": 397
           }
         }
       ]

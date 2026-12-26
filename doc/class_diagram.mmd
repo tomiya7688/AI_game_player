@@ -1,4 +1,15 @@
 classDiagram
+    str <|-- CadenceProfile
+    Enum <|-- CadenceProfile
+    class CadenceProfile {
+    }
+    class CadenceDecision {
+    }
+    class LoopCadenceMetrics {
+        +__init__()
+        +record()
+        +summary()
+    }
     class ExecutionResult {
     }
     Protocol <|-- LiveExecutor
@@ -1202,6 +1213,28 @@ classDiagram
     class FusionResult {
         +to_dict()
     }
+    str <|-- EvidenceNeed
+    Enum <|-- EvidenceNeed
+    class EvidenceNeed {
+    }
+    class EvidenceScope {
+        +__post_init__()
+    }
+    class EvidenceSignals {
+        +__post_init__()
+    }
+    class EvidenceOption {
+        +__post_init__()
+    }
+    class EvidenceBudget {
+        +__post_init__()
+    }
+    class EvidencePlan {
+        +to_dict()
+    }
+    class EvidencePlanResult {
+        +to_dict()
+    }
     class ExecutionHistory {
         +__init__()
         +load()
@@ -1538,6 +1571,51 @@ classDiagram
         +_finish()
         +close()
     }
+    ValueError <|-- FriendMessageError
+    class FriendMessageError {
+        +__init__()
+    }
+    str <|-- Provenance
+    Enum <|-- Provenance
+    class Provenance {
+    }
+    str <|-- OfferKind
+    Enum <|-- OfferKind
+    class OfferKind {
+    }
+    str <|-- StopTiming
+    Enum <|-- StopTiming
+    class StopTiming {
+    }
+    str <|-- Decision
+    Enum <|-- Decision
+    class Decision {
+    }
+    str <|-- Authority
+    Enum <|-- Authority
+    class Authority {
+    }
+    str <|-- HostKind
+    Enum <|-- HostKind
+    class HostKind {
+    }
+    str <|-- HostOrigin
+    Enum <|-- HostOrigin
+    class HostOrigin {
+    }
+    class FriendMessage {
+        +__post_init__()
+        +expires_at_ms()
+    }
+    class PlayerGoalOffer {
+        +__post_init__()
+    }
+    class PlayerDisposition {
+        +__post_init__()
+    }
+    class HostControlIntent {
+        +__post_init__()
+    }
     class FusionScope {
         +__post_init__()
     }
@@ -1603,6 +1681,7 @@ classDiagram
     }
     class GameSessionController {
         +__init__()
+        +cadence_metrics()
         +status()
         +snapshot()
         +is_running()
