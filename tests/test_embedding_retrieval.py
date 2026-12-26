@@ -262,6 +262,32 @@ class EmbeddingRetrievalTests(unittest.TestCase):
         adapter.replace_providers([EmbeddingProviderConfig(FakeProvider(version="2"))])
         self.assertEqual(adapter.metrics()["cache_entries"], 0)
 
+    def test_dimension_change_invalidates_cache(self):
+        adapter = self.adapter([HashedTextEmbeddingProvider(8)])
+        adapter.query(self.frame(), self.element(), "g")
+        adapter.replace_providers(
+            [EmbeddingProviderConfig(HashedTextEmbeddingProvider(16))]
+        )
+        report = adapter.query(self.frame(), self.element(), "g")
+        self.assertEqual((report.cache_hits, report.cache_misses), (0, 1))
+
+    def test_top_k_applies_per_lane_without_duplicate_records(self):
+        first, second, lexical = FakeProvider(), FakeProvider(), FakeProvider("lexical")
+        second.name = "fake-2"
+        self.remember("g", "one", first)
+        self.remember("g", "two", first)
+        self.remember("g", "text", lexical)
+        adapter = self.adapter([first, second, lexical], top_k=1)
+        report = adapter.query(self.frame(), self.element(), "g")
+        self.assertEqual(
+            sorted(match.lane for match in report.matches), ["lexical", "visual"]
+        )
+        adapter = self.adapter([first, second], top_k=5)
+        report = adapter.query(self.frame(), self.element(), "g")
+        records = [match.record_id for match in report.matches]
+        self.assertEqual(len(records), 2)
+        self.assertEqual(len(set(records)), 2)
+
     def test_latency_percentiles_and_record_bound(self):
         provider = FakeProvider()
         for index in range(3):

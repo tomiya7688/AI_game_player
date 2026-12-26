@@ -38755,7 +38755,7 @@
       "module": "ai_game_player.embedding_retrieval",
       "path": "src/ai_game_player/embedding_retrieval.py",
       "source_location": {
-        "end_line": 389,
+        "end_line": 411,
         "start_line": 1
       },
       "symbols": [
@@ -39276,7 +39276,7 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement, game_id: str, *, scope: str = …) -> RetrievalReport",
           "source_location": {
             "column": 4,
-            "end_line": 300,
+            "end_line": 301,
             "start_line": 256
           }
         },
@@ -39299,8 +39299,8 @@
           "signature": "(self) -> dict[str, float]",
           "source_location": {
             "column": 4,
-            "end_line": 316,
-            "start_line": 308
+            "end_line": 317,
+            "start_line": 309
           }
         },
         {
@@ -39341,7 +39341,36 @@
           "source_location": {
             "column": 4,
             "end_line": 354,
-            "start_line": 324
+            "start_line": 325
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_top_per_lane",
+          "parameters": [
+            {
+              "annotation": "list[RetrievalMatch]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "matches"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "top_k"
+            }
+          ],
+          "qualified_name": "_top_per_lane",
+          "return_annotation": "list[RetrievalMatch]",
+          "signature": "(matches: list[RetrievalMatch], top_k: int) -> list[RetrievalMatch]",
+          "source_location": {
+            "column": 0,
+            "end_line": 369,
+            "start_line": 363
           }
         },
         {
@@ -39359,12 +39388,12 @@
             }
           ],
           "qualified_name": "_identities",
-          "return_annotation": "list[tuple[str, ...]]",
-          "signature": "(providers: list[EmbeddingProviderConfig]) -> list[tuple[str, ...]]",
+          "return_annotation": "list[tuple[object, ...]]",
+          "signature": "(providers: list[EmbeddingProviderConfig]) -> list[tuple[object, ...]]",
           "source_location": {
             "column": 0,
-            "end_line": 367,
-            "start_line": 363
+            "end_line": 389,
+            "start_line": 378
           }
         },
         {
@@ -39386,8 +39415,8 @@
           "signature": "(text: str | None) -> set[str]",
           "source_location": {
             "column": 0,
-            "end_line": 377,
-            "start_line": 376
+            "end_line": 399,
+            "start_line": 398
           }
         },
         {
@@ -39415,8 +39444,8 @@
           "signature": "(ordered: list[float], fraction: float) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 389,
-            "start_line": 386
+            "end_line": 411,
+            "start_line": 408
           }
         }
       ]
@@ -203267,7 +203296,7 @@
       "module": "tests.test_embedding_retrieval",
       "path": "tests/test_embedding_retrieval.py",
       "source_location": {
-        "end_line": 308,
+        "end_line": 334,
         "start_line": 1
       },
       "symbols": [
@@ -203391,7 +203420,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 304,
+            "end_line": 330,
             "start_line": 69
           }
         },
@@ -203839,6 +203868,52 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_dimension_change_invalidates_cache",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_dimension_change_invalidates_cache",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 272,
+            "start_line": 265
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_top_k_applies_per_lane_without_duplicate_records",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_top_k_applies_per_lane_without_duplicate_records",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 289,
+            "start_line": 274
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_latency_percentiles_and_record_bound",
           "parameters": [
             {
@@ -203853,8 +203928,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 282,
-            "start_line": 265
+            "end_line": 308,
+            "start_line": 291
           }
         },
         {
@@ -203876,8 +203951,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 284
+            "end_line": 319,
+            "start_line": 310
           }
         },
         {
@@ -203899,8 +203974,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 299,
-            "start_line": 295
+            "end_line": 325,
+            "start_line": 321
           }
         },
         {
@@ -203922,8 +203997,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 304,
-            "start_line": 301
+            "end_line": 330,
+            "start_line": 327
           }
         }
       ]

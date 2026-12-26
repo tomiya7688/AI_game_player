@@ -281,6 +281,7 @@ class EmbeddingRetrievalAdapter:
                 found, compared = self._search(vector, element, records)
                 matches.extend(found)
                 candidates += compared
+            matches = _top_per_lane(matches, self.settings.top_k)
             failed = not batch.vectors and any(s.state == "error" for s in statuses)
             status = "error" if failed else "success" if matches else "empty"
         except Exception:  # 任意の段なので、失敗でPlayerを止めない
@@ -317,7 +318,7 @@ class EmbeddingRetrievalAdapter:
 
     # {
     #   "責務": "1つのベクトルを、同じ空間の記録と比較する。",
-    #   "処理": ["空間が違う記録を除く", "lexicalは同じ単語が無い記録を除く", "類似度の高い順にtop_k件を返す"],
+    #   "処理": ["空間が違う記録を除く", "lexicalは同じ単語が無い記録を除く", "上限はlaneごとの集約後に掛けるので、ここでは全件を返す"],
     #   "引数": {"query": "問い合わせの埋め込み", "element": "UI要素", "records": "範囲内の記録"},
     #   "戻り値": {"tuple": "(一致の一覧, 比較した件数)"}
     # }
@@ -350,19 +351,40 @@ class EmbeddingRetrievalAdapter:
                     capability.semantic_evidence,
                 )
             )
-        found.sort(key=lambda match: match.similarity, reverse=True)
-        return found[: self.settings.top_k], compared
+        return found, compared
+
+
+# {
+#   "責務": "laneごとに一致をまとめ、記録の重複を除いて上限件数にする。",
+#   "処理": ["類似度の高い順に並べる", "同じlaneの同じ記録は最も高い1件を残す", "laneごとにtop_k件までにする"],
+#   "引数": {"matches": "全ベクトルの一致", "top_k": "laneごとの上限"},
+#   "戻り値": {"list": "絞った一致"}
+# }
+def _top_per_lane(matches: list[RetrievalMatch], top_k: int) -> list[RetrievalMatch]:
+    lanes: dict[str, dict[str, RetrievalMatch]] = {}
+    for match in sorted(matches, key=lambda m: m.similarity, reverse=True):
+        lane = lanes.setdefault(match.lane, {})
+        if len(lane) < top_k:
+            lane.setdefault(match.record_id, match)
+    return [match for lane in lanes.values() for match in lane.values()]
 
 
 # {
 #   "責務": "Providerの識別情報の一覧を返す。",
-#   "処理": ["名前・lane・model・version・前処理を集める"],
+#   "処理": ["名前・lane・model・version・前処理と、次元を持つ場合は次元を集める"],
 #   "引数": {"providers": "Providerの設定"},
 #   "戻り値": {"list": "識別情報の一覧"}
 # }
-def _identities(providers: list[EmbeddingProviderConfig]) -> list[tuple[str, ...]]:
+def _identities(providers: list[EmbeddingProviderConfig]) -> list[tuple[object, ...]]:
     return [
-        (p.name, p.lane, p.model, p.version, p.preprocessing)
+        (
+            p.name,
+            p.lane,
+            p.model,
+            p.version,
+            p.preprocessing,
+            getattr(p, "dimension", None),
+        )
         for p in (config.provider for config in providers)
     ]
 
