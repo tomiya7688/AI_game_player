@@ -26,7 +26,7 @@
 | [planner_*](#group-pfx-planner) | 4 | 直下の`planner_`で始まるモジュール |
 | [planning_*](#group-pfx-planning) | 20 | 直下の`planning_`で始まるモジュール |
 | [retention_*](#group-pfx-retention) | 6 | 直下の`retention_`で始まるモジュール |
-| [runtime](#group-pkg-runtime) | 12 | `runtime/` |
+| [runtime](#group-pkg-runtime) | 13 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
@@ -73,7 +73,7 @@ flowchart LR
     group_pfx_planner["planner_* (4)"]
     group_pfx_planning["planning_* (20)"]
     group_pfx_retention["retention_* (6)"]
-    group_pkg_runtime["runtime (12)"]
+    group_pkg_runtime["runtime (13)"]
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
@@ -388,13 +388,14 @@ flowchart LR
 | [`runtime.frame_preprocess_selection`](../src/ai_game_player/runtime/frame_preprocess_selection.py) | `FramePreprocessPolicy`, `FramePreprocessReason`, `FramePreprocessorSelection` | 利用者がpolicyを明示する環境変数名を保持する | 6: `bright_region_detector`, `frame_preprocessor`, `perceptual_hasher`, `runtime`, `runtime.contracts` 他1 | 1: `observation_service` |
 | [`runtime.manifest`](../src/ai_game_player/runtime/manifest.py) | `FeatureLifecycle`, `CapabilityManifest`, `CapabilityManifestRegistry` | (責務コメントなし) | 2: `runtime`, `runtime.contracts` | 3: `runtime`, `runtime.composition`, `runtime.provider_selection` |
 | [`runtime.native`](../src/ai_game_player/runtime/native.py) | `NativeStatus`, `NativeBatchKind`, `NativeLoadStatus` | C ABIから受け取るWindows Graphics Capture frame metadataを表す | 6: `bright_region_detector`, `frame_preprocessor`, `models`, `runtime`, `runtime.contracts` 他1 | 5: `bundle_self_check`, `observation_service`, `runtime`, `runtime.frame_preprocess_selection`, `screen_capture` |
+| [`runtime.pipeline_resource_trace`](../src/ai_game_player/runtime/pipeline_resource_trace.py) | `PipelineResourceTrace` | Resource TraceをPipelineのruntime log/event journalへ書く | - | 1: `runtime.session_composition` |
 | [`runtime.provider_selection`](../src/ai_game_player/runtime/provider_selection.py) | `DecisionProviderEntry`, `ProviderResolution`, `ProviderUnavailableError` | Capability-aware selection of the decision provider for one session (Issue #498). | 5: `provider`, `runtime`, `runtime.composition`, `runtime.manifest`, `runtime_log` | 1: `runtime.session_composition` |
 | [`runtime.registry`](../src/ai_game_player/runtime/registry.py) | `RuntimeRegistry` | (責務コメントなし) | 2: `runtime`, `runtime.contracts` | 1: `runtime` |
 | [`runtime.resource_lifecycle`](../src/ai_game_player/runtime/resource_lifecycle.py) | `ResourceScope`, `ResourceState`, `ResourceLifecycleError` | resourceの所有範囲を表す固定語彙 | - | 1: `runtime.session_composition` |
 | [`runtime.resource_probes`](../src/ai_game_player/runtime/resource_probes.py) | `Support`, `_MemCounters`, `_ProcessEntry` | 観測側processの優先度を下げ, 観測対象へ負荷を掛けない | - | - |
 | [`runtime.resource_stability`](../src/ai_game_player/runtime/resource_stability.py) | `ProfileError`, `_Run` | profileまたは入力samplesの不正(CLIの終了コード2・profile_invalid) | - | - |
 | [`runtime.retention_adapter`](../src/ai_game_player/runtime/retention_adapter.py) | `RetentionReferenceError`, `RetentionTrigger`, `RetentionTriggerPolicy` | 参照を書く条件（gate内・object存在）を満たさず、Journal/Experienceへ書かせなかったことを通知する | 8: `artifact_admission`, `artifact_store`, `event_journal`, `experience`, `experience_reader` 他3 | 1: `runtime.session_composition` |
-| [`runtime.session_composition`](../src/ai_game_player/runtime/session_composition.py) | `SessionRetentionConfig`, `SessionRuntimeConfiguration`, `_PipelineResourceTrace` | 複数プロセスによる同時legacy移行をOS file lockで直列化する | 38: `action_executor`, `artifact_admission`, `artifact_store`, `atomic_json`, `data_inventory` 他33 | 2: `app`, `application_workflow` |
+| [`runtime.session_composition`](../src/ai_game_player/runtime/session_composition.py) | `SessionRetentionConfig`, `SessionRuntimeConfiguration`, `ManagedSessionRuntime` | 複数プロセスによる同時legacy移行をOS file lockで直列化する | 39: `action_executor`, `artifact_admission`, `artifact_store`, `atomic_json`, `data_inventory` 他34 | 2: `app`, `application_workflow` |
 
 <a id="group-pfx-runtime"></a>
 ## runtime_*

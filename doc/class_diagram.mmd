@@ -2862,6 +2862,10 @@ classDiagram
         +__enter__()
         +__exit__()
     }
+    class PipelineResourceTrace {
+        +__init__()
+        +record()
+    }
     class DecisionProviderEntry {
         +is_remote()
     }
@@ -3098,10 +3102,6 @@ classDiagram
     class SessionRetentionConfig {
     }
     class SessionRuntimeConfiguration {
-    }
-    class _PipelineResourceTrace {
-        +__init__()
-        +record()
     }
     class ManagedSessionRuntime {
         +__init__()
