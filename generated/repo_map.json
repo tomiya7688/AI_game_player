@@ -145473,7 +145473,7 @@
       "module": "ai_game_player.ui_embedding",
       "path": "src/ai_game_player/ui_embedding.py",
       "source_location": {
-        "end_line": 714,
+        "end_line": 762,
         "start_line": 1
       },
       "symbols": [
@@ -145648,7 +145648,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 98,
+            "end_line": 104,
             "start_line": 89
           }
         },
@@ -145683,8 +145683,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector | None",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 96
+            "end_line": 104,
+            "start_line": 102
           }
         },
         {
@@ -145703,8 +145703,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 140,
-            "start_line": 101
+            "end_line": 146,
+            "start_line": 107
           }
         },
         {
@@ -145732,8 +145732,8 @@
           "signature": "(self, grid_size: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 109
+            "end_line": 119,
+            "start_line": 115
           }
         },
         {
@@ -145767,8 +145767,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector",
           "source_location": {
             "column": 4,
-            "end_line": 140,
-            "start_line": 115
+            "end_line": 146,
+            "start_line": 121
           }
         },
         {
@@ -145787,8 +145787,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 179,
-            "start_line": 147
+            "end_line": 191,
+            "start_line": 153
           }
         },
         {
@@ -145816,8 +145816,8 @@
           "signature": "(self, dimension: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 157,
-            "start_line": 154
+            "end_line": 163,
+            "start_line": 160
           }
         },
         {
@@ -145851,8 +145851,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector | None",
           "source_location": {
             "column": 4,
-            "end_line": 179,
-            "start_line": 159
+            "end_line": 191,
+            "start_line": 171
           }
         },
         {
@@ -145873,8 +145873,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 186,
-            "start_line": 183
+            "end_line": 198,
+            "start_line": 195
           }
         },
         {
@@ -145895,8 +145895,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 198,
-            "start_line": 190
+            "end_line": 210,
+            "start_line": 202
           }
         },
         {
@@ -145918,8 +145918,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 198,
-            "start_line": 197
+            "end_line": 210,
+            "start_line": 209
           }
         },
         {
@@ -145940,8 +145940,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 216,
-            "start_line": 202
+            "end_line": 228,
+            "start_line": 214
           }
         },
         {
@@ -145963,8 +145963,8 @@
           "signature": "(self) -> dict[str, list[EmbeddingVector]]",
           "source_location": {
             "column": 4,
-            "end_line": 210,
-            "start_line": 206
+            "end_line": 222,
+            "start_line": 218
           }
         },
         {
@@ -145986,8 +145986,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 216,
-            "start_line": 212
+            "end_line": 228,
+            "start_line": 224
           }
         },
         {
@@ -146006,8 +146006,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 252,
-            "start_line": 219
+            "end_line": 264,
+            "start_line": 231
           }
         },
         {
@@ -146035,8 +146035,8 @@
           "signature": "(self, path: Path | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 231,
-            "start_line": 222
+            "end_line": 243,
+            "start_line": 234
           }
         },
         {
@@ -146064,8 +146064,8 @@
           "signature": "(self, key: str) -> EmbeddingVector | None",
           "source_location": {
             "column": 4,
-            "end_line": 235,
-            "start_line": 233
+            "end_line": 247,
+            "start_line": 245
           }
         },
         {
@@ -146099,8 +146099,8 @@
           "signature": "(self, key: str, vector: EmbeddingVector) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 237
+            "end_line": 251,
+            "start_line": 249
           }
         },
         {
@@ -146122,8 +146122,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 242,
-            "start_line": 241
+            "end_line": 254,
+            "start_line": 253
           }
         },
         {
@@ -146145,8 +146145,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 252,
-            "start_line": 244
+            "end_line": 264,
+            "start_line": 256
           }
         },
         {
@@ -146165,8 +146165,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 377,
-            "start_line": 255
+            "end_line": 401,
+            "start_line": 267
           }
         },
         {
@@ -146200,8 +146200,8 @@
           "signature": "(self, providers: list[EmbeddingProviderConfig], cache: EmbeddingCache | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 265,
-            "start_line": 258
+            "end_line": 277,
+            "start_line": 270
           }
         },
         {
@@ -146235,8 +146235,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingBatch",
           "source_location": {
             "column": 4,
-            "end_line": 287,
-            "start_line": 267
+            "end_line": 299,
+            "start_line": 279
           }
         },
         {
@@ -146276,8 +146276,8 @@
           "signature": "(self, configs: list[EmbeddingProviderConfig], frame: ScreenFrame, element: DetectedElement) -> tuple[list[EmbeddingVector], list[EmbeddingProviderStatus]]",
           "source_location": {
             "column": 4,
-            "end_line": 333,
-            "start_line": 289
+            "end_line": 345,
+            "start_line": 301
           }
         },
         {
@@ -146311,8 +146311,8 @@
           "signature": "(self, provider: EmbeddingProvider, vector: EmbeddingVector) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 353,
-            "start_line": 335
+            "end_line": 371,
+            "start_line": 353
           }
         },
         {
@@ -146352,8 +146352,8 @@
           "signature": "(self, provider: EmbeddingProvider, frame: ScreenFrame, element: DetectedElement) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 377,
-            "start_line": 355
+            "end_line": 401,
+            "start_line": 379
           }
         },
         {
@@ -146374,8 +146374,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 408,
-            "start_line": 381
+            "end_line": 432,
+            "start_line": 405
           }
         },
         {
@@ -146405,8 +146405,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 398,
-            "start_line": 390
+            "end_line": 422,
+            "start_line": 414
           }
         },
         {
@@ -146428,8 +146428,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 408,
-            "start_line": 400
+            "end_line": 432,
+            "start_line": 424
           }
         },
         {
@@ -146450,8 +146450,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 439,
-            "start_line": 412
+            "end_line": 463,
+            "start_line": 436
           }
         },
         {
@@ -146481,8 +146481,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 429,
-            "start_line": 421
+            "end_line": 453,
+            "start_line": 445
           }
         },
         {
@@ -146504,8 +146504,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 439,
-            "start_line": 431
+            "end_line": 463,
+            "start_line": 455
           }
         },
         {
@@ -146526,8 +146526,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 447,
-            "start_line": 443
+            "end_line": 471,
+            "start_line": 467
           }
         },
         {
@@ -146548,8 +146548,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 455,
-            "start_line": 451
+            "end_line": 479,
+            "start_line": 475
           }
         },
         {
@@ -146568,8 +146568,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 629,
-            "start_line": 458
+            "end_line": 671,
+            "start_line": 482
           }
         },
         {
@@ -146597,8 +146597,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 462,
-            "start_line": 461
+            "end_line": 486,
+            "start_line": 485
           }
         },
         {
@@ -146644,8 +146644,8 @@
           "signature": "(self, game_id: str, identity_id: str, element: DetectedElement, batch: EmbeddingBatch) -> list[EmbeddingRecord]",
           "source_location": {
             "column": 4,
-            "end_line": 487,
-            "start_line": 464
+            "end_line": 517,
+            "start_line": 494
           }
         },
         {
@@ -146667,8 +146667,8 @@
           "signature": "(self) -> list[EmbeddingRecord]",
           "source_location": {
             "column": 4,
-            "end_line": 490,
-            "start_line": 489
+            "end_line": 520,
+            "start_line": 519
           }
         },
         {
@@ -146690,8 +146690,8 @@
           "signature": "(self) -> list[EmbeddingPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 495,
-            "start_line": 492
+            "end_line": 525,
+            "start_line": 522
           }
         },
         {
@@ -146737,8 +146737,8 @@
           "signature": "(self, query: EmbeddingVector, *, top_k: int = …, game_id: str | None = …, exclude_game_id: str | None = …) -> list[EmbeddingNeighbor]",
           "source_location": {
             "column": 4,
-            "end_line": 524,
-            "start_line": 497
+            "end_line": 554,
+            "start_line": 527
           }
         },
         {
@@ -146772,8 +146772,8 @@
           "signature": "(self, query: EmbeddingVector, top_k: int = …) -> list[PrototypeNeighbor]",
           "source_location": {
             "column": 4,
-            "end_line": 542,
-            "start_line": 526
+            "end_line": 578,
+            "start_line": 562
           }
         },
         {
@@ -146801,8 +146801,8 @@
           "signature": "(self, ui_prototypes: list[UiPrototype]) -> list[EmbeddingPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 607,
-            "start_line": 544
+            "end_line": 649,
+            "start_line": 586
           }
         },
         {
@@ -146824,8 +146824,8 @@
           "signature": "(self) -> dict[str, list[dict[str, Any]]]",
           "source_location": {
             "column": 4,
-            "end_line": 621,
-            "start_line": 609
+            "end_line": 663,
+            "start_line": 651
           }
         },
         {
@@ -146853,8 +146853,8 @@
           "signature": "(self, value: dict[str, list[dict[str, Any]]]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 629,
-            "start_line": 623
+            "end_line": 671,
+            "start_line": 665
           }
         },
         {
@@ -146875,8 +146875,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 636,
-            "start_line": 633
+            "end_line": 678,
+            "start_line": 675
           }
         },
         {
@@ -146897,8 +146897,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 645,
-            "start_line": 640
+            "end_line": 687,
+            "start_line": 682
           }
         },
         {
@@ -146917,8 +146917,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 680,
-            "start_line": 648
+            "end_line": 722,
+            "start_line": 690
           }
         },
         {
@@ -146964,8 +146964,8 @@
           "signature": "(self, memory: EmbeddingMemory, cases: list[EmbeddingRetrievalCase], *, top_k: int = …, cross_game: bool = …) -> EmbeddingRetrievalMetrics",
           "source_location": {
             "column": 4,
-            "end_line": 680,
-            "start_line": 649
+            "end_line": 722,
+            "start_line": 691
           }
         },
         {
@@ -146993,8 +146993,8 @@
           "signature": "(frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 0,
-            "end_line": 691,
-            "start_line": 683
+            "end_line": 739,
+            "start_line": 731
           }
         },
         {
@@ -147016,8 +147016,8 @@
           "signature": "(values: list[float] | tuple[float, ...]) -> tuple[float, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 698,
-            "start_line": 694
+            "end_line": 746,
+            "start_line": 742
           }
         },
         {
@@ -147045,8 +147045,8 @@
           "signature": "(left: tuple[float, ...], right: tuple[float, ...]) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 714,
-            "start_line": 707
+            "end_line": 762,
+            "start_line": 755
           }
         }
       ]
@@ -203267,7 +203267,7 @@
       "module": "tests.test_embedding_retrieval",
       "path": "tests/test_embedding_retrieval.py",
       "source_location": {
-        "end_line": 274,
+        "end_line": 308,
         "start_line": 1
       },
       "symbols": [
@@ -203391,8 +203391,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 270,
-            "start_line": 65
+            "end_line": 304,
+            "start_line": 69
           }
         },
         {
@@ -203414,8 +203414,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 70,
-            "start_line": 66
+            "end_line": 80,
+            "start_line": 76
           }
         },
         {
@@ -203443,8 +203443,8 @@
           "signature": "(self, pixel = …)",
           "source_location": {
             "column": 4,
-            "end_line": 73,
-            "start_line": 72
+            "end_line": 89,
+            "start_line": 88
           }
         },
         {
@@ -203472,8 +203472,8 @@
           "signature": "(self, text = …)",
           "source_location": {
             "column": 4,
-            "end_line": 76,
-            "start_line": 75
+            "end_line": 98,
+            "start_line": 97
           }
         },
         {
@@ -203507,8 +203507,8 @@
           "signature": "(self, providers, **settings)",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 78
+            "end_line": 111,
+            "start_line": 106
           }
         },
         {
@@ -203554,8 +203554,8 @@
           "signature": "(self, game_id, identity_id, provider, text = …)",
           "source_location": {
             "column": 4,
-            "end_line": 88,
-            "start_line": 85
+            "end_line": 122,
+            "start_line": 119
           }
         },
         {
@@ -203577,8 +203577,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 95,
-            "start_line": 90
+            "end_line": 129,
+            "start_line": 124
           }
         },
         {
@@ -203600,8 +203600,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 104,
-            "start_line": 97
+            "end_line": 138,
+            "start_line": 131
           }
         },
         {
@@ -203623,8 +203623,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 127,
-            "start_line": 106
+            "end_line": 161,
+            "start_line": 140
           }
         },
         {
@@ -203646,8 +203646,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 138,
-            "start_line": 129
+            "end_line": 172,
+            "start_line": 163
           }
         },
         {
@@ -203669,8 +203669,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 142,
-            "start_line": 140
+            "end_line": 176,
+            "start_line": 174
           }
         },
         {
@@ -203692,8 +203692,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 144
+            "end_line": 186,
+            "start_line": 178
           }
         },
         {
@@ -203715,8 +203715,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 167,
-            "start_line": 154
+            "end_line": 201,
+            "start_line": 188
           }
         },
         {
@@ -203738,8 +203738,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 169
+            "end_line": 221,
+            "start_line": 203
           }
         },
         {
@@ -203761,8 +203761,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 189
+            "end_line": 230,
+            "start_line": 223
           }
         },
         {
@@ -203784,8 +203784,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 198
+            "end_line": 245,
+            "start_line": 232
           }
         },
         {
@@ -203807,8 +203807,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 221,
-            "start_line": 213
+            "end_line": 255,
+            "start_line": 247
           }
         },
         {
@@ -203830,8 +203830,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 229,
-            "start_line": 223
+            "end_line": 263,
+            "start_line": 257
           }
         },
         {
@@ -203853,8 +203853,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 248,
-            "start_line": 231
+            "end_line": 282,
+            "start_line": 265
           }
         },
         {
@@ -203876,8 +203876,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 259,
-            "start_line": 250
+            "end_line": 293,
+            "start_line": 284
           }
         },
         {
@@ -203899,8 +203899,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 265,
-            "start_line": 261
+            "end_line": 299,
+            "start_line": 295
           }
         },
         {
@@ -203922,8 +203922,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 270,
-            "start_line": 267
+            "end_line": 304,
+            "start_line": 301
           }
         }
       ]

@@ -93,6 +93,12 @@ class EmbeddingProvider(Protocol):
     version: str
     preprocessing: str
 
+    # {
+    #   "責務": "UI領域の明るさの格子を埋め込みにする。",
+    #   "処理": ["領域を画面内へ収める", "格子中心の輝度を取り正規化する"],
+    #   "引数": {"frame": "画面", "element": "UI要素"},
+    #   "戻り値": {"EmbeddingVector": "見た目の埋め込み"}
+    # }
     def embed(
         self, frame: ScreenFrame, element: DetectedElement
     ) -> EmbeddingVector | None: ...
@@ -156,6 +162,12 @@ class HashedTextEmbeddingProvider:
             raise ValueError("lexical embedding dimension must be at least 4")
         self.dimension = dimension
 
+    # {
+    #   "責務": "要素の文字の一致を見る埋め込みを作る。",
+    #   "処理": ["単語をハッシュで次元へ足し込み正規化する"],
+    #   "引数": {"frame": "画面", "element": "UI要素"},
+    #   "戻り値": {"EmbeddingVector | None": "文字が無ければNone"}
+    # }
     def embed(
         self, frame: ScreenFrame, element: DetectedElement
     ) -> EmbeddingVector | None:
@@ -332,6 +344,12 @@ class EmbeddingPipeline:
                 )
         return vectors, statuses
 
+    # {
+    #   "責務": "Providerの返したベクトルの情報を検査する。",
+    #   "処理": ["名前・lane・model・版・前処理が宣言と違えば拒否する"],
+    #   "引数": {"provider": "Provider", "vector": "返されたベクトル"},
+    #   "戻り値": []
+    # }
     def _validate_provider_vector(
         self, provider: EmbeddingProvider, vector: EmbeddingVector
     ) -> None:
@@ -352,6 +370,12 @@ class EmbeddingPipeline:
         if actual != expected:
             raise ValueError("embedding provider returned mismatched metadata")
 
+    # {
+    #   "責務": "cacheのキーを作る。",
+    #   "処理": ["Providerの情報・文字・領域・画素のSHA-256を取る"],
+    #   "引数": {"provider": "Provider", "frame": "画面", "element": "UI要素"},
+    #   "戻り値": {"str": "キー"}
+    # }
     def _cache_key(
         self, provider: EmbeddingProvider, frame: ScreenFrame, element: DetectedElement
     ) -> str:
@@ -461,6 +485,12 @@ class EmbeddingMemory:
     def __init__(self, path: Path) -> None:
         self.path = path
 
+    # {
+    #   "責務": "埋め込みの一式を記憶へ追加する。",
+    #   "処理": ["IDを検査する", "ベクトルごとに記録を作り保存する"],
+    #   "引数": {"game_id": "ゲームID", "identity_id": "UIの識別子", "element": "UI要素", "batch": "埋め込みの一式"},
+    #   "戻り値": {"list": "追加した記録"}
+    # }
     def add(
         self,
         game_id: str,
@@ -523,6 +553,12 @@ class EmbeddingMemory:
         result.sort(key=lambda value: value.similarity, reverse=True)
         return result[:top_k]
 
+    # {
+    #   "責務": "同じ空間のprototypeから近いものを返す。",
+    #   "処理": ["互換のprototypeだけ比較し類似度順に並べる"],
+    #   "引数": {"query": "問い合わせ", "top_k": "返却件数"},
+    #   "戻り値": {"list": "近いprototype"}
+    # }
     def nearest_prototypes(
         self, query: EmbeddingVector, top_k: int = 5
     ) -> list[PrototypeNeighbor]:
@@ -541,6 +577,12 @@ class EmbeddingMemory:
         result.sort(key=lambda value: value.similarity, reverse=True)
         return result[:top_k]
 
+    # {
+    #   "責務": "UIのprototypeに対応する記録から空間ごとの重心を作り保存する。",
+    #   "処理": ["記録を空間ごとに分ける", "重心と代表記録を求めて保存する"],
+    #   "引数": {"ui_prototypes": "UIのprototype"},
+    #   "戻り値": {"list": "作ったprototype"}
+    # }
     def build_from_ui_prototypes(
         self, ui_prototypes: list[UiPrototype]
     ) -> list[EmbeddingPrototype]:
@@ -680,6 +722,12 @@ class EmbeddingRetrievalEvaluator:
         )
 
 
+# {
+#   "責務": "領域を画面内に収める。",
+#   "処理": ["左上と幅・高さを画面の範囲へ丸める"],
+#   "引数": {"frame": "画面", "bbox": "領域"},
+#   "戻り値": {"tuple": "収めた領域"}
+# }
 def _clamp_bbox(
     frame: ScreenFrame, bbox: tuple[int, int, int, int]
 ) -> tuple[int, int, int, int]:

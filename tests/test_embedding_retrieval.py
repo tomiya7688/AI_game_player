@@ -62,19 +62,47 @@ class FakeProvider:
         )
 
 
+# {
+#   "責務": "能力の宣言と検索Adapterを確かめる。",
+#   "フィールド": {"path": "記憶ファイル", "memory": "試験用の記憶"}
+# }
 class EmbeddingRetrievalTests(unittest.TestCase):
+    # {
+    #   "責務": "一時の記憶を用意する。",
+    #   "処理": ["一時ディレクトリに記憶を作る"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "embedding.json"
         self.memory = EmbeddingMemory(self.path)
 
+    # {
+    #   "責務": "単色の合成画面を作る。",
+    #   "処理": ["画素を敷き詰める"],
+    #   "引数": {"pixel": "BGRAの1画素"},
+    #   "戻り値": {"ScreenFrame": "画面"}
+    # }
     def frame(self, pixel=b"\x40\x80\xc0\xff"):
         return ScreenFrame(32, 24, pixel * (32 * 24))
 
+    # {
+    #   "責務": "試験用のUI要素を作る。",
+    #   "処理": ["固定の領域に文字を付ける"],
+    #   "引数": {"text": "要素の文字"},
+    #   "戻り値": {"DetectedElement": "要素"}
+    # }
     def element(self, text="START"):
         return DetectedElement("b", "button", (4, 4, 16, 10), "test", 0.9, text)
 
+    # {
+    #   "責務": "有効なAdapterを作る。",
+    #   "処理": ["Providerを設定にまとめる"],
+    #   "引数": {"providers": "Provider", "settings": "上書きする設定"},
+    #   "戻り値": {"EmbeddingRetrievalAdapter": "Adapter"}
+    # }
     def adapter(self, providers, **settings):
         return EmbeddingRetrievalAdapter(
             [EmbeddingProviderConfig(provider) for provider in providers],
@@ -82,6 +110,12 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             RetrievalSettings(**{"enabled": True, **settings}),
         )
 
+    # {
+    #   "責務": "記憶へ1件追加する。",
+    #   "処理": ["Providerで埋め込みを作り保存する"],
+    #   "引数": {"game_id": "ゲームID", "identity_id": "識別子", "provider": "Provider", "text": "要素の文字"},
+    #   "戻り値": []
+    # }
     def remember(self, game_id, identity_id, provider, text="START"):
         element = self.element(text)
         vector = provider.embed(self.frame(), element)
