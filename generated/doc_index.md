@@ -125,6 +125,7 @@
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
 | [`doc/design/issue-525-decision-provider-contract.md`](../doc/design/issue-525-decision-provider-contract.md) | Issue 525 非LLMを含む型付きcandidate Decision Providerの契約と境界検証 | 利用者の操作はありません。 | #417。関連: #447、#522、#866（D7 Provider APIへの載せ方）、#161（Router。未実装）、#162（Background。未実装）。 | 2026-12-25 |
+| [`doc/design/issue-540-method-quality.md`](../doc/design/issue-540-method-quality.md) | Issue 540 Outcome由来の手法品質と校正不確実性の増分推定 | 手法（認識・評価・判断の手法）の「判断の質」を、実行中に得られる証拠から増分に推定します。 | #409 | 2026-12-25 |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
 | [`doc/design/issue-555-fusion-wiring.md`](../doc/design/issue-555-fusion-wiring.md) | Issue 555 OCRの手法ごとの寄与を、判断材料と記録へつなぐ | 統合は観測と記録だけです。 | #407 | 2026-12-12 |
@@ -153,6 +154,7 @@
 | [`doc/design/issue-736-othello-referee.md`](../doc/design/issue-736-othello-referee.md) | Issue 736 設計: WOF準拠の独立審判・棋譜・合法手検証 | 署名はTomiyaです。 | - | - |
 | [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
 | [`doc/design/issue-762-value-dsl.md`](../doc/design/issue-762-value-dsl.md) | Issue 762 型付きGoal・Value式DSL（最初のスライス） | 式を評価する既存の実装はありません。 | - | - |
+| [`doc/design/issue-775-math-kernel.md`](../doc/design/issue-775-math-kernel.md) | 純Rustの厳密算術Kernel math.compute/v1（Issue 775） | 賢者ミスクがゲーム内の数（所持数、組合せ、当たりの確率）を考えるとき、言語モデルの暗算は間違えます。 | - | - |
 | [`doc/design/issue-776-tables.md`](../doc/design/issue-776-tables.md) | Issue 776 汎用テーブルの検索・集計・期待値・遷移DPを有界計算する | 推論や探索の途中で、表の値を「探す・まとめる・期待値を出す・有限回の先読みをする」処理を、上限つきの決まった手順で行えるようにします。 | - | - |
 | [`doc/design/issue-783-rule-hypotheses.md`](../doc/design/issue-783-rule-hypotheses.md) | Issue 783 操作と状態遷移の規則を、証拠と反例から仮説にする | ゲーム専用の遷移シミュレーターを前提にせず、観測した事実から候補の規則を作ります。 | - | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |

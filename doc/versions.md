@@ -1,3 +1,6 @@
+## 2026-12-25 整数と有理数を誤差なしで計算する純RustのKernelを追加（Issue #775の最初のスライス）
+
+- `native/math_kernel`に`compute`（`math.compute/v1`）を追加した。四則・整数べき・最小/最大/合計/積・切り詰め・比較・階乗・順列・組合せ・超幾何分布を、bit長（入出力256、途中512）と時間の上限つきで計算する。超過や不正入力は型付きエラーになる。浮動小数点・10進数・統計・行列・判断への接続は未実装。設計は[issue-775](design/issue-775-math-kernel.md)
 ## 2026-12-25 WOF準拠の8×8オセロの独立審判（盤面・合法手・反転・pass・終局・棋譜の再検証）の最初のスライスを追加（Issue #736）
 
 - `tools/test_games/referees/othello_referee.py` に、標準ライブラリだけのオセロ審判を追加した。合法手・反転・pass・終局と石数、局面digest、棋譜の書出しと標準初期局面からの再検証、型付きの拒否（`RecordError` のcode）を持つ。初期局面からのperft（深さ1〜5で 4, 12, 56, 244, 1396）を試験で固定した。時計・opening・公開情報の隔離・Match Runner・統計・INFRA_INVALID・protocol JSONは未実装。WOFの原典は未確認で、規則はIssue本文と一般の規則に限る。[設計](design/issue-736-othello-referee.md)。
@@ -693,6 +696,9 @@ Key acceptance:
 - `decision_provider_contract`を追加した。Providerの能力（種類・入力・判断の種類・速さ・確率と確信度の対応）、要求（許可候補のみ・自由座標なし）、応答（`selected_action_id`を必須、確率・確信度・理由は任意）、境界の検証（候補外ID・古いsnapshot/turn・期限超過・確率の範囲と合計・未知キー）を、拒否コード付きで追加した。応答は既存の`ActionDecision`へ変換し、既存の`DecisionVerifier`を通す。
 - 型は#447 v2・#522の`DecisionResult`と同じ名前（`selected_action_id`・`probability_by_action`）で揃えた。`ActionDecision`・`DecisionVerifier`・pipelineは変更していない。
 - 試験は`tests/test_decision_provider_contract.py`の31件。実行経路（Pipeline・Perception・Safety）への配線は#526の範囲で未実装。
+## 2026-12-25 Outcome由来の手法品質と校正不確実性の増分推定（Issue #540）
+
+- Issue #540: 区分（手法・問題種別・game・scene・risk）ごとの手法品質を、代理指標と遅れて届く実結果から増分に推定する`method_quality`を追加。実結果は同じ`sample_id`の代理指標を置き換え、同じ相関IDの標本は1件として数える。品質・不確実性・件数・代理指標の偏り・自己申告信頼度の差は別欄で出し、自己申告だけでは品質は変わらない。区分数・区分内の標本数・保留・保存の各上限を持ち、追い出しと拒否は件数に残す。実行経路（pipeline・perception_stage・safety_guard）へは接続していない。区分の階層fallback、重みへの反映、Runtime・実プレイ検証は残件。[設計](design/issue-540-method-quality.md)
 ## 2026-12-25 SafetyGuardの拒否・許可をSession Journalへ相関付けた（Issue #502）
 
 - `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。

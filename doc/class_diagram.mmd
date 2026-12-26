@@ -2038,6 +2038,49 @@ classDiagram
         +_add()
         +_emit()
     }
+    str <|-- EvidenceType
+    Enum <|-- EvidenceType
+    class EvidenceType {
+        +is_actual()
+    }
+    str <|-- AddResult
+    Enum <|-- AddResult
+    class AddResult {
+    }
+    class BucketKey {
+        +sort_key()
+    }
+    class QualitySample {
+        +__post_init__()
+        +bucket_key()
+        +group_id()
+        +value_units()
+        +weight_units()
+        +to_dict()
+    }
+    class MethodQualitySnapshot {
+    }
+    class _Bucket {
+        +__init__()
+        +add()
+        +remove()
+        +oldest()
+        +_refresh()
+    }
+    class MethodQualityLedger {
+        +__init__()
+        +add_observation()
+        +_add_new()
+        +_replace_proxy()
+        +_forget()
+        +_evict_oldest_pending()
+        +expire_pending()
+        +snapshot()
+        +snapshots()
+        +rebuild()
+        +to_dict()
+        +from_dict()
+    }
     str <|-- TaskCategory
     Enum <|-- TaskCategory
     class TaskCategory {
