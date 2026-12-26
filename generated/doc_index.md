@@ -124,6 +124,7 @@
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
+| [`doc/design/issue-499-coverage-cascade.md`](../doc/design/issue-499-coverage-cascade.md) | Issue 499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定） | detect_batch() の旧判定は次の1行だった。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
 | [`doc/design/issue-525-decision-provider-contract.md`](../doc/design/issue-525-decision-provider-contract.md) | Issue 525 非LLMを含む型付きcandidate Decision Providerの契約と境界検証 | 利用者の操作はありません。 | #417。関連: #447、#522、#866（D7 Provider APIへの載せ方）、#161（Router。未実装）、#162（Background。未実装）。 | 2026-12-25 |
 | [`doc/design/issue-540-method-quality.md`](../doc/design/issue-540-method-quality.md) | Issue 540 Outcome由来の手法品質と校正不確実性の増分推定 | 手法（認識・評価・判断の手法）の「判断の質」を、実行中に得られる証拠から増分に推定します。 | #409 | 2026-12-25 |

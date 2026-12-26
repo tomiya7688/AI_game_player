@@ -690,6 +690,11 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 UIカスケードのカバレッジ対応（Issue #499）
+
+- `UiDetectionPipeline.detect_batch()`の汎用検出の呼出し判定を、高信頼の既知要素が1件あれば省略する旧判定から、説明すべき領域（`required_rois`）・画面世代・説明済み外の輝度変化を見る判定へ変えた。`context`が無い時は汎用検出を呼ぶ（安全側）。判定理由`admission_reason`と画面指紋`fingerprint`を結果に追加した。既知ボタンの横に新規ダイアログがある場合の見逃しを、試験で再現・解消した。[設計](design/issue-499-coverage-cascade.md)。
+- 実運用の`perception_stage.py`は`context`を渡さないため、#493の配線まで汎用検出は常に走る（fake条件で約150ms/フレームの増加）。省略の効果は実ゲーム画面で未確認。
 ## 2026-12-26 Tesseract の eng 言語データを確認する（Issue #1166）
 
 - `language-ci.yml` と `windows-long-comparison.yml` の `choco install tesseract` 直後に `tools/ci/ensure_tesseract_eng.ps1` を追加した。eng が無ければ `choco install tesseract --force` を1回だけ行い、それでも無ければ throw する。設計は[issue-1166](design/issue-1166-tesseract-data.md)。
