@@ -138,6 +138,14 @@ Safety required項目を一般ユーザー向け設定から完全無効化す�
 
 意味的Safetyの `action_safety.json` とは分離し、どの層がActionを止めたか判別可能にする。
 
+### Session Journalへの相関（Issue #502）
+
+`DecisionPipeline` は、Session Event Journal が有効な場合、判定1件ごとに `safety.guard.decision` を1件追記する。`status` は `allowed` または `blocked`、`correlation_id` は判断の `assessment_id`、`snapshot_id` は判断の観測IDを使う（判断外で呼ばれた場合は `action_id` を使う）。payloadは `action_id`、`allowed`、`code`、`reason`（200文字で切る）、`state`、`target_pid` だけで、座標・画面の文字・例外全文は記録しない。
+
+Journal追記が失敗しても判定（allow/block）は変えない。失敗は `SafetyLog.journal_failures` と `last_journal_error`（例外型名）に残す。`safety.audit`（Action Safety評価）とは event type で区別する。`safety_guard.jsonl` への追記は従来どおり。
+
+設計は [Issue #502 設計書](design/issue-502-safety-journal.md) を参照する。
+
 ## no-progress接続
 
 `DecisionPipeline.record_safety_outcome()` からSafetyGuardへscreen progressを通知する。`ongoing / success` またはscreen signature change evidenceがある場合はprogressあり、それ以外はno-progressとして蓄積する。
