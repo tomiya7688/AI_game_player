@@ -40,7 +40,12 @@ from ai_game_player.observation_source import ObservationSource
 from ai_game_player.ocr_detector import OcrTextCandidateDetector
 from ai_game_player.perception_stage import PerceptionStage
 from ai_game_player.run_control import ExecutionCancelled, RunController
-from ai_game_player.safety_guard import EmergencyStop, SafetyGuard, SafetyGuardConfig
+from ai_game_player.safety_guard import (
+    EmergencyStop,
+    SafetyGuard,
+    SafetyGuardConfig,
+    safety_correlation_scope,
+)
 from ai_game_player.hook_runtime import HookRuntime
 from ai_game_player.perception_hook_boundary import PerceptionHookBoundary
 from ai_game_player.runtime_log import RuntimeLog
@@ -235,6 +240,7 @@ class DecisionPipeline:
                 safety_guard=safety_guard,
                 safety_config=safety_guard_config,
                 safety_log_path=game_directory / "safety_guard.jsonl",
+                safety_journal=event_journal,
                 emergency_stop=emergency_stop,
                 fail_safe_runtime=fail_safe_runtime,
                 fail_safe_config=fail_safe_config,
@@ -625,7 +631,11 @@ class DecisionPipeline:
 
         self.executor.before_dispatch = before_dispatch
         try:
-            result = self.executor.execute(selected)
+            # SafetyGuard判定に同じsnapshot・assessmentを相関付けるため、Executor呼出しの間だけ文脈を束縛する
+            with safety_correlation_scope(
+                {"assessment_id": assessment.assessment_id, "snapshot_id": snapshot_id}
+            ):
+                result = self.executor.execute(selected)
         except Exception as error:
             dispatch = getattr(self.executor, "input_dispatch_started", None)
             status = "not_executed" if dispatch is False else "dispatch_unknown"

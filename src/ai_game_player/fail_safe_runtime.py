@@ -28,6 +28,37 @@ _LEDGER_LOCK_TIMEOUT_SECONDS = 0.5
 _RELEASE_RETRY_LIMIT_SECONDS = 30.0
 _RELEASE_RETRY_INTERVAL_SECONDS = 0.05
 _RELEASE_SETTLE_SECONDS = 1.0
+# 期限の時計基準を表す形式名。壁時計基準だったv1は停止側に倒す（Issue #1159）。
+_LEASE_SCHEMA = "kadoka-control-lease/v2"
+_LEDGER_SCHEMA = "kadoka-input-ledger/v2"
+
+
+# 期限の記録と判定に使う時計は、全processで基準が同じOS起動起点の秒にする。壁時計の変更を受けず、
+# 休止中の時間を含む。再起動をまたぐ値は比較できないため、updated_atが現在より未来のleaseは停止する。
+if sys.platform == "win32":
+    # 理由: 試験がctypes.windllを差し替えても時計が変わらないよう、import時に専用の関数を得る。
+    _get_tick_count = ctypes.WinDLL("kernel32").GetTickCount64
+    _get_tick_count.argtypes = []
+    _get_tick_count.restype = ctypes.c_ulonglong
+
+    # {
+    #   "責務": "共有できる期限用の時刻を返す（Windows）",
+    #   "処理": "GetTickCount64のミリ秒を秒にする",
+    #   "引数": "なし",
+    #   "戻り値": "float: OS起動からの秒"
+    # }
+    def fail_safe_clock() -> float:
+        return float(_get_tick_count()) / 1000.0
+
+else:
+    # {
+    #   "責務": "共有できる期限用の時刻を返す（Windows以外）",
+    #   "処理": "休止中も進むCLOCK_BOOTTIMEを読み、無ければCLOCK_MONOTONICを読む",
+    #   "引数": "なし",
+    #   "戻り値": "float: OS起動からの秒"
+    # }
+    def fail_safe_clock() -> float:
+        return time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
 
 
 # {
@@ -289,15 +320,21 @@ class FailSafeJournal:
 class InputLedger:
     """Cross-process ledger for keys/buttons that must be releasable after parent loss."""
 
+    # {
+    #   "責務": "台帳の保存先と期限用の時計を準備する",
+    #   "処理": "時計の指定が無ければprocess間で共有できるfail_safe_clockを使う",
+    #   "引数": "path: 台帳file, store: 保存部品, clock: 保持期限の時計",
+    #   "戻り値": "なし"
+    # }
     def __init__(
         self,
         path: Path,
         store: AtomicJsonStore | None = None,
-        clock: Callable[[], float] = time.time,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         self.path = path
         self.store = store or AtomicJsonStore(path)
-        self.clock = clock
+        self.clock = clock or fail_safe_clock
         self._lock = threading.RLock()
         self._depth = 0
 
@@ -434,14 +471,25 @@ class InputLedger:
             current["updated_at"] = self.clock()
             self.store.write(current)
 
+    # {
+    #   "責務": "保存済み台帳を現行形式へ正規化する",
+    #   "処理": "形式名が現行でない台帳は時計基準が違うため、全エントリの期限を0（期限切れ）にする",
+    #   "引数": "なし",
+    #   "戻り値": "dict: 正規化した台帳"
+    # }
     def _read(self) -> dict[str, object]:
         value = self.store.read()
+        keys = self._entries(value, "held_keys", integer_keys=True)
+        buttons = self._entries(value, "held_mouse", integer_keys=False)
+        if value.get("schema") != _LEDGER_SCHEMA:
+            keys = dict.fromkeys(keys, 0.0)
+            buttons = dict.fromkeys(buttons, 0.0)
         return {
-            "schema": "kadoka-input-ledger/v1",
+            "schema": _LEDGER_SCHEMA,
             "target_handle": int(value.get("target_handle", 0)),
             "input_mode": str(value.get("input_mode", "mouse")),
-            "held_keys": self._entries(value, "held_keys", integer_keys=True),
-            "held_mouse": self._entries(value, "held_mouse", integer_keys=False),
+            "held_keys": keys,
+            "held_mouse": buttons,
             "updated_at": float(value.get("updated_at", 0.0)),
         }
 
@@ -521,7 +569,7 @@ class FailSafeRuntime:
 
     # {
     #   責務: [__init__: 保存済み復旧状態を読み、Runtime・入力所有権・監視の寿命を準備する]
-    #   引数: [state_directory/config: 保存先と予算, clock: authorityのUnix秒時計,
+    #   引数: [state_directory/config: 保存先と予算, clock: 期限判定の秒時計（省略時は起動起点のfail_safe_clock）,
     #     journal/lease_store/ledger: 既存永続化部品, release_callback/external_watchdog: 入力解放と外部監視]
     #   戻り値: [なし] 処理: [診断は未有効のNoneとし、既存の復旧・保存失敗処理を維持]
     # }
@@ -530,7 +578,7 @@ class FailSafeRuntime:
         state_directory: Path,
         config: FailSafeConfig | None = None,
         *,
-        clock: Callable[[], float] = time.time,
+        clock: Callable[[], float] | None = None,
         journal: FailSafeJournal | None = None,
         lease_store: AtomicJsonStore | None = None,
         ledger: InputLedger | None = None,
@@ -539,13 +587,13 @@ class FailSafeRuntime:
     ) -> None:
         self.state_directory = Path(state_directory)
         self.config = config or FailSafeConfig()
-        self.clock = clock
+        self.clock = clock or fail_safe_clock
         self.journal = journal or FailSafeJournal(self.state_directory / "journal.json")
         self.lease_store = lease_store or AtomicJsonStore(
             self.state_directory / "lease.json"
         )
         self.ledger = ledger or InputLedger(
-            self.state_directory / "input_ledger.json", clock=clock
+            self.state_directory / "input_ledger.json", clock=self.clock
         )
         self.release_callback = release_callback
         self._lock = threading.RLock()
@@ -756,7 +804,7 @@ class FailSafeRuntime:
     # {
     #   責務: [_traced_heartbeat: 元heartbeatと同じlock・条件付き書込・失効確認へ診断を添える]
     #   引数: [recorder: 有効化済みmemory recorder] 戻り値: [bool: 元の更新結果]
-    #   処理: [処理区間はmonotonic、wall値は既存延長の値だけ複製。persisted_readは条件付き書込lock内の読取で、
+    #   処理: [処理区間はmonotonic、authority時計の値は既存延長の値だけ複製。persisted_readは条件付き書込lock内の読取で、
     #     更新はその後・書込直前に行う]
     # }
     def _traced_heartbeat(self, recorder: HeartbeatDiagnostics) -> bool:
@@ -1027,7 +1075,7 @@ class FailSafeRuntime:
 
     # {
     #   責務: [_renew_lease_locked: Runtime lock内で既存時計から制御lease期限を更新する]
-    #   引数: [なし。呼出元がRuntime lockを保持] 戻り値: [float: 既に取得したauthorityのUnix秒]
+    #   引数: [なし。呼出元がRuntime lockを保持] 戻り値: [float: 既に取得したauthority時計の秒]
     #   処理: [clock呼出しは従来どおり1回。初回lease・明示rearm・許可済みcommandだけが使う]
     # }
     def _renew_lease_locked(self) -> float:
@@ -1039,7 +1087,7 @@ class FailSafeRuntime:
     #   責務: [_extend_lease_locked: 未失効の制御leaseだけを呼出元のauthority時刻から延長する]
     #   処理: [既に期限を過ぎていればRecovery/lease_expiredへ遷移し延長しない。watchdog・check_commandと
     #     同じ失効の意味にし、失効後の暗黙rearmを防ぐ（Issue #794）]
-    #   引数: [now: 呼出元が取得済みのauthority Unix秒] 戻り値: [bool: 延長したか]
+    #   引数: [now: 呼出元が取得済みのauthority時計の秒] 戻り値: [bool: 延長したか]
     # }
     def _extend_lease_locked(self, now: float) -> bool:
         if now > self._lease_expires_at:
@@ -1085,9 +1133,7 @@ class FailSafeRuntime:
             self._heartbeat_shutdown.set()
             self._release_inputs()
             try:
-                self.journal.record(
-                    self._state, self._reason, self._epoch, timestamp=self.clock()
-                )
+                self.journal.record(self._state, self._reason, self._epoch)
             except Exception as error:
                 _note_suppressed("adopt_lease_unreadable_journal", error)
             return False
@@ -1165,7 +1211,6 @@ class FailSafeRuntime:
                     "target_handle": self._target_handle,
                     "session_id": self._session_id,
                 },
-                timestamp=self.clock(),
             )
             self.lease_store.write(self._lease_payload())
             return True
@@ -1183,7 +1228,7 @@ class FailSafeRuntime:
     #     Issue #794）。保存例外は従来どおりRecoveryへ遷移しFalse]
     #   引数: [reason: 保存失敗時の理由, extend_at_commit: lock内の読取・停止判定の後、書込直前に
     #     `_extend_lease_locked`相当の失効確認と延長を行う（heartbeat用。更新から保存完了までを書込だけにする）,
-    #     observer: 診断用callback（"read"/"blocked"/"expired"/"renewed"と更新Unix秒）]
+    #     observer: 診断用callback（"read"/"blocked"/"expired"/"renewed"と更新時刻の秒）]
     #   戻り値: [bool: 保存したか]
     # }
     def _write_lease_or_fail(
@@ -1231,9 +1276,7 @@ class FailSafeRuntime:
             self._heartbeat_shutdown.set()
             self._release_inputs()
             try:
-                self.journal.record(
-                    self._state, reason, self._epoch, timestamp=self.clock()
-                )
+                self.journal.record(self._state, reason, self._epoch)
             except Exception as error:
                 _note_suppressed("lease_failure_journal", error)
             return False
@@ -1246,7 +1289,7 @@ class FailSafeRuntime:
 
     def _lease_payload(self) -> dict[str, object]:
         return {
-            "schema": "kadoka-control-lease/v1",
+            "schema": _LEASE_SCHEMA,
             "state": self._state.value,
             "reason": self._reason,
             "epoch": self._epoch,
@@ -1272,27 +1315,31 @@ class FailSafeRuntime:
 # {
 #   責務: [run_external_watchdog: 親から独立してlease・観測期限を監視し保持入力を解放する]
 #   処理: [外部leaseの期限・観測時刻も有限数値に限定し、不正時は期限を失効してRecoveryへ移す]
-#   引数: [state_directory: 所有状態directory, max_runtime_seconds: 開発時の実行上限]
+#   引数: [state_directory: 所有状態directory, max_runtime_seconds: 開発時の実行上限, clock: 期限判定の時計]
 #   戻り値: [int: 監視の終了code。通常期限・既存Stopの意味を変更しない]
 # }
 # {
 #   "責務": "別プロセスでleaseを監視し、期限切れや異常時に入力を解放して停止状態を残す",
-#   "処理": "leaseを周期的に読み、失効・不正・読取不能なら台帳の入力を解放してleaseとjournalをRecoveryへ更新する。停止後は残件を上限つきで再試行する",
-#   "引数": "state_directory: 状態ディレクトリ, max_runtime_seconds: テスト用の最大実行秒（Noneは無期限）",
+#   "処理": "leaseを周期的に読み、失効・不正・読取不能・旧形式・時計不一致なら台帳の入力を解放してleaseとjournalをRecoveryへ更新する。停止後は残件を上限つきで再試行する",
+#   "引数": "state_directory: 状態ディレクトリ, max_runtime_seconds: テスト用の最大実行秒（Noneは無期限）, clock: 期限判定の秒時計（Noneはfail_safe_clock）",
 #   "戻り値": "int: 0は通常終了または停止処理済み、2は読取不能lease由来のRecovery",
 #   "副作用": "lease.json・journal.json・input_ledger.jsonを更新し、OS入力を解放する",
 #   "エラー": "journalとleaseの保存失敗は握りつぶし、終了コードで結果を返す（痕跡は未解決事項）"
 # }
 def run_external_watchdog(
-    state_directory: Path, *, max_runtime_seconds: float | None = None
+    state_directory: Path,
+    *,
+    max_runtime_seconds: float | None = None,
+    clock: Callable[[], float] | None = None,
 ) -> int:
     """Run the dependency-minimal watchdog in a separate process."""
 
     state_directory = Path(state_directory)
     lease_store = AtomicJsonStore(state_directory / "lease.json")
     journal = FailSafeJournal(state_directory / "journal.json")
-    ledger = InputLedger(state_directory / "input_ledger.json")
-    started = time.time()
+    clock = clock or fail_safe_clock
+    ledger = InputLedger(state_directory / "input_ledger.json", clock=clock)
+    started = clock()
 
     while True:
         try:
@@ -1301,14 +1348,14 @@ def run_external_watchdog(
             # 書込側が長くlockを保持した場合に監視を終了しない。解放後の次回読取で期限を判定する。
             if (
                 max_runtime_seconds is not None
-                and time.time() - started >= max_runtime_seconds
+                and clock() - started >= max_runtime_seconds
             ):
                 return 0
             time.sleep(0.05)
             continue
         if not lease:
             if lease_store.path.exists():
-                _release_ledger(ledger, release_all=True, now=time.time())
+                _release_ledger(ledger, release_all=True, now=clock())
                 try:
                     journal.record(
                         FailSafeState.RECOVERY_REQUIRED, "lease_unreadable", ""
@@ -1316,17 +1363,19 @@ def run_external_watchdog(
                 except Exception:
                     # 理由: 終了コード2で結果を返すため、journal失敗で監視結果を変えない。痕跡はstderrがDEVNULLのため残らない（設計書の未解決事項）。
                     pass
-                _drain_ledger(ledger, lease_store, "", started, max_runtime_seconds)
+                _drain_ledger(
+                    ledger, lease_store, "", started, max_runtime_seconds, clock
+                )
                 return 2
             if (
                 max_runtime_seconds is not None
-                and time.time() - started >= max_runtime_seconds
+                and clock() - started >= max_runtime_seconds
             ):
                 return 0
             time.sleep(0.05)
             continue
 
-        now = time.time()
+        now = clock()
         owner_pid = int(lease.get("owner_pid", 0))
         target_pid = int(lease.get("target_pid", 0))
         target_handle = int(lease.get("target_handle", 0))
@@ -1335,7 +1384,9 @@ def run_external_watchdog(
 
         if state != FailSafeState.ACTIVE.value:
             _release_ledger(ledger, release_all=True, now=now)
-            _drain_ledger(ledger, lease_store, epoch, started, max_runtime_seconds)
+            _drain_ledger(
+                ledger, lease_store, epoch, started, max_runtime_seconds, clock
+            )
             return 0
 
         reason = ""
@@ -1349,8 +1400,12 @@ def run_external_watchdog(
             and not _windows_target_matches(target_handle, target_pid)
         ):
             reason = "target_window_lost"
+        elif lease.get("schema") != _LEASE_SCHEMA:
+            # 旧形式の期限は時計基準が違い比較できないため、停止側に倒す。
+            reason = "unsupported_lease_schema"
         else:
             try:
+                updated_at = _finite_time(lease.get("updated_at"))
                 lease_expires = _finite_time(lease.get("lease_expires_at", 0.0))
                 observation_expires = _finite_time(
                     lease.get("observation_expires_at", 0.0)
@@ -1359,7 +1414,10 @@ def run_external_watchdog(
             except ValueError:
                 reason = "invalid_lease_timestamp"
             else:
-                if now > lease_expires:
+                if updated_at > now:
+                    # 再起動前などの未来の書込みは、この起動の時計では判定できない。
+                    reason = "lease_clock_mismatch"
+                elif now > lease_expires:
                     reason = "lease_expired"
                 elif observation_expires <= 0 or now > observation_expires:
                     reason = "observation_stale"
@@ -1385,13 +1443,14 @@ def run_external_watchdog(
                         "target_pid": target_pid,
                         "target_handle": target_handle,
                     },
-                    timestamp=now,
                 )
             except Exception:
                 # 理由: 独立プロセスには診断の送り先が無く、stderrもDEVNULLのため痕跡は残らない（設計書の未解決事項）。終了コード0で従来どおり返す。
                 pass
             # 停止状態を保存してから再試行し、本体が押下を続ける時間を作らない。
-            _drain_ledger(ledger, lease_store, epoch, started, max_runtime_seconds)
+            _drain_ledger(
+                ledger, lease_store, epoch, started, max_runtime_seconds, clock
+            )
             return 0
 
         _release_ledger(ledger, release_all=False, now=now)
@@ -1419,7 +1478,7 @@ def _ledger_has_held(ledger: InputLedger) -> bool:
 # {
 #   "責務": "停止後に残った入力の解放を上限つきで再試行する",
 #   "処理": "台帳が静穏秒のあいだ空なら終了し、残件があれば全件解放を繰り返す。別世代のactive leaseが現れたら任せて終了する。上限秒で打ち切る",
-#   "引数": "ledger: 入力台帳, lease_store: lease保存先, stopped_epoch: 停止した世代, started: 監視開始のUnix秒, max_runtime_seconds: 監視の実行上限（Noneは無し）",
+#   "引数": "ledger: 入力台帳, lease_store: lease保存先, stopped_epoch: 停止した世代, started: 監視開始時のclockの秒, max_runtime_seconds: 監視の実行上限（Noneは無し）, clock: 監視の時計",
 #   "戻り値": "なし",
 #   "エラー": "例外は出さず、打切りは診断に残す"
 # }
@@ -1429,6 +1488,7 @@ def _drain_ledger(
     stopped_epoch: str,
     started: float,
     max_runtime_seconds: float | None,
+    clock: Callable[[], float],
 ) -> None:
     deadline = _schedule_clock() + _RELEASE_RETRY_LIMIT_SECONDS
     empty_since: float | None = None
@@ -1446,14 +1506,13 @@ def _drain_ledger(
         now = _schedule_clock()
         if _ledger_has_held(ledger):
             empty_since = None
-            _release_ledger(ledger, release_all=True, now=time.time())
+            _release_ledger(ledger, release_all=True, now=clock())
         elif empty_since is None:
             empty_since = now
         elif now - empty_since >= _RELEASE_SETTLE_SECONDS:
             return
         expired = (
-            max_runtime_seconds is not None
-            and time.time() - started >= max_runtime_seconds
+            max_runtime_seconds is not None and clock() - started >= max_runtime_seconds
         )
         if now >= deadline or expired:
             if _ledger_has_held(ledger):
@@ -1577,7 +1636,7 @@ def _release_held_entries(
         try:
             ledger.store.write(
                 {
-                    "schema": "kadoka-input-ledger/v1",
+                    "schema": _LEDGER_SCHEMA,
                     "target_handle": target_handle,
                     "input_mode": mode,
                     "held_keys": keys,
