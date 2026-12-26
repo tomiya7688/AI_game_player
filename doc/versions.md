@@ -1,6 +1,10 @@
 ## 2026-12-26 UIの文字ハッシュ埋め込みをlexicalと宣言し、任意の検索Adapterを追加（Issue #494）
 
 - `HashedTextEmbeddingProvider` のlaneを `semantic` から `lexical` に改めた（旧データは読む時に変換し、形式は変えない）。`embedding_retrieval.py` に既定で無効の `EmbeddingRetrievalAdapter` を追加した。空のcacheを渡すと捨てていた `EmbeddingPipeline` の不具合を直した。Live接続、実機の測定、意味の学習済みモデルは未実装。[設計](design/issue-494-embedding-capability.md)。
+## 2026-12-25 WOF準拠の8×8オセロの独立審判（盤面・合法手・反転・pass・終局・棋譜の再検証）の最初のスライスを追加（Issue #736）
+
+- `tools/test_games/referees/othello_referee.py` に、標準ライブラリだけのオセロ審判を追加した。合法手・反転・pass・終局と石数、局面digest、棋譜の書出しと標準初期局面からの再検証、型付きの拒否（`RecordError` のcode）を持つ。初期局面からのperft（深さ1〜5で 4, 12, 56, 244, 1396）を試験で固定した。時計・opening・公開情報の隔離・Match Runner・統計・INFRA_INVALID・protocol JSONは未実装。WOFの原典は未確認で、規則はIssue本文と一般の規則に限る。[設計](design/issue-736-othello-referee.md)。
+
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
@@ -686,3 +690,8 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 SafetyGuardの拒否・許可をSession Journalへ相関付けた（Issue #502）
+
+- `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。
+- 追加I/Oのp50/p95は一時Journalで`check()`を2000回測った1回の参考値。JSONLのみはp50 1.156ms・p95 8.635ms、Journal付きはp50 2.257ms・p95 4.917ms（Windows、ノイズが大きい）。受入条件の一部（Recorder/DecisionTrace側の関連付け、旧JSONLの移行）は未実施。
