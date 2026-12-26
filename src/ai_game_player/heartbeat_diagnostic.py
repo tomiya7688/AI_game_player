@@ -33,19 +33,23 @@ _SUMMARY_SAMPLES = 2048
 
 
 # {
-#   責務: [_sample_monotonic_ns: 診断専用の同一process内monotonic nsを取得する]
-#   引数: [なし] 戻り値: [int: 診断用時刻。leaseのUnix時計とは比較しない]
+#   責務: [_sample_monotonic_ns: 診断専用の経過時刻nsをlease期限と同じく休止込みで取得する]
+#   引数: [なし] 戻り値: [int: 診断用時刻。差分だけを使い、leaseの時刻そのものとは比較しない]
+#   処理: [CLOCK_BOOTTIMEがあれば使う。無いOSはmonotonic_ns（Windowsの休止中の扱いは未確認）]
 #   エラー: [時計取得の失敗は呼出元markが隔離し、入力許可へ使用しない]
 # }
 def _sample_monotonic_ns() -> int:
-    return time.monotonic_ns()
+    clock_id = getattr(time, "CLOCK_BOOTTIME", None)
+    if clock_id is None:
+        return time.monotonic_ns()
+    return time.clock_gettime_ns(clock_id)
 
 
 # {
 #   責務: [_Entry: 一heartbeatの固定長診断と完了状態を所有する]
 #   フィールド: [sequence: 有界連番, phase/result: 固定enum語彙, clock_invalid: 診断値不正,
 #     *_mono_ns: 同一processの処理時刻または未計測None,
-#     renewal_unix_seconds/lease_expires_unix_seconds: 既存renewが取得したUnix秒の複製,
+#     renewal_unix_seconds/lease_expires_unix_seconds: 既存renewが取得したauthority時計の秒の複製（項目名は互換のため維持。値はOS起動起点で、Unix秒ではない）,
 #     _last_ns/_done: 診断内の後退検査と二重完了防止。authorityやStopを変更しない]
 # }
 @dataclass(slots=True)
