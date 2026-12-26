@@ -279,10 +279,31 @@ class EmergencyStop:
     def is_triggered(self) -> bool:
         return self._event.is_set()
 
+    # {
+    #   "責務": ["trigger: 緊急停止を立て、停止理由を記録する（既に停止中でも理由を上書きする）"],
+    #   "処理": ["ロック内で理由を書き、停止Eventを立てる"],
+    #   "引数": ["reason: 停止理由の文字列"],
+    #   "戻り値": []
+    # }
     def trigger(self, reason: str = "emergency stop requested") -> None:
         with self._lock:
             self._reason = reason
             self._event.set()
+
+    # {
+    #   "責務": ["trigger_if_clear: 未停止の時だけ緊急停止を立て、最初の停止理由を保持する"],
+    #   "処理": ["ロック内で停止中かを確かめ、停止中なら何もせず False を返す。未停止なら理由を書き停止Eventを立てて True を返す"],
+    #   "引数": ["reason: 未停止だった場合に記録する停止理由"],
+    #   "戻り値": ["bool: 今回の呼び出しで停止を立てたら True、既に停止中だったら False"],
+    #   "補足": ["F12停止後に監視の例外が起きても、最初の停止理由（F12）を上書きしないために使う"]
+    # }
+    def trigger_if_clear(self, reason: str) -> bool:
+        with self._lock:
+            if self._event.is_set():
+                return False
+            self._reason = reason
+            self._event.set()
+            return True
 
     def rearm(self) -> None:
         with self._lock:
@@ -359,7 +380,8 @@ class EmergencyStopMonitor:
             pressed = bool(self.poller())
         except Exception:
             # 押下状態を確かめられない時は、入力を許可せず停止側へ倒す
-            self.emergency_stop.trigger("emergency stop monitor failed")
+            # 既に停止中なら最初の理由（F12など）を残す
+            self.emergency_stop.trigger_if_clear("emergency stop monitor failed")
             return True
         if pressed and not self.emergency_stop.is_triggered():
             self.emergency_stop.trigger("F12 emergency stop")
@@ -377,7 +399,8 @@ class EmergencyStopMonitor:
             try:
                 self.poll_once()
             except Exception:
-                self.emergency_stop.trigger("emergency stop monitor failed")
+                # 未停止の時だけ停止し、最初の停止理由を保持する
+                self.emergency_stop.trigger_if_clear("emergency stop monitor failed")
 
     @staticmethod
     def _windows_f12_pressed() -> bool:

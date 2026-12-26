@@ -613,6 +613,36 @@ class SafetyGuardTest(unittest.TestCase):
         self.assertTrue(stop.is_triggered())
         self.assertEqual(stop.reason, "F12 emergency stop")
 
+    def test_monitor_failure_after_stop_keeps_first_reason(self):
+        # F12で停止した後にpollerが例外を出しても、最初の停止理由(F12)を上書きしないことを確かめる
+        stop = EmergencyStop()
+        states = iter([True])
+
+        def poller() -> bool:
+            try:
+                return next(states)
+            except StopIteration:
+                raise RuntimeError("poll failed")
+
+        monitor = EmergencyStopMonitor(stop, poller=poller)
+        self.assertTrue(monitor.poll_once())
+        self.assertEqual(stop.reason, "F12 emergency stop")
+        self.assertTrue(monitor.poll_once())
+        self.assertTrue(stop.is_triggered())
+        self.assertEqual(stop.reason, "F12 emergency stop")
+
+    def test_monitor_failure_while_clear_still_fails_closed(self):
+        # 未停止の状態でpollerが例外を出した時は、安全側で停止することを確かめる
+        stop = EmergencyStop()
+
+        def poller() -> bool:
+            raise RuntimeError("poll failed")
+
+        monitor = EmergencyStopMonitor(stop, poller=poller)
+        self.assertTrue(monitor.poll_once())
+        self.assertTrue(stop.is_triggered())
+        self.assertEqual(stop.reason, "emergency stop monitor failed")
+
     def test_monitor_thread_keeps_running_after_detection_until_stop(self):
         import threading
 
