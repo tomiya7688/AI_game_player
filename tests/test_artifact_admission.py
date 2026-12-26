@@ -1,3 +1,4 @@
+import gc
 import hashlib
 import json
 import os
@@ -310,7 +311,7 @@ class ConcurrencyTest(AdmissionTestCase):
 
     # {
     #   "責務": "複数スレッドを同時開始し、各ジョブの結果または例外を集める",
-    #   "処理": "バリアで開始を揃え、結果を記録する。全スレッドをjoinしてから生存を検査する",
+    #   "処理": "残ったゴミを呼出スレッドで解放してから、バリアで開始を揃えて結果を記録する。全スレッドをjoinしてから生存を検査する",
     #   "引数": {"jobs": "引数なしで呼べるジョブのlist"},
     #   "戻り値": "各ジョブの戻り値または例外のlist（ジョブ順）",
     #   "補足": "失敗してもjoinを先に全件行い、ロックを保持したままの後片付けを防ぐ"
@@ -331,6 +332,8 @@ class ConcurrencyTest(AdmissionTestCase):
             threading.Thread(target=run, args=(index, job))
             for index, job in enumerate(jobs)
         ]
+        # 先行するGUI試験のTkのゴミを作業スレッドで解放すると、1個約1秒lockを保持し続ける（Issue #1164）。
+        gc.collect()
         for thread in threads:
             thread.start()
         # 失敗時でも全スレッドを終わらせてからassertする（ロック保持のまま後片付けしない）。
@@ -339,6 +342,56 @@ class ConcurrencyTest(AdmissionTestCase):
         alive = [thread.name for thread in threads if thread.is_alive()]
         self.assertEqual(alive, [])
         return results
+
+    # {
+    #   "責務": "先行する試験が残したゴミを、lockを持つ作業スレッドで解放させないことを検証する",
+    #   "処理": "自動GCを止めて循環参照のゴミを残し、lock内のwriterでgc.collectを呼ぶ2件を並行実行して、解放したスレッドを検査する",
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": "実際のゴミはTkのVariableで、mainloop外の作業スレッドで解放すると1個約1秒lockを保持し続ける（Issue #1164）"
+    # }
+    def test_leftover_garbage_is_not_finalized_inside_the_lock(self) -> None:
+        finalized_on: list = []
+
+        # {
+        #   "責務": "解放されたスレッドを記録する、循環参照のゴミ",
+        #   "フィールド": {"cycle": "参照カウントでは解放されないための自己参照"}
+        # }
+        class Leftover:
+            def __init__(self) -> None:
+                self.cycle = self
+
+            def __del__(self) -> None:
+                finalized_on.append(threading.current_thread())
+
+        # {
+        #   "責務": "lock内でGCを起こしてから保存するwriterを返す",
+        #   "処理": "gc.collectの後にport.putへ委譲する",
+        #   "引数": {"payload": "保存するbytes"},
+        #   "戻り値": ["writer"]
+        # }
+        def collecting_writer(payload):
+            def write(port):
+                gc.collect()
+                return port.put(payload)
+
+            return write
+
+        if gc.isenabled():
+            gc.disable()
+            self.addCleanup(gc.enable)
+        Leftover()
+        payloads = [payload_of("a", 30), payload_of("b", 30)]
+        results = self.run_in_threads(
+            [
+                lambda p=p, i=i: self.coordinator.admit(
+                    request_for(p, f"entry-{i}"), collecting_writer(p)
+                )
+                for i, p in enumerate(payloads)
+            ]
+        )
+        self.assertFalse(any(isinstance(r, BaseException) for r in results), results)
+        self.assertEqual(finalized_on, [threading.main_thread()])
 
     def test_two_writers_never_exceed_the_hard_limit(self) -> None:
         first, second = payload_of("a", 60), payload_of("b", 60)
@@ -404,7 +457,7 @@ class ConcurrencyTest(AdmissionTestCase):
 
     # {
     #   "責務": "collectの索引書込み中、admitがロック解放まで待つことを検証する",
-    #   "処理": "collectを索引書込みの直前で止め、admitを開始する。admitが完了していないことを確かめてから解放し、結果を検査する",
+    #   "処理": "残ったゴミを解放し、collectを索引書込みの直前で止め、admitを開始する。admitが完了していないことを確かめてから解放し、結果を検査する",
     #   "引数": [],
     #   "戻り値": [],
     #   "補足": "順序はEventで確定する。実時間のsleepには依存しない。失敗時もfinallyで解放とjoinを行い、ロックを残さない"
@@ -421,6 +474,8 @@ class ConcurrencyTest(AdmissionTestCase):
         gated.before_index = lambda: (in_index_write.set(), release.wait(120))
         collect_thread = threading.Thread(target=collecting.collector.collect)
         admit_thread = None
+        # run_in_threadsと同じ理由で、残ったゴミを先にこのスレッドで解放する（Issue #1164）。
+        gc.collect()
         try:
             collect_thread.start()
             self.assertTrue(
