@@ -3239,9 +3239,14 @@ classDiagram
     class SafetyEvent {
         +to_dict()
     }
+    Protocol <|-- SafetyJournalSink
+    class SafetyJournalSink {
+        +append()
+    }
     class SafetyLog {
         +__init__()
         +append()
+        +_append_journal()
         +events()
     }
     class EmergencyStop {

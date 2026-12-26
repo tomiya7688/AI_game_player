@@ -1,3 +1,7 @@
+## 2026-12-25 WOF準拠の8×8オセロの独立審判（盤面・合法手・反転・pass・終局・棋譜の再検証）の最初のスライスを追加（Issue #736）
+
+- `tools/test_games/referees/othello_referee.py` に、標準ライブラリだけのオセロ審判を追加した。合法手・反転・pass・終局と石数、局面digest、棋譜の書出しと標準初期局面からの再検証、型付きの拒否（`RecordError` のcode）を持つ。初期局面からのperft（深さ1〜5で 4, 12, 56, 244, 1396）を試験で固定した。時計・opening・公開情報の隔離・Match Runner・統計・INFRA_INVALID・protocol JSONは未実装。WOFの原典は未確認で、規則はIssue本文と一般の規則に限る。[設計](design/issue-736-othello-referee.md)。
+
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
@@ -689,3 +693,7 @@ Key acceptance:
 - `decision_provider_contract`を追加した。Providerの能力（種類・入力・判断の種類・速さ・確率と確信度の対応）、要求（許可候補のみ・自由座標なし）、応答（`selected_action_id`を必須、確率・確信度・理由は任意）、境界の検証（候補外ID・古いsnapshot/turn・期限超過・確率の範囲と合計・未知キー）を、拒否コード付きで追加した。応答は既存の`ActionDecision`へ変換し、既存の`DecisionVerifier`を通す。
 - 型は#447 v2・#522の`DecisionResult`と同じ名前（`selected_action_id`・`probability_by_action`）で揃えた。`ActionDecision`・`DecisionVerifier`・pipelineは変更していない。
 - 試験は`tests/test_decision_provider_contract.py`の31件。実行経路（Pipeline・Perception・Safety）への配線は#526の範囲で未実装。
+## 2026-12-25 SafetyGuardの拒否・許可をSession Journalへ相関付けた（Issue #502）
+
+- `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。
+- 追加I/Oのp50/p95は一時Journalで`check()`を2000回測った1回の参考値。JSONLのみはp50 1.156ms・p95 8.635ms、Journal付きはp50 2.257ms・p95 4.917ms（Windows、ノイズが大きい）。受入条件の一部（Recorder/DecisionTrace側の関連付け、旧JSONLの移行）は未実施。
