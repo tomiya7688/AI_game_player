@@ -28,7 +28,12 @@ class EmbeddingVector:
             raise ValueError("embedding vector must not be empty")
         if any(not isfinite(value) for value in self.values):
             raise ValueError("embedding values must be finite")
-        if not self.provider.strip() or not self.model.strip() or not self.version.strip() or not self.preprocessing.strip():
+        if (
+            not self.provider.strip()
+            or not self.model.strip()
+            or not self.version.strip()
+            or not self.preprocessing.strip()
+        ):
             raise ValueError("embedding metadata must not be empty")
         if not isfinite(self.confidence) or not 0 <= self.confidence <= 1:
             raise ValueError("embedding confidence must be between 0 and 1")
@@ -46,10 +51,20 @@ class EmbeddingVector:
             and self.dimension == other.dimension
         )
 
+    # {
+    #   "責務": "保存した辞書からベクトルを復元する。",
+    #   "処理": ["旧版がsemanticと記録したハッシュの埋め込みはlexicalとして読む", "各項目を型変換する"],
+    #   "引数": {"value": "to_dictの形式の辞書"},
+    #   "戻り値": {"EmbeddingVector": "復元したベクトル"}
+    # }
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "EmbeddingVector":
+        lane = str(value["lane"])
+        # prototype_centroidはproviderを置き換えるため、modelで判定する
+        if lane == "semantic" and value["model"] == HashedTextEmbeddingProvider.model:
+            lane = HashedTextEmbeddingProvider.lane
         return cls(
-            str(value["lane"]),
+            lane,
             tuple(float(part) for part in value["values"]),
             str(value["provider"]),
             str(value["model"]),
@@ -78,8 +93,9 @@ class EmbeddingProvider(Protocol):
     version: str
     preprocessing: str
 
-    def embed(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector | None:
-        ...
+    def embed(
+        self, frame: ScreenFrame, element: DetectedElement
+    ) -> EmbeddingVector | None: ...
 
 
 class GridVisualEmbeddingProvider:
@@ -100,9 +116,15 @@ class GridVisualEmbeddingProvider:
         left, top, width, height = _clamp_bbox(frame, element.bbox)
         values: list[float] = []
         for grid_y in range(self.grid_size):
-            y = min(frame.height - 1, top + ((2 * grid_y + 1) * height) // (2 * self.grid_size))
+            y = min(
+                frame.height - 1,
+                top + ((2 * grid_y + 1) * height) // (2 * self.grid_size),
+            )
             for grid_x in range(self.grid_size):
-                x = min(frame.width - 1, left + ((2 * grid_x + 1) * width) // (2 * self.grid_size))
+                x = min(
+                    frame.width - 1,
+                    left + ((2 * grid_x + 1) * width) // (2 * self.grid_size),
+                )
                 offset = (y * frame.width + x) * 4
                 blue, green, red = frame.bgra[offset : offset + 3]
                 brightness = (red * 299 + green * 587 + blue * 114) / (255 * 1000)
@@ -118,21 +140,25 @@ class GridVisualEmbeddingProvider:
         )
 
 
+# {
+#   "責務": "単語のハッシュによる、文字の一致だけを見る埋め込みを作る（意味は理解しない）。",
+#   "フィールド": {"name": "Provider名", "lane": "検索空間。lexical", "model": "方式名", "version": "版", "preprocessing": "前処理", "dimension": "次元"}
+# }
 class HashedTextEmbeddingProvider:
-    """Deterministic semantic baseline; external text/image models can replace it."""
-
     name = "hashed_text"
-    lane = "semantic"
+    lane = "lexical"
     model = "signed-token-hash"
     version = "1"
     preprocessing = "casefold-whitespace"
 
     def __init__(self, dimension: int = 32) -> None:
         if dimension < 4:
-            raise ValueError("semantic embedding dimension must be at least 4")
+            raise ValueError("lexical embedding dimension must be at least 4")
         self.dimension = dimension
 
-    def embed(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector | None:
+    def embed(
+        self, frame: ScreenFrame, element: DetectedElement
+    ) -> EmbeddingVector | None:
         text = " ".join((element.text or "").casefold().split())
         if not text:
             return None
@@ -200,7 +226,9 @@ class EmbeddingCache:
             raw = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(raw, dict):
                 raise ValueError("embedding cache must be an object")
-            self._values = {str(key): value for key, value in raw.items() if isinstance(value, dict)}
+            self._values = {
+                str(key): value for key, value in raw.items() if isinstance(value, dict)
+            }
 
     def get(self, key: str) -> EmbeddingVector | None:
         value = self._values.get(key)
@@ -218,16 +246,23 @@ class EmbeddingCache:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(f".{uuid4().hex}.tmp")
-        temporary.write_text(json.dumps(self._values, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.write_text(
+            json.dumps(self._values, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         temporary.replace(self.path)
 
 
 class EmbeddingPipeline:
     """Runs independent embedding lanes while preserving model-specific spaces."""
 
-    def __init__(self, providers: list[EmbeddingProviderConfig], cache: EmbeddingCache | None = None) -> None:
+    def __init__(
+        self,
+        providers: list[EmbeddingProviderConfig],
+        cache: EmbeddingCache | None = None,
+    ) -> None:
         self.providers = list(providers)
-        self.cache = cache or EmbeddingCache()
+        # 空のcacheは偽になるため、Noneだけを置き換える
+        self.cache = cache if cache is not None else EmbeddingCache()
 
     def embed(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingBatch:
         primary = [config for config in self.providers if not config.fallback]
@@ -237,9 +272,13 @@ class EmbeddingPipeline:
         for config in fallback:
             provider = config.provider
             if not config.enabled:
-                statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "disabled"))
+                statuses.append(
+                    EmbeddingProviderStatus(provider.name, provider.lane, "disabled")
+                )
             elif provider.lane in present_lanes:
-                statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "skipped"))
+                statuses.append(
+                    EmbeddingProviderStatus(provider.name, provider.lane, "skipped")
+                )
             else:
                 added, added_status = self._run([config], frame, element)
                 vectors.extend(added)
@@ -258,36 +297,76 @@ class EmbeddingPipeline:
         for config in configs:
             provider = config.provider
             if not config.enabled:
-                statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "disabled"))
+                statuses.append(
+                    EmbeddingProviderStatus(provider.name, provider.lane, "disabled")
+                )
                 continue
             key = self._cache_key(provider, frame, element)
             cached = self.cache.get(key)
             if cached is not None:
                 vectors.append(cached)
-                statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "success", True))
+                statuses.append(
+                    EmbeddingProviderStatus(
+                        provider.name, provider.lane, "success", True
+                    )
+                )
                 continue
             try:
                 vector = provider.embed(frame, element)
                 if vector is None:
-                    statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "empty"))
+                    statuses.append(
+                        EmbeddingProviderStatus(provider.name, provider.lane, "empty")
+                    )
                     continue
                 self._validate_provider_vector(provider, vector)
                 self.cache.put(key, vector)
                 vectors.append(vector)
-                statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "success"))
+                statuses.append(
+                    EmbeddingProviderStatus(provider.name, provider.lane, "success")
+                )
             except Exception as exc:  # Providers remain independent failure domains.
-                statuses.append(EmbeddingProviderStatus(provider.name, provider.lane, "error", error=str(exc)))
+                statuses.append(
+                    EmbeddingProviderStatus(
+                        provider.name, provider.lane, "error", error=str(exc)
+                    )
+                )
         return vectors, statuses
 
-    def _validate_provider_vector(self, provider: EmbeddingProvider, vector: EmbeddingVector) -> None:
-        expected = (provider.name, provider.lane, provider.model, provider.version, provider.preprocessing)
-        actual = (vector.provider, vector.lane, vector.model, vector.version, vector.preprocessing)
+    def _validate_provider_vector(
+        self, provider: EmbeddingProvider, vector: EmbeddingVector
+    ) -> None:
+        expected = (
+            provider.name,
+            provider.lane,
+            provider.model,
+            provider.version,
+            provider.preprocessing,
+        )
+        actual = (
+            vector.provider,
+            vector.lane,
+            vector.model,
+            vector.version,
+            vector.preprocessing,
+        )
         if actual != expected:
             raise ValueError("embedding provider returned mismatched metadata")
 
-    def _cache_key(self, provider: EmbeddingProvider, frame: ScreenFrame, element: DetectedElement) -> str:
+    def _cache_key(
+        self, provider: EmbeddingProvider, frame: ScreenFrame, element: DetectedElement
+    ) -> str:
         digest = sha256()
-        digest.update("|".join((provider.name, provider.lane, provider.model, provider.version, provider.preprocessing)).encode("utf-8"))
+        digest.update(
+            "|".join(
+                (
+                    provider.name,
+                    provider.lane,
+                    provider.model,
+                    provider.version,
+                    provider.preprocessing,
+                )
+            ).encode("utf-8")
+        )
         digest.update((element.text or "").encode("utf-8"))
         left, top, width, height = _clamp_bbox(frame, element.bbox)
         digest.update(f"|{left}|{top}|{width}|{height}|".encode("ascii"))
@@ -382,13 +461,26 @@ class EmbeddingMemory:
     def __init__(self, path: Path) -> None:
         self.path = path
 
-    def add(self, game_id: str, identity_id: str, element: DetectedElement, batch: EmbeddingBatch) -> list[EmbeddingRecord]:
+    def add(
+        self,
+        game_id: str,
+        identity_id: str,
+        element: DetectedElement,
+        batch: EmbeddingBatch,
+    ) -> list[EmbeddingRecord]:
         if not game_id.strip() or not identity_id.strip():
             raise ValueError("game_id and identity_id must not be empty")
         data = self._read()
         records: list[EmbeddingRecord] = []
         for vector in batch.vectors:
-            record = EmbeddingRecord(uuid4().hex, game_id, identity_id, element.element_type, vector, element.text)
+            record = EmbeddingRecord(
+                uuid4().hex,
+                game_id,
+                identity_id,
+                element.element_type,
+                vector,
+                element.text,
+            )
             data["records"].append(record.to_dict())
             records.append(record)
         self._write(data)
@@ -398,7 +490,9 @@ class EmbeddingMemory:
         return [EmbeddingRecord.from_dict(value) for value in self._read()["records"]]
 
     def prototypes(self) -> list[EmbeddingPrototype]:
-        return [EmbeddingPrototype.from_dict(value) for value in self._read()["prototypes"]]
+        return [
+            EmbeddingPrototype.from_dict(value) for value in self._read()["prototypes"]
+        ]
 
     def nearest(
         self,
@@ -418,39 +512,66 @@ class EmbeddingMemory:
                 continue
             if not query.compatible_with(record.vector):
                 continue
-            result.append(EmbeddingNeighbor(record.identity_id, _cosine(query.values, record.vector.values), record.record_id, record.game_id))
+            result.append(
+                EmbeddingNeighbor(
+                    record.identity_id,
+                    cosine_similarity(query.values, record.vector.values),
+                    record.record_id,
+                    record.game_id,
+                )
+            )
         result.sort(key=lambda value: value.similarity, reverse=True)
         return result[:top_k]
 
-    def nearest_prototypes(self, query: EmbeddingVector, top_k: int = 5) -> list[PrototypeNeighbor]:
+    def nearest_prototypes(
+        self, query: EmbeddingVector, top_k: int = 5
+    ) -> list[PrototypeNeighbor]:
         if top_k < 1:
             raise ValueError("top_k must be positive")
         result = [
-            PrototypeNeighbor(prototype.identity_id, _cosine(query.values, prototype.vector.values), prototype.prototype_id, prototype.ui_prototype_id)
+            PrototypeNeighbor(
+                prototype.identity_id,
+                cosine_similarity(query.values, prototype.vector.values),
+                prototype.prototype_id,
+                prototype.ui_prototype_id,
+            )
             for prototype in self.prototypes()
             if query.compatible_with(prototype.vector)
         ]
         result.sort(key=lambda value: value.similarity, reverse=True)
         return result[:top_k]
 
-    def build_from_ui_prototypes(self, ui_prototypes: list[UiPrototype]) -> list[EmbeddingPrototype]:
+    def build_from_ui_prototypes(
+        self, ui_prototypes: list[UiPrototype]
+    ) -> list[EmbeddingPrototype]:
         records = self.records()
         built: list[EmbeddingPrototype] = []
         for ui_prototype in ui_prototypes:
             matching = [
                 record
                 for record in records
-                if record.identity_id == ui_prototype.visual_id and record.game_id in ui_prototype.source_games
+                if record.identity_id == ui_prototype.visual_id
+                and record.game_id in ui_prototype.source_games
             ]
             spaces: dict[tuple[str, str, str, str, int], list[EmbeddingRecord]] = {}
             for record in matching:
                 vector = record.vector
-                key = (vector.lane, vector.model, vector.version, vector.preprocessing, vector.dimension)
+                key = (
+                    vector.lane,
+                    vector.model,
+                    vector.version,
+                    vector.preprocessing,
+                    vector.dimension,
+                )
                 spaces.setdefault(key, []).append(record)
             for space_records in spaces.values():
                 first = space_records[0]
                 centroid = _l2_normalize(
-                    [sum(record.vector.values[index] for record in space_records) / len(space_records) for index in range(first.vector.dimension)]
+                    [
+                        sum(record.vector.values[index] for record in space_records)
+                        / len(space_records)
+                        for index in range(first.vector.dimension)
+                    ]
                 )
                 vector = EmbeddingVector(
                     first.vector.lane,
@@ -459,13 +580,20 @@ class EmbeddingMemory:
                     first.vector.model,
                     first.vector.version,
                     first.vector.preprocessing,
-                    sum(record.vector.confidence for record in space_records) / len(space_records),
+                    sum(record.vector.confidence for record in space_records)
+                    / len(space_records),
                 )
-                representative = max(space_records, key=lambda record: _cosine(record.vector.values, centroid))
+                representative = max(
+                    space_records,
+                    key=lambda record: cosine_similarity(
+                        record.vector.values, centroid
+                    ),
+                )
                 identity = f"{ui_prototype.prototype_id}|{vector.lane}|{vector.model}|{vector.version}|{vector.preprocessing}"
                 built.append(
                     EmbeddingPrototype(
-                        "embedding-prototype-" + sha256(identity.encode("utf-8")).hexdigest()[:12],
+                        "embedding-prototype-"
+                        + sha256(identity.encode("utf-8")).hexdigest()[:12],
                         ui_prototype.prototype_id,
                         ui_prototype.visual_id,
                         vector,
@@ -482,14 +610,22 @@ class EmbeddingMemory:
         if not self.path.exists():
             return {"records": [], "prototypes": []}
         value = json.loads(self.path.read_text(encoding="utf-8"))
-        if not isinstance(value, dict) or not isinstance(value.get("records"), list) or not isinstance(value.get("prototypes"), list):
-            raise ValueError("embedding memory must contain records and prototypes arrays")
+        if (
+            not isinstance(value, dict)
+            or not isinstance(value.get("records"), list)
+            or not isinstance(value.get("prototypes"), list)
+        ):
+            raise ValueError(
+                "embedding memory must contain records and prototypes arrays"
+            )
         return value
 
     def _write(self, value: dict[str, list[dict[str, Any]]]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(f".{uuid4().hex}.tmp")
-        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.write_text(
+            json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         temporary.replace(self.path)
 
 
@@ -530,7 +666,9 @@ class EmbeddingRetrievalEvaluator:
                 game_id=None if cross_game else case.game_id,
             )
             identities = [neighbor.identity_id for neighbor in neighbors]
-            hit_at_1 += int(bool(identities) and identities[0] == case.expected_identity_id)
+            hit_at_1 += int(
+                bool(identities) and identities[0] == case.expected_identity_id
+            )
             hit_at_k += int(case.expected_identity_id in identities)
         count = len(cases)
         return EmbeddingRetrievalMetrics(
@@ -542,7 +680,9 @@ class EmbeddingRetrievalEvaluator:
         )
 
 
-def _clamp_bbox(frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+def _clamp_bbox(
+    frame: ScreenFrame, bbox: tuple[int, int, int, int]
+) -> tuple[int, int, int, int]:
     left, top, width, height = bbox
     left = min(max(0, left), frame.width - 1)
     top = min(max(0, top), frame.height - 1)
@@ -558,7 +698,13 @@ def _l2_normalize(values: list[float] | tuple[float, ...]) -> tuple[float, ...]:
     return tuple(value / norm for value in values)
 
 
-def _cosine(left: tuple[float, ...], right: tuple[float, ...]) -> float:
+# {
+#   "責務": "2つの値の列のcosine類似度を返す。",
+#   "処理": ["長さ違いや零ベクトルは0にする", "内積をノルムの積で割る"],
+#   "引数": {"left": "値の列", "right": "値の列"},
+#   "戻り値": {"float": "cosine類似度"}
+# }
+def cosine_similarity(left: tuple[float, ...], right: tuple[float, ...]) -> float:
     if len(left) != len(right) or not left:
         return 0.0
     left_norm = sqrt(sum(value * value for value in left))

@@ -906,6 +906,32 @@ classDiagram
     }
     class _Judged {
     }
+    class EmbeddingCapability {
+        +semantic_evidence()
+    }
+    class RetrievalSettings {
+        +__post_init__()
+    }
+    class RetrievalMatch {
+    }
+    class RetrievalReport {
+    }
+    EmbeddingCache <|-- BoundedEmbeddingCache
+    class BoundedEmbeddingCache {
+        +__init__()
+        +get()
+        +put()
+        +__len__()
+        +vector_bytes()
+        +clear()
+    }
+    class EmbeddingRetrievalAdapter {
+        +__init__()
+        +replace_providers()
+        +query()
+        +metrics()
+        +_search()
+    }
     class GamePlayerEngine {
         +__init__()
         +step()
