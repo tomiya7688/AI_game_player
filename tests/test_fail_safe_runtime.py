@@ -1,5 +1,4 @@
 import tempfile
-import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -13,6 +12,7 @@ from ai_game_player.fail_safe_runtime import (
     FailSafeRuntime,
     FailSafeState,
     InputLedger,
+    fail_safe_clock,
     run_external_watchdog,
 )
 from ai_game_player.models import ActionCandidate
@@ -410,10 +410,11 @@ class FailSafeRuntimeTest(unittest.TestCase):
     def test_dependency_minimal_watchdog_detects_dead_owner_and_clears_ledger(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            now = time.time()
+            now = fail_safe_clock()
             AtomicJsonStore(root / "lease.json").write(
                 {
-                    "schema": "kadoka-control-lease/v1",
+                    "schema": "kadoka-control-lease/v2",
+                    "updated_at": now,
                     "state": "active",
                     "epoch": "epoch",
                     "owner_pid": 99999999,
