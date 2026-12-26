@@ -121,6 +121,19 @@ class RewritingContextBuilder(DecisionContextBuilder):
         super().__init__()
         self.rewrite = rewrite
 
+    # {
+    #   "責務": "文脈を作って書き換える",
+    #   "処理": [
+    #     "親の作成結果へ書き換え関数を適用する"
+    #   ],
+    #   "引数": {
+    #     "args": "親へ渡す位置引数",
+    #     "kwargs": "親へ渡すキーワード引数"
+    #   },
+    #   "戻り値": {
+    #     "DecisionContext": "書き換え後の文脈"
+    #   }
+    # }
     def build(self, *args, **kwargs):
         return self.rewrite(super().build(*args, **kwargs))
 
@@ -150,18 +163,58 @@ def make_capability(
     )
 
 
+# {
+#   "責務": "Adapterを接続したEngineの判断・拒否・保留を確かめる",
+#   "フィールド": {
+#     "directory": "試験ごとの保存先",
+#     "clock": "手動の時計"
+#   }
+# }
 class DecisionProviderAdapterEngineTests(unittest.TestCase):
+    # {
+    #   "責務": "試験ごとの保存先と時計を用意する",
+    #   "処理": [
+    #     "一時ディレクトリを作り、終了時に消す"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def setUp(self) -> None:
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.directory = Path(directory.name)
         self.clock = ManualClock()
 
+    # {
+    #   "責務": "固定の期限と手動の時計を持つAdapterを作る",
+    #   "処理": [
+    #     "未指定の期限と時計を補う"
+    #   ],
+    #   "引数": {
+    #     "model": "Fakeの判断元",
+    #     "options": "上書きする設定"
+    #   },
+    #   "戻り値": {
+    #     "DecisionProviderAdapter": "試験対象"
+    #   }
+    # }
     def adapter(self, model, **options) -> DecisionProviderAdapter:
         options.setdefault("deadline_ms", 50)
         options.setdefault("clock", self.clock)
         return DecisionProviderAdapter(model, make_capability(), **options)
 
+    # {
+    #   "責務": "保存された判断traceを読む",
+    #   "処理": [
+    #     "ファイルが無ければ空にする"
+    #   ],
+    #   "引数": {
+    #     "engine": "対象のEngine"
+    #   },
+    #   "戻り値": {
+    #     "list": "traceの記録"
+    #   }
+    # }
     def trace_entries(self, engine: GamePlayerEngine) -> list:
         path = engine.trace.path
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
@@ -242,6 +295,18 @@ class DecisionProviderAdapterEngineTests(unittest.TestCase):
         (entry,) = self.trace_entries(engine)
         self.assertEqual("REJECT", entry["reliability"]["status"])
 
+    # {
+    #   "責務": "判断が保留になり、非操作の記録だけが残ることを確かめる",
+    #   "処理": [
+    #     "stepを実行して保留の理由と記録を照合する"
+    #   ],
+    #   "引数": {
+    #     "model": "Fakeの判断元",
+    #     "reason_code": "期待する理由コード",
+    #     "options": "Adapterの設定"
+    #   },
+    #   "戻り値": []
+    # }
     def assert_withheld(self, model, reason_code: str, **options) -> None:
         engine = GamePlayerEngine(
             self.directory, provider=self.adapter(model, **options)

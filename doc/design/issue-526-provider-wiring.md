@@ -10,7 +10,7 @@ Parent: #417。関連: #525（契約）、#447・#522（Inference API v2。未�
 
 - 目的: 非LLMのFake Decision ModelをDecision Providerとして既存の`GamePlayerEngine`に差し込み、Verifierと安全境界を通った場合だけ実行されることを示します。
 - 結論1: `engine.py`と`pipeline.py`は変更しません。
-  Adapterが既存の`choose_context(context, personality)`の形を持つため、`GamePlayerEngine`の`provider`引数（`GamePlayerEngine.__init__`）へ渡すだけで接続できます。
+  Adapterは既存の`choose_context`の形を持ちます。`GamePlayerEngine`の`provider`引数へ渡すだけで接続できます。
 - 結論2: Adapterは`CandidateDecisionRequest`を作り、`CandidateDecisionResult`を#525の`to_action_decision()`で`ActionDecision`へ変換します。Verifierを通すまで実行されません。
 - 結論3: 期限・無効化・候補外の応答は、Adapter内で`DecisionWithheld`または`DecisionContractError`にし、実行しません。
 - 結論4: #441のRegistry・#161のRouter・#162のBackgroundは実装しません。残件として既存Open Issueに紐づけます。
@@ -98,7 +98,8 @@ Parent: #417。関連: #525（契約）、#447・#522（Inference API v2。未�
 
 1. Engineが`choose_context(context, personality)`を呼びます。
 2. Adapterが`enabled`を確認します。`False`なら`DecisionWithheld`を送出します。
-3. `CandidateDecisionRequest.from_decision_context(context, request_id=..., turn_id=..., decision_capability=CANDIDATE_CHOICE, deadline_ms=...)`で要求を作ります。
+3. `CandidateDecisionRequest.from_decision_context()`で要求を作ります。
+   判断の種類は`CANDIDATE_CHOICE`、期限は`deadline_ms`です。
    `turn_id`は`context.snapshot_id`、`request_id`は`req-`を前置した値です。
 4. Providerを同期で呼び、時計で応答時間を測ります。期限を超えたら`DecisionWithheld`を送出します。
 5. Providerの結果を`validate_result()`で検査します（候補外ID、snapshot・turn・request_idの一致、確率の範囲）。
