@@ -13,16 +13,22 @@ SCRIPT = ROOT / "tools" / "ci" / "invoke_with_timeout.ps1"
 PWSH = shutil.which("pwsh") or shutil.which("powershell")
 
 
-# 処理: PowerShell の単一引用符の文字列に変換する（単一引用符を2つに重ねる）。
-# 引数: value = 文字列
-# 戻り値: [str] PowerShell の文字列リテラル
+# {
+#   "責務": {"ps_quote": "値をPowerShellの単一引用符の文字列リテラルに変換する"},
+#   "処理": ["文字列にする", "単一引用符を2つに重ねて両端を単一引用符で囲む"],
+#   "引数": {"value": "変換する値"},
+#   "戻り値": ["PowerShellの文字列リテラル（str）"]
+# }
 def ps_quote(value):
     return "'" + str(value).replace("'", "''") + "'"
 
 
-# 処理: ラッパーを -Command 経由で1回実行し、終了コードと出力を返す。
-# 引数: args = Python 側のコマンド配列、timeout_sec = 1試行の上限秒、retries = 再試行回数
-# 戻り値: [subprocess.CompletedProcess] 終了コードと標準出力・標準エラー
+# {
+#   "責務": {"run_wrapper": "上限時間つき実行ラッパーを -Command 経由で1回実行し、結果を返す"},
+#   "処理": ["偽コマンドの引数をPowerShellの配列に変換する", "pwsh でラッパーを呼ぶ", "終了コードと出力を返す"],
+#   "引数": {"args": "Python側のコマンド配列", "timeout_sec": "1試行の上限秒", "retries": "再試行回数"},
+#   "戻り値": ["終了コードと標準出力・標準エラーを持つ CompletedProcess"]
+# }
 def run_wrapper(args, timeout_sec, retries=1):
     arg_list = ", ".join(ps_quote(a) for a in args)
     # 出力の文字化けを避けるため、pwsh の標準出力を UTF-8 にしてから実行する。
