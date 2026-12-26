@@ -100,6 +100,7 @@
 | [`doc/design/issue-1111-page-readiness.md`](../doc/design/issue-1111-page-readiness.md) | Issue 1111 描画準備の期限切れを、次の失敗で原因が分かる形にする | 対象は run 51483885276 の attempt 1（planner、seed 479）。 | - | - |
 | [`doc/design/issue-1119-preflight-deadline.md`](../doc/design/issue-1119-preflight-deadline.md) | Issue 1119 比較の事前確認の期限を実時間から切り離す | - | - | - |
 | [`doc/design/issue-1123-wgc-capture-flaky.md`](../doc/design/issue-1123-wgc-capture-flaky.md) | WGC契約試験の間欠失敗への対処（Issue 1123） | 署名はTomiyaです。 | - | - |
+| [`doc/design/issue-1159-lease-monotonic.md`](../doc/design/issue-1159-lease-monotonic.md) | Issue 1159: lease期限を壁時計の変更に左右されない時計で判定する | 本体と外部watchdogは、time.time() で作った期限を time.time() と比べていました。 | - | - |
 | [`doc/design/issue-152-capability-manifest.md`](../doc/design/issue-152-capability-manifest.md) | Issue 152 設計：Plugin Capability Manifest / Enforcement Contract | 今回のスライスは「宣言の契約（schema・参照validator・適合ケース）」と「in-process Hook runtimeでのdeny-by-default判定」まで。 | #58（関連: #42 Optional Parent、#235 Isolation、#224 Data Inventory） | - |
 | [`doc/design/issue-170-challenger-update.md`](../doc/design/issue-170-challenger-update.md) | Issue 170 設計：Challenger Update Pipeline（今回のスライス） | 今回のスライス: proposal schema、strategy選択（calibration / threshold / prototype の3 baseline）、Champion/Chall… | #36（兄弟: #171 Promotion / Rollback Gate、#173 Candidate Evaluation Runner。関連: #647、#712、#426、#427） | - |
 | [`doc/design/issue-171-promotion-gate.md`](../doc/design/issue-171-promotion-gate.md) | Issue 171 Promotion / Rollback Gate 設計と検証 | 対象外: 比較評価そのものの実行（173）、実runtimeからのpointer読取り・自動学習配線（422等）、test synthesis、無制御なオンライン自己更新。 | #36（兄弟: #170 Challenger Update、#173 Candidate Evaluation Runner）。最終確認日: 2026-11-07。 | - |
@@ -123,6 +124,7 @@
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
+| [`doc/design/issue-540-method-quality.md`](../doc/design/issue-540-method-quality.md) | Issue 540 Outcome由来の手法品質と校正不確実性の増分推定 | 手法（認識・評価・判断の手法）の「判断の質」を、実行中に得られる証拠から増分に推定します。 | #409 | 2026-12-25 |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
 | [`doc/design/issue-555-fusion-wiring.md`](../doc/design/issue-555-fusion-wiring.md) | Issue 555 OCRの手法ごとの寄与を、判断材料と記録へつなぐ | 統合は観測と記録だけです。 | #407 | 2026-12-12 |
@@ -149,7 +151,10 @@
 | [`doc/design/issue-714-benchmark-manifest.md`](../doc/design/issue-714-benchmark-manifest.md) | Issue 714 能力評価Manifestと比較集計器 | 賢者ミスクの能力を測るとき、比較の条件を結果の後から変えられないようにします。 | - | - |
 | [`doc/design/issue-729-planner-test-load.md`](../doc/design/issue-729-planner-test-load.md) | Issue 729 高負荷時に結果を期待するテストを決定的にする | - | なし | - |
 | [`doc/design/issue-731-tooltip-test.md`](../doc/design/issue-731-tooltip-test.md) | Issue 731 test_live_input_tooltip をWindows runnerで決定論的にする | 試験はroot.geometry("1120x760+30000+30000")で窓を画面外に置き、<Enter/<FocusInをevent_generateします。 | - | - |
+| [`doc/design/issue-736-othello-referee.md`](../doc/design/issue-736-othello-referee.md) | Issue 736 設計: WOF準拠の独立審判・棋譜・合法手検証 | 署名はTomiyaです。 | - | - |
 | [`doc/design/issue-761-evaluation-signal-v2.md`](../doc/design/issue-761-evaluation-signal-v2.md) | Issue 761 汎用評価の信号・軸レジストリ v2 の契約 | 評価の入口で「何を、どの確からしさで、どの出所から測ったか」を型で固定します。 | - | - |
+| [`doc/design/issue-762-value-dsl.md`](../doc/design/issue-762-value-dsl.md) | Issue 762 型付きGoal・Value式DSL（最初のスライス） | 式を評価する既存の実装はありません。 | - | - |
+| [`doc/design/issue-775-math-kernel.md`](../doc/design/issue-775-math-kernel.md) | 純Rustの厳密算術Kernel math.compute/v1（Issue 775） | 賢者ミスクがゲーム内の数（所持数、組合せ、当たりの確率）を考えるとき、言語モデルの暗算は間違えます。 | - | - |
 | [`doc/design/issue-776-tables.md`](../doc/design/issue-776-tables.md) | Issue 776 汎用テーブルの検索・集計・期待値・遷移DPを有界計算する | 推論や探索の途中で、表の値を「探す・まとめる・期待値を出す・有限回の先読みをする」処理を、上限つきの決まった手順で行えるようにします。 | - | - |
 | [`doc/design/issue-783-rule-hypotheses.md`](../doc/design/issue-783-rule-hypotheses.md) | Issue 783 操作と状態遷移の規則を、証拠と反例から仮説にする | ゲーム専用の遷移シミュレーターを前提にせず、観測した事実から候補の規則を作ります。 | - | - |
 | [`doc/design/issue-786-session-resource-registry.md`](../doc/design/issue-786-session-resource-registry.md) | Issue 786 Session Resource Lease Registry / Cleanup Coordinator | Session内で確保・借用されるruntime resourceの所有者・lease・解放経路を1か所に列挙し、release / task終了 / generation切替 / Stop / e… | #785 | - |

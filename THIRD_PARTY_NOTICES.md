@@ -15,6 +15,27 @@ Fetched from crates.io and pinned by `core/rust/Cargo.lock`. Direct dependencies
 | serde | 1.0.230 | MIT OR Apache-2.0 |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 |
 
+## Rust crates (native/math_kernel)
+
+Fetched from crates.io and pinned by `native/math_kernel/Cargo.lock` (Issue #775).
+
+| Crate | Version | License | Use |
+|---|---|---|---|
+| num-bigint | 0.5.1 | MIT OR Apache-2.0 | direct |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 | direct |
+| num-traits | 0.2.19 | MIT OR Apache-2.0 | direct |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | direct |
+| autocfg | 1.5.2 | Apache-2.0 OR MIT | transitive (build) |
+| block-buffer | 0.12.3 | MIT OR Apache-2.0 | transitive |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 | transitive |
+| const-oid | 0.10.3 | Apache-2.0 OR MIT | transitive |
+| cpufeatures | 0.3.2 | MIT OR Apache-2.0 | transitive |
+| crypto-common | 0.2.2 | MIT OR Apache-2.0 | transitive |
+| digest | 0.11.3 | MIT OR Apache-2.0 | transitive |
+| hybrid-array | 0.4.16 | MIT OR Apache-2.0 | transitive |
+| libc | 0.2.192 | MIT OR Apache-2.0 | transitive |
+| typenum | 1.20.1 | MIT OR Apache-2.0 | transitive |
+
 ## Reference games
 
 Pinned CI game sources are declared in `config/e2e_reference_games.json`.
