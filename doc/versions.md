@@ -690,6 +690,9 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+## 2026-12-26 Tesseract の eng 言語データを確認する（Issue #1166）
+
+- `language-ci.yml` と `windows-long-comparison.yml` の `choco install tesseract` 直後に `tools/ci/ensure_tesseract_eng.ps1` を追加した。eng が無ければ `choco install tesseract --force` を1回だけ行い、それでも無ければ throw する。設計は[issue-1166](design/issue-1166-tesseract-data.md)。
 
 ## 2026-12-25 Outcome由来の手法品質と校正不確実性の増分推定（Issue #540）
 
