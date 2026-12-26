@@ -5,6 +5,9 @@
 - `GameSessionController` が、予約時刻からの遅れ（スケジュール待ち）と、loop発火から次の予約までの時間（critical path）を有界の窓（200件）に記録し、p50・p95を返す（`cadence_metrics`）。時計は注入できる。
 - GUI と Headless からの Profile 選択・保存は未実装（`app.py` が行数上限を超えているため）。実ゲームでの効果は未確認。設計は `doc/design/issue-506-action-cadence.md`。
 - 試験: `tests/test_action_cadence.py`（決定的な fake clock）と既存の `tests/test_game_session.py` など。
+## 2026-12-26 UIの文字ハッシュ埋め込みをlexicalと宣言し、任意の検索Adapterを追加（Issue #494）
+
+- `HashedTextEmbeddingProvider` のlaneを `semantic` から `lexical` に改めた（旧データは読む時に変換し、形式は変えない）。`embedding_retrieval.py` に既定で無効の `EmbeddingRetrievalAdapter` を追加した。空のcacheを渡すと捨てていた `EmbeddingPipeline` の不具合を直した。Live接続、実機の測定、意味の学習済みモデルは未実装。[設計](design/issue-494-embedding-capability.md)。
 ## 2026-12-26 型付きDecision Providerを既存Engineへ接続する参照Adapterを追加（Issue #526）
 
 - `decision_provider_adapter.py`の`DecisionProviderAdapter`を`GamePlayerEngine`の`provider`引数へ渡すと、許可候補だけの要求でProviderを呼び、VerifierとSafetyの境界を通った場合だけ判断が確定する。無効・期限超過・Provider失敗は非操作の保留、候補外は契約エラーにする。確率と応答時間は`journal_result_recorder`でSession Journalへ記録できる。試験は固定値のFakeだけで、実モデル、Registry（#441）、Router（#161）、Background（#162）、設定での選択は未実装。[設計](design/issue-526-provider-wiring.md)。

@@ -84,7 +84,7 @@ class UiEmbeddingTest(unittest.TestCase):
             lane, tuple(values), "test", model, version, preprocessing, 1.0
         )
 
-    def test_visual_and_semantic_embeddings_stay_separate_with_metadata(self):
+    def test_visual_and_lexical_embeddings_stay_separate_with_metadata(self):
         pipeline = EmbeddingPipeline(
             [
                 EmbeddingProviderConfig(GridVisualEmbeddingProvider(4)),
@@ -92,15 +92,15 @@ class UiEmbeddingTest(unittest.TestCase):
             ]
         )
         batch = pipeline.embed(self.frame(), self.element())
-        self.assertEqual(set(batch.lanes()), {"visual", "semantic"})
+        self.assertEqual(set(batch.lanes()), {"visual", "lexical"})
         visual = batch.lanes()["visual"][0]
-        semantic = batch.lanes()["semantic"][0]
+        lexical = batch.lanes()["lexical"][0]
         self.assertEqual(visual.dimension, 16)
-        self.assertEqual(semantic.dimension, 16)
+        self.assertEqual(lexical.dimension, 16)
         self.assertEqual(visual.model, "brightness-grid")
         self.assertEqual(visual.version, "1")
-        self.assertEqual(semantic.preprocessing, "casefold-whitespace")
-        self.assertFalse(visual.compatible_with(semantic))
+        self.assertEqual(lexical.preprocessing, "casefold-whitespace")
+        self.assertFalse(visual.compatible_with(lexical))
 
     def test_exact_crop_cache_skips_repeated_provider_call(self):
         provider = CountingProvider()
@@ -115,12 +115,12 @@ class UiEmbeddingTest(unittest.TestCase):
 
     def test_fallback_runs_only_for_missing_lane(self):
         visual = CountingProvider()
-        empty_semantic = HashedTextEmbeddingProvider(8)
+        empty_lexical = HashedTextEmbeddingProvider(8)
         fallback = SemanticFallbackProvider()
         pipeline = EmbeddingPipeline(
             [
                 EmbeddingProviderConfig(visual),
-                EmbeddingProviderConfig(empty_semantic),
+                EmbeddingProviderConfig(empty_lexical),
                 EmbeddingProviderConfig(fallback, fallback=True),
             ]
         )
@@ -135,7 +135,8 @@ class UiEmbeddingTest(unittest.TestCase):
         self.assertEqual(fallback_status.state, "success")
 
     def test_fallback_is_skipped_when_primary_lane_exists(self):
-        primary = HashedTextEmbeddingProvider(8)
+        primary = SemanticFallbackProvider()
+        primary.name = "semantic-primary"
         fallback = SemanticFallbackProvider()
         pipeline = EmbeddingPipeline(
             [
