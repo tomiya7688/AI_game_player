@@ -38,6 +38,7 @@ ResultRecorder = Callable[[CandidateDecisionResult], None]
 
 # 記録はVerifierの判定前に行うため、後で拒否される応答も残る。traceとはsnapshot_idで照合する。
 
+
 # {
 #   "責務": "検査を通ったProviderの応答（確率と応答時間を含む）をSession Journalへ書く記録器を作る",
 #   "処理": ["応答をJSONへ変換し、decision.provider_resultイベントとして追記する関数を返す"],
