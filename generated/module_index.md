@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 52件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 53件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -31,19 +31,19 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 135 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 137 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
 | モジュール | 依存元の数 | 責務 |
 |---|---|---|
 | [`ai_game_player.models`](../src/ai_game_player/models.py) | 69 | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す |
-| [`ai_game_player.knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | 31 | 自由文やパスを含まない有界の不透明識別子だけを受理する |
+| [`ai_game_player.knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | 32 | 自由文やパスを含まない有界の不透明識別子だけを受理する |
 | [`ai_game_player.screen_capture`](../src/ai_game_player/screen_capture.py) | 21 | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する |
 | [`ai_game_player.belief_contract`](../src/ai_game_player/belief_contract.py) | 20 | 確率と比較score、確率が分からない状態を区別する |
 | [`ai_game_player.experience`](../src/ai_game_player/experience.py) | 19 | (責務コメントなし) |
+| [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 18 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.decision_context`](../src/ai_game_player/decision_context.py) | 18 | DecisionTraceStoreがメモリに保持する直近trace件数の上限 |
-| [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 17 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.planning_outcome`](../src/ai_game_player/planning_outcome.py) | 17 | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す |
 | [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 16 | 自由文・パスを含まない有界の参照IDを検証する |
 | [`ai_game_player.decision_withheld`](../src/ai_game_player/decision_withheld.py) | 13 | 入力を提案しなかった判断をSessionへ伝える |
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (135)"]
+    group_misc_top["(その他の直下) (137)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|7| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -87,7 +87,7 @@ flowchart LR
     group_misc_top -->|6| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
     group_misc_top -->|6| group_pfx_hook
-    group_misc_top -->|16| group_pfx_knowledge
+    group_misc_top -->|17| group_pfx_knowledge
     group_misc_top -->|9| group_pfx_outcome
     group_misc_top -->|13| group_pfx_planning
     group_misc_top -->|6| group_pfx_retention
@@ -130,7 +130,7 @@ flowchart LR
     group_pfx_light -->|1| group_pfx_decision
     group_pfx_light -->|16| group_pfx_knowledge
     group_pfx_light -->|5| group_pfx_runtime
-    group_pfx_outcome -->|3| group_misc_top
+    group_pfx_outcome -->|5| group_misc_top
     group_pfx_planner -->|11| group_misc_top
     group_pfx_planner -->|6| group_pfx_belief
     group_pfx_planner -->|5| group_pfx_decision
@@ -304,7 +304,7 @@ flowchart LR
 | [`knowledge_projection`](../src/ai_game_player/knowledge_projection.py) | `KnowledgeProjection` | Traceや次の処理へ投影の独立した写しを渡す | - | 2: `decision_context`, `knowledge_feature_adapter` |
 | [`knowledge_promotion`](../src/ai_game_player/knowledge_promotion.py) | `KnowledgePromotionResult`, `KnowledgePromotionGate` | 昇格・却下・復元の結論と確定した世代を返す | 12: `artifact_store`, `atomic_json`, `bounded_file`, `cross_process_lock`, `experience` 他7 | 1: `light_adaptation` |
 | [`knowledge_promotion_policy`](../src/ai_game_player/knowledge_promotion_policy.py) | `KnowledgePromotionPolicy` | 知識の小標本・悪化・資源超過を昇格前に拒否する | 2: `knowledge_evaluation`, `knowledge_snapshot` | 1: `knowledge_promotion` |
-| [`knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | `KnowledgeScope` | 自由文やパスを含まない有界の不透明識別子だけを受理する | - | 31: `challenger_promotion`, `challenger_update_models`, `evaluation_prediction`, `evaluation_profile`, `evidence_fusion` 他26 |
+| [`knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | `KnowledgeScope` | 自由文やパスを含まない有界の不透明識別子だけを受理する | - | 32: `challenger_promotion`, `challenger_update_models`, `evaluation_prediction`, `evaluation_profile`, `evidence_fusion` 他27 |
 | [`knowledge_snapshot`](../src/ai_game_player/knowledge_snapshot.py) | `KnowledgeSnapshot` | 検証済み数値知識とその出所を、変更不能な正規化JSONとして保持する | 1: `knowledge_scope` | 9: `knowledge_builder`, `knowledge_evaluation`, `knowledge_feature_adapter`, `knowledge_light_validation`, `knowledge_promotion_policy` 他4 |
 | [`knowledge_snapshot_store`](../src/ai_game_player/knowledge_snapshot_store.py) | `KnowledgeReadResult`, `KnowledgeSnapshotStore` | 有効Snapshotかstatic defaultへ戻す理由を明示する | 7: `artifact_store`, `atomic_json`, `bounded_file`, `cross_process_lock`, `experience` 他2 | 2: `knowledge_promotion`, `light_adaptation` |
 | [`knowledge_update_sample`](../src/ai_game_player/knowledge_update_sample.py) | `KnowledgeUpdateSample` | 操作との対応と証拠の出所を保持する、変更不能な集計用投影 | 3: `experience`, `knowledge_scope`, `knowledge_snapshot` | 7: `knowledge_builder`, `knowledge_light_validation`, `knowledge_update_statistics`, `light_adaptation`, `light_pending_store` 他2 |
@@ -328,8 +328,8 @@ flowchart LR
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
 | [`outcome`](../src/ai_game_player/outcome.py) | `OutcomeAssessment`, `OutcomeEvaluator` | (責務コメントなし) | 1: `models` | 12: `app`, `application_workflow`, `decision_context`, `engine`, `evaluation_primitives` 他7 |
-| [`outcome_detectors`](../src/ai_game_player/outcome_detectors.py) | `TerminalTextDetector`, `StateDeltaDetector`, `ScreenDiffDetector` | (責務コメントなし) | 2: `models`, `outcome_models` | 1: `outcome_fusion` |
-| [`outcome_fusion`](../src/ai_game_player/outcome_fusion.py) | `SemanticOutcomeProvider`, `DeterministicOutcomeFusion`, `OutcomeDetector` | 画面解析器と任意の意味評価器が返した根拠を統合し、成功・失敗・状態変化を不確実性とともに判定する | 4: `models`, `outcome`, `outcome_detectors`, `outcome_models` | 1: `engine` |
+| [`outcome_detectors`](../src/ai_game_player/outcome_detectors.py) | `TerminalTextDetector`, `StateDeltaDetector`, `ScreenDiffDetector` | (責務コメントなし) | 3: `models`, `outcome_models`, `terminal_context` | 1: `outcome_fusion` |
+| [`outcome_fusion`](../src/ai_game_player/outcome_fusion.py) | `SemanticOutcomeProvider`, `DeterministicOutcomeFusion`, `OutcomeDetector` | 画面解析器と任意の意味評価器が返した根拠を統合し、成功・失敗・状態変化を不確実性とともに判定する | 5: `models`, `outcome`, `outcome_detectors`, `outcome_models`, `terminal_context` | 1: `engine` |
 | [`outcome_models`](../src/ai_game_player/outcome_models.py) | `OutcomeEvidence`, `OutcomeEvent` | 操作後に推定したゲーム結果と、画面状態が変化したかを別々に記録する | 1: `outcome` | 6: `engine`, `evaluation_primitives`, `execution_receipt`, `outcome_detectors`, `outcome_fusion` 他1 |
 
 <a id="group-pfx-planner"></a>
@@ -480,7 +480,7 @@ flowchart LR
 | [`app`](../src/ai_game_player/app.py) | `TkAfterScheduler`, `Application` | Application scheduling constants: Tkイベントポーリングと連続実行間隔を明示する | 23: `action_executor`, `application_workflow`, `capture_region`, `config`, `cursor_trajectory` 他18 | 1: `__main__` |
 | [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | UIからstep開始時に確定したProviderと操作設定を保持する | 12: `candidate_identity`, `candidate_merger`, `capture_region`, `config`, `game_session` 他7 | 1: `app` |
 | [`applications`](../src/ai_game_player/applications/__init__.py) | - | (責務コメントなし) | - | 4: `applications.quality.data.quality_commander`, `applications.quality.data.quality_messenger`, `applications.quality.process.quality_commander`, `applications.quality.process.quality_messenger` |
-| [`atomic_json`](../src/ai_game_player/atomic_json.py) | `StagedJsonWrite` | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する | - | 17: `admission_pending_store`, `artifact_quarantine`, `artifact_trash`, `challenger_promotion`, `decision_context` 他12 |
+| [`atomic_json`](../src/ai_game_player/atomic_json.py) | `StagedJsonWrite` | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する | - | 18: `admission_pending_store`, `artifact_quarantine`, `artifact_trash`, `challenger_promotion`, `decision_context` 他13 |
 | [`baseline_provider`](../src/ai_game_player/baseline_provider.py) | `BaselineProviderProfile`, `BaselineDecision`, `BaselineWithheld` | 学習Model・GPU・通信なしで動く判断元が、満たす条件と対応する判断能力を機械可読に宣言する | 4: `decision_context`, `decision_withheld`, `models`, `planning_outcome` | 4: `knowledge_evaluation`, `planner_factory`, `planner_provider`, `provider` |
 | [`bazaarlink_provider`](../src/ai_game_player/bazaarlink_provider.py) | `BazaarLinkConfig`, `BazaarLinkResult`, `_NoRedirect` | BazaarLink（OpenAI互換）フォールバック接続口。 | 2: `external_agent_registration`, `models` | 2: `bazaarlink_settings`, `judge_fallback` |
 | [`bazaarlink_settings`](../src/ai_game_player/bazaarlink_settings.py) | `BazaarLinkSettings` | BazaarLink設定の読込口（既定は無効）。 | 2: `bazaarlink_provider`, `external_agent_runner` | 1: `judge_fallback` |
@@ -514,7 +514,7 @@ flowchart LR
 | [`episode_effect_attribution`](../src/ai_game_player/episode_effect_attribution.py) | `AttributionStatus`, `BatchStatus`, `EpisodeKey` | 送信済みの行動列と観測された効果から、効果ごとの候補行動を関連付ける純粋な関数を置く。 | 1: `execution_receipt` | - |
 | [`evaluator`](../src/ai_game_player/evaluator.py) | `ActionEvaluator` | 候補ごとの許可・拒否理由を監査可能な形式で返す | 1: `models` | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`event_journal`](../src/ai_game_player/event_journal.py) | `EventJournalError`, `EventJournalCorruptionError`, `EventJournalClosedError` | access・resource failureとして扱うSQLite primary result codeを列挙する | 1: `experience` | 9: `decision_provider_adapter`, `engine`, `journal_adapters`, `pipeline`, `runtime.retention_adapter` 他4 |
-| [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 2: `fusion_context`, `live_ocr_fusion` |
+| [`evidence_fusion`](../src/ai_game_player/evidence_fusion.py) | `FailureReason`, `FusionStatus`, `NextStep` | Issue #554: 相関を考慮した証拠の統合と、衝突・再観測の判定。 | 2: `knowledge_scope`, `method_reliability` | 3: `fusion_context`, `live_ocr_fusion`, `perception_stage` |
 | [`evidence_plan`](../src/ai_game_player/evidence_plan.py) | `EvidenceNeed`, `EvidenceScope`, `EvidenceSignals` | Issue #551: EvidencePlanの型付き契約と、Cheap-firstのdeterministic policy。 | 5: `action_safety`, `decision_reliability`, `knowledge_scope`, `method_reliability`, `planning_outcome` | - |
 | [`execution_history`](../src/ai_game_player/execution_history.py) | `ExecutionHistory` | 実行結果を旧JSON互換readerまたはSession Event Journalで管理する | 3: `action_executor`, `atomic_json`, `journal_adapters` | 1: `pipeline` |
 | [`execution_mode`](../src/ai_game_player/execution_mode.py) | - | (責務コメントなし) | - | 1: `app` |
@@ -561,7 +561,7 @@ flowchart LR
 | [`ocr_recognizer`](../src/ai_game_player/ocr_recognizer.py) | `TesseractOcrRecognizer` | (責務コメントなし) | 1: `screen_capture` | 1: `observation_service` |
 | [`orphan_reconciler`](../src/ai_game_player/orphan_reconciler.py) | `LiveReferenceSnapshot`, `LiveReferenceSource`, `OrphanReconcilerConfig` | 1つの保持者が1時点で返す、生きているArtifact参照の集合 | 13: `admission_pending_store`, `artifact_admission`, `artifact_quarantine`, `artifact_store`, `artifact_trash` 他8 | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
-| [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 7: `frame_analyzer`, `judge_layer`, `models`, `ocr_provider`, `screen_capture` 他2 | 1: `pipeline` |
+| [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 8: `evidence_fusion`, `frame_analyzer`, `judge_layer`, `models`, `ocr_provider` 他3 | 1: `pipeline` |
 | [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 8: `frame_analyzer`, `frame_preprocessor`, `known_ui_cascade`, `runtime.frame_preprocess_selection`, `screen_condition_matcher` 他3 |
 | [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 新しい画面の観測完了時刻をFailSafeRuntimeへ記録する | 29: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他24 | 4: `e2e_runner`, `light_session`, `runtime.session_composition`, `spd_session` |
 | [`player_character`](../src/ai_game_player/player_character.py) | `PlayerState`, `PlayerAssetPack` | Player Seatが表示するPlayer Characterの状態を、描画方法から独立した値として定義する | - | 3: `app`, `ui.player_seat`, `ui.shell` |
@@ -575,6 +575,7 @@ flowchart LR
 | [`recovery_session_adapter`](../src/ai_game_player/recovery_session_adapter.py) | `RecoveryJournal`, `RecoverySessionAdapter` | Recovery記録に必要なEvent Journalのappend契約を表す | 3: `recovery_controller`, `recovery_models`, `self_check_models` | 1: `pipeline` |
 | [`region_detector`](../src/ai_game_player/region_detector.py) | `ConfiguredRegionDetector` | (責務コメントなし) | 1: `models` | - |
 | [`replay_reservoir`](../src/ai_game_player/replay_reservoir.py) | `ReplayReservoirError`, `ReplayReservoirPolicy`, `ReservoirCandidate` | 固定容量のReplay Reservoirを、保存価値・下限・上限・bytesから決定論的に選ぶ（Issue #796）。 | 1: `retention_value` | - |
+| [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 版付きResourceBudgetと、Auto・Lightweight・Balanced・Performance Presetの解決契約（Issue #544）。 | 2: `atomic_json`, `knowledge_scope` | - |
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | (責務コメントなし) | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
 | [`safety_vocabulary`](../src/ai_game_player/safety_vocabulary.py) | - | 利用者がゲームごとに内容を確認して許可した表示を保存・読込する（Issue #504）。 | 2: `atomic_json`, `semantic_risk` | 1: `action_safety` |
@@ -591,6 +592,7 @@ flowchart LR
 | [`state_class`](../src/ai_game_player/state_class.py) | `StateClassifier` | (責務コメントなし) | 1: `perceptual_hasher` | 1: `macro_trigger` |
 | [`strategic_prior`](../src/ai_game_player/strategic_prior.py) | `MacroBinding`, `StrategicPrior`, `EphemeralEvidence` | マクロ判断の応答から作る、短命で助言だけの StrategicPrior と、ミクロ層へ渡す一時 evidence。 | 2: `candidate_category`, `knowledge_scope` | 6: `knowledge_feature_adapter`, `light_adaptation`, `light_session`, `prior_compiler`, `prior_holder` 他1 |
 | [`temporal_target_tracker`](../src/ai_game_player/temporal_target_tracker.py) | `TrackState`, `TrackingUpdate`, `ClickDecision` | (責務コメントなし) | 2: `candidate_identity`, `models` | - |
+| [`terminal_context`](../src/ai_game_player/terminal_context.py) | `TerminalEvidenceContext` | (責務コメントなし) | - | 2: `outcome_detectors`, `outcome_fusion` |
 | [`training_diagnosis`](../src/ai_game_player/training_diagnosis.py) | - | Experience episode群からcaseを抽出し、診断報告を作る | 5: `experience`, `knowledge_update_sample`, `learning_dataset`, `training_diagnosis_models`, `training_diagnosis_policy` | 1: `improvement_path` |
 | [`training_diagnosis_models`](../src/ai_game_player/training_diagnosis_models.py) | `DiagnosisCase`, `ComponentAttribution`, `CaseDiagnosis` | 一つの実行操作について診断に使う型付き信号を保持する | 4: `knowledge_scope`, `knowledge_update_sample`, `learning_dataset`, `training_diagnosis_policy` | 4: `challenger_evaluation_models`, `challenger_update`, `challenger_update_models`, `training_diagnosis` |
 | [`training_diagnosis_policy`](../src/ai_game_player/training_diagnosis_policy.py) | `TrainingDiagnosisPolicy` | 二つの確定度のうち弱い方を返し、文脈eventによる格上げを防ぐ | - | 3: `improvement_path`, `training_diagnosis`, `training_diagnosis_models` |

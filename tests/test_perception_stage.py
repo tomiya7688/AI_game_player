@@ -8,12 +8,13 @@ from pathlib import Path
 
 from ai_game_player.captured_source import CapturedObservationSource
 from ai_game_player.judge_layer import JudgeRegistry, validate_declaration
-from ai_game_player.models import DetectedElement
+from ai_game_player.models import DetectedElement, ScreenObservation
 from ai_game_player.ocr_provider import (
     OcrFusionPipeline,
     OcrProviderConfig,
     OcrResult,
 )
+from ai_game_player.outcome_fusion import OutcomeDetector
 from ai_game_player.perception_stage import (
     OCR_FUSION_DECLARATION,
     UI_EMBEDDING_DECLARATION,
@@ -347,6 +348,78 @@ class PerceptionStageTest(unittest.TestCase):
         _, candidates = self.pipeline._read_candidates()
         self.assertEqual(candidates, [])
         self.assertIsNone(self.stage._worker)
+
+
+# {
+#   "責務": {"GameOverWordOcr": "終了画面の単語単位の文字（GAMEとOVER）を返すOCR providerの代役。"},
+#   "フィールド": {"name/model/preprocessing": "providerの識別"}
+# }
+class GameOverWordOcr:
+    name = "word"
+    model = "fake"
+    preprocessing = "default"
+
+    # {
+    #   "責務": "終了画面の単語2件を返す。",
+    #   "処理": ["GAMEとOVERを、同じ行の位置・確信度つきで返す"],
+    #   "引数": {"frame": "画面", "frame_id": "画面ID"},
+    #   "戻り値": {"list[OcrResult]": "単語2件"}
+    # }
+    def recognize(self, frame: ScreenFrame, frame_id: str = "") -> list[OcrResult]:
+        return [
+            OcrResult("GAME", (60, 50, 36, 16), 0.92, self.name, self.model),
+            OcrResult("OVER", (102, 50, 36, 16), 0.92, self.name, self.model),
+        ]
+
+
+# {
+#   "責務": {"AsyncTerminalPathTest": "非同期OCRの経路だけで、終了画面の文字が本番の終端判定に届くことを確かめる。"},
+#   "フィールド": {"stage": "非同期OCRを使う認識段階（テストごとに作る）"}
+# }
+class AsyncTerminalPathTest(unittest.TestCase):
+    # {
+    #   "責務": "非同期の認識器を1件作り、後片付けを登録する。",
+    #   "処理": ["画面を返す関数と認識段階を作る", "停止を登録する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def setUp(self) -> None:
+        self.stage = PerceptionStage(
+            lambda _observation: ScreenFrame(200, 120, bytes(200 * 120 * 4)),
+            ocr=OcrFusionPipeline([OcrProviderConfig(GameOverWordOcr())]),
+        )
+        self.addCleanup(self.stage.close)
+
+    # {
+    #   "責務": "非同期の結果が観測へ入り、本番のOutcomeDetectorがGAME OVERを失敗として確定することを確かめる。",
+    #   "処理": [
+    #     "1回目の投入で認識を始め、結果が届くまで待つ",
+    #     "2回目のapplyで観測にocr_resultsが入ることを確かめる",
+    #     "操作前後の観測をOutcomeDetector.detectに通し、failureになることを確かめる"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_async_game_over_reaches_production_detector(self) -> None:
+        before = ScreenObservation(
+            "game", 200, 120, [], {"signature": "before", "state": {"progress": 0}}
+        )
+        after = ScreenObservation(
+            "game", 200, 120, [], {"signature": "terminal", "state": {"progress": 1}}
+        )
+        self.stage.apply(after)
+        deadline = time.monotonic() + WAIT_SECONDS
+        while self.stage.last_result is None:
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.01)
+        enriched, _ = self.stage.apply(after)
+        results = enriched.features["ocr_results"]
+        self.assertEqual([item["text"] for item in results], ["GAME", "OVER"])
+        self.assertEqual(results[0]["bbox"], [60, 50, 36, 16])
+        self.assertEqual(results[0]["frame_id"], "game")
+        self.assertAlmostEqual(results[0]["confidence"], 0.92)
+        event = OutcomeDetector().detect(before, "act", enriched)
+        self.assertEqual(event.status, "failure")
 
 
 if __name__ == "__main__":
