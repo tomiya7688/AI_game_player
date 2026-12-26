@@ -36207,7 +36207,7 @@
       "module": "ai_game_player.decision_provider_adapter",
       "path": "src/ai_game_player/decision_provider_adapter.py",
       "source_location": {
-        "end_line": 181,
+        "end_line": 182,
         "start_line": 1
       },
       "symbols": [
@@ -36230,8 +36230,8 @@
           "signature": "(journal: EventJournal) -> ResultRecorder",
           "source_location": {
             "column": 0,
-            "end_line": 55,
-            "start_line": 46
+            "end_line": 56,
+            "start_line": 47
           }
         },
         {
@@ -36253,8 +36253,8 @@
           "signature": "(result: CandidateDecisionResult) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 53,
-            "start_line": 47
+            "end_line": 54,
+            "start_line": 48
           }
         },
         {
@@ -36273,8 +36273,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 181,
-            "start_line": 70
+            "end_line": 182,
+            "start_line": 71
           }
         },
         {
@@ -36332,8 +36332,8 @@
           "signature": "(self, provider: CandidateProvider, capability: ProviderCapability, *, deadline_ms: int, enabled: bool = …, clock: Callable[[], float] = …, recorder: ResultRecorder | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 114,
-            "start_line": 85
+            "end_line": 115,
+            "start_line": 86
           }
         },
         {
@@ -36367,8 +36367,8 @@
           "signature": "(self, context: DecisionContext, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 132
+            "end_line": 169,
+            "start_line": 133
           }
         },
         {
@@ -36396,8 +36396,8 @@
           "signature": "(self, reason_code: str) -> DecisionWithheld",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 176
+            "end_line": 182,
+            "start_line": 177
           }
         }
       ]
