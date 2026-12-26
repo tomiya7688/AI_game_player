@@ -583,6 +583,136 @@ class SafetyGuardTest(unittest.TestCase):
         self.assertEqual(fake.calls, 1)
         monitor.stop()
 
+    def test_monitor_edge_triggers_once_while_held_and_restops_after_rearm(self):
+        stop = EmergencyStop()
+        pressed = [True]
+        monitor = EmergencyStopMonitor(stop, poller=lambda: pressed[0])
+        with patch.object(stop, "trigger", wraps=stop.trigger) as trigger:
+            self.assertTrue(monitor.poll_once())
+            self.assertTrue(monitor.poll_once())
+            self.assertTrue(monitor.poll_once())
+            self.assertEqual(trigger.call_count, 1)
+            self.assertTrue(stop.is_triggered())
+
+            pressed[0] = False
+            monitor.poll_once()
+            stop.rearm()
+            pressed[0] = True
+            monitor.poll_once()
+            self.assertEqual(trigger.call_count, 2)
+            self.assertTrue(stop.is_triggered())
+
+    def test_monitor_restops_when_rearmed_while_key_still_held(self):
+        stop = EmergencyStop()
+        monitor = EmergencyStopMonitor(stop, poller=lambda: True)
+        monitor.poll_once()
+        self.assertTrue(stop.is_triggered())
+        stop.rearm()
+        self.assertFalse(stop.is_triggered())
+        monitor.poll_once()
+        self.assertTrue(stop.is_triggered())
+        self.assertEqual(stop.reason, "F12 emergency stop")
+
+    def test_monitor_failure_after_stop_keeps_first_reason(self):
+        # F12で停止した後にpollerが例外を出しても、最初の停止理由(F12)を上書きしないことを確かめる
+        stop = EmergencyStop()
+        states = iter([True])
+
+        def poller() -> bool:
+            try:
+                return next(states)
+            except StopIteration:
+                raise RuntimeError("poll failed")
+
+        monitor = EmergencyStopMonitor(stop, poller=poller)
+        self.assertTrue(monitor.poll_once())
+        self.assertEqual(stop.reason, "F12 emergency stop")
+        self.assertTrue(monitor.poll_once())
+        self.assertTrue(stop.is_triggered())
+        self.assertEqual(stop.reason, "F12 emergency stop")
+
+    def test_monitor_failure_while_clear_still_fails_closed(self):
+        # 未停止の状態でpollerが例外を出した時は、安全側で停止することを確かめる
+        stop = EmergencyStop()
+
+        def poller() -> bool:
+            raise RuntimeError("poll failed")
+
+        monitor = EmergencyStopMonitor(stop, poller=poller)
+        self.assertTrue(monitor.poll_once())
+        self.assertTrue(stop.is_triggered())
+        self.assertEqual(stop.reason, "emergency stop monitor failed")
+
+    def test_monitor_thread_keeps_running_after_detection_until_stop(self):
+        import threading
+
+        stop = EmergencyStop()
+        calls = [0]
+        second_call = threading.Event()
+
+        def poller() -> bool:
+            calls[0] += 1
+            if calls[0] >= 2:
+                second_call.set()
+            return calls[0] == 1
+
+        monitor = EmergencyStopMonitor(stop, poller=poller, interval_seconds=0.001)
+        monitor.start()
+        try:
+            self.assertTrue(second_call.wait(timeout=5.0))
+            self.assertTrue(stop.is_triggered())
+            self.assertTrue(monitor._thread is not None and monitor._thread.is_alive())
+        finally:
+            monitor.stop()
+        self.assertFalse(monitor._thread is not None and monitor._thread.is_alive())
+
+    def test_monitor_poller_exception_fails_closed_and_keeps_running(self):
+        import threading
+
+        stop = EmergencyStop()
+        calls = [0]
+        second_call = threading.Event()
+
+        def poller() -> bool:
+            calls[0] += 1
+            if calls[0] == 1:
+                raise OSError("keyboard state unavailable")
+            second_call.set()
+            return False
+
+        monitor = EmergencyStopMonitor(stop, poller=poller, interval_seconds=0.001)
+        monitor.start()
+        try:
+            self.assertTrue(second_call.wait(timeout=5.0))
+            self.assertTrue(stop.is_triggered())
+            self.assertEqual(stop.reason, "emergency stop monitor failed")
+            self.assertTrue(monitor._thread is not None and monitor._thread.is_alive())
+        finally:
+            monitor.stop()
+
+    def test_monitor_can_start_again_after_stop(self):
+        import threading
+
+        stop = EmergencyStop()
+        calls = [0]
+        polled_again = threading.Event()
+
+        def poller() -> bool:
+            calls[0] += 1
+            if calls[0] >= 3:
+                polled_again.set()
+            return False
+
+        monitor = EmergencyStopMonitor(stop, poller=poller, interval_seconds=0.001)
+        monitor.start()
+        monitor.stop()
+        monitor.start()
+        try:
+            self.assertTrue(polled_again.wait(timeout=5.0))
+            self.assertTrue(monitor._thread is not None and monitor._thread.is_alive())
+        finally:
+            monitor.stop()
+
     def test_trigger_emergency_stop_releases_executor_input_state(self):
         fake = FakeExecutor()
         guard = SafetyGuard(

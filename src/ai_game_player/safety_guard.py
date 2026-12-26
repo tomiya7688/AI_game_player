@@ -279,10 +279,31 @@ class EmergencyStop:
     def is_triggered(self) -> bool:
         return self._event.is_set()
 
+    # {
+    #   "責務": ["trigger: 緊急停止を立て、停止理由を記録する（既に停止中でも理由を上書きする）"],
+    #   "処理": ["ロック内で理由を書き、停止Eventを立てる"],
+    #   "引数": ["reason: 停止理由の文字列"],
+    #   "戻り値": []
+    # }
     def trigger(self, reason: str = "emergency stop requested") -> None:
         with self._lock:
             self._reason = reason
             self._event.set()
+
+    # {
+    #   "責務": ["trigger_if_clear: 未停止の時だけ緊急停止を立て、最初の停止理由を保持する"],
+    #   "処理": ["ロック内で停止中かを確かめ、停止中なら何もせず False を返す。未停止なら理由を書き停止Eventを立てて True を返す"],
+    #   "引数": ["reason: 未停止だった場合に記録する停止理由"],
+    #   "戻り値": ["bool: 今回の呼び出しで停止を立てたら True、既に停止中だったら False"],
+    #   "補足": ["F12停止後に監視の例外が起きても、最初の停止理由（F12）を上書きしないために使う"]
+    # }
+    def trigger_if_clear(self, reason: str) -> bool:
+        with self._lock:
+            if self._event.is_set():
+                return False
+            self._reason = reason
+            self._event.set()
+            return True
 
     def rearm(self) -> None:
         with self._lock:
@@ -307,35 +328,79 @@ class EmergencyStopMonitor:
         self._shutdown = threading.Event()
         self._thread: threading.Thread | None = None
 
+    # {
+    #   "責務": ["start: 監視threadを起動する。起動中なら何もしない"],
+    #   "処理": ["生存中で停止要求のないthreadがあれば戻る。なければ新しい停止Eventを作り、そのEventを持つthreadを起動する"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "補足": ["停止後の再起動で旧threadと停止Eventを共有しないよう、起動ごとにEventを作り直す"]
+    # }
     def start(self) -> None:
-        if self._thread is not None and self._thread.is_alive():
+        if (
+            self._thread is not None
+            and self._thread.is_alive()
+            and not self._shutdown.is_set()
+        ):
             return
-        self._shutdown.clear()
+        shutdown = threading.Event()
+        self._shutdown = shutdown
         self._thread = threading.Thread(
-            target=self._run, name="kadoka-emergency-stop", daemon=True
+            target=self._run,
+            args=(shutdown,),
+            name="kadoka-emergency-stop",
+            daemon=True,
         )
         self._thread.start()
 
+    # {
+    #   "責務": ["stop: 監視threadへ停止を要求し、終了を短く待つ"],
+    #   "処理": ["停止Eventを立て、threadが生きていれば猶予付きで終了を待つ"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def stop(self) -> None:
         self._shutdown.set()
         thread = self._thread
-        if thread is not None and thread.is_alive():
+        if (
+            thread is not None
+            and thread.is_alive()
+            and thread is not threading.current_thread()
+        ):
             thread.join(timeout=max(0.2, self.interval_seconds * 4))
 
+    # {
+    #   "責務": ["poll_once: F12の状態を1回確認し、押下中なら共有EmergencyStopを停止させる"],
+    #   "処理": ["pollerを呼ぶ。押下中で未停止なら停止する（停止済みの間は再triggerしない）。pollerが例外を出した場合は安全側で停止する"],
+    #   "引数": [],
+    #   "戻り値": ["bool: 押下中ならTrue。pollerが例外を出した場合はTrue"],
+    #   "補足": ["停止解除(rearm)後もまだ押下中なら、次の確認で再び停止する"]
+    # }
     def poll_once(self) -> bool:
         try:
             pressed = bool(self.poller())
         except Exception:
-            self.emergency_stop.trigger("emergency stop monitor failed")
+            # 押下状態を確かめられない時は、入力を許可せず停止側へ倒す
+            # 既に停止中なら最初の理由（F12など）を残す
+            self.emergency_stop.trigger_if_clear("emergency stop monitor failed")
             return True
-        if pressed:
+        if pressed and not self.emergency_stop.is_triggered():
             self.emergency_stop.trigger("F12 emergency stop")
         return pressed
 
-    def _run(self) -> None:
-        while not self._shutdown.wait(self.interval_seconds):
-            if self.poll_once():
-                return
+    # {
+    #   "責務": ["_run: 停止要求が来るまで、一定間隔でF12を確認し続ける"],
+    #   "処理": ["停止Eventが立つまでpoll_onceを繰り返す。想定外の例外は停止として記録し、監視を止めない"],
+    #   "引数": ["shutdown: この監視threadの停止要求Event"],
+    #   "戻り値": [],
+    #   "補足": ["押下を検出しても戻らない。監視が黙って止まると停止機能が失われるため"]
+    # }
+    def _run(self, shutdown: threading.Event) -> None:
+        while not shutdown.wait(self.interval_seconds):
+            try:
+                self.poll_once()
+            except Exception:
+                # 未停止の時だけ停止し、最初の停止理由を保持する
+                self.emergency_stop.trigger_if_clear("emergency stop monitor failed")
 
     @staticmethod
     def _windows_f12_pressed() -> bool:
@@ -781,6 +846,13 @@ def default_emergency_stop() -> EmergencyStop:
     return _DEFAULT_EMERGENCY_STOP
 
 
+# {
+#   "責務": ["ensure_default_emergency_monitor: 既定の共有F12監視を用意し、動いている状態にする"],
+#   "処理": ["Windows以外はNoneを返す。未作成なら作成し、start()を呼ぶ（起動中なら何もしない。停止していた場合は再起動する）"],
+#   "引数": [],
+#   "戻り値": ["EmergencyStopMonitor | None: Windowsでは既定の監視。それ以外はNone"],
+#   "補足": ["ActionExecutorの実入力経路の初期化から呼ばれる"]
+# }
 def ensure_default_emergency_monitor() -> EmergencyStopMonitor | None:
     global _DEFAULT_MONITOR
     if os.name != "nt":
@@ -788,7 +860,7 @@ def ensure_default_emergency_monitor() -> EmergencyStopMonitor | None:
     with _DEFAULT_MONITOR_LOCK:
         if _DEFAULT_MONITOR is None:
             _DEFAULT_MONITOR = EmergencyStopMonitor(_DEFAULT_EMERGENCY_STOP)
-            _DEFAULT_MONITOR.start()
+        _DEFAULT_MONITOR.start()
         return _DEFAULT_MONITOR
 
 
