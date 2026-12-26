@@ -422,6 +422,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Comparison OCR executable install failed" }
           $ocr = Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"
           if (-not (Test-Path $ocr)) { throw "Comparison OCR executable missing" }
+          ./tools/ci/ensure_tesseract_eng.ps1 -OcrPath $ocr
+          if ($LASTEXITCODE -ne 0) { throw "Comparison OCR eng language data check failed" }
           "TESSERACT_CMD=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           (Split-Path $ocr) | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Build Native Runtime with owned WGC capture
