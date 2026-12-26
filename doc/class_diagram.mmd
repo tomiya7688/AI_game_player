@@ -2840,6 +2840,10 @@ classDiagram
     }
     class ResolutionFailure {
     }
+    LookupError <|-- ResolutionError
+    class ResolutionError {
+        +__init__()
+    }
     class LifecycleHandle {
         +__init__()
         +closed()
@@ -2969,6 +2973,31 @@ classDiagram
         +close()
         +__enter__()
         +__exit__()
+    }
+    class PipelineResourceTrace {
+        +__init__()
+        +record()
+    }
+    class DecisionProviderEntry {
+        +is_remote()
+    }
+    class ProviderResolution {
+    }
+    LookupError <|-- ProviderUnavailableError
+    class ProviderUnavailableError {
+        +__init__()
+    }
+    class DecisionProviderCatalog {
+        +__init__()
+        +register()
+        +disable()
+        +enable()
+        +names()
+        +supports()
+        +resolve()
+        +_entry()
+        +_chain()
+        +_factory()
     }
     class RuntimeRegistry {
         +__init__()
@@ -3186,10 +3215,6 @@ classDiagram
     }
     class SessionRuntimeConfiguration {
     }
-    class _PipelineResourceTrace {
-        +__init__()
-        +record()
-    }
     class ManagedSessionRuntime {
         +__init__()
         +run()
@@ -3204,6 +3229,7 @@ classDiagram
     class RuntimeComposition {
         +__init__()
         +create_session_runtime()
+        +_publish_runtime()
         +assess_outcome()
         +assess_locally()
         +explain_actions()
