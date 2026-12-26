@@ -1,6 +1,13 @@
 ## 2026-12-25 版付きResourceBudgetとAuto・Lightweight・Balanced・Performance Presetの解決契約を追加（Issue #544）
 
 - `resource_budget.py` に、絶対値と割合の両方を持つ版1の `ResourceBudget`、Preset既定値（仮の値・未測定）、hardwareの可否を優先する `resolve_budget`、OS強制・安全の硬い上限への丸め（診断つき）、操作の4段階分類（LIGHT・MODERATE・HEAVY・BLOCKED）、支配的なボトルネック、ヒステリシス、版と検証つきの保存・読込（壊れたファイルは既定値へ戻し上書きしない）を追加した。VRAMが0または不明ならGPU学習は不可になる。既定値は実機で測っていない。#221・#222の実装、#279のProfile Store、Mode admissionと設定UI、実行経路への接続は未実装。[設計](design/issue-544-resource-budget.md)。
+## 2026-12-26 連続実行の操作間隔をProfileで解決するCadence Policyと、スケジュール待ち・critical pathの計測を追加（Issue #506）
+
+- `action_cadence.py` に、Profile（fixed・turn_based・fast_realtime・auto）から操作間隔を決める純粋な関数 `resolve_loop_interval_ms` を追加した。既定は現行と同じ1000msで、下限100ms・上限60000msの範囲に丸める。auto は計測p95が無ければ1000msへ戻す。
+- `GameSessionController.start_loop` に任意の `profile` を追加した。省略時は従来どおり `interval_ms` をそのまま使う。
+- `GameSessionController` が、予約時刻からの遅れ（スケジュール待ち）と、loop発火から次の予約までの時間（critical path）を有界の窓（200件）に記録し、p50・p95を返す（`cadence_metrics`）。時計は注入できる。
+- GUI と Headless からの Profile 選択・保存は未実装（`app.py` が行数上限を超えているため）。実ゲームでの効果は未確認。設計は `doc/design/issue-506-action-cadence.md`。
+- 試験: `tests/test_action_cadence.py`（決定的な fake clock）と既存の `tests/test_game_session.py` など。
 ## 2026-12-25 友達の発言・Player提案・Playerの採否・ホスト制御の版付き型とTTL契約を追加（Issue #536）
 
 - `friend_message.py` に、認証済みの友達の発言（`FriendMessage`）、Playerへの提案（`PlayerGoalOffer`、権限は常に `NONE`）、Playerの採否（`PlayerDisposition`）、ホスト制御（`HostControlIntent`）を追加した。Chat由来の発言からホスト制御は作れず、ゲーム内文字列の出所は拒否する。TTL・文字数・項目数・未処理件数の上限と拒否理由（`FriendMessageError.reason`）を定めた。Goal・TaskQueue・停止機構・Chat入力は変更していない。自然文の解釈、Playerの採否判断（#843）、停止タイミングの実行（#438）は未実装。[設計](design/issue-536-friend-message.md)。
