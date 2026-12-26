@@ -17,7 +17,7 @@
 | [challenger_*](#group-pfx-challenger) | 9 | 直下の`challenger_`で始まるモジュール |
 | [decision_*](#group-pfx-decision) | 6 | 直下の`decision_`で始まるモジュール |
 | [evaluation_*](#group-pfx-evaluation) | 8 | 直下の`evaluation_`で始まるモジュール |
-| [frame_*](#group-pfx-frame) | 4 | 直下の`frame_`で始まるモジュール |
+| [frame_*](#group-pfx-frame) | 5 | 直下の`frame_`で始まるモジュール |
 | [game_*](#group-pfx-game) | 5 | 直下の`game_`で始まるモジュール |
 | [hook_*](#group-pfx-hook) | 4 | 直下の`hook_`で始まるモジュール |
 | [knowledge_*](#group-pfx-knowledge) | 14 | 直下の`knowledge_`で始まるモジュール |
@@ -64,7 +64,7 @@ flowchart LR
     group_pfx_challenger["challenger_* (9)"]
     group_pfx_decision["decision_* (6)"]
     group_pfx_evaluation["evaluation_* (8)"]
-    group_pfx_frame["frame_* (4)"]
+    group_pfx_frame["frame_* (5)"]
     group_pfx_game["game_* (5)"]
     group_pfx_hook["hook_* (4)"]
     group_pfx_knowledge["knowledge_* (14)"]
@@ -265,8 +265,9 @@ flowchart LR
 |---|---|---|---|---|
 | [`frame_analyzer`](../src/ai_game_player/frame_analyzer.py) | `FrameAnalyzer` | ROI-local検出矩形を選択windowまたはscreenの候補座標へ移す | 7: `bright_region_detector`, `capture_geometry`, `capture_region`, `frame_preprocessor`, `models` 他2 | 4: `applications.quality.process.performance_processing`, `captured_source`, `observation_service`, `perception_stage` |
 | [`frame_preprocessor`](../src/ai_game_player/frame_preprocessor.py) | `FramePrimitiveBatch`, `FramePreprocessor`, `PythonFramePreprocessor` | Batch contracts and the dependency-free Python frame preprocessing path. | 4: `bright_region_detector`, `models`, `perceptual_hasher`, `screen_capture` | 3: `frame_analyzer`, `runtime.frame_preprocess_selection`, `runtime.native` |
-| [`frame_stream`](../src/ai_game_player/frame_stream.py) | `FrameCapture`, `FrameDeliveryMode`, `FramePacket` | 1枚の画面Frameを取得するcapture backend契約を定義する | 1: `screen_capture` | 3: `captured_source`, `frame_subscriber`, `shared_frame_producer` |
-| [`frame_subscriber`](../src/ai_game_player/frame_subscriber.py) | `FrameSubscriber` | 1 consumer分のbounded frame queueと破棄数を保持する | 1: `frame_stream` | 1: `shared_frame_producer` |
+| [`frame_stream`](../src/ai_game_player/frame_stream.py) | `FrameCapture`, `FrameDeliveryMode`, `FramePacket` | 1枚の画面Frameを取得するcapture backend契約を定義する | 1: `screen_capture` | 4: `captured_source`, `frame_subscriber`, `frame_window`, `shared_frame_producer` |
+| [`frame_subscriber`](../src/ai_game_player/frame_subscriber.py) | `FrameSubscriber` | 1 consumer分のbounded frame queueと破棄数を保持する | 1: `frame_stream` | 2: `frame_window`, `shared_frame_producer` |
+| [`frame_window`](../src/ai_game_player/frame_window.py) | `FrameWindowStatus`, `FrameWindowScope`, `FrameWindow` | Collect a fresh, bounded window of frames already published by the shared producer. | 2: `frame_stream`, `frame_subscriber` | - |
 
 <a id="group-pfx-game"></a>
 ## game_*

@@ -1509,6 +1509,25 @@ classDiagram
         +_finish()
         +close()
     }
+    str <|-- FrameWindowStatus
+    Enum <|-- FrameWindowStatus
+    class FrameWindowStatus {
+    }
+    class FrameWindowScope {
+        +__post_init__()
+    }
+    class FrameWindow {
+    }
+    class FrameWindowCollector {
+        +__init__()
+        +collect()
+        +reset()
+        +close()
+        +_forget()
+        +_rejection()
+        +_unavailable()
+        +_window()
+    }
     class FusionScope {
         +__post_init__()
     }
