@@ -11,6 +11,10 @@
 - 状態: 能力の宣言の修正と、新しい検索Adapter（既定は無効）を実装します。Playerの本番の流れにはまだ接続しません。
 - 関連: ソースは[ui_embedding.py](../../src/ai_game_player/ui_embedding.py)と[embedding_retrieval.py](../../src/ai_game_player/embedding_retrieval.py)、試験は[test_embedding_retrieval.py](../../tests/test_embedding_retrieval.py)です。
 
+## 賢者ミスクへの寄与
+
+[人間に近さの判定基準](../根本目標.md#人間に近さの判定基準)のうち「結果から学ぶ」の前提になります。過去に見たUIを引き直す入口を用意し、文字の一致を意味の理解と取り違えないようにします。本番の流れには未接続のため、現時点でミスクの行動は変わりません。
+
 ## 問題
 
 `HashedTextEmbeddingProvider` は、単語のSHA-256を固定長のベクトルへ足し込むだけです。似た意味の別の単語は近くなりません。それなのに検索空間の名前（lane）が `semantic`（意味）でした。
