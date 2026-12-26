@@ -2,6 +2,9 @@
 
 - OCR行全体が終端語と一致した時だけ終端の候補にし、部分一致（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`等）では確定しない。`terminal_context.py`の`TerminalEvidenceContext`（overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が揃った時だけ`terminal`根拠を返す。文脈が無い時は`terminal_candidate`となり、融合では終端として数えない。失敗は独立した状態根拠がある時だけ確定する。本番経路は、観測の`ocr_results`（bbox・confidence・frame_id）と状態差分から文脈を組み立てる。中央の大きな行の成功・失敗語が、状態差分または後続観測で支えられた時だけ終端になる。後続観測を渡す仕組みは未実装。`scene_center`の位置規則は推定で、実ゲームの検証は未実施。p50/p95は合成入力で約0.1〜0.3ms（p95は約2〜4ms）、precisionは未測定。[設計](design/issue-509-terminal-text.md)。
 - 単語単位のOCRは同じ行に結合してから終端語と照合し、同じ文字・位置の重複は1件に数える。標準のTesseract経路も`ocr_results`を作る（PRレビュー指摘への対応）。
+## 2026-12-25 通常9×9将棋の独立審判（合法手・千日手・持将棋・時計・棋譜の再生）を追加（Issue #737）
+
+- `tools/test_games/referees/shogi_referee.py` に、`python-shogi==1.1.1`を再利用する独立審判を追加した。打ち歩詰めは審判が独立に判定し、反則・時間切れ・投了の負け、通常の千日手の先後交代の指し直し（上限3回で未解決）、連続王手の負け、持将棋の24点法、入玉宣言の未解決、障害の`INFRA_INVALID`、棋譜の再生と署名照合、1行1JSONの別プロセス利用を持つ。日本将棋連盟の公式原文との照合、入玉宣言の条件、GUIとの接続は未実装のため、Issueは開いたままにする。[設計](design/issue-737-shogi-referee.md)。
 ## 2026-12-25 整数と有理数を誤差なしで計算する純RustのKernelを追加（Issue #775の最初のスライス）
 
 - `native/math_kernel`に`compute`（`math.compute/v1`）を追加した。四則・整数べき・最小/最大/合計/積・切り詰め・比較・階乗・順列・組合せ・超幾何分布を、bit長（入出力256、途中512）と時間の上限つきで計算する。超過や不正入力は型付きエラーになる。浮動小数点・10進数・統計・行列・判断への接続は未実装。設計は[issue-775](design/issue-775-math-kernel.md)
@@ -694,6 +697,11 @@ Key acceptance:
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 UIカスケードのカバレッジ対応（Issue #499）
+
+- `UiDetectionPipeline.detect_batch()`の汎用検出の呼出し判定を、高信頼の既知要素が1件あれば省略する旧判定から、説明すべき領域（`required_rois`）・画面世代・説明済み外の輝度変化を見る判定へ変えた。`context`が無い時は汎用検出を呼ぶ（安全側）。判定理由`admission_reason`と画面指紋`fingerprint`を結果に追加した。既知ボタンの横に新規ダイアログがある場合の見逃しを、試験で再現・解消した。[設計](design/issue-499-coverage-cascade.md)。
+- 実運用の`perception_stage.py`は`context`を渡さないため、#493の配線まで汎用検出は常に走る（fake条件で約150ms/フレームの増加）。省略の効果は実ゲーム画面で未確認。
 ## 2026-12-26 Tesseract の eng 言語データを確認する（Issue #1166）
 
 - `language-ci.yml` と `windows-long-comparison.yml` の `choco install tesseract` 直後に `tools/ci/ensure_tesseract_eng.ps1` を追加した。eng が無ければ `choco install tesseract --force` を1回だけ行い、それでも無ければ throw する。設計は[issue-1166](design/issue-1166-tesseract-data.md)。
