@@ -16,9 +16,11 @@ from ai_game_player.runtime.provider_selection import (
     DECISION_CAPABILITY,
     DecisionProviderCatalog,
     DecisionProviderEntry,
+    ProviderResolution,
     ProviderUnavailableError,
     catalog_from_factories,
     default_catalog,
+    record_resolution,
 )
 from ai_game_player.runtime.session_composition import (
     RuntimeComposition,
@@ -238,6 +240,28 @@ class ProviderSelectionTest(unittest.TestCase):
 
         self.assertIs(second, self.session(catalog, "B", log))
         self.assertEqual([], log.records)
+
+    # {"責務": "記録先の失敗でも選択結果は返り、失敗は型名だけの警告logに残ることを確かめる", "処理": ["保存先をディレクトリにしてOSErrorを起こす", "代替の選択結果を記録させる", "警告logに型名があり保存先のパスが無いことを確かめる"], "引数": {}, "戻り値": []}
+    def test_record_failure_keeps_resolution_and_logs_type_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            blocked = Path(directory) / "log_dir"
+            blocked.mkdir()
+            resolution = ProviderResolution(
+                requested="A",
+                manifest_id="decision.b",
+                provider=None,
+                degraded=True,
+                reasons=(),
+                elapsed_ms=1.5,
+            )
+
+            with self.assertLogs("ai_game_player.runtime.provider_selection", "WARNING") as captured:
+                self.assertIsNone(record_resolution(RuntimeLog(blocked), resolution))
+
+        output = "\n".join(captured.output)
+        # 理由: ディレクトリへの書込みで出る例外型はOSごとに異なる（WindowsではPermissionError）ため、型名の形だけを確かめる。
+        self.assertRegex(output, r"error=\w*Error\b")
+        self.assertNotIn(str(blocked), output)
 
     def test_undeclared_provider_is_never_used_as_fallback(self):
         other = Provider()

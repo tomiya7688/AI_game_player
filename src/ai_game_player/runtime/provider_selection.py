@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import logging
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
@@ -23,6 +24,9 @@ from ai_game_player.runtime_log import RuntimeLog
 
 DECISION_CAPABILITY = "decision.choose"
 OUTCOME_CAPABILITY = "decision.outcome"
+
+# 理由: 記録の失敗を警告logへ残すため、モジュール専用のloggerを使う。
+_LOGGER = logging.getLogger(__name__)
 
 
 # {
@@ -367,9 +371,10 @@ def catalog_from_factories(
 
 # {
 #   "責務": "代替や機能低下があった選択結果をRuntimeLogへ残す。",
-#   "処理": ["要求どおりの選択は記録しない（従来の記録の列を変えない）", "選択と非選択の理由、所要時間を記録する", "診断用のため記録の失敗は無視する"],
+#   "処理": ["要求どおりの選択は記録しない（従来の記録の列を変えない）", "選択と非選択の理由、所要時間を記録する", "記録の失敗はOSErrorとRuntimeErrorだけを捕捉し、例外型名だけを警告logに残す（パス・メッセージは出さない）", "選択結果は記録の成否によらず呼び出し元へ返す"],
 #   "引数": {"runtime_log": "記録先。Noneなら何もしない", "resolution": "選択結果"},
-#   "戻り値": []
+#   "戻り値": [],
+#   "エラー": {"OSError・RuntimeError以外": "想定外の失敗なので呼び出し元へそのまま伝える"}
 # }
 def record_resolution(
     runtime_log: RuntimeLog | None, resolution: ProviderResolution
@@ -390,5 +395,8 @@ def record_resolution(
                 "elapsed_ms": round(resolution.elapsed_ms, 3),
             },
         )
-    except Exception:
-        pass
+    except (OSError, RuntimeError) as error:
+        # 理由: RuntimeLog.writeは保存先の失敗をOSErrorかRuntimeErrorで伝える。OSErrorの文言には保存先のパスが含まれるため、型名だけを残す。
+        _LOGGER.warning(
+            "provider resolution was not recorded error=%s", type(error).__name__
+        )
