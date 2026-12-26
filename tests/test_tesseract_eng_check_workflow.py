@@ -24,7 +24,12 @@ class TesseractEngCheckWorkflowTests(unittest.TestCase):
     def test_script_exists_and_forces_one_reinstall_then_fails_loudly(self):
         text = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("--list-langs", text)
-        self.assertEqual(1, text.count("install tesseract --no-progress --yes --force"))
+        # Issue #1169: 再インストールは上限時間つきの共通ラッパー経由で1回だけ行う。
+        self.assertEqual(
+            1,
+            text.count('"install", "tesseract", "--no-progress", "--yes", "--force"'),
+        )
+        self.assertIn("invoke_with_timeout.ps1", text)
         self.assertIn("throw", text)
 
     def test_both_workflows_call_the_check_right_after_choco_install(self):
@@ -32,7 +37,10 @@ class TesseractEngCheckWorkflowTests(unittest.TestCase):
             with self.subTest(workflow=str(path)):
                 text = path.read_text(encoding="utf-8")
                 self.assertEqual(1, text.count(CALL))
-                choco = text.index("choco install tesseract")
+                # Issue #1169: choco 導入も上限時間つきラッパー経由で行い、その直後に確認する。
+                choco = text.index(
+                    'invoke_with_timeout.ps1 -Name "choco install tesseract"'
+                )
                 self.assertLess(choco, text.index(CALL))
                 self.assertLess(text.index(CALL), text.index('"TESSERACT_CMD=$ocr"'))
 

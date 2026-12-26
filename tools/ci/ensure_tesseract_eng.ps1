@@ -46,10 +46,12 @@ if (Test-EngAvailable -Languages $languages) {
     exit 0
 }
 
-Write-Host "eng が無いため、choco install tesseract --force を1回だけ実行します。"
-& $ChocoPath install tesseract --no-progress --yes --force
+Write-Host "eng が無いため、choco install tesseract --force を上限時間つきで実行します（失敗時は1回だけ再試行）。"
+# Issue #1169: 再インストールのインストーラが止まることがあるため、上限時間つきの実行を通す。
+$runner = Join-Path $PSScriptRoot "invoke_with_timeout.ps1"
+& $runner -Name "choco install tesseract --force" -FilePath $ChocoPath -ArgumentList @("install", "tesseract", "--no-progress", "--yes", "--force") -TimeoutSec 240 -Retries 1
 if ($LASTEXITCODE -ne 0) {
-    throw "Tesseract の再インストールに失敗しました（choco 終了コード $LASTEXITCODE）。"
+    throw "Tesseract の再インストールに失敗しました（上限時間つき実行の終了コード $LASTEXITCODE。タイムアウトか choco の失敗）。"
 }
 
 $languages = Get-TesseractLanguages -Path $OcrPath

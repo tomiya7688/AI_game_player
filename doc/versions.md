@@ -1,3 +1,6 @@
+## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を、上限時間つきの実行と1回の再試行で打ち切るようにした（Issue #1169）
+
+- `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時はプロセス木を止めて1回だけ再試行し、全試行が失敗すれば原因（タイムアウトか終了コード）を出して終了コード1で終える。CIのログでは、停止したのは eng 確認後の `choco install tesseract --force` だった（19:39:30〜19:58:41）。pip と1回目の choco は正常終了していた。`ensure_tesseract_eng.ps1` の再インストールと、`language-ci.yml`・`windows-long-comparison.yml` の初回の choco 導入をラッパー経由にした（上限240秒、再試行1回）。job の timeout は変更していない。試験は `tests/test_ci_invoke_with_timeout.py` の偽コマンド4件。インストーラの停止の根本原因は未特定。[設計](design/issue-1169-ci-ocr-install-hang.md)。
 ## 2026-12-26 不可逆・高リスク操作の判定を多言語・構造化Evidenceにし、判定できないclickをSAFEにしないようにした（Issue #504）
 
 - `semantic_risk.py` を追加し、危険句・曖昧語・安全語を `assets/safety/semantic_risk_lexicon.json`（英日）へ移した。`SafetyEvaluationContext` の `risk_signals` / `expected_effect` と画面のOCR文字も根拠にする。空・未知言語・曖昧語のclickは `SUSPICIOUS` になり、実入力は止まる。従来の英語句の判定は弱めていない。安全語のclickも画面の危険句を調べる（別のボタンの終了表示は、確認の操作や文の目印がない場合だけ除く。削除・課金などのメニュー項目は `safety_vocabulary allow-menu` で利用者が宣言した場合だけ除く）。利用者は `python -m ai_game_player.safety_vocabulary allow` でゲームごとに不明な表示を許可できる（危険分類・曖昧語・BLOCKは解除できない）。`pipeline.py` からのsignal供給、実ゲームでの誤判定率は未実施。[設計](design/issue-504-risk-evidence.md)。

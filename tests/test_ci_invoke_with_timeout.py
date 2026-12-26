@@ -1,0 +1,117 @@
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+# Issue #1169: 上限時間つき実行ラッパーが、超過時に止めて1回だけ再試行し、失敗を終了コードで返すことを確かめる。
+# 偽のコマンド（Python の sleep と sys.exit）だけを使い、ネットワークは使わない。
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "ci" / "invoke_with_timeout.ps1"
+PWSH = shutil.which("pwsh") or shutil.which("powershell")
+
+
+# 処理: PowerShell の単一引用符の文字列に変換する（単一引用符を2つに重ねる）。
+# 引数: value = 文字列
+# 戻り値: [str] PowerShell の文字列リテラル
+def ps_quote(value):
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+# 処理: ラッパーを -Command 経由で1回実行し、終了コードと出力を返す。
+# 引数: args = Python 側のコマンド配列、timeout_sec = 1試行の上限秒、retries = 再試行回数
+# 戻り値: [subprocess.CompletedProcess] 終了コードと標準出力・標準エラー
+def run_wrapper(args, timeout_sec, retries=1):
+    arg_list = ", ".join(ps_quote(a) for a in args)
+    # 出力の文字化けを避けるため、pwsh の標準出力を UTF-8 にしてから実行する。
+    command = (
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+        f"& {ps_quote(SCRIPT)} -Name 'fake' -FilePath {ps_quote(sys.executable)} "
+        f"-ArgumentList @({arg_list}) -TimeoutSec {timeout_sec} -Retries {retries}; "
+        "exit $LASTEXITCODE"
+    )
+    return subprocess.run(
+        [PWSH, "-NoProfile", "-NonInteractive", "-Command", command],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
+
+
+# {
+#   "責務": {"CiInvokeWithTimeoutTests": "上限時間つき実行ラッパーの成功・超過・失敗・再試行の挙動を検証する"},
+#   "フィールド": {}
+# }
+@unittest.skipUnless(PWSH, "pwsh が無いため、PowerShell ラッパーの試験を省略します")
+class CiInvokeWithTimeoutTests(unittest.TestCase):
+    # {
+    #   "責務": {"test_success_exits_zero_without_retry": "終了コード0のコマンドは1回で成功することを検証する"},
+    #   "処理": ["0を返す偽コマンドを上限付きで実行する", "終了コード0と再試行なしを確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_success_exits_zero_without_retry(self):
+        result = run_wrapper(["-c", "import sys; sys.exit(0)"], timeout_sec=30)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("試行 1/2", result.stdout)
+        self.assertNotIn("試行 2/2", result.stdout)
+
+    # {
+    #   "責務": {"test_timeout_is_killed_retried_once_and_fails_loudly": "上限を超えたコマンドが止められ、1回だけ再試行されて失敗することを検証する"},
+    #   "処理": ["60秒眠る偽コマンドを上限1秒・再試行1回で実行する", "終了コード1、2回の試行、原因の表示、短時間で終わることを確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_timeout_is_killed_retried_once_and_fails_loudly(self):
+        started = time.monotonic()
+        result = run_wrapper(
+            ["-c", "import time; time.sleep(60)"], timeout_sec=1, retries=1
+        )
+        elapsed = time.monotonic() - started
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("試行 1/2", result.stdout)
+        self.assertIn("試行 2/2", result.stdout)
+        self.assertNotIn("試行 3/3", result.stdout)
+        self.assertIn("上限 1 秒を超えた", result.stdout)
+        self.assertIn("::error::[fake] 2 回の試行がすべて失敗", result.stderr)
+        self.assertLess(elapsed, 60, "上限超過のプロセスが止められていません")
+
+    # {
+    #   "責務": {"test_nonzero_exit_is_retried_and_reports_exit_code": "非0終了が再試行され、終了コードが原因として残ることを検証する"},
+    #   "処理": ["終了コード3の偽コマンドを実行する", "再試行の後に終了コード1で失敗し、原因に3が出ることを確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_nonzero_exit_is_retried_and_reports_exit_code(self):
+        result = run_wrapper(
+            ["-c", "import sys; sys.exit(3)"], timeout_sec=30, retries=1
+        )
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("試行 2/2", result.stdout)
+        self.assertIn("終了コード 3", result.stderr)
+
+    # {
+    #   "責務": {"test_retry_can_succeed_after_timeout": "1回目だけ超過し2回目で成功する場合に、全体が成功することを検証する"},
+    #   "処理": ["初回は目印ファイルを作って眠り、2回目は目印を見て即終了0する偽コマンドを使う", "終了コード0と2回目の成功を確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_retry_can_succeed_after_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            flag = str(Path(tmp) / "flag.txt")
+            code = (
+                "import os,sys,time; p=sys.argv[1]; exists=os.path.exists(p); "
+                "open(p,'a').close(); time.sleep(0 if exists else 60); sys.exit(0 if exists else 9)"
+            )
+            result = run_wrapper(["-c", code, flag], timeout_sec=2, retries=1)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("試行 2/2", result.stdout)
+        self.assertIn("成功しました（試行 2/2）", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
