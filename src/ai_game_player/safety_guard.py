@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextvars
 import ctypes
 import json
 import os
@@ -7,6 +8,8 @@ import sys
 import threading
 import time
 from collections import deque
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from math import isfinite
@@ -127,20 +130,129 @@ class SafetyEvent:
         return self.__dict__.copy()
 
 
+# {
+#   "責務": "SafetyJournalSink: SafetyGuard判定をSession Journalへ追記できる最小の契約を表す",
+#   "フィールド": "なし",
+#   "処理": "append: SafetyLogが渡すevent typeとenvelope項目を受け取り、追記したeventを返す",
+#   "引数": "なし",
+#   "戻り値": "なし"
+# }
+class SafetyJournalSink(Protocol):
+    # {
+    #   "責務": "append: 判定1件をJournalへ追記する契約を表す。EventJournal.appendと同じキーワード引数名を公開する",
+    #   "処理": "event typeと、SafetyLogが渡すenvelope項目（status・snapshot_id・correlation_id・payload）を受け取り、追記結果を返す",
+    #   "引数": "event_type: 追記種別, status: allowed/blocked, snapshot_id: 判断時点のsnapshot, correlation_id: 判定の相関ID, payload: 判定内容",
+    #   "戻り値": "追記したイベントの記録（EventEnvelope等）"
+    # }
+    def append(
+        self,
+        event_type: str,
+        *,
+        status: str | None = None,
+        snapshot_id: str | None = None,
+        correlation_id: str | None = None,
+        payload: Mapping[str, Any] | None = None,
+    ) -> object: ...
+
+
+# {
+#   "責務": "_SAFETY_CORRELATION: 判断中のsnapshot・assessmentの相関情報を現在の呼出し文脈だけに束縛する",
+#   "処理": "safety_correlation_scopeがmappingを設定し、終了時に必ず元へ戻す",
+#   "引数": "なし",
+#   "戻り値": "なし"
+# }
+_SAFETY_CORRELATION: contextvars.ContextVar[Mapping[str, str] | None] = (
+    contextvars.ContextVar("kadoka_safety_correlation", default=None)
+)
+SAFETY_JOURNAL_EVENT_TYPE = "safety.guard.decision"
+SAFETY_JOURNAL_REASON_LIMIT = 200
+
+
+# {
+#   "責務": "safety_correlation_scope: Executor呼出しの間だけSafetyGuard判定へ相関IDを渡す",
+#   "処理": "contextvarへmappingを設定してyieldし、終了時に直前の値へ戻す",
+#   "引数": "correlation: snapshot_id・assessment_idなどの相関情報。Noneなら束縛しない",
+#   "戻り値": "Iterator[None]: with文で使う文脈"
+# }
+@contextmanager
+def safety_correlation_scope(correlation: Mapping[str, str] | None) -> Iterator[None]:
+    token = _SAFETY_CORRELATION.set(dict(correlation) if correlation else None)
+    try:
+        yield
+    finally:
+        _SAFETY_CORRELATION.reset(token)
+
+
 class SafetyLog:
-    def __init__(self, path: Path | None = None) -> None:
+    # {
+    #   "責務": "SafetyLog: 判定を従来のメモリ・JSONLに保存し、任意でSession Journalへも追記する",
+    #   "処理": "pathとjournalを保持し、journal追記の失敗件数を数える",
+    #   "引数": "path: 従来のJSONL保存先, journal: 任意のSession Journal追記先",
+    #   "戻り値": ""
+    # }
+    def __init__(
+        self, path: Path | None = None, *, journal: SafetyJournalSink | None = None
+    ) -> None:
         self.path = path
+        self.journal = journal
+        self.journal_failures = 0
+        self.last_journal_error: str | None = None
         self._events: deque[SafetyEvent] = deque(maxlen=4096)
         self._lock = threading.Lock()
 
+    # {
+    #   "責務": "append: 判定を従来どおり保存し、Journalが設定されていれば1件追記する",
+    #   "処理": "メモリとJSONLへ書いたあと、Journal追記をtry内で行い、失敗は件数と例外型名だけに残す",
+    #   "引数": "event: 1回のguard判定",
+    #   "戻り値": "",
+    #   "エラー": "OSError: 従来のJSONL書込みに失敗した場合（従来どおり上へ投げる）",
+    #   "副作用": "Journal追記に失敗しても判定は変えず、journal_failuresを増やす"
+    # }
     def append(self, event: SafetyEvent) -> None:
         with self._lock:
             self._events.append(event)
-            if self.path is None:
-                return
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with self.path.open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps(event.to_dict(), ensure_ascii=False, sort_keys=True) + "\n")
+            if self.path is not None:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                with self.path.open("a", encoding="utf-8") as stream:
+                    stream.write(
+                        json.dumps(event.to_dict(), ensure_ascii=False, sort_keys=True)
+                        + "\n"
+                    )
+            if self.journal is not None:
+                self._append_journal(event)
+
+    # {
+    #   "責務": "_append_journal: 判定1件をSession Journalへ相関付きで追記し、失敗を判定へ伝播させない",
+    #   "処理": "束縛された相関情報とeventの項目からenvelopeを作り追記する。Exceptionは捕捉して件数を増やす",
+    #   "引数": "event: 追記対象のguard判定",
+    #   "戻り値": "",
+    #   "副作用": "失敗時はjournal_failuresとlast_journal_errorを更新する"
+    # }
+    def _append_journal(self, event: SafetyEvent) -> None:
+        correlation = _SAFETY_CORRELATION.get() or {}
+        assessment_id = correlation.get("assessment_id")
+        sink = self.journal
+        if sink is None:
+            return
+        try:
+            sink.append(
+                SAFETY_JOURNAL_EVENT_TYPE,
+                status="allowed" if event.allowed else "blocked",
+                snapshot_id=correlation.get("snapshot_id") or None,
+                correlation_id=assessment_id or event.action_id,
+                payload={
+                    "action_id": event.action_id,
+                    "allowed": event.allowed,
+                    "code": event.code,
+                    "reason": event.reason[:SAFETY_JOURNAL_REASON_LIMIT],
+                    "state": event.state,
+                    "target_pid": event.target_pid,
+                },
+            )
+        except Exception as exc:
+            # 診断欠損を明示するため件数と例外型だけを残す（判定は変えない）
+            self.journal_failures += 1
+            self.last_journal_error = type(exc).__name__
 
     def events(self) -> list[SafetyEvent]:
         with self._lock:
@@ -155,7 +267,9 @@ class EmergencyStop:
 
     @property
     def state(self) -> SafetyState:
-        return SafetyState.EMERGENCY_STOP if self._event.is_set() else SafetyState.ACTIVE
+        return (
+            SafetyState.EMERGENCY_STOP if self._event.is_set() else SafetyState.ACTIVE
+        )
 
     @property
     def reason(self) -> str:
@@ -197,7 +311,9 @@ class EmergencyStopMonitor:
         if self._thread is not None and self._thread.is_alive():
             return
         self._shutdown.clear()
-        self._thread = threading.Thread(target=self._run, name="kadoka-emergency-stop", daemon=True)
+        self._thread = threading.Thread(
+            target=self._run, name="kadoka-emergency-stop", daemon=True
+        )
         self._thread.start()
 
     def stop(self) -> None:
@@ -323,7 +439,11 @@ class NativeSafetyValidator:
         if configured:
             candidates.append(Path(configured))
         executable_dir = Path(sys.executable).resolve().parent
-        for name in ("kadoka_native_runtime.dll", "libkadoka_native_runtime.so", "libkadoka_native_runtime.dylib"):
+        for name in (
+            "kadoka_native_runtime.dll",
+            "libkadoka_native_runtime.so",
+            "libkadoka_native_runtime.dylib",
+        ):
             candidates.append(executable_dir / name)
         for path in candidates:
             if not path.exists():
@@ -334,7 +454,20 @@ class NativeSafetyValidator:
                 continue
         return None
 
-    def validate(self, candidate: ActionCandidate, width: int, height: int, max_hold_seconds: float) -> tuple[bool, int]:
+    # {
+    #   "責務": "validate: 候補をNative SafetyGuardへ渡し、許可と理由コードを受け取る",
+    #   "処理": "候補をstructへ詰めてDLL関数を呼び、戻り値のallowedとreason_codeを返す",
+    #   "引数": "candidate: 実行候補, width/height: 対象のクライアント寸法, max_hold_seconds: 長押しの上限秒",
+    #   "戻り値": "(allowed, reason_code): 許可の真偽と理由コード",
+    #   "エラー": "RuntimeError: Native関数の呼出しが失敗した場合"
+    # }
+    def validate(
+        self,
+        candidate: ActionCandidate,
+        width: int,
+        height: int,
+        max_hold_seconds: float,
+    ) -> tuple[bool, int]:
         key_code, modifiers = self._key_descriptor(candidate.label)
         action = self._Action(
             ctypes.sizeof(self._Action),
@@ -355,7 +488,9 @@ class NativeSafetyValidator:
 
     @classmethod
     def _key_descriptor(cls, label: str) -> tuple[int, int]:
-        tokens = [token for token in label.upper().replace(" ", "+").split("+") if token]
+        tokens = [
+            token for token in label.upper().replace(" ", "+").split("+") if token
+        ]
         modifiers = 0
         key_name = tokens[-1] if tokens else ""
         for token in tokens[:-1]:
@@ -373,7 +508,16 @@ class NativeSafetyValidator:
 class SafetyGuard:
     SUPPORTED_KINDS = frozenset({"click", "double_click", "key", "wait"})
     DENIED_KEY_LABELS = frozenset(
-        {"ALT+TAB", "ALT+F4", "CTRL+ALT+DELETE", "WIN", "WINDOWS", "LWIN", "RWIN", "F12"}
+        {
+            "ALT+TAB",
+            "ALT+F4",
+            "CTRL+ALT+DELETE",
+            "WIN",
+            "WINDOWS",
+            "LWIN",
+            "RWIN",
+            "F12",
+        }
     )
 
     def __init__(
@@ -393,7 +537,11 @@ class SafetyGuard:
         self.emergency_stop = emergency_stop or default_emergency_stop()
         self.log = log or SafetyLog()
         self.clock = clock
-        self.native_validator = native_validator if native_validator is not None else NativeSafetyValidator.try_load()
+        self.native_validator = (
+            native_validator
+            if native_validator is not None
+            else NativeSafetyValidator.try_load()
+        )
         self._history: deque[tuple[float, str]] = deque()
         self._session_started = self.clock()
         self._session_actions = 0
@@ -418,7 +566,9 @@ class SafetyGuard:
 
     def record_progress(self, state_changed: bool) -> None:
         with self._lock:
-            self._no_progress_count = 0 if state_changed else self._no_progress_count + 1
+            self._no_progress_count = (
+                0 if state_changed else self._no_progress_count + 1
+            )
 
     def trigger_emergency_stop(self, reason: str = "emergency stop requested") -> None:
         self.emergency_stop.trigger(reason)
@@ -435,51 +585,96 @@ class SafetyGuard:
     def _check_locked(self, candidate: ActionCandidate) -> SafetyDecision:
         now = self.clock()
         if self.emergency_stop.is_triggered():
-            return self._block("emergency_stop", self.emergency_stop.reason or "emergency stop is active")
+            return self._block(
+                "emergency_stop",
+                self.emergency_stop.reason or "emergency stop is active",
+            )
         if now - self._session_started > self.config.max_session_seconds:
             return self._block("session_time_limit", "session time limit exceeded")
         if self._session_actions >= self.config.max_session_actions:
             return self._block("session_action_limit", "session action limit exceeded")
         if candidate.kind not in self.SUPPORTED_KINDS:
-            return self._block("invalid_action", f"unsupported action kind: {candidate.kind}")
+            return self._block(
+                "invalid_action", f"unsupported action kind: {candidate.kind}"
+            )
 
         hold = float(candidate.hold_seconds or 0.0)
         if not isfinite(hold) or hold < 0 or hold > self.config.max_hold_seconds:
-            return self._block("hold_timeout", "key hold must be finite and within the configured maximum")
+            return self._block(
+                "hold_timeout",
+                "key hold must be finite and within the configured maximum",
+            )
         if candidate.kind != "key" and hold:
-            return self._block("invalid_action", "hold_seconds is only valid for key actions")
-        if candidate.kind in {"click", "double_click"} and (candidate.x is None or candidate.y is None):
-            return self._block("invalid_coordinate", "click action requires coordinates")
+            return self._block(
+                "invalid_action", "hold_seconds is only valid for key actions"
+            )
+        if candidate.kind in {"click", "double_click"} and (
+            candidate.x is None or candidate.y is None
+        ):
+            return self._block(
+                "invalid_coordinate", "click action requires coordinates"
+            )
         if candidate.kind == "wait":
             try:
                 wait_seconds = float(candidate.label or "0.5")
             except ValueError:
                 wait_seconds = 0.5
-            if not isfinite(wait_seconds) or wait_seconds < 0 or wait_seconds > self.config.max_wait_seconds:
-                return self._block("wait_timeout", "wait duration must be finite and within the configured maximum")
-        if candidate.kind == "key" and self._normalize_key(candidate.label) in self.DENIED_KEY_LABELS:
-            return self._block("denied_key", f"OS/reserved key is denied: {candidate.label}")
+            if (
+                not isfinite(wait_seconds)
+                or wait_seconds < 0
+                or wait_seconds > self.config.max_wait_seconds
+            ):
+                return self._block(
+                    "wait_timeout",
+                    "wait duration must be finite and within the configured maximum",
+                )
+        if (
+            candidate.kind == "key"
+            and self._normalize_key(candidate.label) in self.DENIED_KEY_LABELS
+        ):
+            return self._block(
+                "denied_key", f"OS/reserved key is denied: {candidate.label}"
+            )
 
         if self.config.require_target:
             if self.window_handle is None:
-                return self._block("target_missing", "live input requires a target window")
+                return self._block(
+                    "target_missing", "live input requires a target window"
+                )
             target = self.target_probe.inspect(self.window_handle)
             if not target.valid or not target.visible:
-                return self._block("target_invalid", "target window is missing or not visible")
+                return self._block(
+                    "target_invalid", "target window is missing or not visible"
+                )
             if target.pid <= 0:
-                return self._block("target_pid_invalid", "target PID could not be resolved")
+                return self._block(
+                    "target_pid_invalid", "target PID could not be resolved"
+                )
             if self._bound_pid is None:
                 self._bound_pid = target.pid
             elif target.pid != self._bound_pid:
-                return self._block("target_pid_changed", "target window PID changed during the session")
+                return self._block(
+                    "target_pid_changed", "target window PID changed during the session"
+                )
             if self.config.require_foreground and not target.foreground:
-                return self._block("target_not_foreground", "target window is not foreground")
+                return self._block(
+                    "target_not_foreground", "target window is not foreground"
+                )
             if candidate.kind in {"click", "double_click"}:
                 assert candidate.x is not None and candidate.y is not None
-                if not (0 <= candidate.x < target.window_width and 0 <= candidate.y < target.window_height):
-                    return self._block("invalid_coordinate", "click coordinate is outside the target window")
+                if not (
+                    0 <= candidate.x < target.window_width
+                    and 0 <= candidate.y < target.window_height
+                ):
+                    return self._block(
+                        "invalid_coordinate",
+                        "click coordinate is outside the target window",
+                    )
                 if not target.contains_client_point(candidate.x, candidate.y):
-                    return self._block("outside_client_area", "click coordinate is outside the target client area")
+                    return self._block(
+                        "outside_client_area",
+                        "click coordinate is outside the target client area",
+                    )
             if self.native_validator is not None:
                 allowed, reason_code = self.native_validator.validate(
                     candidate,
@@ -488,10 +683,16 @@ class SafetyGuard:
                     self.config.max_hold_seconds,
                 )
                 if not allowed:
-                    return self._block("native_reject", f"native SafetyGuard rejected action (reason={reason_code})")
+                    return self._block(
+                        "native_reject",
+                        f"native SafetyGuard rejected action (reason={reason_code})",
+                    )
 
         self._trim_history(now)
-        recent_rate = sum(now - timestamp <= self.config.rate_window_seconds for timestamp, _ in self._history)
+        recent_rate = sum(
+            now - timestamp <= self.config.rate_window_seconds
+            for timestamp, _ in self._history
+        )
         if recent_rate >= self.config.max_actions_per_second:
             return self._block("rate_limit", "action rate limit exceeded")
         if len(self._history) >= self.config.max_burst_actions:
@@ -506,8 +707,13 @@ class SafetyGuard:
             return self._block("repeat_limit", "same action repeated too many times")
         if self._has_repeating_cycle(candidate.action_id):
             return self._block("cycle_limit", "repeating action cycle detected")
-        if self._no_progress_count >= self.config.no_progress_repeat_limit and consecutive:
-            return self._block("no_progress", "repeated action continued without observed progress")
+        if (
+            self._no_progress_count >= self.config.no_progress_repeat_limit
+            and consecutive
+        ):
+            return self._block(
+                "no_progress", "repeated action continued without observed progress"
+            )
 
         self._history.append((now, candidate.action_id))
         self._session_actions += 1
@@ -527,16 +733,24 @@ class SafetyGuard:
                 continue
             tail = ids[-needed:]
             pattern = tail[:width]
-            if all(tail[index : index + width] == pattern for index in range(0, needed, width)):
+            if all(
+                tail[index : index + width] == pattern
+                for index in range(0, needed, width)
+            ):
                 return True
         return False
 
     def _trim_history(self, now: float) -> None:
-        while self._history and now - self._history[0][0] > self.config.burst_window_seconds:
+        while (
+            self._history
+            and now - self._history[0][0] > self.config.burst_window_seconds
+        ):
             self._history.popleft()
 
     def _block(self, code: str, reason: str) -> SafetyDecision:
-        return SafetyDecision(False, code, reason, self.emergency_stop.state, self._bound_pid)
+        return SafetyDecision(
+            False, code, reason, self.emergency_stop.state, self._bound_pid
+        )
 
     def _log(self, candidate: ActionCandidate, decision: SafetyDecision) -> None:
         self.log.append(
@@ -553,7 +767,9 @@ class SafetyGuard:
 
     @staticmethod
     def _normalize_key(label: str) -> str:
-        return "+".join(token for token in label.upper().replace(" ", "+").split("+") if token)
+        return "+".join(
+            token for token in label.upper().replace(" ", "+").split("+") if token
+        )
 
 
 _DEFAULT_EMERGENCY_STOP = EmergencyStop()

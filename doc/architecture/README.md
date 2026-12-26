@@ -76,3 +76,7 @@
 - [HUD認識の実機測定・第2回（#933）](../design/issue-933-spd-hud-measure.md)
 - [SPDのセーブのfresh判定規則（#940）](../design/issue-940-spd-save-fresh.md)
 - [SPDの画面取得の再試行と失敗分類、Windows方針（#941）](../design/issue-941-spd-recovery.md)
+
+## 厳密な計算の部品
+
+- [純Rustの厳密算術Kernel `math.compute/v1`（#775）](../design/issue-775-math-kernel.md)。整数・有理数と組合せを上限つきで計算します。判断の流れへの接続は #777 / #781 です。
