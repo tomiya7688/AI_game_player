@@ -122,6 +122,7 @@
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
+| [`doc/design/issue-494-embedding-capability.md`](../doc/design/issue-494-embedding-capability.md) | Issue 494: 埋め込みの能力の正しい宣言と、任意の検索Adapter | 人間に近さの判定基準のうち「結果から学ぶ」の前提になります。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |

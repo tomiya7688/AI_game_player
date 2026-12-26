@@ -38592,6 +38592,877 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.models",
+        "ai_game_player.runtime",
+        "ai_game_player.runtime.manifest",
+        "ai_game_player.screen_capture",
+        "ai_game_player.ui_embedding"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "OrderedDict"
+            },
+            {
+              "alias": null,
+              "name": "deque"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "ceil"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "perf_counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime",
+            "ai_game_player.runtime.manifest"
+          ],
+          "module": "ai_game_player.runtime.manifest",
+          "names": [
+            {
+              "alias": null,
+              "name": "CapabilityManifest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.ui_embedding"
+          ],
+          "module": "ai_game_player.ui_embedding",
+          "names": [
+            {
+              "alias": null,
+              "name": "EmbeddingCache"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingMemory"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingPipeline"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingProviderConfig"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingProviderStatus"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingRecord"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingVector"
+            },
+            {
+              "alias": null,
+              "name": "cosine_similarity"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.embedding_retrieval",
+      "path": "src/ai_game_player/embedding_retrieval.py",
+      "source_location": {
+        "end_line": 411,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "EmbeddingCapability",
+          "parameters": [],
+          "qualified_name": "EmbeddingCapability",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 54,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "semantic_evidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingCapability.semantic_evidence",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 54,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "capability_of",
+          "parameters": [
+            {
+              "annotation": "EmbeddingVector",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "vector"
+            },
+            {
+              "annotation": "frozenset[tuple[str, str]]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "verified_semantic_models"
+            }
+          ],
+          "qualified_name": "capability_of",
+          "return_annotation": "EmbeddingCapability",
+          "signature": "(vector: EmbeddingVector, verified_semantic_models: frozenset[tuple[str, str]] = …) -> EmbeddingCapability",
+          "source_location": {
+            "column": 0,
+            "end_line": 72,
+            "start_line": 63
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "similarity",
+          "parameters": [
+            {
+              "annotation": "EmbeddingVector",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "EmbeddingVector",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "right"
+            }
+          ],
+          "qualified_name": "similarity",
+          "return_annotation": "float",
+          "signature": "(left: EmbeddingVector, right: EmbeddingVector) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 84,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "RetrievalSettings",
+          "parameters": [],
+          "qualified_name": "RetrievalSettings",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 114,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RetrievalSettings.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 114,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "RetrievalMatch",
+          "parameters": [],
+          "qualified_name": "RetrievalMatch",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 130,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "RetrievalReport",
+          "parameters": [],
+          "qualified_name": "RetrievalReport",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 145,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [
+            "EmbeddingCache"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "BoundedEmbeddingCache",
+          "parameters": [],
+          "qualified_name": "BoundedEmbeddingCache",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 209,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_entries"
+            }
+          ],
+          "qualified_name": "BoundedEmbeddingCache.__init__",
+          "return_annotation": "None",
+          "signature": "(self, max_entries: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 164,
+            "start_line": 159
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "get",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            }
+          ],
+          "qualified_name": "BoundedEmbeddingCache.get",
+          "return_annotation": "EmbeddingVector | None",
+          "signature": "(self, key: str) -> EmbeddingVector | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 172
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "put",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "EmbeddingVector",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "vector"
+            }
+          ],
+          "qualified_name": "BoundedEmbeddingCache.put",
+          "return_annotation": "None",
+          "signature": "(self, key: str, vector: EmbeddingVector) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__len__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BoundedEmbeddingCache.__len__",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 191,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "vector_bytes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BoundedEmbeddingCache.vector_bytes",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 200,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "clear",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BoundedEmbeddingCache.clear",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 209,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EmbeddingRetrievalAdapter",
+          "parameters": [],
+          "qualified_name": "EmbeddingRetrievalAdapter",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 354,
+            "start_line": 216
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[EmbeddingProviderConfig]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "providers"
+            },
+            {
+              "annotation": "EmbeddingMemory",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "memory"
+            },
+            {
+              "annotation": "RetrievalSettings",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "settings"
+            },
+            {
+              "annotation": "Callable[[], float]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "clock"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalAdapter.__init__",
+          "return_annotation": "None",
+          "signature": "(self, providers: list[EmbeddingProviderConfig], memory: EmbeddingMemory, settings: RetrievalSettings = …, *, clock: Callable[[], float] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 237,
+            "start_line": 223
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "replace_providers",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[EmbeddingProviderConfig]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "providers"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalAdapter.replace_providers",
+          "return_annotation": "None",
+          "signature": "(self, providers: list[EmbeddingProviderConfig]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 248,
+            "start_line": 245
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "query",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "scope"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalAdapter.query",
+          "return_annotation": "RetrievalReport",
+          "signature": "(self, frame: ScreenFrame, element: DetectedElement, game_id: str, *, scope: str = …) -> RetrievalReport",
+          "source_location": {
+            "column": 4,
+            "end_line": 301,
+            "start_line": 256
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "metrics",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalAdapter.metrics",
+          "return_annotation": "dict[str, float]",
+          "signature": "(self) -> dict[str, float]",
+          "source_location": {
+            "column": 4,
+            "end_line": 317,
+            "start_line": 309
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_search",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "EmbeddingVector",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "query"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            },
+            {
+              "annotation": "list[EmbeddingRecord]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "records"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalAdapter._search",
+          "return_annotation": "tuple[list[RetrievalMatch], int]",
+          "signature": "(self, query: EmbeddingVector, element: DetectedElement, records: list[EmbeddingRecord]) -> tuple[list[RetrievalMatch], int]",
+          "source_location": {
+            "column": 4,
+            "end_line": 354,
+            "start_line": 325
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_top_per_lane",
+          "parameters": [
+            {
+              "annotation": "list[RetrievalMatch]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "matches"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "top_k"
+            }
+          ],
+          "qualified_name": "_top_per_lane",
+          "return_annotation": "list[RetrievalMatch]",
+          "signature": "(matches: list[RetrievalMatch], top_k: int) -> list[RetrievalMatch]",
+          "source_location": {
+            "column": 0,
+            "end_line": 369,
+            "start_line": 363
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_identities",
+          "parameters": [
+            {
+              "annotation": "list[EmbeddingProviderConfig]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "providers"
+            }
+          ],
+          "qualified_name": "_identities",
+          "return_annotation": "list[tuple[object, ...]]",
+          "signature": "(providers: list[EmbeddingProviderConfig]) -> list[tuple[object, ...]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 389,
+            "start_line": 378
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_words",
+          "parameters": [
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "_words",
+          "return_annotation": "set[str]",
+          "signature": "(text: str | None) -> set[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 399,
+            "start_line": 398
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_percentile",
+          "parameters": [
+            {
+              "annotation": "list[float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ordered"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "fraction"
+            }
+          ],
+          "qualified_name": "_percentile",
+          "return_annotation": "float",
+          "signature": "(ordered: list[float], fraction: float) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 411,
+            "start_line": 408
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.atomic_json",
         "ai_game_player.decision_context",
         "ai_game_player.decision_verifier",
@@ -144867,7 +145738,7 @@
       "module": "ai_game_player.ui_embedding",
       "path": "src/ai_game_player/ui_embedding.py",
       "source_location": {
-        "end_line": 568,
+        "end_line": 762,
         "start_line": 1
       },
       "symbols": [
@@ -144889,7 +145760,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 71,
+            "end_line": 86,
             "start_line": 15
           }
         },
@@ -144912,7 +145783,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 34,
+            "end_line": 39,
             "start_line": 24
           }
         },
@@ -144937,8 +145808,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 38,
-            "start_line": 37
+            "end_line": 43,
+            "start_line": 42
           }
         },
         {
@@ -144966,8 +145837,8 @@
           "signature": "(self, other: REDACTED) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 47,
-            "start_line": 40
+            "end_line": 52,
+            "start_line": 45
           }
         },
         {
@@ -144997,8 +145868,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 59,
-            "start_line": 50
+            "end_line": 74,
+            "start_line": 61
           }
         },
         {
@@ -145020,8 +145891,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 71,
-            "start_line": 61
+            "end_line": 86,
+            "start_line": 76
           }
         },
         {
@@ -145042,8 +145913,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 82,
-            "start_line": 74
+            "end_line": 104,
+            "start_line": 89
           }
         },
         {
@@ -145077,8 +145948,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector | None",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 81
+            "end_line": 104,
+            "start_line": 102
           }
         },
         {
@@ -145097,8 +145968,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 118,
-            "start_line": 85
+            "end_line": 146,
+            "start_line": 107
           }
         },
         {
@@ -145126,8 +145997,8 @@
           "signature": "(self, grid_size: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 97,
-            "start_line": 93
+            "end_line": 119,
+            "start_line": 115
           }
         },
         {
@@ -145161,8 +146032,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector",
           "source_location": {
             "column": 4,
-            "end_line": 118,
-            "start_line": 99
+            "end_line": 146,
+            "start_line": 121
           }
         },
         {
@@ -145181,8 +146052,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 153,
-            "start_line": 121
+            "end_line": 191,
+            "start_line": 153
           }
         },
         {
@@ -145210,8 +146081,8 @@
           "signature": "(self, dimension: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 133,
-            "start_line": 130
+            "end_line": 163,
+            "start_line": 160
           }
         },
         {
@@ -145245,8 +146116,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingVector | None",
           "source_location": {
             "column": 4,
-            "end_line": 153,
-            "start_line": 135
+            "end_line": 191,
+            "start_line": 171
           }
         },
         {
@@ -145267,8 +146138,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 160,
-            "start_line": 157
+            "end_line": 198,
+            "start_line": 195
           }
         },
         {
@@ -145289,8 +146160,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 172,
-            "start_line": 164
+            "end_line": 210,
+            "start_line": 202
           }
         },
         {
@@ -145312,8 +146183,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 171
+            "end_line": 210,
+            "start_line": 209
           }
         },
         {
@@ -145334,8 +146205,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 190,
-            "start_line": 176
+            "end_line": 228,
+            "start_line": 214
           }
         },
         {
@@ -145357,8 +146228,8 @@
           "signature": "(self) -> dict[str, list[EmbeddingVector]]",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 180
+            "end_line": 222,
+            "start_line": 218
           }
         },
         {
@@ -145380,8 +146251,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 190,
-            "start_line": 186
+            "end_line": 228,
+            "start_line": 224
           }
         },
         {
@@ -145400,8 +146271,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 222,
-            "start_line": 193
+            "end_line": 264,
+            "start_line": 231
           }
         },
         {
@@ -145429,8 +146300,8 @@
           "signature": "(self, path: Path | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 203,
-            "start_line": 196
+            "end_line": 243,
+            "start_line": 234
           }
         },
         {
@@ -145458,8 +146329,8 @@
           "signature": "(self, key: str) -> EmbeddingVector | None",
           "source_location": {
             "column": 4,
-            "end_line": 207,
-            "start_line": 205
+            "end_line": 247,
+            "start_line": 245
           }
         },
         {
@@ -145493,8 +146364,8 @@
           "signature": "(self, key: str, vector: EmbeddingVector) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 209
+            "end_line": 251,
+            "start_line": 249
           }
         },
         {
@@ -145516,8 +146387,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 214,
-            "start_line": 213
+            "end_line": 254,
+            "start_line": 253
           }
         },
         {
@@ -145539,8 +146410,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 222,
-            "start_line": 216
+            "end_line": 264,
+            "start_line": 256
           }
         },
         {
@@ -145559,8 +146430,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 298,
-            "start_line": 225
+            "end_line": 401,
+            "start_line": 267
           }
         },
         {
@@ -145594,8 +146465,8 @@
           "signature": "(self, providers: list[EmbeddingProviderConfig], cache: EmbeddingCache | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 228
+            "end_line": 277,
+            "start_line": 270
           }
         },
         {
@@ -145629,8 +146500,8 @@
           "signature": "(self, frame: ScreenFrame, element: DetectedElement) -> EmbeddingBatch",
           "source_location": {
             "column": 4,
-            "end_line": 248,
-            "start_line": 232
+            "end_line": 299,
+            "start_line": 279
           }
         },
         {
@@ -145670,8 +146541,8 @@
           "signature": "(self, configs: list[EmbeddingProviderConfig], frame: ScreenFrame, element: DetectedElement) -> tuple[list[EmbeddingVector], list[EmbeddingProviderStatus]]",
           "source_location": {
             "column": 4,
-            "end_line": 280,
-            "start_line": 250
+            "end_line": 345,
+            "start_line": 301
           }
         },
         {
@@ -145705,8 +146576,8 @@
           "signature": "(self, provider: EmbeddingProvider, vector: EmbeddingVector) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 286,
-            "start_line": 282
+            "end_line": 371,
+            "start_line": 353
           }
         },
         {
@@ -145746,8 +146617,8 @@
           "signature": "(self, provider: EmbeddingProvider, frame: ScreenFrame, element: DetectedElement) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 298,
-            "start_line": 288
+            "end_line": 401,
+            "start_line": 379
           }
         },
         {
@@ -145768,8 +146639,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 329,
-            "start_line": 302
+            "end_line": 432,
+            "start_line": 405
           }
         },
         {
@@ -145799,8 +146670,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 319,
-            "start_line": 311
+            "end_line": 422,
+            "start_line": 414
           }
         },
         {
@@ -145822,8 +146693,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 321
+            "end_line": 432,
+            "start_line": 424
           }
         },
         {
@@ -145844,8 +146715,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 360,
-            "start_line": 333
+            "end_line": 463,
+            "start_line": 436
           }
         },
         {
@@ -145875,8 +146746,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 350,
-            "start_line": 342
+            "end_line": 453,
+            "start_line": 445
           }
         },
         {
@@ -145898,8 +146769,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 360,
-            "start_line": 352
+            "end_line": 463,
+            "start_line": 455
           }
         },
         {
@@ -145920,8 +146791,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 368,
-            "start_line": 364
+            "end_line": 471,
+            "start_line": 467
           }
         },
         {
@@ -145942,8 +146813,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 376,
-            "start_line": 372
+            "end_line": 479,
+            "start_line": 475
           }
         },
         {
@@ -145962,8 +146833,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 493,
-            "start_line": 379
+            "end_line": 671,
+            "start_line": 482
           }
         },
         {
@@ -145991,8 +146862,8 @@
           "signature": "(self, path: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 383,
-            "start_line": 382
+            "end_line": 486,
+            "start_line": 485
           }
         },
         {
@@ -146038,8 +146909,8 @@
           "signature": "(self, game_id: str, identity_id: str, element: DetectedElement, batch: EmbeddingBatch) -> list[EmbeddingRecord]",
           "source_location": {
             "column": 4,
-            "end_line": 395,
-            "start_line": 385
+            "end_line": 517,
+            "start_line": 494
           }
         },
         {
@@ -146061,8 +146932,8 @@
           "signature": "(self) -> list[EmbeddingRecord]",
           "source_location": {
             "column": 4,
-            "end_line": 398,
-            "start_line": 397
+            "end_line": 520,
+            "start_line": 519
           }
         },
         {
@@ -146084,8 +146955,8 @@
           "signature": "(self) -> list[EmbeddingPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 401,
-            "start_line": 400
+            "end_line": 525,
+            "start_line": 522
           }
         },
         {
@@ -146131,8 +147002,8 @@
           "signature": "(self, query: EmbeddingVector, *, top_k: int = …, game_id: str | None = …, exclude_game_id: str | None = …) -> list[EmbeddingNeighbor]",
           "source_location": {
             "column": 4,
-            "end_line": 423,
-            "start_line": 403
+            "end_line": 554,
+            "start_line": 527
           }
         },
         {
@@ -146166,8 +147037,8 @@
           "signature": "(self, query: EmbeddingVector, top_k: int = …) -> list[PrototypeNeighbor]",
           "source_location": {
             "column": 4,
-            "end_line": 434,
-            "start_line": 425
+            "end_line": 578,
+            "start_line": 562
           }
         },
         {
@@ -146195,8 +147066,8 @@
           "signature": "(self, ui_prototypes: list[UiPrototype]) -> list[EmbeddingPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 479,
-            "start_line": 436
+            "end_line": 649,
+            "start_line": 586
           }
         },
         {
@@ -146218,8 +147089,8 @@
           "signature": "(self) -> dict[str, list[dict[str, Any]]]",
           "source_location": {
             "column": 4,
-            "end_line": 487,
-            "start_line": 481
+            "end_line": 663,
+            "start_line": 651
           }
         },
         {
@@ -146247,8 +147118,8 @@
           "signature": "(self, value: dict[str, list[dict[str, Any]]]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 493,
-            "start_line": 489
+            "end_line": 671,
+            "start_line": 665
           }
         },
         {
@@ -146269,8 +147140,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 500,
-            "start_line": 497
+            "end_line": 678,
+            "start_line": 675
           }
         },
         {
@@ -146291,8 +147162,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 509,
-            "start_line": 504
+            "end_line": 687,
+            "start_line": 682
           }
         },
         {
@@ -146311,8 +147182,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 542,
-            "start_line": 512
+            "end_line": 722,
+            "start_line": 690
           }
         },
         {
@@ -146358,8 +147229,8 @@
           "signature": "(self, memory: EmbeddingMemory, cases: list[EmbeddingRetrievalCase], *, top_k: int = …, cross_game: bool = …) -> EmbeddingRetrievalMetrics",
           "source_location": {
             "column": 4,
-            "end_line": 542,
-            "start_line": 513
+            "end_line": 722,
+            "start_line": 691
           }
         },
         {
@@ -146387,8 +147258,8 @@
           "signature": "(frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 0,
-            "end_line": 551,
-            "start_line": 545
+            "end_line": 739,
+            "start_line": 731
           }
         },
         {
@@ -146410,8 +147281,8 @@
           "signature": "(values: list[float] | tuple[float, ...]) -> tuple[float, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 558,
-            "start_line": 554
+            "end_line": 746,
+            "start_line": 742
           }
         },
         {
@@ -146419,7 +147290,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "function",
-          "name": "_cosine",
+          "name": "cosine_similarity",
           "parameters": [
             {
               "annotation": "tuple[float, ...]",
@@ -146434,13 +147305,13 @@
               "name": "right"
             }
           ],
-          "qualified_name": "_cosine",
+          "qualified_name": "cosine_similarity",
           "return_annotation": "float",
           "signature": "(left: tuple[float, ...], right: tuple[float, ...]) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 568,
-            "start_line": 561
+            "end_line": 762,
+            "start_line": 755
           }
         }
       ]
@@ -202484,6 +203355,886 @@
             "column": 4,
             "end_line": 655,
             "start_line": 633
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.embedding_retrieval",
+        "ai_game_player.models",
+        "ai_game_player.screen_capture",
+        "ai_game_player.ui_embedding"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.embedding_retrieval"
+          ],
+          "module": "ai_game_player.embedding_retrieval",
+          "names": [
+            {
+              "alias": null,
+              "name": "EMBEDDING_RETRIEVAL_MANIFEST"
+            },
+            {
+              "alias": null,
+              "name": "BoundedEmbeddingCache"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingRetrievalAdapter"
+            },
+            {
+              "alias": null,
+              "name": "RetrievalSettings"
+            },
+            {
+              "alias": null,
+              "name": "capability_of"
+            },
+            {
+              "alias": null,
+              "name": "similarity"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.ui_embedding"
+          ],
+          "module": "ai_game_player.ui_embedding",
+          "names": [
+            {
+              "alias": null,
+              "name": "EmbeddingBatch"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingCache"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingMemory"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingPipeline"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingProviderConfig"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingVector"
+            },
+            {
+              "alias": null,
+              "name": "HashedTextEmbeddingProvider"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_embedding_retrieval",
+      "path": "tests/test_embedding_retrieval.py",
+      "source_location": {
+        "end_line": 334,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeProvider",
+          "parameters": [],
+          "qualified_name": "FakeProvider",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 62,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "lane"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "version"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "fail"
+            }
+          ],
+          "qualified_name": "FakeProvider.__init__",
+          "return_annotation": null,
+          "signature": "(self, lane = …, version = …, values = …, fail = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 43,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "embed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            }
+          ],
+          "qualified_name": "FakeProvider.embed",
+          "return_annotation": null,
+          "signature": "(self, frame, element)",
+          "source_location": {
+            "column": 4,
+            "end_line": 62,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EmbeddingRetrievalTests",
+          "parameters": [],
+          "qualified_name": "EmbeddingRetrievalTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 330,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 76
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "pixel"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.frame",
+          "return_annotation": null,
+          "signature": "(self, pixel = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 89,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "element",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.element",
+          "return_annotation": null,
+          "signature": "(self, text = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "adapter",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "providers"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "settings"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.adapter",
+          "return_annotation": null,
+          "signature": "(self, providers, **settings)",
+          "source_location": {
+            "column": 4,
+            "end_line": 111,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "remember",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "game_id"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "identity_id"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.remember",
+          "return_annotation": null,
+          "signature": "(self, game_id, identity_id, provider, text = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 122,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hashed_text_is_lexical_and_never_semantic_evidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_hashed_text_is_lexical_and_never_semantic_evidence",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 129,
+            "start_line": 124
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_semantic_lane_is_unverified_until_declared",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_semantic_lane_is_unverified_until_declared",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 138,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_legacy_hashed_semantic_data_is_read_as_lexical",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_legacy_hashed_semantic_data_is_read_as_lexical",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_lexical_vector_does_not_suppress_semantic_fallback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_lexical_vector_does_not_suppress_semantic_fallback",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 172,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pipeline_keeps_an_empty_injected_cache",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_pipeline_keeps_an_empty_injected_cache",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 174
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disabled_by_default_calls_nothing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_disabled_by_default_calls_nothing",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 186,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_and_cross_game_scopes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_same_and_cross_game_scopes",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 201,
+            "start_line": 188
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hash_collision_without_shared_word_is_not_a_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_hash_collision_without_shared_word_is_not_a_match",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 221,
+            "start_line": 203
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_different_spaces_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_different_spaces_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 230,
+            "start_line": 223
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cache_is_bounded_and_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_cache_is_bounded_and_counted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cache_evicts_least_recently_used",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_cache_evicts_least_recently_used",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 255,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_model_version_change_invalidates_cache",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_model_version_change_invalidates_cache",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 263,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_dimension_change_invalidates_cache",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_dimension_change_invalidates_cache",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 272,
+            "start_line": 265
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_top_k_applies_per_lane_without_duplicate_records",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_top_k_applies_per_lane_without_duplicate_records",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 289,
+            "start_line": 274
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_latency_percentiles_and_record_bound",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_latency_percentiles_and_record_bound",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 308,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failures_do_not_raise",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_failures_do_not_raise",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 319,
+            "start_line": 310
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_manifest_does_not_claim_semantic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_manifest_does_not_claim_semantic",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 325,
+            "start_line": 321
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_settings_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingRetrievalTests.test_invalid_settings_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 330,
+            "start_line": 327
           }
         }
       ]
@@ -352484,7 +354235,7 @@
       "module": "tests.test_ui_embedding",
       "path": "tests/test_ui_embedding.py",
       "source_location": {
-        "end_line": 251,
+        "end_line": 252,
         "start_line": 1
       },
       "symbols": [
@@ -352674,7 +354425,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 247,
+            "end_line": 248,
             "start_line": 72
           }
         },
@@ -352800,7 +354551,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_visual_and_semantic_embeddings_stay_separate_with_metadata",
+          "name": "test_visual_and_lexical_embeddings_stay_separate_with_metadata",
           "parameters": [
             {
               "annotation": null,
@@ -352809,7 +354560,7 @@
               "name": "self"
             }
           ],
-          "qualified_name": "UiEmbeddingTest.test_visual_and_semantic_embeddings_stay_separate_with_metadata",
+          "qualified_name": "UiEmbeddingTest.test_visual_and_lexical_embeddings_stay_separate_with_metadata",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
@@ -352883,7 +354634,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 151,
+            "end_line": 152,
             "start_line": 137
           }
         },
@@ -352906,8 +354657,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 179,
-            "start_line": 153
+            "end_line": 180,
+            "start_line": 154
           }
         },
         {
@@ -352929,8 +354680,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 206,
-            "start_line": 181
+            "end_line": 207,
+            "start_line": 182
           }
         },
         {
@@ -352952,8 +354703,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 208
+            "end_line": 240,
+            "start_line": 209
           }
         },
         {
@@ -352975,8 +354726,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 247,
-            "start_line": 241
+            "end_line": 248,
+            "start_line": 242
           }
         }
       ]

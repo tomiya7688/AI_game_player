@@ -27,6 +27,15 @@
 
 つまり、「自力で試す」「チュートリアルを自力で理解する」はどちらも設計にありますが、**実装はこれからです**。実装は[#868の子Issue案](../design/issue-868-human-cognition-tasks.md)の単位の別Issue（上の#888・#889・#894など、いずれもOpen）で進めます。知識として蓄える部分のコードは `src/ai_game_player/knowledge.py` から始まります。
 
+## UIの埋め込み検索の言葉
+
+| 用語 | 日常の言葉での意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| 埋め込み（embedding） | 画面の部品や文字を、比べられる数の列にしたものです。 | [設計](../design/issue-494-embedding-capability.md) | `src/ai_game_player/ui_embedding.py` |
+| lexical（文字の一致） | 同じ単語があるかを見る比べ方です。意味は理解しません。 | [設計](../design/issue-494-embedding-capability.md) | `src/ai_game_player/ui_embedding.py` |
+| semantic（意味の一致） | 言い方が違っても意味が近いかを見る比べ方です。学習済みモデルと検証が必要で、現状は未実装です。 | [設計](../design/issue-494-embedding-capability.md) | 該当なし |
+| 検索Adapter | 似た部品の記録を探す、任意（既定は無効）の入口です。 | [設計](../design/issue-494-embedding-capability.md) | `src/ai_game_player/embedding_retrieval.py` |
+
 ## 重い判断を依頼する契機の言葉
 
 | 言葉 | 日常の言葉での意味 | 設計書 | ソースコード |
