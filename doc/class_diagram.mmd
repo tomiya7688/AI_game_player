@@ -858,6 +858,49 @@ classDiagram
         +run()
         +_deadline_check()
     }
+    class DecisionProviderAdapter {
+        +__init__()
+        +choose_context()
+        +_withheld()
+    }
+    str <|-- ProviderKind
+    Enum <|-- ProviderKind
+    class ProviderKind {
+    }
+    str <|-- InputModality
+    Enum <|-- InputModality
+    class InputModality {
+    }
+    str <|-- DecisionCapability
+    Enum <|-- DecisionCapability
+    class DecisionCapability {
+    }
+    str <|-- LatencyClass
+    Enum <|-- LatencyClass
+    class LatencyClass {
+    }
+    str <|-- LocalOrRemote
+    Enum <|-- LocalOrRemote
+    class LocalOrRemote {
+    }
+    ValueError <|-- DecisionContractError
+    class DecisionContractError {
+        +__init__()
+    }
+    class ProviderCapability {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class CandidateDecisionRequest {
+        +__post_init__()
+        +from_decision_context()
+    }
+    class CandidateDecisionResult {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
     str <|-- ReliabilityStatus
     Enum <|-- ReliabilityStatus
     class ReliabilityStatus {
@@ -905,6 +948,32 @@ classDiagram
     class EffectComparisonBatch {
     }
     class _Judged {
+    }
+    class EmbeddingCapability {
+        +semantic_evidence()
+    }
+    class RetrievalSettings {
+        +__post_init__()
+    }
+    class RetrievalMatch {
+    }
+    class RetrievalReport {
+    }
+    EmbeddingCache <|-- BoundedEmbeddingCache
+    class BoundedEmbeddingCache {
+        +__init__()
+        +get()
+        +put()
+        +__len__()
+        +vector_bytes()
+        +clear()
+    }
+    class EmbeddingRetrievalAdapter {
+        +__init__()
+        +replace_providers()
+        +query()
+        +metrics()
+        +_search()
     }
     class GamePlayerEngine {
         +__init__()
@@ -959,6 +1028,37 @@ classDiagram
         +register_unit()
         +register_producer()
         +snapshot()
+    }
+    Enum <|-- ValueType
+    class ValueType {
+    }
+    Enum <|-- EvaluationKind
+    class EvaluationKind {
+    }
+    Enum <|-- Reason
+    class Reason {
+    }
+    ValueError <|-- ExpressionError
+    class ExpressionError {
+        +__init__()
+    }
+    class Instruction {
+    }
+    class CompiledEvaluationExpression {
+    }
+    class ValueResult {
+    }
+    class _Compiler {
+        +__init__()
+        +visit()
+        +_unit()
+        +_constant()
+        +_key()
+        +_signal()
+        +_difference()
+        +_operator()
+        +_same()
+        +_range()
     }
     class AxisPrediction {
         +__post_init__()
@@ -1990,6 +2090,49 @@ classDiagram
         +_debounce()
         +_add()
         +_emit()
+    }
+    str <|-- EvidenceType
+    Enum <|-- EvidenceType
+    class EvidenceType {
+        +is_actual()
+    }
+    str <|-- AddResult
+    Enum <|-- AddResult
+    class AddResult {
+    }
+    class BucketKey {
+        +sort_key()
+    }
+    class QualitySample {
+        +__post_init__()
+        +bucket_key()
+        +group_id()
+        +value_units()
+        +weight_units()
+        +to_dict()
+    }
+    class MethodQualitySnapshot {
+    }
+    class _Bucket {
+        +__init__()
+        +add()
+        +remove()
+        +oldest()
+        +_refresh()
+    }
+    class MethodQualityLedger {
+        +__init__()
+        +add_observation()
+        +_add_new()
+        +_replace_proxy()
+        +_forget()
+        +_evict_oldest_pending()
+        +expire_pending()
+        +snapshot()
+        +snapshots()
+        +rebuild()
+        +to_dict()
+        +from_dict()
     }
     str <|-- TaskCategory
     Enum <|-- TaskCategory
@@ -3192,9 +3335,14 @@ classDiagram
     class SafetyEvent {
         +to_dict()
     }
+    Protocol <|-- SafetyJournalSink
+    class SafetyJournalSink {
+        +append()
+    }
     class SafetyLog {
         +__init__()
         +append()
+        +_append_journal()
         +events()
     }
     class EmergencyStop {
@@ -3834,10 +3982,16 @@ classDiagram
     class UiDetectionBatch {
         +to_dict()
     }
+    class UiAdmissionContext {
+    }
     class UiDetectionPipeline {
         +__init__()
         +detect()
         +detect_batch()
+        +_admission_reason()
+        +fingerprint()
+        +_changed_since_reference()
+        +_cells()
         +_run()
         +_skipped()
         +_fuse()
