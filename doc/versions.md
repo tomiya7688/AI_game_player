@@ -1,6 +1,9 @@
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 
 - `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。
+## 2026-12-25 Session単位のOCR融合Adapterを追加し、LiveObservationServiceで既存のOcrFusionPipelineを同じSessionで使えるようにした（Issue #492）
+
+- `live_ocr_fusion.py` に、融合modeの設定 `LiveOcrFusionConfig` と、Session（`LiveObservationService`の寿命）ごとに1回だけ組み立てる `SessionOcrFusionAdapter` を追加した。融合の計算は既存の `OcrFusionPipeline` をそのまま使う。`LiveObservationService` は `ocr_fusion_config` を `fused` にした時だけ、AnalyzerとAdapterをFrameごとに作り直さず保持し、画面の世代が変わった時に時間履歴をresetし、closeで提供元を1回だけ解放する。未指定・singleの既定の単一OCR経路は変えていない。期限超過は主系の結果だけに戻し、要素の上限超過は信頼度の高い順に切って監査に残す。`OcrFusionPipeline.fuse_results` を公開した。試験は合成のfakeとfixtureだけで、DecisionPipeline.run()までの接続と、保存先への`frame_id`の出現、下流の読み取りも確認した。合成50フレームでは、単一OCRと融合の上位1件の誤りは同じ10/50で、融合の精度改善は確認できなかった。GUI・Headless既定Sessionからの構成、実ゲーム・実OCRでの精度は未実施。[設計](design/issue-492-live-ocr-fusion.md)。
 ## 2026-12-26 UIの文字ハッシュ埋め込みをlexicalと宣言し、任意の検索Adapterを追加（Issue #494）
 
 - `HashedTextEmbeddingProvider` のlaneを `semantic` から `lexical` に改めた（旧データは読む時に変換し、形式は変えない）。`embedding_retrieval.py` に既定で無効の `EmbeddingRetrievalAdapter` を追加した。空のcacheを渡すと捨てていた `EmbeddingPipeline` の不具合を直した。Live接続、実機の測定、意味の学習済みモデルは未実装。[設計](design/issue-494-embedding-capability.md)。
