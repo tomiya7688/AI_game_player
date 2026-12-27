@@ -191,6 +191,7 @@
 | [`doc/design/issue-795-per-step-latency.md`](../doc/design/issue-795-per-step-latency.md) | Issue 795 判断1回あたりの処理時間が手数に比例して伸びる問題 | DecisionTraceStore._read が、判断1回に数回呼ばれるたびに、Session Journalの互換cacheを全件複製し（LegacyEventAdapter.records）… | - | - |
 | [`doc/design/issue-795-windows-long-comparison.md`](../doc/design/issue-795-windows-long-comparison.md) | Issue 795 Windows長枠でCycling・Baseline・Belief Plannerを同条件比較する | 署名: Tomiya | #567（長枠比較の残件）。安定性の前提は #459/#794（merge済み）、Campaign基盤は #247 | - |
 | [`doc/design/issue-796-replay-reservoir.md`](../doc/design/issue-796-replay-reservoir.md) | Issue 796 Fixed Replay Reservoir（固定容量の Replay 集合選択） | Experience を多数保存したあとも、上限（件数・bytes）を守りながら、失敗・回復・判定の割れ・回帰参照・希少事象を残せる固定容量の Replay 集合を選びます。 | #165。 | - |
+| [`doc/design/issue-799-experience-compaction.md`](../doc/design/issue-799-experience-compaction.md) | Issue 799 Near-duplicate Prototype Compaction | ほぼ同じ「普通の成功」の Experience をまとめ、代表1件と統計（prototype）にします。 | #165。 | - |
 | [`doc/design/issue-803-readme-user.md`](../doc/design/issue-803-readme-user.md) | Issue 803 ルートREADMEを利用者向けの導入・操作・制約案内に刷新する | 旧READMEは、早い段階でソース構造・設計・テスト・Providerの契約・配布方針を並べていました。 | - | - |
 | [`doc/design/issue-806-provider-wire-data-classes.md`](../doc/design/issue-806-provider-wire-data-classes.md) | Issue 806 Provider wire schemaのdata class列挙へui_metadata・model_outputを追加し、送信payloadを全classへ対応付ける | - | #123（兄弟: #226 Remote Consent Enforcement、後続） | - |
 | [`doc/design/issue-807-merge-gate-draft-retry.md`](../doc/design/issue-807-merge-gate-draft-retry.md) | Issue 807 merge gateのDraft事前検出・merge失敗本文・読取専用APIの有界再試行 | Pull request is a draft; mark it ready for review on GitHub before running the merge gate (this too… | none | - |
@@ -284,6 +285,7 @@
 | [`doc/verification/issue-557-input-origin.md`](../doc/verification/issue-557-input-origin.md) | 自己送信入力の印と起源分類の確認（557） | fakeでは、AIが送るF12とESCは自己入力、同じキーの物理入力は停止と分類されました。 | - | - |
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
 | [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
+| [`doc/verification/issue-799-experience-compaction.md`](../doc/verification/issue-799-experience-compaction.md) | 類似Experienceの圧縮（799）の合成データでの削減量と処理時間 | 合成データ1,000件では、原本を削除した場合のbytesは100,000から14,700になる見込みです（実削除はしていません）。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |
 | [`doc/キャプチャ観測Source機能説明書.md`](../doc/キャプチャ観測Source機能説明書.md) | キャプチャ観測Source | CapturedObservationSource はFrameCaptureとFrameAnalyzerを接続し、実画面のBGRAフレームを ScreenObservation へ変換する。 | - | - |
 | [`doc/コア判断ループ機能説明書.md`](../doc/コア判断ループ機能説明書.md) | (題名なし) | - | - | - |
