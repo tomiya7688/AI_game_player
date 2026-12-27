@@ -11,6 +11,7 @@ from unittest import mock
 import jsonschema
 
 from ai_game_player import experience_compaction
+from ai_game_player.cross_process_lock import cross_process_file_lock
 from ai_game_player.experience_compaction import (
     CompactionItem,
     CompactionPolicy,
@@ -228,6 +229,49 @@ class CompactionTests(unittest.TestCase):
         for prototype in manifest.prototypes:
             self.assertLessEqual(prototype.distance_summary["max"], 0.06)
 
+    def test_all_member_pairs_stay_within_threshold(self) -> None:
+        # 代表(base)から各3bitでも、bとc同士は6bit離れるので同居させない。
+        items = _successes(3) + [
+            _item("b", perceptual_hash=_hash(3, 0)),
+            _item("c", perceptual_hash=_hash(3, 3)),
+        ]
+        # このseedではbaseがleaderになり、bもcも同じクラスタへ入る。
+        manifest = compact_experiences(items, CompactionPolicy(seed="seed0"))
+        validate_manifest(manifest)
+        self.assertEqual(len({"b", "c"} & set(manifest.members)), 1)
+        (dropped,) = {"b", "c"} - set(manifest.members)
+        self.assertEqual(manifest.retained[dropped], "beyond_cluster_diameter")
+
+    def test_counts_are_not_truncated_by_outlier_refs(self) -> None:
+        items = _successes(5) + [
+            _item("a-pinned", protection=HardProtection(pinned=True)),
+            _item("x-fail", outcome="failure"),
+            _item("y-fail", outcome="failure"),
+        ]
+        policy = CompactionPolicy(max_outlier_refs=1)
+        (prototype,) = compact_experiences(items, policy).prototypes
+        self.assertEqual(prototype.failure_count, 2)
+        self.assertEqual(prototype.retained_outlier_refs, ("x-fail",))
+
+    def test_invalid_safety_event_type_is_rejected(self) -> None:
+        with self.assertRaises(ExperienceCompactionError):
+            _item("bad", safety_event=["none"])
+
+    def test_inconsistent_distance_summary_is_rejected(self) -> None:
+        manifest = compact_experiences(_successes(5))
+        broken = dataclasses.replace(
+            manifest.prototypes[0], distance_summary={"max": 0.01, "mean": 0.02}
+        )
+        forged = dataclasses.replace(manifest, prototypes=(broken,))
+        # manifest_idも作り直し、意味検査そのもので拒否されることを確かめる。
+        body = forged.to_dict()
+        del body["manifest_id"]
+        forged = dataclasses.replace(
+            forged, manifest_id=experience_compaction._digest(body)
+        )
+        with self.assertRaisesRegex(ExperienceCompactionError, "distance_summary"):
+            validate_manifest(forged)
+
     def test_below_min_members_is_retained(self) -> None:
         manifest = compact_experiences(_successes(2))
         self.assertEqual(manifest.prototypes, ())
@@ -361,6 +405,46 @@ class PublishTests(unittest.TestCase):
                 publish_compaction(second, self.directory)
         self.assertEqual(current_manifest_id(self.directory), first.manifest_id)
         self.assertEqual(list(self.directory.rglob("*.tmp")), [])
+
+    def test_pointer_failure_can_be_retried(self) -> None:
+        manifest = compact_experiences(_successes(5))
+        replace = experience_compaction.os.replace
+
+        # {
+        #   "責務": "指し先の置換だけを失敗させる",
+        #   "処理": ["current.jsonならOSError、他は本物の置換をする"],
+        #   "引数": {"source": "一時ファイル", "target": "置換先"},
+        #   "戻り値": []
+        # }
+        def fail_pointer(source, target) -> None:
+            if Path(target).name == "current.json":
+                raise OSError("disk")
+            replace(source, target)
+
+        with mock.patch.object(
+            experience_compaction.os, "replace", side_effect=fail_pointer
+        ):
+            with self.assertRaises(OSError):
+                publish_compaction(manifest, self.directory)
+        self.assertIsNone(current_manifest_id(self.directory))
+        self.assertEqual(
+            publish_compaction(manifest, self.directory), manifest.removable_ids
+        )
+
+    def test_publish_waits_for_the_lock(self) -> None:
+        manifest = compact_experiences(_successes(5))
+        with cross_process_file_lock(self.directory / ".publish.lock"):
+            with mock.patch.object(
+                experience_compaction, "PUBLISH_LOCK_TIMEOUT_SECONDS", 0.05
+            ):
+                with self.assertRaises(TimeoutError):
+                    publish_compaction(manifest, self.directory)
+        self.assertIsNone(current_manifest_id(self.directory))
+
+    def test_broken_pointer_is_reported(self) -> None:
+        (self.directory / "current.json").write_text("{", encoding="utf-8")
+        with self.assertRaises(ExperienceCompactionError):
+            current_manifest_id(self.directory)
 
     def test_tampered_or_stale_manifest_is_rejected(self) -> None:
         manifest = compact_experiences(_successes(5))

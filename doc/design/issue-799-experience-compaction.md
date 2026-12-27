@@ -88,20 +88,22 @@ embedding による追加比較は、今は使いません（利用できる特�
 - bucket は固定順に処理し、bucket 内は `sha256(seed + stable_id)` の順に並べます。入力の順序は結果に影響しません。
 - leader 法で割り当てます。1件を比べる相手は、bucket 内の leader 最大 `max_leaders` 件です。単連結（chain）は使いません。
 - 上限は `max_items`（超える入力は拒否）、`max_leaders`、`max_cluster_size`、`max_comparisons`、`max_outlier_refs` です。上限で処理できない候補は原本を保持します（`leader_limit`・`budget_exhausted`）。
-- 代表は medoid（他の member への距離の合計が最小。同点は stable_id が最小）です。leader 法では直径が閾値の2倍まで広がるため、代表から `merge_distance` を超える member は `beyond_representative_radius` で原本を保持します。
+- 代表は medoid（他の member への距離の合計が最小。同点は stable_id が最小）です。leader や代表との距離だけでは、member 同士が閾値の2倍まで離れます。そこで代表に近い順に、採用済みの全員と `merge_distance` 以内の member だけを残します。代表から遠いものは `beyond_representative_radius`、他の member から遠いものは `beyond_cluster_diameter` で原本を保持します。この確認は medoid 用の距離表を使うため、比較回数は増えません。
 - 残った member が `min_members` 未満のクラスタは prototype にしません（`below_min_members`）。
 
 ### 5. prototype と manifest
 
 - `ExperiencePrototype` は Issue の v1 項目を持ちます。member の一覧は持たず、件数とソートした digest の sha256 にします。
-- `outcome_histogram` は member の分布です。`failure_count`・`disagreement_count` は、同じ game・scene・schema・座標系で代表の近く（`merge_distance` 以内）に残した原本の件数です。`retained_outlier_refs` はその原本の参照です（最大 `max_outlier_refs` 件）。全原本の一覧は manifest にあります。
+- `outcome_histogram` は member の分布です。`failure_count`・`disagreement_count` は、同じ game・scene・schema・座標系で代表の近く（`merge_distance` 以内）に残した原本の件数です。件数は参照の上限では打ち切りません（比較予算 `max_comparisons` の範囲で数えます）。`retained_outlier_refs` はその原本の参照です（失敗・不一致を優先し、最大 `max_outlier_refs` 件）。全原本の一覧は manifest にあります。
 - `CompactionManifest` は版、値 policy と圧縮 policy の版、直前の manifest_id、member から prototype への対応、retained（理由つき）、excluded、`removable_ids`、比較レポートを持ちます。
 - `removable_ids` は prototype の member から代表を除いたものです。代表・外れ値・保護対象は入りません。
 - manifest_id は内容の sha256 です。同じ入力と同じ policy なら同じ値になります。
 
 ### 6. 公開と rollback
 
-`publish_compaction(manifest, directory)` は manifest を検査し、`manifests/<manifest_id>.json` を一時ファイルと `os.replace` で書き、最後に `current.json` を同じ方法で置き換えます。成功した後にだけ `removable_ids` を返します。途中で失敗した場合は `current.json` は以前のままで、何も返さず例外にします。`rollback_compaction(directory)` は `current.json` を直前の manifest に戻します。公開先は書込み元を1つと仮定します。
+`publish_compaction(manifest, directory)` は manifest を検査し、`manifests/<manifest_id>.json` を一時ファイルと `os.replace` で書き、最後に `current.json` を同じ方法で置き換えます。成功した後にだけ `removable_ids` を返します。途中で失敗した場合は `current.json` は以前のままで、何も返さず例外にします。参照されない manifest が残ることがありますが、名前は内容で決まるため、再試行は同じ内容の上書きです。`rollback_compaction(directory)` は `current.json` を直前の manifest に戻します。直前 ID の確認から置換まで（rollback も同じ）は、`.publish.lock` のプロセス間ロックで排他にします。取得できない場合は `TimeoutError` です。壊れた `current.json` は `ExperienceCompactionError` にします。
+
+`validate_manifest` は、JSON Schema で表せない `distance_summary` の mean≦max と、`first_seen_ms`≦`last_seen_ms` も検査します。
 
 原本を削除しないため、rollback 後も全原本が残ります。呼出元が削除した後の rollback は、原本を復元できません。
 
@@ -135,7 +137,7 @@ manifest の report に次を出します。bytes の削減量は「`removable_i
 |---|---|---|
 | A | 単連結でまとめる | 不採用。似た画面が鎖状につながり、遠いものが混ざります |
 | B | 全ペアの距離で階層クラスタ | 不採用。件数の2乗の比較になります |
-| C（採用） | leader 法の後、medoid と半径を確認する | 比較回数に上限を置け、直径の広がりも抑えられます |
+| C（採用） | leader 法の後、medoid を選び、全組が閾値内の member を残す | 比較回数に上限を置け、直径も閾値内に収まります |
 
 ## 残件
 

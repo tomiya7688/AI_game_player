@@ -287,7 +287,7 @@
 | [`doc/verification/issue-584-pending-friend-message.md`](../doc/verification/issue-584-pending-friend-message.md) | 保留中の友達メッセージの配達規則の決定論的試験（584） | - | - | - |
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
 | [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
-| [`doc/verification/issue-799-experience-compaction.md`](../doc/verification/issue-799-experience-compaction.md) | 類似Experienceの圧縮（799）の合成データでの削減量と処理時間 | 合成データ1,000件では、原本を削除した場合のbytesは100,000から14,700になる見込みです（実削除はしていません）。 | - | - |
+| [`doc/verification/issue-799-experience-compaction.md`](../doc/verification/issue-799-experience-compaction.md) | 類似Experienceの圧縮（799）の合成データでの削減量と処理時間 | 合成データ1,000件では、原本を削除した場合のbytesは100,000から33,200になる見込みです（実削除はしていません）。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |
 | [`doc/キャプチャ観測Source機能説明書.md`](../doc/キャプチャ観測Source機能説明書.md) | キャプチャ観測Source | CapturedObservationSource はFrameCaptureとFrameAnalyzerを接続し、実画面のBGRAフレームを ScreenObservation へ変換する。 | - | - |
 | [`doc/コア判断ループ機能説明書.md`](../doc/コア判断ループ機能説明書.md) | (題名なし) | - | - | - |

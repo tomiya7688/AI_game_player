@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-game-player:experience-prototype:1",
   "title": "AI Game Player Experience Prototype v1",
-  "description": "類似Experienceをまとめたprototype（Issue #799）。元の経験と同一ではなく、代表と分布を表す。",
+  "description": "類似Experienceをまとめたprototype（Issue #799）。元の経験と同一ではなく、代表と分布を表す。項目間の大小（distance_summaryのmean<=max、first_seen_ms<=last_seen_ms）はvalidate_manifestが検査する。",
   "type": "object",
   "additionalProperties": false,
   "required": [

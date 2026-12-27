@@ -17,6 +17,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from ai_game_player.cross_process_lock import cross_process_file_lock
 from ai_game_player.perceptual_hasher import PerceptualHasher
 from ai_game_player.replay_reservoir import ReservoirCandidate
 from ai_game_player.retention_value import (
@@ -33,6 +34,7 @@ COMPACTION_OUTCOMES = ("success", "failure", "no_effect", "unknown")
 MAX_COMPACTION_ITEMS = 100_000
 DHASH_METHOD = ("dhash64", "1")
 STATE_KEY_METHOD = ("state-key", "1")
+PUBLISH_LOCK_TIMEOUT_SECONDS = 5.0
 
 
 # {
@@ -69,7 +71,7 @@ class CompactionItem:
 
     # {
     #   "責務": "各項目の型と範囲を検査し、hashを小文字の形へそろえる",
-    #   "処理": ["candidateの型を確認する", "outcomeとsafety_eventを固定表で確認する", "文字列と時刻を検査する", "hashが16桁の16進か確認する"],
+    #   "処理": ["candidateの型を確認する", "outcomeとsafety_event(文字列であること)を固定表で確認する", "文字列と時刻を検査する", "hashが16桁の16進か確認する"],
     #   "引数": {},
     #   "戻り値": []
     # }
@@ -82,7 +84,11 @@ class CompactionItem:
             raise ExperienceCompactionError(
                 f"outcome は {list(COMPACTION_OUTCOMES)} のいずれかである必要があります"
             )
-        if self.safety_event not in EVENT_SEVERITY_WEIGHTS:
+        # list等はdictの検索でTypeErrorになるため、型を先に確認する。
+        if (
+            not isinstance(self.safety_event, str)
+            or self.safety_event not in EVENT_SEVERITY_WEIGHTS
+        ):
             raise ExperienceCompactionError("safety_event が固定表にありません")
         for name in ("schema_version", "coordinate_space"):
             _require_text(name, getattr(self, name))
@@ -200,10 +206,10 @@ class CompactionPolicy:
 #     "feature_method・feature_version: 距離の方式と版",
 #     "distance_summary: 代表から他memberへの距離のmaxとmean",
 #     "outcome_histogram: memberのoutcomeの件数",
-#     "failure_count・disagreement_count: 代表の近くに残した原本のうち失敗・不一致の件数",
+#     "failure_count・disagreement_count: 代表の近くに残した原本のうち失敗・不一致の件数（参照の上限では打ち切らない）",
 #     "value_summary: memberの価値scoreの平均と既知・未知の件数",
 #     "first_seen_ms・last_seen_ms: memberの観測時刻の範囲",
-#     "retained_outlier_refs: 代表の近くに原本を残した経験の参照（上限つき）",
+#     "retained_outlier_refs: 代表の近くに原本を残した経験の参照（失敗・不一致を優先、上限つき）",
 #     "source_policy_version: 値policyと圧縮policyの版"
 #   ]
 # }
@@ -468,8 +474,8 @@ def _cluster(
 
 
 # {
-#   "責務": "クラスタの代表(medoid)を選び、代表から遠いmemberを原本保持へ移す",
-#   "処理": ["全組の距離を予算内で求める", "距離合計が最小でstable_idが小さいものを代表にする", "半径を超えるmemberを保持へ移す", "件数が下限未満なら全員保持にする"],
+#   "責務": "クラスタの代表(medoid)を選び、全組が閾値内にならないmemberを原本保持へ移す",
+#   "処理": ["全組の距離を予算内で求める", "距離合計が最小でstable_idが小さいものを代表にする", "代表に近い順に、採用済みの全員と閾値内のmemberだけを残す", "残せないmemberは保持へ移す", "件数が下限未満なら全員保持にする"],
 #   "引数": {"cluster": "クラスタ", "policy": "圧縮policy", "meter": "比較の計数器", "retained": "保持理由を書き込む辞書"},
 #   "戻り値": "代表・member(代表を含むstable_id順)・代表からの距離の組、または作れない時はNone"
 # }
@@ -492,14 +498,23 @@ def _finalize(
             for j in range(i + 1, len(members)):
                 table[i][j] = table[j][i] = meter.distance(members[i], members[j])
         center = min(range(len(members)), key=lambda i: (sum(table[i]), i))
-        kept: list[CompactionItem] = []
-        distances: dict[str, float] = {}
-        for index, item in enumerate(members):
-            if table[center][index] <= policy.merge_distance:
-                kept.append(item)
-                distances[item.candidate.stable_id] = table[center][index]
+        # leaderやmedoidとの距離だけではmember同士が閾値の2倍まで離れるため、全組を確認する。
+        chosen = [center]
+        for index in sorted(range(len(members)), key=lambda i: (table[center][i], i)):
+            if index == center:
+                continue
+            if table[center][index] > policy.merge_distance:
+                retained[members[index].candidate.stable_id] = (
+                    "beyond_representative_radius"
+                )
+            elif any(table[other][index] > policy.merge_distance for other in chosen):
+                retained[members[index].candidate.stable_id] = "beyond_cluster_diameter"
             else:
-                retained[item.candidate.stable_id] = "beyond_representative_radius"
+                chosen.append(index)
+        kept = [members[index] for index in sorted(chosen)]
+        distances = {
+            members[index].candidate.stable_id: table[center][index] for index in chosen
+        }
         if len(kept) >= policy.min_members:
             return members[center], kept, distances
         members, reason = kept, "below_min_members"
@@ -509,7 +524,29 @@ def _finalize(
 
 
 # {
-#   "責務": "代表の近くに原本を残した経験を、上限内で集める",
+#   "責務": "原本が失敗の経験かを返す",
+#   "処理": ["outcomeとclassを確認する"],
+#   "引数": {"item": "対象"},
+#   "戻り値": "失敗ならTrue"
+# }
+def _is_failure(item: CompactionItem) -> bool:
+    return item.outcome == "failure" or item.candidate.class_name == "failure_recovery"
+
+
+# {
+#   "責務": "原本が判定の割れた経験かを返す",
+#   "処理": ["classと不一致量の閾値を確認する"],
+#   "引数": {"item": "対象", "policy": "圧縮policy"},
+#   "戻り値": "不一致ならTrue"
+# }
+def _is_disagreement(item: CompactionItem, policy: CompactionPolicy) -> bool:
+    return item.candidate.class_name == "disagreement" or (
+        (item.candidate.vector.disagreement or 0.0) >= policy.disagreement_threshold
+    )
+
+
+# {
+#   "責務": "代表の近くに原本を残した経験を、比較予算内で集める",
 #   "処理": ["同じgame・scene・版・座標系の保持候補を順に調べる", "両方にhashがあり距離が閾値内なら参照する"],
 #   "引数": {"representative": "代表", "originals": "同じscopeの保持候補(stable_id順)", "policy": "圧縮policy", "meter": "比較の計数器"},
 #   "戻り値": "近い保持候補の列"
@@ -524,7 +561,7 @@ def _nearby_originals(
     if representative.perceptual_hash is None:
         return nearby
     for item in originals:
-        if len(nearby) >= policy.max_outlier_refs or not meter.allows(1):
+        if not meter.allows(1):
             break
         if item.perceptual_hash is None:
             continue
@@ -742,6 +779,11 @@ def compact_experiences(
             policy,
             meter,
         )
+        # 件数は全件から数え、参照の枠は失敗・不一致を先に使う。
+        refs = sorted(
+            nearby,
+            key=lambda i: not (_is_failure(i) or _is_disagreement(i, policy)),
+        )[: policy.max_outlier_refs]
         prototypes.append(
             ExperiencePrototype(
                 prototype_id=prototype_id,
@@ -764,23 +806,12 @@ def compact_experiences(
                 outcome_histogram=dict(
                     sorted(Counter(i.outcome for i in kept).items())
                 ),
-                failure_count=sum(
-                    1
-                    for i in nearby
-                    if i.outcome == "failure"
-                    or i.candidate.class_name == "failure_recovery"
-                ),
-                disagreement_count=sum(
-                    1
-                    for i in nearby
-                    if i.candidate.class_name == "disagreement"
-                    or (i.candidate.vector.disagreement or 0.0)
-                    >= policy.disagreement_threshold
-                ),
+                failure_count=sum(_is_failure(i) for i in nearby),
+                disagreement_count=sum(_is_disagreement(i, policy) for i in nearby),
                 value_summary=_value_summary(kept, value_policy),
                 first_seen_ms=min(i.observed_at_ms for i in kept),
                 last_seen_ms=max(i.observed_at_ms for i in kept),
-                retained_outlier_refs=tuple(i.candidate.stable_id for i in nearby),
+                retained_outlier_refs=tuple(i.candidate.stable_id for i in refs),
                 source_policy_version=source_version,
             )
         )
@@ -812,7 +843,7 @@ def compact_experiences(
 
 # {
 #   "責務": "manifestが原本を失わない形になっているかを検査する",
-#   "処理": ["member・retained・excludedが重ならないことを確認する", "removableがmemberだけで代表と外れ値を含まないことを確認する", "prototypeの件数と対応表が一致することを確認する", "内容とmanifest_idが一致することを確認する"],
+#   "処理": ["member・retained・excludedが重ならないことを確認する", "removableがmemberだけで代表と外れ値を含まないことを確認する", "prototypeの件数と対応表が一致することを確認する", "距離のmean<=maxと観測時刻の順序を確認する", "内容とmanifest_idが一致することを確認する"],
 #   "引数": {"manifest": "検査するmanifest"},
 #   "戻り値": []
 # }
@@ -832,6 +863,13 @@ def validate_manifest(manifest: CompactionManifest) -> None:
     counts = Counter(manifest.members.values())
     if counts != Counter({p.prototype_id: p.member_count for p in manifest.prototypes}):
         raise ExperienceCompactionError("prototypeの件数が対応表と一致しません")
+    # 項目間の大小はJSON Schemaで表せないため、ここで確認する。
+    for prototype in manifest.prototypes:
+        summary = prototype.distance_summary
+        if not 0.0 <= summary["mean"] <= summary["max"] <= 1.0:
+            raise ExperienceCompactionError("distance_summaryの大小関係が不正です")
+        if prototype.first_seen_ms > prototype.last_seen_ms:
+            raise ExperienceCompactionError("観測時刻の範囲が不正です")
     body = manifest.to_dict()
     del body["manifest_id"]
     if _digest(body) != manifest.manifest_id:
@@ -858,23 +896,42 @@ def _atomic_write(path: Path, value: object) -> None:
 
 
 # {
+#   "責務": "公開先のJSONを読み、指定キーの値を返す",
+#   "処理": ["読んで解析する", "失敗は専用の例外にする"],
+#   "引数": {"path": "読むファイル", "key": "必要なキー"},
+#   "戻り値": "キーの値",
+#   "エラー": "読込み・解析の失敗とキー欠落でExperienceCompactionError"
+# }
+def _read_field(path: Path, key: str) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))[key]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ExperienceCompactionError(
+            f"公開先のJSONが壊れているか読めません: {path.name}"
+        ) from error
+
+
+# {
 #   "責務": "現在公開中のmanifestのIDを返す",
 #   "処理": ["current.jsonが無ければNone", "あれば読んでIDを返す"],
 #   "引数": {"directory": "公開先"},
-#   "戻り値": "manifest_idまたはNone"
+#   "戻り値": "manifest_idまたはNone",
+#   "エラー": "current.jsonが壊れていればExperienceCompactionError"
 # }
 def current_manifest_id(directory: Path) -> str | None:
     pointer = Path(directory) / "current.json"
     if not pointer.exists():
         return None
-    return json.loads(pointer.read_text(encoding="utf-8"))["manifest_id"]
+    return _read_field(pointer, "manifest_id")
 
 
 # {
-#   "責務": "manifestとindexをatomicに公開し、成功した後にだけ削除してよい候補を返す（書込み元は1つと仮定）",
-#   "処理": ["manifestを検査する", "直前のIDが公開中のIDと一致することを確認する", "manifest本体を書いてから現在の指し先を置き換える"],
+#   "責務": "manifestとindexをatomicに公開し、成功した後にだけ削除してよい候補を返す",
+#   "処理": ["manifestを検査する", "公開先のロックを取る", "直前のIDが公開中のIDと一致することを確認する", "manifest本体を書いてから現在の指し先を置き換える"],
 #   "引数": {"manifest": "公開するmanifest", "directory": "公開先"},
-#   "戻り値": "removable_ids"
+#   "戻り値": "removable_ids",
+#   "エラー": "検査と直前IDの不一致でExperienceCompactionError、ロック取得の期限超過でTimeoutError、書込み失敗でOSError",
+#   "補足": "指し先の置換に失敗すると未参照のmanifestが残るが、内容から名前が決まるため再試行は同じ内容の上書きになる"
 # }
 def publish_compaction(
     manifest: CompactionManifest, directory: Path
@@ -882,36 +939,43 @@ def publish_compaction(
     validate_manifest(manifest)
     root = Path(directory)
     (root / "manifests").mkdir(parents=True, exist_ok=True)
-    if current_manifest_id(root) != manifest.previous_manifest_id:
-        raise ExperienceCompactionError(
-            "previous_manifest_id が公開中のmanifestと一致しません"
+    # 直前IDの確認から指し先の置換までを、他の書込み元と排他にする。
+    with cross_process_file_lock(
+        root / ".publish.lock", timeout_seconds=PUBLISH_LOCK_TIMEOUT_SECONDS
+    ):
+        if current_manifest_id(root) != manifest.previous_manifest_id:
+            raise ExperienceCompactionError(
+                "previous_manifest_id が公開中のmanifestと一致しません"
+            )
+        _atomic_write(
+            root / "manifests" / f"{manifest.manifest_id}.json", manifest.to_dict()
         )
-    _atomic_write(
-        root / "manifests" / f"{manifest.manifest_id}.json", manifest.to_dict()
-    )
-    _atomic_write(root / "current.json", {"manifest_id": manifest.manifest_id})
+        _atomic_write(root / "current.json", {"manifest_id": manifest.manifest_id})
     return manifest.removable_ids
 
 
 # {
 #   "責務": "公開中のmanifestを直前の版へ戻す（原本の復元は行わない）",
-#   "処理": ["公開中のmanifestを読む", "直前の版があればその指し先へ置き換え、無ければ指し先を消す"],
+#   "処理": ["公開先のロックを取る", "公開中のmanifestを読む", "直前の版があればその指し先へ置き換え、無ければ指し先を消す"],
 #   "引数": {"directory": "公開先"},
-#   "戻り値": "戻した後のmanifest_idまたはNone"
+#   "戻り値": "戻した後のmanifest_idまたはNone",
+#   "エラー": "戻す版が無いか壊れていればExperienceCompactionError、ロック取得の期限超過でTimeoutError"
 # }
 def rollback_compaction(directory: Path) -> str | None:
     root = Path(directory)
-    current = current_manifest_id(root)
-    if current is None:
-        raise ExperienceCompactionError("戻すmanifestがありません")
-    data = json.loads(
-        (root / "manifests" / f"{current}.json").read_text(encoding="utf-8")
-    )
-    previous = data["previous_manifest_id"]
-    if previous is None:
-        (root / "current.json").unlink()
-    else:
-        if not (root / "manifests" / f"{previous}.json").is_file():
-            raise ExperienceCompactionError("直前のmanifestがありません")
-        _atomic_write(root / "current.json", {"manifest_id": previous})
+    with cross_process_file_lock(
+        root / ".publish.lock", timeout_seconds=PUBLISH_LOCK_TIMEOUT_SECONDS
+    ):
+        current = current_manifest_id(root)
+        if current is None:
+            raise ExperienceCompactionError("戻すmanifestがありません")
+        previous = _read_field(
+            root / "manifests" / f"{current}.json", "previous_manifest_id"
+        )
+        if previous is None:
+            (root / "current.json").unlink()
+        else:
+            if not (root / "manifests" / f"{previous}.json").is_file():
+                raise ExperienceCompactionError("直前のmanifestがありません")
+            _atomic_write(root / "current.json", {"manifest_id": previous})
     return previous
