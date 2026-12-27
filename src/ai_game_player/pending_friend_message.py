@@ -182,10 +182,10 @@ class PendingFriendMessageQueue:
         return len(self._entries)
 
     # {
-    #   "責務": "enqueue: 認証済みの友達の発言を保留に加える",
-    #   "処理": "期限・場面・重複・再投入・上限を検査し、通ったものだけを受信順の末尾に追加する。本文は解析しない",
-    #   "引数": "message: 認証済みの友達の発言, session_id: 受信時のセッションID, now_ms: 現在の単調時刻, scene_generation: 現在の場面世代",
-    #   "戻り値": []
+    #   "責務": "enqueue: 認証済みの友達の発言を保留に加える。停止中の受信は保留せず理由を返す",
+    #   "処理": "型・出所・セッション・時刻を検査する。停止要求中なら保留せず STOP_IN_PROGRESS を返す（停止解除後に配達しないため）。そうでなければ期限・場面・重複・再投入・上限を検査し、通ったものだけを受信順の末尾に追加する。本文は解析しない",
+    #   "引数": "message: 認証済みの友達の発言, session_id: 受信時のセッションID, now_ms: 現在の単調時刻, scene_generation: 現在の場面世代, stop_requested: 受信時に停止が要求中か",
+    #   "戻り値": ["DropReason | None: 保留に加えた場合はNone、停止中に受け取って捨てた場合はSTOP_IN_PROGRESS"]
     # }
     def enqueue(
         self,
@@ -194,7 +194,8 @@ class PendingFriendMessageQueue:
         session_id: str,
         now_ms: int,
         scene_generation: int,
-    ) -> None:
+        stop_requested: bool = False,
+    ) -> DropReason | None:
         if not isinstance(message, FriendMessage):
             raise FriendMessageError("untrusted_provenance")
         if message.provenance is not Provenance.FRIEND_CHAT:
@@ -202,6 +203,9 @@ class PendingFriendMessageQueue:
         session = _require_session_id(session_id)
         _require_non_negative_int(now_ms, "invalid_time")
         _require_non_negative_int(scene_generation, "invalid_time")
+        # 停止中の発言は保留せず、取り出し時と同じ理由で捨てる。停止解除後に届かないようにする
+        if stop_requested:
+            return DropReason.STOP_IN_PROGRESS
         if is_expired(message.expires_at_ms, now_ms):
             raise FriendMessageError("expired")
         if scene_generation != message.scene_generation:
@@ -213,6 +217,7 @@ class PendingFriendMessageQueue:
         if len(self._entries) >= self._capacity:
             raise FriendMessageError("queue_full")
         self._entries.append(_QueuedEntry(session_id=session, message=message))
+        return None
 
     # {
     #   "責務": "take_for_next_call: 次回のProvider呼び出しへ届ける発言を取り出す",

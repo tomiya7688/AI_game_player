@@ -95147,7 +95147,7 @@
       "module": "ai_game_player.pending_friend_message",
       "path": "src/ai_game_player/pending_friend_message.py",
       "source_location": {
-        "end_line": 272,
+        "end_line": 277,
         "start_line": 1
       },
       "symbols": [
@@ -95354,7 +95354,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 272,
+            "end_line": 277,
             "start_line": 154
           }
         },
@@ -95448,14 +95448,20 @@
               "has_default": false,
               "kind": "keyword_only",
               "name": "scene_generation"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "stop_requested"
             }
           ],
           "qualified_name": "PendingFriendMessageQueue.enqueue",
-          "return_annotation": "None",
-          "signature": "(self, message: object, *, session_id: str, now_ms: int, scene_generation: int) -> None",
+          "return_annotation": "DropReason | None",
+          "signature": "(self, message: object, *, session_id: str, now_ms: int, scene_generation: int, stop_requested: bool = …) -> DropReason | None",
           "source_location": {
             "column": 4,
-            "end_line": 215,
+            "end_line": 220,
             "start_line": 190
           }
         },
@@ -95502,8 +95508,8 @@
           "signature": "(self, *, session_id: str, now_ms: int, scene_generation: int, stop_requested: bool = …) -> TakeResult",
           "source_location": {
             "column": 4,
-            "end_line": 259,
-            "start_line": 223
+            "end_line": 264,
+            "start_line": 228
           }
         },
         {
@@ -95525,8 +95531,8 @@
           "signature": "(self) -> tuple[tuple[str, DropReason], ...]",
           "source_location": {
             "column": 4,
-            "end_line": 272,
-            "start_line": 267
+            "end_line": 277,
+            "start_line": 272
           }
         }
       ]
@@ -290010,7 +290016,7 @@
       "module": "tests.test_pending_friend_message",
       "path": "tests/test_pending_friend_message.py",
       "source_location": {
-        "end_line": 350,
+        "end_line": 390,
         "start_line": 1
       },
       "symbols": [
@@ -290079,7 +290085,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 346,
+            "end_line": 386,
             "start_line": 55
           }
         },
@@ -290295,6 +290301,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_stop_at_receive_is_not_delivered_after_stop_ends",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_stop_at_receive_is_not_delivered_after_stop_ends",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 282,
+            "start_line": 250
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_capacity_rejects_without_dropping_old",
           "parameters": [
             {
@@ -290309,8 +290338,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 267,
-            "start_line": 250
+            "end_line": 307,
+            "start_line": 290
           }
         },
         {
@@ -290332,8 +290361,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 284,
-            "start_line": 275
+            "end_line": 324,
+            "start_line": 315
           }
         },
         {
@@ -290355,8 +290384,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 296,
-            "start_line": 292
+            "end_line": 336,
+            "start_line": 332
           }
         },
         {
@@ -290378,8 +290407,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 314,
-            "start_line": 304
+            "end_line": 354,
+            "start_line": 344
           }
         },
         {
@@ -290401,8 +290430,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 327,
-            "start_line": 322
+            "end_line": 367,
+            "start_line": 362
           }
         },
         {
@@ -290424,8 +290453,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 346,
-            "start_line": 335
+            "end_line": 386,
+            "start_line": 375
           }
         }
       ]

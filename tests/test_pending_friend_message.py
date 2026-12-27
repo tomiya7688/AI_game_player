@@ -242,6 +242,46 @@ class PendingFriendMessageTest(unittest.TestCase):
         self.assertEqual(q.pending_count, 0)
 
     # {
+    #   "責務": "test_stop_at_receive_is_not_delivered_after_stop_ends: 停止中に受信した発言が停止解除後に届かないことを確かめる",
+    #   "処理": "停止要求中の受信がSTOP_IN_PROGRESSを返して保留しないこと、解除後の取り出しでも届かないこと、停止解除前の受信は通常どおり届くことを検査する",
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_stop_at_receive_is_not_delivered_after_stop_ends(self) -> None:
+        q = PendingFriendMessageQueue()
+        reason = q.enqueue(
+            _msg(message_id="during-stop"),
+            session_id=SESSION,
+            now_ms=2_000,
+            scene_generation=3,
+            stop_requested=True,
+        )
+        self.assertEqual(reason, DropReason.STOP_IN_PROGRESS)
+        self.assertEqual(q.pending_count, 0)
+        # 停止が解除された後の取り出しでも、停止中に受信した発言は届かない
+        after_stop = q.take_for_next_call(
+            session_id=SESSION,
+            now_ms=2_000,
+            scene_generation=3,
+            stop_requested=False,
+        )
+        self.assertEqual(after_stop.delivered, ())
+        self.assertEqual(after_stop.dropped, ())
+        # 停止していない受信は、従来どおり保留されて届く
+        self.assertIsNone(
+            q.enqueue(
+                _msg(message_id="after-stop"),
+                session_id=SESSION,
+                now_ms=2_000,
+                scene_generation=3,
+            )
+        )
+        result = q.take_for_next_call(
+            session_id=SESSION, now_ms=2_000, scene_generation=3
+        )
+        self.assertEqual([m.message_id for m in result.delivered], ["after-stop"])
+
+    # {
     #   "責務": "test_capacity_rejects_without_dropping_old: 上限を超えたら新しい発言を拒否し、古い発言を黙って捨てないことを確かめる",
     #   "処理": "上限件数まで保留した後の受付が queue_full で拒否され、既存の保留件数が変わらないことを検査する",
     #   "引数": [],
