@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-game-player:experience-prototype:1",
+  "title": "AI Game Player Experience Prototype v1",
+  "description": "類似Experienceをまとめたprototype（Issue #799）。元の経験と同一ではなく、代表と分布を表す。項目間の大小（distance_summaryのmean<=max、first_seen_ms<=last_seen_ms）はvalidate_manifestが検査する。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prototype_schema_version",
+    "prototype_id",
+    "game_id",
+    "scene_id",
+    "schema_version",
+    "coordinate_space",
+    "privacy_class",
+    "artifact_type",
+    "state_key",
+    "representative_ref",
+    "member_count",
+    "member_digest_summary",
+    "feature_method",
+    "feature_version",
+    "distance_summary",
+    "outcome_histogram",
+    "failure_count",
+    "disagreement_count",
+    "value_summary",
+    "first_seen_ms",
+    "last_seen_ms",
+    "retained_outlier_refs",
+    "source_policy_version"
+  ],
+  "properties": {
+    "prototype_schema_version": {
+      "const": 1
+    },
+    "prototype_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "game_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coordinate_space": {
+      "type": "string",
+      "minLength": 1
+    },
+    "privacy_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state_key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "representative_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "member_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "member_digest_summary": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "feature_method": {
+      "enum": [
+        "dhash64",
+        "state-key"
+      ]
+    },
+    "feature_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "distance_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max",
+        "mean"
+      ],
+      "properties": {
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "outcome_histogram": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_effect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "failure_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "disagreement_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "value_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mean_score",
+        "known",
+        "unknown"
+      ],
+      "properties": {
+        "mean_score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "known": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "first_seen_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_seen_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "retained_outlier_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "source_policy_version": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

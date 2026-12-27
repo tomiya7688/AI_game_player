@@ -72,7 +72,7 @@ Privacy条件が文章だけだと、Provider・Recorder・Learningで保存や�
 
 - game directory配下: `history.json`（history）、`decision_trace.json`（trace）、`knowledge.json`（knowledge）、`execution_history.json`（history）、`action_safety.json`・`safety_guard.jsonl`・`fail_safe/`（safety_audit）、`session_events/*.sqlite3`（trace）、`light_adaptation/`配下のsnapshot・pending（knowledge）、Knowledge promotionの`reports/`・`state.json`（challenger_artifact）。
 - `data/config.json`・`data/shell_state.json`（app_config）、`user_data/output/log/ai_game_player.jsonl`（runtime_log）。
-- 呼出側がpathを渡すもの: UI認識・埋め込みmemory（ui_metadata）、EvaluationLog（model_output）、campaign/E2E event・runtime mode recorder（trace）、bundle self-check・worker診断（crash_diagnostic）、品質report（quality_report）。
+- 呼出側がpathを渡すもの: Experience圧縮のmanifest・`current.json`（trace、`manifests/`配下。`.publish.lock`はlock fileで非データ）、UI認識・埋め込みmemory（ui_metadata）、EvaluationLog（model_output）、campaign/E2E event・runtime mode recorder（trace）、bundle self-check・worker診断（crash_diagnostic）、品質report（quality_report）。
 - 基盤（classは呼出側で決まる）: Artifact Store（classは`artifact_types`で決まる）、原子的JSON書込み、lock file、Retention索引、journal移行marker。
 - frame画素・crop画像・録画を保存するコードはありません。
 
