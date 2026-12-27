@@ -52,6 +52,10 @@ class CountingBackend:
         return ExecutionResult(candidate.action_id, True, "live", "sent")
 
 
+# {
+#   "責務": "SelfCheckWiringTests: 実Pipelineを通るSelf-Check接続を確認する",
+#   "フィールド": []
+# }
 class SelfCheckWiringTests(unittest.TestCase):
     # {
     #   "責務": "live: 実Pipelineを実入力経路のまま代役backendで作る",
