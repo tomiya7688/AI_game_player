@@ -1,3 +1,8 @@
+## 2026-12-27 昇格Gateの共通契約を評価した設計書を追加（Issue #885、設計のみ）
+
+- #171の`ChampionRegistry`と#532の`KnowledgePromotionGate`は実装を統合せず、状態・理由の分類・差し戻し・鮮度・監査の契約を揃える方針にした。コードは未変更。
+- 無関係な却下で評価が無効になること、#532の差し戻しが往復すること、#171の基準を弱められることを実行して確認した。
+- [設計](design/issue-885-gate-contract.md)、[検証記録](verification/issue-885-gate-contract.md)。
 ## 2026-12-27 未知判定を実観測・判断文脈へLiveで接続した（Issue #497の一部）
 
 - `live_unknownness.py`の`LiveUnknownnessAdapter`を追加し、`DecisionPipeline`が判断の直後・Safetyより前に1 Frameあたり1回だけ観測する（既定で有効、`live_unknownness_enabled=False`で無効）。
