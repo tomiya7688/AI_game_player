@@ -1,6 +1,9 @@
 ## 2026-12-27 AIが送るキー・マウス入力に自己送信の印を付け、入力起源の分類関数を追加（Issue #557の一部）
 
 - `keybd_event`・`mouse_event`（緊急解放を含む）の`dwExtraInfo`に固定の印を付け、`input_origin.py`に物理・自己・他者注入・不明の分類と停止方針を追加した。分類を読む低レベルhook（#556）は未配線で、停止監視は`GetAsyncKeyState`のままのため、F12の拒否は解除していない。試験はfakeのみで、実機は未確認。[設計](design/issue-557-self-input-marker.md)。
+## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
+
+- `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
 ## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を直した（Issue #1169）
 
 - `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。
