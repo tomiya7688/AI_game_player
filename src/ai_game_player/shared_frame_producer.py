@@ -27,20 +27,26 @@ __all__ = [
 
 
 # {
-#   責務: [SharedFrameProducer: 1 capture backendを周期実行し、同じFramePacketをbounded subscriber queueへ配る]
-#   フィールド: [capture_source: 現在のframe取得backend, interval_seconds: capture完了後に待つcadence秒数, subscribers: delivery mode別にframeを受け取るconsumer集合, source_generation: source変更で増える世代]
-#   処理: [1: backendからframeを1回取得する, 2: producer内frame_idとsource世代を付与する, 3: queueを満たさないconsumerだけへ配り遅いconsumerを待たない]
+#   "責務": "1つのcapture backendを周期実行し、同じFramePacketを上限つきの購読queueへ配る",
+#   "フィールド": {"_capture_source": "現在のframe取得backend", "interval_seconds": "capture後の待ち秒数", "_subscribers": "配送先", "_source_generation": "source切替で増える世代", "_window_first_frame_id": "現在のsourceと解像度で有効な最初のframe_id", "_window_size": "直近に配ったframeの幅と高さ"}
 # }
 class SharedFrameProducer:
     # {
-    #   責務: [__init__: capture backend、周期、metrics、thread lifecycleを初期化する]
-    #   引数: [capture_source: ScreenFrameを同期取得するbackend, interval_seconds: 各capture後の待ち時間。小さい値ほどcapture cadenceが上がる]
-    #   戻り値: []
+    #   "責務": "capture backend・周期・計数・thread状態を初期化する",
+    #   "処理": ["引数を検査する", "計数と有効範囲を初期化する"],
+    #   "引数": {"capture_source": "ScreenFrameを同期取得するbackend", "interval_seconds": "各capture後の待ち秒数"},
+    #   "戻り値": []
     # }
-    def __init__(self, capture_source: FrameCapture, interval_seconds: float = 1 / 15) -> None:
+    def __init__(
+        self, capture_source: FrameCapture, interval_seconds: float = 1 / 15
+    ) -> None:
         if not callable(getattr(capture_source, "capture", None)):
             raise ValueError("capture_source must provide capture()")
-        if isinstance(interval_seconds, bool) or not isfinite(interval_seconds) or interval_seconds <= 0:
+        if (
+            isinstance(interval_seconds, bool)
+            or not isfinite(interval_seconds)
+            or interval_seconds <= 0
+        ):
             raise ValueError("interval_seconds must be finite and greater than zero")
         self._capture_source = capture_source
         self.interval_seconds = interval_seconds
@@ -57,6 +63,9 @@ class SharedFrameProducer:
         self._source_generation = 0
         self._last_frame_id = 0
         self._last_captured_at: float | None = None
+        #   理由: [source切替と解像度変更より前のframeを参照側が拒否できるよう、有効な最初のframe_idと直近の大きさを持つ]
+        self._window_first_frame_id = 1
+        self._window_size: tuple[int, int] | None = None
 
     # {
     #   責務: [metrics: capture threadの最新集計をimmutable snapshotで返す]
@@ -72,7 +81,25 @@ class SharedFrameProducer:
                 source_generation=self._source_generation,
                 last_frame_id=self._last_frame_id,
                 is_running=self._thread is not None and self._thread.is_alive(),
-                error_message=None if self._error is None else f"{type(self._error).__name__}: {self._error}",
+                error_message=None
+                if self._error is None
+                else f"{type(self._error).__name__}: {self._error}",
+            )
+
+    # {
+    #   "責務": "現在のsourceと解像度で有効なframeの範囲を返す",
+    #   "処理": ["停止要求後か終了後はNoneを返す", "世代と有効なframe_idの両端を返す"],
+    #   "引数": [],
+    #   "戻り値": {"tuple|None": "(source_generation, 最初の有効frame_id, 最後のframe_id)"}
+    # }
+    def live_frame_window(self) -> tuple[int, int, int] | None:
+        with self._lock:
+            if self._terminal or self._stop_event.is_set():
+                return None
+            return (
+                self._source_generation,
+                self._window_first_frame_id,
+                self._last_frame_id,
             )
 
     # {
@@ -87,7 +114,9 @@ class SharedFrameProducer:
     ) -> FrameSubscriber:
         with self._lock:
             if self._terminal or self._stop_event.is_set():
-                raise RuntimeError("Cannot subscribe after the frame producer has stopped or is stopping")
+                raise RuntimeError(
+                    "Cannot subscribe after the frame producer has stopped or is stopping"
+                )
             subscriber = FrameSubscriber(mode, max_pending, self._remove_subscriber)
             self._subscribers.add(subscriber)
             return subscriber
@@ -101,7 +130,9 @@ class SharedFrameProducer:
             if self._started or self._terminal:
                 raise RuntimeError("Frame producer can only be started once")
             self._started = True
-            self._thread = Thread(target=self._capture_loop, name="shared-frame-producer", daemon=True)
+            self._thread = Thread(
+                target=self._capture_loop, name="shared-frame-producer", daemon=True
+            )
             self._thread.start()
 
     # {
@@ -124,18 +155,22 @@ class SharedFrameProducer:
         return True
 
     # {
-    #   責務: [replace_source: backendを切り替え、旧sourceの未読frameを破棄して世代を進める]
-    #   引数: [capture_source: 切替後にcapture()を呼び出すbackend]
-    #   戻り値: [int: 切替後のsource_generation]
+    #   "責務": "backendを切り替え、旧sourceの未読frameを破棄して世代を進める",
+    #   "処理": ["backendと停止状態を確かめる", "世代と有効範囲の先頭を進める", "購読queueを空にする"],
+    #   "引数": {"capture_source": "切替後のbackend"},
+    #   "戻り値": {"int": "切替後のsource_generation"}
     # }
     def replace_source(self, capture_source: FrameCapture) -> int:
         if not callable(getattr(capture_source, "capture", None)):
             raise ValueError("capture_source must provide capture()")
         with self._lock:
             if self._terminal or self._stop_event.is_set():
-                raise RuntimeError("Cannot replace a source after the frame producer has stopped or is stopping")
+                raise RuntimeError(
+                    "Cannot replace a source after the frame producer has stopped or is stopping"
+                )
             self._capture_source = capture_source
             self._source_generation += 1
+            self._window_first_frame_id = self._last_frame_id + 1
             generation = self._source_generation
             #   理由: [source世代更新とqueue flushを同じproducer lock内で行い、source切替完了後に旧frameが再配送される競合を防ぐ]
             for subscriber in self._subscribers:
@@ -143,11 +178,14 @@ class SharedFrameProducer:
             return generation
 
     # {
-    #   責務: [_remove_subscriber: close済みconsumerを次回配送対象から外し、closeで破棄した数を記録する]
-    #   引数: [subscriber: 登録解除するFrameSubscriber, dropped_frames: close時にqueueから破棄したframe数]
-    #   戻り値: []
+    #   "責務": "close済みconsumerを配送対象から外し、closeで破棄した数を記録する",
+    #   "処理": ["lock内で購読集合から外す", "破棄数を加える"],
+    #   "引数": {"subscriber": "登録解除するFrameSubscriber", "dropped_frames": "close時にqueueから破棄したframe数"},
+    #   "戻り値": []
     # }
-    def _remove_subscriber(self, subscriber: FrameSubscriber, dropped_frames: int) -> None:
+    def _remove_subscriber(
+        self, subscriber: FrameSubscriber, dropped_frames: int
+    ) -> None:
         with self._lock:
             self._subscribers.discard(subscriber)
             self._dropped_frames += dropped_frames
@@ -181,9 +219,10 @@ class SharedFrameProducer:
         return subscribers
 
     # {
-    #   責務: [_capture_loop: cadenceごとにcaptureし、共通packetを各consumerへ配る]
-    #   処理: [capture failureまたはstop要求でthreadを終了し、source変更中に返った旧frameは配送しない]
-    #   戻り値: []
+    #   "責務": "周期ごとにcaptureし、共通のpacketを各購読へ配る",
+    #   "処理": ["captureの失敗か停止要求で終了する", "切替中に返った旧frameは配らない", "解像度が変われば有効範囲の先頭を進める"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def _capture_loop(self) -> None:
         error = None
@@ -205,7 +244,9 @@ class SharedFrameProducer:
                         or len(frame.bgra) != frame.width * frame.height * 4
                         or not isfinite(frame.captured_at)
                     ):
-                        raise ValueError("capture() returned an invalid BGRA frame or timestamp")
+                        raise ValueError(
+                            "capture() returned an invalid BGRA frame or timestamp"
+                        )
                 except Exception as capture_error:
                     with self._lock:
                         discard_error = (
@@ -244,6 +285,9 @@ class SharedFrameProducer:
                     else:
                         timestamp_error = None
                         self._last_captured_at = frame.captured_at
+                        if self._window_size != (frame.width, frame.height):
+                            self._window_size = (frame.width, frame.height)
+                            self._window_first_frame_id = frame_id
                         packet = FramePacket(frame_id, source_generation, frame)
                         for subscriber in self._subscribers:
                             published, dropped = subscriber._publish(packet)

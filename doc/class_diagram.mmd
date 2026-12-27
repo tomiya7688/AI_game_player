@@ -1569,6 +1569,34 @@ classDiagram
         +__init__()
         +preprocess()
     }
+    str <|-- FrameRefBackend
+    Enum <|-- FrameRefBackend
+    class FrameRefBackend {
+    }
+    Protocol <|-- LiveFrameSource
+    class LiveFrameSource {
+        +live_frame_window()
+    }
+    class FrameLease {
+        +ref()
+    }
+    class FrameRefMetrics {
+    }
+    class _Frame {
+    }
+    class FrameRefAdapter {
+        +__init__()
+        +acquire()
+        +resolve()
+        +release()
+        +close()
+        +metrics()
+        +_reject()
+        +_is_live()
+        +_sweep()
+        +_publish()
+        +_drop()
+    }
     Protocol <|-- FrameCapture
     class FrameCapture {
         +capture()
@@ -4077,6 +4105,7 @@ classDiagram
     class SharedFrameProducer {
         +__init__()
         +metrics()
+        +live_frame_window()
         +subscribe()
         +start()
         +stop()
