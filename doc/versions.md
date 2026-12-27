@@ -1,3 +1,11 @@
+## 2026-12-27 OCR fallbackを全体の最大confidenceではなく重要ROIごとの不足で判断できるようにした（Issue #500）
+
+- `OcrFusionPipeline` に任意の `roi_requirements`（`OcrRoiRequirement`: ROI・種別 text/numeric・期待文字列）を追加した。ROIを指定すると、ROIごとに閾値以上で条件を満たす要素があるかで fallback を判断する。無関係な高confidence文字があっても、重要ROIが不足していれば fallback する。
+- `OcrBatch.fallback_reasons`（`OcrFallbackReason`: roi_id・code・candidate_count）を既定値付きで追加した。code は missing・low_confidence・kind_mismatch・expected_missing、ROI未指定時は no_elements・max_confidence_below_threshold。
+- ROI未指定・空のROI列は従来の全体判定のままで、fallbackの判断結果は変わらない。
+- 試験 `tests/test_ocr_provider.py`（`OcrRoiFallbackTest`、11件、OCRはfakeのみ）。残件: 実OCRでの偽陽性・偽陰性・p95・最終Decisionへの影響の比較、時間・資源上限、呼出し元からのROI指定（実行時配線）、`FrameAnalyzer` の features・Trace への理由の載せ方。
+- 設計: `doc/design/issue-500-roi-ocr-fallback.md`、検証記録: `doc/verification/issue-500-roi-ocr-fallback.md`。
+
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 
 - `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。

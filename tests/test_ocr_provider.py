@@ -6,6 +6,7 @@ from ai_game_player.ocr_provider import (
     OcrFusionPipeline,
     OcrProviderConfig,
     OcrResult,
+    OcrRoiRequirement,
     RecognizerOcrProvider,
 )
 from ai_game_player.screen_capture import ScreenFrame
@@ -173,6 +174,157 @@ class OcrProviderTest(unittest.TestCase):
         provider = FakeProvider("fast", "small")
         with self.assertRaises(ValueError):
             OcrProviderConfig(provider, weight=1.1)
+
+
+class OcrRoiFallbackTest(unittest.TestCase):
+    """重要ROIごとの不足でfallbackを判断する試験（OCRエンジンはfakeのみ）。"""
+
+    # 無関係な見出し（高confidence、ROI外）と、スコア領域（ROI内）を含むFrame
+    UNRELATED = ("HOME MENU", (0, 0, 200, 20), 0.95)
+    SCORE_BOX = (5, 100, 80, 15)
+    SCORE_ROI = (0, 90, 120, 30)
+
+    def frame(self):
+        return ScreenFrame(200, 130, bytes(200 * 130 * 4))
+
+    def pipeline(self, primary_results, fallback_results=None, roi=None, error=None):
+        primary = FakeProvider("fast", "small", primary_results)
+        fallback = FakeProvider("strong", "large", fallback_results or [], error=error)
+        pipeline = OcrFusionPipeline(
+            [OcrProviderConfig(primary), OcrProviderConfig(fallback, fallback=True)],
+            fallback_threshold=0.55,
+            roi_requirements=roi,
+        )
+        return pipeline, fallback
+
+    def test_low_confidence_important_roi_triggers_fallback_despite_high_unrelated_text(
+        self,
+    ):
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED, ("SCORE 120", self.SCORE_BOX, 0.3)],
+            [("SCORE 120", self.SCORE_BOX, 0.9)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric")],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(fallback.calls, 1)
+        self.assertEqual(
+            [reason.to_dict() for reason in batch.fallback_reasons],
+            [{"roi_id": "score", "code": "low_confidence", "candidate_count": 1}],
+        )
+        score = next(e for e in batch.elements if e.text == "SCORE 120")
+        self.assertGreater(score.confidence, 0.9)
+
+    def test_without_roi_the_same_frame_keeps_global_max_behavior(self):
+        # 回帰: ROI未指定では、最大confidenceが閾値以上ならfallbackしない（既存挙動）
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED, ("SCORE 120", self.SCORE_BOX, 0.3)],
+            [("SCORE 120", self.SCORE_BOX, 0.9)],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertFalse(batch.fallback_used)
+        self.assertEqual(fallback.calls, 0)
+        self.assertEqual(batch.fallback_reasons, ())
+
+    def test_empty_roi_list_is_the_same_as_no_roi(self):
+        pipeline, fallback = self.pipeline([self.UNRELATED], roi=[])
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertFalse(batch.fallback_used)
+        self.assertEqual(fallback.calls, 0)
+
+    def test_satisfied_roi_skips_fallback(self):
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED, ("SCORE 120", self.SCORE_BOX, 0.9)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric")],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertFalse(batch.fallback_used)
+        self.assertEqual(fallback.calls, 0)
+        self.assertEqual(batch.fallback_reasons, ())
+
+    def test_numeric_roi_without_digits_reports_kind_mismatch(self):
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED, ("SCORE OK", self.SCORE_BOX, 0.9)],
+            [("SCORE 120", self.SCORE_BOX, 0.95)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric")],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(fallback.calls, 1)
+        self.assertEqual(batch.fallback_reasons[0].code, "kind_mismatch")
+
+    def test_expected_text_missing_reports_expected_missing(self):
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED, ("PAUSE", self.SCORE_BOX, 0.9)],
+            [("PAUSE", self.SCORE_BOX, 0.9)],
+            roi=[
+                OcrRoiRequirement(
+                    "menu", self.SCORE_ROI, "text", expected_text="GAME OVER"
+                )
+            ],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(batch.fallback_reasons[0].code, "expected_missing")
+        self.assertEqual(batch.fallback_reasons[0].roi_id, "menu")
+
+    def test_expected_text_matches_after_normalization(self):
+        pipeline, fallback = self.pipeline(
+            [("  game   over ", self.SCORE_BOX, 0.9)],
+            roi=[
+                OcrRoiRequirement(
+                    "menu", self.SCORE_ROI, "text", expected_text="GAME OVER"
+                )
+            ],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertFalse(batch.fallback_used)
+        self.assertEqual(fallback.calls, 0)
+
+    def test_roi_without_any_element_reports_missing(self):
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED],
+            [("SCORE 120", self.SCORE_BOX, 0.9)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric")],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(batch.fallback_reasons[0].code, "missing")
+        self.assertEqual(batch.fallback_reasons[0].candidate_count, 0)
+
+    def test_fallback_failure_keeps_reasons_and_error_status(self):
+        pipeline, fallback = self.pipeline(
+            [self.UNRELATED, ("SCORE 120", self.SCORE_BOX, 0.3)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric")],
+            error="strong model unavailable",
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(fallback.calls, 1)
+        self.assertEqual(batch.fallback_reasons[0].code, "low_confidence")
+        status = next(value for value in batch.statuses if value.provider == "strong")
+        self.assertEqual(status.state, "error")
+        self.assertIn("strong model unavailable", status.error)
+        # 主系の結果は失われず、要素として残る
+        self.assertTrue(any(e.text == "SCORE 120" for e in batch.elements))
+
+    def test_global_fallback_records_reason_when_no_roi(self):
+        pipeline, fallback = self.pipeline([("LOW", self.SCORE_BOX, 0.2)], [])
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(
+            batch.fallback_reasons[0].code, "max_confidence_below_threshold"
+        )
+
+    def test_invalid_roi_requirement_is_rejected(self):
+        with self.assertRaises(ValueError):
+            OcrRoiRequirement("", self.SCORE_ROI)
+        with self.assertRaises(ValueError):
+            OcrRoiRequirement("score", (0, 0, 0, 10))
+        with self.assertRaises(ValueError):
+            OcrRoiRequirement("score", self.SCORE_ROI, "image")
+        with self.assertRaises(ValueError):
+            OcrRoiRequirement("score", self.SCORE_ROI, "text", expected_text="  ")
 
 
 if __name__ == "__main__":

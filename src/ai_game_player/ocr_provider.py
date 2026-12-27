@@ -129,6 +129,65 @@ class OcrProviderStatus:
         return self.__dict__.copy()
 
 
+# {
+#   "責務": "fallbackを必要とした重要ROIの条件と理由を1件分表す",
+#   "フィールド": {
+#     "roi_id": "理由の対象ROIの識別子（全体判定の時は frame）",
+#     "code": "missing・low_confidence・kind_mismatch・expected_missing・max_confidence_below_threshold・no_elements のいずれか",
+#     "candidate_count": "ROIに重なった要素の数"
+#   }
+# }
+@dataclass(frozen=True)
+class OcrFallbackReason:
+    roi_id: str
+    code: str
+    candidate_count: int = 0
+
+    # {
+    #   "責務": "理由を検査用の辞書へ変換する",
+    #   "処理": "フィールドをそのまま辞書にする",
+    #   "引数": {},
+    #   "戻り値": "roi_id・code・candidate_countを持つ辞書"
+    # }
+    def to_dict(self) -> dict[str, Any]:
+        return self.__dict__.copy()
+
+
+# {
+#   "責務": "fallbackの判断対象となる重要ROIと、そこに期待する要素の条件を表す",
+#   "フィールド": {
+#     "roi_id": "ROIの識別子（空不可）",
+#     "bbox": "ROIの矩形（x, y, 幅, 高さ）。幅と高さは正の値",
+#     "kind": "text（文字）または numeric（数値。数字を含む要素が必要）",
+#     "expected_text": "ROIに必ず現れるべき文字列（任意。空白と大文字小文字を無視して比べる）"
+#   }
+# }
+@dataclass(frozen=True)
+class OcrRoiRequirement:
+    roi_id: str
+    bbox: tuple[int, int, int, int]
+    kind: str = "text"
+    expected_text: str | None = None
+
+    # {
+    #   "責務": "ROI条件の値が判定に使える形かを検査する",
+    #   "処理": ["識別子・矩形・種別・期待文字列を順に検査する", "不正な値は ValueError にする"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def __post_init__(self) -> None:
+        if not self.roi_id.strip():
+            raise ValueError("OCR ROI id must not be empty")
+        if len(self.bbox) != 4 or self.bbox[2] <= 0 or self.bbox[3] <= 0:
+            raise ValueError(
+                "OCR ROI bbox must be (x, y, positive_width, positive_height)"
+            )
+        if self.kind not in ("text", "numeric"):
+            raise ValueError("OCR ROI kind must be 'text' or 'numeric'")
+        if self.expected_text is not None and not self.expected_text.strip():
+            raise ValueError("OCR ROI expected text must not be blank")
+
+
 @dataclass(frozen=True)
 class OcrBatch:
     frame_id: str
@@ -136,6 +195,8 @@ class OcrBatch:
     elements: tuple[DetectedElement, ...]
     statuses: tuple[OcrProviderStatus, ...]
     fallback_used: bool
+    # fallbackの判定理由。ROIを指定しない時は全体判定の理由が入る（既定は空）
+    fallback_reasons: tuple[OcrFallbackReason, ...] = ()
 
     def to_candidate_dicts(self) -> list[dict[str, Any]]:
         values = []
@@ -170,12 +231,25 @@ class OcrBatch:
 class OcrFusionPipeline:
     """Runs interchangeable OCR providers and fuses agreeing spatial/text evidence."""
 
+    # {
+    #   "責務": "OCR提供元・閾値・重要ROIを受け取り、融合の判定条件を固定する",
+    #   "処理": ["閾値・IoU・時間窓の範囲を検査する", "重要ROIが空なら全体判定（既存挙動）にする"],
+    #   "引数": {
+    #     "providers": "実行するOCR提供元の設定列",
+    #     "fallback_threshold": "この値未満の要素をfallback判断の不足とみなす（0から1）",
+    #     "iou_threshold": "同じ要素とみなす重なり率（0から1）",
+    #     "temporal_window": "時間支持に使う直近Frame数（1以上）",
+    #     "roi_requirements": "fallbackを判断する重要ROIの列（任意。Noneなら全体判定）"
+    #   },
+    #   "戻り値": []
+    # }
     def __init__(
         self,
         providers: list[OcrProviderConfig],
         fallback_threshold: float = 0.55,
         iou_threshold: float = 0.4,
         temporal_window: int = 3,
+        roi_requirements: list[OcrRoiRequirement] | None = None,
     ) -> None:
         if not 0 <= fallback_threshold <= 1:
             raise ValueError("fallback threshold must be between 0 and 1")
@@ -186,6 +260,10 @@ class OcrFusionPipeline:
         self.providers = list(providers)
         self.fallback_threshold = fallback_threshold
         self.iou_threshold = iou_threshold
+        # 空のROI列は「ROI指定なし」と同じ全体判定にする（既存呼出しの挙動を変えない）
+        self.roi_requirements: tuple[OcrRoiRequirement, ...] = tuple(
+            roi_requirements or ()
+        )
         self._history: deque[tuple[OcrResult, ...]] = deque(
             maxlen=temporal_window - 1 if temporal_window > 1 else 0
         )
@@ -226,7 +304,8 @@ class OcrFusionPipeline:
         fallback = [config for config in self.providers if config.fallback]
         primary_results, statuses = self._run(primary, frame, resolved_frame_id)
         elements = self._fuse(primary_results)
-        fallback_used = bool(fallback) and self._needs_fallback(elements)
+        reasons = self._fallback_reasons(elements)
+        fallback_used = bool(fallback) and bool(reasons)
         all_results = list(primary_results)
         if fallback_used:
             fallback_results, fallback_statuses = self._run(
@@ -243,6 +322,7 @@ class OcrFusionPipeline:
             tuple(elements),
             tuple(statuses),
             fallback_used,
+            tuple(reasons),
         )
 
     # {
@@ -328,11 +408,112 @@ class OcrFusionPipeline:
             for config in configs
         ]
 
-    def _needs_fallback(self, elements: list[DetectedElement]) -> bool:
-        return (
-            not elements
-            or max(element.confidence for element in elements) < self.fallback_threshold
-        )
+    # {
+    #   "責務": "fallbackを必要とする理由を、ROIの指定の有無で決める",
+    #   "処理": [
+    #     "ROI未指定なら、要素が無い・全要素の最大confidenceが閾値未満の時に全体の理由を1件返す（既存判定と同じ）",
+    #     "ROI指定ありなら、_roi_fallback_reasonsで不足したROIの理由を返す"
+    #   ],
+    #   "引数": {"elements": "主系の融合後の要素列"},
+    #   "戻り値": "OcrFallbackReasonの列（空ならfallback不要）"
+    # }
+    def _fallback_reasons(
+        self, elements: list[DetectedElement]
+    ) -> list[OcrFallbackReason]:
+        if self.roi_requirements:
+            return self._roi_fallback_reasons(elements)
+        if not elements:
+            return [OcrFallbackReason("frame", "no_elements", 0)]
+        if max(element.confidence for element in elements) < self.fallback_threshold:
+            return [
+                OcrFallbackReason(
+                    "frame", "max_confidence_below_threshold", len(elements)
+                )
+            ]
+        return []
+
+    # {
+    #   "責務": "重要ROIごとに、閾値以上で条件を満たす要素が揃っているかを判定し、不足を理由として返す",
+    #   "処理": [
+    #     "ROIと重なり率50%以上の要素を候補にする",
+    #     "候補の中に条件を満たす要素が1つも無ければ、候補の状態から理由コードを決める",
+    #     "条件を満たす要素があればそのROIは不足なし"
+    #   ],
+    #   "引数": {"elements": "主系の融合後の要素列"},
+    #   "戻り値": "不足したROIごとのOcrFallbackReasonの列"
+    # }
+    def _roi_fallback_reasons(
+        self, elements: list[DetectedElement]
+    ) -> list[OcrFallbackReason]:
+        reasons: list[OcrFallbackReason] = []
+        for roi in self.roi_requirements:
+            candidates = [
+                element for element in elements if self._covers(roi.bbox, element.bbox)
+            ]
+            if any(self._satisfies(roi, element) for element in candidates):
+                continue
+            # 閾値以上の候補の状態で理由を分ける（低confidenceのみなら low_confidence）
+            strong = [
+                element
+                for element in candidates
+                if element.confidence >= self.fallback_threshold
+            ]
+            if not candidates:
+                code = "missing"
+            elif not strong:
+                code = "low_confidence"
+            elif roi.kind == "numeric" and not any(
+                self._has_digit(element.text) for element in strong
+            ):
+                code = "kind_mismatch"
+            else:
+                code = "expected_missing"
+            reasons.append(OcrFallbackReason(roi.roi_id, code, len(candidates)))
+        return reasons
+
+    # {
+    #   "責務": "1つの要素が重要ROIの条件（閾値・種別・期待文字列）を満たすかを判定する",
+    #   "処理": "confidence・数値種別・期待文字列の3条件をすべて確認する",
+    #   "引数": {"roi": "判定対象のROI条件", "element": "ROIに重なる要素"},
+    #   "戻り値": "3条件をすべて満たせばTrue"
+    # }
+    def _satisfies(self, roi: OcrRoiRequirement, element: DetectedElement) -> bool:
+        if element.confidence < self.fallback_threshold:
+            return False
+        if roi.kind == "numeric" and not self._has_digit(element.text):
+            return False
+        if roi.expected_text is not None and self._normalize(
+            element.text or ""
+        ) != self._normalize(roi.expected_text):
+            return False
+        return True
+
+    # {
+    #   "責務": "要素の矩形がROIにどれだけ含まれるかを判定する",
+    #   "処理": "要素の面積に対する交差面積の割合が0.5以上かを返す",
+    #   "引数": {"roi": "ROIの矩形（x, y, 幅, 高さ）", "element": "要素の矩形（x, y, 幅, 高さ）"},
+    #   "戻り値": "要素の半分以上がROIに含まれればTrue"
+    # }
+    def _covers(
+        self,
+        roi: tuple[int, int, int, int],
+        element: tuple[int, int, int, int],
+    ) -> bool:
+        roi_x, roi_y, roi_width, roi_height = roi
+        x, y, width, height = element
+        overlap_width = max(0, min(roi_x + roi_width, x + width) - max(roi_x, x))
+        overlap_height = max(0, min(roi_y + roi_height, y + height) - max(roi_y, y))
+        area = width * height
+        return area > 0 and overlap_width * overlap_height * 2 >= area
+
+    # {
+    #   "責務": "文字列に数字が1文字以上含まれるかを判定する",
+    #   "処理": "各文字のisdigitを調べる",
+    #   "引数": {"text": "判定する文字列（Noneは空として扱う）"},
+    #   "戻り値": "数字を1文字以上含めばTrue"
+    # }
+    def _has_digit(self, text: str | None) -> bool:
+        return any(character.isdigit() for character in text or "")
 
     def _fuse(self, results: list[OcrResult]) -> list[DetectedElement]:
         groups: list[list[OcrResult]] = []
