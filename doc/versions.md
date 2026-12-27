@@ -1,3 +1,7 @@
+## 2026-12-28 実装状況の正本を現在のmainへ合わせた（Issue #953の運用）
+
+- `doc/guide/implementation_status.md`の確認日と基準を`3f5487c2`へ更新し、基準以降に変わった接続状況（未知判定、Self-Check、危険操作の判定、Providerの選択、未接続の新しい部品）を反映した。根拠は`src`内の呼び出しの調査と各設計書で、実機は確認していない。上限と検査は変えていない。
+
 ## 2026-12-27 未知判定を実観測・判断文脈へLiveで接続した（Issue #497の一部）
 
 - `live_unknownness.py`の`LiveUnknownnessAdapter`を追加し、`DecisionPipeline`が判断の直後・Safetyより前に1 Frameあたり1回だけ観測する（既定で有効、`live_unknownness_enabled=False`で無効）。
