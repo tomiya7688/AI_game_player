@@ -17,6 +17,20 @@ from ai_game_player.ui_recognition import (
 # }
 
 
+# {
+#   "責務": "指定した位置に明るい矩形を置いた、決定的な合成画面を作る。",
+#   "処理": ["背景を塗り、bbox内を明るい色で塗る"],
+#   "引数": {
+#     "width": "画面の幅",
+#     "height": "画面の高さ",
+#     "bbox": "明るく塗る矩形（左、上、幅、高さ）",
+#     "value": "矩形の輝度",
+#     "background": "背景の輝度"
+#   },
+#   "戻り値": {
+#     "ScreenFrame": "合成画面"
+#   }
+# }
 def make_frame(width=20, height=12, bbox=(4, 3, 8, 4), value=255, background=0):
     pixels = bytearray(
         bytes((background, background, background, 255)) * (width * height)
@@ -29,10 +43,25 @@ def make_frame(width=20, height=12, bbox=(4, 3, 8, 4), value=255, background=0):
     return ScreenFrame(width, height, bytes(pixels))
 
 
+# {
+#   "責務": "試験用の検出要素（button）を作る。",
+#   "処理": ["固定の信頼度と文字で要素を作る"],
+#   "引数": {
+#     "bbox": "要素の位置（画素単位）",
+#     "text": "要素の文字"
+#   },
+#   "戻り値": {
+#     "DetectedElement": "試験用の要素"
+#   }
+# }
 def element(bbox=(4, 3, 8, 4), text="START"):
     return DetectedElement("e", "button", bbox, "generic", 0.95, text)
 
 
+# {
+#   "責務": "UI記憶の位置再照合と横断昇格の安全条件を、反例を含めて検証する。",
+#   "処理": ["位置変化・曖昧な画面・未知ゲーム・同輝度の別操作・否定例・旧データを個別に試験する"]
+# }
 class UiMemorySafetyTest(unittest.TestCase):
     def test_moved_ui_is_redetected_near_saved_position(self):
         with tempfile.TemporaryDirectory() as directory:
