@@ -736,6 +736,7 @@ class UiRecognitionMemory:
     #   "責務": "サンプル群を画面と照合し、指紋の類似度が閾値以上の要素を作る。",
     #   "処理": [
     #     "各サンプルの位置を画面に合わせる",
+    #     "同じ保存位置と指紋の照合は1回の呼び出し内で再利用する",
     #     "指紋の類似度を計算する",
     #     "閾値以上なら要素を作る"
     #   ],
@@ -757,9 +758,19 @@ class UiRecognitionMemory:
         source: str,
     ) -> list[DetectedElement]:
         result: list[DetectedElement] = []
+        # 操作のたびに同じUIが記録されるため、同じ画素領域と指紋の探索は繰り返さない
+        matches: dict[
+            tuple[tuple[int, int, int, int], str],
+            tuple[tuple[int, int, int, int], float] | None,
+        ] = {}
         for sample in samples:
             saved = self._denormalize_bbox(frame, sample.bbox_norm)
-            match = self._best_match(frame, saved, sample.visual_id, threshold)
+            key = (saved, sample.visual_id)
+            if key not in matches:
+                matches[key] = self._best_match(
+                    frame, saved, sample.visual_id, threshold
+                )
+            match = matches[key]
             if match is None:
                 continue
             bbox, similarity = match
@@ -779,8 +790,10 @@ class UiRecognitionMemory:
     #   "責務": "保存位置の近傍を探索し、指紋が最も近い位置を1つ確定する。曖昧なら確定しない。",
     #   "処理": [
     #     "保存bboxの周囲（幅・高さの25%）を一辺の1/4刻みで候補にする",
-    #     "各候補の指紋と参照指紋の類似度を求め、最大の候補を選ぶ",
-    #     "最大が閾値未満なら確定しない",
+    #     "参照指紋を整数列にし、閾値を満たせる輝度差の合計の上限を求める",
+    #     "各候補の輝度差を足し、上限を超えた時点でその候補を捨てる",
+    #     "残った候補の類似度を求め、最大の候補を選ぶ",
+    #     "閾値以上の候補が無ければ確定しない",
     #     "重ならない別位置に、最大と0.01以内の閾値以上の候補があれば曖昧として確定しない"
     #   ],
     #   "引数": {
@@ -807,6 +820,18 @@ class UiRecognitionMemory:
         step = max(1, min(width, height) // 8)
         offsets_x = sorted(set(range(-margin_x, margin_x + 1, step)) | {0})
         offsets_y = sorted(set(range(-margin_y, margin_y + 1, step)) | {0})
+        cells = self.fingerprint_grid * self.fingerprint_grid
+        comparable = len(visual_id) == cells
+        reference = [int(digit, 16) for digit in visual_id] if comparable else []
+        # 上限は_similarityと同じ式で決め、境界の丸め誤差で判定が変わらないようにする
+        limit = -1
+        if comparable:
+            for distance in range(15 * cells + 1):
+                if 1.0 - distance / (15 * cells) < threshold:
+                    break
+                limit = distance
+        points: dict[tuple[int, int], list[tuple[int, int]]] = {}
+        # 閾値未満の候補は、確定・中心化・曖昧判定のどれにも使わないので保持しない
         candidates: dict[tuple[int, int, int, int], float] = {}
         for dy in offsets_y:
             for dx in offsets_x:
@@ -815,12 +840,22 @@ class UiRecognitionMemory:
                 )
                 if candidate in candidates:
                     continue
-                candidates[candidate] = self._similarity(
-                    visual_id, self._fingerprint(frame, candidate)
+                if not comparable:
+                    # 格子数が違う指紋は類似度0として扱う（_similarityと同じ）
+                    if threshold <= 0.0:
+                        candidates[candidate] = 0.0
+                    continue
+                size = candidate[2:]
+                if size not in points:
+                    points[size] = self._sample_points(*size)
+                distance = self._distance_within(
+                    frame, candidate, points[size], reference, limit
                 )
-        best_similarity = max(candidates.values())
-        if best_similarity < threshold:
+                if distance is not None:
+                    candidates[candidate] = 1.0 - distance / (15 * cells)
+        if not candidates:
             return None
+        best_similarity = max(candidates.values())
         # 指紋の解像度（格子の間隔）内では同点の位置が並ぶため、最大の並びの中心を採る
         plateau = [
             candidate
@@ -866,6 +901,71 @@ class UiRecognitionMemory:
         left = floor(sum(item[0] for item in plateau) / count + 0.5)
         top = floor(sum(item[1] for item in plateau) / count + 0.5)
         return left, top, plateau[0][2], plateau[0][3]
+
+    # {
+    #   "責務": "指紋の各区画で読む画素の、bbox左上からの位置を返す。",
+    #   "処理": ["区画の中心を_fingerprintと同じ整数式で求め、同じ順に並べる"],
+    #   "引数": {
+    #     "width": "bboxの幅",
+    #     "height": "bboxの高さ"
+    #   },
+    #   "戻り値": {
+    #     "list[tuple[int, int]]": "（横, 縦）の位置の列"
+    #   }
+    # }
+    def _sample_points(self, width: int, height: int) -> list[tuple[int, int]]:
+        cells = 2 * self.fingerprint_grid
+        return [
+            (
+                ((2 * grid_x + 1) * width) // cells,
+                ((2 * grid_y + 1) * height) // cells,
+            )
+            for grid_y in range(self.fingerprint_grid)
+            for grid_x in range(self.fingerprint_grid)
+        ]
+
+    # {
+    #   "責務": "候補と参照指紋の輝度差の合計を求め、上限を超えたら打ち切る。",
+    #   "処理": [
+    #     "区画ごとに画素の輝度を16段階にし、参照との差を足す",
+    #     "合計が上限を超えた時点で終える"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面",
+    #     "bbox": "画面内に収めた候補の位置",
+    #     "points": "_sample_pointsが返した画素の位置",
+    #     "reference": "参照指紋の整数列",
+    #     "limit": "許す輝度差の合計の上限"
+    #   },
+    #   "戻り値": {
+    #     "int | None": "輝度差の合計。上限を超える場合はNone"
+    #   }
+    # }
+    def _distance_within(
+        self,
+        frame: ScreenFrame,
+        bbox: tuple[int, int, int, int],
+        points: list[tuple[int, int]],
+        reference: list[int],
+        limit: int,
+    ) -> int | None:
+        if limit < 0:
+            return None
+        left, top = bbox[0], bbox[1]
+        pixels = frame.bgra
+        stride = frame.width
+        distance = 0
+        for (x, y), expected in zip(points, reference):
+            offset = ((top + y) * stride + left + x) * 4
+            brightness = (
+                pixels[offset + 2] * 299
+                + pixels[offset + 1] * 587
+                + pixels[offset] * 114
+            ) // 1000
+            distance += abs(expected - (brightness >> 4))
+            if distance > limit:
+                return None
+        return distance
 
     def _fingerprint(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> str:
         left, top, width, height = self._clamp_bbox(frame, bbox)
