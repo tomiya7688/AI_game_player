@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 147 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 148 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (147)"]
+    group_misc_top["(その他の直下) (148)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -144,7 +144,7 @@ flowchart LR
     group_pfx_planning -->|1| group_pfx_planner
     group_pfx_retention -->|4| group_misc_top
     group_pfx_retention -->|3| group_pfx_artifact
-    group_pkg_runtime -->|25| group_misc_top
+    group_pkg_runtime -->|26| group_misc_top
     group_pkg_runtime -->|4| group_pfx_artifact
     group_pkg_runtime -->|2| group_pfx_decision
     group_pkg_runtime -->|2| group_pfx_evaluation
@@ -392,7 +392,7 @@ flowchart LR
 | [`runtime.manifest`](../src/ai_game_player/runtime/manifest.py) | `FeatureLifecycle`, `CapabilityManifest`, `CapabilityManifestRegistry` | (責務コメントなし) | 2: `runtime`, `runtime.contracts` | 4: `embedding_retrieval`, `runtime`, `runtime.composition`, `runtime.provider_selection` |
 | [`runtime.native`](../src/ai_game_player/runtime/native.py) | `NativeStatus`, `NativeBatchKind`, `NativeLoadStatus` | C ABIから受け取るWindows Graphics Capture frame metadataを表す | 6: `bright_region_detector`, `frame_preprocessor`, `models`, `runtime`, `runtime.contracts` 他1 | 5: `bundle_self_check`, `observation_service`, `runtime`, `runtime.frame_preprocess_selection`, `screen_capture` |
 | [`runtime.pipeline_resource_trace`](../src/ai_game_player/runtime/pipeline_resource_trace.py) | `PipelineResourceTrace` | Route session resource traces to the pipeline log or journal. | - | 1: `runtime.session_composition` |
-| [`runtime.provider_selection`](../src/ai_game_player/runtime/provider_selection.py) | `DecisionProviderEntry`, `ProviderResolution`, `ProviderUnavailableError` | Capability-aware selection of the decision provider for one session (Issue #498). | 5: `provider`, `runtime`, `runtime.composition`, `runtime.manifest`, `runtime_log` | 1: `runtime.session_composition` |
+| [`runtime.provider_selection`](../src/ai_game_player/runtime/provider_selection.py) | `DecisionProviderEntry`, `ProviderResolution`, `ProviderUnavailableError` | Capability-aware selection of the decision provider for one session (Issue #498). | 6: `provider`, `remote_transmission`, `runtime`, `runtime.composition`, `runtime.manifest` 他1 | 1: `runtime.session_composition` |
 | [`runtime.registry`](../src/ai_game_player/runtime/registry.py) | `RuntimeRegistry` | (責務コメントなし) | 2: `runtime`, `runtime.contracts` | 1: `runtime` |
 | [`runtime.resource_lifecycle`](../src/ai_game_player/runtime/resource_lifecycle.py) | `ResourceScope`, `ResourceState`, `ResourceLifecycleError` | resourceの所有範囲を表す固定語彙 | - | 1: `runtime.session_composition` |
 | [`runtime.resource_probes`](../src/ai_game_player/runtime/resource_probes.py) | `Support`, `_MemCounters`, `_ProcessEntry` | 観測側processの優先度を下げ, 観測対象へ負荷を掛けない | - | - |
@@ -502,11 +502,11 @@ flowchart LR
 | [`condition_list_evaluator`](../src/ai_game_player/condition_list_evaluator.py) | `SessionSignals`, `RuleState`, `ConditionState` | Session終了・再起動条件のlistを、信号と前回の状態から評価する純粋な関数。 | 1: `condition_list_model` | - |
 | [`condition_list_model`](../src/ai_game_player/condition_list_model.py) | `ConditionAction`, `ConditionKind`, `MatchResult` | Session終了・再起動条件のversioned listを表す型と、読込時の検証。 | - | 4: `condition_list_evaluator`, `screen_condition_model`, `session_transition_executor`, `session_transition_model` |
 | [`config`](../src/ai_game_player/config.py) | `AppConfig`, `ConfigStore` | 判断・実行設定と永続化可能なcapture regionを保持する | 1: `capture_region` | 2: `app`, `application_workflow` |
-| [`consent_store`](../src/ai_game_player/consent_store.py) | `ConsentStore` | 送信同意の最小実装（#226 の最小部分）。区分 x 宛先 の組ごとに同意を持つ。 | - | 1: `judge_fallback` |
+| [`consent_store`](../src/ai_game_player/consent_store.py) | `ConsentStore` | 送信同意の最小実装（#226 の最小部分）。区分 x 宛先 の組ごとに同意を持つ。 | - | 2: `judge_fallback`, `remote_transmission` |
 | [`cross_process_lock`](../src/ai_game_player/cross_process_lock.py) | - | (責務コメントなし) | - | 7: `challenger_promotion`, `experience_compaction`, `fail_safe_runtime`, `knowledge_promotion`, `knowledge_snapshot_store` 他2 |
 | [`cursor_trajectory`](../src/ai_game_player/cursor_trajectory.py) | - | マウス移動の段階から、時刻つきの整数座標の列を作る（Issue #390）。 | 2: `input_motion_profile`, `spd_motion` | 2: `app`, `windows_input` |
 | [`data_class_policy`](../src/ai_game_player/data_class_policy.py) | `DataClassPolicyError`, `DataClassPolicy` | data class policyが契約外で、保存・送信判断に使えないことを通知する | - | 2: `data_inventory`, `external_agent_registration` |
-| [`data_inventory`](../src/ai_game_player/data_inventory.py) | `DataInventoryError`, `DataInventory` | data inventoryが契約外、または問合せ対象が未登録であることを通知する | 2: `bounded_file`, `data_class_policy` | 2: `orphan_reconciler`, `runtime.session_composition` |
+| [`data_inventory`](../src/ai_game_player/data_inventory.py) | `DataInventoryError`, `DataInventory` | data inventoryが契約外、または問合せ対象が未登録であることを通知する | 2: `bounded_file`, `data_class_policy` | 4: `judge_fallback`, `orphan_reconciler`, `remote_transmission`, `runtime.session_composition` |
 | [`deferred_trace_append`](../src/ai_game_player/deferred_trace_append.py) | `DeferredTraceAppend` | 計画準備後に追記された実行auditを失わず判断traceを公開する | - | 2: `decision_context`, `engine` |
 | [`e2e_runner`](../src/ai_game_player/e2e_runner.py) | - | 操作・観測・完了確認を繰り返し、停止理由と実入力の有無をJSONLへ記録する | 5: `loop_guard`, `models`, `no_allowed_candidates_error`, `pipeline`, `run_control` | - |
 | [`effect_comparator`](../src/ai_game_player/effect_comparator.py) | `Truth`, `EffectStatus`, `PredicateResult` | 操作前に固定した予測と、操作後の意味付き差分を6状態の決定表で比べる。 | 5: `change_snapshot`, `execution_receipt`, `expected_effect`, `localized_change`, `semantic_change` | - |
@@ -542,7 +542,7 @@ flowchart LR
 | [`input_motion_profile`](../src/ai_game_player/input_motion_profile.py) | `Easing`, `PathStyle`, `MouseMotionProfile` | Player Input Motion Profile（操作感の時間設定）と、意味Actionの入力時間列への展開（Issue #389）。 | 3: `key_timing`, `models`, `spd_motion` | 2: `cursor_trajectory`, `windows_input` |
 | [`input_origin`](../src/ai_game_player/input_origin.py) | `InputOrigin`, `SentKeyRecord` | 自己送信入力の印と、キーボードイベントの入力起源の分類（Issue #557）。 | - | 2: `fail_safe_runtime`, `windows_input` |
 | [`journal_adapters`](../src/ai_game_player/journal_adapters.py) | `StagedJournalAppend`, `LegacyEventAdapter` | 旧JSON storeの公開時点を保ちながらSession Journal appendを遅延する | 1: `event_journal` | 7: `action_safety`, `decision_context`, `engine`, `execution_history`, `history` 他2 |
-| [`judge_fallback`](../src/ai_game_player/judge_fallback.py) | `StageCall`, `JudgeStageResult`, `JudgeFallbackRequest` | 判断機のフォールバック連鎖（Claude CLI -> BazaarLink -> 降格）。 | 5: `bazaarlink_provider`, `bazaarlink_settings`, `consent_store`, `external_agent_registration`, `models` | - |
+| [`judge_fallback`](../src/ai_game_player/judge_fallback.py) | `StageCall`, `JudgeStageResult`, `JudgeFallbackRequest` | 判断機のフォールバック連鎖（Claude CLI -> BazaarLink -> 降格）。 | 7: `bazaarlink_provider`, `bazaarlink_settings`, `consent_store`, `data_inventory`, `external_agent_registration` 他2 | - |
 | [`judge_layer`](../src/ai_game_player/judge_layer.py) | `JudgeLayer`, `SyncMode`, `GameProfile` | (責務コメントなし) | - | 3: `feasibility`, `improvement_path`, `perception_stage` |
 | [`key_timing`](../src/ai_game_player/key_timing.py) | `KeyTimingProfile`, `KeyPlan` | キー操作（tap・hold・chord・repeat）の時間の上限と実行計画（Issue #391）。 | 1: `spd_motion` | 2: `input_motion_profile`, `windows_input` |
 | [`known_ui_cascade`](../src/ai_game_player/known_ui_cascade.py) | `CascadeStage`, `UiCascadeReference`, `UiCascadeDecision` | (責務コメントなし) | 2: `perceptual_hasher`, `screen_capture` | - |
@@ -577,11 +577,12 @@ flowchart LR
 | [`pressure_classifier`](../src/ai_game_player/pressure_classifier.py) | `WorkKind`, `ReasonCode`, `SampleStatus` | 資源の圧迫を反映した負荷分類（LIGHT・MODERATE・HEAVY・BLOCKED）とadmission（Issue #545）。 | 2: `knowledge_scope`, `resource_budget` | - |
 | [`prior_compiler`](../src/ai_game_player/prior_compiler.py) | `PriorRejectionCode`, `PriorAdoption`, `PriorRejection` | マクロ判断の応答を検証し、合格なら StrategicPrior を作る PriorCompiler と理由コード。 | 3: `candidate_category`, `knowledge_scope`, `strategic_prior` | - |
 | [`prior_holder`](../src/ai_game_player/prior_holder.py) | `PriorHolder` | 有効な StrategicPrior を最大1件だけ持ち、Knowledge投影の入力として渡す保持器。 | 1: `strategic_prior` | 2: `light_session`, `runtime.session_composition` |
-| [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 5: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
+| [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
 | [`recovery_controller`](../src/ai_game_player/recovery_controller.py) | `_RecoveryEpisode`, `RecoveryController` | 1つのSelf-Check異常に対するRecoveryの進行をController内部で保持する | 2: `recovery_models`, `self_check_models` | 1: `recovery_session_adapter` |
 | [`recovery_models`](../src/ai_game_player/recovery_models.py) | `RecoveryAction`, `RecoveryState`, `RecoveryReason` | Recovery Controllerが呼出側へ要求する次の行動を表す | - | 3: `pipeline`, `recovery_controller`, `recovery_session_adapter` |
 | [`recovery_session_adapter`](../src/ai_game_player/recovery_session_adapter.py) | `RecoveryJournal`, `RecoverySessionAdapter` | Recovery記録に必要なEvent Journalのappend契約を表す | 3: `recovery_controller`, `recovery_models`, `self_check_models` | 1: `pipeline` |
 | [`region_detector`](../src/ai_game_player/region_detector.py) | `ConfiguredRegionDetector` | (責務コメントなし) | 1: `models` | - |
+| [`remote_transmission`](../src/ai_game_player/remote_transmission.py) | `RemoteTransmissionDenied`, `RemoteTransmissionGate` | 端末外への送信を、送信直前にCore側で検査する関門（Issue #226）。 | 2: `consent_store`, `data_inventory` | 3: `judge_fallback`, `provider`, `runtime.provider_selection` |
 | [`replay_reservoir`](../src/ai_game_player/replay_reservoir.py) | `ReplayReservoirError`, `ReplayReservoirPolicy`, `ReservoirCandidate` | 固定容量のReplay Reservoirを、保存価値・下限・上限・bytesから決定論的に選ぶ（Issue #796）。 | 1: `retention_value` | 1: `experience_compaction` |
 | [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 版付きResourceBudgetと、Auto・Lightweight・Balanced・Performance Presetの解決契約（Issue #544）。 | 2: `atomic_json`, `knowledge_scope` | 1: `pressure_classifier` |
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |

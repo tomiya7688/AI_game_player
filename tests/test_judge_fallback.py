@@ -154,12 +154,13 @@ def build(
     return chain, net, claude, registry
 
 
-BOTH = [
-    {"data_class": CLS, "destination": "claude_cli"},
-    {"data_class": CLS, "destination": HOST},
+# decision_contextが内包し得る区分まで、宛先ごとに同意する（#226）
+ONLY_CLAUDE = [
+    {"data_class": name, "destination": "claude_cli"}
+    for name in sorted(INVENTORY.effective_classes((CLS,)))
 ]
-ONLY_CLAUDE = BOTH[:1]
-ONLY_BAZAAR = BOTH[1:]
+ONLY_BAZAAR = [{**grant, "destination": HOST} for grant in ONLY_CLAUDE]
+BOTH = ONLY_CLAUDE + ONLY_BAZAAR
 
 
 # {
@@ -375,18 +376,20 @@ class JudgeFallbackChainTest(unittest.TestCase):
         self.assertEqual(len(net2.calls), 0)
 
     def test_judge_only_narrows_never_widens(self):
-        # 同意は decision_context だけ。判断機が history も送りたがっても、送らない
+        # 同意は decision_context だけ。判断機が model_output も送りたがっても、送らない
         chain, net, claude, _ = build(grants=ONLY_BAZAAR, claude_enabled=False)
-        outcome = chain.run(req(net, wanted=(CLS, "history"), extra=("history",)))
+        outcome = chain.run(
+            req(net, wanted=(CLS, "model_output"), extra=("model_output",))
+        )
         self.assertEqual(outcome.final_stage, "bazaarlink")
         sent = json.loads(net.calls[0][2])["messages"][0]["content"]
-        self.assertNotIn("history", json.loads(sent)["summary"])
+        self.assertNotIn("model_output", json.loads(sent)["summary"])
         # 同意はあるが、判断機が希望しない区分は送らない（絞るだけ）
-        both_classes = BOTH + [{"data_class": "history", "destination": HOST}]
+        both_classes = BOTH + [{"data_class": "model_output", "destination": HOST}]
         chain, net, _, _ = build(grants=both_classes, claude_enabled=False)
-        chain.run(req(net, wanted=(CLS,), extra=("history",)))
+        chain.run(req(net, wanted=(CLS,), extra=("model_output",)))
         sent = json.loads(net.calls[0][2])["messages"][0]["content"]
-        self.assertNotIn("history", json.loads(sent)["summary"])
+        self.assertNotIn("model_output", json.loads(sent)["summary"])
 
     def test_billing_unconfirmed_means_no_call(self):
         net = FakeNet()

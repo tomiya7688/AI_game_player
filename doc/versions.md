@@ -1,3 +1,10 @@
+## 2026-12-28 端末外への送信をデータ区分と宛先の同意で強制（Issue #226の一部）
+
+- `remote_transmission.py`の`RemoteTransmissionGate`が、端末外のendpointへの`OllamaProvider`の送信直前に、実payloadを区分へ分類し、区分と宛先の組の同意を確認する。既定は送らない。knowledge（知識の抜粋）は外部宛てから除き、認証情報・未分類field・再試行での範囲拡大を拒否し、監査eventを出す。
+- 同意の組に`mode`（`allow`/`auto`）を追加した。`auto`は判断関数が可とした時だけで、判断側（賢者ミスク）の接続は未実装（未接続の間は拒否）。
+- 判断機の連鎖も、内包区分（`decision_context`ならOCR抜粋・画面要素・履歴）まで宛先の同意を要求する。以前の`decision_context`だけの同意では送らなくなる。
+- 利用者の設定は`config/remote_consent.json`と`python tools/remote_consent.py`。残件はResourceRefの区分検査（#447/#448）、LAN worker（#449）、監査の永続化とGUI。[設計](design/issue-226-remote-consent.md)。
+
 ## 2026-12-27 ローカルモデルのlifecycle（常駐・退避・warm）の設計を追加（Issue #873）
 
 - 常駐を1つの調停者が決め、#872の台帳で予約し、停止を確認してから解放する設計を追加した。loadを待つ呼出しはQueueで待ち、deadline超過は降格する。設計のみで、コードは変更していない。[設計](design/issue-873-local-model-lifecycle.md)。

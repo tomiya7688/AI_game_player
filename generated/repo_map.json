@@ -32259,7 +32259,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "__future__",
           "names": [
@@ -32272,7 +32272,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "collections.abc",
           "names": [
@@ -32285,7 +32285,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -32298,7 +32298,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [],
           "module": "json",
           "names": [
@@ -32311,7 +32311,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -32324,7 +32324,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [],
           "module": "re",
           "names": [
@@ -32338,7 +32338,7 @@
       "module": "ai_game_player.consent_store",
       "path": "src/ai_game_player/consent_store.py",
       "source_location": {
-        "end_line": 110,
+        "end_line": 147,
         "start_line": 1
       },
       "symbols": [
@@ -32360,8 +32360,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 110,
-            "start_line": 30
+            "end_line": 147,
+            "start_line": 40
           }
         },
         {
@@ -32384,15 +32384,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "path"
+            },
+            {
+              "annotation": "Callable[[str, str], bool] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "auto_judge"
             }
           ],
           "qualified_name": "ConsentStore.from_file",
           "return_annotation": "ConsentStore",
-          "signature": "(cls, path: Path) -> ConsentStore",
+          "signature": "(cls, path: Path, auto_judge: Callable[[str, str], bool] | None = …) -> ConsentStore",
           "source_location": {
             "column": 4,
-            "end_line": 52,
-            "start_line": 40
+            "end_line": 65,
+            "start_line": 51
           }
         },
         {
@@ -32407,8 +32413,8 @@
           "signature": "() -> object",
           "source_location": {
             "column": 8,
-            "end_line": 50,
-            "start_line": 47
+            "end_line": 63,
+            "start_line": 60
           }
         },
         {
@@ -32426,12 +32432,53 @@
             }
           ],
           "qualified_name": "ConsentStore._grants",
-          "return_annotation": "frozenset[tuple[str, str]]",
-          "signature": "(self) -> frozenset[tuple[str, str]]",
+          "return_annotation": "dict[tuple[str, str], str]",
+          "signature": "(self) -> dict[tuple[str, str], str]",
           "source_location": {
             "column": 4,
-            "end_line": 88,
-            "start_line": 60
+            "end_line": 104,
+            "start_line": 73
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_permits",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data_class"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            }
+          ],
+          "qualified_name": "ConsentStore._permits",
+          "return_annotation": "bool",
+          "signature": "(self, mode: str | None, data_class: str, destination: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 120,
+            "start_line": 112
           }
         },
         {
@@ -32465,8 +32512,8 @@
           "signature": "(self, data_class: str, destination: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 99,
-            "start_line": 96
+            "end_line": 132,
+            "start_line": 128
           }
         },
         {
@@ -32494,8 +32541,8 @@
           "signature": "(self, data_class: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 110,
-            "start_line": 107
+            "end_line": 147,
+            "start_line": 140
           }
         }
       ]
@@ -75997,8 +76044,10 @@
         "ai_game_player.bazaarlink_provider",
         "ai_game_player.bazaarlink_settings",
         "ai_game_player.consent_store",
+        "ai_game_player.data_inventory",
         "ai_game_player.external_agent_registration",
-        "ai_game_player.models"
+        "ai_game_player.models",
+        "ai_game_player.remote_transmission"
       ],
       "imports": [
         {
@@ -76140,6 +76189,22 @@
           "line": 23,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.data_inventory"
+          ],
+          "module": "ai_game_player.data_inventory",
+          "names": [
+            {
+              "alias": null,
+              "name": "load_data_inventory"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 24,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.external_agent_registration"
           ],
           "module": "ai_game_player.external_agent_registration",
@@ -76157,7 +76222,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 27,
+          "line": 28,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -76169,12 +76234,28 @@
               "name": "ActionDecision"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 29,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.remote_transmission"
+          ],
+          "module": "ai_game_player.remote_transmission",
+          "names": [
+            {
+              "alias": null,
+              "name": "log_audit_event"
+            }
+          ]
         }
       ],
       "module": "ai_game_player.judge_fallback",
       "path": "src/ai_game_player/judge_fallback.py",
       "source_location": {
-        "end_line": 428,
+        "end_line": 478,
         "start_line": 1
       },
       "symbols": [
@@ -76196,8 +76277,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 66
+            "end_line": 74,
+            "start_line": 68
           }
         },
         {
@@ -76218,8 +76299,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 83,
-            "start_line": 80
+            "end_line": 85,
+            "start_line": 82
           }
         },
         {
@@ -76240,8 +76321,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 102,
-            "start_line": 97
+            "end_line": 104,
+            "start_line": 99
           }
         },
         {
@@ -76262,8 +76343,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 113,
-            "start_line": 110
+            "end_line": 115,
+            "start_line": 112
           }
         },
         {
@@ -76282,8 +76363,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 164,
-            "start_line": 129
+            "end_line": 166,
+            "start_line": 131
           }
         },
         {
@@ -76305,8 +76386,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 146,
-            "start_line": 145
+            "end_line": 148,
+            "start_line": 147
           }
         },
         {
@@ -76334,8 +76415,8 @@
           "signature": "(self, reason: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 155,
-            "start_line": 154
+            "end_line": 157,
+            "start_line": 156
           }
         },
         {
@@ -76363,8 +76444,8 @@
           "signature": "(self, call: StageCall) -> JudgeStageResult",
           "source_location": {
             "column": 4,
-            "end_line": 164,
-            "start_line": 163
+            "end_line": 166,
+            "start_line": 165
           }
         },
         {
@@ -76385,8 +76466,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 225,
-            "start_line": 171
+            "end_line": 227,
+            "start_line": 173
           }
         },
         {
@@ -76426,8 +76507,8 @@
           "signature": "(self, registration_id: str, runner: Callable[[StageCall], JudgeStageResult], enabled: Callable[[], bool] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 186
+            "end_line": 196,
+            "start_line": 188
           }
         },
         {
@@ -76449,8 +76530,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 203,
-            "start_line": 202
+            "end_line": 205,
+            "start_line": 204
           }
         },
         {
@@ -76478,8 +76559,8 @@
           "signature": "(self, reason: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 216,
-            "start_line": 211
+            "end_line": 218,
+            "start_line": 213
           }
         },
         {
@@ -76507,8 +76588,8 @@
           "signature": "(self, call: StageCall) -> JudgeStageResult",
           "source_location": {
             "column": 4,
-            "end_line": 225,
-            "start_line": 224
+            "end_line": 227,
+            "start_line": 226
           }
         },
         {
@@ -76529,8 +76610,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 292,
-            "start_line": 232
+            "end_line": 294,
+            "start_line": 234
           }
         },
         {
@@ -76564,8 +76645,8 @@
           "signature": "(self, settings: BazaarLinkSettings, provider: BazaarLinkProvider | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 255,
-            "start_line": 244
+            "end_line": 257,
+            "start_line": 246
           }
         },
         {
@@ -76587,8 +76668,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 263
+            "end_line": 266,
+            "start_line": 265
           }
         },
         {
@@ -76616,8 +76697,8 @@
           "signature": "(self, reason: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 277,
-            "start_line": 272
+            "end_line": 279,
+            "start_line": 274
           }
         },
         {
@@ -76645,8 +76726,8 @@
           "signature": "(self, call: StageCall) -> JudgeStageResult",
           "source_location": {
             "column": 4,
-            "end_line": 292,
-            "start_line": 285
+            "end_line": 294,
+            "start_line": 287
           }
         },
         {
@@ -76665,8 +76746,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 428,
-            "start_line": 305
+            "end_line": 478,
+            "start_line": 309
           }
         },
         {
@@ -76711,15 +76792,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "now_ms"
+            },
+            {
+              "annotation": "Callable[[dict[str, object]], None]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "audit"
             }
           ],
           "qualified_name": "JudgeFallbackChain.__init__",
           "return_annotation": "None",
-          "signature": "(self, registry: ExternalAgentRegistry, consent: ConsentStore, stages: Sequence[JudgeStage], clock: Callable[[], float] | None = …, now_ms: Callable[[], float] | None = …) -> None",
+          "signature": "(self, registry: ExternalAgentRegistry, consent: ConsentStore, stages: Sequence[JudgeStage], clock: Callable[[], float] | None = …, now_ms: Callable[[], float] | None = …, audit: Callable[[dict[str, object]], None] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 328,
-            "start_line": 312
+            "end_line": 335,
+            "start_line": 316
           }
         },
         {
@@ -76747,8 +76834,8 @@
           "signature": "(self, request: JudgeFallbackRequest) -> JudgeFallbackOutcome",
           "source_location": {
             "column": 4,
-            "end_line": 358,
-            "start_line": 336
+            "end_line": 365,
+            "start_line": 343
           }
         },
         {
@@ -76782,8 +76869,84 @@
           "signature": "(self, stage: JudgeStage, request: JudgeFallbackRequest) -> JudgeStageResult",
           "source_location": {
             "column": 4,
-            "end_line": 428,
-            "start_line": 366
+            "end_line": 441,
+            "start_line": 373
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_is_consented",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data_class"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            }
+          ],
+          "qualified_name": "JudgeFallbackChain._is_consented",
+          "return_annotation": "bool",
+          "signature": "(self, data_class: str, destination: str) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 455,
+            "start_line": 449
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_emit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "JudgeStage",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stage"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data_classes"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "JudgeFallbackChain._emit",
+          "return_annotation": "None",
+          "signature": "(self, stage: JudgeStage, data_classes: tuple[str, ...], reason: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 478,
+            "start_line": 463
           }
         }
       ]
@@ -116293,7 +116456,8 @@
         "ai_game_player.decision_context",
         "ai_game_player.models",
         "ai_game_player.no_allowed_candidates_error",
-        "ai_game_player.outcome"
+        "ai_game_player.outcome",
+        "ai_game_player.remote_transmission"
       ],
       "imports": [
         {
@@ -116398,7 +116562,27 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.remote_transmission"
+          ],
+          "module": "ai_game_player.remote_transmission",
+          "names": [
+            {
+              "alias": null,
+              "name": "RemoteTransmissionGate"
+            },
+            {
+              "alias": null,
+              "name": "default_gate"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome"
@@ -116414,7 +116598,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 72,
+          "line": 73,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.baseline_provider"
@@ -116430,7 +116614,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 81,
+          "line": 82,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.baseline_provider"
@@ -116446,7 +116630,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 164,
+          "line": 192,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome"
@@ -116463,7 +116647,7 @@
       "module": "ai_game_player.provider",
       "path": "src/ai_game_player/provider.py",
       "source_location": {
-        "end_line": 367,
+        "end_line": 403,
         "start_line": 1
       },
       "symbols": [
@@ -116483,8 +116667,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 115,
-            "start_line": 21
+            "end_line": 116,
+            "start_line": 22
           }
         },
         {
@@ -116518,8 +116702,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None = …)",
           "source_location": {
             "column": 4,
-            "end_line": 27,
-            "start_line": 22
+            "end_line": 28,
+            "start_line": 23
           }
         },
         {
@@ -116565,8 +116749,8 @@
           "signature": "(self, candidates: list[ActionCandidate], observation: ScreenObservation | None = …, purpose: str = …, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 41,
-            "start_line": 29
+            "end_line": 42,
+            "start_line": 30
           }
         },
         {
@@ -116600,8 +116784,8 @@
           "signature": "(self, context: DecisionContext, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 115,
-            "start_line": 50
+            "end_line": 116,
+            "start_line": 51
           }
         },
         {
@@ -116620,8 +116804,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 367,
-            "start_line": 134
+            "end_line": 403,
+            "start_line": 136
           }
         },
         {
@@ -116651,8 +116835,8 @@
           "signature": "(endpoint: str = …, timeout: int = …) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 136
+            "end_line": 154,
+            "start_line": 138
           }
         },
         {
@@ -116685,15 +116869,62 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "timeout"
+            },
+            {
+              "annotation": "RemoteTransmissionGate | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "gate"
             }
           ],
           "qualified_name": "OllamaProvider.__init__",
           "return_annotation": null,
-          "signature": "(self, model: str, endpoint: str = …, timeout: int = …)",
+          "signature": "(self, model: str, endpoint: str = …, timeout: int = …, gate: RemoteTransmissionGate | None = …)",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 154
+            "end_line": 166,
+            "start_line": 156
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_authorized",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "site"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "request_key"
+            }
+          ],
+          "qualified_name": "OllamaProvider._authorized",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self, site: str, context: dict[str, object], request_key: str | None = …) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 187,
+            "start_line": 175
           }
         },
         {
@@ -116727,8 +116958,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None = …)",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 161
+            "end_line": 225,
+            "start_line": 189
           }
         },
         {
@@ -116774,8 +117005,8 @@
           "signature": "(self, candidates: list[ActionCandidate], observation: ScreenObservation | None = …, purpose: str = …, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 251,
-            "start_line": 221
+            "end_line": 280,
+            "start_line": 250
           }
         },
         {
@@ -116809,8 +117040,8 @@
           "signature": "(self, context: DecisionContext, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 283,
-            "start_line": 273
+            "end_line": 312,
+            "start_line": 302
           }
         },
         {
@@ -116838,8 +117069,8 @@
           "signature": "(self, context: dict[str, object]) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 367,
-            "start_line": 304
+            "end_line": 403,
+            "start_line": 333
           }
         }
       ]
@@ -118735,6 +118966,616 @@
             "column": 4,
             "end_line": 67,
             "start_line": 42
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.consent_store",
+        "ai_game_player.data_inventory"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "OrderedDict"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "ipaddress",
+          "names": [
+            {
+              "alias": null,
+              "name": "ipaddress"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "logging",
+          "names": [
+            {
+              "alias": null,
+              "name": "logging"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "threading",
+          "names": [
+            {
+              "alias": null,
+              "name": "threading"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "urllib.parse",
+          "names": [
+            {
+              "alias": null,
+              "name": "urlsplit"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.consent_store"
+          ],
+          "module": "ai_game_player.consent_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "DEFAULT_CONSENT_PATH"
+            },
+            {
+              "alias": null,
+              "name": "ConsentStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.data_inventory"
+          ],
+          "module": "ai_game_player.data_inventory",
+          "names": [
+            {
+              "alias": null,
+              "name": "DataInventory"
+            },
+            {
+              "alias": null,
+              "name": "load_data_inventory"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.remote_transmission",
+      "path": "src/ai_game_player/remote_transmission.py",
+      "source_location": {
+        "end_line": 373,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "is_remote_endpoint",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "endpoint"
+            }
+          ],
+          "qualified_name": "is_remote_endpoint",
+          "return_annotation": "bool",
+          "signature": "(endpoint: str) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 81,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "classify_path",
+          "parameters": [
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "classify_path",
+          "return_annotation": "str | None",
+          "signature": "(path: tuple[str, ...]) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_strip",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "_strip",
+          "return_annotation": "tuple[object, set[str]]",
+          "signature": "(value: object, path: tuple[str, ...]) -> tuple[object, set[str]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 127,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_payload_classes",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "_payload_classes",
+          "return_annotation": "tuple[set[str], bool]",
+          "signature": "(value: object, path: tuple[str, ...] = …) -> tuple[set[str], bool]",
+          "source_location": {
+            "column": 0,
+            "end_line": 155,
+            "start_line": 136
+          }
+        },
+        {
+          "bases": [
+            "RuntimeError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RemoteTransmissionDenied",
+          "parameters": [],
+          "qualified_name": "RemoteTransmissionDenied",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 185,
+            "start_line": 162
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "data_classes"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionDenied.__init__",
+          "return_annotation": "None",
+          "signature": "(self, reason: str, destination: str, data_classes: tuple[str, ...] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 185,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "log_audit_event",
+          "parameters": [
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            }
+          ],
+          "qualified_name": "log_audit_event",
+          "return_annotation": "None",
+          "signature": "(event: dict[str, object]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 196,
+            "start_line": 194
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RemoteTransmissionGate",
+          "parameters": [],
+          "qualified_name": "RemoteTransmissionGate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 357,
+            "start_line": 209
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ConsentStore | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "consent"
+            },
+            {
+              "annotation": "DataInventory | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "inventory"
+            },
+            {
+              "annotation": "Callable[[dict[str, object]], None]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "audit"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionGate.__init__",
+          "return_annotation": "None",
+          "signature": "(self, consent: ConsentStore | None = …, inventory: DataInventory | None = …, audit: Callable[[dict[str, object]], None] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 226,
+            "start_line": 216
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "authorize",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "site"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "endpoint"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "request_key"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionGate.authorize",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self, site: str, endpoint: str, payload: dict[str, object], request_key: str | None = …) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 267,
+            "start_line": 235
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_check",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "site"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "wire"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionGate._check",
+          "return_annotation": "frozenset[str]",
+          "signature": "(self, site: str, destination: str, wire: dict[str, object]) -> frozenset[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 306,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_hold_scope",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request_key"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "required"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionGate._hold_scope",
+          "return_annotation": "None",
+          "signature": "(self, destination: str, request_key: str, required: frozenset[str]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 328,
+            "start_line": 314
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_emit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "site"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data_classes"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "removed"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionGate._emit",
+          "return_annotation": "None",
+          "signature": "(self, site: str, destination: str, data_classes: tuple[str, ...], removed: set[str], reason: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 357,
+            "start_line": 336
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "default_gate",
+          "parameters": [],
+          "qualified_name": "default_gate",
+          "return_annotation": "RemoteTransmissionGate",
+          "signature": "() -> RemoteTransmissionGate",
+          "source_location": {
+            "column": 0,
+            "end_line": 373,
+            "start_line": 369
           }
         }
       ]
@@ -128494,6 +129335,7 @@
       "dependencies": [
         "ai_game_player",
         "ai_game_player.provider",
+        "ai_game_player.remote_transmission",
         "ai_game_player.runtime",
         "ai_game_player.runtime.composition",
         "ai_game_player.runtime.manifest",
@@ -128518,19 +129360,6 @@
           "level": 0,
           "line": 5,
           "local_dependencies": [],
-          "module": "ipaddress",
-          "names": [
-            {
-              "alias": null,
-              "name": "ipaddress"
-            }
-          ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 6,
-          "local_dependencies": [],
           "module": "logging",
           "names": [
             {
@@ -128542,7 +129371,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 7,
+          "line": 6,
           "local_dependencies": [],
           "module": "time",
           "names": [
@@ -128555,7 +129384,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 8,
+          "line": 7,
           "local_dependencies": [],
           "module": "collections.abc",
           "names": [
@@ -128576,7 +129405,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 8,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -128593,7 +129422,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 9,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -128607,19 +129436,6 @@
           "kind": "from",
           "level": 0,
           "line": 11,
-          "local_dependencies": [],
-          "module": "urllib.parse",
-          "names": [
-            {
-              "alias": null,
-              "name": "urlsplit"
-            }
-          ]
-        },
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.provider"
@@ -128639,7 +129455,23 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.remote_transmission"
+          ],
+          "module": "ai_game_player.remote_transmission",
+          "names": [
+            {
+              "alias": null,
+              "name": "is_remote_endpoint"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime",
@@ -128664,7 +129496,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime",
@@ -128685,7 +129517,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 23,
+          "line": 22,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_log"
@@ -128702,7 +129534,7 @@
       "module": "ai_game_player.runtime.provider_selection",
       "path": "src/ai_game_player/runtime/provider_selection.py",
       "source_location": {
-        "end_line": 402,
+        "end_line": 385,
         "start_line": 1
       },
       "symbols": [
@@ -128724,8 +129556,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 50,
-            "start_line": 37
+            "end_line": 49,
+            "start_line": 36
           }
         },
         {
@@ -128753,8 +129585,8 @@
           "signature": "(self, endpoint: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 50,
-            "start_line": 49
+            "end_line": 49,
+            "start_line": 48
           }
         },
         {
@@ -128775,8 +129607,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 58
+            "end_line": 63,
+            "start_line": 57
           }
         },
         {
@@ -128797,8 +129629,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 82,
-            "start_line": 71
+            "end_line": 81,
+            "start_line": 70
           }
         },
         {
@@ -128832,8 +129664,8 @@
           "signature": "(self, requested: str, reasons: tuple[ResolutionFailure, ...]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 78
+            "end_line": 81,
+            "start_line": 77
           }
         },
         {
@@ -128852,8 +129684,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 293,
-            "start_line": 89
+            "end_line": 292,
+            "start_line": 88
           }
         },
         {
@@ -128887,8 +129719,8 @@
           "signature": "(self, entries: Iterable[DecisionProviderEntry] = …, *, allow_remote_fallback: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 106,
-            "start_line": 96
+            "end_line": 105,
+            "start_line": 95
           }
         },
         {
@@ -128916,8 +129748,8 @@
           "signature": "(self, item: DecisionProviderEntry) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 121,
-            "start_line": 115
+            "end_line": 120,
+            "start_line": 114
           }
         },
         {
@@ -128945,8 +129777,8 @@
           "signature": "(self, name: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 132,
-            "start_line": 130
+            "end_line": 131,
+            "start_line": 129
           }
         },
         {
@@ -128974,8 +129806,8 @@
           "signature": "(self, name: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 143,
-            "start_line": 141
+            "end_line": 142,
+            "start_line": 140
           }
         },
         {
@@ -128997,8 +129829,8 @@
           "signature": "(self) -> tuple[str, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 152,
-            "start_line": 151
+            "end_line": 151,
+            "start_line": 150
           }
         },
         {
@@ -129032,8 +129864,8 @@
           "signature": "(self, name: str, capability: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 162,
-            "start_line": 160
+            "end_line": 161,
+            "start_line": 159
           }
         },
         {
@@ -129079,8 +129911,8 @@
           "signature": "(self, name: str, model: str, endpoint: str, *, capability: str = …) -> ProviderResolution",
           "source_location": {
             "column": 4,
-            "end_line": 220,
-            "start_line": 171
+            "end_line": 219,
+            "start_line": 170
           }
         },
         {
@@ -129108,8 +129940,8 @@
           "signature": "(self, name: str) -> DecisionProviderEntry",
           "source_location": {
             "column": 4,
-            "end_line": 233,
-            "start_line": 229
+            "end_line": 232,
+            "start_line": 228
           }
         },
         {
@@ -129149,8 +129981,8 @@
           "signature": "(self, requested: DecisionProviderEntry, endpoint: str, capability: str) -> tuple[list[DecisionProviderEntry], list[ResolutionFailure]]",
           "source_location": {
             "column": 4,
-            "end_line": 269,
-            "start_line": 242
+            "end_line": 268,
+            "start_line": 241
           }
         },
         {
@@ -129196,8 +130028,8 @@
           "signature": "(self, item: DecisionProviderEntry, model: str, endpoint: str, errors: list[Exception]) -> Callable[[], Any]",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 277
+            "end_line": 292,
+            "start_line": 276
           }
         },
         {
@@ -129212,31 +130044,8 @@
           "signature": "() -> Any",
           "source_location": {
             "column": 8,
-            "end_line": 291,
-            "start_line": 284
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "_is_remote_endpoint",
-          "parameters": [
-            {
-              "annotation": "str",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "endpoint"
-            }
-          ],
-          "qualified_name": "_is_remote_endpoint",
-          "return_annotation": "bool",
-          "signature": "(endpoint: str) -> bool",
-          "source_location": {
-            "column": 0,
-            "end_line": 309,
-            "start_line": 302
+            "end_line": 290,
+            "start_line": 283
           }
         },
         {
@@ -129251,8 +130060,8 @@
           "signature": "() -> DecisionProviderCatalog",
           "source_location": {
             "column": 0,
-            "end_line": 342,
-            "start_line": 318
+            "end_line": 325,
+            "start_line": 301
           }
         },
         {
@@ -129274,8 +130083,8 @@
           "signature": "(factories: Mapping[str, Callable[[str, str], Any]]) -> DecisionProviderCatalog",
           "source_location": {
             "column": 0,
-            "end_line": 369,
-            "start_line": 351
+            "end_line": 352,
+            "start_line": 334
           }
         },
         {
@@ -129303,8 +130112,8 @@
           "signature": "(runtime_log: RuntimeLog | None, resolution: ProviderResolution) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 402,
-            "start_line": 379
+            "end_line": 385,
+            "start_line": 362
           }
         }
       ]
@@ -274329,7 +275138,7 @@
       "module": "tests.test_judge_fallback",
       "path": "tests/test_judge_fallback.py",
       "source_location": {
-        "end_line": 479,
+        "end_line": 482,
         "start_line": 1
       },
       "symbols": [
@@ -274697,8 +275506,8 @@
           "signature": "(net, wanted = …, extra = …, span = …, rid = …)",
           "source_location": {
             "column": 0,
-            "end_line": 173,
-            "start_line": 171
+            "end_line": 174,
+            "start_line": 172
           }
         },
         {
@@ -274719,8 +275528,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 239,
-            "start_line": 180
+            "end_line": 240,
+            "start_line": 181
           }
         },
         {
@@ -274742,8 +275551,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 181
+            "end_line": 190,
+            "start_line": 182
           }
         },
         {
@@ -274765,8 +275574,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 191
+            "end_line": 212,
+            "start_line": 192
           }
         },
         {
@@ -274788,8 +275597,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 233,
-            "start_line": 213
+            "end_line": 234,
+            "start_line": 214
           }
         },
         {
@@ -274811,8 +275620,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 235
+            "end_line": 240,
+            "start_line": 236
           }
         },
         {
@@ -274833,8 +275642,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 475,
-            "start_line": 246
+            "end_line": 478,
+            "start_line": 247
           }
         },
         {
@@ -274856,8 +275665,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 257,
-            "start_line": 247
+            "end_line": 258,
+            "start_line": 248
           }
         },
         {
@@ -274879,8 +275688,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 266,
-            "start_line": 259
+            "end_line": 267,
+            "start_line": 260
           }
         },
         {
@@ -274902,8 +275711,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 268
+            "end_line": 274,
+            "start_line": 269
           }
         },
         {
@@ -274925,8 +275734,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 285,
-            "start_line": 275
+            "end_line": 286,
+            "start_line": 276
           }
         },
         {
@@ -274948,8 +275757,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 287
+            "end_line": 294,
+            "start_line": 288
           }
         },
         {
@@ -274971,8 +275780,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 304,
-            "start_line": 295
+            "end_line": 305,
+            "start_line": 296
           }
         },
         {
@@ -274994,8 +275803,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 306
+            "end_line": 313,
+            "start_line": 307
           }
         },
         {
@@ -275017,8 +275826,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 321,
-            "start_line": 314
+            "end_line": 322,
+            "start_line": 315
           }
         },
         {
@@ -275040,8 +275849,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 338,
-            "start_line": 323
+            "end_line": 339,
+            "start_line": 324
           }
         },
         {
@@ -275063,8 +275872,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 354,
-            "start_line": 340
+            "end_line": 355,
+            "start_line": 341
           }
         },
         {
@@ -275086,8 +275895,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 375,
-            "start_line": 356
+            "end_line": 376,
+            "start_line": 357
           }
         },
         {
@@ -275133,8 +275942,8 @@
           "signature": "(summary, allowed, privacy, model = …, deadline = …)",
           "source_location": {
             "column": 8,
-            "end_line": 365,
-            "start_line": 363
+            "end_line": 366,
+            "start_line": 364
           }
         },
         {
@@ -275156,8 +275965,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 389,
-            "start_line": 377
+            "end_line": 392,
+            "start_line": 378
           }
         },
         {
@@ -275179,8 +275988,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 397,
-            "start_line": 391
+            "end_line": 400,
+            "start_line": 394
           }
         },
         {
@@ -275202,8 +276011,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 405,
-            "start_line": 399
+            "end_line": 408,
+            "start_line": 402
           }
         },
         {
@@ -275225,8 +276034,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 416,
-            "start_line": 407
+            "end_line": 419,
+            "start_line": 410
           }
         },
         {
@@ -275248,8 +276057,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 425,
-            "start_line": 418
+            "end_line": 428,
+            "start_line": 421
           }
         },
         {
@@ -275271,8 +276080,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 437,
-            "start_line": 427
+            "end_line": 440,
+            "start_line": 430
           }
         },
         {
@@ -275294,8 +276103,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 454,
-            "start_line": 439
+            "end_line": 457,
+            "start_line": 442
           }
         },
         {
@@ -275317,8 +276126,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 462,
-            "start_line": 456
+            "end_line": 465,
+            "start_line": 459
           }
         },
         {
@@ -275340,8 +276149,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 469,
-            "start_line": 464
+            "end_line": 472,
+            "start_line": 467
           }
         },
         {
@@ -275363,8 +276172,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 475,
-            "start_line": 471
+            "end_line": 478,
+            "start_line": 474
           }
         }
       ]
@@ -328303,7 +329112,8 @@
         "ai_game_player.knowledge",
         "ai_game_player.models",
         "ai_game_player.outcome",
-        "ai_game_player.provider"
+        "ai_game_player.provider",
+        "ai_game_player.remote_transmission"
       ],
       "imports": [
         {
@@ -328503,7 +329313,27 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 331,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.remote_transmission"
+          ],
+          "module": "ai_game_player.remote_transmission",
+          "names": [
+            {
+              "alias": null,
+              "name": "FIELD_RULES"
+            },
+            {
+              "alias": null,
+              "name": "NON_DATA"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 295,
           "local_dependencies": [],
           "module": "jsonschema",
           "names": [
@@ -328517,7 +329347,7 @@
       "module": "tests.test_provider_wire_data_classes",
       "path": "tests/test_provider_wire_data_classes.py",
       "source_location": {
-        "end_line": 351,
+        "end_line": 315,
         "start_line": 1
       },
       "symbols": [
@@ -328546,8 +329376,8 @@
           "signature": "(value, prefix = …)",
           "source_location": {
             "column": 0,
-            "end_line": 79,
-            "start_line": 71
+            "end_line": 41,
+            "start_line": 33
           }
         },
         {
@@ -328575,8 +329405,8 @@
           "signature": "(rule: str, path: tuple[str, ...]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 87,
-            "start_line": 82
+            "end_line": 49,
+            "start_line": 44
           }
         },
         {
@@ -328598,8 +329428,8 @@
           "signature": "(prompt: dict) -> tuple[dict[str, str], list[str], set[str]]",
           "source_location": {
             "column": 0,
-            "end_line": 104,
-            "start_line": 90
+            "end_line": 66,
+            "start_line": 52
           }
         },
         {
@@ -328621,8 +329451,8 @@
           "signature": "(classes: dict[str, str]) -> set[str]",
           "source_location": {
             "column": 0,
-            "end_line": 108,
-            "start_line": 107
+            "end_line": 70,
+            "start_line": 69
           }
         },
         {
@@ -328641,8 +329471,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 122,
-            "start_line": 111
+            "end_line": 84,
+            "start_line": 73
           }
         },
         {
@@ -328670,8 +329500,8 @@
           "signature": "(self, value)",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 112
+            "end_line": 75,
+            "start_line": 74
           }
         },
         {
@@ -328693,8 +329523,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 115
+            "end_line": 78,
+            "start_line": 77
           }
         },
         {
@@ -328722,8 +329552,8 @@
           "signature": "(self, *args)",
           "source_location": {
             "column": 4,
-            "end_line": 119,
-            "start_line": 118
+            "end_line": 81,
+            "start_line": 80
           }
         },
         {
@@ -328745,8 +329575,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 122,
-            "start_line": 121
+            "end_line": 84,
+            "start_line": 83
           }
         },
         {
@@ -328767,8 +329597,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 347,
-            "start_line": 125
+            "end_line": 311,
+            "start_line": 87
           }
         },
         {
@@ -328792,8 +329622,8 @@
           "signature": "(cls) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 134,
-            "start_line": 129
+            "end_line": 96,
+            "start_line": 91
           }
         },
         {
@@ -328823,8 +329653,8 @@
           "signature": "(cls, root: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 213,
-            "start_line": 137
+            "end_line": 175,
+            "start_line": 99
           }
         },
         {
@@ -328852,8 +329682,8 @@
           "signature": "(self, *names: str) -> list[dict]",
           "source_location": {
             "column": 4,
-            "end_line": 216,
-            "start_line": 215
+            "end_line": 178,
+            "start_line": 177
           }
         },
         {
@@ -328875,8 +329705,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 224,
-            "start_line": 218
+            "end_line": 186,
+            "start_line": 180
           }
         },
         {
@@ -328898,8 +329728,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 226
+            "end_line": 192,
+            "start_line": 188
           }
         },
         {
@@ -328921,8 +329751,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 245,
-            "start_line": 232
+            "end_line": 207,
+            "start_line": 194
           }
         },
         {
@@ -328944,8 +329774,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 252,
-            "start_line": 247
+            "end_line": 214,
+            "start_line": 209
           }
         },
         {
@@ -328967,8 +329797,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 257,
-            "start_line": 254
+            "end_line": 219,
+            "start_line": 216
           }
         },
         {
@@ -328990,8 +329820,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 263,
-            "start_line": 259
+            "end_line": 225,
+            "start_line": 221
           }
         },
         {
@@ -329013,8 +329843,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 289,
-            "start_line": 265
+            "end_line": 253,
+            "start_line": 227
           }
         },
         {
@@ -329036,8 +329866,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 291
+            "end_line": 259,
+            "start_line": 255
           }
         },
         {
@@ -329059,8 +329889,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 301,
-            "start_line": 297
+            "end_line": 265,
+            "start_line": 261
           }
         },
         {
@@ -329082,8 +329912,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 316,
-            "start_line": 303
+            "end_line": 280,
+            "start_line": 267
           }
         },
         {
@@ -329105,8 +329935,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 327,
-            "start_line": 318
+            "end_line": 291,
+            "start_line": 282
           }
         },
         {
@@ -329130,8 +329960,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 347,
-            "start_line": 330
+            "end_line": 311,
+            "start_line": 294
           }
         }
       ]
@@ -341012,6 +341842,744 @@
             "column": 4,
             "end_line": 34,
             "start_line": 10
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.consent_store",
+        "ai_game_player.decision_context",
+        "ai_game_player.knowledge",
+        "ai_game_player.models",
+        "ai_game_player.provider",
+        "ai_game_player.remote_transmission",
+        "tools",
+        "tools.remote_consent"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "redirect_stdout"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.consent_store"
+          ],
+          "module": "ai_game_player.consent_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "ConsentStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context"
+          ],
+          "module": "ai_game_player.decision_context",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionContextBuilder"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge"
+          ],
+          "module": "ai_game_player.knowledge",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnowledgeStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.provider"
+          ],
+          "module": "ai_game_player.provider",
+          "names": [
+            {
+              "alias": null,
+              "name": "OllamaProvider"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.remote_transmission"
+          ],
+          "module": "ai_game_player.remote_transmission",
+          "names": [
+            {
+              "alias": null,
+              "name": "RemoteTransmissionDenied"
+            },
+            {
+              "alias": null,
+              "name": "RemoteTransmissionGate"
+            },
+            {
+              "alias": null,
+              "name": "is_remote_endpoint"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 23,
+          "local_dependencies": [
+            "tools",
+            "tools.remote_consent"
+          ],
+          "module": "tools.remote_consent",
+          "names": [
+            {
+              "alias": null,
+              "name": "main"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_remote_transmission",
+      "path": "tests/test_remote_transmission.py",
+      "source_location": {
+        "end_line": 215,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "grants",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "classes"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "destination"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            }
+          ],
+          "qualified_name": "grants",
+          "return_annotation": null,
+          "signature": "(classes = …, destination = …, mode = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Response",
+          "parameters": [],
+          "qualified_name": "_Response",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__enter__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Response.__enter__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 58,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__exit__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            }
+          ],
+          "qualified_name": "_Response.__exit__",
+          "return_annotation": null,
+          "signature": "(self, *args)",
+          "source_location": {
+            "column": 4,
+            "end_line": 67,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Response.read",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 76,
+            "start_line": 75
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RemoteTransmissionTest",
+          "parameters": [],
+          "qualified_name": "RemoteTransmissionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 211,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 101,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "gate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "judge"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.gate",
+          "return_annotation": null,
+          "signature": "(self, data, judge = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 112,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "denied",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "gate"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "endpoint"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.denied",
+          "return_annotation": null,
+          "signature": "(self, gate, payload, reason, endpoint = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_default_without_consent_sends_nothing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_default_without_consent_sends_nothing",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 136,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_consented_payload_is_sent_without_knowledge",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_consented_payload_is_sent_without_knowledge",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 146,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_loopback_is_unchanged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_loopback_is_unchanged",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 152,
+            "start_line": 148
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_consent_is_per_class_and_destination",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_consent_is_per_class_and_destination",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 154
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_credential_and_unknown_fields_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_credential_and_unknown_fields_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 174,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_broken_check_fails_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_broken_check_fails_closed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 177,
+            "start_line": 176
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_retry_cannot_expand_scope",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_retry_cannot_expand_scope",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 179
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_auto_requires_judge_and_stays_within_config",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_auto_requires_judge_and_stays_within_config",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 196,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_mode_disables_all_grants",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_invalid_mode_disables_all_grants",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 200,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_consent_tool_writes_what_the_gate_reads",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_consent_tool_writes_what_the_gate_reads",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 211,
+            "start_line": 202
           }
         }
       ]
@@ -448156,6 +449724,184 @@
             "column": 4,
             "end_line": 259,
             "start_line": 250
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.consent_store",
+        "ai_game_player.data_inventory"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.consent_store"
+          ],
+          "module": "ai_game_player.consent_store",
+          "names": [
+            {
+              "alias": null,
+              "name": "DEFAULT_CONSENT_PATH"
+            },
+            {
+              "alias": null,
+              "name": "DESTINATION_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "MAX_GRANTS"
+            },
+            {
+              "alias": null,
+              "name": "ConsentStore"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 27,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.data_inventory"
+          ],
+          "module": "ai_game_player.data_inventory",
+          "names": [
+            {
+              "alias": null,
+              "name": "load_data_inventory"
+            }
+          ]
+        }
+      ],
+      "module": "tools.remote_consent",
+      "path": "tools/remote_consent.py",
+      "source_location": {
+        "end_line": 117,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "read_grants",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "read_grants",
+          "return_annotation": "list[dict[str, str]]",
+          "signature": "(path: Path) -> list[dict[str, str]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 46,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "list[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            },
+            {
+              "annotation": "Path",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: list[str] | None = …, path: Path = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 113,
+            "start_line": 55
           }
         }
       ]
