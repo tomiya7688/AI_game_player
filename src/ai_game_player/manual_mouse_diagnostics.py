@@ -28,7 +28,7 @@ class ManualMouseDetected(RuntimeError):
 
 # {
 #   "責務": ["CursorSendRecord: 1回のクリックで直近に送ったカーソル位置を覚える"],
-#   "フィールド": ["planned_count: 移動の点の総数", "sent_count: 送れた点の数", "point: 直近に送った点", "previous: その1つ前の位置", "sent_at: 直近の送信時刻", "readback: 直近の送信直後に読んだ位置（読めなければNone）"]
+#   "フィールド": ["planned_count: 移動の点の総数", "sent_count: 送れた点の数", "point: 直近に送った点", "previous: その1つ前の位置", "sent_at: 直近の送信時刻", "readback: 直近の送信直後に読んだ位置（読めなければNone）", "button_at: このクリック内または直前のクリックで最後にボタン入力を送った時刻"]
 # }
 class CursorSendRecord:
     # {
@@ -44,6 +44,7 @@ class CursorSendRecord:
         self.previous: tuple[int, int] | None = None
         self.sent_at: float | None = None
         self.readback: tuple[int, int] | None = None
+        self.button_at: float | None = None
 
     # {
     #   "責務": ["record: 送信1件を覚える"],
@@ -81,7 +82,7 @@ def try_read_cursor(user32: Any) -> tuple[int, int] | None:
 
 # {
 #   "責務": ["last_input_age_ms: OSが最後に入力を受けてからの時間を読む"],
-#   "処理": ["GetLastInputInfoとGetTickCountの差を32bitで取る。SetCursorPosはこの時刻を更新しないため、外部の入力の有無の手掛かりになる"],
+#   "処理": ["GetLastInputInfoとGetTickCountの差を32bitで取る。SetCursorPosがこの時刻を更新するかは未確認のため、ms_since_sendと合わせて手掛かりにする"],
 #   "引数": ["user32: user32"],
 #   "戻り値": ["int | None: ミリ秒。読めなければNone"]
 # }
@@ -131,5 +132,8 @@ def build_diagnostics(
         "ms_since_send": None
         if sends.sent_at is None
         else round((now - sends.sent_at) * 1000.0, 1),
+        "ms_since_own_button": None
+        if sends.button_at is None
+        else round((now - sends.button_at) * 1000.0, 1),
         "last_input_age_ms": last_input_age_ms(user32),
     }

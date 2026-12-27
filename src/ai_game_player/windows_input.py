@@ -358,7 +358,10 @@ class WindowsInputExecutor:
             foreground = int(user32.GetForegroundWindow() or 0)
             x, y = x + rect[0], y + rect[1]
         start = self._read_cursor(user32)
+        # 直前のクリックのボタン送信時刻は、次のクリックの診断へ引き継ぐ。
+        button_at = self._cursor_sends.button_at
         self._cursor_sends = CursorSendRecord()
+        self._cursor_sends.button_at = button_at
         # 対象の矩形も x・y と同じ座標系へ移す（Fitts則の有効幅は矩形から求めるため）。
         bbox = candidate.bbox
         if bbox is not None and self.window_handle is not None:
@@ -404,6 +407,7 @@ class WindowsInputExecutor:
                     )
                 finally:
                     self._release_click()
+                    self._cursor_sends.button_at = self._now()
 
     # {
     #   "責務": ["_move_cursor: カーソルを経路に沿って連続移動し、停止監視へ通知する"],

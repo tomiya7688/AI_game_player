@@ -278,6 +278,7 @@ class CursorTrajectoryTest(unittest.TestCase):
                 self.assertEqual(found["readback_after_send"], [-95, -195])
                 self.assertIsNotNone(found["ms_since_send"])
                 self.assertIsNone(found["last_input_age_ms"])
+                self.assertIsNone(found["ms_since_own_button"])
                 json.dumps(found)
                 self.assert_no_click()
 
@@ -312,8 +313,9 @@ class CursorTrajectoryTest(unittest.TestCase):
             if len(self.user32.mouse_events) == 2:
                 self.user32.cursor = (5, 5)
 
-        with self.assertRaisesRegex(RuntimeError, "手動のマウス操作"):
+        with self.assertRaisesRegex(RuntimeError, "手動のマウス操作") as caught:
             self.run_click("double_click", sleep=move_after_first_up)
+        self.assertGreater(caught.exception.input_diagnostics["ms_since_own_button"], 0)
         self.assertEqual(self.user32.mouse_events, [(2, 0, 0), (4, 0, 0)])
 
     def test_stop_monitor_distinguishes_trajectory_from_manual_move(self):

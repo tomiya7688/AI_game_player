@@ -41,6 +41,7 @@ job「Windows sample loop and 2048 campaign E2E」が、step 22で停止しま�
 | `previous` | 直近の送信より前の位置 |
 | `readback_after_send` | 直近の`SetCursorPos`直後の読み値 |
 | `ms_since_send` | 直近の送信からの時間（ms） |
+| `ms_since_own_button` | 自分が最後にボタン入力を送ってからの時間（ms）。同じexecutorの直前のクリックを含みます |
 | `last_input_age_ms` | OSが最後に入力を受けてからの時間（ms）。読めなければ`null` |
 
 ## 次の再発での読み方
@@ -49,7 +50,9 @@ job「Windows sample loop and 2048 campaign E2E」が、step 22で停止しま�
 | --- | --- |
 | `readback_after_send`が`expected`と違う | `SetCursorPos`が反映されていない、または位置が制限された |
 | `actual`が`previous`に一致し、`reread`が`expected` | 反映の遅れ |
-| `last_input_age_ms`が前のクリックからの時間より短い | runner側の入力による移動 |
+| `last_input_age_ms`が`ms_since_own_button`より明らかに短い | 自分のボタン入力の後に別の入力があった（runner側の移動の疑い） |
+
+`SetCursorPos`がOSの最終入力時刻を更新するかは未確認です。最後の行は、`ms_since_send`と比べて解釈します。
 
 ## テスト
 
