@@ -1851,6 +1851,20 @@ classDiagram
     }
     class ProviderSelection {
     }
+    str <|-- ResourceKind
+    Enum <|-- ResourceKind
+    class ResourceKind {
+    }
+    class ResourceDescriptor {
+        +__post_init__()
+        +_check_roi_fields()
+        +_check_pixel_fields()
+        +_check_array_fields()
+        +to_ref()
+        +to_frame_bbox()
+        +to_dict()
+        +from_dict()
+    }
     str <|-- MetricHint
     Enum <|-- MetricHint
     class MetricHint {
@@ -2292,6 +2306,22 @@ classDiagram
         +observe()
         +_reset_if_discontinuous()
         +_remember()
+    }
+    class LocalHandle {
+    }
+    class _Entry {
+    }
+    class LocalHandleStore {
+        +__init__()
+        +put()
+        +get()
+        +release()
+        +release_scope()
+        +close()
+        +usage()
+        +_find()
+        +_remove()
+        +_purge_expired()
     }
     str <|-- ChangeKind
     Enum <|-- ChangeKind
