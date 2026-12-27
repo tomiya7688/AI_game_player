@@ -4,7 +4,7 @@
 ソースを探す前にここを読みます。責務は各クラス直前の構造化コメント「責務」（なければモジュールの説明）の1行目です。
 依存先・依存元は`src/ai_game_player`内のimportだけを数え、「件数: 名前（最大5件）」の形で載せます。
 
-責務コメントなし: 53件（読む前に、先に構造化コメントの追加を検討する）。
+責務コメントなし: 54件（読む前に、先に構造化コメントの追加を検討する）。
 
 ## 目次
 
@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 145 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 146 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (145)"]
+    group_misc_top["(その他の直下) (146)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -519,7 +519,7 @@ flowchart LR
 | [`evidence_plan`](../src/ai_game_player/evidence_plan.py) | `EvidenceNeed`, `EvidenceScope`, `EvidenceSignals` | Issue #551: EvidencePlanの型付き契約と、Cheap-firstのdeterministic policy。 | 5: `action_safety`, `decision_reliability`, `knowledge_scope`, `method_reliability`, `planning_outcome` | - |
 | [`execution_history`](../src/ai_game_player/execution_history.py) | `ExecutionHistory` | 実行結果を旧JSON互換readerまたはSession Event Journalで管理する | 3: `action_executor`, `atomic_json`, `journal_adapters` | 1: `pipeline` |
 | [`execution_mode`](../src/ai_game_player/execution_mode.py) | - | (責務コメントなし) | - | 1: `app` |
-| [`execution_receipt`](../src/ai_game_player/execution_receipt.py) | `ExecutionReceipt`, `ExecutionObservation` | 実行境界から得た送信事実を元のsnapshot・操作・世代へ固定する | 1: `outcome_models` | 10: `decision_context`, `effect_comparator`, `engine`, `episode_effect_attribution`, `light_execution_projection` 他5 |
+| [`execution_receipt`](../src/ai_game_player/execution_receipt.py) | `ExecutionReceipt`, `ExecutionObservation` | 実行境界から得た送信事実を元のsnapshot・操作・世代へ固定する | 1: `outcome_models` | 11: `decision_context`, `effect_comparator`, `engine`, `episode_effect_attribution`, `light_execution_projection` 他6 |
 | [`expected_effect`](../src/ai_game_player/expected_effect.py) | `ExpectedOperation`, `ExpectedStatus`, `ExpectedPredicate` | 操作前の予測（Before仮説）を、生成後に変えられない ExpectedEffectSnapshot として固定する。 | 1: `change_snapshot` | 1: `effect_comparator` |
 | [`expectimax_search`](../src/ai_game_player/expectimax_search.py) | `SearchFailure`, `SearchCutoff`, `SequenceInfeasible` | 不正な登録model/quality結果を固定codeで拒否する | 7: `belief_contract`, `belief_validation`, `evaluation_quality`, `planning_contract`, `planning_result` 他2 | 1: `planning_worker` |
 | [`experience`](../src/ai_game_player/experience.py) | `ArtifactReference`, `ExperienceProvenance`, `ExperienceEvent` | (責務コメントなし) | - | 19: `artifact_admission`, `artifact_store`, `event_journal`, `experience_reader`, `improvement_path` 他14 |
@@ -569,7 +569,7 @@ flowchart LR
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
 | [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 8: `evidence_fusion`, `frame_analyzer`, `judge_layer`, `models`, `ocr_provider` 他3 | 1: `pipeline` |
 | [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 9: `experience_compaction`, `frame_analyzer`, `frame_preprocessor`, `known_ui_cascade`, `runtime.frame_preprocess_selection` 他4 |
-| [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 新しい画面の観測完了時刻をFailSafeRuntimeへ記録する | 29: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他24 | 4: `e2e_runner`, `light_session`, `runtime.session_composition`, `spd_session` |
+| [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 新しい画面の観測完了時刻をFailSafeRuntimeへ記録する | 31: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他26 | 4: `e2e_runner`, `light_session`, `runtime.session_composition`, `spd_session` |
 | [`player_character`](../src/ai_game_player/player_character.py) | `PlayerState`, `PlayerAssetPack` | Player Seatが表示するPlayer Characterの状態を、描画方法から独立した値として定義する | - | 3: `app`, `ui.player_seat`, `ui.shell` |
 | [`plugin_capability_manifest`](../src/ai_game_player/plugin_capability_manifest.py) | `PluginManifestError`, `PayloadSchemaGrant`, `InjectTarget` | Manifestの復号・検証・登録が失敗した理由を機械判定できるcodeと一緒に伝える | 3: `hook_registration`, `stage_envelope`, `stage_envelope_codec` | 1: `plugin_capability_policy` |
 | [`plugin_capability_policy`](../src/ai_game_player/plugin_capability_policy.py) | `PluginCapabilityDenied`, `PluginCapabilityDecision`, `_Grant` | Hookの登録・入力・出力が宣言された権限の外にあることを、機械判定できるcodeで伝える | 3: `hook_registration`, `plugin_capability_manifest`, `stage_envelope` | - |
@@ -586,8 +586,9 @@ flowchart LR
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | (責務コメントなし) | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
 | [`safety_vocabulary`](../src/ai_game_player/safety_vocabulary.py) | - | 利用者がゲームごとに内容を確認して許可した表示を保存・読込する（Issue #504）。 | 2: `atomic_json`, `semantic_risk` | 1: `action_safety` |
-| [`self_check`](../src/ai_game_player/self_check.py) | `SelfCheckMonitor` | ゲーム固有presetに依存せず、step履歴から異常兆候を検出する | 1: `self_check_models` | - |
-| [`self_check_models`](../src/ai_game_player/self_check_models.py) | `SelfCheckCategory`, `SelfCheckSeverity`, `SelfCheckConfig` | deterministicなSelf-Check検出項目を識別する | 2: `decision_context`, `outcome_models` | 4: `recovery_controller`, `recovery_session_adapter`, `self_check`, `unknownness_recovery_bridge` |
+| [`self_check`](../src/ai_game_player/self_check.py) | `SelfCheckMonitor` | ゲーム固有presetに依存せず、step履歴から異常兆候を検出する | 1: `self_check_models` | 1: `self_check_session_adapter` |
+| [`self_check_models`](../src/ai_game_player/self_check_models.py) | `SelfCheckCategory`, `SelfCheckSeverity`, `SelfCheckConfig` | deterministicなSelf-Check検出項目を識別する | 2: `decision_context`, `outcome_models` | 6: `pipeline`, `recovery_controller`, `recovery_session_adapter`, `self_check`, `self_check_session_adapter` 他1 |
+| [`self_check_session_adapter`](../src/ai_game_player/self_check_session_adapter.py) | `SelfCheckSessionAdapter` | (責務コメントなし) | 3: `execution_receipt`, `self_check`, `self_check_models` | 1: `pipeline` |
 | [`semantic_change`](../src/ai_game_player/semantic_change.py) | `ElementRole`, `GoalDirection`, `Category` | #684 の局所差分へ、host 登録の profile で分かる範囲の意味を固定規則で付ける。 | 2: `change_snapshot`, `localized_change` | 1: `effect_comparator` |
 | [`semantic_risk`](../src/ai_game_player/semantic_risk.py) | `RiskSignal`, `SemanticRiskEscalator`, `SemanticRiskLexicon` | 操作候補の意味上の危険を、言語辞書と構造化Evidenceから分類する（Issue #504）。 | 1: `models` | 2: `action_safety`, `safety_vocabulary` |
 | [`session_transition_executor`](../src/ai_game_player/session_transition_executor.py) | `_Abort`, `_Run`, `TransitionExecutor` | 条件判定の行動（COMPLETE / STOP / RESTART_SESSION / RESTART_APP）を安全に実行する。 | 2: `condition_list_model`, `session_transition_model` | - |

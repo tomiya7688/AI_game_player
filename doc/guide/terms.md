@@ -125,6 +125,12 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 言葉の意味はページを開いたときにも説明します。用語集を読まないと入口を理解できない書き方は避けます。
 
 
+## 自己監査（Self-Check）の言葉
+
+| 言葉 | 意味 | 設計 | ソースコード |
+|---|---|---|---|
+| Self-Check | 同じ操作の繰り返し、進行なし、期待と違う結果、同じ場面への長い滞在に気付く監視です。入力はしません。 | [#496の設計](../design/issue-496-self-check-wiring.md) | `src/ai_game_player/self_check.py`、`src/ai_game_player/self_check_session_adapter.py` |
+
 ## Session終了・再起動の条件（Condition List）
 
 - **条件list**：終了・再起動の条件を順番に並べたもの。利用者が書く唯一の入口です。読込時に全部確かめ、一つでも誤りがあれば読みません。[設計](../design/issue-384-condition-list.md)

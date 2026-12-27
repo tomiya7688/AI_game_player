@@ -1,3 +1,8 @@
+## 2026-12-27 Self-Checkの監視を実操作の結果へ接続した（Issue #496の一部）
+
+- `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。
+- 回復の停止要求を完了処理中に受けた場合、GameSessionは同じ周期の次stepを始めない。
+- 残件: dry-run、期待結果の生成、評価器の対立の入力、Profiler保存、既定構成の回復Adapter、実機の2048は未対応。[設計](design/issue-496-self-check-wiring.md)、[測定](verification/issue-496-self-check-cost.md)
 ## 2026-12-27 類似Experienceのprototype圧縮を追加（Issue #799）
 
 - `experience_compaction.py`に、普通の成功の近似重複をscopeごとに有界・決定論的にまとめ、medoidの代表と分布を持つprototypeとmanifestを作る`compact_experiences`を追加した。失敗・不一致・回帰参照・希少・保護対象は原本を保持する。原本は削除せず、`publish_compaction`がmanifestをatomicに公開した後にだけ削除候補を返す。`rollback_compaction`で直前の版へ戻せる。保存層・削除実行・#37/#173の評価への接続、増分再圧縮、閾値の実測調整は未実装。[設計](design/issue-799-experience-compaction.md)、[検証](verification/issue-799-experience-compaction.md)。
