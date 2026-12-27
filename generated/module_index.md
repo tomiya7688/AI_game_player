@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 145 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 146 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (145)"]
+    group_misc_top["(その他の直下) (146)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -90,7 +90,7 @@ flowchart LR
     group_misc_top -->|18| group_pfx_knowledge
     group_misc_top -->|9| group_pfx_outcome
     group_misc_top -->|16| group_pfx_planning
-    group_misc_top -->|6| group_pfx_retention
+    group_misc_top -->|7| group_pfx_retention
     group_misc_top -->|6| group_pkg_runtime
     group_misc_top -->|12| group_pfx_runtime
     group_misc_top -->|14| group_pfx_screen
@@ -379,7 +379,7 @@ flowchart LR
 | [`retention_planner`](../src/ai_game_player/retention_planner.py) | `RemovedEntry`, `BlockedEntry`, `RetentionPlan` | 計画で索引から外す1記録と、その理由を呼出側へ示す | 2: `retention_index`, `retention_policy` | 2: `orphan_reconciler`, `retention_collector` |
 | [`retention_policy`](../src/ai_game_player/retention_policy.py) | `RetentionPolicyError`, `RetentionPolicy` | retention policyが契約外で、GCや受入判断に使えないことを通知する | 1: `retention_index` | 3: `retention_collector`, `retention_planner`, `runtime.session_composition` |
 | [`retention_root_lock`](../src/ai_game_player/retention_root_lock.py) | `RetentionRootUnsafeError`, `RetentionLockTimeoutError`, `_RootLockState` | root・lock fileがsymlink/junction等で、lockも変更も始めずに止めたことを通知する | 1: `cross_process_lock` | 7: `admission_pending_store`, `artifact_admission`, `artifact_quarantine`, `artifact_trash`, `orphan_reconciler` 他2 |
-| [`retention_value`](../src/ai_game_player/retention_value.py) | `RetentionValueError`, `RetentionValueVector`, `RetentionPolicyError` | Experienceの保存価値を、provenance付きの RetentionValueVector として計算する（Issue #793）。 | - | 1: `replay_reservoir` |
+| [`retention_value`](../src/ai_game_player/retention_value.py) | `RetentionValueError`, `RetentionValueVector`, `RetentionPolicyError` | Experienceの保存価値を、provenance付きの RetentionValueVector として計算する（Issue #793）。 | - | 2: `experience_compaction`, `replay_reservoir` |
 
 <a id="group-pkg-runtime"></a>
 ## runtime
@@ -503,7 +503,7 @@ flowchart LR
 | [`condition_list_model`](../src/ai_game_player/condition_list_model.py) | `ConditionAction`, `ConditionKind`, `MatchResult` | Session終了・再起動条件のversioned listを表す型と、読込時の検証。 | - | 4: `condition_list_evaluator`, `screen_condition_model`, `session_transition_executor`, `session_transition_model` |
 | [`config`](../src/ai_game_player/config.py) | `AppConfig`, `ConfigStore` | 判断・実行設定と永続化可能なcapture regionを保持する | 1: `capture_region` | 2: `app`, `application_workflow` |
 | [`consent_store`](../src/ai_game_player/consent_store.py) | `ConsentStore` | 送信同意の最小実装（#226 の最小部分）。区分 x 宛先 の組ごとに同意を持つ。 | - | 1: `judge_fallback` |
-| [`cross_process_lock`](../src/ai_game_player/cross_process_lock.py) | - | (責務コメントなし) | - | 6: `challenger_promotion`, `fail_safe_runtime`, `knowledge_promotion`, `knowledge_snapshot_store`, `light_pending_store` 他1 |
+| [`cross_process_lock`](../src/ai_game_player/cross_process_lock.py) | - | (責務コメントなし) | - | 7: `challenger_promotion`, `experience_compaction`, `fail_safe_runtime`, `knowledge_promotion`, `knowledge_snapshot_store` 他2 |
 | [`cursor_trajectory`](../src/ai_game_player/cursor_trajectory.py) | - | マウス移動の段階から、時刻つきの整数座標の列を作る（Issue #390）。 | 2: `input_motion_profile`, `spd_motion` | 2: `app`, `windows_input` |
 | [`data_class_policy`](../src/ai_game_player/data_class_policy.py) | `DataClassPolicyError`, `DataClassPolicy` | data class policyが契約外で、保存・送信判断に使えないことを通知する | - | 2: `data_inventory`, `external_agent_registration` |
 | [`data_inventory`](../src/ai_game_player/data_inventory.py) | `DataInventoryError`, `DataInventory` | data inventoryが契約外、または問合せ対象が未登録であることを通知する | 2: `bounded_file`, `data_class_policy` | 2: `orphan_reconciler`, `runtime.session_composition` |
@@ -523,6 +523,7 @@ flowchart LR
 | [`expected_effect`](../src/ai_game_player/expected_effect.py) | `ExpectedOperation`, `ExpectedStatus`, `ExpectedPredicate` | 操作前の予測（Before仮説）を、生成後に変えられない ExpectedEffectSnapshot として固定する。 | 1: `change_snapshot` | 1: `effect_comparator` |
 | [`expectimax_search`](../src/ai_game_player/expectimax_search.py) | `SearchFailure`, `SearchCutoff`, `SequenceInfeasible` | 不正な登録model/quality結果を固定codeで拒否する | 7: `belief_contract`, `belief_validation`, `evaluation_quality`, `planning_contract`, `planning_result` 他2 | 1: `planning_worker` |
 | [`experience`](../src/ai_game_player/experience.py) | `ArtifactReference`, `ExperienceProvenance`, `ExperienceEvent` | (責務コメントなし) | - | 19: `artifact_admission`, `artifact_store`, `event_journal`, `experience_reader`, `improvement_path` 他14 |
+| [`experience_compaction`](../src/ai_game_player/experience_compaction.py) | `ExperienceCompactionError`, `CompactionItem`, `CompactionPolicy` | 類似Experienceを、統計付きprototypeへ有界・決定論的に圧縮する（Issue #799）。 | 4: `cross_process_lock`, `perceptual_hasher`, `replay_reservoir`, `retention_value` | - |
 | [`experience_reader`](../src/ai_game_player/experience_reader.py) | `RecoveryNotice`, `ExperienceRecoveryError`, `JsonlExperienceReader` | (責務コメントなし) | 2: `artifact_store`, `experience` | 1: `runtime.retention_adapter` |
 | [`exploration_randomizer`](../src/ai_game_player/exploration_randomizer.py) | `ExplorationStrength`, `StrengthPolicy`, `ExplorationContext` | (責務コメントなし) | 3: `action_safety`, `candidate_identity`, `models` | - |
 | [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 3: `bazaarlink_provider`, `claude_cli_registration`, `judge_fallback` |
@@ -567,7 +568,7 @@ flowchart LR
 | [`pending_friend_message`](../src/ai_game_player/pending_friend_message.py) | `DropReason`, `DeliveredFriendMessage`, `TakeResult` | 保留中の友達メッセージを次回のProvider呼び出しへ1回だけ届ける有界なキュー（Issue #584）。 | 1: `friend_message` | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
 | [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 8: `evidence_fusion`, `frame_analyzer`, `judge_layer`, `models`, `ocr_provider` 他3 | 1: `pipeline` |
-| [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 8: `frame_analyzer`, `frame_preprocessor`, `known_ui_cascade`, `runtime.frame_preprocess_selection`, `screen_condition_matcher` 他3 |
+| [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 9: `experience_compaction`, `frame_analyzer`, `frame_preprocessor`, `known_ui_cascade`, `runtime.frame_preprocess_selection` 他4 |
 | [`pipeline`](../src/ai_game_player/pipeline.py) | `DecisionPipeline` | 新しい画面の観測完了時刻をFailSafeRuntimeへ記録する | 31: `action_executor`, `action_safety`, `candidate_identity`, `candidate_merger`, `decision_verifier` 他26 | 4: `e2e_runner`, `light_session`, `runtime.session_composition`, `spd_session` |
 | [`player_character`](../src/ai_game_player/player_character.py) | `PlayerState`, `PlayerAssetPack` | Player Seatが表示するPlayer Characterの状態を、描画方法から独立した値として定義する | - | 3: `app`, `ui.player_seat`, `ui.shell` |
 | [`plugin_capability_manifest`](../src/ai_game_player/plugin_capability_manifest.py) | `PluginManifestError`, `PayloadSchemaGrant`, `InjectTarget` | Manifestの復号・検証・登録が失敗した理由を機械判定できるcodeと一緒に伝える | 3: `hook_registration`, `stage_envelope`, `stage_envelope_codec` | 1: `plugin_capability_policy` |
@@ -580,7 +581,7 @@ flowchart LR
 | [`recovery_models`](../src/ai_game_player/recovery_models.py) | `RecoveryAction`, `RecoveryState`, `RecoveryReason` | Recovery Controllerが呼出側へ要求する次の行動を表す | - | 3: `pipeline`, `recovery_controller`, `recovery_session_adapter` |
 | [`recovery_session_adapter`](../src/ai_game_player/recovery_session_adapter.py) | `RecoveryJournal`, `RecoverySessionAdapter` | Recovery記録に必要なEvent Journalのappend契約を表す | 3: `recovery_controller`, `recovery_models`, `self_check_models` | 1: `pipeline` |
 | [`region_detector`](../src/ai_game_player/region_detector.py) | `ConfiguredRegionDetector` | (責務コメントなし) | 1: `models` | - |
-| [`replay_reservoir`](../src/ai_game_player/replay_reservoir.py) | `ReplayReservoirError`, `ReplayReservoirPolicy`, `ReservoirCandidate` | 固定容量のReplay Reservoirを、保存価値・下限・上限・bytesから決定論的に選ぶ（Issue #796）。 | 1: `retention_value` | - |
+| [`replay_reservoir`](../src/ai_game_player/replay_reservoir.py) | `ReplayReservoirError`, `ReplayReservoirPolicy`, `ReservoirCandidate` | 固定容量のReplay Reservoirを、保存価値・下限・上限・bytesから決定論的に選ぶ（Issue #796）。 | 1: `retention_value` | 1: `experience_compaction` |
 | [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 版付きResourceBudgetと、Auto・Lightweight・Balanced・Performance Presetの解決契約（Issue #544）。 | 2: `atomic_json`, `knowledge_scope` | 1: `pressure_classifier` |
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | (責務コメントなし) | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
