@@ -220,6 +220,7 @@
 | [`doc/design/issue-878-strategic-prior.md`](../doc/design/issue-878-strategic-prior.md) | Issue 878 StrategicPrior型・PriorCompiler・ミクロ層への反映点 | 利用者の操作はありません。 | #864、#866（D5）。 | 2026-12-23 |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
 | [`doc/design/issue-882-prior-adapter.md`](../doc/design/issue-882-prior-adapter.md) | Issue 882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型 | 利用者の操作はありません。 | #866（子C、D5）。関連: #531、#419、#878。 | 2026-12-23 |
+| [`doc/design/issue-885-gate-contract.md`](../doc/design/issue-885-gate-contract.md) | Issue 885 昇格Gateの共通契約の評価と設計 | 要約: 目的は、171のChampionRegistryと532のKnowledgePromotionGateを共通化するかを決めることです。 | - | - |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
 | [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
 | [`doc/design/issue-895-pr-workflow-script.md`](../doc/design/issue-895-pr-workflow-script.md) | Issue 895 第2段 PR作業の状態確認スクリプト | PRの状態とレビュー指摘の残りを1コマンドで確かめられるようにし、ミスク本体の変更を検査して共有するまでの手戻りと読む量を減らします。 | #895 | 2026-12-21 |
@@ -297,6 +298,7 @@
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
 | [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
 | [`doc/verification/issue-799-experience-compaction.md`](../doc/verification/issue-799-experience-compaction.md) | 類似Experienceの圧縮（799）の合成データでの削減量と処理時間 | 合成データ1,000件では、原本を削除した場合のbytesは100,000から33,200になる見込みです（実削除はしていません）。 | - | - |
+| [`doc/verification/issue-885-gate-contract.md`](../doc/verification/issue-885-gate-contract.md) | 昇格Gateの食い違いの確認（885） | 要約: 2026-12-27に、origin/main（8083a66）で2つの昇格Gateの挙動を1回ずつ実行しました。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |
 | [`doc/キャプチャ観測Source機能説明書.md`](../doc/キャプチャ観測Source機能説明書.md) | キャプチャ観測Source | CapturedObservationSource はFrameCaptureとFrameAnalyzerを接続し、実画面のBGRAフレームを ScreenObservation へ変換する。 | - | - |
 | [`doc/コア判断ループ機能説明書.md`](../doc/コア判断ループ機能説明書.md) | (題名なし) | - | - | - |
