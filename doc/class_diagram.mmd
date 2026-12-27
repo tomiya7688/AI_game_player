@@ -1814,6 +1814,96 @@ classDiagram
         +_restore()
         +close()
     }
+    str <|-- MetricHint
+    Enum <|-- MetricHint
+    class MetricHint {
+    }
+    class ResultMeta {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class ClassificationResult {
+        +__post_init__()
+        +payload_to_dict()
+        +payload_from_dict()
+    }
+    class DetectedObject {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class DetectionResult {
+        +__post_init__()
+        +payload_to_dict()
+        +payload_from_dict()
+    }
+    class SegmentMask {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class SegmentationResult {
+        +__post_init__()
+        +payload_to_dict()
+        +payload_from_dict()
+    }
+    class EmbeddingResult {
+        +__post_init__()
+        +payload_to_dict()
+        +payload_from_dict()
+    }
+    class TextResult {
+        +__post_init__()
+        +payload_to_dict()
+        +payload_from_dict()
+    }
+    class DecisionResult {
+        +__post_init__()
+        +as_candidate_result()
+        +payload_to_dict()
+        +payload_from_dict()
+    }
+    str <|-- TaskKind
+    Enum <|-- TaskKind
+    class TaskKind {
+    }
+    str <|-- OutputKind
+    Enum <|-- OutputKind
+    class OutputKind {
+    }
+    str <|-- InputKind
+    Enum <|-- InputKind
+    class InputKind {
+    }
+    str <|-- PrivacyClass
+    Enum <|-- PrivacyClass
+    class PrivacyClass {
+    }
+    str <|-- Priority
+    Enum <|-- Priority
+    class Priority {
+    }
+    class ResourceRef {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class InputItem {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class Provenance {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class InferenceTaskRequest {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
     Enum <|-- Easing
     class Easing {
     }
