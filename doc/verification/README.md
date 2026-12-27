@@ -4,6 +4,7 @@
 
 | 日付 | 対象 | 記録 |
 |---|---|---|
+| 2026-12-27 | 類似Experienceの圧縮（#799）の合成データでの削減量と処理時間 | [issue-799-experience-compaction.md](issue-799-experience-compaction.md) |
 | 2026-12-27 | 保留中の友達メッセージの配達規則の決定論的試験（#584） | [issue-584-pending-friend-message.md](issue-584-pending-friend-message.md) |
 | 2026-12-27 | InferenceTask v2の要求と型付き結果の試験（#522、性能は未測定） | [issue-522-inference-task-v2.md](issue-522-inference-task-v2.md) |
 | 2026-12-27 | 複数Frameの要素統合（#549）の合成ノイズと処理時間 | [issue-549-temporal-fusion.md](issue-549-temporal-fusion.md) |

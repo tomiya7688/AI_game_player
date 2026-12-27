@@ -1,3 +1,6 @@
+## 2026-12-27 類似Experienceのprototype圧縮を追加（Issue #799）
+
+- `experience_compaction.py`に、普通の成功の近似重複をscopeごとに有界・決定論的にまとめ、medoidの代表と分布を持つprototypeとmanifestを作る`compact_experiences`を追加した。失敗・不一致・回帰参照・希少・保護対象は原本を保持する。原本は削除せず、`publish_compaction`がmanifestをatomicに公開した後にだけ削除候補を返す。`rollback_compaction`で直前の版へ戻せる。保存層・削除実行・#37/#173の評価への接続、増分再圧縮、閾値の実測調整は未実装。[設計](design/issue-799-experience-compaction.md)、[検証](verification/issue-799-experience-compaction.md)。
 ## 2026-12-27 UI記憶の再照合を保存位置の近傍探索にし、横断昇格を操作結果の一致と否定例なしに限定した（Issue #501の一部）
 
 - `UiRecognitionMemory` の既知UI・横断prototypeの照合を、保存位置の近傍（幅・高さの25%）の探索に変えた。同点の候補群の中心を採り、近傍に同程度の別位置があれば確定しない。

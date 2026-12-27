@@ -1341,6 +1341,26 @@ classDiagram
         +get_episode()
         +iter_episodes()
     }
+    RetentionValueError <|-- ExperienceCompactionError
+    class ExperienceCompactionError {
+    }
+    class CompactionItem {
+        +__post_init__()
+    }
+    class CompactionPolicy {
+        +__post_init__()
+    }
+    class ExperiencePrototype {
+        +to_dict()
+    }
+    class CompactionManifest {
+        +to_dict()
+    }
+    class _Meter {
+        +__init__()
+        +allows()
+        +distance()
+    }
     class RecoveryNotice {
     }
     ValueError <|-- ExperienceRecoveryError
