@@ -36,7 +36,6 @@ from ai_game_player.inference_result_v2 import (
 from ai_game_player.inference_task_v2 import (
     MAX_INPUTS,
     MAX_TEXT_INPUT,
-    SCHEMA_VERSION,
     TASK_OUTPUT,
     InferenceTaskRequest,
     InputKind,
@@ -49,6 +48,8 @@ from ai_game_player.inference_task_v2 import (
 
 # 能力宣言の版の識別子。要求の版（inference_task/v2）とは別の版として扱う。
 SCHEMA_CAPABILITY = "inference_capability/v2"
+# 能力宣言の整数の版。要求の版（inference_task_v2.SCHEMA_VERSION）と独立して更新できるように別の定数にする。
+CAPABILITY_SCHEMA_VERSION = 2
 # 宣言が受け付ける座標系。これ以外の値は拒否する（座標の取り違えを防ぐ）。
 COORDINATE_SPACE = "normalized_xyxy"
 # 返せるマスクの形式の全体。
@@ -241,7 +242,7 @@ class InferenceCapabilityV2:
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema": SCHEMA_CAPABILITY,
-            "schema_version": SCHEMA_VERSION,
+            "schema_version": CAPABILITY_SCHEMA_VERSION,
             "provider_id": self.provider_id,
             "task_kinds": sorted(_kind_value(kind) for kind in self.task_kinds),
             "output_kinds": sorted(kind.value for kind in self.output_kinds),
@@ -275,7 +276,7 @@ class InferenceCapabilityV2:
         _check_known_keys(mapping, _CAPABILITY_KEYS)
         if (
             mapping.get("schema") != SCHEMA_CAPABILITY
-            or mapping.get("schema_version") != SCHEMA_VERSION
+            or mapping.get("schema_version") != CAPABILITY_SCHEMA_VERSION
             or isinstance(mapping.get("schema_version"), bool)
         ):
             raise DecisionContractError(
@@ -371,8 +372,8 @@ def check_request_v2(
 
 
 # {
-#   "責務": "結果を、要求と宣言と文脈に照らして受信後に検査する。検査の順序はvalidate_result_v2を先にする",
-#   "処理": ["#522の検査を先に呼ぶ", "Providerの識別を確かめる", "出力型とマスク形式を宣言と照合する", "件数と次元の上限を確かめる", "期限を確かめる", "現在の世代と一致するか確かめる"],
+#   "責務": "結果を、要求と宣言と文脈に照らして受信後に検査する。引数の型を確かめた後、validate_result_v2を先にする",
+#   "処理": ["引数の型を確かめ、不正なら invalid_value で拒否する", "#522の検査を先に呼ぶ", "Providerの識別を確かめる", "出力型とマスク形式を宣言と照合する", "件数と次元の上限を確かめる", "期限を確かめる", "現在の世代と一致するか確かめる"],
 #   "引数": {"request": "要求", "capability": "Providerの宣言", "context": "現在の文脈", "result": "受け取った結果"},
 #   "戻り値": []
 # }
@@ -382,6 +383,19 @@ def check_result_v2(
     context: InferenceContextV2,
     result: InferenceResult,
 ) -> None:
+    # 属性へアクセスする前に引数の型を確かめ、他の境界検査と同じ DecisionContractError で拒否する。
+    if not isinstance(request, InferenceTaskRequest):
+        raise DecisionContractError(
+            "invalid_value", "request は要求の型である必要があります"
+        )
+    if not isinstance(capability, InferenceCapabilityV2):
+        raise DecisionContractError(
+            "invalid_value", "capability は宣言の型である必要があります"
+        )
+    if not isinstance(context, InferenceContextV2):
+        raise DecisionContractError(
+            "invalid_value", "context は文脈の型である必要があります"
+        )
     validate_result_v2(request, result)
     meta = result.meta
     if meta.provider_id != capability.provider_id:

@@ -219,11 +219,17 @@ class InferenceCapabilityV2DeclarationTest(unittest.TestCase):
         )
 
     def test_unknown_key_and_missing_key_are_rejected(self) -> None:
-        data = make_capability_dict(vendor_flag=True)
-        self.assertRaises(DecisionContractError, InferenceCapabilityV2.from_dict, data)
+        # 未知の項目は _check_known_keys が "unknown_field" で拒否する。
+        self.assert_code(
+            "unknown_field",
+            lambda: InferenceCapabilityV2.from_dict(
+                make_capability_dict(vendor_flag=True)
+            ),
+        )
+        # 必須項目の欠落は from_dict の必須検査が "invalid_value" で拒否する。
         data = make_capability_dict()
         del data["max_inputs"]
-        self.assertRaises(DecisionContractError, InferenceCapabilityV2.from_dict, data)
+        self.assert_code("invalid_value", lambda: InferenceCapabilityV2.from_dict(data))
 
     def test_unknown_enum_and_bad_task_kind_are_rejected(self) -> None:
         self.assertRaises(
@@ -529,6 +535,37 @@ class InferenceResultCheckTest(unittest.TestCase):
     def test_compatible_result_passes(self) -> None:
         result = ClassificationResult(meta=make_meta(), labels=("a",), scores=(0.9,))
         check_result_v2(make_request(), make_capability(), InferenceContextV2(), result)
+
+    def test_wrong_argument_types_are_contract_errors(self) -> None:
+        # 属性アクセスの前に型を確かめ、AttributeError ではなく invalid_value で拒否する。
+        result = ClassificationResult(meta=make_meta(), labels=("a",), scores=(0.9,))
+        self.assert_code(
+            "invalid_value",
+            lambda: check_result_v2(
+                make_request(),
+                object(),
+                InferenceContextV2(),
+                result,  # type: ignore[arg-type]
+            ),
+        )
+        self.assert_code(
+            "invalid_value",
+            lambda: check_result_v2(
+                make_request(),
+                make_capability(),
+                None,
+                result,  # type: ignore[arg-type]
+            ),
+        )
+        self.assert_code(
+            "invalid_value",
+            lambda: check_result_v2(
+                None,  # type: ignore[arg-type]
+                make_capability(),
+                InferenceContextV2(),
+                result,
+            ),
+        )
 
     def test_provider_mismatch_is_rejected(self) -> None:
         result = ClassificationResult(
