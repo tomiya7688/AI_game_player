@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 137 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 138 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,7 +78,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (137)"]
+    group_misc_top["(その他の直下) (138)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -526,7 +526,7 @@ flowchart LR
 | [`exploration_randomizer`](../src/ai_game_player/exploration_randomizer.py) | `ExplorationStrength`, `StrengthPolicy`, `ExplorationContext` | (責務コメントなし) | 3: `action_safety`, `candidate_identity`, `models` | - |
 | [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 3: `bazaarlink_provider`, `claude_cli_registration`, `judge_fallback` |
 | [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 3: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration` |
-| [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 2: `cross_process_lock`, `heartbeat_diagnostic` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
+| [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 3: `cross_process_lock`, `heartbeat_diagnostic`, `input_origin` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
 | [`feasibility`](../src/ai_game_player/feasibility.py) | `Operation`, `ObservedElement`, `Feasibility` | (責務コメントなし) | 1: `judge_layer` | - |
 | [`friend_message`](../src/ai_game_player/friend_message.py) | `FriendMessageError`, `Provenance`, `OfferKind` | 拒否理由を例外へ設定する | - | - |
 | [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 7: `decision_context`, `evidence_fusion`, `knowledge_scope`, `live_ocr_fusion`, `method_reliability` 他2 | 3: `decision_context`, `engine`, `runtime.session_composition` |
@@ -535,6 +535,7 @@ flowchart LR
 | [`improvement_path`](../src/ai_game_player/improvement_path.py) | `ImprovementRequest`, `ImprovementOutcome`, `ImprovementTicket` | 改善の部品を、ModeのLEARN/EVALUATE/PROMOTE段階で非同期に起動する口。 | 14: `artifact_store`, `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion`, `challenger_promotion_models` 他9 | 1: `light_session` |
 | [`input_modes`](../src/ai_game_player/input_modes.py) | - | (責務コメントなし) | - | 2: `action_executor`, `windows_input` |
 | [`input_motion_profile`](../src/ai_game_player/input_motion_profile.py) | `Easing`, `PathStyle`, `MouseMotionProfile` | Player Input Motion Profile（操作感の時間設定）と、意味Actionの入力時間列への展開（Issue #389）。 | 3: `key_timing`, `models`, `spd_motion` | 2: `cursor_trajectory`, `windows_input` |
+| [`input_origin`](../src/ai_game_player/input_origin.py) | `InputOrigin`, `SentKeyRecord` | 自己送信入力の印と、キーボードイベントの入力起源の分類（Issue #557）。 | - | 2: `fail_safe_runtime`, `windows_input` |
 | [`journal_adapters`](../src/ai_game_player/journal_adapters.py) | `StagedJournalAppend`, `LegacyEventAdapter` | 旧JSON storeの公開時点を保ちながらSession Journal appendを遅延する | 1: `event_journal` | 7: `action_safety`, `decision_context`, `engine`, `execution_history`, `history` 他2 |
 | [`judge_fallback`](../src/ai_game_player/judge_fallback.py) | `StageCall`, `JudgeStageResult`, `JudgeFallbackRequest` | 判断機のフォールバック連鎖（Claude CLI -> BazaarLink -> 降格）。 | 5: `bazaarlink_provider`, `bazaarlink_settings`, `consent_store`, `external_agent_registration`, `models` | - |
 | [`judge_layer`](../src/ai_game_player/judge_layer.py) | `JudgeLayer`, `SyncMode`, `GameProfile` | (責務コメントなし) | - | 3: `feasibility`, `improvement_path`, `perception_stage` |
@@ -604,7 +605,7 @@ flowchart LR
 | [`unknownness_recovery_bridge`](../src/ai_game_player/unknownness_recovery_bridge.py) | - | (責務コメントなし) | 2: `self_check_models`, `unknownness` | 1: `pipeline` |
 | [`window_selector`](../src/ai_game_player/window_selector.py) | `WindowInfo`, `WindowsWindowSelector` | 対象ウィンドウをHWNDと所有PIDで識別する | 1: `windows_abi` | 1: `app` |
 | [`windows_abi`](../src/ai_game_player/windows_abi.py) | - | ctypesがC intと解釈しないようWin32関数の引数・戻り値を宣言する | - | 3: `screen_capture`, `window_selector`, `windows_input` |
-| [`windows_input`](../src/ai_game_player/windows_input.py) | `WindowsInputExecutor` | 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する | 8: `action_executor`, `cursor_trajectory`, `fail_safe_runtime`, `input_modes`, `input_motion_profile` 他3 | 2: `action_executor`, `light_session` |
+| [`windows_input`](../src/ai_game_player/windows_input.py) | `WindowsInputExecutor` | 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する | 9: `action_executor`, `cursor_trajectory`, `fail_safe_runtime`, `input_modes`, `input_motion_profile` 他4 | 2: `action_executor`, `light_session` |
 | [`world_model_hypotheses`](../src/ai_game_player/world_model_hypotheses.py) | - | 観測と反例から、操作と状態遷移の力学仮説を生成・更新する純粋な契約。 | 3: `evaluation_signals`, `knowledge_scope`, `world_model_hypothesis_types` | - |
 | [`world_model_hypothesis_types`](../src/ai_game_player/world_model_hypothesis_types.py) | `Operator`, `DeltaKind`, `HypothesisStatus` | 力学仮説の型定義です。更新規則は world_model_hypotheses にあります。 | 2: `evaluation_signals`, `knowledge_scope` | 1: `world_model_hypotheses` |
 | [`world_state_hypothesis`](../src/ai_game_player/world_state_hypothesis.py) | `HypothesisOrigin`, `TypedStateRef`, `WorldStateHypothesis` | 観測から作る仮説、未観測の予測、後続のposteriorを区別する | 2: `belief_contract`, `belief_validation` | 8: `belief_candidate_store`, `belief_estimator`, `belief_prediction`, `belief_snapshot`, `bounded_planner` 他3 |

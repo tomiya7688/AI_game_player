@@ -18,6 +18,7 @@ from uuid import uuid4
 
 from ai_game_player.cross_process_lock import cross_process_file_lock
 from ai_game_player.heartbeat_diagnostic import HeartbeatDiagnostics
+from ai_game_player.input_origin import SELF_INPUT_MARKER, SENT_KEYS
 
 # heartbeat周期の予定専用。lease期限の判定はauthority時計（FailSafeRuntime.clock）だけを使う。
 _schedule_clock: Callable[[], float] = time.monotonic
@@ -1688,7 +1689,7 @@ def _windows_target_matches(handle: int, pid: int) -> bool:
 
 # {
 #   "責務": "キー解放をOSへ送る",
-#   "処理": "有効な対象windowがあればPostMessageWで送り戻り値を確認する。それ以外はkeybd_event（戻り値なし）で送る",
+#   "処理": "有効な対象windowがあればPostMessageWで送り戻り値を確認する。それ以外は自己入力の印と送信記録を付けてkeybd_event（戻り値なし）で送る",
 #   "引数": "virtual_key: 仮想キー, input_mode: 入力方式, target_handle: 対象HWND",
 #   "戻り値": "なし",
 #   "エラー": "OSError: PostMessageWの失敗。呼出元は台帳に残す"
@@ -1705,12 +1706,16 @@ def _release_key_os(virtual_key: int, input_mode: str, target_handle: int) -> No
         if not user32.PostMessageW(target_handle, 0x0101, int(virtual_key), 0):
             raise OSError("PostMessageW key release failed")
     else:
-        user32.keybd_event(int(virtual_key), 0, 0x0002, 0)
+        SENT_KEYS.note(virtual_key)
+        # prototype未設定のuser32でもULONG_PTR幅で渡るよう、型を明示する。
+        user32.keybd_event(
+            int(virtual_key), 0, 0x0002, ctypes.c_size_t(SELF_INPUT_MARKER)
+        )
 
 
 # {
 #   "責務": "左ボタン解放をOSへ送る",
-#   "処理": "left以外は解放方法が無いので例外にする。有効な対象windowがあればPostMessageWで送り戻り値を確認し、それ以外はmouse_event（戻り値なし）で送る",
+#   "処理": "left以外は解放方法が無いので例外にする。有効な対象windowがあればPostMessageWで送り戻り値を確認し、それ以外は自己入力の印を付けてmouse_event（戻り値なし）で送る",
 #   "引数": "button: ボタン名, input_mode: 入力方式, target_handle: 対象HWND",
 #   "戻り値": "なし",
 #   "エラー": "ValueError: left以外のbutton。OSError: PostMessageWの失敗。呼出元は台帳に残す"
@@ -1729,4 +1734,4 @@ def _release_mouse_os(button: str, input_mode: str, target_handle: int) -> None:
         if not user32.PostMessageW(target_handle, 0x0202, 0, 0):
             raise OSError("PostMessageW mouse release failed")
     else:
-        user32.mouse_event(0x0004, 0, 0, 0, 0)
+        user32.mouse_event(0x0004, 0, 0, 0, ctypes.c_size_t(SELF_INPUT_MARKER))
