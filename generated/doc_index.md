@@ -132,6 +132,7 @@
 | [`doc/design/issue-494-embedding-capability.md`](../doc/design/issue-494-embedding-capability.md) | Issue 494: 埋め込みの能力の正しい宣言と、任意の検索Adapter | 人間に近さの判定基準のうち「結果から学ぶ」の前提になります。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
 | [`doc/design/issue-496-self-check-wiring.md`](../doc/design/issue-496-self-check-wiring.md) | Self-CheckをLiveの実行結果へ接続する（Issue 496） | SelfCheckMonitorは単体試験だけで使われ、通常のSessionからは呼ばれていませんでした。 | - | - |
+| [`doc/design/issue-497-unknownness-wiring.md`](../doc/design/issue-497-unknownness-wiring.md) | 実観測と判断結果を未知判定（Unknownness）へLiveで接続する（Issue 497） | UnknownnessMonitorは単体試験だけで使われ、通常のLive Sessionからは評価されていませんでした。 | - | - |
 | [`doc/design/issue-498-composition-resolver.md`](../doc/design/issue-498-composition-resolver.md) | Issue 498: CompositionResolverを実Session生成へ接続する | 実Sessionの判断Providerを、固定の名前辞書ではなく、登録したCapability ManifestとCompositionResolverから選びます。 | #220 | 2026-12-26 |
 | [`doc/design/issue-499-coverage-cascade.md`](../doc/design/issue-499-coverage-cascade.md) | Issue 499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定） | detect_batch() の旧判定は次の1行だった。 | - | - |
 | [`doc/design/issue-500-roi-ocr-fallback.md`](../doc/design/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallbackを重要ROIごとの不足で判断する | OcrFusionPipeline._needs_fallback() は、全要素の max(confidence) が fallback_threshold（既定0.55）以上なら fallbac… | - | - |
@@ -281,6 +282,7 @@
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
 | [`doc/verification/issue-496-self-check-cost.md`](../doc/verification/issue-496-self-check-cost.md) | Self-Checkの監視と記録の費用（496） | 監視1回はp95で0.075ms、イベント1件のJournal追記はp95で1.5msでした。 | - | - |
+| [`doc/verification/issue-497-unknownness-live-cost.md`](../doc/verification/issue-497-unknownness-live-cost.md) | Live未知判定の処理時間（497） | 判断1回あたりの未知判定（観測・根拠作成・Monitor評価）は、候補20件でp50が約0.35ms、p95が約0.66msでした。 | - | - |
 | [`doc/verification/issue-500-roi-ocr-fallback.md`](../doc/verification/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallback判定の検証記録 | 関連試験: tests/test_ocr_provider.py（21件）、tests/test_live_ocr_fusion.py、tests/test_perception_stage.py、… | - | - |
 | [`doc/verification/issue-501-ui-memory-safety.md`](../doc/verification/issue-501-ui-memory-safety.md) | 検証記録: Issue 501 UiRecognitionMemory の位置再照合と横断昇格の安全化 | 決定論的な合成画面（fake フレーム）を使う。 | - | - |
 | [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |

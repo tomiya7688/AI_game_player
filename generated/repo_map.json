@@ -46917,7 +46917,7 @@
       "module": "ai_game_player.event_journal",
       "path": "src/ai_game_player/event_journal.py",
       "source_location": {
-        "end_line": 1228,
+        "end_line": 1254,
         "start_line": 1
       },
       "symbols": [
@@ -47124,7 +47124,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 891,
+            "end_line": 917,
             "start_line": 253
           }
         },
@@ -47279,15 +47279,44 @@
               "has_default": true,
               "kind": "keyword_only",
               "name": "artifact_refs"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "best_effort"
             }
           ],
           "qualified_name": "EventJournal.append",
           "return_annotation": "EventEnvelope",
-          "signature": "(self, event_type: str, *, event_id: str | None = …, status: str | None = …, frame_id: str | None = …, turn_id: str | None = …, snapshot_id: str | None = …, correlation_id: str | None = …, payload: Mapping[str, Any] | None = …, artifact_refs: tuple[ArtifactReference, ...] = …) -> EventEnvelope",
+          "signature": "(self, event_type: str, *, event_id: str | None = …, status: str | None = …, frame_id: str | None = …, turn_id: str | None = …, snapshot_id: str | None = …, correlation_id: str | None = …, payload: Mapping[str, Any] | None = …, artifact_refs: tuple[ArtifactReference, ...] = …, best_effort: bool = …) -> EventEnvelope",
           "source_location": {
             "column": 4,
-            "end_line": 478,
+            "end_line": 485,
             "start_line": 379
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_is_unchanged_after_rollback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EventJournal._is_unchanged_after_rollback",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 504,
+            "start_line": 493
           }
         },
         {
@@ -47315,8 +47344,8 @@
           "signature": "(self, event_id: str) -> EventEnvelope | None",
           "source_location": {
             "column": 4,
-            "end_line": 501,
-            "start_line": 487
+            "end_line": 527,
+            "start_line": 513
           }
         },
         {
@@ -47344,8 +47373,8 @@
           "signature": "(self, guard: Callable[[tuple[ArtifactReference, ...]], None] | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 514,
-            "start_line": 510
+            "end_line": 540,
+            "start_line": 536
           }
         },
         {
@@ -47379,8 +47408,8 @@
           "signature": "(self, sequence: int, *, limit: int) -> JournalReferenceBatch",
           "source_location": {
             "column": 4,
-            "end_line": 570,
-            "start_line": 523
+            "end_line": 596,
+            "start_line": 549
           }
         },
         {
@@ -47402,8 +47431,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 591,
-            "start_line": 579
+            "end_line": 617,
+            "start_line": 605
           }
         },
         {
@@ -47425,8 +47454,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 623,
-            "start_line": 600
+            "end_line": 649,
+            "start_line": 626
           }
         },
         {
@@ -47448,8 +47477,8 @@
           "signature": "(self) -> EventJournal",
           "source_location": {
             "column": 4,
-            "end_line": 632,
-            "start_line": 631
+            "end_line": 658,
+            "start_line": 657
           }
         },
         {
@@ -47489,8 +47518,8 @@
           "signature": "(self, exception_type: Any, exception: Any, traceback: Any) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 646,
-            "start_line": 640
+            "end_line": 672,
+            "start_line": 666
           }
         },
         {
@@ -47512,8 +47541,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 660,
-            "start_line": 655
+            "end_line": 686,
+            "start_line": 681
           }
         },
         {
@@ -47541,8 +47570,8 @@
           "signature": "(self, database_path_existed: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 722,
-            "start_line": 669
+            "end_line": 748,
+            "start_line": 695
           }
         },
         {
@@ -47564,8 +47593,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 755,
-            "start_line": 731
+            "end_line": 781,
+            "start_line": 757
           }
         },
         {
@@ -47599,8 +47628,8 @@
           "signature": "(self, preexisting_artifacts: frozenset[Path], *, cleanup_dangling_symlink_target: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 786,
-            "start_line": 763
+            "end_line": 812,
+            "start_line": 789
           }
         },
         {
@@ -47622,8 +47651,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 850,
-            "start_line": 795
+            "end_line": 876,
+            "start_line": 821
           }
         },
         {
@@ -47645,8 +47674,8 @@
           "signature": "(self) -> sqlite3.Connection",
           "source_location": {
             "column": 4,
-            "end_line": 862,
-            "start_line": 859
+            "end_line": 888,
+            "start_line": 885
           }
         },
         {
@@ -47668,8 +47697,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 876,
-            "start_line": 870
+            "end_line": 902,
+            "start_line": 896
           }
         },
         {
@@ -47691,8 +47720,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 891,
-            "start_line": 884
+            "end_line": 917,
+            "start_line": 910
           }
         },
         {
@@ -47762,8 +47791,8 @@
           "signature": "(existing: EventEnvelope, *, event_type: str, status: str | None, frame_id: str | None, turn_id: str | None, snapshot_id: str | None, correlation_id: str | None, payload: Mapping[str, Any], artifact_refs: tuple[ArtifactReference, ...]) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 931,
-            "start_line": 900
+            "end_line": 957,
+            "start_line": 926
           }
         },
         {
@@ -47791,8 +47820,8 @@
           "signature": "(record: Mapping[str, Any], *, sort_keys: bool = …) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 944,
-            "start_line": 941
+            "end_line": 970,
+            "start_line": 967
           }
         },
         {
@@ -47814,8 +47843,8 @@
           "signature": "(value: Mapping[str, Any]) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 957,
-            "start_line": 953
+            "end_line": 983,
+            "start_line": 979
           }
         },
         {
@@ -47837,8 +47866,8 @@
           "signature": "(value: Any) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 971,
-            "start_line": 966
+            "end_line": 997,
+            "start_line": 992
           }
         },
         {
@@ -47860,8 +47889,8 @@
           "signature": "(value: Any) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 1005,
-            "start_line": 981
+            "end_line": 1031,
+            "start_line": 1007
           }
         },
         {
@@ -47883,8 +47912,8 @@
           "signature": "(error: sqlite3.DatabaseError) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1040,
-            "start_line": 1014
+            "end_line": 1066,
+            "start_line": 1040
           }
         },
         {
@@ -47906,8 +47935,8 @@
           "signature": "(value: Any) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 1054,
-            "start_line": 1049
+            "end_line": 1080,
+            "start_line": 1075
           }
         },
         {
@@ -47929,8 +47958,8 @@
           "signature": "(value: Any) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 1068,
-            "start_line": 1063
+            "end_line": 1094,
+            "start_line": 1089
           }
         },
         {
@@ -47945,8 +47974,8 @@
           "signature": "() -> str",
           "source_location": {
             "column": 0,
-            "end_line": 1078,
-            "start_line": 1077
+            "end_line": 1104,
+            "start_line": 1103
           }
         },
         {
@@ -47968,8 +47997,8 @@
           "signature": "(member_pairs: list[tuple[str, Any]]) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 1094,
-            "start_line": 1088
+            "end_line": 1120,
+            "start_line": 1114
           }
         },
         {
@@ -47991,8 +48020,8 @@
           "signature": "(value: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1113,
-            "start_line": 1104
+            "end_line": 1139,
+            "start_line": 1130
           }
         },
         {
@@ -48026,8 +48055,8 @@
           "signature": "(value: Any, field_name: str, minimum: int) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 1138,
-            "start_line": 1123
+            "end_line": 1164,
+            "start_line": 1149
           }
         },
         {
@@ -48055,8 +48084,8 @@
           "signature": "(value: Any, field_name: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 1151,
-            "start_line": 1148
+            "end_line": 1177,
+            "start_line": 1174
           }
         },
         {
@@ -48084,8 +48113,8 @@
           "signature": "(value: Any, field_name: str) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 1164,
-            "start_line": 1161
+            "end_line": 1190,
+            "start_line": 1187
           }
         },
         {
@@ -48113,8 +48142,8 @@
           "signature": "(value: Any, field_name: str) -> Mapping[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 1177,
-            "start_line": 1174
+            "end_line": 1203,
+            "start_line": 1200
           }
         },
         {
@@ -48148,8 +48177,8 @@
           "signature": "(value: Any, field_name: str, active_container_ids: set[int]) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 1228,
-            "start_line": 1187
+            "end_line": 1254,
+            "start_line": 1213
           }
         }
       ]
@@ -88791,6 +88820,577 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.decision_context",
+        "ai_game_player.knowledge_projection",
+        "ai_game_player.models",
+        "ai_game_player.unknownness"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context"
+          ],
+          "module": "ai_game_player.decision_context",
+          "names": [
+            {
+              "alias": null,
+              "name": "CandidateDecisionContext"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContext"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_projection"
+          ],
+          "module": "ai_game_player.knowledge_projection",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnowledgeProjection"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.unknownness"
+          ],
+          "module": "ai_game_player.unknownness",
+          "names": [
+            {
+              "alias": null,
+              "name": "UnknownnessEvidence"
+            },
+            {
+              "alias": null,
+              "name": "UnknownnessMonitor"
+            },
+            {
+              "alias": null,
+              "name": "UnknownnessResult"
+            },
+            {
+              "alias": null,
+              "name": "UnknownnessScope"
+            },
+            {
+              "alias": null,
+              "name": "UnknownnessType"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.live_unknownness",
+      "path": "src/ai_game_player/live_unknownness.py",
+      "source_location": {
+        "end_line": 423,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LiveUnknownnessAvailability",
+          "parameters": [],
+          "qualified_name": "LiveUnknownnessAvailability",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 42,
+            "start_line": 39
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "LiveUnknownnessSnapshot",
+          "parameters": [],
+          "qualified_name": "LiveUnknownnessSnapshot",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "journal_payload",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessSnapshot.journal_payload",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LiveUnknownnessAdapter",
+          "parameters": [],
+          "qualified_name": "LiveUnknownnessAdapter",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 278,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "UnknownnessMonitor | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "monitor"
+            },
+            {
+              "annotation": "Callable[[], float]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_sample_gap_seconds"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_evidence"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapter.__init__",
+          "return_annotation": "None",
+          "signature": "(self, monitor: UnknownnessMonitor | None = …, clock: Callable[[], float] = …, max_sample_gap_seconds: float = …, max_evidence: int = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 146,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "observe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "observation"
+            },
+            {
+              "annotation": "DecisionContext | None",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "evaluation"
+            },
+            {
+              "annotation": "KnowledgeProjection | None",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "knowledge"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "epoch"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "scene_ref"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapter.observe",
+          "return_annotation": "LiveUnknownnessSnapshot",
+          "signature": "(self, *, observation: ScreenObservation, evaluation: DecisionContext | None, knowledge: KnowledgeProjection | None, epoch: int, scene_ref: str | None) -> LiveUnknownnessSnapshot",
+          "source_location": {
+            "column": 4,
+            "end_line": 234,
+            "start_line": 170
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_reset_if_discontinuous",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "epoch"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scene"
+            },
+            {
+              "annotation": "tuple[str, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapter._reset_if_discontinuous",
+          "return_annotation": "None",
+          "signature": "(self, epoch: int, scene: str | None, source: tuple[str, int], now: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 263,
+            "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_remember",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "tuple[str, str, int, int] | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "LiveUnknownnessSnapshot",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snapshot"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapter._remember",
+          "return_annotation": "LiveUnknownnessSnapshot",
+          "signature": "(self, key: tuple[str, str, int, int] | None, snapshot: LiveUnknownnessSnapshot) -> LiveUnknownnessSnapshot",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 271
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_capture_reference",
+          "parameters": [
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            }
+          ],
+          "qualified_name": "_capture_reference",
+          "return_annotation": "tuple[str, str, int] | None",
+          "signature": "(observation: ScreenObservation) -> tuple[str, str, int] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 300,
+            "start_line": 287
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "build_live_evidence",
+          "parameters": [
+            {
+              "annotation": "DecisionContext",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evaluation"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_evidence"
+            }
+          ],
+          "qualified_name": "build_live_evidence",
+          "return_annotation": "tuple[tuple[UnknownnessEvidence, ...], str]",
+          "signature": "(evaluation: DecisionContext, max_evidence: int) -> tuple[tuple[UnknownnessEvidence, ...], str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 379,
+            "start_line": 316
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_take_per_scope",
+          "parameters": [
+            {
+              "annotation": "list[UnknownnessEvidence]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evidence"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "_take_per_scope",
+          "return_annotation": "list[UnknownnessEvidence]",
+          "signature": "(evidence: list[UnknownnessEvidence], limit: int) -> list[UnknownnessEvidence]",
+          "source_location": {
+            "column": 0,
+            "end_line": 399,
+            "start_line": 388
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_collect_candidate",
+          "parameters": [
+            {
+              "annotation": "CandidateDecisionContext",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "dict[str, float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "recognition"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "conflicts"
+            }
+          ],
+          "qualified_name": "_collect_candidate",
+          "return_annotation": "None",
+          "signature": "(candidate: CandidateDecisionContext, recognition: dict[str, float], conflicts: set[str]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 423,
+            "start_line": 408
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.candidate_identity",
         "ai_game_player.change_snapshot"
       ],
@@ -102116,6 +102716,7 @@
         "ai_game_player.hook_runtime",
         "ai_game_player.journal_adapters",
         "ai_game_player.knowledge_feature_adapter",
+        "ai_game_player.live_unknownness",
         "ai_game_player.models",
         "ai_game_player.observation_freshness",
         "ai_game_player.observation_source",
@@ -102714,6 +103315,30 @@
           "line": 54,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.live_unknownness"
+          ],
+          "module": "ai_game_player.live_unknownness",
+          "names": [
+            {
+              "alias": null,
+              "name": "LiveUnknownnessAdapter"
+            },
+            {
+              "alias": null,
+              "name": "LiveUnknownnessAvailability"
+            },
+            {
+              "alias": null,
+              "name": "LiveUnknownnessSnapshot"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 59,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.recovery_models"
           ],
           "module": "ai_game_player.recovery_models",
@@ -102731,7 +103356,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 55,
+          "line": 60,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.recovery_session_adapter"
@@ -102747,7 +103372,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 56,
+          "line": 61,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.unknownness"
@@ -102771,7 +103396,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 61,
+          "line": 66,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.unknownness_recovery_bridge"
@@ -102788,7 +103413,7 @@
       "module": "ai_game_player.pipeline",
       "path": "src/ai_game_player/pipeline.py",
       "source_location": {
-        "end_line": 1254,
+        "end_line": 1331,
         "start_line": 1
       },
       "symbols": [
@@ -102808,8 +103433,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1254,
-            "start_line": 85
+            "end_line": 1331,
+            "start_line": 90
           }
         },
         {
@@ -103010,15 +103635,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "expected_outcome_provider"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "live_unknownness_enabled"
             }
           ],
           "qualified_name": "DecisionPipeline.__init__",
           "return_annotation": "None",
-          "signature": "(self, source: ObservationSource, game_directory: Path, provider: object | None = …, controller: RunController | None = …, dry_run: bool = …, window_handle: int | None = …, input_mode: str = …, window_process_id: int | None = …, safety_evaluator: ActionSafetyEvaluator | None = …, safety_guard: SafetyGuard | None = …, safety_guard_config: SafetyGuardConfig | None = …, emergency_stop: EmergencyStop | None = …, fail_safe_runtime: FailSafeRuntime | None = …, fail_safe_config: FailSafeConfig | None = …, external_watchdog: bool = …, automated_cursor_position_callback: Callable[[tuple[int, int] | None, bool], None] | None = …, event_journal: EventJournal | None = …, runtime_log: RuntimeLog | None = …, migrate_legacy: bool = …, migrate_runtime_log: bool = …, knowledge_adapter: KnowledgeFeatureAdapter | None = …, evaluation_adapter: RuntimeEvaluationAdapter | None = …, hook_runtime: HookRuntime | None = …, unknownness_monitor: UnknownnessMonitor | None = …, unknownness_evidence_provider: Callable[[ScreenObservation], Iterable[UnknownnessEvidence]] | None = …, recovery_adapter: RecoverySessionAdapter | None = …, monotonic_clock: Callable[[], float] = …, perception: PerceptionStage | None = …, self_check_enabled: bool = …, self_check_config: SelfCheckConfig | None = …, expected_outcome_provider: Callable[[ExecutionObservation], str | None] | None = …) -> None",
+          "signature": "(self, source: ObservationSource, game_directory: Path, provider: object | None = …, controller: RunController | None = …, dry_run: bool = …, window_handle: int | None = …, input_mode: str = …, window_process_id: int | None = …, safety_evaluator: ActionSafetyEvaluator | None = …, safety_guard: SafetyGuard | None = …, safety_guard_config: SafetyGuardConfig | None = …, emergency_stop: EmergencyStop | None = …, fail_safe_runtime: FailSafeRuntime | None = …, fail_safe_config: FailSafeConfig | None = …, external_watchdog: bool = …, automated_cursor_position_callback: Callable[[tuple[int, int] | None, bool], None] | None = …, event_journal: EventJournal | None = …, runtime_log: RuntimeLog | None = …, migrate_legacy: bool = …, migrate_runtime_log: bool = …, knowledge_adapter: KnowledgeFeatureAdapter | None = …, evaluation_adapter: RuntimeEvaluationAdapter | None = …, hook_runtime: HookRuntime | None = …, unknownness_monitor: UnknownnessMonitor | None = …, unknownness_evidence_provider: Callable[[ScreenObservation], Iterable[UnknownnessEvidence]] | None = …, recovery_adapter: RecoverySessionAdapter | None = …, monotonic_clock: Callable[[], float] = …, perception: PerceptionStage | None = …, self_check_enabled: bool = …, self_check_config: SelfCheckConfig | None = …, expected_outcome_provider: Callable[[ExecutionObservation], str | None] | None = …, live_unknownness_enabled: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 281,
-            "start_line": 131
+            "end_line": 295,
+            "start_line": 137
           }
         },
         {
@@ -103040,8 +103671,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 291,
-            "start_line": 290
+            "end_line": 305,
+            "start_line": 304
           }
         },
         {
@@ -103075,8 +103706,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, *, require_fresh_observation: bool = …) -> tuple[ScreenObservation, list[ActionCandidate]]",
           "source_location": {
             "column": 4,
-            "end_line": 372,
-            "start_line": 318
+            "end_line": 386,
+            "start_line": 332
           }
         },
         {
@@ -103122,8 +103753,8 @@
           "signature": "(self, observation: ScreenObservation, configured: list[ActionCandidate], ocr_texts: list[dict[str, object]] | None, recognized: list[DetectedElement]) -> list[ActionCandidate]",
           "source_location": {
             "column": 4,
-            "end_line": 406,
-            "start_line": 381
+            "end_line": 420,
+            "start_line": 395
           }
         },
         {
@@ -103175,8 +103806,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, purpose: str = …, personality: str = …, expected_rearm_token: int | None = …, require_fresh_observation: bool = …) -> tuple[ActionDecision, list[ActionCandidate], ScreenObservation]",
           "source_location": {
             "column": 4,
-            "end_line": 438,
-            "start_line": 414
+            "end_line": 453,
+            "start_line": 428
           }
         },
         {
@@ -103228,8 +103859,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, purpose: str = …, personality: str = …, expected_rearm_token: int | None = …, require_fresh_observation: bool = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 466,
-            "start_line": 447
+            "end_line": 481,
+            "start_line": 462
           }
         },
         {
@@ -103281,8 +103912,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, purpose: str = …, personality: str = …, expected_rearm_token: int | None = …, require_fresh_observation: bool = …) -> ExecutionResult",
           "source_location": {
             "column": 4,
-            "end_line": 706,
-            "start_line": 475
+            "end_line": 723,
+            "start_line": 490
           }
         },
         {
@@ -103297,8 +103928,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 650,
-            "start_line": 645
+            "end_line": 667,
+            "start_line": 662
           }
         },
         {
@@ -103344,8 +103975,8 @@
           "signature": "(self, observation: ScreenObservation, action_id: str, snapshot_id: str, run_token: int) -> ExecutionResult | None",
           "source_location": {
             "column": 4,
-            "end_line": 777,
-            "start_line": 730
+            "end_line": 794,
+            "start_line": 747
           }
         },
         {
@@ -103379,8 +104010,8 @@
           "signature": "(self, withheld: DecisionWithheld, generation: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 799,
-            "start_line": 784
+            "end_line": 816,
+            "start_line": 801
           }
         },
         {
@@ -103395,8 +104026,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 797,
-            "start_line": 794
+            "end_line": 814,
+            "start_line": 811
           }
         },
         {
@@ -103460,8 +104091,8 @@
           "signature": "(self, observation: ScreenObservation, action_id: str, snapshot_id: str, generation: int, status: str, dispatch: bool | None, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 862,
-            "start_line": 809
+            "end_line": 879,
+            "start_line": 826
           }
         },
         {
@@ -103476,8 +104107,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 851,
-            "start_line": 841
+            "end_line": 868,
+            "start_line": 858
           }
         },
         {
@@ -103511,8 +104142,8 @@
           "signature": "(self, observation: ScreenObservation, *, expected_rearm_token: int | None = …) -> ExecutionObservation | None",
           "source_location": {
             "column": 4,
-            "end_line": 893,
-            "start_line": 871
+            "end_line": 910,
+            "start_line": 888
           }
         },
         {
@@ -103546,8 +104177,8 @@
           "signature": "(self, result: ExecutionObservation, token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 923,
-            "start_line": 906
+            "end_line": 940,
+            "start_line": 923
           }
         },
         {
@@ -103587,8 +104218,8 @@
           "signature": "(self, event: SelfCheckEvent, result: ExecutionObservation, token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 953,
-            "start_line": 932
+            "end_line": 970,
+            "start_line": 949
           }
         },
         {
@@ -103616,8 +104247,8 @@
           "signature": "(self, event: SelfCheckEvent) -> SelfCheckEvent",
           "source_location": {
             "column": 4,
-            "end_line": 963,
-            "start_line": 961
+            "end_line": 980,
+            "start_line": 978
           }
         },
         {
@@ -103645,8 +104276,72 @@
           "signature": "(self, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 981,
-            "start_line": 971
+            "end_line": 998,
+            "start_line": 988
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_observe_live_unknownness",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "token"
+            }
+          ],
+          "qualified_name": "DecisionPipeline._observe_live_unknownness",
+          "return_annotation": "None",
+          "signature": "(self, observation: ScreenObservation, token: int | None) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 1039,
+            "start_line": 1013
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_record_live_unknownness_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Exception",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "DecisionPipeline._record_live_unknownness_failure",
+          "return_annotation": "None",
+          "signature": "(self, error: Exception) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 1058,
+            "start_line": 1047
           }
         },
         {
@@ -103668,8 +104363,8 @@
           "signature": "(self) -> list[ExecutionResult]",
           "source_location": {
             "column": 4,
-            "end_line": 989,
-            "start_line": 988
+            "end_line": 1066,
+            "start_line": 1065
           }
         },
         {
@@ -103709,8 +104404,8 @@
           "signature": "(self, status: str, confidence: float, evidence: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1004,
-            "start_line": 991
+            "end_line": 1081,
+            "start_line": 1068
           }
         },
         {
@@ -103738,8 +104433,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1008,
-            "start_line": 1006
+            "end_line": 1085,
+            "start_line": 1083
           }
         },
         {
@@ -103767,8 +104462,8 @@
           "signature": "(self, *, expected_rearm_token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1039,
-            "start_line": 1017
+            "end_line": 1116,
+            "start_line": 1094
           }
         },
         {
@@ -103783,8 +104478,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 1029,
-            "start_line": 1027
+            "end_line": 1106,
+            "start_line": 1104
           }
         },
         {
@@ -103806,8 +104501,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1043,
-            "start_line": 1041
+            "end_line": 1120,
+            "start_line": 1118
           }
         },
         {
@@ -103829,8 +104524,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1065,
-            "start_line": 1052
+            "end_line": 1142,
+            "start_line": 1129
           }
         },
         {
@@ -103852,8 +104547,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1107,
-            "start_line": 1080
+            "end_line": 1184,
+            "start_line": 1157
           }
         },
         {
@@ -103875,8 +104570,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1146,
-            "start_line": 1116
+            "end_line": 1223,
+            "start_line": 1193
           }
         },
         {
@@ -103910,8 +104605,8 @@
           "signature": "(self, resource: str, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1174,
-            "start_line": 1155
+            "end_line": 1251,
+            "start_line": 1232
           }
         },
         {
@@ -103933,8 +104628,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1184,
-            "start_line": 1176
+            "end_line": 1261,
+            "start_line": 1253
           }
         },
         {
@@ -103962,8 +104657,8 @@
           "signature": "(self, run_token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1195,
-            "start_line": 1192
+            "end_line": 1272,
+            "start_line": 1269
           }
         },
         {
@@ -104003,8 +104698,8 @@
           "signature": "(self, action_id: str, purpose: str, decision_reliability: dict[str, object] | None = …) -> tuple[SafetyEvaluationContext, str]",
           "source_location": {
             "column": 4,
-            "end_line": 1254,
-            "start_line": 1203
+            "end_line": 1331,
+            "start_line": 1280
           }
         }
       ]
@@ -289065,6 +289760,1283 @@
             "column": 4,
             "end_line": 1037,
             "start_line": 1027
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_executor",
+        "ai_game_player.decision_context",
+        "ai_game_player.event_journal",
+        "ai_game_player.live_unknownness",
+        "ai_game_player.models",
+        "ai_game_player.pipeline",
+        "ai_game_player.unknownness"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "types"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context"
+          ],
+          "module": "ai_game_player.decision_context",
+          "names": [
+            {
+              "alias": null,
+              "name": "CandidateDecisionContext"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.event_journal"
+          ],
+          "module": "ai_game_player.event_journal",
+          "names": [
+            {
+              "alias": null,
+              "name": "EventJournal"
+            },
+            {
+              "alias": null,
+              "name": "EventJournalError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.live_unknownness"
+          ],
+          "module": "ai_game_player.live_unknownness",
+          "names": [
+            {
+              "alias": null,
+              "name": "LiveUnknownnessAdapter"
+            },
+            {
+              "alias": null,
+              "name": "LiveUnknownnessAvailability"
+            },
+            {
+              "alias": null,
+              "name": "build_live_evidence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.pipeline"
+          ],
+          "module": "ai_game_player.pipeline",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionPipeline"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.unknownness"
+          ],
+          "module": "ai_game_player.unknownness",
+          "names": [
+            {
+              "alias": null,
+              "name": "UnknownnessScope"
+            },
+            {
+              "alias": null,
+              "name": "UnknownnessType"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [],
+          "module": "test_execution_outcome_attribution",
+          "names": [
+            {
+              "alias": null,
+              "name": "SequenceProvider"
+            },
+            {
+              "alias": null,
+              "name": "Source"
+            },
+            {
+              "alias": null,
+              "name": "observation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 510,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_executor"
+          ],
+          "module": "ai_game_player.action_executor",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionResult"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_live_unknownness_adapter",
+      "path": "tests/test_live_unknownness_adapter.py",
+      "source_location": {
+        "end_line": 517,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "screen_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "source_id"
+            }
+          ],
+          "qualified_name": "frame",
+          "return_annotation": null,
+          "signature": "(frame_id, generation = …, screen_id = …, source_id = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 27
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "candidate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "conflict"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "evaluations"
+            }
+          ],
+          "qualified_name": "candidate",
+          "return_annotation": null,
+          "signature": "(action_id, label = …, confidence = …, conflict = …, evaluations = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 65,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "context",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "candidates"
+            }
+          ],
+          "qualified_name": "context",
+          "return_annotation": null,
+          "signature": "(*candidates)",
+          "source_location": {
+            "column": 0,
+            "end_line": 75,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LiveUnknownnessAdapterTests",
+          "parameters": [],
+          "qualified_name": "LiveUnknownnessAdapterTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 369,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "adapter",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "monitor"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.adapter",
+          "return_annotation": null,
+          "signature": "(self, clock = …, monitor = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "clock",
+          "parameters": [],
+          "qualified_name": "LiveUnknownnessAdapterTests.adapter.clock",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 12,
+            "end_line": 95,
+            "start_line": 94
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "adapter"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "epoch"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "screen"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "conflict"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.run_frame",
+          "return_annotation": null,
+          "signature": "(self, adapter, frame_id, confidence = …, epoch = …, screen = …, generation = …, conflict = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 123,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_high_confidence_frames_are_assessed_without_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_high_confidence_frames_are_assessed_without_unknown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 133,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_one_misread_frame_is_not_persistent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_one_misread_frame_is_not_persistent",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 142,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_two_consecutive_unknown_frames_persist_until_two_clear_frames",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_two_consecutive_unknown_frames_persist_until_two_clear_frames",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 144
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_frame_resend_reuses_result_without_second_evaluation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_same_frame_resend_reuses_result_without_second_evaluation",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 160
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_change_resets_hysteresis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_scene_change_resets_hysteresis",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 178,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_epoch_change_resets_hysteresis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_epoch_change_resets_hysteresis",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 184,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_source_generation_change_resets_hysteresis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_source_generation_change_resets_hysteresis",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 190,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_long_gap_resets_hysteresis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_long_gap_resets_hysteresis",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 197,
+            "start_line": 192
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_source_id_change_resets_hysteresis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_source_id_change_resets_hysteresis",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 209,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unassessed_observations_do_not_extend_the_sample_gap",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_unassessed_observations_do_not_extend_the_sample_gap",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 224,
+            "start_line": 211
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_resolved_disagreement_clears_persistent_action_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_resolved_disagreement_clears_persistent_action_unknown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "observe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "conflict"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_resolved_disagreement_clears_persistent_action_unknown.observe",
+          "return_annotation": null,
+          "signature": "(frame_id, conflict)",
+          "source_location": {
+            "column": 8,
+            "end_line": 238,
+            "start_line": 229
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_journal_types_merge_persistent_and_instant",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_journal_types_merge_persistent_and_instant",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_truncation_keeps_each_scope_and_records_lost_scope",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_truncation_keeps_each_scope_and_records_lost_scope",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 273,
+            "start_line": 262
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_capture_metadata_is_not_assessed_and_monitor_is_not_called",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_missing_capture_metadata_is_not_assessed_and_monitor_is_not_called",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 290,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_decision_context_is_not_treated_as_safe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_missing_decision_context_is_not_treated_as_safe",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 304,
+            "start_line": 292
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_finite_confidence_is_ignored_and_not_counted_as_clear",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_non_finite_confidence_is_ignored_and_not_counted_as_clear",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 312,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_correlated_ocr_duplicates_count_as_one_vote",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_correlated_ocr_duplicates_count_as_one_vote",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 327,
+            "start_line": 314
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_evaluator_disagreement_is_action_scope_evidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_evaluator_disagreement_is_action_scope_evidence",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 332,
+            "start_line": 329
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_evidence_is_bounded_per_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_evidence_is_bounded_per_frame",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 347,
+            "start_line": 334
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_journal_payload_keeps_scope_risk_source_and_generation_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_journal_payload_keeps_scope_risk_source_and_generation_only",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 357,
+            "start_line": 349
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_epoch_and_clock_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessAdapterTests.test_invalid_epoch_and_clock_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 369,
+            "start_line": 359
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "LiveUnknownnessPipelineTests",
+          "parameters": [],
+          "qualified_name": "LiveUnknownnessPipelineTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 486,
+            "start_line": 376
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "live",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "arguments"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.live",
+          "return_annotation": null,
+          "signature": "(self, source, **arguments)",
+          "source_location": {
+            "column": 4,
+            "end_line": 401,
+            "start_line": 383
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_observation_without_capture_metadata_leaves_input_unchanged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.test_observation_without_capture_metadata_leaves_input_unchanged",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 417,
+            "start_line": 403
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_real_frame_is_observed_once_and_input_still_sent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.test_real_frame_is_observed_once_and_input_still_sent",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 429,
+            "start_line": 419
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_observer_failure_does_not_stop_the_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.test_observer_failure_does_not_stop_the_input",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 445,
+            "start_line": 431
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_real_journal_write_failure_does_not_block_required_records",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.test_real_journal_write_failure_does_not_block_required_records",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 463,
+            "start_line": 447
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_required_append_failure_still_latches_the_journal",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.test_required_append_failure_still_latches_the_journal",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 477,
+            "start_line": 465
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disabled_observer_records_nothing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "LiveUnknownnessPipelineTests.test_disabled_observer_records_nothing",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 486,
+            "start_line": 479
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_CountingBackend",
+          "parameters": [],
+          "qualified_name": "_CountingBackend",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 513,
+            "start_line": 493
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_CountingBackend.__init__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 501,
+            "start_line": 500
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "execute",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            }
+          ],
+          "qualified_name": "_CountingBackend.execute",
+          "return_annotation": null,
+          "signature": "(self, candidate)",
+          "source_location": {
+            "column": 4,
+            "end_line": 513,
+            "start_line": 509
           }
         }
       ]
