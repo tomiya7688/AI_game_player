@@ -2711,6 +2711,50 @@ classDiagram
         +_require_readable()
         +_record()
     }
+    str <|-- WorkKind
+    Enum <|-- WorkKind
+    class WorkKind {
+    }
+    str <|-- ReasonCode
+    Enum <|-- ReasonCode
+    class ReasonCode {
+    }
+    str <|-- SampleStatus
+    Enum <|-- SampleStatus
+    class SampleStatus {
+    }
+    str <|-- AdmissionDecision
+    Enum <|-- AdmissionDecision
+    class AdmissionDecision {
+    }
+    class PressureTiming {
+        +__post_init__()
+    }
+    class WorkItem {
+        +__post_init__()
+    }
+    class ResourceSample {
+    }
+    class Reading {
+    }
+    class PressureSnapshot {
+        +active_names()
+        +reading()
+    }
+    class Reason {
+        +to_mapping()
+    }
+    class WorkClassification {
+    }
+    class AdmissionEvent {
+        +to_mapping()
+    }
+    class AdmissionRecord {
+    }
+    class AdmissionGate {
+        +__init__()
+        +admit()
+    }
     Enum <|-- PriorRejectionCode
     class PriorRejectionCode {
     }

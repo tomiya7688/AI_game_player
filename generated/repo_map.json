@@ -107880,6 +107880,1159 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.knowledge_scope",
+        "ai_game_player.resource_budget"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "field"
+            },
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.knowledge_scope"
+          ],
+          "module": "ai_game_player.knowledge_scope",
+          "names": [
+            {
+              "alias": null,
+              "name": "validate_identifier"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.resource_budget"
+          ],
+          "module": "ai_game_player.resource_budget",
+          "names": [
+            {
+              "alias": null,
+              "name": "HostFacts"
+            },
+            {
+              "alias": null,
+              "name": "OperationClass"
+            },
+            {
+              "alias": null,
+              "name": "OperationCost"
+            },
+            {
+              "alias": null,
+              "name": "ResolvedBudget"
+            },
+            {
+              "alias": null,
+              "name": "apply_hysteresis"
+            },
+            {
+              "alias": null,
+              "name": "classify_operation"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.pressure_classifier",
+      "path": "src/ai_game_player/pressure_classifier.py",
+      "source_location": {
+        "end_line": 834,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "WorkKind",
+          "parameters": [],
+          "qualified_name": "WorkKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 51,
+            "start_line": 45
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReasonCode",
+          "parameters": [],
+          "qualified_name": "ReasonCode",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 84,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SampleStatus",
+          "parameters": [],
+          "qualified_name": "SampleStatus",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 96,
+            "start_line": 91
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "AdmissionDecision",
+          "parameters": [],
+          "qualified_name": "AdmissionDecision",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 108,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "PressureTiming",
+          "parameters": [],
+          "qualified_name": "PressureTiming",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 135,
+            "start_line": 116
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureTiming.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 135,
+            "start_line": 127
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "WorkItem",
+          "parameters": [],
+          "qualified_name": "WorkItem",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 159,
+            "start_line": 143
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WorkItem.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 159,
+            "start_line": 155
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "ResourceSample",
+          "parameters": [],
+          "qualified_name": "ResourceSample",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 176,
+            "start_line": 167
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "Reading",
+          "parameters": [],
+          "qualified_name": "Reading",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 189,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "PressureSnapshot",
+          "parameters": [],
+          "qualified_name": "PressureSnapshot",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 219,
+            "start_line": 197
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "active_names",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureSnapshot.active_names",
+          "return_annotation": "frozenset[str]",
+          "signature": "(self) -> frozenset[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 207,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "reading",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resource"
+            }
+          ],
+          "qualified_name": "PressureSnapshot.reading",
+          "return_annotation": "Reading",
+          "signature": "(self, resource: str) -> Reading",
+          "source_location": {
+            "column": 4,
+            "end_line": 219,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "Reason",
+          "parameters": [],
+          "qualified_name": "Reason",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 245,
+            "start_line": 227
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_mapping",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Reason.to_mapping",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 239
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "WorkClassification",
+          "parameters": [],
+          "qualified_name": "WorkClassification",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 255,
+            "start_line": 253
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "AdmissionEvent",
+          "parameters": [],
+          "qualified_name": "AdmissionEvent",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 287,
+            "start_line": 263
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_mapping",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "AdmissionEvent.to_mapping",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 287,
+            "start_line": 278
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "AdmissionRecord",
+          "parameters": [],
+          "qualified_name": "AdmissionRecord",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 297,
+            "start_line": 295
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_finite_number",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_is_finite_number",
+          "return_annotation": "bool",
+          "signature": "(value: object) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 330,
+            "start_line": 329
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_unknown_sample",
+          "parameters": [
+            {
+              "annotation": "SampleStatus",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "status"
+            }
+          ],
+          "qualified_name": "_unknown_sample",
+          "return_annotation": "ResourceSample",
+          "signature": "(status: SampleStatus) -> ResourceSample",
+          "source_location": {
+            "column": 0,
+            "end_line": 340,
+            "start_line": 339
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "sanitize_sample",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "HostFacts",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "host"
+            },
+            {
+              "annotation": "PressureTiming",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timing"
+            }
+          ],
+          "qualified_name": "sanitize_sample",
+          "return_annotation": "ResourceSample",
+          "signature": "(raw: object, now: float, host: HostFacts, timing: PressureTiming) -> ResourceSample",
+          "source_location": {
+            "column": 0,
+            "end_line": 423,
+            "start_line": 349
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_vram_reserve_bytes",
+          "parameters": [
+            {
+              "annotation": "ResolvedBudget",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resolved"
+            }
+          ],
+          "qualified_name": "_vram_reserve_bytes",
+          "return_annotation": "int",
+          "signature": "(resolved: ResolvedBudget) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 436,
+            "start_line": 432
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "evaluate_pressure",
+          "parameters": [
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "prev_active"
+            },
+            {
+              "annotation": "ResourceSample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            },
+            {
+              "annotation": "ResolvedBudget",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resolved"
+            }
+          ],
+          "qualified_name": "evaluate_pressure",
+          "return_annotation": "PressureSnapshot",
+          "signature": "(prev_active: frozenset[str], sample: ResourceSample, resolved: ResolvedBudget) -> PressureSnapshot",
+          "source_location": {
+            "column": 0,
+            "end_line": 520,
+            "start_line": 445
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_percent_reading",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observed"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "prev_active"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hysteresis"
+            }
+          ],
+          "qualified_name": "_percent_reading",
+          "return_annotation": "Reading",
+          "signature": "(name: str, observed: float | None, limit: float, prev_active: frozenset[str], hysteresis: float) -> Reading",
+          "source_location": {
+            "column": 0,
+            "end_line": 539,
+            "start_line": 529
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_limit_reading",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "float | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observed"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "_limit_reading",
+          "return_annotation": "Reading",
+          "signature": "(name: str, observed: float | None, limit: float) -> Reading",
+          "source_location": {
+            "column": 0,
+            "end_line": 551,
+            "start_line": 548
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "scene_factor",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scene"
+            }
+          ],
+          "qualified_name": "scene_factor",
+          "return_annotation": "float",
+          "signature": "(scene: str) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 563,
+            "start_line": 560
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_blocked_reasons",
+          "parameters": [
+            {
+              "annotation": "OperationCost",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cost"
+            },
+            {
+              "annotation": "ResolvedBudget",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resolved"
+            }
+          ],
+          "qualified_name": "_blocked_reasons",
+          "return_annotation": "list[Reason]",
+          "signature": "(cost: OperationCost, resolved: ResolvedBudget) -> list[Reason]",
+          "source_location": {
+            "column": 0,
+            "end_line": 591,
+            "start_line": 572
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_escalation_target",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resource"
+            },
+            {
+              "annotation": "WorkItem",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            },
+            {
+              "annotation": "OperationCost",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cost"
+            }
+          ],
+          "qualified_name": "_escalation_target",
+          "return_annotation": "OperationClass | None",
+          "signature": "(resource: str, item: WorkItem, cost: OperationCost) -> OperationClass | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 622,
+            "start_line": 600
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_cost_reason",
+          "parameters": [
+            {
+              "annotation": "OperationCost",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cost"
+            },
+            {
+              "annotation": "OperationClass",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "level"
+            }
+          ],
+          "qualified_name": "_cost_reason",
+          "return_annotation": "Reason",
+          "signature": "(cost: OperationCost, level: OperationClass) -> Reason",
+          "source_location": {
+            "column": 0,
+            "end_line": 644,
+            "start_line": 631
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "classify_work",
+          "parameters": [
+            {
+              "annotation": "WorkItem",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            },
+            {
+              "annotation": "ResolvedBudget",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resolved"
+            },
+            {
+              "annotation": "PressureSnapshot",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snapshot"
+            },
+            {
+              "annotation": "ResourceSample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            }
+          ],
+          "qualified_name": "classify_work",
+          "return_annotation": "WorkClassification",
+          "signature": "(item: WorkItem, resolved: ResolvedBudget, snapshot: PressureSnapshot, sample: ResourceSample) -> WorkClassification",
+          "source_location": {
+            "column": 0,
+            "end_line": 710,
+            "start_line": 653
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_raise",
+          "parameters": [
+            {
+              "annotation": "OperationClass",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "current"
+            },
+            {
+              "annotation": "OperationClass",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            }
+          ],
+          "qualified_name": "_raise",
+          "return_annotation": "OperationClass",
+          "signature": "(current: OperationClass, target: OperationClass) -> OperationClass",
+          "source_location": {
+            "column": 0,
+            "end_line": 726,
+            "start_line": 719
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "apply_admission",
+          "parameters": [
+            {
+              "annotation": "AdmissionRecord | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "prev"
+            },
+            {
+              "annotation": "AdmissionDecision",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "desired"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cooldown_s"
+            }
+          ],
+          "qualified_name": "apply_admission",
+          "return_annotation": "tuple[AdmissionRecord, bool, bool]",
+          "signature": "(prev: AdmissionRecord | None, desired: AdmissionDecision, now: float, cooldown_s: float) -> tuple[AdmissionRecord, bool, bool]",
+          "source_location": {
+            "column": 0,
+            "end_line": 750,
+            "start_line": 735
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "AdmissionGate",
+          "parameters": [],
+          "qualified_name": "AdmissionGate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 817,
+            "start_line": 757
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "PressureTiming | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timing"
+            }
+          ],
+          "qualified_name": "AdmissionGate.__init__",
+          "return_annotation": "None",
+          "signature": "(self, timing: PressureTiming | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 769,
+            "start_line": 766
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "admit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "WorkItem",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "ResolvedBudget",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resolved"
+            }
+          ],
+          "qualified_name": "AdmissionGate.admit",
+          "return_annotation": "AdmissionEvent",
+          "signature": "(self, item: WorkItem, raw: object, now: float, resolved: ResolvedBudget) -> AdmissionEvent",
+          "source_location": {
+            "column": 4,
+            "end_line": 817,
+            "start_line": 778
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_sample_reasons",
+          "parameters": [
+            {
+              "annotation": "ResourceSample",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            }
+          ],
+          "qualified_name": "_sample_reasons",
+          "return_annotation": "list[Reason]",
+          "signature": "(sample: ResourceSample) -> list[Reason]",
+          "source_location": {
+            "column": 0,
+            "end_line": 834,
+            "start_line": 826
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.candidate_category",
         "ai_game_player.knowledge_scope",
         "ai_game_player.strategic_prior"
@@ -308460,6 +309613,549 @@
             "column": 4,
             "end_line": 313,
             "start_line": 289
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.pressure_classifier",
+        "ai_game_player.resource_budget"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.pressure_classifier"
+          ],
+          "module": "ai_game_player.pressure_classifier",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_TRACKED_OPERATIONS"
+            },
+            {
+              "alias": null,
+              "name": "AdmissionDecision"
+            },
+            {
+              "alias": null,
+              "name": "AdmissionGate"
+            },
+            {
+              "alias": null,
+              "name": "AdmissionRecord"
+            },
+            {
+              "alias": null,
+              "name": "PressureTiming"
+            },
+            {
+              "alias": null,
+              "name": "ReasonCode"
+            },
+            {
+              "alias": null,
+              "name": "ResourceSample"
+            },
+            {
+              "alias": null,
+              "name": "WorkItem"
+            },
+            {
+              "alias": null,
+              "name": "WorkKind"
+            },
+            {
+              "alias": null,
+              "name": "apply_admission"
+            },
+            {
+              "alias": null,
+              "name": "evaluate_pressure"
+            },
+            {
+              "alias": null,
+              "name": "scene_factor"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.resource_budget"
+          ],
+          "module": "ai_game_player.resource_budget",
+          "names": [
+            {
+              "alias": null,
+              "name": "GIB"
+            },
+            {
+              "alias": null,
+              "name": "HostFacts"
+            },
+            {
+              "alias": null,
+              "name": "OperationClass"
+            },
+            {
+              "alias": null,
+              "name": "OperationCost"
+            },
+            {
+              "alias": null,
+              "name": "Preset"
+            },
+            {
+              "alias": null,
+              "name": "resolve_budget"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_pressure_classifier",
+      "path": "tests/test_pressure_classifier.py",
+      "source_location": {
+        "end_line": 396,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_cost",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "ram"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "vram"
+            }
+          ],
+          "qualified_name": "_cost",
+          "return_annotation": "OperationCost",
+          "signature": "(name: str = …, ram: int = …, vram: int = …) -> OperationCost",
+          "source_location": {
+            "column": 0,
+            "end_line": 61,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_raw",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_raw",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(now: float, **overrides: Any) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 82,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PressureClassifierTest",
+          "parameters": [],
+          "qualified_name": "PressureClassifierTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 392,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_operation_changes_with_resources_and_host",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_same_operation_changes_with_resources_and_host",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 120,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_operation_changes_with_total_ram",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_same_operation_changes_with_total_ram",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 146,
+            "start_line": 128
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_changes_inference_decision",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_scene_changes_inference_decision",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 168,
+            "start_line": 154
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_oscillation_at_threshold_keeps_admission_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_oscillation_at_threshold_keeps_admission_bounded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 189,
+            "start_line": 176
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pressure_band_does_not_toggle",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_pressure_band_does_not_toggle",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 197
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fake_stream_reproduces_reasons_and_classes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_fake_stream_reproduces_reasons_and_classes",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 254,
+            "start_line": 223
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run",
+          "parameters": [],
+          "qualified_name": "PressureClassifierTest.test_fake_stream_reproduces_reasons_and_classes.run",
+          "return_annotation": "list[dict[str, Any]]",
+          "signature": "() -> list[dict[str, Any]]",
+          "source_location": {
+            "column": 8,
+            "end_line": 237,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_and_invalid_samples_are_safe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_unknown_and_invalid_samples_are_safe",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 311,
+            "start_line": 262
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_time_backwards_does_not_relax",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_time_backwards_does_not_relax",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 326,
+            "start_line": 319
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cooldown_boundary_is_exact",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_cooldown_boundary_is_exact",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 347,
+            "start_line": 334
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hard_limit_rejects_regardless_of_sample",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_hard_limit_rejects_regardless_of_sample",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 359,
+            "start_line": 355
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_contract_violations_raise",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_contract_violations_raise",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 379,
+            "start_line": 367
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_tracked_operations_are_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_tracked_operations_are_bounded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 392,
+            "start_line": 387
           }
         }
       ]
