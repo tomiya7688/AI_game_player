@@ -780,14 +780,13 @@ def make_meta_with(**overrides: Any) -> ResultMeta:
     return ResultMeta(**values)
 
 
+# {
+#   "責務": "拡張の不変化、非結果型の拒否、循環参照の拒否、任意項目の null 拒否を確かめる",
+#   "処理": ["保持された拡張を変更できないことを確かめる", "結果の型でない値を拒否することを確かめる", "循環参照を拒否することを確かめる", "null の任意項目を拒否することを確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class ImmutabilityAndStrictNullTest(unittest.TestCase):
-    # {
-    #   "責務": "拡張の不変化、非結果型の拒否、循環参照の拒否、任意項目の null 拒否を確かめる",
-    #   "処理": ["保持された拡張を変更できないことを確かめる", "結果の型でない値を拒否することを確かめる", "循環参照を拒否することを確かめる", "null の任意項目を拒否することを確かめる"],
-    #   "引数": [],
-    #   "戻り値": []
-    # }
-
     def test_extensions_cannot_be_changed_after_validation(self) -> None:
         source: dict[str, Any] = {"acme.flag": 1, "acme.list": [1, 2]}
         meta = make_meta_with(extensions=source)

@@ -261267,7 +261267,7 @@
       "module": "tests.test_inference_task_v2",
       "path": "tests/test_inference_task_v2.py",
       "source_location": {
-        "end_line": 839,
+        "end_line": 838,
         "start_line": 1
       },
       "symbols": [
@@ -262000,8 +262000,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 835,
-            "start_line": 783
+            "end_line": 834,
+            "start_line": 789
           }
         },
         {
@@ -262023,8 +262023,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 805,
-            "start_line": 791
+            "end_line": 804,
+            "start_line": 790
           }
         },
         {
@@ -262046,8 +262046,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 809,
-            "start_line": 807
+            "end_line": 808,
+            "start_line": 806
           }
         },
         {
@@ -262069,8 +262069,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 817,
-            "start_line": 811
+            "end_line": 816,
+            "start_line": 810
           }
         },
         {
@@ -262092,8 +262092,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 835,
-            "start_line": 819
+            "end_line": 834,
+            "start_line": 818
           }
         }
       ]
