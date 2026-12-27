@@ -192,6 +192,7 @@ class _Attempt:
 #     "_tracked": "hashごとの（寿命の単位の集合, 期限）",
 #     "_sent": "予算に数える（時刻, byte）の列",
 #     "_records": "直近の計測値",
+#     "_records_lock": "記録の排他（転送中も読めるように分ける）",
 #     "_closed": "閉じたか",
 #     "_lock": "転送と解放を1件ずつにする排他"
 #   }
@@ -243,6 +244,7 @@ class RemoteResourceTransfer:
         self._tracked: OrderedDict[str, tuple[set[str], float]] = OrderedDict()
         self._sent: deque[tuple[float, int]] = deque()
         self._records: deque[TransferRecord] = deque(maxlen=MAX_RECORDS)
+        self._records_lock = threading.Lock()
         self._closed = False
         self._lock = threading.Lock()
 
@@ -263,6 +265,7 @@ class RemoteResourceTransfer:
         if not self._lock.acquire(timeout=self._timeout_ms / 1000):
             attempt.queue_wait_ms = (self._monotonic() - started) * 1000
             self._record(handle.descriptor, attempt, "queue_timeout")
+            self._emit("", (), "queue_timeout")
             raise RemoteTransferError("queue_timeout")
         destination = ""
         data_classes: tuple[str, ...] = ()
@@ -286,9 +289,8 @@ class RemoteResourceTransfer:
             outcome = error.code
             raise
         finally:
-            # records()との競合を避けるため、排他を持つ間に記録する
-            record = self._record(handle.descriptor, attempt, outcome)
             self._lock.release()
+            record = self._record(handle.descriptor, attempt, outcome)
             self._emit(destination, data_classes, outcome)
         return record
 
@@ -337,7 +339,8 @@ class RemoteResourceTransfer:
     #   "戻り値": {"tuple": "TransferRecordの列"}
     # }
     def records(self) -> tuple[TransferRecord, ...]:
-        return tuple(self._records)
+        with self._records_lock:
+            return tuple(self._records)
 
     # {
     #   "責務": "直近の記録から時間の分位点と送信量をまとめる",
@@ -587,7 +590,8 @@ class RemoteResourceTransfer:
             outcome == "cache_hit",
             attempt.cleanup_failed,
         )
-        self._records.append(record)
+        with self._records_lock:
+            self._records.append(record)
         return record
 
     # {

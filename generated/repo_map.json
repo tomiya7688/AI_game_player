@@ -122635,7 +122635,7 @@
       "module": "ai_game_player.remote_resource_transfer",
       "path": "src/ai_game_player/remote_resource_transfer.py",
       "source_location": {
-        "end_line": 613,
+        "end_line": 617,
         "start_line": 1
       },
       "symbols": [
@@ -123030,8 +123030,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 613,
-            "start_line": 199
+            "end_line": 617,
+            "start_line": 200
           }
         },
         {
@@ -123137,8 +123137,8 @@
           "signature": "(self, worker: ResourceWorker, store: LocalHandleStore, consent: ConsentStore | None = …, inventory: DataInventory | None = …, *, enabled: bool = …, max_resource_bytes: int = …, chunk_bytes: int = …, budget_bytes: int = …, timeout_ms: int = …, ttl_ms: int = …, max_tracked: int = …, audit: Callable[[dict[str, object]], None] = …, now_ms: Callable[[], int] = …, monotonic: Callable[[], float] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 247,
-            "start_line": 206
+            "end_line": 249,
+            "start_line": 207
           }
         },
         {
@@ -123166,8 +123166,8 @@
           "signature": "(self, handle: LocalHandle) -> TransferRecord",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 256
+            "end_line": 295,
+            "start_line": 258
           }
         },
         {
@@ -123195,8 +123195,8 @@
           "signature": "(self, handle: LocalHandle) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 304,
-            "start_line": 301
+            "end_line": 306,
+            "start_line": 303
           }
         },
         {
@@ -123224,8 +123224,8 @@
           "signature": "(self, source_scope: str) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 319,
-            "start_line": 312
+            "end_line": 321,
+            "start_line": 314
           }
         },
         {
@@ -123247,8 +123247,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 331,
-            "start_line": 327
+            "end_line": 333,
+            "start_line": 329
           }
         },
         {
@@ -123270,8 +123270,8 @@
           "signature": "(self) -> tuple[TransferRecord, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 340,
-            "start_line": 339
+            "end_line": 343,
+            "start_line": 341
           }
         },
         {
@@ -123293,8 +123293,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 366,
-            "start_line": 348
+            "end_line": 369,
+            "start_line": 351
           }
         },
         {
@@ -123316,8 +123316,8 @@
           "signature": "(ratio: float) -> float | None",
           "source_location": {
             "column": 8,
-            "end_line": 358,
-            "start_line": 357
+            "end_line": 361,
+            "start_line": 360
           }
         },
         {
@@ -123351,8 +123351,8 @@
           "signature": "(self, descriptor: ResourceDescriptor, destination: str) -> tuple[str, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 397,
-            "start_line": 374
+            "end_line": 400,
+            "start_line": 377
           }
         },
         {
@@ -123386,8 +123386,8 @@
           "signature": "(self, handle: LocalHandle, attempt: _Attempt) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 456,
-            "start_line": 405
+            "end_line": 459,
+            "start_line": 408
           }
         },
         {
@@ -123421,8 +123421,8 @@
           "signature": "(left: int, offset: int = …, chunk: memoryview = …)",
           "source_location": {
             "column": 16,
-            "end_line": 438,
-            "start_line": 435
+            "end_line": 441,
+            "start_line": 438
           }
         },
         {
@@ -123444,8 +123444,8 @@
           "signature": "(left: int) -> str",
           "source_location": {
             "column": 12,
-            "end_line": 446,
-            "start_line": 443
+            "end_line": 449,
+            "start_line": 446
           }
         },
         {
@@ -123479,8 +123479,8 @@
           "signature": "(self, attempt: _Attempt, action: Callable[[int], object]) -> object",
           "source_location": {
             "column": 4,
-            "end_line": 478,
-            "start_line": 465
+            "end_line": 481,
+            "start_line": 468
           }
         },
         {
@@ -123520,8 +123520,8 @@
           "signature": "(self, attempt: _Attempt, upload_id: str, sha256: str | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 496,
-            "start_line": 486
+            "end_line": 499,
+            "start_line": 489
           }
         },
         {
@@ -123549,8 +123549,8 @@
           "signature": "(self, descriptor: ResourceDescriptor) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 508,
-            "start_line": 504
+            "end_line": 511,
+            "start_line": 507
           }
         },
         {
@@ -123578,8 +123578,8 @@
           "signature": "(self, size: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 522,
-            "start_line": 516
+            "end_line": 525,
+            "start_line": 519
           }
         },
         {
@@ -123619,8 +123619,8 @@
           "signature": "(self, sha256: str, scope: str, ttl_ms: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 541,
-            "start_line": 530
+            "end_line": 544,
+            "start_line": 533
           }
         },
         {
@@ -123654,8 +123654,8 @@
           "signature": "(self, sha256: str, scope: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 556,
-            "start_line": 549
+            "end_line": 559,
+            "start_line": 552
           }
         },
         {
@@ -123683,8 +123683,8 @@
           "signature": "(self, sha256: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 569,
-            "start_line": 564
+            "end_line": 572,
+            "start_line": 567
           }
         },
         {
@@ -123724,8 +123724,8 @@
           "signature": "(self, descriptor: ResourceDescriptor, attempt: _Attempt, outcome: str) -> TransferRecord",
           "source_location": {
             "column": 4,
-            "end_line": 591,
-            "start_line": 577
+            "end_line": 595,
+            "start_line": 580
           }
         },
         {
@@ -123765,8 +123765,8 @@
           "signature": "(self, destination: str, data_classes: tuple[str, ...], outcome: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 613,
-            "start_line": 599
+            "end_line": 617,
+            "start_line": 603
           }
         }
       ]
