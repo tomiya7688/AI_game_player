@@ -1,3 +1,17 @@
+## 2026-12-28 Windows比較jobのeng.traineddata取得を再試行とキャッシュで堅くした（Issue #1166/#1169の追補）
+
+- `tools/ci/ensure_tesseract_eng.ps1`の取得に`curl --retry 3 --retry-delay 5 --retry-max-time 240`を付けた（503などの一時障害だけ再試行）。1試行の上限は`--max-time 120`のまま。外側のラッパーは`4 x 120 + 30`秒で打ち切り、ラッパーの再試行は0にした（試行の二重化を防ぐ）。
+- 新引数`-CachePath`で、SHA256検証済みの`eng.traineddata`を保存・復元する。キャッシュは照合してから使い、不一致なら破棄して取得し直す。取得元・版・SHA256は変えていない。
+- `windows-long-comparison.yml`の導入の前に`actions/cache`（commit `0057852bfaa89a56745cba8c7296529d2fc39830`、`# v4`）を置いた。キーは版とSHA256を含む。既存の`uses`はタグ表記のままで、この1件だけcommit SHAに固定した。
+- 試験を追加した。キャッシュ一致の配置は取得元を存在しないURLにして取得が起きないことを確かめ、取得物の保存とworkflowの固定・順序も検査する。対象の試験24件は通過。CI上の503再現と復元の効果は未確認。
+- 取得の上限は`tools/ci/ensure_tesseract_eng.ps1`の冒頭コメントに書いた。[設計](design/issue-1166-tesseract-data.md)。
+
+## 2026-12-28 Provider API v1と判断契約をInferenceTask v2へ変換する層を追加（Issue #447・#524）
+
+- `inference_v1_bridge.py`で、v1の判断の要求・応答と#525の判断要求・結果をv2と相互に変換する。v1の契約は変更していない。
+- 表せない項目・上限の超過・失敗の応答は拒否し、v1のprivacyは`public`へ緩めない。
+- 偽Multimodal Providerの契約試験を追加した。実Provider・送信経路・Pipelineには未接続。[設計](design/issue-447-inference-task-v2.md)、[検証記録](verification/issue-447-inference-v1-bridge.md)。
+
 ## 2026-12-27 スキルの保存と再利用、操作列の蒸留の設計書を追加（Issue #890）
 
 - 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
