@@ -4,7 +4,7 @@ Spec-Status: PARTIAL（Request・型付きResult・検証・JSON往復・拡張�
 Depends-On: #447（親）、#174（Provider API v1。実装済み・変更しません）、#525（CandidateDecisionResult。実装済み・再利用します）、#448（ResourceRef本体。未実装）。
 Decision-Gaps: (1) ResourceRefは#448の完成まで「id・media_type・任意のsha256」だけの最小型にします（取得処理は持ちません）。(2) JSON Schemaファイルは本PRでは作らず、Python型のfrom_dictを正本にします（残件）。(3) priorityの数値体系は未定のため、3段階の列挙にします。
 Last-Checked: 2026-12-27
-Parent: #447。関連: #525（判断契約）、#219（Capability Manifest。未接続）、#448（ResourceRef）。
+Parent: #447。関連: #525（判断契約）、Capability Discovery（親#447の範囲。#219は完了済みのCapability Manifestの仕組みで、v2の宣言は未実装）、#448（ResourceRef）。
 
 # Issue #522 InferenceTask v2のRequestと型付きResultの版付きschema
 
@@ -36,7 +36,7 @@ Parent: #447。関連: #525（判断契約）、#219（Capability Manifest。未
 - 追加: `src/ai_game_player/inference_result_v2.py`（5種の結果と判断の結果の包み・`validate_result_v2`）。
 - 追加: `tests/test_inference_task_v2.py`。
 - 追加: 本設計書、`doc/verification/issue-522-inference-task-v2.md`、`doc/versions.md`への1項、`generated/`の再生成。
-- 対象外: v1の変更、Adapter、Capability Discovery（#219）、Pipeline・Safety Guardへの配線、ResourceRefの取得、JSON Schemaファイル、Consent・privacyの強制（別Issue）。
+- 対象外: v1の変更、Adapter、Capability Discovery（親#447の範囲）、Pipeline・Safety Guardへの配線、ResourceRefの取得、JSON Schemaファイル、Consent・privacyの強制（別Issue）。
 
 ## Task kindと結果型の対応
 
@@ -160,7 +160,7 @@ DecisionResultの扱い: 共通項目（`meta`）と包んだ`decision`は同じ
 ## 範囲外・残件
 
 - #448: ResourceRefの完全な型（取得・Local Handle・Remote Blob）。本PRは最小型のみ。
-- #219: Capability Manifestとの対応（supported task kindsの宣言）。
+- Capability Discovery（supported task kinds・入力・出力型の宣言）。親#447に残し、#219（完了済み）の仕組みとの対応も親で扱う。
 - JSON Schemaファイル（`schemas/inference_task/v2/`）。本PRはPython型を正本とする。
 - Provider Adapter（v1→v2のbridgeを含む）、Pipelineへの配線（#526）、Consent・privacyの強制、streaming、batchの要求形式。
 - priorityの数値体系、校正（calibration）の計測方法。
