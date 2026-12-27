@@ -48,6 +48,10 @@ def _msg(
     )
 
 
+# {
+#   "責務": "PendingFriendMessageTest: 保留キューの配達規則を決定論的に試験する",
+#   "フィールド": "なし（各試験が独立にキューを作る）"
+# }
 class PendingFriendMessageTest(unittest.TestCase):
     # {
     #   "責務": "test_delivered_once_and_not_again: 届けた発言が次の呼び出しで再び届かないことを確かめる",
