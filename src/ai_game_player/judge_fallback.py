@@ -20,11 +20,13 @@ from ai_game_player.bazaarlink_provider import (
 )
 from ai_game_player.bazaarlink_settings import BazaarLinkSettings
 from ai_game_player.consent_store import ConsentStore
+from ai_game_player.data_inventory import load_data_inventory
 from ai_game_player.external_agent_registration import (
     ExternalAgentRegistry,
     ExternalAgentRequest,
 )
 from ai_game_player.models import ActionDecision
+from ai_game_player.remote_transmission import log_audit_event
 
 # 降格を表す段の名前（FALLBACK_ORDERの最後）
 DEMOTE_STAGE = "demote"
@@ -299,14 +301,16 @@ class BazaarLinkStage(JudgeStage):
 #     "_consent": "区分x宛先の同意",
 #     "_stages": "段の名前→段",
 #     "_clock": "期限の時計（秒）。段の接続口と同じ時計を使う",
-#     "_now_ms": "検問へ渡す現在時刻ms"
+#     "_now_ms": "検問へ渡す現在時刻ms",
+#     "_inventory": "区分の内包関係と禁止field名",
+#     "_audit": "送信可否の監査eventの出力先"
 #   }
 # }
 class JudgeFallbackChain:
     # {
     #   "責務": "部品を受け取る",
     #   "処理": ["段の名前がFALLBACK_ORDERにあり重複しないか調べる", "保持する"],
-    #   "引数": {"registry": "検問", "consent": "同意の入口", "stages": "段の並び", "clock": "秒の時計", "now_ms": "ms単位の現在時刻関数"},
+    #   "引数": {"registry": "検問", "consent": "同意の入口", "stages": "段の並び", "clock": "秒の時計", "now_ms": "ms単位の現在時刻関数", "audit": "監査eventの出力先"},
     #   "戻り値": []
     # }
     def __init__(
@@ -316,7 +320,10 @@ class JudgeFallbackChain:
         stages: Sequence[JudgeStage],
         clock: Callable[[], float] | None = None,
         now_ms: Callable[[], float] | None = None,
+        audit: Callable[[dict[str, object]], None] = log_audit_event,
     ) -> None:
+        self._inventory = load_data_inventory()
+        self._audit = audit
         self._registry = registry
         self._consent = consent
         self._stages: dict[str, JudgeStage] = {}
@@ -359,7 +366,7 @@ class JudgeFallbackChain:
 
     # {
     #   "責務": "1段を処理する。無効→同意の絞り込み→検問→通信→解放の順で、どこで失敗しても例外にしない",
-    #   "処理": ["is_enabledがFalseなら検問も通信もしない", "同意のある区分だけに絞る（空なら通信しない）", "検問へ渡し、拒否ならstatusへ直す", "通信し、例外・遅着はstatusへ直す", "必ずreleaseする"],
+    #   "処理": ["is_enabledがFalseなら検問も通信もしない", "内包区分まで宛先の同意がある区分だけに絞る（空なら通信しない）", "認証情報の禁止field名があれば通信しない", "送信可否の監査eventを出す", "検問へ渡し、拒否ならstatusへ直す", "通信し、例外・遅着はstatusへ直す", "必ずreleaseする"],
     #   "引数": {"stage": "段", "request": "判断依頼"},
     #   "戻り値": {"result": "JudgeStageResult"}
     # }
@@ -377,12 +384,16 @@ class JudgeFallbackChain:
                     class_id
                     for class_id in request.wanted_data_classes
                     if class_id in request.summary
-                    and self._consent.is_granted(class_id, stage.destination)
+                    and self._is_consented(class_id, stage.destination)
                 )
             )
             if not granted:
+                self._emit(stage, (), "consent_missing")
                 return JudgeStageResult(stage.name, stage.no_consent_status)
             payload = {class_id: request.summary[class_id] for class_id in granted}
+            if self._inventory.forbidden_field_paths(payload):
+                self._emit(stage, granted, "credential_field")
+                return JudgeStageResult(stage.name, stage.denial_status("credential"))
             admission = self._registry.admit(
                 ExternalAgentRequest(
                     request_id=admit_id,
@@ -394,10 +405,12 @@ class JudgeFallbackChain:
                 self._now_ms(),
             )
             if not admission.allowed:
+                self._emit(stage, granted, admission.reason_code)
                 return JudgeStageResult(
                     stage.name, stage.denial_status(admission.reason_code)
                 )
             lease_id = admission.lease_id
+            self._emit(stage, granted, "allowed")
             result = stage.run(
                 StageCall(
                     request_id=request.request_id,
@@ -426,3 +439,40 @@ class JudgeFallbackChain:
                     self._registry.release(admit_id, lease_id)
                 except Exception:
                     pass
+
+    # {
+    #   "責務": "区分と、その区分が内包し得る区分すべてに宛先の同意があるか調べる",
+    #   "処理": ["inventoryで内包区分へ広げる", "全区分の同意を調べる（未知の区分は不可）"],
+    #   "引数": {"data_class": "区分ID", "destination": "宛先"},
+    #   "戻り値": {"consented": "全て同意があればTrue"}
+    # }
+    def _is_consented(self, data_class: str, destination: str) -> bool:
+        if data_class not in self._inventory.classes:
+            return False
+        return all(
+            self._consent.is_granted(name, destination)
+            for name in self._inventory.effective_classes((data_class,))
+        )
+
+    # {
+    #   "責務": "段の送信可否の監査eventを出す（本文は含めない）。出力の失敗で連鎖は変えない",
+    #   "処理": ["段・宛先・区分・理由の辞書を作って渡す"],
+    #   "引数": {"stage": "段", "data_classes": "区分ID", "reason": "allowedまたは拒否理由"},
+    #   "戻り値": []
+    # }
+    def _emit(
+        self, stage: JudgeStage, data_classes: tuple[str, ...], reason: str
+    ) -> None:
+        try:
+            self._audit(
+                {
+                    "event": "remote_transmission",
+                    "site": f"judge_fallback:{stage.name}",
+                    "destination": stage.destination,
+                    "data_classes": list(data_classes),
+                    "allowed": reason == "allowed",
+                    "reason": reason,
+                }
+            )
+        except Exception:
+            pass

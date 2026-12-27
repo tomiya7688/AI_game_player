@@ -2,6 +2,21 @@
 
 - 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
 
+## 2026-12-28 fail-safeのarm中にleaseが失効する不具合を直した（Issue #794）
+
+- 初期化と明示rearmで、lease期限を決めた後にRuntime lockを持ったままjournal保存とwatchdog起動を行っていた。heartbeatが更新できず、CIのWindows E2Eで最初の観測が`lease_expired`になった。
+- 期限はlease保存の直前に決め、watchdogはlockの外で起動する。起動完了まで入力は拒否する。TTLと失効の条件は変えていない。
+- arm中の`close`は起動後の監視も止め、停止より前に呼ばれた`rearm`は再開しない。arm完了確認の失敗は`recovery_required`にする。
+- 試験 `tests/test_fail_safe_arming_lease.py`。[設計](design/issue-794-observation-lease.md)。
+
+## 2026-12-28 端末外への送信をデータ区分と宛先の同意で強制（Issue #226の一部）
+
+- `remote_transmission.py`の`RemoteTransmissionGate`が、端末外のendpointへの`OllamaProvider`の送信直前に、実payloadを区分へ分類し、区分と宛先の組の同意を確認する。既定は送らない。knowledge（知識の抜粋）は外部宛てから除き、認証情報・未分類field・再試行での範囲拡大を拒否し、監査eventを出す。
+- 同意の組に`mode`（`allow`/`auto`）を追加した。`auto`は判断関数が可とした時だけで、判断側（賢者ミスク）の接続は未実装（未接続の間は拒否）。
+- 判断機の連鎖も、内包区分（`decision_context`ならOCR抜粋・画面要素・履歴）まで宛先の同意を要求する。以前の`decision_context`だけの同意では送らなくなる。
+- 利用者の設定は`config/remote_consent.json`と`python tools/remote_consent.py`。残件はResourceRefの区分検査（#447/#448）、LAN worker（#449）、監査の永続化とGUI。[設計](design/issue-226-remote-consent.md)。
+
+
 ## 2026-12-28 実装状況の正本を現在のmainへ合わせた（Issue #953の運用）
 
 - `doc/guide/implementation_status.md`の確認日と基準を`3f5487c2`へ更新し、基準以降に変わった接続状況（未知判定、Self-Check、危険操作の判定、Providerの選択、未接続の新しい部品）を反映した。根拠は`src`内の呼び出しの調査と各設計書で、実機は確認していない。上限と検査は変えていない。

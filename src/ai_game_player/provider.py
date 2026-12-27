@@ -5,6 +5,7 @@ from urllib.request import Request, urlopen
 from ai_game_player.decision_context import DecisionContext
 from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObservation
 from ai_game_player.no_allowed_candidates_error import NoAllowedCandidatesError
+from ai_game_player.remote_transmission import RemoteTransmissionGate, default_gate
 
 
 # {
@@ -123,6 +124,7 @@ class RuleProvider:
 #     model: Ollamaへ指定するモデル名。どのモデルの回答か記録するためにも使う
 #     endpoint: OllamaサーバーのHTTP接続先。末尾のスラッシュは初期化時に取り除く
 #     timeout: HTTP応答を待つ秒数。この時間を超えた通信は失敗として扱う
+#     gate: 外部宛ての送信直前に同意と内容を検査する関門。未指定はプロセス共有の既定
 #   ]
 #   処理: [
 #     1: 画面・目標・許可候補をJSONにしてOllamaの生成APIへ送る
@@ -152,11 +154,37 @@ class OllamaProvider:
             raise RuntimeError(f"Ollamaモデル一覧を取得できません: {exc}") from exc
 
     def __init__(
-        self, model: str, endpoint: str = "http://127.0.0.1:11434", timeout: int = 120
+        self,
+        model: str,
+        endpoint: str = "http://127.0.0.1:11434",
+        timeout: int = 120,
+        gate: RemoteTransmissionGate | None = None,
     ):
         self.model = model
         self.endpoint = endpoint.rstrip("/")
         self.timeout = timeout
+        self.gate = gate
+
+    # {
+    #   "責務": "送信直前に関門を通し、送ってよい内容だけを返す",
+    #   "処理": ["指定の関門、無ければ共有の既定で検査する"],
+    #   "引数": {"site": "inventoryの送信箇所名", "context": "送る予定の辞書", "request_key": "同じ依頼の再試行を示すキー"},
+    #   "戻り値": {"context": "実際に送る辞書"},
+    #   "エラー": {"RemoteTransmissionDenied": "外部宛てで送ってはいけない"}
+    # }
+    def _authorized(
+        self,
+        site: str,
+        context: dict[str, object],
+        request_key: str | None = None,
+    ) -> dict[str, object]:
+        gate = self.gate or default_gate()
+        return gate.authorize(
+            f"ai_game_player.provider:OllamaProvider.{site}",
+            self.endpoint,
+            context,
+            request_key,
+        )
 
     def assess_outcome(
         self, observation: ScreenObservation, previous: ScreenObservation | None = None
@@ -168,6 +196,7 @@ class OllamaProvider:
             "observation": observation.to_dict(),
             "previous": previous.to_dict() if previous else {},
         }
+        context = self._authorized("assess_outcome", context)
         payload = {
             "model": self.model,
             "stream": False,
@@ -302,6 +331,13 @@ class OllamaProvider:
     #   ]
     # }
     def _request_decision(self, context: dict[str, object]) -> ActionDecision:
+        decision_context = context.get("decision_context")
+        request_key = (
+            str(decision_context.get("snapshot_id"))
+            if isinstance(decision_context, dict)
+            else None
+        )
+        context = self._authorized("_request_decision", context, request_key)
         payload = {
             "model": self.model,
             "stream": False,
