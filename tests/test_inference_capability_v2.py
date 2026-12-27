@@ -183,7 +183,8 @@ def make_image_input(media_type: str = "image/png") -> InputItem:
 #   "責務": "宣言の値の検査（版・未知の項目・範囲・矛盾）を試験する",
 #   "処理": ["各試験で不正な値を入れ、対応する拒否を確かめる"],
 #   "引数": [],
-#   "戻り値": []
+#   "戻り値": [],
+#   "フィールド": {"試験の入力": "fakeの宣言・合成の要求・合成の結果"}
 # }
 class InferenceCapabilityV2DeclarationTest(unittest.TestCase):
     # {
@@ -275,7 +276,8 @@ class InferenceCapabilityV2DeclarationTest(unittest.TestCase):
 #   "責務": "送信前の検査（能力・上限・世代・GPU・privacy・Remote）を試験する",
 #   "処理": ["能力不足・上限超過・世代不一致などの負例を送り、理由コードを確かめる", "互換な要求が通ることを確かめる"],
 #   "引数": [],
-#   "戻り値": []
+#   "戻り値": [],
+#   "フィールド": {"試験の入力": "fakeの宣言・合成の要求・合成の結果"}
 # }
 class InferenceRequestCheckTest(unittest.TestCase):
     # {
@@ -462,7 +464,8 @@ class InferenceRequestCheckTest(unittest.TestCase):
 #   "責務": "Providerの選択が決定論的で、不適合なProviderへ落ちないことを試験する",
 #   "処理": ["互換と非互換の宣言を混ぜて選択する", "全滅の時に空になることを確かめる"],
 #   "引数": [],
-#   "戻り値": []
+#   "戻り値": [],
+#   "フィールド": {"試験の入力": "fakeの宣言・合成の要求・合成の結果"}
 # }
 class ProviderSelectionTest(unittest.TestCase):
     def test_selection_is_sorted_and_keeps_reasons(self) -> None:
@@ -508,7 +511,8 @@ class ProviderSelectionTest(unittest.TestCase):
 #   "責務": "受信後の検査（Provider・出力型・マスク形式・件数・期限・世代）を試験する",
 #   "処理": ["宣言と合わない結果を送り、理由コードを確かめる", "互換な結果が通ることを確かめる"],
 #   "引数": [],
-#   "戻り値": []
+#   "戻り値": [],
+#   "フィールド": {"試験の入力": "fakeの宣言・合成の要求・合成の結果"}
 # }
 class InferenceResultCheckTest(unittest.TestCase):
     # {
