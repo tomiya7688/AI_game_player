@@ -160,6 +160,132 @@ class ArmingLeaseTests(unittest.TestCase):
         self.assertEqual(decisions[0].code, "runtime_not_active")
         self.assert_admits_after_observation()
 
+    # {
+    #   "責務": "停止後の状態で入力もleaseの延長も受け付けないことを確認する",
+    #   "処理": "arm中の印、heartbeat、観測、commandを照合する",
+    #   "引数": "state: 期待する停止状態",
+    #   "戻り値": "なし"
+    # }
+    def assert_stays_stopped(self, state: FailSafeState) -> None:
+        self.assertFalse(self.runtime._arming)
+        self.assertTrue(self.runtime._heartbeat_shutdown.is_set())
+        self.runtime.heartbeat()
+        self.runtime.record_observation()
+        command = self.runtime.make_command(
+            "a", target_pid=os.getpid(), target_handle=1
+        )
+        self.assertFalse(self.runtime.check_command(command).allowed)
+        self.assertEqual(self.runtime.state, state)
+        self.assertEqual(self.runtime.lease_store.read()["state"], state.value)
+
+    # {
+    #   "責務": "指定threadが_arm_lockの取得を始めたことを通知するlockへ差し替える",
+    #   "処理": "元のlockを包み、対象thread名の取得開始時にeventを立てる",
+    #   "引数": "name: 対象thread名、reached: 通知先",
+    #   "戻り値": "なし"
+    # }
+    def watch_arm_lock(self, name: str, reached: threading.Event) -> None:
+        original = self.runtime._arm_lock
+
+        class Watched:
+            def __enter__(self) -> None:
+                if threading.current_thread().name == name:
+                    reached.set()
+                original.acquire()
+
+            def __exit__(self, *_: object) -> None:
+                original.release()
+
+        self.runtime._arm_lock = Watched()
+
+    def test_close_during_watchdog_start_stops_the_new_watchdog(self, _matches):
+        for method in ("initialize", "rearm"):
+            with self.subTest(method=method):
+                self.setUp()
+                alive = []
+                reached = threading.Event()
+                closer = threading.Thread(target=self.runtime.close, name="closer")
+
+                def start():
+                    closer.start()
+                    # closeが監視を止めるか、arm終了待ちに入るまで進めてから起動を完了する。
+                    self.assertTrue(reached.wait(10))
+                    alive.append(True)
+
+                def stop():
+                    alive.clear()
+                    if threading.current_thread() is closer:
+                        reached.set()
+
+                self.watch_arm_lock("closer", reached)
+                watchdog = self.runtime._watchdog
+                with patch.object(watchdog, "start", start):
+                    with patch.object(watchdog, "stop", stop):
+                        with self.assertRaisesRegex(RuntimeError, "while arming"):
+                            self.arm(method)
+                        closer.join(10)
+                self.assertFalse(closer.is_alive())
+                self.assertEqual(alive, [], "watchdog survived close")
+                self.assert_stays_stopped(FailSafeState.SAFE_IDLE)
+
+    def test_rearm_waiting_before_a_stop_does_not_revive(self, _matches):
+        reached = threading.Event()
+        errors = []
+        starts = []
+
+        def queued_rearm():
+            try:
+                self.arm("rearm")
+            except RuntimeError as error:
+                errors.append(str(error))
+
+        waiter = threading.Thread(target=queued_rearm, name="waiter")
+
+        def spawn():
+            starts.append(True)
+            if len(starts) == 1:
+                waiter.start()
+                self.assertTrue(reached.wait(10))
+                self.runtime.emergency_stop("user")
+
+        self.watch_arm_lock("waiter", reached)
+        self.spawn = spawn
+        with self.assertRaisesRegex(RuntimeError, "while arming"):
+            self.arm("rearm")
+        waiter.join(10)
+        self.assertFalse(waiter.is_alive())
+        self.assertEqual(errors, ["safety lease was stopped before re-arm"])
+        self.assertEqual(len(starts), 1)
+        self.assert_stays_stopped(FailSafeState.EMERGENCY_STOP)
+
+    def test_unreadable_confirmation_stops_the_runtime(self, _matches):
+        for method in ("initialize", "rearm"):
+            with self.subTest(method=method):
+                self.setUp()
+                original = self.runtime.lease_store.read
+                failures = []
+
+                def read():
+                    if failures:
+                        raise failures.pop()
+                    return original()
+
+                self.spawn = lambda: failures.append(TimeoutError("lease busy"))
+                with patch.object(self.runtime.lease_store, "read", read):
+                    with self.assertRaises(TimeoutError):
+                        self.arm(method)
+                self.assertEqual(self.runtime.reason, "arming_check_failed")
+                self.assert_stays_stopped(FailSafeState.RECOVERY_REQUIRED)
+
+    def test_heartbeat_start_failure_stops_the_runtime(self, _matches):
+        with patch.object(
+            self.runtime, "_start_heartbeat_locked", side_effect=OSError("thread")
+        ):
+            with self.assertRaises(OSError):
+                self.arm()
+        self.assertEqual(self.runtime.reason, "heartbeat_start_failed")
+        self.assert_stays_stopped(FailSafeState.RECOVERY_REQUIRED)
+
     def test_stop_during_watchdog_start_is_kept(self, _matches):
         def spawn():
             self.assert_lock_free()
@@ -168,8 +294,7 @@ class ArmingLeaseTests(unittest.TestCase):
         self.spawn = spawn
         with self.assertRaisesRegex(RuntimeError, "stopped while arming"):
             self.arm()
-        self.assertEqual(self.runtime.state, FailSafeState.EMERGENCY_STOP)
-        self.assertEqual(self.runtime.lease_store.read()["state"], "emergency_stop")
+        self.assert_stays_stopped(FailSafeState.EMERGENCY_STOP)
 
     def test_watchdog_start_failure_stops_the_runtime(self, _matches):
         def spawn():

@@ -563,7 +563,8 @@ class ExternalWatchdogProcess:
 #     _initial_lease_available: constructor後の一度だけ初期待機を開始できる権利,
 #     _target_pid/_target_handle: 許可対象, _last_observation_at/_lease_expires_at/_observation_expires_at: 期限,
 #     _last_sequence/_next_sequence/_inflight: 操作連番と処理数, _watchdog/_heartbeat_thread: 有限leaseの監視,
-#     _arm_lock: initialize/rearmの直列化, _arming: 外部監視の起動完了まで入力を拒否する印,
+#     _arm_lock: initialize/rearm/closeの監視操作の直列化, _arming: 外部監視の起動完了まで入力を拒否する印,
+#     _stop_generation: 明示停止の回数。待たされたrearmが後着の停止を打ち消さないための世代,
 #     _heartbeat_diagnostics: 明示検証時だけのmemory recorder。通常はNone]
 # }
 class FailSafeRuntime:
@@ -599,8 +600,9 @@ class FailSafeRuntime:
         )
         self.release_callback = release_callback
         self._lock = threading.RLock()
-        self._arm_lock = threading.Lock()
+        self._arm_lock = threading.RLock()
         self._arming = False
+        self._stop_generation = 0
         self._heartbeat_diagnostics: HeartbeatDiagnostics | None = None
         self._state = FailSafeState.SAFE_IDLE
         self._initial_lease_available = True
@@ -675,16 +677,21 @@ class FailSafeRuntime:
 
     # {
     #   責務: [rearm: 利用者が明示的に再開したRuntimeを新しいleaseへ切り替える]
-    #   処理: [既存の明示再開契約を保ち、保持入力を解放して対象と期限を再設定する。外部監視の起動はinitializeと同じ]
+    #   処理: [既存の明示再開契約を保ち、保持入力を解放して対象と期限を再設定する。外部監視の起動はinitializeと同じ。
+    #     呼出し後に停止・closeが来た場合は、先行armの終了を待った後でも再開しない]
     #   引数: [target_pid/target_handle: 所有確認済み対象, session_id: 任意のSession識別子]
     #   戻り値: [str: 再開したleaseのepoch]
-    #   エラー: [RuntimeError: 対象または保存に失敗した]
+    #   エラー: [RuntimeError: 対象または保存に失敗した、呼出し後に停止された]
     # }
     def rearm(
         self, *, target_pid: int, target_handle: int, session_id: str | None = None
     ) -> str:
+        # 理由: _arm_lockを待つ間に届いた停止を、後から実行する再開で打ち消さない（fail-closed）。
+        requested_generation = self._stop_generation
         with self._arm_lock:
             with self._lock:
+                if requested_generation != self._stop_generation:
+                    raise RuntimeError("safety lease was stopped before re-arm")
                 epoch = self._arm_locked(
                     target_pid, target_handle, session_id, initial_only=False
                 )
@@ -755,37 +762,41 @@ class FailSafeRuntime:
             self._reason, before_lease_write=self._renew_lease_locked
         ):
             raise RuntimeError("fail-safe re-arm could not persist critical state")
+        try:
+            self._start_heartbeat_locked()
+        except BaseException:
+            self._transition(FailSafeState.RECOVERY_REQUIRED, "heartbeat_start_failed")
+            raise
         self._arming = True
-        self._start_heartbeat_locked()
         return self._epoch
 
     # {
     #   "責務": "Runtime lockを持たずに外部監視を起動し、停止が無いことを確認して入力の受付を始める",
-    #   "処理": "process起動は0.75秒を超え得るためlock外で行い、heartbeatの更新を妨げない（Issue #794）。起動中はcheck_commandが拒否する。起動失敗はRecoveryへ移し、起動中のStop・closeは上書きしない",
+    #   "処理": "process起動は0.75秒を超え得るためlock外で行い、heartbeatの更新を妨げない（Issue #794）。起動中はcheck_commandが拒否する。停止確認と受付開始は同じlock内で行う。起動や確認の失敗はRecoveryへ移してheartbeatを止め、起動中のStop・closeは上書きしない",
     #   "引数": "epoch: 公開済みleaseのepoch。呼出元は_arm_lockを保持",
     #   "戻り値": "なし",
-    #   "エラー": "RuntimeError: 起動中に停止した。OSError等: watchdogを起動できない"
+    #   "エラー": "RuntimeError: 起動中に停止した。OSError/TimeoutError等: watchdogを起動できない、停止状態を確認できない"
     # }
     def _finish_arming(self, epoch: str) -> None:
+        failure = "watchdog_start_failed"
         try:
             if self._watchdog is not None:
                 self._watchdog.start()
+            failure = "arming_check_failed"
+            with self._lock:
+                if (
+                    self._state != FailSafeState.ACTIVE
+                    or self._epoch != epoch
+                    or not self._honor_persisted_stop_locked()
+                ):
+                    raise RuntimeError("safety lease was stopped while arming")
+                self._arming = False
         except BaseException:
             with self._lock:
-                if self._state == FailSafeState.ACTIVE:
-                    self._transition(
-                        FailSafeState.RECOVERY_REQUIRED, "watchdog_start_failed"
-                    )
+                if self._state == FailSafeState.ACTIVE and self._epoch == epoch:
+                    self._transition(FailSafeState.RECOVERY_REQUIRED, failure)
                 self._arming = False
             raise
-        with self._lock:
-            self._arming = False
-            if (
-                self._state != FailSafeState.ACTIVE
-                or self._epoch != epoch
-                or not self._honor_persisted_stop_locked()
-            ):
-                raise RuntimeError("safety lease was stopped while arming")
 
     # {
     #   責務: [configure_heartbeat_diagnostics: 明示検証flagでmemory診断だけを切り替える]
@@ -1045,26 +1056,50 @@ class FailSafeRuntime:
                 if self._extend_lease_locked(self.clock()):
                     self._write_lease_or_fail("command_complete_storage_failure")
 
+    # {
+    #   "責務": "緊急停止へ遷移し、先に呼ばれて待機中のrearmも無効にする",
+    #   "処理": "停止世代を進めてから遷移する",
+    #   "引数": "reason: 停止理由",
+    #   "戻り値": "なし"
+    # }
     def emergency_stop(self, reason: str = "emergency stop requested") -> None:
         with self._lock:
+            self._stop_generation += 1
             self._transition(FailSafeState.EMERGENCY_STOP, reason)
 
+    # {
+    #   "責務": "復旧必須へ遷移し、待機中のrearmを無効にする",
+    #   "処理": "停止世代を進めてから遷移する",
+    #   "引数": "reason: 停止理由",
+    #   "戻り値": "なし"
+    # }
     def recovery_required(self, reason: str) -> None:
         with self._lock:
+            self._stop_generation += 1
             self._transition(FailSafeState.RECOVERY_REQUIRED, reason)
 
+    # {
+    #   "責務": "安全な待機へ遷移し、待機中のrearmを無効にする",
+    #   "処理": "停止世代を進めてから遷移する",
+    #   "引数": "reason: 停止理由",
+    #   "戻り値": "なし"
+    # }
     def safe_idle(self, reason: str = "safe idle requested") -> None:
         with self._lock:
+            self._stop_generation += 1
             self._transition(FailSafeState.SAFE_IDLE, reason)
 
     # {
     #   責務: [close: SAFE_IDLEへ遷移し外部監視を止める]
     #   処理: [遷移前の状態・理由をjournal detailsへ残し、失効等の原因をcloseで失わない（Issue #794）。
-    #     台帳に残件があれば外部監視を強制終了せず、上限つきの解放再試行を続けさせる（Issue #1092）]
+    #     台帳に残件があれば外部監視を強制終了せず、上限つきの解放再試行を続けさせる（Issue #1092）。
+    #     遷移は即時に行い、監視の停止は進行中のarmの終了を待って行う。起動中のprocessを取り逃がさず、
+    #     その後に再開したleaseの監視は止めない（Issue #794）]
     #   引数: [なし] 戻り値: [なし]
     # }
     def close(self) -> None:
         with self._lock:
+            self._stop_generation += 1
             # 2回目以降のcloseで、最初のcloseが残したprevious_*（失効理由など）を上書きしない。
             already_closed = (
                 self._state == FailSafeState.SAFE_IDLE
@@ -1079,8 +1114,11 @@ class FailSafeRuntime:
                         "previous_reason": self._reason,
                     },
                 )
-        if self._watchdog is not None and not _ledger_has_held(self.ledger):
-            self._watchdog.stop()
+        if self._watchdog is None:
+            return
+        with self._arm_lock:
+            if self.state != FailSafeState.ACTIVE and not _ledger_has_held(self.ledger):
+                self._watchdog.stop()
 
     def _start_heartbeat_locked(self) -> None:
         self._heartbeat_shutdown.clear()

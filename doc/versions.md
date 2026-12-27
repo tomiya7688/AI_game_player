@@ -2,6 +2,7 @@
 
 - 初期化と明示rearmで、lease期限を決めた後にRuntime lockを持ったままjournal保存とwatchdog起動を行っていた。heartbeatが更新できず、CIのWindows E2Eで最初の観測が`lease_expired`になった。
 - 期限はlease保存の直前に決め、watchdogはlockの外で起動する。起動完了まで入力は拒否する。TTLと失効の条件は変えていない。
+- arm中の`close`は起動後の監視も止め、停止より前に呼ばれた`rearm`は再開しない。arm完了確認の失敗は`recovery_required`にする。
 - 試験 `tests/test_fail_safe_arming_lease.py`。[設計](design/issue-794-observation-lease.md)。
 
 ## 2026-12-27 昇格Gateの共通契約を評価した設計書を追加（Issue #885、設計のみ）

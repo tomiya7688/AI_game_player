@@ -60,8 +60,11 @@ run 41941522328: seq 369 読取148.4/書込260.9、seq 370 読取221.0/書込25.
 3. Runtime lock内: 状態が`active`、epochが同じ、永続Stopが無いことを確認して`_arming`を下ろします。違えば`RuntimeError`です。
 
 - `_arming`の間、`check_command`は`runtime_not_active`で拒否します。watchdogの無い状態で入力は通りません。
-- `initialize`と`rearm`は`_arm_lock`で直列化します。`emergency_stop`と`close`は`_arm_lock`を取らないので、起動中でも止められます。
-- watchdogの起動に失敗した場合は`recovery_required/watchdog_start_failed`にします（停止方向の追加）。
+- `initialize`と`rearm`は`_arm_lock`で直列化します。`emergency_stop`と`close`の停止への遷移は`_arm_lock`を待たないので、起動中でも止められます。
+- 3の確認と`_arming`を下ろす操作は同じRuntime lock内で行います。停止は確認の前か後のどちらかになり、後から受付を戻すことはありません。
+- `close`は遷移の後、監視の停止だけを`_arm_lock`で待ちます。起動中のprocessを取り逃がしません。その間に新しいarmが成立した場合、その監視は止めません。
+- `emergency_stop`・`recovery_required`・`safe_idle`・`close`は停止世代を進めます。停止より前に呼ばれて待機していた`rearm`は再開せず、`RuntimeError`です。
+- heartbeatの開始、watchdogの起動、3の永続Stopの読取が失敗した場合は、`recovery_required`（`heartbeat_start_failed`・`watchdog_start_failed`・`arming_check_failed`）にします。既に停止状態なら上書きしません（停止方向の追加）。
 - TTL、watchdogの判定、失効の境界は変えていません。arm完了後に更新が無ければ、従来どおり失効します。
 - 保存自体がTTLを超えた場合も、従来どおり失効して停止します。
 
