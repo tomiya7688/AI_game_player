@@ -4,6 +4,7 @@
 
 | 日付 | 対象 | 記録 |
 |---|---|---|
+| 2026-12-28 | InferenceTask v2とv1の変換、偽Providerの契約試験（#447、性能は未測定） | [issue-447-inference-v1-bridge.md](issue-447-inference-v1-bridge.md) |
 | 2026-12-27 | 2つの昇格Gateの鮮度・差し戻し・基準の下限の食い違い（#885） | [issue-885-gate-contract.md](issue-885-gate-contract.md) |
 | 2026-12-27 | 類似Experienceの圧縮（#799）の合成データでの削減量と処理時間 | [issue-799-experience-compaction.md](issue-799-experience-compaction.md) |
 | 2026-12-27 | 保留中の友達メッセージの配達規則の決定論的試験（#584） | [issue-584-pending-friend-message.md](issue-584-pending-friend-message.md) |
