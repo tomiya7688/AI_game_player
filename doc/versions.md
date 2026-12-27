@@ -1,6 +1,11 @@
 ## 2026-12-27 スキルの保存と再利用、操作列の蒸留の設計書を追加（Issue #890）
 
 - 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
+## 2026-12-27 Self-Checkの監視を実操作の結果へ接続した（Issue #496の一部）
+
+- `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。
+- 回復の停止要求を完了処理中に受けた場合、GameSessionは同じ周期の次stepを始めない。
+- 残件: dry-run、期待結果の生成、評価器の対立の入力、Profiler保存、既定構成の回復Adapter、実機の2048は未対応。[設計](design/issue-496-self-check-wiring.md)、[測定](verification/issue-496-self-check-cost.md)
 ## 2026-12-27 類似Experienceのprototype圧縮を追加（Issue #799）
 
 - `experience_compaction.py`に、普通の成功の近似重複をscopeごとに有界・決定論的にまとめ、medoidの代表と分布を持つprototypeとmanifestを作る`compact_experiences`を追加した。失敗・不一致・回帰参照・希少・保護対象は原本を保持する。原本は削除せず、`publish_compaction`がmanifestをatomicに公開した後にだけ削除候補を返す。`rollback_compaction`で直前の版へ戻せる。保存層・削除実行・#37/#173の評価への接続、増分再圧縮、閾値の実測調整は未実装。[設計](design/issue-799-experience-compaction.md)、[検証](verification/issue-799-experience-compaction.md)。
@@ -16,6 +21,10 @@
 
 - `pending_friend_message.py`に、認証済みの友達の発言（`FriendMessage`）を保留し、次の呼び出しで1回だけ届ける`PendingFriendMessageQueue`を追加した。受信は保留に加えるだけで、文字列を解析せず、Goal・TaskQueueを変えない。届けた項目は出所`FRIEND_CHAT`・権限`NONE`の固定値で、観測文字列とは別の項目として扱う。期限切れ・セッション変更・場面変更・停止中の発言は届けず、理由（`DropReason`）つきで返す。上限は保留16件、1回の届け数8件、届け済みIDの再投入拒否は直近64件。緊急停止はこの経路を通らない。
 - 試験は`tests/test_pending_friend_message.py`の15件（決定論的・fake時刻）。Provider呼び出し（pipeline）への配線は未実装で、残件。[設計](design/issue-584-pending-friend-message.md)。
+## 2026-12-27 InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査を追加（Issue #523）
+
+- `inference_capability_v2.py`に、Providerの能力を版付きの宣言（`inference_capability/v2`）として表す`InferenceCapabilityV2`、要求を送る前の`check_request_v2`、結果を受け取った後の`check_result_v2`、互換なProviderを決定論的に選ぶ`select_providers_v2`を追加した。未知の版・項目・列挙は拒否する（fail closed）。GPUとRemoteの送信は既定で拒否し、許可は文脈の引数で受け取る。v1・#522・#525の型は変更していない。試験は`tests/test_inference_capability_v2.py`の35件（fakeのみ）。性能は未測定、Provider・Pipelineへの接続と、Remote Consent（#226）・ResourceRef本体（#448）・Router（#161）は未実装で残件。[設計](design/issue-523-capability-discovery.md)、[検証](verification/issue-523-capability-discovery.md)。
+
 ## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
 
 - `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
