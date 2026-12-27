@@ -43,6 +43,33 @@ run 41941522328: seq 369 読取148.4/書込260.9、seq 370 読取221.0/書込25.
 - `tools/run_2048_campaign.py`、`tools/reference_episode_failure_diagnostics.py`: 失敗時にringを出力。
 - #459の分割ブランチ（observation-timing / observation-refresh / campaign-reliability / recognition-evidence）は全てmain取込済み。今回はそれらのring・`observation_timing`を証拠源として再利用する。
 
+## arm中の期限（初期化・明示rearm）
+
+### 問題
+
+- 失効済みleaseを延長しない規則により、arm中の停滞がそのまま停止になります。
+- 旧構成は期限を決めた後、Runtime lockを持ったままjournal保存、lease保存、watchdogのprocess起動を行っていました。heartbeatはlockを取れず、この区間がTTL 0.75秒を超えると直後の`record_observation`が`lease_expired`になります。
+- CIの`Windows sample loop and 2048 campaign E2E`で、2 episode目の最初の観測がこの状態で失敗しました（PR #1186）。どの処理が遅かったかはCIのログに残っていないため、区間の構成から特定しています。
+- campaignはepisodeごとに別の状態directory（`runtime_root/episode-NNNN`）を使うため、前のepisodeのwatchdogが次のleaseを書き換えた可能性は除けます。
+- ローカル実測（Windows 10、8回の最大値）: journalとleaseの保存は待機時8ms、CPUを使うthreadがある時451ms。process起動は9msと63msです。
+
+### 現在の構成
+
+1. Runtime lock内: 保持入力の解放、状態の設定、journal保存、期限の決定、lease保存、heartbeat開始、`_arming`を立てる。期限の決定からlock解放までの主なI/Oはlease保存だけです。
+2. lock外: watchdogを起動します。heartbeatはこの間も更新するので、watchdogは失効していないleaseを読みます。
+3. Runtime lock内: 状態が`active`、epochが同じ、永続Stopが無いことを確認して`_arming`を下ろします。違えば`RuntimeError`です。
+
+- `_arming`の間、`check_command`は`runtime_not_active`で拒否します。watchdogの無い状態で入力は通りません。
+- `initialize`と`rearm`は`_arm_lock`で直列化します。`emergency_stop`と`close`の停止への遷移は`_arm_lock`を待たないので、起動中でも止められます。
+- 3の確認と`_arming`を下ろす操作は同じRuntime lock内で行います。停止は確認の前か後のどちらかになり、後から受付を戻すことはありません。
+- `close`は遷移の後、監視の停止だけを`_arm_lock`で待ちます。起動中のprocessを取り逃がしません。その間に新しいarmが成立した場合、その監視は止めません。
+- `emergency_stop`・`recovery_required`・`safe_idle`・`close`は停止世代を進めます。停止より前に呼ばれて待機していた`rearm`は再開せず、`RuntimeError`です。
+- heartbeatの開始、watchdogの起動、3の永続Stopの読取が失敗した場合は、`recovery_required`（`heartbeat_start_failed`・`watchdog_start_failed`・`arming_check_failed`）にします。既に停止状態なら上書きしません（停止方向の追加）。
+- TTL、watchdogの判定、失効の境界は変えていません。arm完了後に更新が無ければ、従来どおり失効します。
+- 保存自体がTTLを超えた場合も、従来どおり失効して停止します。
+
+試験は`tests/test_fail_safe_arming_lease.py`です。偽時計でjournalの遅延とprocess起動の遅延を再現します。
+
 ## 成果物
 
 - `src/ai_game_player/fail_safe_runtime.py`
@@ -70,7 +97,7 @@ run 41941522328: seq 369 読取148.4/書込260.9、seq 370 読取221.0/書込25.
 ## 手順
 
 1. 期限スケジュール: heartbeat threadは各周回の開始をmonotonic時計で記録し、次周回を「開始時刻+間隔」に置く。処理が間隔を超えたら待たずに次を始める。authority時計（`clock`）は判定にだけ使い、スケジュールに使わない。これで更新間隔は`max(間隔, 1周回の処理時間)`になり、書込(n)と待ちと読取(n+1)の直列加算が無くなる。
-2. 失効済みleaseを延長しない: `_extend_lease_locked(now)`は`now > _lease_expires_at`なら`_transition(RECOVERY_REQUIRED, "lease_expired")`して`False`。heartbeat・`record_observation`・`complete_command`が使う（`check_command`は既存の失効判定の後に延長）。初回lease・明示rearmは従来の`_renew_lease_locked`（失効判定なし）。
+2. 失効済みleaseを延長しない: `_extend_lease_locked(now)`は`now > _lease_expires_at`なら`_transition(RECOVERY_REQUIRED, "lease_expired")`して`False`。heartbeat・`record_observation`・`complete_command`が使う（`check_command`は既存の失効判定の後に延長）。初回lease・明示rearmは`_renew_lease_locked`（失効判定なし）で、期限はjournal保存の後に決める（「arm中の期限」）。
 3. 条件付き書込: `_write_lease_or_fail`は`replace_unless`で、拒否時は読んだ値で既存の永続Stop採用処理（`_adopt_persisted_locked`、heartbeat停止・入力解放）を行い`False`。heartbeatは別の永続読取をせず、この1回のlock内で読取と書込を行う（I/Oとlock取得が半分）。他の入口の事前Stop確認は維持。
    - heartbeatは`extend_at_commit=True`: lock内の読取・停止判定の**後**、書込値を作る直前にauthority時計で失効確認と延長を行う（`replace_unless`へ書込値の生成関数を渡す）。旧実装と同じく「更新→保存完了」は書込時間だけになる。失効時は生成関数が書込を中止し、cross-process lockを解放した後で`_transition(lease_expired)`する（lock保持中の再取得を避ける）。
    - 実装中の発見: 更新をlock取得前に取ると「更新→保存完了」に読取が加わり、run 41938316919のring再生で余裕が−12msになった。このため更新を書込直前へ移した。

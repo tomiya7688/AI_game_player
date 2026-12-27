@@ -6,6 +6,13 @@
 - 試験を追加した。キャッシュ一致の配置は取得元を存在しないURLにして取得が起きないことを確かめ、取得物の保存とworkflowの固定・順序も検査する。対象の試験24件は通過。CI上の503再現と復元の効果は未確認。
 - 取得の上限は`tools/ci/ensure_tesseract_eng.ps1`の冒頭コメントに書いた。[設計](design/issue-1166-tesseract-data.md)。
 
+## 2026-12-28 fail-safeのarm中にleaseが失効する不具合を直した（Issue #794）
+
+- 初期化と明示rearmで、lease期限を決めた後にRuntime lockを持ったままjournal保存とwatchdog起動を行っていた。heartbeatが更新できず、CIのWindows E2Eで最初の観測が`lease_expired`になった。
+- 期限はlease保存の直前に決め、watchdogはlockの外で起動する。起動完了まで入力は拒否する。TTLと失効の条件は変えていない。
+- arm中の`close`は起動後の監視も止め、停止より前に呼ばれた`rearm`は再開しない。arm完了確認の失敗は`recovery_required`にする。
+- 試験 `tests/test_fail_safe_arming_lease.py`。[設計](design/issue-794-observation-lease.md)。
+
 ## 2026-12-28 端末外への送信をデータ区分と宛先の同意で強制（Issue #226の一部）
 
 - `remote_transmission.py`の`RemoteTransmissionGate`が、端末外のendpointへの`OllamaProvider`の送信直前に、実payloadを区分へ分類し、区分と宛先の組の同意を確認する。既定は送らない。knowledge（知識の抜粋）は外部宛てから除き、認証情報・未分類field・再試行での範囲拡大を拒否し、監査eventを出す。

@@ -62,6 +62,7 @@ re-arm直後でもcapture freshnessは未成立であり、最初の新しいObs
 lease延長の規則（Issue #794）:
 
 - heartbeat・`record_observation`・`complete_command`は、既に期限を過ぎたleaseを延長しない（`now > lease_expires_at`で`RECOVERY_REQUIRED/lease_expired`）。境界演算子はwatchdog・`check_command`と同じで、`now == expires`は未失効。延長できるのは初回leaseと明示rearmだけ。
+- 初回leaseと明示rearmの期限は、journal保存の後、lease保存の直前に決める。watchdogはRuntime lockの外で起動し、起動中もheartbeatが更新する。起動が終わるまで`check_command`は拒否する。起動失敗は`RECOVERY_REQUIRED/watchdog_start_failed`（[設計](design/issue-794-observation-lease.md)）。
 - heartbeat・`record_observation`・`check_command`・`complete_command`のlease書込は`AtomicJsonStore.replace_unless`による条件付き書込で、1回のcross-process lock内で読取→同一epochの停止状態か判定→書込を行う。読取と書込の間にwatchdogが書いたStopを`active`で上書きしない（lost update防止）。別epochの値は従来どおり無視・上書きする。同一epochで`state`が空・欠落した不完全なleaseも停止として扱う。初期化（`__init__`）・arm（`_arm_locked`）・遷移（`_persist_or_fail`）・watchdogの書込は無条件書込である。
 - heartbeatは別の永続読取を持たず、lock内の読取・停止判定の後、書込直前にauthority時計で失効確認と延長を行う。更新から保存完了までは書込時間だけになる。
 - heartbeat周期は開始時刻基準（monotonic）で、処理が0.25秒を超えたら待たずに次を始める。完了後に0.25秒待つ旧方式では、CPU-boundな認識処理とのGIL競合でI/Oが数百msに伸びた際、更新間隔が書込＋0.25秒＋次の読取となって0.75秒を超えた（CIの自然失敗2件、設計書`doc/design/issue-794-observation-lease.md`）。
