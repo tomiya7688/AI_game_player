@@ -224,6 +224,8 @@
 | [`doc/design/issue-885-gate-contract.md`](../doc/design/issue-885-gate-contract.md) | Issue 885 昇格Gateの共通契約の評価と設計 | 要約: 目的は、171のChampionRegistryと532のKnowledgePromotionGateを共通化するかを決めることです。 | - | - |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
 | [`doc/design/issue-889-intrinsic-motivation.md`](../doc/design/issue-889-intrinsic-motivation.md) | Issue 889 内発的動機（M4）：停滞時の探索の別枠 | 評価関数が進まなくなった時に、未試行の行動を試すための別枠を用意します。 | - | - |
+| [`doc/design/issue-890-skill-reuse.md`](../doc/design/issue-890-skill-reuse.md) | Issue 890 スキルの保存と再利用（M7）、操作列の蒸留（X2） | よく使う操作の並びを毎回考え直すと、時間とモデルの呼び出しがかかります。 | - | - |
+| [`doc/design/issue-894-added-tasks.md`](../doc/design/issue-894-added-tasks.md) | Issue 894 追加タスクN1〜N8（文字の読解・操作の取りこぼし監視ほか）の設計 | 追加タスクN1〜N8の入出力・上限・失敗時の動作・試験を決め、特に画面の文字の読解（N2）と操作の取りこぼし監視（N3）を設計します。 | #868（子l） | 2026-12-28 |
 | [`doc/design/issue-895-pr-workflow-script.md`](../doc/design/issue-895-pr-workflow-script.md) | Issue 895 第2段 PR作業の状態確認スクリプト | PRの状態とレビュー指摘の残りを1コマンドで確かめられるようにし、ミスク本体の変更を検査して共有するまでの手戻りと読む量を減らします。 | #895 | 2026-12-21 |
 | [`doc/design/issue-895-reading-indexes.md`](../doc/design/issue-895-reading-indexes.md) | Issue 895 読む時のトークンを減らす目次・責務表・依存図の自動生成 | 設計書やソースを読む時に、探すためだけに読む量を減らす。 | #19 | 2026-11-09 |
 | [`doc/design/issue-900-prototype-evaluator.md`](../doc/design/issue-900-prototype-evaluator.md) | Issue 900 prototype戦略の専用Evaluator 設計と検証 | 要約: 目的は、負例prototypeを持つChallengerを改善0と測らずに採点することです。 | - | - |

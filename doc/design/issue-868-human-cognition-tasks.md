@@ -148,7 +148,7 @@ Last-Checked: 2026-11-08
 | i | 評価関数の改善と自己欺瞞の防止（E2・E3）: 外部基準、保留データ、独立指標 | #766、#782 | [#892](https://github.com/tomiya7688/AI_game_player/issues/892) |
 | j | 呼出し頻度の自前計測 | #864 実装Issue 5 | [#881](https://github.com/tomiya7688/AI_game_player/issues/881) |
 | k | 根拠が弱いタスク（M5、X1の反応時間、X6の睡眠と忘却、X7）と、世界モデルのLLM合成（M3、WorldCoder）の追加調査 | — | [#893](https://github.com/tomiya7688/AI_game_player/issues/893) |
-| l | 追加タスク（N1〜N8）の設計。特にN2（ゲーム内文字の読解、信頼できない入力）、N3（操作の取りこぼし監視） | #864、`execution_receipt` | [#894](https://github.com/tomiya7688/AI_game_player/issues/894) |
+| l | 追加タスク（N1〜N8）の[設計](issue-894-added-tasks.md)。特にN2（ゲーム内文字の読解、信頼できない入力）、N3（操作の取りこぼし監視） | #864、`execution_receipt` | [#894](https://github.com/tomiya7688/AI_game_player/issues/894) |
 | m | VLMへ渡すフレームのprivacy区分 | #225/#123、#866 F | [#875](https://github.com/tomiya7688/AI_game_player/issues/875) |
 | n | 評価関数の既存の四層（#771/#772/#773/#780/#844）への対応づけと、Typed DSLの仕様 | #844、#766 | [#876](https://github.com/tomiya7688/AI_game_player/issues/876) |
 

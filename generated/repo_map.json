@@ -398519,7 +398519,7 @@
       "module": "tests.test_tesseract_eng_check_workflow",
       "path": "tests/test_tesseract_eng_check_workflow.py",
       "source_location": {
-        "end_line": 262,
+        "end_line": 264,
         "start_line": 1
       },
       "symbols": [
@@ -398634,7 +398634,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 258,
+            "end_line": 260,
             "start_line": 96
           }
         },
@@ -398899,7 +398899,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 258,
+            "end_line": 260,
             "start_line": 248
           }
         }
