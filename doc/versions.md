@@ -1,3 +1,7 @@
+## 2026-12-28 追加タスクN1〜N8（文字の読解・操作の取りこぼし監視ほか）の設計を追加（Issue #894）
+
+- 画面の文字はSafetyを厳しくする方向にだけ使う信頼できない入力にし、入力が届かなかった疑いのある操作は成功にせず、再送もしない設計を追加した。N5・N8は保留。設計のみで、コードは変更していない。[設計](design/issue-894-added-tasks.md)。
+
 ## 2026-12-28 fail-safeのarm中にleaseが失効する不具合を直した（Issue #794）
 
 - 初期化と明示rearmで、lease期限を決めた後にRuntime lockを持ったままjournal保存とwatchdog起動を行っていた。heartbeatが更新できず、CIのWindows E2Eで最初の観測が`lease_expired`になった。
