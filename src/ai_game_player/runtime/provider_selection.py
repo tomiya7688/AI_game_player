@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import ipaddress
 import logging
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
-from urllib.parse import urlsplit
 
 from ai_game_player.provider import OllamaProvider, RuleProvider
+from ai_game_player.remote_transmission import is_remote_endpoint
 from ai_game_player.runtime.composition import (
     CompositionResolver,
     ResolutionError,
@@ -294,22 +293,6 @@ class DecisionProviderCatalog:
 
 
 # {
-#   "責務": "endpointがこのPCの外を指すかを判定する。",
-#   "処理": ["localhostとloopbackアドレス以外はremoteとする"],
-#   "引数": {"endpoint": "HTTP endpoint"},
-#   "戻り値": {"bool": "外部ならTrue"}
-# }
-def _is_remote_endpoint(endpoint: str) -> bool:
-    try:
-        host = urlsplit(endpoint).hostname
-        if host == "localhost":
-            return False
-        return host is None or not ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return True
-
-
-# {
 #   "責務": "組み込みの判断Providerを登録したcatalogを作る。",
 #   "処理": ["ローカル規則とOllamaをGUIの従来の名前で、代替先なしで登録する"],
 #   "引数": {},
@@ -336,7 +319,7 @@ def default_catalog() -> DecisionProviderCatalog:
                     config_namespace="providers.decision.ollama",
                 ),
                 lambda model, endpoint: OllamaProvider(model, endpoint),
-                remote=_is_remote_endpoint,
+                remote=is_remote_endpoint,
             ),
         )
     )
