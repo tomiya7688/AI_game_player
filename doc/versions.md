@@ -1,3 +1,9 @@
+## 2026-12-28 Provider API v1と判断契約をInferenceTask v2へ変換する層を追加（Issue #447・#524）
+
+- `inference_v1_bridge.py`で、v1の判断の要求・応答と#525の判断要求・結果をv2と相互に変換する。v1の契約は変更していない。
+- 表せない項目・上限の超過・失敗の応答は拒否し、v1のprivacyは`public`へ緩めない。
+- 偽Multimodal Providerの契約試験を追加した。実Provider・送信経路・Pipelineには未接続。[設計](design/issue-447-inference-task-v2.md)、[検証記録](verification/issue-447-inference-v1-bridge.md)。
+
 ## 2026-12-27 スキルの保存と再利用、操作列の蒸留の設計書を追加（Issue #890）
 
 - 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
