@@ -2,6 +2,10 @@
 
 - `experience_compaction.py`に、普通の成功の近似重複をscopeごとに有界・決定論的にまとめ、medoidの代表と分布を持つprototypeとmanifestを作る`compact_experiences`を追加した。失敗・不一致・回帰参照・希少・保護対象は原本を保持する。原本は削除せず、`publish_compaction`がmanifestをatomicに公開した後にだけ削除候補を返す。`rollback_compaction`で直前の版へ戻せる。保存層・削除実行・#37/#173の評価への接続、増分再圧縮、閾値の実測調整は未実装。[設計](design/issue-799-experience-compaction.md)、[検証](verification/issue-799-experience-compaction.md)。
 
+## 2026-12-27 保留中の友達メッセージを次回のProvider呼び出しへ1回だけ届けるキューを追加（Issue #584）
+
+- `pending_friend_message.py`に、認証済みの友達の発言（`FriendMessage`）を保留し、次の呼び出しで1回だけ届ける`PendingFriendMessageQueue`を追加した。受信は保留に加えるだけで、文字列を解析せず、Goal・TaskQueueを変えない。届けた項目は出所`FRIEND_CHAT`・権限`NONE`の固定値で、観測文字列とは別の項目として扱う。期限切れ・セッション変更・場面変更・停止中の発言は届けず、理由（`DropReason`）つきで返す。上限は保留16件、1回の届け数8件、届け済みIDの再投入拒否は直近64件。緊急停止はこの経路を通らない。
+- 試験は`tests/test_pending_friend_message.py`の15件（決定論的・fake時刻）。Provider呼び出し（pipeline）への配線は未実装で、残件。[設計](design/issue-584-pending-friend-message.md)。
 ## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
 
 - `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
