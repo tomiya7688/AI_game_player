@@ -6,6 +6,9 @@
 - 未実装（残件）: 実Outcomeによるvalidation、独立したVerifier/Safetyによる入力前確認、soft priorとしての接続、実運用の計算量対策（合成の計測で200サンプルのp50約1.5秒）、実画面での再現。
 - 設計: `doc/design/issue-501-ui-memory-safety.md`、検証記録: `doc/verification/issue-501-ui-memory-safety.md`。
 
+## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
+
+- `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
 ## 2026-12-25 固定容量のReplay Reservoir選択（強制条件・class下限・件数/bytes上限）を追加（Issue #796）
 
 - `replay_reservoir.py` に、#793のRetentionValueVectorをpolicyで投影し、同じdigestの群、強制削除・強制保持、大きい成果物を先に分けてから、class下限と残容量greedyで固定容量の集合を選ぶ `select_replay_reservoir`（参照版）と、順位を二分挿入で保つ `ReplayReservoirIndex`（増分版）を追加した。unknownの候補はpriorで並べ、価値0として除外しない。保持前後のclass・game・scene別の件数とbytesを報告する。試験は`tests/test_replay_reservoir.py`の23件（増分と参照版の一致、保持と削除の衝突の拒否を含む）。候補プールの有界化、per_game/per_scene下限、保存層・削除・Training samplerへの接続は未実装。[設計](design/issue-796-replay-reservoir.md)。
