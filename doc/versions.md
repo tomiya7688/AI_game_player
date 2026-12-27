@@ -1,3 +1,6 @@
+## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
+
+- `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
 ## 2026-12-27 複数Frameの要素を対応付けて統合する純粋計算部品を追加（Issue #549）
 
 - `temporal_element_fusion.py`の`TemporalElementFusion.fuse`が、`FrameWindow`とFrameごとの`DetectedElement`から、型・kindとIoUまたは中心距離＋文字で一対一に対応付け、外れ値を除いて`FusedElement`を返す。同じ`source`の根拠は1つとして扱い、衝突は`UNKNOWN`、支持不足は`LOW_CONFIDENCE`で残す。画素は読まない。Live経路には未接続（#550）。合成入力だけで確認し、実ゲームは未確認。128要素×5枚はp50約0.23秒。[設計](design/issue-549-frame-window-consumer.md)。

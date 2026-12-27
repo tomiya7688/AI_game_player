@@ -69322,6 +69322,2470 @@
       ]
     },
     {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_provider_contract",
+        "ai_game_player.inference_task_v2"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "field"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "ClassVar"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_CANDIDATES"
+            },
+            {
+              "alias": null,
+              "name": "MAX_ID_LENGTH"
+            },
+            {
+              "alias": null,
+              "name": "CandidateDecisionResult"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            },
+            {
+              "alias": null,
+              "name": "_check_known_keys"
+            },
+            {
+              "alias": null,
+              "name": "_require_bool"
+            },
+            {
+              "alias": null,
+              "name": "_require_number"
+            },
+            {
+              "alias": null,
+              "name": "_require_text"
+            },
+            {
+              "alias": null,
+              "name": "_to_enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_task_v2"
+          ],
+          "module": "ai_game_player.inference_task_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "EXT_KEY_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "MAX_EXTENSIONS"
+            },
+            {
+              "alias": null,
+              "name": "SCHEMA_VERSION"
+            },
+            {
+              "alias": null,
+              "name": "InferenceTaskRequest"
+            },
+            {
+              "alias": null,
+              "name": "InputKind"
+            },
+            {
+              "alias": null,
+              "name": "OutputKind"
+            },
+            {
+              "alias": null,
+              "name": "Provenance"
+            },
+            {
+              "alias": null,
+              "name": "ResourceRef"
+            },
+            {
+              "alias": null,
+              "name": "check_keyed_mapping"
+            },
+            {
+              "alias": null,
+              "name": "check_structured_size"
+            },
+            {
+              "alias": null,
+              "name": "normalize_json"
+            },
+            {
+              "alias": null,
+              "name": "require_int"
+            },
+            {
+              "alias": null,
+              "name": "require_mapping"
+            },
+            {
+              "alias": null,
+              "name": "require_unique_texts"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.inference_result_v2",
+      "path": "src/ai_game_player/inference_result_v2.py",
+      "source_location": {
+        "end_line": 1018,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MetricHint",
+          "parameters": [],
+          "qualified_name": "MetricHint",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 90,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ResultMeta",
+          "parameters": [],
+          "qualified_name": "ResultMeta",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 236,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ResultMeta.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 174,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ResultMeta.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 204,
+            "start_line": 182
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "ResultMeta.from_dict",
+          "return_annotation": "ResultMeta",
+          "signature": "(cls, data: object) -> ResultMeta",
+          "source_location": {
+            "column": 4,
+            "end_line": 236,
+            "start_line": 213
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_unit",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_unit",
+          "return_annotation": "float",
+          "signature": "(name: str, value: object) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 251,
+            "start_line": 245
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_bbox",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_bbox",
+          "return_annotation": "tuple[float, float, float, float]",
+          "signature": "(value: object) -> tuple[float, float, float, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 270,
+            "start_line": 260
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_polygon",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_polygon",
+          "return_annotation": "tuple[tuple[float, float], ...]",
+          "signature": "(value: object) -> tuple[tuple[float, float], ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 298,
+            "start_line": 279
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ClassificationResult",
+          "parameters": [],
+          "qualified_name": "ClassificationResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 352,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassificationResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 328,
+            "start_line": 318
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "payload_to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassificationResult.payload_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 337,
+            "start_line": 336
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "payload_from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "ResultMeta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "meta"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "ClassificationResult.payload_from_dict",
+          "return_annotation": "ClassificationResult",
+          "signature": "(cls, meta: ResultMeta, payload: dict[str, Any]) -> ClassificationResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 352,
+            "start_line": 346
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "DetectedObject",
+          "parameters": [],
+          "qualified_name": "DetectedObject",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 403,
+            "start_line": 360
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DetectedObject.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 374,
+            "start_line": 371
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DetectedObject.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 387,
+            "start_line": 382
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "DetectedObject.from_dict",
+          "return_annotation": "DetectedObject",
+          "signature": "(cls, data: object) -> DetectedObject",
+          "source_location": {
+            "column": 4,
+            "end_line": 403,
+            "start_line": 396
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "DetectionResult",
+          "parameters": [],
+          "qualified_name": "DetectionResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 453,
+            "start_line": 411
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DetectionResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 424,
+            "start_line": 422
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "payload_to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DetectionResult.payload_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 433,
+            "start_line": 432
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "payload_from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "ResultMeta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "meta"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "DetectionResult.payload_from_dict",
+          "return_annotation": "DetectionResult",
+          "signature": "(cls, meta: ResultMeta, payload: dict[str, Any]) -> DetectionResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 453,
+            "start_line": 442
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SegmentMask",
+          "parameters": [],
+          "qualified_name": "SegmentMask",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 537,
+            "start_line": 467
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SegmentMask.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 498,
+            "start_line": 480
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SegmentMask.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 516,
+            "start_line": 506
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "SegmentMask.from_dict",
+          "return_annotation": "SegmentMask",
+          "signature": "(cls, data: object) -> SegmentMask",
+          "source_location": {
+            "column": 4,
+            "end_line": 537,
+            "start_line": 525
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SegmentationResult",
+          "parameters": [],
+          "qualified_name": "SegmentationResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 588,
+            "start_line": 545
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SegmentationResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 559,
+            "start_line": 556
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "payload_to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SegmentationResult.payload_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 568,
+            "start_line": 567
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "payload_from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "ResultMeta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "meta"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "SegmentationResult.payload_from_dict",
+          "return_annotation": "SegmentationResult",
+          "signature": "(cls, meta: ResultMeta, payload: dict[str, Any]) -> SegmentationResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 588,
+            "start_line": 577
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_rle",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_rle",
+          "return_annotation": "tuple[int, ...]",
+          "signature": "(value: object) -> tuple[int, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 606,
+            "start_line": 597
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "EmbeddingResult",
+          "parameters": [],
+          "qualified_name": "EmbeddingResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 702,
+            "start_line": 619
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 663,
+            "start_line": 633
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "payload_to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmbeddingResult.payload_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 680,
+            "start_line": 671
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "payload_from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "ResultMeta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "meta"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "EmbeddingResult.payload_from_dict",
+          "return_annotation": "EmbeddingResult",
+          "signature": "(cls, meta: ResultMeta, payload: dict[str, Any]) -> EmbeddingResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 702,
+            "start_line": 689
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "TextResult",
+          "parameters": [],
+          "qualified_name": "TextResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 760,
+            "start_line": 713
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TextResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 733,
+            "start_line": 725
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "payload_to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TextResult.payload_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 745,
+            "start_line": 741
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "payload_from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "ResultMeta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "meta"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "TextResult.payload_from_dict",
+          "return_annotation": "TextResult",
+          "signature": "(cls, meta: ResultMeta, payload: dict[str, Any]) -> TextResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 760,
+            "start_line": 754
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "DecisionResult",
+          "parameters": [],
+          "qualified_name": "DecisionResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 841,
+            "start_line": 771
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionResult.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 805,
+            "start_line": 782
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "as_candidate_result",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionResult.as_candidate_result",
+          "return_annotation": "CandidateDecisionResult",
+          "signature": "(self) -> CandidateDecisionResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 814,
+            "start_line": 813
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "payload_to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionResult.payload_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 823,
+            "start_line": 822
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "payload_from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "ResultMeta",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "meta"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "DecisionResult.payload_from_dict",
+          "return_annotation": "DecisionResult",
+          "signature": "(cls, meta: ResultMeta, payload: dict[str, Any]) -> DecisionResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 841,
+            "start_line": 832
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_as_items",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_count"
+            },
+            {
+              "annotation": "type",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item_type"
+            }
+          ],
+          "qualified_name": "_as_items",
+          "return_annotation": "tuple[Any, ...]",
+          "signature": "(name: str, value: object, max_count: int, item_type: type) -> tuple[Any, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 885,
+            "start_line": 871
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "result_to_dict",
+          "parameters": [
+            {
+              "annotation": "InferenceResult",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "result_to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(result: InferenceResult) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 901,
+            "start_line": 894
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "result_from_dict",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "result_from_dict",
+          "return_annotation": "InferenceResult",
+          "signature": "(data: object) -> InferenceResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 927,
+            "start_line": 910
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "validate_result_v2",
+          "parameters": [
+            {
+              "annotation": "InferenceTaskRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": "InferenceResult",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "validate_result_v2",
+          "return_annotation": "None",
+          "signature": "(request: InferenceTaskRequest, result: InferenceResult) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 968,
+            "start_line": 936
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_union_inputs",
+          "parameters": [
+            {
+              "annotation": "InferenceTaskRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "annotation": "InputKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            }
+          ],
+          "qualified_name": "_union_inputs",
+          "return_annotation": "frozenset[str] | None",
+          "signature": "(request: InferenceTaskRequest, kind: InputKind) -> frozenset[str] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 986,
+            "start_line": 977
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_labels_of",
+          "parameters": [
+            {
+              "annotation": "InferenceResult",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "_labels_of",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(result: InferenceResult) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 1004,
+            "start_line": 995
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_within",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "allowed"
+            }
+          ],
+          "qualified_name": "_check_within",
+          "return_annotation": "None",
+          "signature": "(name: str, values: tuple[str, ...], allowed: frozenset[str]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 1018,
+            "start_line": 1013
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_provider_contract"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "field"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_CANDIDATES"
+            },
+            {
+              "alias": null,
+              "name": "MAX_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_ID_LENGTH"
+            },
+            {
+              "alias": null,
+              "name": "MIN_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            },
+            {
+              "alias": null,
+              "name": "_check_known_keys"
+            },
+            {
+              "alias": null,
+              "name": "_require_number"
+            },
+            {
+              "alias": null,
+              "name": "_require_text"
+            },
+            {
+              "alias": null,
+              "name": "_to_enum"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.inference_task_v2",
+      "path": "src/ai_game_player/inference_task_v2.py",
+      "source_location": {
+        "end_line": 761,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TaskKind",
+          "parameters": [],
+          "qualified_name": "TaskKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 68,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "OutputKind",
+          "parameters": [],
+          "qualified_name": "OutputKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 81,
+            "start_line": 75
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "InputKind",
+          "parameters": [],
+          "qualified_name": "InputKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 95,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PrivacyClass",
+          "parameters": [],
+          "qualified_name": "PrivacyClass",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 105,
+            "start_line": 102
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Priority",
+          "parameters": [],
+          "qualified_name": "Priority",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 115,
+            "start_line": 112
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_task_kind",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "parse_task_kind",
+          "return_annotation": "TaskKind | str",
+          "signature": "(value: object) -> TaskKind | str",
+          "source_location": {
+            "column": 0,
+            "end_line": 185,
+            "start_line": 176
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "require_mapping",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "require_mapping",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(name: str, value: object) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 199,
+            "start_line": 194
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "require_int",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "low"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "high"
+            }
+          ],
+          "qualified_name": "require_int",
+          "return_annotation": "int",
+          "signature": "(name: str, value: object, low: int, high: int) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 217,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "normalize_json",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "depth"
+            }
+          ],
+          "qualified_name": "normalize_json",
+          "return_annotation": "Any",
+          "signature": "(name: str, value: object, depth: int = …) -> Any",
+          "source_location": {
+            "column": 0,
+            "end_line": 250,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_structured_size",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "check_structured_size",
+          "return_annotation": "None",
+          "signature": "(name: str, value: dict[str, Any]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 269,
+            "start_line": 259
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "require_unique_texts",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_count"
+            }
+          ],
+          "qualified_name": "require_unique_texts",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(name: str, value: object, max_count: int) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 292,
+            "start_line": 278
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_keyed_mapping",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_count"
+            },
+            {
+              "annotation": "re.Pattern[str] | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key_pattern"
+            }
+          ],
+          "qualified_name": "check_keyed_mapping",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(name: str, value: object, max_count: int, key_pattern: re.Pattern[str] | None) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 318,
+            "start_line": 301
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ResourceRef",
+          "parameters": [],
+          "qualified_name": "ResourceRef",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 382,
+            "start_line": 330
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ResourceRef.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 351,
+            "start_line": 341
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ResourceRef.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 366,
+            "start_line": 359
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "ResourceRef.from_dict",
+          "return_annotation": "ResourceRef",
+          "signature": "(cls, data: object) -> ResourceRef",
+          "source_location": {
+            "column": 4,
+            "end_line": 382,
+            "start_line": 375
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "InputItem",
+          "parameters": [],
+          "qualified_name": "InputItem",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 441,
+            "start_line": 393
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputItem.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 407,
+            "start_line": 403
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InputItem.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 421,
+            "start_line": 415
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "InputItem.from_dict",
+          "return_annotation": "InputItem",
+          "signature": "(cls, data: object) -> InputItem",
+          "source_location": {
+            "column": 4,
+            "end_line": 441,
+            "start_line": 430
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_input_value",
+          "parameters": [
+            {
+              "annotation": "InputKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_input_value",
+          "return_annotation": "Any",
+          "signature": "(kind: InputKind, value: Any) -> Any",
+          "source_location": {
+            "column": 0,
+            "end_line": 468,
+            "start_line": 450
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_roi",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_roi",
+          "return_annotation": "tuple[float, float, float, float]",
+          "signature": "(value: object) -> tuple[float, float, float, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 492,
+            "start_line": 477
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "Provenance",
+          "parameters": [],
+          "qualified_name": "Provenance",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 547,
+            "start_line": 504
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Provenance.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 519,
+            "start_line": 515
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "Provenance.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 531,
+            "start_line": 527
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "Provenance.from_dict",
+          "return_annotation": "Provenance",
+          "signature": "(cls, data: object) -> Provenance",
+          "source_location": {
+            "column": 4,
+            "end_line": 547,
+            "start_line": 540
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "InferenceTaskRequest",
+          "parameters": [],
+          "qualified_name": "InferenceTaskRequest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 747,
+            "start_line": 569
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskRequest.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 666,
+            "start_line": 590
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskRequest.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 700,
+            "start_line": 674
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "InferenceTaskRequest.from_dict",
+          "return_annotation": "InferenceTaskRequest",
+          "signature": "(cls, data: object) -> InferenceTaskRequest",
+          "source_location": {
+            "column": 4,
+            "end_line": 747,
+            "start_line": 709
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_as_sequence",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_as_sequence",
+          "return_annotation": "tuple[Any, ...]",
+          "signature": "(name: str, value: object) -> tuple[Any, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 761,
+            "start_line": 756
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [],
       "imports": [
         {
@@ -256771,6 +259235,935 @@
             "column": 4,
             "end_line": 343,
             "start_line": 310
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_provider_contract",
+        "ai_game_player.inference_result_v2",
+        "ai_game_player.inference_task_v2"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "CandidateDecisionResult"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_result_v2"
+          ],
+          "module": "ai_game_player.inference_result_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "ClassificationResult"
+            },
+            {
+              "alias": null,
+              "name": "DecisionResult"
+            },
+            {
+              "alias": null,
+              "name": "DetectedObject"
+            },
+            {
+              "alias": null,
+              "name": "DetectionResult"
+            },
+            {
+              "alias": null,
+              "name": "EmbeddingResult"
+            },
+            {
+              "alias": null,
+              "name": "MetricHint"
+            },
+            {
+              "alias": null,
+              "name": "ResultMeta"
+            },
+            {
+              "alias": null,
+              "name": "SegmentationResult"
+            },
+            {
+              "alias": null,
+              "name": "SegmentMask"
+            },
+            {
+              "alias": null,
+              "name": "TextResult"
+            },
+            {
+              "alias": null,
+              "name": "result_from_dict"
+            },
+            {
+              "alias": null,
+              "name": "result_to_dict"
+            },
+            {
+              "alias": null,
+              "name": "validate_result_v2"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 32,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_task_v2"
+          ],
+          "module": "ai_game_player.inference_task_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_INPUTS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_STRUCTURED_BYTES"
+            },
+            {
+              "alias": null,
+              "name": "SCHEMA_TASK"
+            },
+            {
+              "alias": null,
+              "name": "TASK_OUTPUT"
+            },
+            {
+              "alias": null,
+              "name": "InferenceTaskRequest"
+            },
+            {
+              "alias": null,
+              "name": "InputItem"
+            },
+            {
+              "alias": null,
+              "name": "InputKind"
+            },
+            {
+              "alias": null,
+              "name": "OutputKind"
+            },
+            {
+              "alias": null,
+              "name": "PrivacyClass"
+            },
+            {
+              "alias": null,
+              "name": "Priority"
+            },
+            {
+              "alias": null,
+              "name": "Provenance"
+            },
+            {
+              "alias": null,
+              "name": "ResourceRef"
+            },
+            {
+              "alias": null,
+              "name": "TaskKind"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_inference_task_v2",
+      "path": "tests/test_inference_task_v2.py",
+      "source_location": {
+        "end_line": 780,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_provenance",
+          "parameters": [],
+          "qualified_name": "make_provenance",
+          "return_annotation": "Provenance",
+          "signature": "() -> Provenance",
+          "source_location": {
+            "column": 0,
+            "end_line": 56,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_request",
+          "parameters": [
+            {
+              "annotation": "TaskKind | str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "tuple[InputItem, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "extra_inputs"
+            },
+            {
+              "annotation": "dict[str, Any] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "extensions"
+            },
+            {
+              "annotation": "OutputKind | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "desired"
+            }
+          ],
+          "qualified_name": "make_request",
+          "return_annotation": "InferenceTaskRequest",
+          "signature": "(kind: TaskKind | str = …, extra_inputs: tuple[InputItem, ...] = …, extensions: dict[str, Any] | None = …, desired: OutputKind | None = …) -> InferenceTaskRequest",
+          "source_location": {
+            "column": 0,
+            "end_line": 93,
+            "start_line": 65
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_meta",
+          "parameters": [
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "turn_id"
+            }
+          ],
+          "qualified_name": "make_meta",
+          "return_annotation": "ResultMeta",
+          "signature": "(frame_id: str | None = …, turn_id: str | None = …) -> ResultMeta",
+          "source_location": {
+            "column": 0,
+            "end_line": 112,
+            "start_line": 102
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_decision",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "selected"
+            }
+          ],
+          "qualified_name": "make_decision",
+          "return_annotation": "CandidateDecisionResult",
+          "signature": "(selected: str = …) -> CandidateDecisionResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 131,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_result",
+          "parameters": [
+            {
+              "annotation": "OutputKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "make_result",
+          "return_annotation": null,
+          "signature": "(output: OutputKind)",
+          "source_location": {
+            "column": 0,
+            "end_line": 176,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "json_roundtrip",
+          "parameters": [
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "json_roundtrip",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(data: dict[str, Any]) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 186,
+            "start_line": 185
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "valid_bbox",
+          "parameters": [],
+          "qualified_name": "valid_bbox",
+          "return_annotation": "tuple[float, float, float, float]",
+          "signature": "() -> tuple[float, float, float, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 196,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "InferenceTaskV2Test",
+          "parameters": [],
+          "qualified_name": "InferenceTaskV2Test",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 757,
+            "start_line": 199
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_code",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "call"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.assert_code",
+          "return_annotation": "None",
+          "signature": "(self, code: str, call) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 209,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_every_standard_kind_has_output_mapping",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_every_standard_kind_has_output_mapping",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 219,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_request_roundtrip_for_every_standard_kind",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_request_roundtrip_for_every_standard_kind",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 234,
+            "start_line": 227
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_roundtrip_for_each_variant",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_result_roundtrip_for_each_variant",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 250,
+            "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_type_must_match_desired_output",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_result_type_must_match_desired_output",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 263,
+            "start_line": 258
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_task_kind_output_mismatch_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_task_kind_output_mismatch_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 275,
+            "start_line": 271
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_extension_kind_and_keys_are_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_extension_kind_and_keys_are_kept",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 290,
+            "start_line": 283
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_malformed_or_unknown_kind_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_malformed_or_unknown_kind_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 304,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_version_and_unknown_top_level_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_version_and_unknown_top_level_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 332,
+            "start_line": 312
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_numbers_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_invalid_numbers_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 416,
+            "start_line": 340
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_limits_are_enforced",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_limits_are_enforced",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 483,
+            "start_line": 424
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_geometry_and_vector_are_exclusive",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_geometry_and_vector_are_exclusive",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 514,
+            "start_line": 491
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_decision_request_needs_candidates_and_binding",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_decision_request_needs_candidates_and_binding",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 546,
+            "start_line": 522
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_decision_must_stay_within_candidates",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_decision_must_stay_within_candidates",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 576,
+            "start_line": 554
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_labels_must_stay_within_class_set",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_labels_must_stay_within_class_set",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 592,
+            "start_line": 584
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_binding_mismatch_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_binding_mismatch_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 655,
+            "start_line": 600
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_decision_wrapper_keeps_values_consistent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_decision_wrapper_keeps_values_consistent",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 677,
+            "start_line": 663
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_decision_results_have_no_action_path",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_non_decision_results_have_no_action_path",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 697,
+            "start_line": 685
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_reference_and_enum_fields_are_checked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_reference_and_enum_fields_are_checked",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 734,
+            "start_line": 705
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_nan_in_result_payload_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_nan_in_result_payload_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 745,
+            "start_line": 742
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_request_schema_constant_is_written",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "InferenceTaskV2Test.test_request_schema_constant_is_written",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 757,
+            "start_line": 753
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_meta_with",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "make_meta_with",
+          "return_annotation": "ResultMeta",
+          "signature": "(**overrides: Any) -> ResultMeta",
+          "source_location": {
+            "column": 0,
+            "end_line": 776,
+            "start_line": 766
           }
         }
       ]
