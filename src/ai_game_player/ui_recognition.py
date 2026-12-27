@@ -1,7 +1,7 @@
 import json
 from dataclasses import dataclass
 from hashlib import sha1
-from math import isfinite
+from math import floor, isfinite
 from pathlib import Path
 from typing import Any, Protocol
 from uuid import uuid4
@@ -408,6 +408,34 @@ class UiDetectionPipeline:
         return overlap / union if union else 0.0
 
 
+# {
+#   "責務": "2つの画素bboxの重なり率（IoU）を0から1で返す。近傍候補が別位置かを判定するために使う。",
+#   "処理": [
+#     "重なる幅と高さを求める",
+#     "和の面積で割る"
+#   ],
+#   "引数": {
+#     "left": "1つ目のbbox（左上x、左上y、幅、高さ）",
+#     "right": "2つ目のbbox"
+#   },
+#   "戻り値": {
+#     "float": "重なり率。面積が0なら0.0"
+#   }
+# }
+def _bbox_overlap_ratio(
+    left: tuple[int, int, int, int], right: tuple[int, int, int, int]
+) -> float:
+    overlap_width = max(
+        0, min(left[0] + left[2], right[0] + right[2]) - max(left[0], right[0])
+    )
+    overlap_height = max(
+        0, min(left[1] + left[3], right[1] + right[3]) - max(left[1], right[1])
+    )
+    overlap = overlap_width * overlap_height
+    union = left[2] * left[3] + right[2] * right[3] - overlap
+    return overlap / union if union else 0.0
+
+
 @dataclass(frozen=True)
 class UiRecognitionSample:
     sample_id: str
@@ -452,8 +480,18 @@ class UiRecognitionSample:
         return value
 
 
+# 横断昇格の検証条件（操作結果の一致と否定例の不在）を満たしたprototypeの印
+TRANSITION_SHARED_VALIDATION = "transition_shared_v1"
+
+
 @dataclass(frozen=True)
 class UiPrototype:
+    # {
+    #   "責務": "ゲームをまたいで共有する部品（横断prototype）の位置・指紋・出所を保持する。",
+    #   "フィールド": {
+    #     "validation": "昇格時の検証条件の印。旧版で作られたprototypeは無い（None）"
+    #   }
+    # }
     prototype_id: str
     visual_id: str
     element_type: str
@@ -461,7 +499,21 @@ class UiPrototype:
     source_games: tuple[str, ...]
     confidence: float
     text: str | None = None
+    validation: str | None = None
 
+    # {
+    #   "責務": "保存JSONの1件からprototypeを作る。validationが無い旧データも読めるようにする。",
+    #   "処理": [
+    #     "必須項目を型に変換する",
+    #     "validationが無ければNoneにする"
+    #   ],
+    #   "引数": {
+    #     "value": "保存JSONの1件"
+    #   },
+    #   "戻り値": {
+    #     "UiPrototype": "読み込んだprototype"
+    #   }
+    # }
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "UiPrototype":
         return cls(
@@ -472,6 +524,7 @@ class UiPrototype:
             tuple(str(game) for game in value["source_games"]),
             float(value["confidence"]),
             str(value["text"]) if value.get("text") is not None else None,
+            str(value["validation"]) if value.get("validation") is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -558,27 +611,66 @@ class UiRecognitionMemory:
             f"ui_memory:{game_id}",
         )
 
+    # {
+    #   "責務": "同じ見た目と同じ操作結果を持つ要素だけを、ゲーム横断のprototypeへ昇格する。",
+    #   "処理": [
+    #     "正例を（visual_id, element_type）ごとに集める",
+    #     "同じ見た目の否定例がある組は昇格しない",
+    #     "transition_idごとに一致するゲーム数を数え、min_games以上のtransitionだけ使う",
+    #     "使うtransitionの正例だけで位置・信頼度・文字を平均し、検証印を付けて保存する"
+    #   ],
+    #   "引数": {
+    #     "min_games": "昇格に必要な異なるゲーム数（2以上）"
+    #   },
+    #   "戻り値": {
+    #     "list[UiPrototype]": "今回昇格したprototypeの列（保存済み）"
+    #   },
+    #   "補足": "4x4輝度の一致だけでは昇格しない。transition_idが空の正例は根拠に数えない。"
+    # }
     def promote_cross_game(self, min_games: int = 2) -> list[UiPrototype]:
         if min_games < 2:
             raise ValueError("cross-game prototype requires at least two games")
+        all_samples = self.samples()
+        negative_visuals = {
+            sample.visual_id
+            for sample in all_samples
+            if sample.sample_kind == "hard_negative"
+        }
         groups: dict[tuple[str, str], list[UiRecognitionSample]] = {}
-        for sample in self.samples():
+        for sample in all_samples:
             if sample.sample_kind == "positive":
                 groups.setdefault((sample.visual_id, sample.element_type), []).append(
                     sample
                 )
         promoted: list[UiPrototype] = []
-        for (visual_id, element_type), samples in groups.items():
-            games = tuple(sorted({sample.game_id for sample in samples}))
-            if len(games) < min_games:
+        for (visual_id, element_type), group in groups.items():
+            if visual_id in negative_visuals:
                 continue
+            games_by_transition: dict[str, set[str]] = {}
+            for sample in group:
+                if sample.transition_id:
+                    games_by_transition.setdefault(sample.transition_id, set()).add(
+                        sample.game_id
+                    )
+            shared = {
+                transition: games
+                for transition, games in games_by_transition.items()
+                if len(games) >= min_games
+            }
+            if not shared:
+                continue
+            samples = [sample for sample in group if sample.transition_id in shared]
+            games = tuple(sorted({sample.game_id for sample in samples}))
             bbox = tuple(
                 sum(sample.bbox_norm[index] for sample in samples) / len(samples)
                 for index in range(4)
             )
             confidence = sum(sample.confidence for sample in samples) / len(samples)
             text = next((sample.text for sample in samples if sample.text), None)
-            identity = f"{visual_id}|{element_type}|{'|'.join(games)}"
+            identity = (
+                f"{visual_id}|{element_type}|{'+'.join(sorted(shared))}|"
+                f"{'|'.join(games)}"
+            )
             promoted.append(
                 UiPrototype(
                     "prototype-"
@@ -591,6 +683,7 @@ class UiRecognitionMemory:
                     games,
                     round(confidence, 6),
                     text,
+                    TRANSITION_SHARED_VALIDATION,
                 )
             )
         data = self._read()
@@ -617,12 +710,16 @@ class UiRecognitionMemory:
     ) -> list[DetectedElement]:
         result: list[DetectedElement] = []
         for prototype in self.prototypes():
-            bbox = self._denormalize_bbox(frame, prototype.bbox_norm)
-            similarity = self._similarity(
-                prototype.visual_id, self._fingerprint(frame, bbox)
-            )
-            if similarity < similarity_threshold:
+            # 検証印が無い旧版のprototypeは、操作結果の一致を確かめていないため転用しない
+            if prototype.validation != TRANSITION_SHARED_VALIDATION:
                 continue
+            saved = self._denormalize_bbox(frame, prototype.bbox_norm)
+            match = self._best_match(
+                frame, saved, prototype.visual_id, similarity_threshold
+            )
+            if match is None:
+                continue
+            bbox, similarity = match
             result.append(
                 DetectedElement(
                     prototype.prototype_id,
@@ -639,6 +736,7 @@ class UiRecognitionMemory:
     #   "責務": "サンプル群を画面と照合し、指紋の類似度が閾値以上の要素を作る。",
     #   "処理": [
     #     "各サンプルの位置を画面に合わせる",
+    #     "同じ保存位置と指紋の照合は1回の呼び出し内で再利用する",
     #     "指紋の類似度を計算する",
     #     "閾値以上なら要素を作る"
     #   ],
@@ -660,13 +758,22 @@ class UiRecognitionMemory:
         source: str,
     ) -> list[DetectedElement]:
         result: list[DetectedElement] = []
+        # 操作のたびに同じUIが記録されるため、同じ画素領域と指紋の探索は繰り返さない
+        matches: dict[
+            tuple[tuple[int, int, int, int], str],
+            tuple[tuple[int, int, int, int], float] | None,
+        ] = {}
         for sample in samples:
-            bbox = self._denormalize_bbox(frame, sample.bbox_norm)
-            similarity = self._similarity(
-                sample.visual_id, self._fingerprint(frame, bbox)
-            )
-            if similarity < threshold:
+            saved = self._denormalize_bbox(frame, sample.bbox_norm)
+            key = (saved, sample.visual_id)
+            if key not in matches:
+                matches[key] = self._best_match(
+                    frame, saved, sample.visual_id, threshold
+                )
+            match = matches[key]
+            if match is None:
                 continue
+            bbox, similarity = match
             result.append(
                 DetectedElement(
                     "known-" + sample.sample_id[:10],
@@ -678,6 +785,187 @@ class UiRecognitionMemory:
                 )
             )
         return result
+
+    # {
+    #   "責務": "保存位置の近傍を探索し、指紋が最も近い位置を1つ確定する。曖昧なら確定しない。",
+    #   "処理": [
+    #     "保存bboxの周囲（幅・高さの25%）を一辺の1/4刻みで候補にする",
+    #     "参照指紋を整数列にし、閾値を満たせる輝度差の合計の上限を求める",
+    #     "各候補の輝度差を足し、上限を超えた時点でその候補を捨てる",
+    #     "残った候補の類似度を求め、最大の候補を選ぶ",
+    #     "閾値以上の候補が無ければ確定しない",
+    #     "重ならない別位置に、最大と0.01以内の閾値以上の候補があれば曖昧として確定しない"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面",
+    #     "saved": "保存時の画素単位のbbox",
+    #     "visual_id": "参照の4x4輝度指紋",
+    #     "threshold": "一致とみなす類似度"
+    #   },
+    #   "戻り値": {
+    #     "tuple[tuple[int, int, int, int], float] | None": "確定した位置と類似度。確定しない時はNone"
+    #   },
+    #   "補足": "均一な背景など同じ見た目が広がる場合は曖昧として確定しない（fail-closed）"
+    # }
+    def _best_match(
+        self,
+        frame: ScreenFrame,
+        saved: tuple[int, int, int, int],
+        visual_id: str,
+        threshold: float,
+    ) -> tuple[tuple[int, int, int, int], float] | None:
+        left, top, width, height = self._clamp_bbox(frame, saved)
+        margin_x = max(1, round(width * 0.25))
+        margin_y = max(1, round(height * 0.25))
+        step = max(1, min(width, height) // 8)
+        offsets_x = sorted(set(range(-margin_x, margin_x + 1, step)) | {0})
+        offsets_y = sorted(set(range(-margin_y, margin_y + 1, step)) | {0})
+        cells = self.fingerprint_grid * self.fingerprint_grid
+        comparable = len(visual_id) == cells
+        reference = [int(digit, 16) for digit in visual_id] if comparable else []
+        # 上限は_similarityと同じ式で決め、境界の丸め誤差で判定が変わらないようにする
+        limit = -1
+        if comparable:
+            for distance in range(15 * cells + 1):
+                if 1.0 - distance / (15 * cells) < threshold:
+                    break
+                limit = distance
+        points: dict[tuple[int, int], list[tuple[int, int]]] = {}
+        # 閾値未満の候補は、確定・中心化・曖昧判定のどれにも使わないので保持しない
+        candidates: dict[tuple[int, int, int, int], float] = {}
+        for dy in offsets_y:
+            for dx in offsets_x:
+                candidate = self._clamp_bbox(
+                    frame, (left + dx, top + dy, width, height)
+                )
+                if candidate in candidates:
+                    continue
+                if not comparable:
+                    # 格子数が違う指紋は類似度0として扱う（_similarityと同じ）
+                    if threshold <= 0.0:
+                        candidates[candidate] = 0.0
+                    continue
+                size = candidate[2:]
+                if size not in points:
+                    points[size] = self._sample_points(*size)
+                distance = self._distance_within(
+                    frame, candidate, points[size], reference, limit
+                )
+                if distance is not None:
+                    candidates[candidate] = 1.0 - distance / (15 * cells)
+        if not candidates:
+            return None
+        best_similarity = max(candidates.values())
+        # 指紋の解像度（格子の間隔）内では同点の位置が並ぶため、最大の並びの中心を採る
+        plateau = [
+            candidate
+            for candidate, similarity in candidates.items()
+            if best_similarity - similarity <= 1e-9
+        ]
+        center = self._plateau_center(candidates, plateau)
+        for candidate, similarity in candidates.items():
+            # 中心から離れた別位置にも同程度に一致する候補があれば、位置を決められないので確定しない
+            if (
+                similarity >= threshold
+                and best_similarity - similarity <= 0.01
+                and _bbox_overlap_ratio(candidate, center) < 0.5
+            ):
+                return None
+        return center, best_similarity
+
+    # {
+    #   "責務": "最大類似度の候補群の中心を、画素単位のbboxとして返す。",
+    #   "処理": [
+    #     "同点（最大類似度）の候補を集める",
+    #     "左上の座標の平均を四捨五入する",
+    #     "幅と高さは候補の先頭に合わせる"
+    #   ],
+    #   "引数": {
+    #     "candidates": "候補bboxと類似度の対応",
+    #     "plateau": "中心を求める候補の列。省略時は最大類似度の候補"
+    #   },
+    #   "戻り値": {
+    #     "tuple[int, int, int, int]": "中心のbbox"
+    #   },
+    #   "補足": "中心化で1px未満の偏りを抑える。指紋の解像度を超える精度は出ない"
+    # }
+    def _plateau_center(
+        self,
+        candidates: dict[tuple[int, int, int, int], float],
+        plateau: list[tuple[int, int, int, int]] | None = None,
+    ) -> tuple[int, int, int, int]:
+        if plateau is None:
+            best = max(candidates.values())
+            plateau = [key for key, value in candidates.items() if value == best]
+        count = len(plateau)
+        left = floor(sum(item[0] for item in plateau) / count + 0.5)
+        top = floor(sum(item[1] for item in plateau) / count + 0.5)
+        return left, top, plateau[0][2], plateau[0][3]
+
+    # {
+    #   "責務": "指紋の各区画で読む画素の、bbox左上からの位置を返す。",
+    #   "処理": ["区画の中心を_fingerprintと同じ整数式で求め、同じ順に並べる"],
+    #   "引数": {
+    #     "width": "bboxの幅",
+    #     "height": "bboxの高さ"
+    #   },
+    #   "戻り値": {
+    #     "list[tuple[int, int]]": "（横, 縦）の位置の列"
+    #   }
+    # }
+    def _sample_points(self, width: int, height: int) -> list[tuple[int, int]]:
+        cells = 2 * self.fingerprint_grid
+        return [
+            (
+                ((2 * grid_x + 1) * width) // cells,
+                ((2 * grid_y + 1) * height) // cells,
+            )
+            for grid_y in range(self.fingerprint_grid)
+            for grid_x in range(self.fingerprint_grid)
+        ]
+
+    # {
+    #   "責務": "候補と参照指紋の輝度差の合計を求め、上限を超えたら打ち切る。",
+    #   "処理": [
+    #     "区画ごとに画素の輝度を16段階にし、参照との差を足す",
+    #     "合計が上限を超えた時点で終える"
+    #   ],
+    #   "引数": {
+    #     "frame": "検出する画面",
+    #     "bbox": "画面内に収めた候補の位置",
+    #     "points": "_sample_pointsが返した画素の位置",
+    #     "reference": "参照指紋の整数列",
+    #     "limit": "許す輝度差の合計の上限"
+    #   },
+    #   "戻り値": {
+    #     "int | None": "輝度差の合計。上限を超える場合はNone"
+    #   }
+    # }
+    def _distance_within(
+        self,
+        frame: ScreenFrame,
+        bbox: tuple[int, int, int, int],
+        points: list[tuple[int, int]],
+        reference: list[int],
+        limit: int,
+    ) -> int | None:
+        if limit < 0:
+            return None
+        left, top = bbox[0], bbox[1]
+        pixels = frame.bgra
+        stride = frame.width
+        distance = 0
+        for (x, y), expected in zip(points, reference):
+            offset = ((top + y) * stride + left + x) * 4
+            brightness = (
+                pixels[offset + 2] * 299
+                + pixels[offset + 1] * 587
+                + pixels[offset] * 114
+            ) // 1000
+            distance += abs(expected - (brightness >> 4))
+            if distance > limit:
+                return None
+        return distance
 
     def _fingerprint(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> str:
         left, top, width, height = self._clamp_bbox(frame, bbox)
