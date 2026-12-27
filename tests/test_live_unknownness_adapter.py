@@ -6,14 +6,15 @@ import unittest
 from unittest import mock
 
 from ai_game_player.decision_context import CandidateDecisionContext
-from ai_game_player.event_journal import EventJournal
+from ai_game_player.event_journal import EventJournal, EventJournalError
 from ai_game_player.live_unknownness import (
     LiveUnknownnessAdapter,
     LiveUnknownnessAvailability,
+    build_live_evidence,
 )
 from ai_game_player.models import ScreenObservation
 from ai_game_player.pipeline import DecisionPipeline
-from ai_game_player.unknownness import UnknownnessScope
+from ai_game_player.unknownness import UnknownnessScope, UnknownnessType
 from test_execution_outcome_attribution import SequenceProvider, Source, observation
 
 
@@ -23,7 +24,7 @@ from test_execution_outcome_attribution import SequenceProvider, Source, observa
 #   "引数": {"frame_id": "Frame ID", "generation": "観測元世代"},
 #   "戻り値": {"ScreenObservation": "判断に使える観測"}
 # }
-def frame(frame_id, generation=1, screen_id="game"):
+def frame(frame_id, generation=1, screen_id="game", source_id="src"):
     # 既存の試験観測と同じsignature・stateを持たせ、Decision Reliabilityを通す
     base = observation("before")
     return ScreenObservation(
@@ -34,7 +35,7 @@ def frame(frame_id, generation=1, screen_id="game"):
             **base.features,
             "capture_metadata": {
                 "frame_id": frame_id,
-                "source_id": "src",
+                "source_id": source_id,
                 "source_generation": generation,
                 "monotonic_ns": 1000,
             },
@@ -48,14 +49,14 @@ def frame(frame_id, generation=1, screen_id="game"):
 #   "引数": {"action_id": "候補ID", "label": "表示名", "confidence": "認識確信度", "conflict": "評価器の不一致"},
 #   "戻り値": {"CandidateDecisionContext": "候補"}
 # }
-def candidate(action_id, label="OK", confidence=0.95, conflict=False):
+def candidate(action_id, label="OK", confidence=0.95, conflict=False, evaluations=()):
     return CandidateDecisionContext(
         action_id=action_id,
         kind="key",
         label=label,
         recognition_confidence=confidence,
         allowed=True,
-        evaluations=(),
+        evaluations=evaluations,
         utility_score=0.0,
         utility_confidence=0.0,
         evaluator_conflict=conflict,
@@ -195,6 +196,82 @@ class LiveUnknownnessAdapterTests(unittest.TestCase):
         later = self.run_frame(adapter, "f1", confidence=0.05)
         self.assertFalse(later.result.persistent_unknown)
 
+    def test_source_id_change_resets_hysteresis(self):
+        adapter = self.adapter()
+        self.run_frame(adapter, "f0", confidence=0.05)
+        replaced = adapter.observe(
+            observation=frame("f1", source_id="other"),
+            evaluation=context(candidate("a", confidence=0.05)),
+            knowledge=None,
+            epoch=1,
+            scene_ref="game",
+        )
+        self.assertFalse(replaced.result.persistent_unknown)
+
+    def test_unassessed_observations_do_not_extend_the_sample_gap(self):
+        adapter = self.adapter()
+        self.run_frame(adapter, "f0", confidence=0.05)
+        for index, now in enumerate((100.0, 200.0)):
+            self._now[0] = now
+            adapter.observe(
+                observation=frame(f"n{index}"),
+                evaluation=None,
+                knowledge=None,
+                epoch=1,
+                scene_ref="game",
+            )
+        later = self.run_frame(adapter, "f1", confidence=0.05)
+        self.assertFalse(later.result.persistent_unknown)
+
+    def test_resolved_disagreement_clears_persistent_action_unknown(self):
+        adapter = self.adapter()
+
+        def observe(frame_id, conflict):
+            return adapter.observe(
+                observation=frame(frame_id),
+                evaluation=context(
+                    candidate("a", conflict=conflict, evaluations=("x", "y"))
+                ),
+                knowledge=None,
+                epoch=1,
+                scene_ref="game",
+            ).result
+
+        observe("f0", True)
+        self.assertIn(UnknownnessScope.ACTION, observe("f1", True).persistent_scopes)
+        observe("f2", False)
+        self.assertNotIn(
+            UnknownnessScope.ACTION, observe("f3", False).persistent_scopes
+        )
+
+    def test_journal_types_merge_persistent_and_instant(self):
+        adapter = self.adapter()
+        self.run_frame(adapter, "f0", confidence=0.05)
+        self.run_frame(adapter, "f1", confidence=0.05)
+        mixed = self.run_frame(adapter, "f2", confidence=0.99, conflict=True)
+        self.assertEqual(
+            sorted(mixed.journal_payload()["types"]),
+            sorted(
+                [
+                    UnknownnessType.LOW_RECOGNITION_CONFIDENCE.value,
+                    UnknownnessType.EVALUATOR_DISAGREEMENT.value,
+                ]
+            ),
+        )
+
+    def test_truncation_keeps_each_scope_and_records_lost_scope(self):
+        many = context(
+            *(candidate(f"a{i}", label=f"L{i}", conflict=i == 9) for i in range(10))
+        )
+        evidence, reason = build_live_evidence(many, 4)
+        self.assertIn(UnknownnessScope.ACTION, {item.scope for item in evidence})
+        self.assertEqual(len(evidence), 4)
+        self.assertEqual(reason, "evidence_truncated")
+        _, reason = build_live_evidence(many, 1)
+        self.assertEqual(reason, "evidence_truncated:unassessed=action")
+        with self.assertRaises(ValueError):
+            build_live_evidence(many, -1)
+
     def test_missing_capture_metadata_is_not_assessed_and_monitor_is_not_called(self):
         adapter = self.adapter()
         with mock.patch.object(adapter.monitor, "evaluate") as evaluate:
@@ -287,6 +364,8 @@ class LiveUnknownnessAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             LiveUnknownnessAdapter(max_sample_gap_seconds=0)
         with self.assertRaises(ValueError):
+            LiveUnknownnessAdapter(max_sample_gap_seconds=math.inf)
+        with self.assertRaises(ValueError):
             LiveUnknownnessAdapter(max_evidence=0)
 
 
@@ -364,6 +443,38 @@ class LiveUnknownnessPipelineTests(unittest.TestCase):
             if call.args[0] == "unknownness.failure"
         ]
         self.assertEqual(failures, [{"error_type": "RuntimeError"}])
+
+    def test_real_journal_write_failure_does_not_block_required_records(self):
+        source = Source()
+        source.observation = frame("f0")
+        pipeline, backend, appended = self.live(source)
+        journal = pipeline.event_journal
+        # 未知観測の2種類だけSQLiteの実エラーにする
+        journal._connection.execute(
+            "CREATE TRIGGER deny_unknownness BEFORE INSERT ON events "
+            "WHEN NEW.envelope_json LIKE '%unknownness.%' "
+            "BEGIN SELECT RAISE(ABORT, 'denied'); END"
+        )
+        pipeline.run_and_execute()
+        self.assertEqual(backend.sent, ["a"])
+        attempted = [call.args[0] for call in appended.call_args_list]
+        self.assertIn("unknownness.result", attempted)
+        self.assertIn("unknownness.failure", attempted)
+        journal.append("required.after", payload={})
+
+    def test_required_append_failure_still_latches_the_journal(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        with EventJournal(Path(directory.name) / "session.sqlite3") as journal:
+            journal._connection.execute(
+                "CREATE TRIGGER deny_all BEFORE INSERT ON events "
+                "BEGIN SELECT RAISE(ABORT, 'denied'); END"
+            )
+            with self.assertRaises(EventJournalError):
+                journal.append("required.event", payload={})
+            journal._connection.execute("DROP TRIGGER deny_all")
+            with self.assertRaisesRegex(EventJournalError, "unhealthy"):
+                journal.append("required.event", payload={})
 
     def test_disabled_observer_records_nothing(self):
         source = Source()

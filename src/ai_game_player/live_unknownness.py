@@ -62,7 +62,7 @@ class LiveUnknownnessSnapshot:
 
     # {
     #   "責務": "journal_payload: Event Journalへ保存する範囲（scope・risk・出所・世代）だけを辞書にする",
-    #   "処理": ["評価済みなら瞬間・持続の判定、scope、型、根拠の出所を入れる", "未評価なら理由だけ入れる"],
+    #   "処理": ["評価済みなら瞬間・持続の判定、scope、瞬間と持続の型の和集合、根拠の出所を入れる", "未評価なら理由だけ入れる"],
     #   "引数": [],
     #   "戻り値": {"dict[str, object]": "unknownness.result/v1形式。説明文と数値の詳細は含めない"}
     # }
@@ -82,6 +82,7 @@ class LiveUnknownnessSnapshot:
                 for item in assessment.evidence
             }
         )
+        types = {*self.result.persistent_types, *self.result.instant_types}
         payload.update(
             {
                 "instant_unknown": self.result.instant_unknown,
@@ -90,8 +91,7 @@ class LiveUnknownnessSnapshot:
                 "persistent_scopes": [
                     value.value for value in self.result.persistent_scopes
                 ],
-                "types": [value.value for value in self.result.persistent_types]
-                or [value.value for value in self.result.instant_types],
+                "types": [value.value for value in UnknownnessType if value in types],
                 "sources": sources,
             }
         )
@@ -107,7 +107,7 @@ class LiveUnknownnessSnapshot:
 #     "_clock": "monotonic時刻の取得関数",
 #     "_last_key": "直前に処理したFrameと世代の組。同じ組の再送を二重評価しないため",
 #     "_last_snapshot": "直前のFrameの結果。再送時に返す",
-#     "_epoch・_scene_ref・_source_generation・_last_seen": "平滑化を区切る世代・Scene・観測元世代・直前の時刻"
+#     "_epoch・_scene_ref・_source・_last_evaluated": "平滑化を区切る世代・Scene・観測元（識別子と世代）・直前にMonitorで評価した時刻"
 #   }
 # }
 class LiveUnknownnessAdapter:
@@ -121,7 +121,7 @@ class LiveUnknownnessAdapter:
     #     "max_evidence": "1 Frameの根拠の上限"
     #   },
     #   "戻り値": [],
-    #   "エラー": {"ValueError": "途切れの秒数が正でない、または根拠の上限が1未満の場合"}
+    #   "エラー": {"ValueError": "途切れの秒数が有限の正数でない、または根拠の上限が1未満の場合"}
     # }
     def __init__(
         self,
@@ -130,27 +130,27 @@ class LiveUnknownnessAdapter:
         max_sample_gap_seconds: float = DEFAULT_MAX_SAMPLE_GAP_SECONDS,
         max_evidence: int = DEFAULT_MAX_EVIDENCE,
     ) -> None:
-        if not max_sample_gap_seconds > 0:
-            raise ValueError("max sample gap must be positive")
+        if not (isfinite(max_sample_gap_seconds) and max_sample_gap_seconds > 0):
+            raise ValueError("max sample gap must be positive and finite")
         if type(max_evidence) is not int or max_evidence < 1:
             raise ValueError("max evidence must be a positive integer")
         self.monitor = monitor if monitor is not None else UnknownnessMonitor()
         self.max_evidence = max_evidence
         self.max_sample_gap_seconds = float(max_sample_gap_seconds)
         self._clock = clock
-        self._last_key: tuple[str, int, int] | None = None
+        self._last_key: tuple[str, str, int, int] | None = None
         self._last_snapshot: LiveUnknownnessSnapshot | None = None
         self._epoch: int | None = None
         self._scene_ref: str | None = None
-        self._source_generation: int | None = None
-        self._last_seen: float | None = None
+        self._source: tuple[str, int] | None = None
+        self._last_evaluated: float | None = None
 
     # {
     #   "責務": "observe: 1つのfresh観測について未知判定を1回だけ行い、結果を返す",
     #   "処理": [
-    #     "観測のcapture_metadataからFrame IDと観測元世代を取る。無ければ評価せず未評価で返す",
+    #     "観測のcapture_metadataからFrame ID・観測元識別子・観測元世代を取る。無ければ評価せず未評価で返す",
     #     "同じFrame・同じ世代の再送は前回の結果を再利用し、Monitorを呼ばない",
-    #     "世代・Scene・観測元世代が変わった、または途切れた場合はMonitorの履歴を初期化する",
+    #     "世代・Scene・観測元が変わった、または最後の評価から途切れた場合はMonitorの履歴を初期化する",
     #     "判断文脈が無い場合は未評価で返し、未知なしとは扱わない",
     #     "根拠を作り、上限まで切ってMonitor.evaluateを1回呼ぶ"
     #   ],
@@ -190,8 +190,8 @@ class LiveUnknownnessAdapter:
                     "capture_metadata_unavailable",
                 ),
             )
-        frame_id, source_generation = reference
-        key = (frame_id, source_generation, epoch)
+        frame_id, source_id, source_generation = reference
+        key = (frame_id, source_id, source_generation, epoch)
         if key == self._last_key and self._last_snapshot is not None:
             return replace(
                 self._last_snapshot,
@@ -201,7 +201,7 @@ class LiveUnknownnessAdapter:
         if not isfinite(now):
             raise ValueError("monotonic clock must be finite")
         scene = (scene_ref or "").strip() or None
-        self._reset_if_discontinuous(epoch, scene, source_generation, now)
+        self._reset_if_discontinuous(epoch, scene, (source_id, source_generation), now)
         if evaluation is None:
             snapshot = LiveUnknownnessSnapshot(
                 None,
@@ -222,6 +222,8 @@ class LiveUnknownnessAdapter:
             )
             return self._remember(key, snapshot)
         result = self.monitor.evaluate(f"{frame_id}#{epoch}", evidence)
+        # 途切れは評価できた時刻から測る。未評価の観測が続いても古い平滑化を延命しない
+        self._last_evaluated = now
         snapshot = LiveUnknownnessSnapshot(
             result,
             LiveUnknownnessAvailability.ASSESSED,
@@ -233,42 +235,42 @@ class LiveUnknownnessAdapter:
 
     # {
     #   "責務": "_reset_if_discontinuous: 世代・Scene・観測元が変わった、または途切れた時にMonitorの平滑化を初期化する",
-    #   "処理": ["区切りの条件を確かめ、1つでも当てはまればMonitor.resetを呼ぶ", "今回の区切りの値と時刻を記録する"],
-    #   "引数": {"epoch": "実行世代", "scene": "Scene識別子。無ければNone", "source_generation": "観測元世代", "now": "今回のmonotonic時刻"},
+    #   "処理": ["区切りの条件を確かめ、1つでも当てはまればMonitor.resetを呼ぶ", "今回の区切りの値を記録する。評価時刻は評価した側が更新する"],
+    #   "引数": {"epoch": "実行世代", "scene": "Scene識別子。無ければNone", "source": "観測元の識別子と世代", "now": "今回のmonotonic時刻"},
     #   "戻り値": []
     # }
     def _reset_if_discontinuous(
         self,
         epoch: int,
         scene: str | None,
-        source_generation: int,
+        source: tuple[str, int],
         now: float,
     ) -> None:
-        last_seen = self._last_seen
+        last_evaluated = self._last_evaluated
         discontinuous = (
-            last_seen is None
-            or epoch != self._epoch
+            epoch != self._epoch
             or scene != self._scene_ref
-            or source_generation != self._source_generation
-            or now < last_seen
-            or now - last_seen > self.max_sample_gap_seconds
+            or source != self._source
+            or last_evaluated is None
+            or now < last_evaluated
+            or now - last_evaluated > self.max_sample_gap_seconds
         )
         if discontinuous:
             self.monitor.reset()
+            self._last_evaluated = None
         self._epoch = epoch
         self._scene_ref = scene
-        self._source_generation = source_generation
-        self._last_seen = now
+        self._source = source
 
     # {
     #   "責務": "_remember: 今回のFrameの結果を、同じFrameの再送を見分けるために保持する",
     #   "処理": ["Frameの鍵があれば直前の鍵と結果を置き換える", "鍵が無い場合は再送判定を解除する"],
-    #   "引数": {"key": "Frame ID・観測元世代・実行世代の組。無ければNone", "snapshot": "今回の結果"},
+    #   "引数": {"key": "Frame ID・観測元識別子・観測元世代・実行世代の組。無ければNone", "snapshot": "今回の結果"},
     #   "戻り値": {"LiveUnknownnessSnapshot": "引数と同じ結果"}
     # }
     def _remember(
         self,
-        key: tuple[str, int, int] | None,
+        key: tuple[str, str, int, int] | None,
         snapshot: LiveUnknownnessSnapshot,
     ) -> LiveUnknownnessSnapshot:
         self._last_key = key
@@ -277,12 +279,14 @@ class LiveUnknownnessAdapter:
 
 
 # {
-#   "責務": "_capture_reference: 実観測のcapture_metadataからFrame IDと観測元世代を取り出す",
-#   "処理": ["metadataが辞書か確かめる", "Frame IDが空でない文字列か確かめる", "観測元世代が0以上の整数か確かめる"],
+#   "責務": "_capture_reference: 実観測のcapture_metadataからFrame ID・観測元識別子・観測元世代を取り出す",
+#   "処理": ["metadataが辞書か確かめる", "Frame IDが空でない文字列か確かめる", "観測元世代が0以上の整数か確かめる", "観測元識別子は文字列でなければ空文字にする"],
 #   "引数": {"observation": "判断に使った実観測"},
-#   "戻り値": {"tuple[str, int] | None": "Frame IDと観測元世代。取得できない場合はNone"}
+#   "戻り値": {"tuple[str, str, int] | None": "Frame ID・観測元識別子・観測元世代。取得できない場合はNone"}
 # }
-def _capture_reference(observation: ScreenObservation) -> tuple[str, int] | None:
+def _capture_reference(
+    observation: ScreenObservation,
+) -> tuple[str, str, int] | None:
     metadata = observation.features.get("capture_metadata")
     if not isinstance(metadata, dict):
         return None
@@ -292,7 +296,8 @@ def _capture_reference(observation: ScreenObservation) -> tuple[str, int] | None
         return None
     if type(generation) is not int or generation < 0:
         return None
-    return frame_id, generation
+    source_id = metadata.get("source_id")
+    return frame_id, source_id if isinstance(source_id, str) else "", generation
 
 
 # {
@@ -301,14 +306,18 @@ def _capture_reference(observation: ScreenObservation) -> tuple[str, int] | None
 #     "候補の認識確信度が有限な値のものだけ、1 - 確信度を認識の不確かさにする",
 #     "同じ表示名の候補は独立した一票とみなさず、最大の不確かさ1件に集約する",
 #     "評価器の結論が割れた候補をEVALUATOR_DISAGREEMENTの根拠にする",
-#     "上限を超えた根拠は切り捨て、理由に書く"
+#     "割れた候補が無く、2件以上の評価を比べた候補があれば、持続を解除できるscore 0の根拠を1件作る。評価していない場合は作らない",
+#     "上限を超える場合はscopeごとに交互に残し、理由に切り捨てと未評価になったscopeを書く"
 #   ],
 #   "引数": {"evaluation": "判断結果の文脈", "max_evidence": "根拠の上限"},
-#   "戻り値": {"tuple[tuple[UnknownnessEvidence, ...], str]": "根拠と理由。根拠が無い場合は空のtupleと理由"}
+#   "戻り値": {"tuple[tuple[UnknownnessEvidence, ...], str]": "根拠と理由。根拠が無い場合は空のtupleと理由"},
+#   "エラー": {"ValueError": "根拠の上限が1未満の場合"}
 # }
 def build_live_evidence(
     evaluation: DecisionContext, max_evidence: int
 ) -> tuple[tuple[UnknownnessEvidence, ...], str]:
+    if type(max_evidence) is not int or max_evidence < 1:
+        raise ValueError("max evidence must be a positive integer")
     recognition: dict[str, float] = {}
     conflicts: set[str] = set()
     for candidate in evaluation.candidates:
@@ -340,13 +349,54 @@ def build_live_evidence(
                 "独立した候補評価器の結論が割れた候補",
             )
         )
+    # fusionの不一致判定は2件以上の評価を比べた時だけ意味を持つ。解消を解除回数に数えられるようにする
+    if not conflicts and any(
+        len(candidate.evaluations) >= 2 for candidate in evaluation.candidates
+    ):
+        evidence.append(
+            UnknownnessEvidence(
+                "agreement:candidates",
+                UnknownnessType.EVALUATOR_DISAGREEMENT,
+                UnknownnessScope.ACTION,
+                0.0,
+                1.0,
+                1.0,
+                "candidate_evaluators",
+                "候補評価器を比べて結論の不一致が無かった",
+            )
+        )
     reason = "evidence_from_decision_context"
     if not evidence:
         return (), "no_usable_recognition_or_conflict_signal"
     if len(evidence) > max_evidence:
-        evidence = evidence[:max_evidence]
+        kept = _take_per_scope(evidence, max_evidence)
+        dropped = {item.scope for item in evidence} - {item.scope for item in kept}
         reason = "evidence_truncated"
+        if dropped:
+            names = ",".join(sorted(scope.value for scope in dropped))
+            reason = f"{reason}:unassessed={names}"
+        evidence = kept
     return tuple(evidence), reason
+
+
+# {
+#   "責務": "_take_per_scope: 1つのscopeが枠を使い切らないように、scopeを交互に選んで上限まで残す",
+#   "処理": ["scopeごとの列に分ける", "各scopeから順に1件ずつ、上限に達するまで取る"],
+#   "引数": {"evidence": "切り捨て前の根拠", "limit": "残す件数"},
+#   "戻り値": {"list[UnknownnessEvidence]": "上限以内の根拠"}
+# }
+def _take_per_scope(
+    evidence: list[UnknownnessEvidence], limit: int
+) -> list[UnknownnessEvidence]:
+    queues: dict[UnknownnessScope, list[UnknownnessEvidence]] = {}
+    for item in evidence:
+        queues.setdefault(item.scope, []).append(item)
+    kept: list[UnknownnessEvidence] = []
+    for rank in range(max(map(len, queues.values()), default=0)):
+        for queue in queues.values():
+            if rank < len(queue) and len(kept) < limit:
+                kept.append(queue[rank])
+    return kept
 
 
 # {

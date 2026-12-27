@@ -1003,6 +1003,7 @@ class DecisionPipeline:
     #     "無効なら何もしない",
     #     "判断文脈と実行世代を渡して判定を1回行う。同じFrameの再送は再利用される",
     #     "評価されたものだけJournalへ範囲と出所を書く",
+    #     "追記はbest_effortにし、失敗しても必須記録用のJournal状態を変えない",
     #     "例外はその場で記録して戻る。判断・Safety・入力の流れは変えない"
     #   ],
     #   "引数": {"observation": "判断に使った実観測", "token": "判断開始時の実行世代。Noneなら現在の世代"},
@@ -1032,6 +1033,7 @@ class DecisionPipeline:
                     "unknownness.result",
                     status=snapshot.availability.value,
                     payload=snapshot.journal_payload(),
+                    best_effort=True,
                 )
         except Exception as error:
             self._record_live_unknownness_failure(error)
@@ -1050,6 +1052,7 @@ class DecisionPipeline:
                 "unknownness.failure",
                 status="failed",
                 payload={"error_type": type(error).__name__},
+                best_effort=True,
             )
         except Exception:
             pass

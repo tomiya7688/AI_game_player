@@ -44,13 +44,14 @@ flowchart LR
 
 - 有限でない確信度、0から1の外の値は使いません。根拠が1件も作れない場合は「未評価」とし、「未知なし」とは扱いません。
 - 同じ表示名の候補は独立した1票とみなさず、最大の不確かさ1件にまとめます（相関の集約）。
-- 1 Frameの根拠は`max_evidence`（既定32件）までです。超えた分は切り捨て、理由に`evidence_truncated`と書きます。
+- 不一致の候補が無く、2件以上の評価を比べた候補がある場合は、score 0の根拠を1件渡します。これで持続unknownを解除できます。評価していない場合は渡しません。
+- 1 Frameの根拠は`max_evidence`（既定32件）までです。超える場合はscopeを交互に残し、理由に`evidence_truncated`と書きます。残らないscopeは`:unassessed=`に書きます。
 - Knowledge scope（RETRIEVAL_MISS）とtransition scopeの根拠は、まだ作りません。`KnowledgeProjection`には「検索の不一致」を表す型が無く、判断文脈にも状態遷移の不一致が無いためです。どちらも未評価のまま残ります。
 
 ## Frameの同一性と重複
 
-- Frameの同一性は`features["capture_metadata"]["frame_id"]`と`source_generation`で判断します。画素や`screen_id`から作らず、取得できない場合は評価しません（`capture_metadata_unavailable`）。
-- 鍵は`(frame_id, source_generation, epoch)`です。同じ鍵の再送は前回の結果を`reused`で返し、Monitorを呼びません。
+- Frameの同一性は`features["capture_metadata"]["frame_id"]`・`source_id`・`source_generation`で判断します。画素や`screen_id`から作らず、取得できない場合は評価しません（`capture_metadata_unavailable`）。
+- 鍵は`(frame_id, source_id, source_generation, epoch)`です。同じ鍵の再送は前回の結果を`reused`で返し、Monitorを呼びません。
 
 ## 履歴のreset
 
@@ -58,13 +59,14 @@ flowchart LR
 
 - 実行世代（epoch）が変わった（Stop後の再開など）。
 - Scene（`screen_id`）が変わった。
-- 観測元世代（source_generation）が変わった。
-- 直前の観測から`max_sample_gap_seconds`（既定120秒）を超えた、または時刻が逆行した。
+- 観測元（`source_id`と`source_generation`）が変わった。
+- 直前に評価した観測から`max_sample_gap_seconds`（既定120秒）を超えた、または時刻が逆行した。
 
 ## 安全の条件
 
 - Monitorは入力を許可も禁止もしません。結果は観測専用です。
 - 例外（Monitor・Journal）は`unknownness.failure`として記録し、判断と入力を続けます。失敗は型名だけを記録します。
+- 観測専用の追記は`EventJournal.append(best_effort=True)`で行います。rollback後に未保存と確認できた失敗は、Journalを不健全にしません。必須記録の失敗は従来どおりfail-closedです。
 - 無効（`live_unknownness_enabled=False`）なら何もしません。
 - Journalへ保存するのは、評価の状態（瞬間・持続）、scope、型、根拠の出所、観測元世代、理由だけです。根拠の説明文と数値の詳細は保存しません。
 
@@ -83,7 +85,7 @@ flowchart LR
 
 ## テスト
 
-- `tests/test_live_unknownness_adapter.py`（20件）: 高確信度、1回の誤認識（持続しない）、2回連続の持続と2回の解除、同じFrameの再送（評価は1回）、Scene・epoch・観測元世代・途切れによるreset、capture_metadataなし、判断文脈なし、NaN、相関したOCRの集約、評価器の不一致、根拠の上限、Journal内容、不正な引数。
+- `tests/test_live_unknownness_adapter.py`（27件）: 高確信度、1回の誤認識（持続しない）、2回連続の持続と2回の解除、同じFrameの再送（評価は1回）、Scene・epoch・観測元世代・途切れによるreset、capture_metadataなし、判断文脈なし、NaN、相関したOCRの集約、評価器の不一致、根拠の上限、Journal内容、不正な引数。
 - 実Pipelineの試験: capture_metadataなしで入力が変わらないこと、実Frameで1回評価されて入力が送られること、Adapterの例外で入力が止まらず`unknownness.failure`が残ること、無効化時に何もしないこと。
 - 既存の`test_self_check_wiring`、`test_unknownness_pipeline_wiring`、`test_unknownness`、`test_pipeline`、`test_game_session`、`test_event_journal`、`test_data_inventory`、`test_generate_docs`が通ります。
 
