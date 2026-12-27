@@ -1,6 +1,9 @@
 ## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
 
 - `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
+## 2026-12-27 複数Frameの要素を対応付けて統合する純粋計算部品を追加（Issue #549）
+
+- `temporal_element_fusion.py`の`TemporalElementFusion.fuse`が、`FrameWindow`とFrameごとの`DetectedElement`から、型・kindとIoUまたは中心距離＋文字で一対一に対応付け、外れ値を除いて`FusedElement`を返す。同じ`source`の根拠は1つとして扱い、衝突は`UNKNOWN`、支持不足は`LOW_CONFIDENCE`で残す。画素は読まない。Live経路には未接続（#550）。合成入力だけで確認し、実ゲームは未確認。128要素×5枚はp50約0.23秒。[設計](design/issue-549-frame-window-consumer.md)。
 ## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を直した（Issue #1169）
 
 - `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。

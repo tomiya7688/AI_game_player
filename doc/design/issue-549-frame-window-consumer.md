@@ -1,16 +1,16 @@
-Spec-Status: BLOCKED（Issue本文の値。本書は設計のみ。#1141のマージ後にAPIを照合してから実装する）
+Spec-Status: 実装済み・未接続（Issue本文の値はBLOCKED。前提の#548はマージ済み。PR #1141のAPIを照合した）
 Decision-Gaps: 7件（G1〜G7。下の「未決事項」）。既定値は本書が根拠つきで決めており、実装を止めるものは0件。G1とG2は上流担当者の確認を推奨する。
 Parent: #405
-Last-Checked: 2026-12-25
-Depends-On: #548（FrameWindow。PR #1141はOPEN）、#407（相関）。#402は入力に使わない。
+Last-Checked: 2026-12-27
+Depends-On: #548（FrameWindow。マージ済み）、#407（相関）。#402は入力に使わない。
 
 # Issue #549 複数認識EvidenceのElement対応付けと頑健な統合
 
 ## 要約
 
 - 目的: #548 が集めた直近のFrame（最大5枚）に出た同じUI要素を対応付け、位置と存在を頑健に統合する純粋計算部品を作ります。
-- 状態: 設計のみです。コードは書きません。
-- 最終確認日: 2026-12-25
+- 状態: 純粋計算部品を実装しました。実行経路には未接続です（#550）。
+- 最終確認日: 2026-12-27
 - 関連: #405（親。手法の正本）、#548（入力のFrameWindow）、#550（Live接続。本Issueの後）、#407・#554（相関の考え方）
 
 ## 目的と範囲
@@ -27,7 +27,7 @@ Depends-On: #548（FrameWindow。PR #1141はOPEN）、#407（相関）。#402は
 
 ## 現状調査
 
-調査は2026-12-25、ブランチ `claude/issue-549-frame-window-consumer`（8ecf93f）で行いました。
+調査は2026-12-25に行い、2026-12-27に `origin/main`（0dfd0f5）と照合しました。下の参照先の型は変わっていません。
 
 | 対象 | 場所 | 内容 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Depends-On: #548（FrameWindow。PR #1141はOPEN）、#407（相関）。#402は
 | 文字正規化 | `src/ai_game_player/fusion_context.py:184` | `_normalize_text`（非公開）。同じ1行の処理を本モジュールに書きます。非公開関数は import しません。 |
 | 重複実装 | `src/ai_game_player/ui_recognition.py:159`、`:457` | `_iou` が2箇所にあります。今回は使いません。 |
 
-未存在を確認しました。`temporal_element_fusion.py`、`tests/test_temporal_element_fusion.py`、`tests/fixtures/temporal_fusion.json` は、このブランチにありません。
+実装前は `temporal_element_fusion.py`、その試験、fixtureはありませんでした。
 
 ## 成果物
 
@@ -79,18 +79,18 @@ TemporalElementFusion.fuse(
 | 方式 | 存在の判定 | 位置（bbox） | confidence |
 | --- | --- | --- | --- |
 | `MAJORITY_PRESENCE` | 支持Frame数が `floor(n/2)+1` 以上 | 中央値 | 支持割合 × 相関群ごとの最大値の平均 |
-| `TOP_CONFIDENCE_2` | 相関群の重複を除き、confidence上位2件 | 上位2件の平均 | 上位2件の平均 |
-| `BEST_OF_BURST` | 最高confidenceの1件だけ | その1件のbbox | その1件のconfidence |
+| `TOP_CONFIDENCE_2` | 多数決と同じ | confidence上位2要素の平均 | 相関群ごとの最大値の上位2件の平均 |
+| `BEST_OF_BURST` | 多数決と同じ | その1件のbbox | その1件のconfidence |
 | `MEDIAN_GEOMETRY` | 多数決と同じ | 中央値（全件） | 多数決と同じ |
 | `TRIMMED_MEAN_GEOMETRY` | 多数決と同じ | 各座標の最小・最大を1件ずつ除いた平均（N<3は平均） | 多数決と同じ |
 
-`n` は使ったFrameの枚数です。n=3なら2枚以上、n=2なら2枚、n=5なら3枚が必要です。
+`n` は使ったFrameの枚数です。n=3なら2枚以上、n=2なら2枚、n=5なら3枚が必要です。存在は支持した異なるFrameの数で数え、相関群では数えません。相関群はconfidenceの集約にだけ使います。同じconfidenceでは新しいFrameを先にします。
 
 ### FusedElement（frozen）
 
 | フィールド | 型 | 内容 |
 | --- | --- | --- |
-| `element_ref` | str | 決定的なID。最新の支持Frameの `"{frame_id}:{element_id}"`。 |
+| `element_ref` | str | 決定的なID。最新の支持Frameの `"{frame_id}:{element_id}"`。同じFrame内で `element_id` が重複した場合は、2件目以降に `#1` などを付けます。 |
 | `type` | str | `element_type`。 |
 | `kind` | str | `kind`。 |
 | `normalized_bbox` | tuple[float, float, float, float] | 基準Frameの幅・高さで割った値（0〜1）。 |
@@ -110,19 +110,21 @@ TemporalElementFusion.fuse(
 | `status` | `OK`、`UNAVAILABLE`（Windowが使えない）、`OVERFLOW`（上限超過）。 |
 | `policy_id` | 使った方針。 |
 | `used_frames` | 使ったframe_id（古い順）。 |
-| `dropped_frames` | `(frame_id, reason)` の組。理由は `source_generation`、`geometry_mismatch`、`no_elements`、`bad_geometry` など。 |
+| `dropped_frames` | `(frame_id, reason)` の組。理由は `source_generation`、`geometry_mismatch`、`no_elements`。 |
+| `dropped_elements` | `(element_ref, "bad_geometry")` の組。 |
 | `match_errors` | 対応付けが曖昧で結べなかった件数。 |
-| `outliers` | 外れ値として除いた `element_ref` の列。 |
+| `outliers` | 外れ値として除いた `(element_ref, 外れた軸)` の列。軸は `center_x`、`center_y`、`width`、`height`。 |
 | `elements` | `FusedElement` の列。`confidence` 降順、同点は `element_ref` 昇順。 |
 
 ### 上限と失敗時の扱い
 
 - 1枚あたりの要素は最大128件、Windowは最大5枚です（#548 の上限に合わせます）。
-- 対応付けの比較は最大81,920回です。内訳は、各Frameの要素（最大128）と代表（最大128）の組（16,384）を5枚分にした上限です。比較回数が上限を超えたら `OVERFLOW` にします。
+- 対応付けの比較は最大81,920回（5×128×128）です。結べない要素は新しい代表になるため、全要素が不一致だと比較は163,840回になります。実際の回数を数え、超えたら `OVERFLOW` にします。
 - 上限を超えた場合、`OVERFLOW` で `elements=()` を返します。単一Frameの経路へ戻すのは呼び出し元（#550）の役目です。
 - `FrameWindow.status` が `UNAVAILABLE` なら、`UNAVAILABLE` で空の結果を返します。
 - `SINGLE` なら、1枚の要素を `FUSED` または `UNKNOWN` に変換して返します。`policy_id` は使った方針のままです。
-- `elements_by_frame` にないframe_idは、要素0件として `no_elements` にします。キーのうち Window にないものは無視します。
+- `elements_by_frame` にないframe_idは、検出していないFrameとして `no_elements` にし、枚数に数えません。空のtupleは「要素なし」を検出したFrameとして枚数に数えます。Windowにないキーは無視します。
+- scene・Action・targetの境界は #548 のWindow収集が切ります。`fuse` がFrame単位で確かめるのは `source_generation`、寸法、ROIだけです。
 - 寸法やROIがWindowの最新Frameと違うFrameは `geometry_mismatch` で捨てます。bboxがFrame外、または幅・高さが0以下の要素は `bad_geometry` で捨てます。
 - `ValueError`: 方針の型・範囲、`frame_window` や `elements_by_frame` の型が不正な場合。それ以外の不具合（対応付けの衝突、外れ値の判定不能）は例外にせず、`UNKNOWN` または `match_errors` で表します。
 
@@ -131,19 +133,17 @@ TemporalElementFusion.fuse(
 1. 入力の確認。方針と型を検査します。Windowの状態が `UNAVAILABLE` なら空の結果を返します。
 2. Frameごとの確認。新しい順に見て、寸法とROIを最新Frameに揃えます。要素数が128を超えたら `OVERFLOW` で終えます。
 3. 対応付け（貪欲な一対一）。
-   - 最新Frameの要素から代表（クラスタ）を作ります。以後のFrameは、各要素を既存の代表と比べます。
+   - 最新Frameの要素から代表（クラスタ）を作ります。以後のFrameは、各要素を既存の代表（クラスタで最も新しい要素）と比べます。
    - 同じ `element_type` と `kind` だけを比べます。
-   - 比べる条件は「IoU が 0.5 以上」か、「中心距離が要素短辺の 0.25 以下 かつ 正規化した text が同じ かつ text が空でない」のどちらかです。同じ `element_id` や文言だけでは結びません。
-   - 候補を IoU 降順、中心距離昇順、`element_ref` 昇順に並べ、1つの要素を同じクラスタへ1回だけ結びます。同じFrameの要素を2回結ぶこともしません。
-   - 同点の候補が2つ以上ある要素は結ばず、`match_errors` を1つ増やします。その要素は `UNKNOWN` とし、次の判定へ回します。
-   - 比べた回数を数え、81,920を超えたら `OVERFLOW` にします。
-4. 外れ値の除外（クラスタごと）。中心の横位置、中心の縦位置、幅、高さの各値について、中央値と MAD を求めます。修正Z値 `0.6745 × (値 − 中央値) ÷ MAD` の絶対値が 3.5 を超える件を除き、`outliers` へ入れます。MAD が0なら除きません。件数が3未満なら除きません。件数が2のときは除かず、`UNKNOWN` にします。
+   - 条件は「IoU が 0.5 以上」か、「中心距離が短辺（2要素の小さい方）の 0.25 以下で、正規化した text が同じで空でない」のどちらかです。同じ `element_id` や文言だけでは結びません。
+   - 候補を IoU 降順、中心距離昇順で処理し、要素とクラスタは1回のFrameで一度だけ結びます。
+   - 同じ順位の候補が、同じ要素か同じクラスタを取り合う場合は結びません。要素は単独の `UNKNOWN` にして `match_errors` に数え、取り合ったクラスタも `UNKNOWN` にします。
+4. 外れ値の除外（クラスタごと、3件以上）。中心の横・縦、幅、高さごとに中央値と MAD を求めます。中央値からのずれが許容値を超え、かつ「MAD が0」または「`0.6745 × ずれ ÷ MAD` が 3.5 超」の要素を除きます。許容値は `max(2px, 短辺の中央値 × 0.25)` です。静止したUIではMADが0になりやすいため、中央値距離だけでも判定します。全件が外れる場合は除かず `UNKNOWN` にします。
+   - 2件の場合は外れ値を判定できません。許容値以内で一致すれば通常どおり統合し、食い違えば `UNKNOWN` にして最新Frameの矩形を使います。
 5. 統合。方式ごとの式で `bbox` と `confidence` を求めます（表の定義どおり）。
-6. 相関群。同じ `source` の要素は1票として数えます。群の `confidence` は群内の最大値です。群の数を掛け合わせません。
-7. 存在判定。方式の条件を満たさないものは `LOW_CONFIDENCE` として残します。
+6. 相関群。confidenceは同じ `source` の要素の最大値を1つの根拠にします。群のconfidenceを掛け合わせません。
+7. 存在判定。支持Frame数が過半数未満なら `LOW_CONFIDENCE` として残します。`UNKNOWN` を優先します。
 8. 結果の組み立て。`FusedElement` を作り、`element_ref` と `evidence_ref` を決定的な順に並べます。
-
-フォーマットと試験の前に、変更した宣言にJSON風コメント（日本語）を付けます。
 
 ## 受入条件と試験
 
@@ -151,17 +151,17 @@ Issueの完了条件5項目と、Issue本文のGoldensを1対1で対応させま
 
 | 完了条件・Golden | 試験（`tests/test_temporal_element_fusion.py`） | 合否の内容 |
 | --- | --- | --- |
-| C1 方式をfixtureで再現 | `test_majority_two_of_three`、`test_top_two_confidence`、`test_best_of_burst`、`test_median_geometry`、`test_bbox_outlier_excluded` | `bbox` は期待値の ±1 px。`source_frame_ids`、`uncertainty`、`status`、`outliers` を assert する。 |
+| C1 方式をfixtureで再現 | `test_majority_two_of_three`、`test_top_two_confidence`、`test_best_of_burst`、`test_median_geometry_two_disagree_is_unknown`、`test_trimmed_mean`、`test_bbox_outlier_excluded` | `bbox` は期待値の ±1 px。`source_frame_ids`、`uncertainty`、`status`、`outliers` を assert する。 |
 | C2 似たUIで誤対応付けしない | `test_duplicate_buttons_not_merged`、`test_crossing_elements_unknown` | 同名のbuttonが2つのとき、2件として残る。交差して追跡できないものは `UNKNOWN`。 |
 | C3 相関を独立confidenceにしない | `test_correlated_group_counts_once` | 同じ `source` の3票の結果が、群の最大値と一致する。掛け算で増えない。 |
-| C4 negative fixtureと計測 | `test_noise_text_missing_single_frame`（noise）、`test_scene_action_target_boundary_rejected`（stale・世代）、`test_zero_and_overflow_unknown`（error・上限）、`test_bad_geometry_dropped`（error）、`test_fuse_never_reads_pixels` | 理由と件数を assert。`test_fuse_never_reads_pixels` は、画素の入った ScreenFrame を渡し、`bgra` にアクセスさせず、tracemalloc のピークが閾値以下であることを確認する。 |
-| C4 計測 | 同ファイルの計測（合否に使わない） | p50、p95、ピークのメモリ量、単一Frameより改善・悪化した件数、誤対応付けの件数を記録する。 |
+| C4 negative fixtureと計測 | `test_text_missing_is_not_joined_without_overlap`（noise）、`test_scene_action_target_boundary_rejected`・`test_geometry_mismatch_and_missing_frame_dropped`（stale・世代）、`test_zero_and_overflow_unknown`（error・上限）、`test_bad_geometry_dropped`（error）、`test_fuse_never_reads_pixels` | 理由と件数を assert。画素へのアクセスで失敗する番兵を渡し、tracemalloc のピークが閾値以下であることを確認する。 |
+| C4 計測 | `python tests/test_temporal_element_fusion.py --measure`（合否に使わない） | 結果は [検証記録](../verification/issue-549-temporal-fusion.md)。 |
 | C5 Method Fidelity・接続段階 | 試験なし。本書の「#405との対応」と「範囲外・残件」で確認する | 文書検査（`Check-Docs.ps1`）と完了報告で確認する。 |
 
 Goldensの一覧（fixture `tests/fixtures/temporal_fusion.json`）は次のとおりです。
 
 - 3枚中2枚で一致。
-- 1枚だけ文字が欠落（`LOW_CONFIDENCE` ではなく、`text` 欠落で結ばれない扱いを確かめる）。
+- 1枚だけ文字が欠落し、位置もずれてIoUが下がる（中心距離の条件では結ばない。IoU 0.5以上なら文字が無くても結ぶ）。
 - bboxの外れ値を除外。
 - top2の選択。
 - best singleの選択。
@@ -191,17 +191,19 @@ Goldensの一覧（fixture `tests/fixtures/temporal_fusion.json`）は次のと�
 | --- | --- | --- | --- |
 | G1 | 相関鍵の供給元。`DetectedElement` に相関IDがない | `source` を相関鍵にする。上流が写像を持つ場合の拡張は #550 以降 | `source` は要素が持つ唯一の出所情報です。#407 の相関IDは別の入力で、今は接続されていません。 |
 | G2 | `track_id` の入力。#402 の `TrackState` は要素の一覧に付いていない | v1 では使わない | `DetectedElement` に項目がなく、`TrackState` は対象単位の値です。追加すると入力の契約が変わります。 |
-| G3 | `FusionPolicy` の名前が `evidence_fusion.py` と同じ | 本モジュール内の別クラスとし、互いに import しない | 名前は Issue の指定どおり。試験は `temporal_element_fusion.FusionPolicy` とモジュール名で書きます。 |
+| G3 | `FusionPolicy` の名前が `evidence_fusion.py` と同じ | 本モジュール内の別クラスとし、互いに import しない | 名前は Issue の指定どおりです。 |
 | G4 | `normalized_bbox` の基準 | 基準Frame（最新）の幅と高さで割る | Frame間で寸法が揃っているため、一意に決まります。 |
-| G5 | 2件だけの外れ値判定 | 除かず、`UNKNOWN` にする。bboxは最新Frameの値 | Issue が「小Nでは除外せず unknown」と定めています。 |
+| G5 | 2件だけの外れ値判定 | 除かない。食い違う場合だけ `UNKNOWN`（bboxは最新Frameの値） | 一致する2件まで `UNKNOWN` にすると「3枚中2枚一致」が成立しません。 |
 | G6 | 上限超過の扱い | `OVERFLOW` で空の結果を返す（単一Frameへの戻しは #550） | 上限は「unknown か単一Frame fallback」で、fuse 側は計算結果だけを返す形にします。 |
 | G7 | `dangerous` の扱い | 含む全元要素の OR | Safety の境界を上書きしないため。落とすと危険な要素が安全に見えます。 |
 
 ## 範囲外・残件
 
 - 範囲外: Live配線と scope の供給（#550）、#402 の `track_id` 統合（G2）、Action・Safety の判定、単一Frameの検出器、長期の追跡（#402）、画素の読み取り、OCRの内部の時間融合の再実装。
-- 残件（#405 にあるが、#549 の方式表にない）: 信頼度による重み付き平均、OCR provider の融合。今後の Issue で扱います。
-- 残件（計測）: 実captureを流した状態の負荷は未計測です。#550 で測ります。
+- 残件（#405 にあるが、#549 の方式表にない）: 信頼度による重み付き平均（weighted bbox）、OCR provider の融合。親の #405（Open）で扱います。
+- 残件（`track_id`）: #402（Open）の要素単位の `track_id` が供給されるまで使いません。
+- 制限: 2要素が互いの位置へ入れ替わる交差は、幾何だけでは検出できません。同点になる衝突だけを `UNKNOWN` にします。
+- 残件（計測・性能）: 128要素×5枚の合成入力は p50 約0.23秒です。毎stepで使うには遅いため、実captureの負荷と合わせて #550（Open）で測ります。
 
 ## #405との対応と接続段階
 
@@ -218,7 +220,7 @@ Goldensの一覧（fixture `tests/fixtures/temporal_fusion.json`）は次のと�
 | synthetic noise試験 | 上の受入条件 C4。 |
 | latency計測 | 試験の計測（合否には使わない）。 |
 
-接続段階: 単体部品（純粋計算）です。実行経路には未接続で、#550 で Live に入れます。
+接続段階: 単体部品（純粋計算）です。実行経路には未接続で、#550 で Live に入れます。実ゲームでの効果は未確認です。
 
 ## 関連ファイル
 

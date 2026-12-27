@@ -3965,6 +3965,32 @@ classDiagram
     class EphemeralEvidence {
         +__post_init__()
     }
+    str <|-- FusionMode
+    Enum <|-- FusionMode
+    class FusionMode {
+    }
+    str <|-- ElementStatus
+    Enum <|-- ElementStatus
+    class ElementStatus {
+    }
+    str <|-- ReportStatus
+    Enum <|-- ReportStatus
+    class ReportStatus {
+    }
+    class FusionPolicy {
+        +__post_init__()
+    }
+    class FusedElement {
+    }
+    class FusionReport {
+    }
+    class _Member {
+    }
+    class _Cluster {
+    }
+    class TemporalElementFusion {
+        +fuse()
+    }
     class TrackState {
         +to_dict()
     }
