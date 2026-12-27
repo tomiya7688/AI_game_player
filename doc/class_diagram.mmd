@@ -2261,6 +2261,19 @@ classDiagram
         +close()
         +_ensure_open()
     }
+    str <|-- LiveUnknownnessAvailability
+    Enum <|-- LiveUnknownnessAvailability
+    class LiveUnknownnessAvailability {
+    }
+    class LiveUnknownnessSnapshot {
+        +journal_payload()
+    }
+    class LiveUnknownnessAdapter {
+        +__init__()
+        +observe()
+        +_reset_if_discontinuous()
+        +_remember()
+    }
     str <|-- ChangeKind
     Enum <|-- ChangeKind
     class ChangeKind {
@@ -2688,6 +2701,8 @@ classDiagram
         +_publish_self_check_event()
         +_order_recovery_event()
         +_record_self_check_failure()
+        +_observe_live_unknownness()
+        +_record_live_unknownness_failure()
         +load_execution_history()
         +record_safety_outcome()
         +trigger_emergency_stop()

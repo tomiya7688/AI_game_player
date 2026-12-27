@@ -51,6 +51,11 @@ from ai_game_player.perception_hook_boundary import PerceptionHookBoundary
 from ai_game_player.runtime_log import RuntimeLog
 from ai_game_player.self_check_models import SelfCheckConfig, SelfCheckEvent
 from ai_game_player.self_check_session_adapter import SelfCheckSessionAdapter
+from ai_game_player.live_unknownness import (
+    LiveUnknownnessAdapter,
+    LiveUnknownnessAvailability,
+    LiveUnknownnessSnapshot,
+)
 from ai_game_player.recovery_models import RecoveryAction, RecoveryPlan
 from ai_game_player.recovery_session_adapter import RecoverySessionAdapter
 from ai_game_player.unknownness import (
@@ -124,7 +129,8 @@ class DecisionPipeline:
     #     "hook_runtime": "指定時だけperception/output境界をread/inject Hookへ公開する。runtimeは既定で無効で、Hook出力は候補・判断・Safetyへ戻さない",
     #     "self_check_enabled": "Trueなら実操作の結果をSelfCheckMonitorへ渡す。Falseなら何もしない",
     #     "self_check_config": "SelfCheckの検出設定。未指定は既定値",
-    #     "expected_outcome_provider": "実行結果から期待statusを返す任意の関数。未指定なら期待との不一致は判定しない"
+    #     "expected_outcome_provider": "実行結果から期待statusを返す任意の関数。未指定なら期待との不一致は判定しない",
+    #     "live_unknownness_enabled": "Trueなら判断ごとに実根拠で未知を観測する（入力は変えない）。Falseなら何もしない"
     #   },
     #   "戻り値": []
     # }
@@ -168,6 +174,7 @@ class DecisionPipeline:
         self_check_config: SelfCheckConfig | None = None,
         expected_outcome_provider: Callable[[ExecutionObservation], str | None]
         | None = None,
+        live_unknownness_enabled: bool = True,
     ) -> None:
         self.source = source
         self.perception = perception
@@ -187,6 +194,13 @@ class DecisionPipeline:
         )
         self.last_self_check_events: tuple[SelfCheckEvent, ...] = ()
         self._recovery_step = 0
+        # 観測専用。入力の可否は既存の未知ゲート・Safety・Verifierだけが決める
+        self.live_unknownness = (
+            LiveUnknownnessAdapter(clock=monotonic_clock)
+            if live_unknownness_enabled
+            else None
+        )
+        self.last_live_unknownness: LiveUnknownnessSnapshot | None = None
         self.last_observation: ScreenObservation | None = None
         self.expected_fresh_reference: ObservationFreshness | None = None
         self.reobservation_check: Callable[[], None] | None = None
@@ -435,6 +449,7 @@ class DecisionPipeline:
             ),
             action_generation=expected_rearm_token,
         )
+        self._observe_live_unknownness(observation, expected_rearm_token)
         return decision, candidates, observation
 
     # {
@@ -506,6 +521,8 @@ class DecisionPipeline:
             action_generation=run_token,
         )
         self.controller.ensure_running(run_token)
+        # 判断文脈が揃った直後、Safetyより前に観測専用の未知判定を1回行う
+        self._observe_live_unknownness(observation, run_token)
         reliability_result = self.engine.last_reliability_result
         reliability_record = (
             reliability_result.to_dict() if reliability_result is not None else None
@@ -974,6 +991,63 @@ class DecisionPipeline:
         try:
             self.event_journal.append(
                 "self_check.failure",
+                status="failed",
+                payload={"error_type": type(error).__name__},
+            )
+        except Exception:
+            pass
+
+    # {
+    #   "責務": "_observe_live_unknownness: 判断に使った観測を未知判定へ1回渡し、結果をJournalへ残す",
+    #   "処理": [
+    #     "無効なら何もしない",
+    #     "判断文脈と実行世代を渡して判定を1回行う。同じFrameの再送は再利用される",
+    #     "評価されたものだけJournalへ範囲と出所を書く",
+    #     "例外はその場で記録して戻る。判断・Safety・入力の流れは変えない"
+    #   ],
+    #   "引数": {"observation": "判断に使った実観測", "token": "判断開始時の実行世代。Noneなら現在の世代"},
+    #   "戻り値": [],
+    #   "エラー": {"Exception": "判定・記録の失敗は捕捉してunknownness.failureとして残す"}
+    # }
+    def _observe_live_unknownness(
+        self, observation: ScreenObservation, token: int | None
+    ) -> None:
+        if self.live_unknownness is None:
+            return
+        try:
+            epoch = token if token is not None else self.controller.rearm_token
+            snapshot = self.live_unknownness.observe(
+                observation=observation,
+                evaluation=self.engine.last_decision_context,
+                knowledge=None,
+                epoch=epoch,
+                scene_ref=observation.screen_id,
+            )
+            self.last_live_unknownness = snapshot
+            if (
+                snapshot.availability is not LiveUnknownnessAvailability.REUSED
+                and self.event_journal is not None
+            ):
+                self.event_journal.append(
+                    "unknownness.result",
+                    status=snapshot.availability.value,
+                    payload=snapshot.journal_payload(),
+                )
+        except Exception as error:
+            self._record_live_unknownness_failure(error)
+
+    # {
+    #   責務: [_record_live_unknownness_failure: 未知観測の失敗を例外の型名だけで記録する]
+    #   処理: [Journalがあれば追記し、追記の失敗は無視して本処理を続ける]
+    #   引数: [error: 発生した例外]
+    #   戻り値: []
+    # }
+    def _record_live_unknownness_failure(self, error: Exception) -> None:
+        if self.event_journal is None:
+            return
+        try:
+            self.event_journal.append(
+                "unknownness.failure",
                 status="failed",
                 payload={"error_type": type(error).__name__},
             )

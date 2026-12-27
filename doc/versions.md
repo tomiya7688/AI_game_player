@@ -1,3 +1,10 @@
+## 2026-12-27 未知判定を実観測・判断文脈へLiveで接続した（Issue #497の一部）
+
+- `live_unknownness.py`の`LiveUnknownnessAdapter`を追加し、`DecisionPipeline`が判断の直後・Safetyより前に1 Frameあたり1回だけ観測する（既定で有効、`live_unknownness_enabled=False`で無効）。
+- 根拠は候補の認識確信度（低いほど不確か）と評価器の不一致だけから作る。Frameの同一性は`capture_metadata`の`frame_id`と`source_generation`で判断し、同じFrameの再送は評価しない。
+- 結果は`last_live_unknownness`とJournalの`unknownness.result`へ残すだけで、入力・既存の未知ゲート・Safetyは変えない。例外は`unknownness.failure`として記録し、入力を止めない。
+- 残件: Policy（#206）への供給、Knowledge scope（RETRIEVAL_MISS）とtransition scopeの根拠、planningの読み直し後のFrame、実機の確認は未対応。[設計](design/issue-497-unknownness-wiring.md)、[検証](verification/issue-497-unknownness-live-cost.md)。
+
 ## 2026-12-27 Self-Checkの監視を実操作の結果へ接続した（Issue #496の一部）
 
 - `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。

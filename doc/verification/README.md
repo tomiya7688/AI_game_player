@@ -17,3 +17,4 @@
 | 2026-12-27 | 負荷分類とadmissionの処理時間・メモリと決定論的試験（#545） | [issue-545-pressure-classifier.md](issue-545-pressure-classifier.md) |
 | 2026-12-27 | 自己送信入力の印と起源分類（#557） | [issue-557-input-origin.md](issue-557-input-origin.md) |
 | 2026-12-27 | Self-Checkの監視と記録の処理時間・保存サイズ（#496） | [issue-496-self-check-cost.md](issue-496-self-check-cost.md) |
+| 2026-12-27 | Live未知判定の処理時間（#497） | [issue-497-unknownness-live-cost.md](issue-497-unknownness-live-cost.md) |
