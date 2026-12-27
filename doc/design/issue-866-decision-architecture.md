@@ -151,7 +151,7 @@ Champion・Challenger・Knowledgeの履歴:
 | F | `macro_decision`のprivacy区分（D8） | #225/#123 |
 | G | Knowledge recallと汎用World Model | #800の後 |
 | H | #19の実装順表の更新 | #19 |
-| I | Gate共通契約の評価（D4） | #171/#532 |
+| I | Gate共通契約の評価（D4、[設計](issue-885-gate-contract.md)） | #171/#532 |
 | J | タスクとworkerの登録（タスクごとのスキーマ、worker一覧、Routerへの割当て規則）（D9） | #161/#447/#441 |
 | K | 辞典などのKnowledge成果物の検証・保存（D9） | #419/#800 |
 
