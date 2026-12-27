@@ -1,6 +1,13 @@
 ## 2026-12-27 類似Experienceのprototype圧縮を追加（Issue #799）
 
 - `experience_compaction.py`に、普通の成功の近似重複をscopeごとに有界・決定論的にまとめ、medoidの代表と分布を持つprototypeとmanifestを作る`compact_experiences`を追加した。失敗・不一致・回帰参照・希少・保護対象は原本を保持する。原本は削除せず、`publish_compaction`がmanifestをatomicに公開した後にだけ削除候補を返す。`rollback_compaction`で直前の版へ戻せる。保存層・削除実行・#37/#173の評価への接続、増分再圧縮、閾値の実測調整は未実装。[設計](design/issue-799-experience-compaction.md)、[検証](verification/issue-799-experience-compaction.md)。
+## 2026-12-27 UI記憶の再照合を保存位置の近傍探索にし、横断昇格を操作結果の一致と否定例なしに限定した（Issue #501の一部）
+
+- `UiRecognitionMemory` の既知UI・横断prototypeの照合を、保存位置の近傍（幅・高さの25%）の探索に変えた。同点の候補群の中心を採り、近傍に同程度の別位置があれば確定しない。
+- 横断昇格（`promote_cross_game`）は、4x4輝度の一致だけでは行わない。同じ `transition_id` の正例が `min_games` 以上のゲームにあり、同じ見た目の否定例が無い時だけ作る。昇格には検証印 `transition_shared_v1` を付け、印の無い旧prototypeは読めるが転用しない。
+- 試験 `tests/test_ui_memory_safety.py`（9件、合成画面）と既存試験の更新。関連56件すべて成功。
+- 未実装（残件）: 実Outcomeによるvalidation、独立したVerifier/Safetyによる入力前確認、soft priorとしての接続、実運用の計算量対策（合成の計測で200サンプルのp50約1.5秒）、実画面での再現。
+- 設計: `doc/design/issue-501-ui-memory-safety.md`、検証記録: `doc/verification/issue-501-ui-memory-safety.md`。
 
 ## 2026-12-27 保留中の友達メッセージを次回のProvider呼び出しへ1回だけ届けるキューを追加（Issue #584）
 

@@ -167,9 +167,22 @@ class UiRecognitionTest(unittest.TestCase):
             second = DetectedElement(
                 "b", "button", (4, 3, 8, 4), "generic", 0.8, "NEXT"
             )
-            memory.record("game-a", frame, first)
+            # 同じ輝度でも、操作結果（transition）が揃わなければ昇格しない（Issue #501）
+            memory.record(
+                "game-a",
+                frame,
+                first,
+                interaction_id="click",
+                transition_id="menu->play",
+            )
             self.assertEqual(memory.promote_cross_game(), [])
-            memory.record("game-b", frame, second)
+            memory.record(
+                "game-b",
+                frame,
+                second,
+                interaction_id="click",
+                transition_id="menu->play",
+            )
             prototypes = memory.promote_cross_game()
             self.assertEqual(len(prototypes), 1)
             self.assertEqual(prototypes[0].source_games, ("game-a", "game-b"))
