@@ -1,3 +1,9 @@
+## 2026-12-28 大きい資源をWorkerへ上限つきで渡す転送Adapterを追加（Issue #572の最初のスライス）
+
+- `remote_resource_transfer.RemoteResourceTransfer`が#448の資源をSHA256指定で渡し、Workerにある内容は送らない。既定は無効で、区分×宛先の同意（#226）が無ければWorkerを呼ばずに拒否する。
+- 1件の大きさ・60秒の送信量・制限時間・TTLの上限を持ち、hash不一致・通信失敗・期限超過では部分uploadを消す。解放と転送ごとの計測値に対応する。
+- 試験はプロセス内のfake Workerだけ。実Worker・通信・認証（#238・#449）、encode、実行経路への配線は未実装。[設計](design/issue-572-remote-resource.md)、[検証記録](verification/issue-572-transfer-cost.md)。
+
 ## 2026-12-28 同じFrameを再captureせずに共有する不変のFrame参照を追加（Issue #571の最初のスライス）
 
 - `frame_ref_adapter.FrameRefAdapter`が`SharedFrameProducer`のFrameを#448の`ResourceRef`として貸し出す。本体は複写せず、leaseの数・TTL・件数と総量の上限を持つ。解放後・失効・内容の不一致は拒否する。

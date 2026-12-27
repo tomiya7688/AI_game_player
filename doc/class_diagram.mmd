@@ -3131,6 +3131,43 @@ classDiagram
         +__init__()
         +detect()
     }
+    Protocol <|-- ResourceWorker
+    class ResourceWorker {
+        +probe()
+        +begin()
+        +put_chunk()
+        +commit()
+        +abort()
+        +release()
+    }
+    RuntimeError <|-- RemoteTransferError
+    class RemoteTransferError {
+        +__init__()
+    }
+    class TransferRecord {
+    }
+    class _Attempt {
+    }
+    class RemoteResourceTransfer {
+        +__init__()
+        +upload()
+        +release()
+        +release_scope()
+        +close()
+        +records()
+        +summary()
+        +_authorize()
+        +_transfer()
+        +_call()
+        +_cleanup()
+        +_ttl_for()
+        +_spend()
+        +_track()
+        +_drop_scope()
+        +_release_remote()
+        +_record()
+        +_emit()
+    }
     RuntimeError <|-- RemoteTransmissionDenied
     class RemoteTransmissionDenied {
         +__init__()
