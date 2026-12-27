@@ -96,7 +96,7 @@
 | `resource` | 資源の上限を超えた | `resource_exceeded` | `latency_budget_exceeded`、`memory_budget_exceeded` |
 | `rollback_target` | 戻す版がない、または使えない | `no_rollback_target`※ | `rollback_version_unavailable`、`invalid_rollback_snapshot` |
 
-※は`PromotionError.code`として例外で伝えるコードで、`PromotionDecision.reasons`には入りません。
+※は例外のコード（`PromotionError.code`）です。`PromotionDecision.reasons`には入りません。
 本契約は伝え方を揃えません。呼出側の変更が大きいためです。分類の対応表だけを、例外のコードと結果の理由の両方に使います（U1）。
 成功時のコード（`accepted`、`initial_baseline`、`validated_previous_snapshot`、`light_validation_v1`）は分類の対象外です。
 軽量検証の却下理由（`last_prepare_reason`）は昇格の結果に含まれないため、対象外です。
@@ -184,6 +184,7 @@
 
 U2・U3・U5は同じファイルを変えるため、直列に進めます。
 U1とU4はどちらも`challenger_promotion_models.py`を変えるため、直列に進めます。
+
 ### #866の子Issueへの影響
 
 | 子 | 影響 | 根拠 |
@@ -192,7 +193,7 @@ U1とU4はどちらも`challenger_promotion_models.py`を変えるため、直�
 | D（原本の忘却） | retention holdの対象が変わります | 差し戻した版は履歴から外れます。「rollback履歴が参照する版」に含めません。公開と削除の排他（D6の6）は維持します |
 | E（履歴の保持） | 履歴の意味が変わります | 履歴は「戻せる版」だけになります。外れた版は子Eの保持期限の対象です。上限は両Gateとも32、監査は128です |
 
-#866の依存順は「結果次第でE・Cに影響」としています。
+親の#866は、依存順に「結果次第でE・Cに影響」と書いています。
 Cを影響なしとしたのは、上の根拠のためです。
 
 ## 未決事項
