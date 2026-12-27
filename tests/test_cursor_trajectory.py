@@ -1,6 +1,7 @@
 """Issue #390の連続カーソル移動と安全なクリックを、fakeのWin32と時計で検証する。"""
 
 import ctypes
+import json
 import math
 import threading
 import unittest
@@ -243,6 +244,42 @@ class CursorTrajectoryTest(unittest.TestCase):
                         self.run_click()
                     self.assertEqual(len(self.user32.moves), number)
                     self.assert_no_click()
+
+    # {
+    #   "責務": ["test_manual_move_keeps_diagnostics: 移動中と押下直前の検出が座標の診断を残すことを検証する"],
+    #   "処理": ["3点目と最後の点の直後にカーソルを別の位置へ動かし、例外の診断を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_manual_move_keeps_diagnostics(self):
+        self.run_click()
+        total = len(self.user32.moves)
+        for number, stage in ((3, "move"), (total, "pre_click")):
+            with self.subTest(stage=stage):
+                self.setUp()
+
+                def move_away(count):
+                    if count == number:
+                        self.user32.cursor = (5, 5)
+
+                self.user32.on_move = move_away
+                with self.assertRaisesRegex(RuntimeError, "手動のマウス操作") as caught:
+                    self.run_click()
+                found = caught.exception.input_diagnostics
+                sent = self.user32.moves[-1][1]
+                self.assertEqual(found["stage"], stage)
+                self.assertEqual(found["coordinates"], "window")
+                self.assertEqual(found["sent_count"], number)
+                self.assertEqual(found["planned_count"], total)
+                self.assertEqual(found["expected"], [sent[0] - 100, sent[1] - 200])
+                self.assertEqual(found["actual"], [-95, -195])
+                self.assertEqual(found["delta"], [5 - sent[0], 5 - sent[1]])
+                self.assertEqual(found["reread"], [-95, -195])
+                self.assertEqual(found["readback_after_send"], [-95, -195])
+                self.assertIsNotNone(found["ms_since_send"])
+                self.assertIsNone(found["last_input_age_ms"])
+                json.dumps(found)
+                self.assert_no_click()
 
     def test_covered_target_is_not_clicked(self):
         self.user32.hit_window = 999

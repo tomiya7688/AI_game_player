@@ -22,6 +22,12 @@ from ai_game_player.input_motion_profile import (
     expand_action,
 )
 from ai_game_player.key_timing import KeyPlan, KeyTimingProfile, plan_key_action
+from ai_game_player.manual_mouse_diagnostics import (
+    CursorSendRecord,
+    ManualMouseDetected,
+    build_diagnostics,
+    try_read_cursor,
+)
 from ai_game_player.models import ActionCandidate
 from ai_game_player.windows_abi import configure_user32_prototypes
 
@@ -124,6 +130,7 @@ class WindowsInputExecutor:
         self._sleep = sleep
         self._last_key_release_at: float | None = None
         self.last_key_trace: list[tuple[str, int, float]] = []
+        self._cursor_sends = CursorSendRecord()
         self.input_dispatch_started = False
         self.input_dispatch_started_at_ns: int | None = None
         self._held_keys: set[int] = set()
@@ -351,6 +358,7 @@ class WindowsInputExecutor:
             foreground = int(user32.GetForegroundWindow() or 0)
             x, y = x + rect[0], y + rect[1]
         start = self._read_cursor(user32)
+        self._cursor_sends = CursorSendRecord()
         # 対象の矩形も x・y と同じ座標系へ移す（Fitts則の有効幅は矩形から求めるため）。
         bbox = candidate.bbox
         if bbox is not None and self.window_handle is not None:
@@ -372,7 +380,7 @@ class WindowsInputExecutor:
         #   "エラー": ["RuntimeError: いずれかが一致しない"]
         # }
         def verify_click() -> None:
-            self._verify_unchanged(user32, rect, foreground, (x, y))
+            self._verify_unchanged(user32, rect, foreground, (x, y), "pre_click")
             if self.window_handle is not None:
                 hit = user32.WindowFromPoint(wintypes.POINT(x, y))
                 root = user32.GetAncestor(hit, _GA_ROOT) if hit else None
@@ -428,9 +436,11 @@ class WindowsInputExecutor:
         completed = False
         origin = self._now()
         try:
-            for offset, point in trajectory_points(step, bounds):
+            points = trajectory_points(step, bounds)
+            self._cursor_sends.planned_count = len(points)
+            for offset, point in points:
                 self._interruptible_sleep(max(0.0, origin + offset - self._now()))
-                self._verify_unchanged(user32, rect, foreground, last)
+                self._verify_unchanged(user32, rect, foreground, last, "move")
                 notify(point, True)
                 self._admit_input()
                 self._mark_dispatch_started()
@@ -439,6 +449,10 @@ class WindowsInputExecutor:
                         "SetCursorPos に失敗したためクリックを送信しませんでした。"
                         "対象ウィンドウが有効か確認し、必要ならウィンドウを再選択してから再試行してください。"
                     )
+                # 直後の読み値は診断用。判定は次の点の前の照合が行う。
+                self._cursor_sends.record(
+                    last, point, self._now(), try_read_cursor(user32)
+                )
                 last = sent = point
             completed = True
         finally:
@@ -447,7 +461,7 @@ class WindowsInputExecutor:
     # {
     #   "責務": ["_verify_unchanged: 対象ウィンドウとカーソルが移動開始時の想定どおりかを確認する"],
     #   "処理": ["HWNDとPID、矩形、前面ウィンドウを照合し、カーソルが直前の位置にあるかを確認する"],
-    #   "引数": ["user32: user32, rect: 開始時の矩形, foreground: 開始時の前面ウィンドウ, expected: カーソルがあるべき画面座標"],
+    #   "引数": ["user32: user32, rect: 開始時の矩形, foreground: 開始時の前面ウィンドウ, expected: カーソルがあるべき画面座標, stage: 診断に残す段階（moveまたはpre_click）"],
     #   "戻り値": [],
     #   "エラー": ["RuntimeError: 対象の喪失・移動・前面の変化・手動のカーソル移動"]
     # }
@@ -457,6 +471,7 @@ class WindowsInputExecutor:
         rect: tuple[int, int, int, int] | None,
         foreground: int,
         expected: tuple[int, int],
+        stage: str,
     ) -> None:
         if self.window_handle is not None:
             if self.window_process_id is not None:
@@ -469,9 +484,18 @@ class WindowsInputExecutor:
                 raise RuntimeError(
                     "前面ウィンドウが変わったためクリックを送信しませんでした。"
                 )
-        if not cursor_matches(self._read_cursor(user32), expected):
-            raise RuntimeError(
-                "手動のマウス操作を検出したためクリックを送信しませんでした。"
+        actual = self._read_cursor(user32)
+        if not cursor_matches(actual, expected):
+            raise ManualMouseDetected(
+                build_diagnostics(
+                    user32,
+                    self._cursor_sends,
+                    stage=stage,
+                    expected=expected,
+                    actual=actual,
+                    rect=rect,
+                    now=self._now(),
+                )
             )
 
     # {

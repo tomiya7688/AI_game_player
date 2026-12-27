@@ -2333,6 +2333,14 @@ classDiagram
         +_add()
         +_emit()
     }
+    RuntimeError <|-- ManualMouseDetected
+    class ManualMouseDetected {
+        +__init__()
+    }
+    class CursorSendRecord {
+        +__init__()
+        +record()
+    }
     str <|-- EvidenceType
     Enum <|-- EvidenceType
     class EvidenceType {
