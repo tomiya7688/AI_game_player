@@ -2610,6 +2610,25 @@ classDiagram
         +to_evaluation_signals()
         +to_dict()
     }
+    str <|-- DropReason
+    Enum <|-- DropReason
+    class DropReason {
+    }
+    class DeliveredFriendMessage {
+        +__post_init__()
+        +as_prompt_item()
+    }
+    class TakeResult {
+    }
+    class _QueuedEntry {
+    }
+    class PendingFriendMessageQueue {
+        +__init__()
+        +pending_count()
+        +enqueue()
+        +take_for_next_call()
+        +clear()
+    }
     class PerceptionHookBoundary {
         +__init__()
         +run()
@@ -4411,6 +4430,10 @@ classDiagram
         +promote_cross_game()
         +detect_prototypes()
         +_detect_samples()
+        +_best_match()
+        +_plateau_center()
+        +_sample_points()
+        +_distance_within()
         +_fingerprint()
         +_similarity()
         +_normalize_bbox()

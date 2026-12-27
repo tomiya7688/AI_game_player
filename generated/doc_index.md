@@ -133,6 +133,7 @@
 | [`doc/design/issue-498-composition-resolver.md`](../doc/design/issue-498-composition-resolver.md) | Issue 498: CompositionResolverを実Session生成へ接続する | 実Sessionの判断Providerを、固定の名前辞書ではなく、登録したCapability ManifestとCompositionResolverから選びます。 | #220 | 2026-12-26 |
 | [`doc/design/issue-499-coverage-cascade.md`](../doc/design/issue-499-coverage-cascade.md) | Issue 499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定） | detect_batch() の旧判定は次の1行だった。 | - | - |
 | [`doc/design/issue-500-roi-ocr-fallback.md`](../doc/design/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallbackを重要ROIごとの不足で判断する | OcrFusionPipeline._needs_fallback() は、全要素の max(confidence) が fallback_threshold（既定0.55）以上なら fallbac… | - | - |
+| [`doc/design/issue-501-ui-memory-safety.md`](../doc/design/issue-501-ui-memory-safety.md) | Issue 501: UiRecognitionMemory の位置依存の再照合と、輝度ハッシュだけでのゲーム横断昇格の防止 | グループ (visual_id, element_type) ごとに、以下をすべて満たす時だけprototypeを作る。 | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
 | [`doc/design/issue-504-risk-evidence.md`](../doc/design/issue-504-risk-evidence.md) | 多言語・構造化リスクEvidence（Issue 504） | judge_layer.GameProfile、LaunchProfile、EvaluationProfile、ConfigStore には許可語彙の設定がありません。 | - | - |
 | [`doc/design/issue-506-action-cadence.md`](../doc/design/issue-506-action-cadence.md) | Issue 506: GUI操作ループの固定1000msをCadence Policyへ置き換える | 連続実行（GUI の「連続実行」ボタン）の操作間隔は app.py の LOOP_STEP_DELAY_MS = 1000 で全ゲーム共通に固定されている。 | #19 / #161 / #409 / #411 / #425 / #44（関連） | - |
@@ -154,6 +155,7 @@
 | [`doc/design/issue-568-external-agent-registration.md`](../doc/design/issue-568-external-agent-registration.md) | Issue 568 External Agent の登録・Permission・Request契約 | どの項目にも、秘密の値を持たせません。 | - | - |
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
 | [`doc/design/issue-575-readiness-templates.md`](../doc/design/issue-575-readiness-templates.md) | Issue 575 実装者が設計選択を繰り返さないIssue FormとPR Templateを作る | 実装者が設計の未決事項を毎回の作業で決め直すと、実装の判断がぶれ、人間が説明できない変更が増えます。 | - | - |
+| [`doc/design/issue-584-pending-friend-message.md`](../doc/design/issue-584-pending-friend-message.md) | Issue 584 保留中の友達メッセージを次回のProvider呼び出しへ届ける | 友達が隣から話しかけた内容は、次の判断のときに Player が参照できる材料になります。 | - | - |
 | [`doc/design/issue-599-e2e-isolation.md`](../doc/design/issue-599-e2e-isolation.md) | Issue 599: WindowsサンプルE2Eの状態・ログ・対象ウィンドウを実行単位で分離する | 賢者ミスクが、観測した画面の対象を取り違えずに操作し、完了結果を正しく学べるようにします。 | - | - |
 | [`doc/design/issue-602-link-labels.md`](../doc/design/issue-602-link-labels.md) | Issue 602 角括弧を含むリンクラベルを相対リンク検査の対象にする | 公開ガイドのリンク切れを機械的に検出し、利用者が案内を辿って迷わないようにします。 | - | - |
 | [`doc/design/issue-645-semantic-change.md`](../doc/design/issue-645-semantic-change.md) | Issue 645 意味付き Delta を決定論的 fallback で返す | 賢者ミスクが操作の後に「HPが15減った」「画面が開いた」と、根拠のある範囲だけで言えるようにします。 | - | - |
@@ -275,6 +277,7 @@
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
 | [`doc/verification/issue-500-roi-ocr-fallback.md`](../doc/verification/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallback判定の検証記録 | 関連試験: tests/test_ocr_provider.py（21件）、tests/test_live_ocr_fusion.py、tests/test_perception_stage.py、… | - | - |
+| [`doc/verification/issue-501-ui-memory-safety.md`](../doc/verification/issue-501-ui-memory-safety.md) | 検証記録: Issue 501 UiRecognitionMemory の位置再照合と横断昇格の安全化 | 決定論的な合成画面（fake フレーム）を使う。 | - | - |
 | [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |
 | [`doc/verification/issue-522-inference-task-v2.md`](../doc/verification/issue-522-inference-task-v2.md) | InferenceTask v2の要求と型付き結果の試験記録（522） | InferenceTask v2の要求（Request）と型付き結果（Result）は、標準の17種類のtask kind・6種類の結果型・拡張kindを、合成入力の試験20件で検査しました。 | - | - |
 | [`doc/verification/issue-526-adapter-cost.md`](../doc/verification/issue-526-adapter-cost.md) | Decision Provider Adapterの処理時間（526） | 固定値のFakeを使うと、Adapterの1回の判断は、候補256件でも中央値が約0.12ミリ秒、95パーセンタイルが約0.25ミリ秒でした。 | - | - |
@@ -283,6 +286,7 @@
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
 | [`doc/verification/issue-557-input-origin.md`](../doc/verification/issue-557-input-origin.md) | 自己送信入力の印と起源分類の確認（557） | fakeでは、AIが送るF12とESCは自己入力、同じキーの物理入力は停止と分類されました。 | - | - |
+| [`doc/verification/issue-584-pending-friend-message.md`](../doc/verification/issue-584-pending-friend-message.md) | 保留中の友達メッセージの配達規則の決定論的試験（584） | - | - | - |
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
 | [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |

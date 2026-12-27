@@ -1,6 +1,18 @@
 ## 2026-12-27 スキルの保存と再利用、操作列の蒸留の設計書を追加（Issue #890）
 
 - 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
+## 2026-12-27 UI記憶の再照合を保存位置の近傍探索にし、横断昇格を操作結果の一致と否定例なしに限定した（Issue #501の一部）
+
+- `UiRecognitionMemory` の既知UI・横断prototypeの照合を、保存位置の近傍（幅・高さの25%）の探索に変えた。同点の候補群の中心を採り、近傍に同程度の別位置があれば確定しない。
+- 横断昇格（`promote_cross_game`）は、4x4輝度の一致だけでは行わない。同じ `transition_id` の正例が `min_games` 以上のゲームにあり、同じ見た目の否定例が無い時だけ作る。昇格には検証印 `transition_shared_v1` を付け、印の無い旧prototypeは読めるが転用しない。
+- 試験 `tests/test_ui_memory_safety.py`（9件、合成画面）と既存試験の更新。関連56件すべて成功。
+- 未実装（残件）: 実Outcomeによるvalidation、独立したVerifier/Safetyによる入力前確認、soft priorとしての接続、実運用の計算量対策（合成の計測で200サンプルのp50約1.5秒）、実画面での再現。
+- 設計: `doc/design/issue-501-ui-memory-safety.md`、検証記録: `doc/verification/issue-501-ui-memory-safety.md`。
+
+## 2026-12-27 保留中の友達メッセージを次回のProvider呼び出しへ1回だけ届けるキューを追加（Issue #584）
+
+- `pending_friend_message.py`に、認証済みの友達の発言（`FriendMessage`）を保留し、次の呼び出しで1回だけ届ける`PendingFriendMessageQueue`を追加した。受信は保留に加えるだけで、文字列を解析せず、Goal・TaskQueueを変えない。届けた項目は出所`FRIEND_CHAT`・権限`NONE`の固定値で、観測文字列とは別の項目として扱う。期限切れ・セッション変更・場面変更・停止中の発言は届けず、理由（`DropReason`）つきで返す。上限は保留16件、1回の届け数8件、届け済みIDの再投入拒否は直近64件。緊急停止はこの経路を通らない。
+- 試験は`tests/test_pending_friend_message.py`の15件（決定論的・fake時刻）。Provider呼び出し（pipeline）への配線は未実装で、残件。[設計](design/issue-584-pending-friend-message.md)。
 ## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
 
 - `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。

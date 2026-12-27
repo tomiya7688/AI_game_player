@@ -98152,6 +98152,494 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.friend_message"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "collections"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.friend_message"
+          ],
+          "module": "ai_game_player.friend_message",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_ITEMS"
+            },
+            {
+              "alias": null,
+              "name": "Authority"
+            },
+            {
+              "alias": null,
+              "name": "FriendMessage"
+            },
+            {
+              "alias": null,
+              "name": "FriendMessageError"
+            },
+            {
+              "alias": null,
+              "name": "Provenance"
+            },
+            {
+              "alias": null,
+              "name": "is_expired"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.pending_friend_message",
+      "path": "src/ai_game_player/pending_friend_message.py",
+      "source_location": {
+        "end_line": 277,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DropReason",
+          "parameters": [],
+          "qualified_name": "DropReason",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 60,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "DeliveredFriendMessage",
+          "parameters": [],
+          "qualified_name": "DeliveredFriendMessage",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 100,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DeliveredFriendMessage.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 86,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "as_prompt_item",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DeliveredFriendMessage.as_prompt_item",
+          "return_annotation": "dict[str, str]",
+          "signature": "(self) -> dict[str, str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 100,
+            "start_line": 94
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "TakeResult",
+          "parameters": [],
+          "qualified_name": "TakeResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 111,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "_QueuedEntry",
+          "parameters": [],
+          "qualified_name": "_QueuedEntry",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 122,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_session_id",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_session_id",
+          "return_annotation": "str",
+          "signature": "(value: object) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 134,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_non_negative_int",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_require_non_negative_int",
+          "return_annotation": "int",
+          "signature": "(value: object, reason: str) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 146,
+            "start_line": 143
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PendingFriendMessageQueue",
+          "parameters": [],
+          "qualified_name": "PendingFriendMessageQueue",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 277,
+            "start_line": 154
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "capacity"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageQueue.__init__",
+          "return_annotation": "None",
+          "signature": "(self, *, capacity: int = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 172,
+            "start_line": 161
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "pending_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageQueue.pending_count",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 182,
+            "start_line": 181
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "enqueue",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "session_id"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "now_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "scene_generation"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "stop_requested"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageQueue.enqueue",
+          "return_annotation": "DropReason | None",
+          "signature": "(self, message: object, *, session_id: str, now_ms: int, scene_generation: int, stop_requested: bool = …) -> DropReason | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 220,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "take_for_next_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "session_id"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "now_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "scene_generation"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "stop_requested"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageQueue.take_for_next_call",
+          "return_annotation": "TakeResult",
+          "signature": "(self, *, session_id: str, now_ms: int, scene_generation: int, stop_requested: bool = …) -> TakeResult",
+          "source_location": {
+            "column": 4,
+            "end_line": 264,
+            "start_line": 228
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "clear",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageQueue.clear",
+          "return_annotation": "tuple[tuple[str, DropReason], ...]",
+          "signature": "(self) -> tuple[tuple[str, DropReason], ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 277,
+            "start_line": 272
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.decision_withheld",
         "ai_game_player.hook_dispatch_result",
         "ai_game_player.hook_registration",
@@ -163147,6 +163635,10 @@
           "names": [
             {
               "alias": null,
+              "name": "floor"
+            },
+            {
+              "alias": null,
               "name": "isfinite"
             }
           ]
@@ -163230,7 +163722,7 @@
       "module": "ai_game_player.ui_recognition",
       "path": "src/ai_game_player/ui_recognition.py",
       "source_location": {
-        "end_line": 963,
+        "end_line": 1251,
         "start_line": 1
       },
       "symbols": [
@@ -164026,6 +164518,35 @@
         },
         {
           "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_bbox_overlap_ratio",
+          "parameters": [
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "right"
+            }
+          ],
+          "qualified_name": "_bbox_overlap_ratio",
+          "return_annotation": "float",
+          "signature": "(left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 436,
+            "start_line": 425
+          }
+        },
+        {
+          "bases": [],
           "data_model": {
             "dataclass": true,
             "enum": false,
@@ -164042,8 +164563,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 452,
-            "start_line": 412
+            "end_line": 480,
+            "start_line": 440
           }
         },
         {
@@ -164065,8 +164586,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 427,
-            "start_line": 425
+            "end_line": 455,
+            "start_line": 453
           }
         },
         {
@@ -164096,8 +164617,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 447,
-            "start_line": 430
+            "end_line": 475,
+            "start_line": 458
           }
         },
         {
@@ -164119,8 +164640,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 452,
-            "start_line": 449
+            "end_line": 480,
+            "start_line": 477
           }
         },
         {
@@ -164141,8 +164662,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 481,
-            "start_line": 456
+            "end_line": 534,
+            "start_line": 488
           }
         },
         {
@@ -164172,8 +164693,8 @@
           "signature": "(cls, value: dict[str, Any]) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 475,
-            "start_line": 466
+            "end_line": 528,
+            "start_line": 518
           }
         },
         {
@@ -164195,8 +164716,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 481,
-            "start_line": 477
+            "end_line": 534,
+            "start_line": 530
           }
         },
         {
@@ -164215,8 +164736,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 800,
-            "start_line": 484
+            "end_line": 1088,
+            "start_line": 537
           }
         },
         {
@@ -164250,8 +164771,8 @@
           "signature": "(self, path: Path, fingerprint_grid: int = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 491,
-            "start_line": 487
+            "end_line": 544,
+            "start_line": 540
           }
         },
         {
@@ -164309,8 +164830,8 @@
           "signature": "(self, game_id: str, frame: ScreenFrame, element: DetectedElement, *, sample_kind: str = …, interaction_id: str | None = …, transition_id: str | None = …) -> UiRecognitionSample",
           "source_location": {
             "column": 4,
-            "end_line": 519,
-            "start_line": 493
+            "end_line": 572,
+            "start_line": 546
           }
         },
         {
@@ -164338,8 +164859,8 @@
           "signature": "(self, game_id: str | None = …) -> list[UiRecognitionSample]",
           "source_location": {
             "column": 4,
-            "end_line": 527,
-            "start_line": 521
+            "end_line": 580,
+            "start_line": 574
           }
         },
         {
@@ -164361,8 +164882,8 @@
           "signature": "(self) -> list[UiPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 530,
-            "start_line": 529
+            "end_line": 583,
+            "start_line": 582
           }
         },
         {
@@ -164402,8 +164923,8 @@
           "signature": "(self, frame: ScreenFrame, game_id: str, similarity_threshold: float = …) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 559,
-            "start_line": 547
+            "end_line": 612,
+            "start_line": 600
           }
         },
         {
@@ -164431,8 +164952,8 @@
           "signature": "(self, min_games: int = …) -> list[UiPrototype]",
           "source_location": {
             "column": 4,
-            "end_line": 599,
-            "start_line": 561
+            "end_line": 692,
+            "start_line": 630
           }
         },
         {
@@ -164466,8 +164987,8 @@
           "signature": "(self, frame: ScreenFrame, similarity_threshold: float = …) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 636,
-            "start_line": 615
+            "end_line": 733,
+            "start_line": 708
           }
         },
         {
@@ -164513,8 +165034,178 @@
           "signature": "(self, frame: ScreenFrame, samples: list[UiRecognitionSample], threshold: float, source: str) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 680,
-            "start_line": 655
+            "end_line": 787,
+            "start_line": 753
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_best_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "saved"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "visual_id"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "threshold"
+            }
+          ],
+          "qualified_name": "UiRecognitionMemory._best_match",
+          "return_annotation": "tuple[tuple[int, int, int, int], float] | None",
+          "signature": "(self, frame: ScreenFrame, saved: tuple[int, int, int, int], visual_id: str, threshold: float) -> tuple[tuple[int, int, int, int], float] | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 874,
+            "start_line": 810
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_plateau_center",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "dict[tuple[int, int, int, int], float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidates"
+            },
+            {
+              "annotation": "list[tuple[int, int, int, int]] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plateau"
+            }
+          ],
+          "qualified_name": "UiRecognitionMemory._plateau_center",
+          "return_annotation": "tuple[int, int, int, int]",
+          "signature": "(self, candidates: dict[tuple[int, int, int, int], float], plateau: list[tuple[int, int, int, int]] | None = …) -> tuple[int, int, int, int]",
+          "source_location": {
+            "column": 4,
+            "end_line": 903,
+            "start_line": 892
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_sample_points",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "UiRecognitionMemory._sample_points",
+          "return_annotation": "list[tuple[int, int]]",
+          "signature": "(self, width: int, height: int) -> list[tuple[int, int]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 925,
+            "start_line": 916
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_distance_within",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ScreenFrame",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": "list[tuple[int, int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "points"
+            },
+            {
+              "annotation": "list[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reference"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "UiRecognitionMemory._distance_within",
+          "return_annotation": "int | None",
+          "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int], points: list[tuple[int, int]], reference: list[int], limit: int) -> int | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 968,
+            "start_line": 944
           }
         },
         {
@@ -164548,8 +165239,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 699,
-            "start_line": 682
+            "end_line": 987,
+            "start_line": 970
           }
         },
         {
@@ -164583,8 +165274,8 @@
           "signature": "(self, left: str, right: str) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 705,
-            "start_line": 701
+            "end_line": 993,
+            "start_line": 989
           }
         },
         {
@@ -164618,8 +165309,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[float, float, float, float]",
           "source_location": {
             "column": 4,
-            "end_line": 730,
-            "start_line": 721
+            "end_line": 1018,
+            "start_line": 1009
           }
         },
         {
@@ -164653,8 +165344,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[float, float, float, float]) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 754,
-            "start_line": 747
+            "end_line": 1042,
+            "start_line": 1035
           }
         },
         {
@@ -164688,8 +165379,8 @@
           "signature": "(self, frame: ScreenFrame, bbox: tuple[int, int, int, int]) -> tuple[int, int, int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 778,
-            "start_line": 770
+            "end_line": 1066,
+            "start_line": 1058
           }
         },
         {
@@ -164711,8 +165402,8 @@
           "signature": "(self) -> dict[str, list[dict[str, Any]]]",
           "source_location": {
             "column": 4,
-            "end_line": 792,
-            "start_line": 780
+            "end_line": 1080,
+            "start_line": 1068
           }
         },
         {
@@ -164740,8 +165431,8 @@
           "signature": "(self, value: dict[str, list[dict[str, Any]]]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 800,
-            "start_line": 794
+            "end_line": 1088,
+            "start_line": 1082
           }
         },
         {
@@ -164760,8 +165451,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 817,
-            "start_line": 803
+            "end_line": 1105,
+            "start_line": 1091
           }
         },
         {
@@ -164801,8 +165492,8 @@
           "signature": "(self, memory: UiRecognitionMemory, game_id: str, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 814,
-            "start_line": 806
+            "end_line": 1102,
+            "start_line": 1094
           }
         },
         {
@@ -164830,8 +165521,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 817,
-            "start_line": 816
+            "end_line": 1105,
+            "start_line": 1104
           }
         },
         {
@@ -164850,8 +165541,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 830,
-            "start_line": 820
+            "end_line": 1118,
+            "start_line": 1108
           }
         },
         {
@@ -164885,8 +165576,8 @@
           "signature": "(self, memory: UiRecognitionMemory, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 827,
-            "start_line": 823
+            "end_line": 1115,
+            "start_line": 1111
           }
         },
         {
@@ -164914,8 +165605,8 @@
           "signature": "(self, frame: ScreenFrame) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 830,
-            "start_line": 829
+            "end_line": 1118,
+            "start_line": 1117
           }
         },
         {
@@ -164936,8 +165627,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 841,
-            "start_line": 834
+            "end_line": 1129,
+            "start_line": 1122
           }
         },
         {
@@ -164956,8 +165647,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 932,
-            "start_line": 844
+            "end_line": 1220,
+            "start_line": 1132
           }
         },
         {
@@ -164985,8 +165676,8 @@
           "signature": "(self, iou_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 846,
-            "start_line": 845
+            "end_line": 1134,
+            "start_line": 1133
           }
         },
         {
@@ -165020,8 +165711,8 @@
           "signature": "(self, reference: list[DetectedElement], detected: list[DetectedElement]) -> UiTransferMetrics",
           "source_location": {
             "column": 4,
-            "end_line": 895,
-            "start_line": 862
+            "end_line": 1183,
+            "start_line": 1150
           }
         },
         {
@@ -165055,8 +165746,8 @@
           "signature": "(self, left: DetectedElement, right: DetectedElement) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 907,
-            "start_line": 897
+            "end_line": 1195,
+            "start_line": 1185
           }
         },
         {
@@ -165090,8 +165781,8 @@
           "signature": "(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 932,
-            "start_line": 923
+            "end_line": 1220,
+            "start_line": 1211
           }
         },
         {
@@ -165112,8 +165803,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 939,
-            "start_line": 936
+            "end_line": 1227,
+            "start_line": 1224
           }
         },
         {
@@ -165132,8 +165823,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 963,
-            "start_line": 942
+            "end_line": 1251,
+            "start_line": 1230
           }
         },
         {
@@ -165161,8 +165852,8 @@
           "signature": "(self, transfer_evaluator: UiTransferEvaluator | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 944,
-            "start_line": 943
+            "end_line": 1232,
+            "start_line": 1231
           }
         },
         {
@@ -165214,8 +165905,8 @@
           "signature": "(self, reference: list[DetectedElement], detected: list[DetectedElement], expected_action_id: str | None = …, decision_action_id: str | None = …, execution_action_id: str | None = …) -> UiDetectionImpact",
           "source_location": {
             "column": 4,
-            "end_line": 963,
-            "start_line": 946
+            "end_line": 1251,
+            "start_line": 1234
           }
         }
       ]
@@ -296948,6 +297639,555 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.friend_message",
+        "ai_game_player.pending_friend_message"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "ast",
+          "names": [
+            {
+              "alias": null,
+              "name": "ast"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "pathlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.friend_message"
+          ],
+          "module": "ai_game_player.friend_message",
+          "names": [
+            {
+              "alias": null,
+              "name": "Authority"
+            },
+            {
+              "alias": null,
+              "name": "FriendMessage"
+            },
+            {
+              "alias": null,
+              "name": "FriendMessageError"
+            },
+            {
+              "alias": null,
+              "name": "Provenance"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.pending_friend_message"
+          ],
+          "module": "ai_game_player.pending_friend_message",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_QUEUED_FRIEND_MESSAGES"
+            },
+            {
+              "alias": null,
+              "name": "DeliveredFriendMessage"
+            },
+            {
+              "alias": null,
+              "name": "DropReason"
+            },
+            {
+              "alias": null,
+              "name": "PendingFriendMessageQueue"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_pending_friend_message",
+      "path": "tests/test_pending_friend_message.py",
+      "source_location": {
+        "end_line": 390,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_msg",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "message_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "received_at_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "ttl_ms"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "scene_generation"
+            }
+          ],
+          "qualified_name": "_msg",
+          "return_annotation": "FriendMessage",
+          "signature": "(message_id: str = …, text: str = …, received_at_ms: int = …, ttl_ms: int = …, scene_generation: int = …) -> FriendMessage",
+          "source_location": {
+            "column": 0,
+            "end_line": 48,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PendingFriendMessageTest",
+          "parameters": [],
+          "qualified_name": "PendingFriendMessageTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 386,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_delivered_once_and_not_again",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_delivered_once_and_not_again",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 73,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fifo_and_per_call_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_fifo_and_per_call_limit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_delivered_item_is_proposal_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_delivered_item_is_proposal_only",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 126,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_friend_provenance_cannot_be_queued",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_non_friend_provenance_cannot_be_queued",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 145,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expired_at_enqueue_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_expired_at_enqueue_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 163,
+            "start_line": 153
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expired_while_waiting_is_dropped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_expired_while_waiting_is_dropped",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 183,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_session_change_drops_message",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_session_change_drops_message",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 198,
+            "start_line": 191
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_change_drops_message",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_scene_change_drops_message",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_in_progress_drops_everything",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_stop_in_progress_drops_everything",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 242,
+            "start_line": 223
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_at_receive_is_not_delivered_after_stop_ends",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_stop_at_receive_is_not_delivered_after_stop_ends",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 282,
+            "start_line": 250
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_capacity_rejects_without_dropping_old",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_capacity_rejects_without_dropping_old",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 307,
+            "start_line": 290
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_replay_and_duplicate_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_replay_and_duplicate_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 324,
+            "start_line": 315
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_clear_drops_with_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_clear_drops_with_reason",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 336,
+            "start_line": 332
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_inputs_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_invalid_inputs_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 354,
+            "start_line": 344
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_delivered_item_rejects_non_friend_source",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_delivered_item_rejects_non_friend_source",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 367,
+            "start_line": 362
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_module_does_not_touch_goal_or_stop_paths",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PendingFriendMessageTest.test_module_does_not_touch_goal_or_stop_paths",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 386,
+            "start_line": 375
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.decision_withheld",
         "ai_game_player.hook_envelope",
         "ai_game_player.hook_registration",
@@ -391118,6 +392358,644 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.screen_capture",
+        "ai_game_player.ui_recognition"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.ui_recognition"
+          ],
+          "module": "ai_game_player.ui_recognition",
+          "names": [
+            {
+              "alias": null,
+              "name": "UiRecognitionMemory"
+            },
+            {
+              "alias": null,
+              "name": "_bbox_overlap_ratio"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_ui_memory_match_equivalence",
+      "path": "tests/test_ui_memory_match_equivalence.py",
+      "source_location": {
+        "end_line": 107,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "reference_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "memory"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "saved"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "visual_id"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "threshold"
+            }
+          ],
+          "qualified_name": "reference_match",
+          "return_annotation": null,
+          "signature": "(memory, frame, saved, visual_id, threshold)",
+          "source_location": {
+            "column": 0,
+            "end_line": 50,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "UiMemoryMatchEquivalenceTest",
+          "parameters": [],
+          "qualified_name": "UiMemoryMatchEquivalenceTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 103,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pruned_search_matches_exhaustive_search",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemoryMatchEquivalenceTest.test_pruned_search_matches_exhaustive_search",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 103,
+            "start_line": 61
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.models",
+        "ai_game_player.screen_capture",
+        "ai_game_player.ui_recognition"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.ui_recognition"
+          ],
+          "module": "ai_game_player.ui_recognition",
+          "names": [
+            {
+              "alias": null,
+              "name": "KnownUiDetector"
+            },
+            {
+              "alias": null,
+              "name": "UiPrototype"
+            },
+            {
+              "alias": null,
+              "name": "UiRecognitionMemory"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_ui_memory_safety",
+      "path": "tests/test_ui_memory_safety.py",
+      "source_location": {
+        "end_line": 187,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "background"
+            }
+          ],
+          "qualified_name": "make_frame",
+          "return_annotation": null,
+          "signature": "(width = …, height = …, bbox = …, value = …, background = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "element",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bbox"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "element",
+          "return_annotation": null,
+          "signature": "(bbox = …, text = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 58,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "UiMemorySafetyTest",
+          "parameters": [],
+          "qualified_name": "UiMemorySafetyTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 183,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_moved_ui_is_redetected_near_saved_position",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_moved_ui_is_redetected_near_saved_position",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 76,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_uniform_screen_is_not_confirmed_as_known_ui",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_uniform_screen_is_not_confirmed_as_known_ui",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 84,
+            "start_line": 78
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_game_has_no_false_positive",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_unknown_game_has_no_false_positive",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 90,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_brightness_different_transition_is_not_promoted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_same_brightness_different_transition_is_not_promoted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_brightness_without_transition_is_not_promoted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_same_brightness_without_transition_is_not_promoted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 106,
+            "start_line": 100
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_shared_transition_is_promoted_and_transferred_when_moved",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_shared_transition_is_promoted_and_transferred_when_moved",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 119,
+            "start_line": 108
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hard_negative_with_same_appearance_blocks_promotion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_hard_negative_with_same_appearance_blocks_promotion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 134,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hard_negative_in_a_shared_game_blocks_promotion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_hard_negative_in_a_shared_game_blocks_promotion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 150,
+            "start_line": 136
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_legacy_prototype_loads_but_is_not_transferred",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_legacy_prototype_loads_but_is_not_transferred",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_prototype_from_dict_accepts_missing_validation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_prototype_from_dict_accepts_missing_validation",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 183,
+            "start_line": 178
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.bright_region_detector",
         "ai_game_player.models",
         "ai_game_player.screen_capture",
@@ -391259,7 +393137,7 @@
       "module": "tests.test_ui_recognition",
       "path": "tests/test_ui_recognition.py",
       "source_location": {
-        "end_line": 418,
+        "end_line": 431,
         "start_line": 1
       },
       "symbols": [
@@ -391412,7 +393290,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 203,
+            "end_line": 216,
             "start_line": 44
           }
         },
@@ -391573,7 +393451,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 178,
+            "end_line": 191,
             "start_line": 160
           }
         },
@@ -391596,8 +393474,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 180
+            "end_line": 207,
+            "start_line": 193
           }
         },
         {
@@ -391619,8 +393497,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 203,
-            "start_line": 196
+            "end_line": 216,
+            "start_line": 209
           }
         },
         {
@@ -391654,8 +393532,8 @@
           "signature": "(rects, width = …, height = …)",
           "source_location": {
             "column": 0,
-            "end_line": 228,
-            "start_line": 221
+            "end_line": 241,
+            "start_line": 234
           }
         },
         {
@@ -391676,8 +393554,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 414,
-            "start_line": 237
+            "end_line": 427,
+            "start_line": 250
           }
         },
         {
@@ -391717,8 +393595,8 @@
           "signature": "(self, known_elements, generic_elements, broken = …)",
           "source_location": {
             "column": 4,
-            "end_line": 267,
-            "start_line": 255
+            "end_line": 280,
+            "start_line": 268
           }
         },
         {
@@ -391752,8 +393630,8 @@
           "signature": "(self, bbox = …, confidence = …)",
           "source_location": {
             "column": 4,
-            "end_line": 283,
-            "start_line": 282
+            "end_line": 296,
+            "start_line": 295
           }
         },
         {
@@ -391775,8 +393653,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 300,
-            "start_line": 285
+            "end_line": 313,
+            "start_line": 298
           }
         },
         {
@@ -391798,8 +393676,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 311,
-            "start_line": 302
+            "end_line": 324,
+            "start_line": 315
           }
         },
         {
@@ -391821,8 +393699,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 321,
-            "start_line": 313
+            "end_line": 334,
+            "start_line": 326
           }
         },
         {
@@ -391844,8 +393722,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 331,
-            "start_line": 323
+            "end_line": 344,
+            "start_line": 336
           }
         },
         {
@@ -391867,8 +393745,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 341,
-            "start_line": 333
+            "end_line": 354,
+            "start_line": 346
           }
         },
         {
@@ -391890,8 +393768,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 353,
-            "start_line": 343
+            "end_line": 366,
+            "start_line": 356
           }
         },
         {
@@ -391913,8 +393791,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 361,
-            "start_line": 355
+            "end_line": 374,
+            "start_line": 368
           }
         },
         {
@@ -391936,8 +393814,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 369,
-            "start_line": 363
+            "end_line": 382,
+            "start_line": 376
           }
         },
         {
@@ -391959,8 +393837,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 377,
-            "start_line": 371
+            "end_line": 390,
+            "start_line": 384
           }
         },
         {
@@ -391982,8 +393860,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 389,
-            "start_line": 379
+            "end_line": 402,
+            "start_line": 392
           }
         },
         {
@@ -392005,8 +393883,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 414,
-            "start_line": 391
+            "end_line": 427,
+            "start_line": 404
           }
         }
       ]
@@ -407168,6 +409046,238 @@
             "column": 0,
             "end_line": 678,
             "start_line": 666
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.models",
+        "ai_game_player.screen_capture",
+        "ai_game_player.ui_recognition"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "cProfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "cProfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "pstats",
+          "names": [
+            {
+              "alias": null,
+              "name": "pstats"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "statistics",
+          "names": [
+            {
+              "alias": null,
+              "name": "statistics"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.ui_recognition"
+          ],
+          "module": "ai_game_player.ui_recognition",
+          "names": [
+            {
+              "alias": null,
+              "name": "UiRecognitionMemory"
+            }
+          ]
+        }
+      ],
+      "module": "tools.bench_ui_memory",
+      "path": "tools/bench_ui_memory.py",
+      "source_location": {
+        "end_line": 94,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "position",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index"
+            }
+          ],
+          "qualified_name": "position",
+          "return_annotation": null,
+          "signature": "(index)",
+          "source_location": {
+            "column": 0,
+            "end_line": 32,
+            "start_line": 29
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "count"
+            }
+          ],
+          "qualified_name": "make_frame",
+          "return_annotation": null,
+          "signature": "(count)",
+          "source_location": {
+            "column": 0,
+            "end_line": 53,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [],
+          "qualified_name": "main",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 90,
+            "start_line": 65
           }
         }
       ]
