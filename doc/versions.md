@@ -1,3 +1,9 @@
+## 2026-12-28 同じFrameを再captureせずに共有する不変のFrame参照を追加（Issue #571の最初のスライス）
+
+- `frame_ref_adapter.FrameRefAdapter`が`SharedFrameProducer`のFrameを#448の`ResourceRef`として貸し出す。本体は複写せず、leaseの数・TTL・件数と総量の上限を持つ。解放後・失効・内容の不一致は拒否する。
+- `SharedFrameProducer.live_frame_window()`を追加し、source切替・解像度変更・停止の後の古い参照を拒否する。
+- 同一プロセスだけに対応する。shared memory・一時ファイル・ROIの切り出し・実行経路への配線・実画面の測定は未実装。初回の登録はSHA256のため複写より遅い。[設計](design/issue-571-shared-frame-ref.md)、[検証記録](verification/issue-571-frame-ref-cost.md)。
+
 ## 2026-12-28 Windows比較jobのeng.traineddata取得を再試行とキャッシュで堅くした（Issue #1166/#1169の追補）
 
 - `tools/ci/ensure_tesseract_eng.ps1`の取得に`curl --retry 3 --retry-delay 5 --retry-max-time 240`を付けた（503などの一時障害だけ再試行）。1試行の上限は`--max-time 120`のまま。外側のラッパーは`4 x 120 + 30`秒で打ち切り、ラッパーの再試行は0にした（試行の二重化を防ぐ）。
