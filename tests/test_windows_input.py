@@ -508,15 +508,19 @@ class WindowsInputTest(unittest.TestCase):
 
     # {
     #   "責務": ["SlowLedgerStore: 台帳の書込みで共有時計を進め、台帳更新に時間がかかる状況を再現する"],
-    #   "処理": ["書込みの前に時計を一定量進めてから保存する"],
-    #   "引数": ["clock: 共有時計を保持する1要素のlist"],
-    #   "戻り値": ["なし"]
+    #   "フィールド": ["clock: 共有時計を保持する1要素のlist"]
     # }
     class SlowLedgerStore(MemoryLedgerStore):
         def __init__(self, clock):
             super().__init__()
             self.clock = clock
 
+        # {
+        #   "責務": ["write: 台帳の保存前に共有時計を200ms進めてから保存する"],
+        #   "処理": ["clockの先頭要素へ0.2を加え、親クラスのwriteで値を保存する"],
+        #   "引数": ["value: 保存する台帳の辞書"],
+        #   "戻り値": []
+        # }
         def write(self, value):
             self.clock[0] += 0.2
             super().write(value)
