@@ -138,7 +138,8 @@ class CompactionPolicy:
     max_comparisons: int = 500_000
     max_outlier_refs: int = 16
     disagreement_threshold: float = 0.25
-    failure_value_threshold: float = 0.3
+    # 成功でも再現性が満点なら failure_value は約0.3になるため、それより上に置く。
+    failure_value_threshold: float = 0.35
     rarity_threshold: float = 0.5
 
     # {
@@ -588,12 +589,13 @@ def _composition(items: Sequence[CompactionItem]) -> dict[str, Any]:
 # {
 #   "責務": "圧縮前後の量・分布・重要な経験の保持数・価値を比較する。削除は想定値で実行はしない",
 #   "処理": ["削除候補を除いた後の集合を作る", "失敗・不一致・回帰・希少の総数と保持数を数える", "価値の要約を前後で出す"],
-#   "引数": {"items": "除外を除く全候補", "removable": "削除候補のID集合", "policy": "圧縮policy", "value_policy": "値policy"},
+#   "引数": {"items": "除外を除く全候補", "removable": "削除候補のID集合", "max_distance": "削除候補から代表までの最大距離", "policy": "圧縮policy", "value_policy": "値policy"},
 #   "戻り値": {"report": "比較の辞書"}
 # }
 def _report(
     items: Sequence[CompactionItem],
     removable: set[str],
+    max_distance: float,
     policy: CompactionPolicy,
     value_policy: RetentionValuePolicy,
 ) -> dict[str, Any]:
@@ -626,6 +628,10 @@ def _report(
                 "retained": sum(1 for i in after if test(i)),
             }
             for name, test in tests.items()
+        },
+        "coverage": {
+            "removable_items": len(removable),
+            "max_distance_to_representative": max_distance,
         },
         "value_before": _value_summary(items, value_policy),
         "value_after": _value_summary(after, value_policy),
@@ -724,6 +730,7 @@ def compact_experiences(
     prototypes: list[ExperiencePrototype] = []
     members: dict[str, str] = {}
     removable: list[str] = []
+    max_distance = 0.0
     for key, representative, kept, distances in finalized:
         ids = [i.candidate.stable_id for i in kept]
         rep_id = representative.candidate.stable_id
@@ -781,10 +788,11 @@ def compact_experiences(
             members[stable_id] = prototype_id
             if stable_id != rep_id:
                 removable.append(stable_id)
+                max_distance = max(max_distance, distances[stable_id])
 
     prototypes.sort(key=lambda p: p.prototype_id)
     eligible = [i for i in ordered if i.candidate.stable_id not in excluded]
-    report = _report(eligible, set(removable), policy, value_policy)
+    report = _report(eligible, set(removable), max_distance, policy, value_policy)
     manifest = CompactionManifest(
         manifest_id="",
         previous_manifest_id=previous_manifest_id,

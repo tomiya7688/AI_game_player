@@ -284,6 +284,26 @@ class CompactionTests(unittest.TestCase):
         self.assertEqual(report["after"]["class"], {"ordinary_success": 2})
         self.assertEqual(report["retention"]["failure"], {"total": 1, "retained": 1})
         self.assertEqual(report["value_before"]["unknown"], 6)
+        self.assertEqual(
+            report["coverage"],
+            {"removable_items": 4, "max_distance_to_representative": 0.0},
+        )
+        near = compact_experiences(
+            _successes(5) + [_item("near", perceptual_hash=_hash(2))]
+        ).report["coverage"]
+        self.assertEqual(near["max_distance_to_representative"], 2 / 64)
+
+    def test_reproducible_successes_are_still_compacted(self) -> None:
+        flags = {"seed": True, "frame": True, "artifact": True, "version": True}
+        metadata = {"event_severity": "none", "reproducibility": flags}
+        items = [_item(f"s{n}", metadata=metadata) for n in range(5)]
+        failed = _item(
+            "f",
+            metadata={"event_severity": "failure", "reproducibility": flags},
+        )
+        manifest = compact_experiences(items + [failed])
+        self.assertEqual(manifest.prototypes[0].member_count, 5)
+        self.assertEqual(manifest.retained, {"f": "high_failure_value"})
 
     def test_prototype_matches_schema(self) -> None:
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))

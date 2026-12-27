@@ -64,7 +64,7 @@ flowchart TD
 | `safety_event` | `safety_event` が `none` 以外 |
 | `regression_referenced` | regression の価値が 0 より大きい |
 | `high_disagreement` | 不一致量が閾値以上 |
-| `high_failure_value` | failure の価値が閾値以上 |
+| `high_failure_value` | failure の価値が閾値（0.35）以上。成功でも再現性が満点なら約0.3になるため、それより上に置く |
 | `rare` | rarity が閾値以上 |
 | `no_similarity_evidence` | `perceptual_hash` も `state_key` も無い（距離の確信が足りない） |
 
@@ -112,7 +112,7 @@ manifest の report に次を出します。bytes の削減量は「`removable_i
 - 件数と bytes（前・後）、class・game・scene の分布（前・後）
 - failure・disagreement・regression・希少の保持数と総数
 - 値 score の平均と既知件数（前・後）
-- 削除候補の代表までの最大距離と、比較回数
+- `coverage`: 削除候補の件数と、代表までの最大距離（`merge_distance` 以下）。比較回数は manifest の `comparisons`
 
 ## テスト
 

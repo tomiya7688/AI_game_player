@@ -53467,7 +53467,7 @@
       "module": "ai_game_player.experience_compaction",
       "path": "src/ai_game_player/experience_compaction.py",
       "source_location": {
-        "end_line": 909,
+        "end_line": 917,
         "start_line": 1
       },
       "symbols": [
@@ -53556,7 +53556,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 188,
+            "end_line": 189,
             "start_line": 129
           }
         },
@@ -53579,8 +53579,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 188,
-            "start_line": 150
+            "end_line": 189,
+            "start_line": 151
           }
         },
         {
@@ -53601,8 +53601,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 243,
-            "start_line": 210
+            "end_line": 244,
+            "start_line": 211
           }
         },
         {
@@ -53624,8 +53624,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 243,
-            "start_line": 240
+            "end_line": 244,
+            "start_line": 241
           }
         },
         {
@@ -53646,8 +53646,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 293,
-            "start_line": 262
+            "end_line": 294,
+            "start_line": 263
           }
         },
         {
@@ -53669,8 +53669,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 280
+            "end_line": 294,
+            "start_line": 281
           }
         },
         {
@@ -53698,8 +53698,8 @@
           "signature": "(name: str, value: object) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 304,
-            "start_line": 302
+            "end_line": 305,
+            "start_line": 303
           }
         },
         {
@@ -53721,8 +53721,8 @@
           "signature": "(value: object) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 315,
-            "start_line": 313
+            "end_line": 316,
+            "start_line": 314
           }
         },
         {
@@ -53756,8 +53756,8 @@
           "signature": "(item: CompactionItem, forced_action: str | None, policy: CompactionPolicy) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 353,
-            "start_line": 324
+            "end_line": 354,
+            "start_line": 325
           }
         },
         {
@@ -53779,8 +53779,8 @@
           "signature": "(item: CompactionItem) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 375,
-            "start_line": 362
+            "end_line": 376,
+            "start_line": 363
           }
         },
         {
@@ -53799,8 +53799,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 418,
-            "start_line": 385
+            "end_line": 419,
+            "start_line": 386
           }
         },
         {
@@ -53828,8 +53828,8 @@
           "signature": "(self, limit: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 395,
-            "start_line": 392
+            "end_line": 396,
+            "start_line": 393
           }
         },
         {
@@ -53857,8 +53857,8 @@
           "signature": "(self, count: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 404,
-            "start_line": 403
+            "end_line": 405,
+            "start_line": 404
           }
         },
         {
@@ -53892,8 +53892,8 @@
           "signature": "(self, first: CompactionItem, second: CompactionItem) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 418,
-            "start_line": 412
+            "end_line": 419,
+            "start_line": 413
           }
         },
         {
@@ -53933,8 +53933,8 @@
           "signature": "(items: Sequence[CompactionItem], policy: CompactionPolicy, meter: _Meter, retained: dict[str, str]) -> list[list[CompactionItem]]",
           "source_location": {
             "column": 0,
-            "end_line": 466,
-            "start_line": 427
+            "end_line": 467,
+            "start_line": 428
           }
         },
         {
@@ -53974,8 +53974,8 @@
           "signature": "(cluster: Sequence[CompactionItem], policy: CompactionPolicy, meter: _Meter, retained: dict[str, str]) -> tuple[CompactionItem, list[CompactionItem], dict[str, float]] | None",
           "source_location": {
             "column": 0,
-            "end_line": 507,
-            "start_line": 475
+            "end_line": 508,
+            "start_line": 476
           }
         },
         {
@@ -54015,8 +54015,8 @@
           "signature": "(representative: CompactionItem, originals: Sequence[CompactionItem], policy: CompactionPolicy, meter: _Meter) -> list[CompactionItem]",
           "source_location": {
             "column": 0,
-            "end_line": 532,
-            "start_line": 516
+            "end_line": 533,
+            "start_line": 517
           }
         },
         {
@@ -54038,8 +54038,8 @@
           "signature": "(item: CompactionItem) -> tuple[str, str, str, str]",
           "source_location": {
             "column": 0,
-            "end_line": 547,
-            "start_line": 541
+            "end_line": 548,
+            "start_line": 542
           }
         },
         {
@@ -54067,8 +54067,8 @@
           "signature": "(items: Sequence[CompactionItem], value_policy: RetentionValuePolicy) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 569,
-            "start_line": 556
+            "end_line": 570,
+            "start_line": 557
           }
         },
         {
@@ -54090,8 +54090,8 @@
           "signature": "(items: Sequence[CompactionItem]) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 585,
-            "start_line": 578
+            "end_line": 586,
+            "start_line": 579
           }
         },
         {
@@ -54114,6 +54114,12 @@
               "name": "removable"
             },
             {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_distance"
+            },
+            {
               "annotation": "CompactionPolicy",
               "has_default": false,
               "kind": "positional_or_keyword",
@@ -54128,11 +54134,11 @@
           ],
           "qualified_name": "_report",
           "return_annotation": "dict[str, Any]",
-          "signature": "(items: Sequence[CompactionItem], removable: set[str], policy: CompactionPolicy, value_policy: RetentionValuePolicy) -> dict[str, Any]",
+          "signature": "(items: Sequence[CompactionItem], removable: set[str], max_distance: float, policy: CompactionPolicy, value_policy: RetentionValuePolicy) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 632,
-            "start_line": 594
+            "end_line": 638,
+            "start_line": 595
           }
         },
         {
@@ -54172,8 +54178,8 @@
           "signature": "(items: Iterable[CompactionItem], policy: CompactionPolicy | None = …, value_policy: RetentionValuePolicy = …, *, previous_manifest_id: str | None = …) -> CompactionManifest",
           "source_location": {
             "column": 0,
-            "end_line": 802,
-            "start_line": 646
+            "end_line": 810,
+            "start_line": 652
           }
         },
         {
@@ -54195,8 +54201,8 @@
           "signature": "(manifest: CompactionManifest) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 830,
-            "start_line": 811
+            "end_line": 838,
+            "start_line": 819
           }
         },
         {
@@ -54224,8 +54230,8 @@
           "signature": "(path: Path, value: object) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 849,
-            "start_line": 839
+            "end_line": 857,
+            "start_line": 847
           }
         },
         {
@@ -54247,8 +54253,8 @@
           "signature": "(directory: Path) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 862,
-            "start_line": 858
+            "end_line": 870,
+            "start_line": 866
           }
         },
         {
@@ -54276,8 +54282,8 @@
           "signature": "(manifest: CompactionManifest, directory: Path) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 885,
-            "start_line": 871
+            "end_line": 893,
+            "start_line": 879
           }
         },
         {
@@ -54299,8 +54305,8 @@
           "signature": "(directory: Path) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 909,
-            "start_line": 894
+            "end_line": 917,
+            "start_line": 902
           }
         }
       ]
@@ -237112,7 +237118,7 @@
       "module": "tests.test_experience_compaction",
       "path": "tests/test_experience_compaction.py",
       "source_location": {
-        "end_line": 358,
+        "end_line": 378,
         "start_line": 1
       },
       "symbols": [
@@ -237221,7 +237227,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 294,
+            "end_line": 314,
             "start_line": 111
           }
         },
@@ -237474,8 +237480,31 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 286,
+            "end_line": 294,
             "start_line": 279
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_reproducible_successes_are_still_compacted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CompactionTests.test_reproducible_successes_are_still_compacted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 306,
+            "start_line": 296
           }
         },
         {
@@ -237497,8 +237526,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 294,
-            "start_line": 288
+            "end_line": 314,
+            "start_line": 308
           }
         },
         {
@@ -237519,8 +237548,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 354,
-            "start_line": 301
+            "end_line": 374,
+            "start_line": 321
           }
         },
         {
@@ -237542,8 +237571,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 311,
-            "start_line": 308
+            "end_line": 331,
+            "start_line": 328
           }
         },
         {
@@ -237565,8 +237594,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 313
+            "end_line": 349,
+            "start_line": 333
           }
         },
         {
@@ -237588,8 +237617,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 343,
-            "start_line": 331
+            "end_line": 363,
+            "start_line": 351
           }
         },
         {
@@ -237611,8 +237640,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 354,
-            "start_line": 345
+            "end_line": 374,
+            "start_line": 365
           }
         }
       ]
