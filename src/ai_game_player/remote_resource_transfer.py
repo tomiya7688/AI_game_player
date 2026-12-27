@@ -168,7 +168,7 @@ class TransferRecord:
 
 # {
 #   "責務": "1件の転送の途中経過を持つ（内部用）",
-#   "フィールド": {"started": "開始時刻", "deadline": "期限", "queue_wait_ms": "待ち時間", "bytes_sent": "送信byte", "chunks": "chunk数", "cleanup_failed": "消去の失敗"}
+#   "フィールド": {"started": "開始時刻", "deadline": "期限", "queue_wait_ms": "待ち時間", "bytes_sent": "送信byte", "chunks": "chunk数", "cleanup_failed": "消去の失敗", "descriptor": "送る資源の記述", "destination": "宛先", "data_classes": "送信に関わる区分"}
 # }
 @dataclass
 class _Attempt:
@@ -178,6 +178,9 @@ class _Attempt:
     bytes_sent: int = 0
     chunks: int = 0
     cleanup_failed: bool = False
+    descriptor: ResourceDescriptor | None = None
+    destination: str = ""
+    data_classes: tuple[str, ...] = ()
 
 
 # {
@@ -190,7 +193,7 @@ class _Attempt:
 #     "_enabled": "有効か。既定は無効",
 #     "_limits": "1件・chunk・予算・制限時間・TTL・追跡件数の上限",
 #     "_tracked": "hashごとの（寿命の単位の集合, 期限）",
-#     "_sent": "予算に数える（時刻, byte）の列",
+#     "_sent": "予算に数える（最後の送信試行の時刻, byte）の列",
 #     "_records": "直近の計測値",
 #     "_records_lock": "記録の排他（転送中も読めるように分ける）",
 #     "_closed": "閉じたか",
@@ -281,6 +284,9 @@ class RemoteResourceTransfer:
                 destination = ""
                 raise RemoteTransferError("invalid_destination")
             data_classes = self._authorize(handle.descriptor, destination)
+            attempt.descriptor = handle.descriptor
+            attempt.destination = destination
+            attempt.data_classes = data_classes
             outcome = self._transfer(handle, attempt)
         except (RemoteTransferError, RemoteTransmissionDenied) as error:
             outcome = error.reason
@@ -386,22 +392,43 @@ class RemoteResourceTransfer:
             raise RemoteTransmissionDenied(
                 "class_not_remote", destination, tuple(sorted(local_only))
             )
-        missing = tuple(
-            sorted(
-                data_class
-                for data_class in required
-                if not self._consent.is_granted(data_class, destination)
-            )
-        )
-        if missing:
-            raise RemoteTransmissionDenied("consent_missing", destination, missing)
+        self._require_consent(tuple(sorted(required)), destination)
         if descriptor.byte_size > self._max_resource_bytes:
             raise RemoteTransferError("oversize")
         return tuple(sorted(required))
 
     # {
-    #   "責務": "内容を読み、Workerに無ければ分割して送る。失敗したら後始末する",
-    #   "処理": ["手元の内容を読む", "probeする", "予算を確かめる", "begin・chunk・commitを期限内で行う", "hashを照合する", "失敗ならabortし、commit後なら解放する", "追跡へ加える"],
+    #   "責務": "全区分の同意が今もあることを確かめる",
+    #   "処理": ["同意の無い区分を集め、あれば拒否する"],
+    #   "引数": {"data_classes": "区分ID", "destination": "宛先"},
+    #   "戻り値": [],
+    #   "エラー": {"RemoteTransmissionDenied": "同意が無い・撤回された"}
+    # }
+    def _require_consent(self, data_classes: tuple[str, ...], destination: str) -> None:
+        missing = tuple(
+            data_class
+            for data_class in data_classes
+            if not self._consent.is_granted(data_class, destination)
+        )
+        if missing:
+            raise RemoteTransmissionDenied("consent_missing", destination, missing)
+
+    # {
+    #   "責務": "資源の絶対期限を過ぎていないことを確かめる",
+    #   "処理": ["壁時計と期限を比べる"],
+    #   "引数": {"descriptor": "資源の記述"},
+    #   "戻り値": {"int": "残りミリ秒"},
+    #   "エラー": {"RemoteTransferError": "expired"}
+    # }
+    def _require_live(self, descriptor: ResourceDescriptor) -> int:
+        remaining = descriptor.expires_at - self._now_ms()
+        if remaining <= 0:
+            raise RemoteTransferError("expired")
+        return remaining
+
+    # {
+    #   "責務": "内容を読み、Workerに無ければ送る",
+    #   "処理": ["追跡の空きを先に作る", "手元の内容を読む", "probeする", "無ければ送る", "追跡へ加える"],
     #   "引数": {"handle": "資源のhandle", "attempt": "途中経過"},
     #   "戻り値": {"str": "uploadedかcache_hit"}
     # }
@@ -410,17 +437,38 @@ class RemoteResourceTransfer:
         data = memoryview(self._store.get(handle))
         sha256, size = descriptor.sha256, len(data)
         media_type = descriptor.media_type
-        if (
-            self._call(
-                attempt,
-                lambda left: self._worker.probe(sha256, size, media_type, left),
-            )
-            is True
-        ):
-            self._track(sha256, descriptor.source_scope, self._ttl_for(descriptor))
+        self._make_room(attempt, sha256)
+        found = self._call(
+            attempt,
+            lambda left: self._worker.probe(sha256, size, media_type, left),
+            sending=True,
+        )
+        if found is True:
+            ttl_ms = min(self._ttl_ms, self._require_live(descriptor))
+            self._track(sha256, descriptor.source_scope, ttl_ms)
             return "cache_hit"
-        ttl_ms = self._ttl_for(descriptor)
-        self._spend(size)
+        ttl_ms = self._send(data, attempt)
+        self._track(sha256, descriptor.source_scope, ttl_ms)
+        return "uploaded"
+
+    # {
+    #   "責務": "予算の範囲で分割して送る。失敗したら後始末する",
+    #   "処理": ["予算を確かめる", "TTLとbeginの制限時間を決める", "begin・chunk・commitを呼ぶ", "hashを照合する", "最後の送信試行の時刻で予算に数える", "失敗ならabortし、commit後なら解放する"],
+    #   "引数": {"data": "内容", "attempt": "途中経過"},
+    #   "戻り値": {"int": "Workerへ指定したTTL（ミリ秒）"}
+    # }
+    def _send(self, data: memoryview, attempt: _Attempt) -> int:
+        descriptor = attempt.descriptor
+        sha256, size = descriptor.sha256, len(data)
+        media_type = descriptor.media_type
+        self._check_budget(size)
+        # WorkerはTTLをbeginの処理時点から数える。beginの到着が最大で制限時間だけ
+        # 遅れても資源の期限を超えないように、その分をTTLから引く
+        remaining = self._require_live(descriptor)
+        begin_limit = max(1, remaining // 2)
+        ttl_ms = min(self._ttl_ms, remaining - begin_limit)
+        if ttl_ms <= 0:
+            raise RemoteTransferError("expired")
         upload_id = secrets.token_hex(16)
         committing = False
         done = False
@@ -430,6 +478,8 @@ class RemoteResourceTransfer:
                 lambda left: self._worker.begin(
                     upload_id, sha256, size, media_type, ttl_ms, left
                 ),
+                sending=True,
+                limit_ms=begin_limit,
             )
             for offset in range(0, size, self._chunk_bytes):
                 chunk = data[offset : offset + self._chunk_bytes]
@@ -440,7 +490,7 @@ class RemoteResourceTransfer:
                     attempt.chunks += 1
                     self._worker.put_chunk(upload_id, offset, chunk, left)
 
-                self._call(attempt, send)
+                self._call(attempt, send, sending=True)
 
             # commitの応答が失われても解放できるように、呼ぶ前に印を付ける
             def commit(left: int) -> str:
@@ -448,27 +498,41 @@ class RemoteResourceTransfer:
                 committing = True
                 return self._worker.commit(upload_id, left)
 
-            digest = self._call(attempt, commit)
+            digest = self._call(attempt, commit, sending=True)
             if digest != sha256:
                 raise RemoteTransferError("bad_digest")
             done = True
         finally:
+            # 転送は排他の中で1件ずつなので、終了時にまとめて数えれば予約は途中で消えない
+            self._sent.append((self._monotonic(), size))
             if not done:
                 self._cleanup(attempt, upload_id, sha256 if committing else None)
-        self._track(sha256, descriptor.source_scope, ttl_ms)
-        return "uploaded"
+        return ttl_ms
 
     # {
     #   "責務": "Workerを期限内で1回呼び、失敗と期限超過を理由コードへ直す",
-    #   "処理": ["残り時間を渡して呼ぶ", "TimeoutErrorはtimeout、他の例外はnetworkにする", "戻った後に期限を確かめる"],
-    #   "引数": {"attempt": "途中経過", "action": "残りミリ秒を受け取る呼出し"},
+    #   "処理": ["送信操作は直前に同意と資源の期限を確かめる", "残り時間を渡して呼ぶ", "TimeoutErrorはtimeout、他の例外はnetworkにする", "戻った後に資源と転送の期限を確かめる"],
+    #   "引数": {"attempt": "途中経過", "action": "残りミリ秒を受け取る呼出し", "sending": "内容やhashを送る操作か。解放はFalse", "limit_ms": "この呼出しの制限時間の上限"},
     #   "戻り値": {"object": "Workerの戻り値"},
-    #   "エラー": {"RemoteTransferError": "timeoutかnetwork"}
+    #   "エラー": {"RemoteTransmissionDenied": "同意の撤回", "RemoteTransferError": "expired・timeout・network"}
     # }
-    def _call(self, attempt: _Attempt, action: Callable[[int], object]) -> object:
-        left = math.ceil((attempt.deadline - self._monotonic()) * 1000)
+    def _call(
+        self,
+        attempt: _Attempt,
+        action: Callable[[int], object],
+        *,
+        sending: bool,
+        limit_ms: int | None = None,
+    ) -> object:
+        if sending:
+            self._require_consent(attempt.data_classes, attempt.destination)
+            self._require_live(attempt.descriptor)
+        start = self._monotonic()
+        left = math.ceil((attempt.deadline - start) * 1000)
         if left <= 0:
             raise RemoteTransferError("timeout")
+        if limit_ms is not None:
+            left = min(left, limit_ms)
         try:
             result = action(left)
         except TimeoutError:
@@ -476,9 +540,35 @@ class RemoteResourceTransfer:
         except Exception:
             # Workerの例外文は内容を含みうるので引き継がない
             raise RemoteTransferError("network") from None
-        if self._monotonic() > attempt.deadline:
+        if sending:
+            self._require_live(attempt.descriptor)
+        if self._monotonic() > min(attempt.deadline, start + left / 1000):
             raise RemoteTransferError("timeout")
         return result
+
+    # {
+    #   "責務": "新しい内容を追跡する空きを、送る前に作る",
+    #   "処理": ["期限切れの追跡を捨てる", "満杯なら最も古い内容を残り時間内で解放する", "解放できなければ追跡を残して拒否する"],
+    #   "引数": {"attempt": "途中経過", "sha256": "これから送る内容のhash"},
+    #   "戻り値": [],
+    #   "エラー": {"RemoteTransferError": "tracking_fullかtimeout"}
+    # }
+    def _make_room(self, attempt: _Attempt, sha256: str) -> None:
+        self._prune_tracked()
+        while sha256 not in self._tracked and len(self._tracked) >= self._max_tracked:
+            oldest = next(iter(self._tracked))
+            try:
+                self._call(
+                    attempt,
+                    lambda left, key=oldest: self._worker.release(key, left),
+                    sending=False,
+                    limit_ms=CLEANUP_TIMEOUT_MS,
+                )
+            except RemoteTransferError as error:
+                if error.reason == "network":
+                    raise RemoteTransferError("tracking_full") from None
+                raise
+            del self._tracked[oldest]
 
     # {
     #   "責務": "失敗した転送の部分uploadと、確定したかもしれない内容を消す",
@@ -499,49 +589,40 @@ class RemoteResourceTransfer:
             attempt.cleanup_failed = True
 
     # {
-    #   "責務": "Worker上の保持時間を、資源の残り時間を超えないように決める",
-    #   "処理": ["残り時間と設定値の短いほうを取る", "残りが無ければ拒否する"],
-    #   "引数": {"descriptor": "資源の記述"},
-    #   "戻り値": {"int": "ミリ秒"}
-    # }
-    def _ttl_for(self, descriptor: ResourceDescriptor) -> int:
-        ttl_ms = min(self._ttl_ms, descriptor.expires_at - self._now_ms())
-        if ttl_ms <= 0:
-            raise DecisionContractError("invalid_value", "資源は失効しています")
-        return ttl_ms
-
-    # {
     #   "責務": "直近60秒の送信量が予算を超えないようにする",
-    #   "処理": ["古い記録を捨てる", "超えるなら拒否する", "今回分を加える"],
+    #   "処理": ["古い記録を捨てる", "今回分を足すと超えるなら拒否する"],
     #   "引数": {"size": "送る大きさ"},
     #   "戻り値": []
     # }
-    def _spend(self, size: int) -> None:
+    def _check_budget(self, size: int) -> None:
         now = self._monotonic()
         while self._sent and now - self._sent[0][0] >= BUDGET_WINDOW_S:
             self._sent.popleft()
         if sum(item[1] for item in self._sent) + size > self._budget_bytes:
             raise RemoteTransferError("budget_exceeded")
-        self._sent.append((now, size))
 
     # {
-    #   "責務": "Workerにある内容と、それを使う寿命の単位を覚える",
-    #   "処理": ["期限切れの追跡を捨てる", "単位を加えて期限を延ばす", "上限を超えたら古い内容をWorkerから消す"],
+    #   "責務": "期限を過ぎた追跡を捨てる",
+    #   "処理": ["単調時計と比べて取り除く"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def _prune_tracked(self) -> None:
+        now = self._monotonic()
+        for key in [k for k, (_, end) in self._tracked.items() if now >= end]:
+            del self._tracked[key]
+
+    # {
+    #   "責務": "Workerにある内容と、それを使う寿命の単位を覚える。空きは_make_roomが作っている",
+    #   "処理": ["期限切れの追跡を捨てる", "単位を加えて期限を延ばす"],
     #   "引数": {"sha256": "内容のhash", "scope": "寿命の単位", "ttl_ms": "保持時間の上限"},
     #   "戻り値": []
     # }
     def _track(self, sha256: str, scope: str, ttl_ms: int) -> None:
-        now = self._monotonic()
-        for key in [k for k, (_, end) in self._tracked.items() if now >= end]:
-            del self._tracked[key]
+        self._prune_tracked()
         scopes, end = self._tracked.pop(sha256, (set(), 0.0))
         scopes.add(scope)
-        self._tracked[sha256] = (scopes, max(end, now + ttl_ms / 1000))
-        while len(self._tracked) > self._max_tracked:
-            oldest = next(iter(self._tracked))
-            # 消せなくても追跡は上限内に保つ。Worker側はTTLで消える
-            self._release_remote(oldest)
-            self._tracked.pop(oldest, None)
+        self._tracked[sha256] = (scopes, max(end, self._monotonic() + ttl_ms / 1000))
 
     # {
     #   "責務": "1つの単位を外し、最後の単位ならWorkerから消す（呼び出し側がlockを持つ）",

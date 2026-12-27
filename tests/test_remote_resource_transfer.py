@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import hashlib
 import unittest
 
@@ -332,7 +333,7 @@ class RemoteResourceTransferTest(unittest.TestCase):
     def test_remote_ttl_never_exceeds_resource_expiry(self) -> None:
         handle = self._put(expires_at=self._now_ms() + 2_000)
         self._transfer().upload(handle)
-        self.assertEqual(self.worker.cache[handle.descriptor.sha256][2], 2.0)
+        self.assertLessEqual(self.worker.cache[handle.descriptor.sha256][2], 2.0)
 
     def test_tracking_limit_releases_oldest(self) -> None:
         transfer = self._transfer(max_tracked=1)
@@ -341,6 +342,172 @@ class RemoteResourceTransferTest(unittest.TestCase):
         transfer.upload(self._put("b", 2))
         self.assertNotIn(first.descriptor.sha256, self.worker.cache)
         self.assertEqual(len(self.worker.cache), 1)
+
+    # {
+    #   "責務": "途中で撤回できる同意と、撤回を起こす関数を作る",
+    #   "処理": ["旗が立ったら同意を空にする"],
+    #   "引数": [],
+    #   "戻り値": {"tuple": "同意と撤回の関数"}
+    # }
+    def _revocable(self) -> tuple[ConsentStore, Callable[[], None]]:
+        revoked: list[bool] = []
+        grants = [
+            {"data_class": item, "destination": "worker.example"}
+            for item in ("raw_frame", "cropped_image")
+        ]
+        consent = ConsentStore(lambda: {"grants": [] if revoked else grants})
+        return consent, lambda: revoked.append(True)
+
+    def test_revoked_consent_stops_every_later_send(self) -> None:
+        # 撤回を起こす操作と、その後に呼んでよい送信操作の列
+        cases = (
+            ("probe", ["probe"]),
+            ("begin", ["probe", "begin"]),
+            ("put_chunk", ["probe", "begin", "put_chunk"]),
+        )
+        for operation, sent in cases:
+            with self.subTest(operation=operation):
+                self.setUp()
+                consent, revoke = self._revocable()
+                self.worker.faults = {operation: revoke}
+                transfer = self._transfer(consent=consent)
+                with self.assertRaises(RemoteTransmissionDenied):
+                    transfer.upload(self._put())
+                calls = [c for c in self.worker.calls if c not in ("abort", "release")]
+                self.assertEqual(calls, sent)
+                self.assertEqual(self.worker.partial, {})
+                self.assertEqual(transfer.records()[-1].outcome, "consent_missing")
+        self.setUp()
+        consent, revoke = self._revocable()
+
+        # {
+        #   "責務": "最後のchunkで同意を撤回する",
+        #   "処理": ["4回目のput_chunkで撤回する"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def revoke_last() -> None:
+            if self.worker.calls.count("put_chunk") == 4:
+                revoke()
+
+        self.worker.faults = {"put_chunk": revoke_last}
+        with self.assertRaises(RemoteTransmissionDenied):
+            self._transfer(consent=consent).upload(self._put())
+        self.assertNotIn("commit", self.worker.calls)
+        self.assertIn("abort", self.worker.calls)
+
+    def test_expiry_during_transfer_is_not_success(self) -> None:
+        # {
+        #   "責務": "資源の期限を越える遅延を起こす",
+        #   "処理": ["時計を3秒進める"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def delay() -> None:
+            self.seconds += 3
+
+        for operation in ("probe", "begin", "put_chunk", "commit"):
+            with self.subTest(operation=operation):
+                self.setUp()
+                self.worker.faults = {operation: delay}
+                transfer = self._transfer()
+                handle = self._put(expires_at=self._now_ms() + 2_000)
+                with self.assertRaises(RemoteTransferError) as caught:
+                    transfer.upload(handle)
+                self.assertEqual(caught.exception.reason, "expired")
+                self.assertEqual(
+                    (self.worker.partial, dict(self.worker.cache)), ({}, {})
+                )
+
+    def test_delayed_begin_does_not_extend_remote_retention(self) -> None:
+        # {
+        #   "責務": "制限時間内のbeginの遅延を起こす",
+        #   "処理": ["時計を1.5秒進める"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def delay() -> None:
+            self.seconds += 1.5
+
+        self.worker.faults = {"begin": delay}
+        handle = self._put(expires_at=self._now_ms() + 4_000)
+        self._transfer().upload(handle)
+        self.assertLessEqual(self.worker.cache[handle.descriptor.sha256][2], 4.0)
+
+    def test_tracking_release_is_bound_by_deadline(self) -> None:
+        # {
+        #   "責務": "解放が遅れて打ち切られる状況を起こす",
+        #   "処理": ["時計を進めてTimeoutErrorを送出する"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def slow_failure() -> None:
+            self.seconds += 1.5
+            raise TimeoutError
+
+        # {
+        #   "責務": "期限を超えて成功する解放を起こす",
+        #   "処理": ["時計を進める"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def slow_success() -> None:
+            self.seconds += 1.5
+
+        for fault in (slow_failure, slow_success):
+            with self.subTest(fault=fault.__name__):
+                self.setUp()
+                transfer = self._transfer(max_tracked=1, timeout_ms=1_000)
+                transfer.upload(self._put("a"))
+                self.worker.faults = {"release": fault}
+                second = self._put("b", 2)
+                with self.assertRaises(RemoteTransferError) as caught:
+                    transfer.upload(second)
+                self.assertEqual(caught.exception.reason, "timeout")
+                self.assertNotIn(second.descriptor.sha256, self.worker.cache)
+
+    def test_budget_window_starts_at_last_send(self) -> None:
+        # {
+        #   "責務": "送信開始の遅れを起こす",
+        #   "処理": ["時計を9秒進める"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def delay() -> None:
+            self.seconds += 9
+
+        transfer = self._transfer(budget_bytes=16)
+        self.worker.faults = {"begin": delay}
+        transfer.upload(self._put("a", 2))
+        self.worker.faults = {}
+        self.seconds = 60.0
+        with self.assertRaises(RemoteTransferError) as caught:
+            transfer.upload(self._put("b", 3))
+        self.assertEqual(caught.exception.reason, "budget_exceeded")
+        self.seconds = 69.0
+        self.assertEqual(transfer.upload(self._put("c", 3)).outcome, "uploaded")
+
+    def test_failed_eviction_keeps_tracking_and_rejects_new_content(self) -> None:
+        # {
+        #   "責務": "通信断を起こす",
+        #   "処理": ["例外を送出する"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def broken() -> None:
+            raise OSError
+
+        transfer = self._transfer(max_tracked=1)
+        first = self._put("a")
+        transfer.upload(first)
+        self.worker.faults = {"release": broken}
+        with self.assertRaises(RemoteTransferError) as caught:
+            transfer.upload(self._put("b", 2))
+        self.assertEqual(caught.exception.reason, "tracking_full")
+        self.assertEqual(self.worker.calls.count("begin"), 1)
+        self.worker.faults = {}
+        self.assertTrue(transfer.release(first))
+        self.assertEqual(dict(self.worker.cache), {})
 
 
 if __name__ == "__main__":
