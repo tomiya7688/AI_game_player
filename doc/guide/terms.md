@@ -88,6 +88,9 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 意味付き差分（SemanticChange） | 局所差分へ、登録済みの事実で分かる範囲の分類と良し悪しを付けたもの。分からない時は不明とする。設計は[issue-645の設計書](../design/issue-645-semantic-change.md)、ソースは`src/ai_game_player/semantic_change.py`。 |
 | 画面観測 | 今のゲーム画面を取得し、いつ・どの画面を見たかも含めて扱うこと。 |
 | 操作候補 | 「この位置を押す」「このキーを入力する」など、次にできそうな操作の案。候補になっただけでは実行できません。 |
+| 負荷分類（LIGHT・MODERATE・HEAVY・BLOCKED） | 操作がどれだけ機械の資源を使うかの区分。軽い順に、すぐ実行できる、注意して実行する、後回しにする、実行しない。今の資源の圧迫で重い側へ格上げします。設計は[issue-545-pressure-classifier.md](../design/issue-545-pressure-classifier.md)、ソースは `src/ai_game_player/pressure_classifier.py` です。 |
+| admission（ADMIT・DEFER・REJECT） | 分類を受けて、操作を実行してよいかの決定。後回し（DEFER）と拒否（REJECT）は、資源が空くまで実行しないことを意味します。緩和はcooldownの経過後だけです。 |
+| ヒステリシス（圧迫の入りと出） | 資源の圧迫に入る境界と出る境界を少し離して、境界付近で圧迫の有無が揺れないようにする仕組み。 |
 | 統合の文脈（MergeContext） | 複数の入力元（自動操作・文字認識・画像）の候補を一つにまとめる時、「同じ画面・同じ座標系・同じ世代の候補か」を確かめるための情報。観測から`merge_context_from_features`で作り、食い違う候補は統合せず保留します。詳しくは[候補の同一性](../design/issue-495-candidate-identity.md)、ソースは`src/ai_game_player/candidate_identity.py`です。 |
 | 保留候補（withheld） | 一つにまとめる時に、同じ対象か判断できないなどの理由で操作候補から外したもの。画面の評価欄に理由と一緒に表示しますが、実行はしません。詳しくは[候補の同一性](../design/issue-495-candidate-identity.md)、ソースは`src/ai_game_player/candidate_identity.py`です。 |
 | 候補の評価 | 操作候補を比較し、使ってよい候補を絞る処理。評価点が高いことと実行許可は別です。 |

@@ -1,6 +1,13 @@
 ## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
 
 - `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
+## 2026-12-27 OCR fallbackを全体の最大confidenceではなく重要ROIごとの不足で判断できるようにした（Issue #500）
+
+- `OcrFusionPipeline` に任意の `roi_requirements`（`OcrRoiRequirement`: ROI・種別 text/numeric・期待文字列）を追加した。ROIを指定すると、ROIごとに閾値以上で条件を満たす要素があるかで fallback を判断する。無関係な高confidence文字があっても、重要ROIが不足していれば fallback する。
+- `OcrBatch.fallback_reasons`（`OcrFallbackReason`: roi_id・code・candidate_count）を既定値付きで追加した。code は missing・low_confidence・kind_mismatch・expected_missing、ROI未指定時は no_elements・max_confidence_below_threshold。
+- ROI未指定・空のROI列は従来の全体判定のままで、fallbackの判断結果は変わらない。
+- 試験 `tests/test_ocr_provider.py`（`OcrRoiFallbackTest`、11件、OCRはfakeのみ）。残件: 実OCRでの偽陽性・偽陰性・p95・最終Decisionへの影響の比較、時間・資源上限、呼出し元からのROI指定（実行時配線）、`FrameAnalyzer` の features・Trace への理由の載せ方。
+- 設計: `doc/design/issue-500-roi-ocr-fallback.md`、検証記録: `doc/verification/issue-500-roi-ocr-fallback.md`。
 ## 2026-12-27 AIが送るキー・マウス入力に自己送信の印を付け、入力起源の分類関数を追加（Issue #557の一部）
 
 - `keybd_event`・`mouse_event`（緊急解放を含む）の`dwExtraInfo`に固定の印を付け、`input_origin.py`に物理・自己・他者注入・不明の分類と停止方針を追加した。分類を読む低レベルhook（#556）は未配線で、停止監視は`GetAsyncKeyState`のままのため、F12の拒否は解除していない。試験はfakeのみで、実機は未確認。[設計](design/issue-557-self-input-marker.md)。
@@ -14,6 +21,11 @@
 
 - `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。
 - eng 欠落時の `choco install tesseract --force` をやめ、固定 commit の `eng.traineddata` を SHA256 照合して配置する。欠落時は判定に使った状態を出力する。
+## 2026-12-27 資源の圧迫を反映したLIGHT・MODERATE・HEAVY・BLOCKEDの分類とadmission（ヒステリシス・cooldown）を追加（Issue #545）
+
+- `pressure_classifier.py` に、#544の予算と操作の実測コストを基底に、RAM・VRAM・CPU・GPU・I/O・推論p95・キュー待ちの圧迫で格上げする分類を追加した。圧迫の入りと出はヒステリシス、admissionの緩和はcooldownで抑える。観測の欠測・異常・古い値は安全側（圧迫扱い）にし、理由を型付きで残す。時刻は注入し、分類は純粋関数、状態は圧迫の集合と操作ごとの決定だけにした。
+- 試験は12件（決定論的、wall-clockの閾値なし）。測定はadmitでp50約76μs、p95約210μs（検証記録）。
+- 未接続: pipelineへの配線、観測の取得元の実装、閾値とcooldownの実機測定。既定値はすべて仮の値・未測定。[設計](design/issue-545-pressure-classifier.md)、[検証記録](verification/issue-545-pressure-classifier.md)。
 
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 
