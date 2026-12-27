@@ -18,6 +18,10 @@
 
 - `pending_friend_message.py`に、認証済みの友達の発言（`FriendMessage`）を保留し、次の呼び出しで1回だけ届ける`PendingFriendMessageQueue`を追加した。受信は保留に加えるだけで、文字列を解析せず、Goal・TaskQueueを変えない。届けた項目は出所`FRIEND_CHAT`・権限`NONE`の固定値で、観測文字列とは別の項目として扱う。期限切れ・セッション変更・場面変更・停止中の発言は届けず、理由（`DropReason`）つきで返す。上限は保留16件、1回の届け数8件、届け済みIDの再投入拒否は直近64件。緊急停止はこの経路を通らない。
 - 試験は`tests/test_pending_friend_message.py`の15件（決定論的・fake時刻）。Provider呼び出し（pipeline）への配線は未実装で、残件。[設計](design/issue-584-pending-friend-message.md)。
+## 2026-12-27 InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査を追加（Issue #523）
+
+- `inference_capability_v2.py`に、Providerの能力を版付きの宣言（`inference_capability/v2`）として表す`InferenceCapabilityV2`、要求を送る前の`check_request_v2`、結果を受け取った後の`check_result_v2`、互換なProviderを決定論的に選ぶ`select_providers_v2`を追加した。未知の版・項目・列挙は拒否する（fail closed）。GPUとRemoteの送信は既定で拒否し、許可は文脈の引数で受け取る。v1・#522・#525の型は変更していない。試験は`tests/test_inference_capability_v2.py`の35件（fakeのみ）。性能は未測定、Provider・Pipelineへの接続と、Remote Consent（#226）・ResourceRef本体（#448）・Router（#161）は未実装で残件。[設計](design/issue-523-capability-discovery.md)、[検証](verification/issue-523-capability-discovery.md)。
+
 ## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
 
 - `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
