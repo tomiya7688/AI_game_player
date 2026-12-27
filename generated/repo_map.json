@@ -282321,7 +282321,7 @@
       "module": "tests.test_ocr_provider",
       "path": "tests/test_ocr_provider.py",
       "source_location": {
-        "end_line": 331,
+        "end_line": 356,
         "start_line": 1
       },
       "symbols": [
@@ -282775,8 +282775,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 327,
-            "start_line": 179
+            "end_line": 352,
+            "start_line": 187
           }
         },
         {
@@ -282798,8 +282798,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 188,
-            "start_line": 187
+            "end_line": 202,
+            "start_line": 201
           }
         },
         {
@@ -282845,8 +282845,8 @@
           "signature": "(self, primary_results, fallback_results = …, roi = …, error = …)",
           "source_location": {
             "column": 4,
-            "end_line": 198,
-            "start_line": 190
+            "end_line": 223,
+            "start_line": 215
           }
         },
         {
@@ -282868,8 +282868,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 216,
-            "start_line": 200
+            "end_line": 241,
+            "start_line": 225
           }
         },
         {
@@ -282891,8 +282891,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 227,
-            "start_line": 218
+            "end_line": 252,
+            "start_line": 243
           }
         },
         {
@@ -282914,8 +282914,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 233,
-            "start_line": 229
+            "end_line": 258,
+            "start_line": 254
           }
         },
         {
@@ -282937,8 +282937,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 243,
-            "start_line": 235
+            "end_line": 268,
+            "start_line": 260
           }
         },
         {
@@ -282960,8 +282960,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 254,
-            "start_line": 245
+            "end_line": 279,
+            "start_line": 270
           }
         },
         {
@@ -282983,8 +282983,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 269,
-            "start_line": 256
+            "end_line": 294,
+            "start_line": 281
           }
         },
         {
@@ -283006,8 +283006,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 282,
-            "start_line": 271
+            "end_line": 307,
+            "start_line": 296
           }
         },
         {
@@ -283029,8 +283029,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 284
+            "end_line": 318,
+            "start_line": 309
           }
         },
         {
@@ -283052,8 +283052,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 309,
-            "start_line": 295
+            "end_line": 334,
+            "start_line": 320
           }
         },
         {
@@ -283075,8 +283075,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 317,
-            "start_line": 311
+            "end_line": 342,
+            "start_line": 336
           }
         },
         {
@@ -283098,8 +283098,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 327,
-            "start_line": 319
+            "end_line": 352,
+            "start_line": 344
           }
         }
       ]
