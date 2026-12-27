@@ -31,7 +31,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 142 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 145 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -78,11 +78,11 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (142)"]
+    group_misc_top["(その他の直下) (145)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|15| group_pfx_decision
+    group_misc_top -->|17| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|8| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
@@ -240,7 +240,7 @@ flowchart LR
 | [`decision_context`](../src/ai_game_player/decision_context.py) | `EvaluatorEvidence`, `KnowledgeEvidence`, `CandidateDecisionContext` | DecisionTraceStoreがメモリに保持する直近trace件数の上限 | 12: `atomic_json`, `decision_withheld`, `deferred_trace_append`, `evaluator`, `execution_receipt` 他7 | 18: `applications.quality.process.performance_processing`, `baseline_provider`, `decision_provider_adapter`, `decision_provider_contract`, `decision_verifier` 他13 |
 | [`decision_orchestrator`](../src/ai_game_player/decision_orchestrator.py) | `DecisionOrchestrator` | 非操作結果を保ちながら、有限回だけ実Sourceへ再取得を依頼する | 5: `action_executor`, `decision_withheld`, `models`, `observation_freshness`, `planning_outcome` | 1: `runtime.session_composition` |
 | [`decision_provider_adapter`](../src/ai_game_player/decision_provider_adapter.py) | `DecisionProviderAdapter` | 型付きDecision Providerを既存GamePlayerEngineのprovider引数へ接続する参照Adapter。 | 7: `decision_context`, `decision_provider_contract`, `decision_withheld`, `event_journal`, `models` 他2 | - |
-| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 1: `decision_provider_adapter` |
+| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 3: `decision_provider_adapter`, `inference_result_v2`, `inference_task_v2` |
 | [`decision_reliability`](../src/ai_game_player/decision_reliability.py) | `ReliabilityStatus`, `ReliabilityEvidence`, `ReliabilityResult` | 候補選択の検査結果を、後続処理が実行・確認・拒否のどれに扱うかを4段階で示す | 1: `models` | 3: `decision_verifier`, `evidence_plan`, `knowledge_evaluation` |
 | [`decision_verifier`](../src/ai_game_player/decision_verifier.py) | `DecisionVerifier` | 判断元の選択が現在の画面で許可された候補に基づくか、実行規則だけで照合する | 3: `decision_context`, `decision_reliability`, `models` | 3: `engine`, `knowledge_evaluation`, `pipeline` |
 | [`decision_withheld`](../src/ai_game_player/decision_withheld.py) | `DecisionDisposition`, `DecisionWithheld` | 入力を提案しなかった判断をSessionへ伝える | 1: `planning_outcome` | 13: `app`, `baseline_provider`, `decision_context`, `decision_orchestrator`, `decision_provider_adapter` 他8 |
@@ -529,11 +529,13 @@ flowchart LR
 | [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 3: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration` |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 3: `cross_process_lock`, `heartbeat_diagnostic`, `input_origin` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
 | [`feasibility`](../src/ai_game_player/feasibility.py) | `Operation`, `ObservedElement`, `Feasibility` | (責務コメントなし) | 1: `judge_layer` | - |
-| [`friend_message`](../src/ai_game_player/friend_message.py) | `FriendMessageError`, `Provenance`, `OfferKind` | 拒否理由を例外へ設定する | - | - |
+| [`friend_message`](../src/ai_game_player/friend_message.py) | `FriendMessageError`, `Provenance`, `OfferKind` | 拒否理由を例外へ設定する | - | 1: `pending_friend_message` |
 | [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 7: `decision_context`, `evidence_fusion`, `knowledge_scope`, `live_ocr_fusion`, `method_reliability` 他2 | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の経過時刻nsをlease期限と同じく休止込みで取得する | - | 1: `fail_safe_runtime` |
 | [`history`](../src/ai_game_player/history.py) | `HistoryStore` | 画面観測と選択判断を追記形式のJSON履歴として管理する | 3: `atomic_json`, `journal_adapters`, `models` | 1: `engine` |
 | [`improvement_path`](../src/ai_game_player/improvement_path.py) | `ImprovementRequest`, `ImprovementOutcome`, `ImprovementTicket` | 改善の部品を、ModeのLEARN/EVALUATE/PROMOTE段階で非同期に起動する口。 | 14: `artifact_store`, `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion`, `challenger_promotion_models` 他9 | 1: `light_session` |
+| [`inference_result_v2`](../src/ai_game_player/inference_result_v2.py) | `MetricHint`, `ResultMeta`, `ClassificationResult` | InferenceTask v2の型付き結果（Result）と要求との束縛の検査（Issue #522）。 | 2: `decision_provider_contract`, `inference_task_v2` | - |
+| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 1: `inference_result_v2` |
 | [`input_modes`](../src/ai_game_player/input_modes.py) | - | (責務コメントなし) | - | 2: `action_executor`, `windows_input` |
 | [`input_motion_profile`](../src/ai_game_player/input_motion_profile.py) | `Easing`, `PathStyle`, `MouseMotionProfile` | Player Input Motion Profile（操作感の時間設定）と、意味Actionの入力時間列への展開（Issue #389）。 | 3: `key_timing`, `models`, `spd_motion` | 2: `cursor_trajectory`, `windows_input` |
 | [`input_origin`](../src/ai_game_player/input_origin.py) | `InputOrigin`, `SentKeyRecord` | 自己送信入力の印と、キーボードイベントの入力起源の分類（Issue #557）。 | - | 2: `fail_safe_runtime`, `windows_input` |
@@ -562,6 +564,7 @@ flowchart LR
 | [`ocr_provider`](../src/ai_game_player/ocr_provider.py) | `OcrResult`, `OcrProvider`, `RecognizerOcrProvider` | (責務コメントなし) | 2: `models`, `screen_capture` | 4: `fusion_context`, `live_ocr_fusion`, `perception_stage`, `runtime.session_composition` |
 | [`ocr_recognizer`](../src/ai_game_player/ocr_recognizer.py) | `TesseractOcrRecognizer` | (責務コメントなし) | 1: `screen_capture` | 1: `observation_service` |
 | [`orphan_reconciler`](../src/ai_game_player/orphan_reconciler.py) | `LiveReferenceSnapshot`, `LiveReferenceSource`, `OrphanReconcilerConfig` | 1つの保持者が1時点で返す、生きているArtifact参照の集合 | 13: `admission_pending_store`, `artifact_admission`, `artifact_quarantine`, `artifact_store`, `artifact_trash` 他8 | - |
+| [`pending_friend_message`](../src/ai_game_player/pending_friend_message.py) | `DropReason`, `DeliveredFriendMessage`, `TakeResult` | 保留中の友達メッセージを次回のProvider呼び出しへ1回だけ届ける有界なキュー（Issue #584）。 | 1: `friend_message` | - |
 | [`perception_hook_boundary`](../src/ai_game_player/perception_hook_boundary.py) | `PerceptionHookBoundary` | 統合済み操作候補を座標なしのStageEnvelopeにしてread/inject Hookへ渡し、失敗時方針に従って判断を止める | 7: `decision_withheld`, `hook_dispatch_result`, `hook_registration`, `hook_runtime`, `models` 他2 | 1: `pipeline` |
 | [`perception_stage`](../src/ai_game_player/perception_stage.py) | `PerceptionResult`, `PerceptionStage` | 高度な認識（UI認識・OCR融合・埋め込み）を非同期に実行し、snapshotに結び付けて返す段階です。 | 8: `evidence_fusion`, `frame_analyzer`, `judge_layer`, `models`, `ocr_provider` 他3 | 1: `pipeline` |
 | [`perceptual_hasher`](../src/ai_game_player/perceptual_hasher.py) | `PerceptualHasher` | (責務コメントなし) | 1: `screen_capture` | 8: `frame_analyzer`, `frame_preprocessor`, `known_ui_cascade`, `runtime.frame_preprocess_selection`, `screen_condition_matcher` 他3 |
