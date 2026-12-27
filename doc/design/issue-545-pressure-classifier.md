@@ -75,7 +75,7 @@ flowchart TD
 | CPU | CPU使用率 ≥ 上限 | 全操作 → MODERATE | CPU_PRESSURE / CPU_UNKNOWN |
 | GPU | GPU使用率 ≥ 上限（GPU不在なら対象外） | GPU_JOB → HEAVY | GPU_PRESSURE / GPU_UNKNOWN |
 | I/O | 書込み量 ≥ 上限 | JOURNAL_IO、または書込みを行う操作 → HEAVY | IO_PRESSURE / IO_UNKNOWN |
-| 推論 | 推論p95 > 上限×場面係数（状態を持たない。振動はadmissionのcooldownで抑える） | OPTIONAL_LEARNING → HEAVY | INFERENCE_LATENCY / INFERENCE_UNKNOWN |
+| 推論 | 推論p95 > 上限×場面係数。場面ごとに前回圧迫中なら、上限×場面係数×(1−ヒステリシス)を下回るまで圧迫のまま（場面別の状態を`AdmissionGate`が持つ。振動はadmissionのcooldownでも抑える） | OPTIONAL_LEARNING → HEAVY | INFERENCE_LATENCY / INFERENCE_UNKNOWN |
 | キュー | キュー待ち ≥ 上限 | OPTIONAL_LEARNING → HEAVY | QUEUE_WAIT / QUEUE_UNKNOWN |
 
 基底の分類（#544の `classify_operation`）でBLOCKEDになった操作は、圧迫の有無にかかわらずBLOCKEDです。理由は UNMEASURED_COST・GPU_TRAINING_DISABLED・OVER_HARD_LIMIT・OVER_AVAILABLE_RAM のいずれかで残します。VRAMの空き不足はBLOCKEDにせず、VRAM_PRESSURE（DEFER）として扱います。基底がMODERATE・HEAVYでも圧迫が無い場合は COST_OVER_BUDGET の理由を残します。

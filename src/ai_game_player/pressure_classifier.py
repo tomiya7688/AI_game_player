@@ -247,12 +247,13 @@ class Reason:
 
 # {
 #   "責務": "WorkClassification: 操作1件の分類結果を持つ",
-#   "フィールド": "operation_class: LIGHT/MODERATE/HEAVY/BLOCKED, reasons: 理由の列（タプル）"
+#   "フィールド": "operation_class: LIGHT/MODERATE/HEAVY/BLOCKED, reasons: 理由の列（タプル）, inference_hot: 場面の推論p95が圧迫中か（未評価はNone、次回判定のヒステリシスに使う）"
 # }
 @dataclass(frozen=True, slots=True)
 class WorkClassification:
     operation_class: OperationClass
     reasons: tuple[Reason, ...]
+    inference_hot: bool | None = None
 
 
 # {
@@ -646,15 +647,16 @@ def _cost_reason(cost: OperationCost, level: OperationClass) -> Reason:
 
 # {
 #   "責務": "classify_work: 操作の分類を、#544の基底分類と資源の圧迫で決める",
-#   "処理": "BLOCKEDの条件があればBLOCKED。無ければ#544のclassify_operationで基底を求め、圧迫中の資源をその操作が使う場合だけ格上げする。推論p95は場面係数で閾値を決めて判定する。格下げはしない",
-#   "引数": "item: 操作, resolved: 解決済み予算, snapshot: 圧迫の評価, sample: 検査済み観測値",
-#   "戻り値": "WorkClassification: 分類と理由"
+#   "処理": "BLOCKEDの条件があればBLOCKED。無ければ#544のclassify_operationで基底を求め、圧迫中の資源をその操作が使う場合だけ格上げする。推論p95は場面係数で閾値を決め、場面ごとの前回の圧迫状態（prev_inference）でヒステリシスを適用して判定する。格下げはしない",
+#   "引数": "item: 操作, resolved: 解決済み予算, snapshot: 圧迫の評価, sample: 検査済み観測値, prev_inference: 前回推論p95が圧迫中だった場面の集合",
+#   "戻り値": "WorkClassification: 分類と理由（推論を評価したら inference_hot に今回の圧迫状態を入れる）"
 # }
 def classify_work(
     item: WorkItem,
     resolved: ResolvedBudget,
     snapshot: PressureSnapshot,
     sample: ResourceSample,
+    prev_inference: frozenset[str] = frozenset(),
 ) -> WorkClassification:
     cost = item.cost
     effective = replace(
@@ -688,16 +690,25 @@ def classify_work(
         code = unknown_code if reading.unknown else pressure_code
         reasons.append(Reason(code, name, reading.observed, reading.threshold))
 
+    inference_hot: bool | None = None
     if item.kind is WorkKind.OPTIONAL_LEARNING:
         limit = resolved.budget.max_inference_p95_ms
         if sample.inference_p95_ms is None:
+            inference_hot = True
             level = _raise(level, OperationClass.HEAVY)
             reasons.append(
                 Reason(ReasonCode.INFERENCE_UNKNOWN, "inference", None, limit)
             )
         else:
+            # 場面係数込みの閾値を、同じ場面の前回の圧迫状態でヒステリシス判定する（出の閾値は閾値×(1−h)）
             threshold = limit * scene_factor(item.scene)
-            if sample.inference_p95_ms > threshold:
+            inference_hot = apply_hysteresis(
+                item.scene in prev_inference,
+                sample.inference_p95_ms,
+                threshold,
+                resolved.budget.pressure_hysteresis,
+            )
+            if inference_hot:
                 level = _raise(level, OperationClass.HEAVY)
                 reasons.append(
                     Reason(
@@ -707,7 +718,7 @@ def classify_work(
                         threshold,
                     )
                 )
-    return WorkClassification(level, tuple(reasons))
+    return WorkClassification(level, tuple(reasons), inference_hot)
 
 
 # {
@@ -752,20 +763,21 @@ def apply_admission(
 
 # {
 #   "責務": "AdmissionGate: 観測の流れを受けて操作ごとのadmissionを決める（状態つき）",
-#   "フィールド": "_timing: 時間設定, _active: 圧迫中の資源名, _records: 操作名から直近の決定（上限つき）"
+#   "フィールド": "_timing: 時間設定, _active: 圧迫中の資源名, _inference_scenes: 推論p95が圧迫中の場面の集合（場面ごとのヒステリシス用）, _records: 操作名から直近の決定（上限つき）"
 # }
 class AdmissionGate:
     """圧迫の状態と操作ごとの決定を持ち、観測の流れから決定を出す。時刻は呼出し側が注入する。"""
 
     # {
     #   "責務": "__init__: 時間設定を受け取り、空の状態で始める",
-    #   "処理": "圧迫の状態と決定の記録を空にする",
+    #   "処理": "圧迫の状態・推論の場面別の状態・決定の記録を空にする",
     #   "引数": "timing: 時間設定",
     #   "戻り値": []
     # }
     def __init__(self, timing: PressureTiming | None = None) -> None:
         self._timing = timing or PressureTiming()
         self._active: frozenset[str] = frozenset()
+        self._inference_scenes: frozenset[str] = frozenset()
         self._records: dict[str, AdmissionRecord] = {}
 
     # {
@@ -787,7 +799,15 @@ class AdmissionGate:
         sample = sanitize_sample(raw, now, resolved.host, self._timing)
         snapshot = evaluate_pressure(self._active, sample, resolved)
         self._active = snapshot.active_names()
-        classification = classify_work(item, resolved, snapshot, sample)
+        classification = classify_work(
+            item, resolved, snapshot, sample, self._inference_scenes
+        )
+        if classification.inference_hot is not None:
+            # 推論を評価した場面だけ、次回のヒステリシス用の状態を更新する（未評価の場面は変えない）
+            scenes = self._inference_scenes - {item.scene}
+            if classification.inference_hot:
+                scenes = scenes | {item.scene}
+            self._inference_scenes = frozenset(scenes)
         desired = DECISION_BY_CLASS[classification.operation_class]
 
         name = item.cost.name

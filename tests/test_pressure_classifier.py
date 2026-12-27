@@ -83,6 +83,16 @@ def _raw(now: float, **overrides: Any) -> dict[str, Any]:
 
 
 # {
+#   "責務": "_count_transitions: 系列の隣り合う値が変わった回数を数える（試験用）",
+#   "処理": "先頭から隣り合う組を比べ、異なる組の数を返す",
+#   "引数": "values: 比べる値の列",
+#   "戻り値": "int: 変化の回数"
+# }
+def _count_transitions(values: list[Any]) -> int:
+    return sum(1 for before, after in zip(values, values[1:]) if before != after)
+
+
+# {
 #   "責務": "PressureClassifierTest: 分類・圧迫・admissionの受入条件を試験する",
 #   "フィールド": []
 # }
@@ -146,8 +156,8 @@ class PressureClassifierTest(unittest.TestCase):
         self.assertIn(ReasonCode.COST_OVER_BUDGET, [r.code for r in small.reasons])
 
     # {
-    #   "責務": "test_scene_changes_inference_decision: 場面によって推論遅延の許容が変わることを試験する",
-    #   "処理": "推論p95 1500msの学習操作を、場面ごとに判定する。未知の場面は厳しい側になる",
+    #   "責務": "test_scene_changes_inference_decision: 場面によって推論遅延の許容が変わり、未知の場面は厳しい側になることを試験する",
+    #   "処理": "推論p95 1500msの学習操作を、場面ごとに判定する。未知の場面は realtime と同じ分類・理由・決定になることを確かめる",
     #   "引数": [],
     #   "戻り値": []
     # }
@@ -158,6 +168,7 @@ class PressureClassifierTest(unittest.TestCase):
             "turn_based": AdmissionDecision.ADMIT,
             "unknown_scene": AdmissionDecision.DEFER,
         }
+        events = {}
         for scene, decision in expected.items():
             with self.subTest(scene=scene):
                 item = WorkItem(_cost(), kind=WorkKind.OPTIONAL_LEARNING, scene=scene)
@@ -165,11 +176,48 @@ class PressureClassifierTest(unittest.TestCase):
                     item, _raw(0.0, inference_p95_ms=1500.0), 0.0, RESOLVED_A
                 )
                 self.assertEqual(event.decision, decision)
+                events[scene] = event
         self.assertEqual(scene_factor("unknown_scene"), scene_factor("realtime"))
+        self.assertEqual(
+            events["unknown_scene"].operation_class, events["realtime"].operation_class
+        )
+        self.assertEqual(
+            [r.code for r in events["unknown_scene"].reasons],
+            [r.code for r in events["realtime"].reasons],
+        )
+
+    # {
+    #   "責務": "test_inference_latency_uses_scene_hysteresis: 推論p95の圧迫が場面係数込みの閾値でヒステリシス判定されることを試験する",
+    #   "処理": "realtimeの閾値の帯の内側の値を、圧迫中の履歴ありとなしで判定し、履歴ありだけHEAVYのままになることを確かめる。帯の下では解除されることも確かめる",
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_inference_latency_uses_scene_hysteresis(self) -> None:
+        threshold = RESOLVED_A.budget.max_inference_p95_ms * scene_factor("realtime")
+        hysteresis = RESOLVED_A.budget.pressure_hysteresis
+        inside = threshold * (1 - hysteresis) + 0.5
+        below = threshold * (1 - hysteresis) - 1.0
+        item = WorkItem(_cost(), kind=WorkKind.OPTIONAL_LEARNING, scene="realtime")
+
+        gate = AdmissionGate(TIMING)
+        hot = gate.admit(
+            item, _raw(0.0, inference_p95_ms=threshold + 1.0), 0.0, RESOLVED_A
+        )
+        held = gate.admit(item, _raw(1.0, inference_p95_ms=inside), 1.0, RESOLVED_A)
+        released = gate.admit(item, _raw(2.0, inference_p95_ms=below), 2.0, RESOLVED_A)
+        self.assertEqual(hot.operation_class, OperationClass.HEAVY)
+        self.assertEqual(held.operation_class, OperationClass.HEAVY)
+        self.assertIn(ReasonCode.INFERENCE_LATENCY, [r.code for r in held.reasons])
+        self.assertNotEqual(released.operation_class, OperationClass.HEAVY)
+
+        fresh = AdmissionGate(TIMING).admit(
+            item, _raw(0.0, inference_p95_ms=inside), 0.0, RESOLVED_A
+        )
+        self.assertNotEqual(fresh.operation_class, OperationClass.HEAVY)
 
     # {
     #   "責務": "test_oscillation_at_threshold_keeps_admission_bounded: 圧迫が毎回入れ替わってもadmissionが無制限に振動しないことを試験する",
-    #   "処理": "待ち時間を20秒と0秒の間で毎秒入れ替え、100秒間の決定の変化回数が cooldown で決まる上限以下であることを確かめる",
+    #   "処理": "待ち時間を20秒と0秒の間で毎秒入れ替え、100秒分の判定を集める。判定の数を先に確かめ、決定の遷移回数と変化の記録の数が一致し、決定の遷移回数がcooldownで決まる上限以下で、分類は入力どおり毎回変わることを確かめる",
     #   "引数": [],
     #   "戻り値": []
     # }
@@ -177,16 +225,25 @@ class PressureClassifierTest(unittest.TestCase):
         gate = AdmissionGate(TIMING)
         item = WorkItem(_cost(), kind=WorkKind.OPTIONAL_LEARNING)
         duration = 100
-        changes = 0
+        events = []
         for tick in range(duration):
             wait = 20000.0 if tick % 2 == 0 else 0.0
-            event = gate.admit(
-                item, _raw(float(tick), queue_wait_ms=wait), float(tick), RESOLVED_A
+            events.append(
+                gate.admit(
+                    item, _raw(float(tick), queue_wait_ms=wait), float(tick), RESOLVED_A
+                )
             )
-            changes += 1 if event.changed else 0
+        self.assertEqual(len(events), duration)
+        changes = sum(1 for event in events if event.changed)
+        decision_changes = _count_transitions([event.decision for event in events])
+        class_changes = _count_transitions([event.operation_class for event in events])
         upper = 2 * ((duration - 1) // 10) + 2
         self.assertGreater(changes, 1)
-        self.assertLessEqual(changes, upper)
+        # 最初の判定は記録を作るため changed になる。以降の changed は決定の遷移と一致する
+        self.assertEqual(changes, decision_changes + 1)
+        self.assertLessEqual(decision_changes, upper)
+        # 分類は状態を持たず入力に従うため、毎回反転する（振動を抑えるのは決定のcooldown）
+        self.assertEqual(class_changes, duration - 1)
 
     # {
     #   "責務": "test_pressure_band_does_not_toggle: ヒステリシスの帯の内側で振れても圧迫が反転しないことを試験する",
@@ -244,6 +301,7 @@ class PressureClassifierTest(unittest.TestCase):
             ("defer", False, ["cost_over_budget", "held_by_cooldown"]),
             ("admit", True, ["cost_over_budget"]),
         ]
+        self.assertEqual(len(first), len(steps))
         for event, (decision, changed, codes) in zip(first, steps):
             self.assertEqual(event["decision"], decision)
             self.assertEqual(event["changed"], changed)

@@ -269,7 +269,7 @@
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
 | [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |
 | [`doc/verification/issue-526-adapter-cost.md`](../doc/verification/issue-526-adapter-cost.md) | Decision Provider Adapterの処理時間（526） | 固定値のFakeを使うと、Adapterの1回の判断は、候補256件でも中央値が約0.12ミリ秒、95パーセンタイルが約0.25ミリ秒でした。 | - | - |
-| [`doc/verification/issue-545-pressure-classifier.md`](../doc/verification/issue-545-pressure-classifier.md) | 負荷分類とadmissionの処理時間・メモリと決定論的試験（545） | AdmissionGate.admit の1回の判定は、中央値が約76マイクロ秒、95パーセンタイルが約210マイクロ秒でした。 | - | - |
+| [`doc/verification/issue-545-pressure-classifier.md`](../doc/verification/issue-545-pressure-classifier.md) | 負荷分類とadmissionの処理時間・メモリと決定論的試験（545） | AdmissionGate.admit の1回の判定は、中央値が約76マイクロ秒、95パーセンタイルが約141マイクロ秒でした。 | - | - |
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |

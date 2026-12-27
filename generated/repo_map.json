@@ -108017,7 +108017,7 @@
       "module": "ai_game_player.pressure_classifier",
       "path": "src/ai_game_player/pressure_classifier.py",
       "source_location": {
-        "end_line": 834,
+        "end_line": 854,
         "start_line": 1
       },
       "symbols": [
@@ -108384,7 +108384,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 255,
+            "end_line": 256,
             "start_line": 253
           }
         },
@@ -108406,8 +108406,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 287,
-            "start_line": 263
+            "end_line": 288,
+            "start_line": 264
           }
         },
         {
@@ -108429,8 +108429,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 287,
-            "start_line": 278
+            "end_line": 288,
+            "start_line": 279
           }
         },
         {
@@ -108451,8 +108451,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 297,
-            "start_line": 295
+            "end_line": 298,
+            "start_line": 296
           }
         },
         {
@@ -108474,8 +108474,8 @@
           "signature": "(value: object) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 330,
-            "start_line": 329
+            "end_line": 331,
+            "start_line": 330
           }
         },
         {
@@ -108497,8 +108497,8 @@
           "signature": "(status: SampleStatus) -> ResourceSample",
           "source_location": {
             "column": 0,
-            "end_line": 340,
-            "start_line": 339
+            "end_line": 341,
+            "start_line": 340
           }
         },
         {
@@ -108538,8 +108538,8 @@
           "signature": "(raw: object, now: float, host: HostFacts, timing: PressureTiming) -> ResourceSample",
           "source_location": {
             "column": 0,
-            "end_line": 423,
-            "start_line": 349
+            "end_line": 424,
+            "start_line": 350
           }
         },
         {
@@ -108561,8 +108561,8 @@
           "signature": "(resolved: ResolvedBudget) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 436,
-            "start_line": 432
+            "end_line": 437,
+            "start_line": 433
           }
         },
         {
@@ -108596,8 +108596,8 @@
           "signature": "(prev_active: frozenset[str], sample: ResourceSample, resolved: ResolvedBudget) -> PressureSnapshot",
           "source_location": {
             "column": 0,
-            "end_line": 520,
-            "start_line": 445
+            "end_line": 521,
+            "start_line": 446
           }
         },
         {
@@ -108643,8 +108643,8 @@
           "signature": "(name: str, observed: float | None, limit: float, prev_active: frozenset[str], hysteresis: float) -> Reading",
           "source_location": {
             "column": 0,
-            "end_line": 539,
-            "start_line": 529
+            "end_line": 540,
+            "start_line": 530
           }
         },
         {
@@ -108678,8 +108678,8 @@
           "signature": "(name: str, observed: float | None, limit: float) -> Reading",
           "source_location": {
             "column": 0,
-            "end_line": 551,
-            "start_line": 548
+            "end_line": 552,
+            "start_line": 549
           }
         },
         {
@@ -108701,8 +108701,8 @@
           "signature": "(scene: str) -> float",
           "source_location": {
             "column": 0,
-            "end_line": 563,
-            "start_line": 560
+            "end_line": 564,
+            "start_line": 561
           }
         },
         {
@@ -108730,8 +108730,8 @@
           "signature": "(cost: OperationCost, resolved: ResolvedBudget) -> list[Reason]",
           "source_location": {
             "column": 0,
-            "end_line": 591,
-            "start_line": 572
+            "end_line": 592,
+            "start_line": 573
           }
         },
         {
@@ -108765,8 +108765,8 @@
           "signature": "(resource: str, item: WorkItem, cost: OperationCost) -> OperationClass | None",
           "source_location": {
             "column": 0,
-            "end_line": 622,
-            "start_line": 600
+            "end_line": 623,
+            "start_line": 601
           }
         },
         {
@@ -108794,8 +108794,8 @@
           "signature": "(cost: OperationCost, level: OperationClass) -> Reason",
           "source_location": {
             "column": 0,
-            "end_line": 644,
-            "start_line": 631
+            "end_line": 645,
+            "start_line": 632
           }
         },
         {
@@ -108828,15 +108828,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "sample"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "prev_inference"
             }
           ],
           "qualified_name": "classify_work",
           "return_annotation": "WorkClassification",
-          "signature": "(item: WorkItem, resolved: ResolvedBudget, snapshot: PressureSnapshot, sample: ResourceSample) -> WorkClassification",
+          "signature": "(item: WorkItem, resolved: ResolvedBudget, snapshot: PressureSnapshot, sample: ResourceSample, prev_inference: frozenset[str] = …) -> WorkClassification",
           "source_location": {
             "column": 0,
-            "end_line": 710,
-            "start_line": 653
+            "end_line": 721,
+            "start_line": 654
           }
         },
         {
@@ -108864,8 +108870,8 @@
           "signature": "(current: OperationClass, target: OperationClass) -> OperationClass",
           "source_location": {
             "column": 0,
-            "end_line": 726,
-            "start_line": 719
+            "end_line": 737,
+            "start_line": 730
           }
         },
         {
@@ -108905,8 +108911,8 @@
           "signature": "(prev: AdmissionRecord | None, desired: AdmissionDecision, now: float, cooldown_s: float) -> tuple[AdmissionRecord, bool, bool]",
           "source_location": {
             "column": 0,
-            "end_line": 750,
-            "start_line": 735
+            "end_line": 761,
+            "start_line": 746
           }
         },
         {
@@ -108925,8 +108931,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 817,
-            "start_line": 757
+            "end_line": 837,
+            "start_line": 768
           }
         },
         {
@@ -108954,8 +108960,8 @@
           "signature": "(self, timing: PressureTiming | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 769,
-            "start_line": 766
+            "end_line": 781,
+            "start_line": 777
           }
         },
         {
@@ -109001,8 +109007,8 @@
           "signature": "(self, item: WorkItem, raw: object, now: float, resolved: ResolvedBudget) -> AdmissionEvent",
           "source_location": {
             "column": 4,
-            "end_line": 817,
-            "start_line": 778
+            "end_line": 837,
+            "start_line": 790
           }
         },
         {
@@ -109024,8 +109030,8 @@
           "signature": "(sample: ResourceSample) -> list[Reason]",
           "source_location": {
             "column": 0,
-            "end_line": 834,
-            "start_line": 826
+            "end_line": 854,
+            "start_line": 846
           }
         }
       ]
@@ -309776,7 +309782,7 @@
       "module": "tests.test_pressure_classifier",
       "path": "tests/test_pressure_classifier.py",
       "source_location": {
-        "end_line": 396,
+        "end_line": 454,
         "start_line": 1
       },
       "symbols": [
@@ -309845,6 +309851,29 @@
           }
         },
         {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_count_transitions",
+          "parameters": [
+            {
+              "annotation": "list[Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            }
+          ],
+          "qualified_name": "_count_transitions",
+          "return_annotation": "int",
+          "signature": "(values: list[Any]) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 92,
+            "start_line": 91
+          }
+        },
+        {
           "bases": [
             "unittest.TestCase"
           ],
@@ -309862,8 +309891,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 392,
-            "start_line": 89
+            "end_line": 450,
+            "start_line": 99
           }
         },
         {
@@ -309885,8 +309914,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 120,
-            "start_line": 96
+            "end_line": 130,
+            "start_line": 106
           }
         },
         {
@@ -309908,8 +309937,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 146,
-            "start_line": 128
+            "end_line": 156,
+            "start_line": 138
           }
         },
         {
@@ -309931,8 +309960,31 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 154
+            "end_line": 187,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_inference_latency_uses_scene_hysteresis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PressureClassifierTest.test_inference_latency_uses_scene_hysteresis",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 216,
+            "start_line": 195
           }
         },
         {
@@ -309954,8 +310006,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 176
+            "end_line": 246,
+            "start_line": 224
           }
         },
         {
@@ -309977,8 +310029,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 215,
-            "start_line": 197
+            "end_line": 272,
+            "start_line": 254
           }
         },
         {
@@ -310000,8 +310052,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 254,
-            "start_line": 223
+            "end_line": 312,
+            "start_line": 280
           }
         },
         {
@@ -310016,8 +310068,8 @@
           "signature": "() -> list[dict[str, Any]]",
           "source_location": {
             "column": 8,
-            "end_line": 237,
-            "start_line": 232
+            "end_line": 294,
+            "start_line": 289
           }
         },
         {
@@ -310039,8 +310091,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 311,
-            "start_line": 262
+            "end_line": 369,
+            "start_line": 320
           }
         },
         {
@@ -310062,8 +310114,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 326,
-            "start_line": 319
+            "end_line": 384,
+            "start_line": 377
           }
         },
         {
@@ -310085,8 +310137,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 347,
-            "start_line": 334
+            "end_line": 405,
+            "start_line": 392
           }
         },
         {
@@ -310108,8 +310160,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 359,
-            "start_line": 355
+            "end_line": 417,
+            "start_line": 413
           }
         },
         {
@@ -310131,8 +310183,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 379,
-            "start_line": 367
+            "end_line": 437,
+            "start_line": 425
           }
         },
         {
@@ -310154,8 +310206,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 392,
-            "start_line": 387
+            "end_line": 450,
+            "start_line": 445
           }
         }
       ]
