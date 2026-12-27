@@ -46,7 +46,7 @@
 
 **前回操作の結果を調べる処理：** OutcomeDetectorが終了表示や画面変化などを統合します。結果を保留した場合や確信度が基準未満の場合、対応するProviderがあれば意味評価を追加します。
 
-**GUIからの画面状態評価：** Sessionの実行中はSessionのProviderへ要求し、Providerに評価機能がなければローカル規則で評価します。停止中の`RuntimeComposition.assess_outcome()`は、選択中のProviderが結果評価の能力を持つ場合（現在はOllama）だけ直接要求し、他はローカル規則です。この経路を「低確信のときしかモデルを呼ばない」と説明してはいけません。
+**GUIからの画面状態評価：** Sessionの実行中はSessionのProviderへ要求します。そのProviderが評価メソッドを持つ場合はそのProviderで評価し（Ollamaの場合はOllamaへモデルを要求します）、持たない場合は`OutcomeEvaluator`によるローカル規則で評価します。ローカル規則のProvider（`RuleProvider`）の評価メソッドも内部でローカル規則を使います。Providerの評価が例外で失敗した場合は、GUIの評価経路（`app.py`の`_assess_observation`）がローカル規則へ戻します。停止中の`RuntimeComposition.assess_outcome()`は、選択中のProviderが結果評価の能力（`decision.outcome`）を持つ場合（現在はOllamaだけ）に直接要求し、他はローカル規則です。この経路を「低確信のときしかモデルを呼ばない」と説明してはいけません。
 
 設定先が別PCの場合は、画面由来の状態、候補、目標、履歴などがその接続先へ送られます。HTTPのままなら通信内容の暗号化はありません。送信先と管理者、保存・利用の扱いを確認し、[脅威モデル](../security/threat_model.md)を参照してください。設定モデルと実際の呼び出しを表示する機能は[Issue #627](https://github.com/tomiya7688/AI_game_player/issues/627)で追跡します。
 
