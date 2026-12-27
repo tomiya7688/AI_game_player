@@ -37,10 +37,16 @@ class SharedFrameProducer:
     #   引数: [capture_source: ScreenFrameを同期取得するbackend, interval_seconds: 各capture後の待ち時間。小さい値ほどcapture cadenceが上がる]
     #   戻り値: []
     # }
-    def __init__(self, capture_source: FrameCapture, interval_seconds: float = 1 / 15) -> None:
+    def __init__(
+        self, capture_source: FrameCapture, interval_seconds: float = 1 / 15
+    ) -> None:
         if not callable(getattr(capture_source, "capture", None)):
             raise ValueError("capture_source must provide capture()")
-        if isinstance(interval_seconds, bool) or not isfinite(interval_seconds) or interval_seconds <= 0:
+        if (
+            isinstance(interval_seconds, bool)
+            or not isfinite(interval_seconds)
+            or interval_seconds <= 0
+        ):
             raise ValueError("interval_seconds must be finite and greater than zero")
         self._capture_source = capture_source
         self.interval_seconds = interval_seconds
@@ -57,6 +63,9 @@ class SharedFrameProducer:
         self._source_generation = 0
         self._last_frame_id = 0
         self._last_captured_at: float | None = None
+        #   理由: [source切替と解像度変更より前のframeを参照側が拒否できるよう、有効な最初のframe_idと直近の大きさを持つ]
+        self._window_first_frame_id = 1
+        self._window_size: tuple[int, int] | None = None
 
     # {
     #   責務: [metrics: capture threadの最新集計をimmutable snapshotで返す]
@@ -72,7 +81,25 @@ class SharedFrameProducer:
                 source_generation=self._source_generation,
                 last_frame_id=self._last_frame_id,
                 is_running=self._thread is not None and self._thread.is_alive(),
-                error_message=None if self._error is None else f"{type(self._error).__name__}: {self._error}",
+                error_message=None
+                if self._error is None
+                else f"{type(self._error).__name__}: {self._error}",
+            )
+
+    # {
+    #   "責務": "現在のsourceと解像度で有効なframeの範囲を返す",
+    #   "処理": ["停止要求後か終了後はNoneを返す", "世代と有効なframe_idの両端を返す"],
+    #   "引数": [],
+    #   "戻り値": {"tuple|None": "(source_generation, 最初の有効frame_id, 最後のframe_id)"}
+    # }
+    def live_frame_window(self) -> tuple[int, int, int] | None:
+        with self._lock:
+            if self._terminal or self._stop_event.is_set():
+                return None
+            return (
+                self._source_generation,
+                self._window_first_frame_id,
+                self._last_frame_id,
             )
 
     # {
@@ -87,7 +114,9 @@ class SharedFrameProducer:
     ) -> FrameSubscriber:
         with self._lock:
             if self._terminal or self._stop_event.is_set():
-                raise RuntimeError("Cannot subscribe after the frame producer has stopped or is stopping")
+                raise RuntimeError(
+                    "Cannot subscribe after the frame producer has stopped or is stopping"
+                )
             subscriber = FrameSubscriber(mode, max_pending, self._remove_subscriber)
             self._subscribers.add(subscriber)
             return subscriber
@@ -101,7 +130,9 @@ class SharedFrameProducer:
             if self._started or self._terminal:
                 raise RuntimeError("Frame producer can only be started once")
             self._started = True
-            self._thread = Thread(target=self._capture_loop, name="shared-frame-producer", daemon=True)
+            self._thread = Thread(
+                target=self._capture_loop, name="shared-frame-producer", daemon=True
+            )
             self._thread.start()
 
     # {
@@ -133,9 +164,12 @@ class SharedFrameProducer:
             raise ValueError("capture_source must provide capture()")
         with self._lock:
             if self._terminal or self._stop_event.is_set():
-                raise RuntimeError("Cannot replace a source after the frame producer has stopped or is stopping")
+                raise RuntimeError(
+                    "Cannot replace a source after the frame producer has stopped or is stopping"
+                )
             self._capture_source = capture_source
             self._source_generation += 1
+            self._window_first_frame_id = self._last_frame_id + 1
             generation = self._source_generation
             #   理由: [source世代更新とqueue flushを同じproducer lock内で行い、source切替完了後に旧frameが再配送される競合を防ぐ]
             for subscriber in self._subscribers:
@@ -147,7 +181,9 @@ class SharedFrameProducer:
     #   引数: [subscriber: 登録解除するFrameSubscriber, dropped_frames: close時にqueueから破棄したframe数]
     #   戻り値: []
     # }
-    def _remove_subscriber(self, subscriber: FrameSubscriber, dropped_frames: int) -> None:
+    def _remove_subscriber(
+        self, subscriber: FrameSubscriber, dropped_frames: int
+    ) -> None:
         with self._lock:
             self._subscribers.discard(subscriber)
             self._dropped_frames += dropped_frames
@@ -205,7 +241,9 @@ class SharedFrameProducer:
                         or len(frame.bgra) != frame.width * frame.height * 4
                         or not isfinite(frame.captured_at)
                     ):
-                        raise ValueError("capture() returned an invalid BGRA frame or timestamp")
+                        raise ValueError(
+                            "capture() returned an invalid BGRA frame or timestamp"
+                        )
                 except Exception as capture_error:
                     with self._lock:
                         discard_error = (
@@ -244,6 +282,9 @@ class SharedFrameProducer:
                     else:
                         timestamp_error = None
                         self._last_captured_at = frame.captured_at
+                        if self._window_size != (frame.width, frame.height):
+                            self._window_size = (frame.width, frame.height)
+                            self._window_first_frame_id = frame_id
                         packet = FramePacket(frame_id, source_generation, frame)
                         for subscriber in self._subscribers:
                             published, dropped = subscriber._publish(packet)
