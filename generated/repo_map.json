@@ -154812,7 +154812,7 @@
       "module": "ai_game_player.shared_frame_producer",
       "path": "src/ai_game_player/shared_frame_producer.py",
       "source_location": {
-        "end_line": 304,
+        "end_line": 305,
         "start_line": 1
       },
       "symbols": [
@@ -154832,7 +154832,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 304,
+            "end_line": 305,
             "start_line": 34
           }
         },
@@ -155066,8 +155066,8 @@
           "signature": "(self, subscriber: FrameSubscriber, dropped_frames: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 184
+            "end_line": 190,
+            "start_line": 185
           }
         },
         {
@@ -155101,8 +155101,8 @@
           "signature": "(self, subscribers: list[FrameSubscriber], error: Exception | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 203,
-            "start_line": 196
+            "end_line": 204,
+            "start_line": 197
           }
         },
         {
@@ -155130,8 +155130,8 @@
           "signature": "(self, error: Exception | None) -> list[FrameSubscriber]",
           "source_location": {
             "column": 4,
-            "end_line": 217,
-            "start_line": 210
+            "end_line": 218,
+            "start_line": 211
           }
         },
         {
@@ -155153,8 +155153,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 304,
-            "start_line": 224
+            "end_line": 305,
+            "start_line": 225
           }
         }
       ]

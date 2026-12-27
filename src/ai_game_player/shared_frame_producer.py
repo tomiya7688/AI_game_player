@@ -177,9 +177,10 @@ class SharedFrameProducer:
             return generation
 
     # {
-    #   責務: [_remove_subscriber: close済みconsumerを次回配送対象から外し、closeで破棄した数を記録する]
-    #   引数: [subscriber: 登録解除するFrameSubscriber, dropped_frames: close時にqueueから破棄したframe数]
-    #   戻り値: []
+    #   "責務": "close済みconsumerを配送対象から外し、closeで破棄した数を記録する",
+    #   "処理": ["lock内で購読集合から外す", "破棄数を加える"],
+    #   "引数": {"subscriber": "登録解除するFrameSubscriber", "dropped_frames": "close時にqueueから破棄したframe数"},
+    #   "戻り値": []
     # }
     def _remove_subscriber(
         self, subscriber: FrameSubscriber, dropped_frames: int
