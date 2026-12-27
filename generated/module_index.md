@@ -32,7 +32,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 147 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 148 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -80,7 +80,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (147)"]
+    group_misc_top["(その他の直下) (148)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -570,6 +570,7 @@ flowchart LR
 | [`localized_change`](../src/ai_game_player/localized_change.py) | `ChangeKind`, `BatchStatus`, `LocalizedChange` | 操作前後の ChangeSnapshot を固定規則で比べ、局所要素の差分を返す。 | 2: `candidate_identity`, `change_snapshot` | 2: `effect_comparator`, `semantic_change` |
 | [`loop_guard`](../src/ai_game_player/loop_guard.py) | `LoopGuard` | (責務コメントなし) | 2: `models`, `screen_similarity` | 2: `e2e_runner`, `game_session` |
 | [`macro_trigger`](../src/ai_game_player/macro_trigger.py) | `TriggerReason`, `GoalEvent`, `TriggerEvidence` | (責務コメントなし) | 1: `state_class` | - |
+| [`manual_mouse_diagnostics`](../src/ai_game_player/manual_mouse_diagnostics.py) | `ManualMouseDetected`, `CursorSendRecord` | 手動マウス操作を検出して入力を止めた時の診断（Issue #1192）。 | - | 1: `windows_input` |
 | [`method_quality`](../src/ai_game_player/method_quality.py) | `EvidenceType`, `AddResult`, `BucketKey` | Outcome由来の手法品質と校正不確実性を増分推定する（Issue #540）。 | 2: `knowledge_scope`, `method_reliability` | - |
 | [`method_reliability`](../src/ai_game_player/method_reliability.py) | `TaskCategory`, `ReliabilityKind`, `MethodKey` | Issue #553: 認識手法の信頼度プロファイルと、証拠の相関グループ化。 | 1: `knowledge_scope` | 5: `evidence_fusion`, `evidence_plan`, `fusion_context`, `method_quality`, `runtime.session_composition` |
 | [`metrics`](../src/ai_game_player/metrics.py) | `ExecutionMetrics`, `MetricsCalculator` | (責務コメントなし) | 1: `action_executor` | 1: `app` |
@@ -633,7 +634,7 @@ flowchart LR
 | [`unknownness_recovery_bridge`](../src/ai_game_player/unknownness_recovery_bridge.py) | - | (責務コメントなし) | 2: `self_check_models`, `unknownness` | 1: `pipeline` |
 | [`window_selector`](../src/ai_game_player/window_selector.py) | `WindowInfo`, `WindowsWindowSelector` | 対象ウィンドウをHWNDと所有PIDで識別する | 1: `windows_abi` | 1: `app` |
 | [`windows_abi`](../src/ai_game_player/windows_abi.py) | - | ctypesがC intと解釈しないようWin32関数の引数・戻り値を宣言する | - | 3: `screen_capture`, `window_selector`, `windows_input` |
-| [`windows_input`](../src/ai_game_player/windows_input.py) | `WindowsInputExecutor` | 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する | 9: `action_executor`, `cursor_trajectory`, `fail_safe_runtime`, `input_modes`, `input_motion_profile` 他4 | 2: `action_executor`, `light_session` |
+| [`windows_input`](../src/ai_game_player/windows_input.py) | `WindowsInputExecutor` | 入力送信に使うuser32関数を取得し、Windows ABIの型を設定する | 10: `action_executor`, `cursor_trajectory`, `fail_safe_runtime`, `input_modes`, `input_motion_profile` 他5 | 2: `action_executor`, `light_session` |
 | [`world_model_hypotheses`](../src/ai_game_player/world_model_hypotheses.py) | - | 観測と反例から、操作と状態遷移の力学仮説を生成・更新する純粋な契約。 | 3: `evaluation_signals`, `knowledge_scope`, `world_model_hypothesis_types` | - |
 | [`world_model_hypothesis_types`](../src/ai_game_player/world_model_hypothesis_types.py) | `Operator`, `DeltaKind`, `HypothesisStatus` | 力学仮説の型定義です。更新規則は world_model_hypotheses にあります。 | 2: `evaluation_signals`, `knowledge_scope` | 1: `world_model_hypotheses` |
 | [`world_state_hypothesis`](../src/ai_game_player/world_state_hypothesis.py) | `HypothesisOrigin`, `TypedStateRef`, `WorldStateHypothesis` | 観測から作る仮説、未観測の予測、後続のposteriorを区別する | 2: `belief_contract`, `belief_validation` | 8: `belief_candidate_store`, `belief_estimator`, `belief_prediction`, `belief_snapshot`, `bounded_planner` 他3 |
