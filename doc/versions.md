@@ -3,6 +3,13 @@
 - `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。
 - 回復の停止要求を完了処理中に受けた場合、GameSessionは同じ周期の次stepを始めない。
 - 残件: dry-run、期待結果の生成、評価器の対立の入力、Profiler保存、既定構成の回復Adapter、実機の2048は未対応。[設計](design/issue-496-self-check-wiring.md)、[測定](verification/issue-496-self-check-cost.md)
+## 2026-12-27 UI記憶の再照合を保存位置の近傍探索にし、横断昇格を操作結果の一致と否定例なしに限定した（Issue #501の一部）
+
+- `UiRecognitionMemory` の既知UI・横断prototypeの照合を、保存位置の近傍（幅・高さの25%）の探索に変えた。同点の候補群の中心を採り、近傍に同程度の別位置があれば確定しない。
+- 横断昇格（`promote_cross_game`）は、4x4輝度の一致だけでは行わない。同じ `transition_id` の正例が `min_games` 以上のゲームにあり、同じ見た目の否定例が無い時だけ作る。昇格には検証印 `transition_shared_v1` を付け、印の無い旧prototypeは読めるが転用しない。
+- 試験 `tests/test_ui_memory_safety.py`（9件、合成画面）と既存試験の更新。関連56件すべて成功。
+- 未実装（残件）: 実Outcomeによるvalidation、独立したVerifier/Safetyによる入力前確認、soft priorとしての接続、実運用の計算量対策（合成の計測で200サンプルのp50約1.5秒）、実画面での再現。
+- 設計: `doc/design/issue-501-ui-memory-safety.md`、検証記録: `doc/verification/issue-501-ui-memory-safety.md`。
 
 ## 2026-12-27 保留中の友達メッセージを次回のProvider呼び出しへ1回だけ届けるキューを追加（Issue #584）
 
