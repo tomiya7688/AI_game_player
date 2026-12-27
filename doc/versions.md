@@ -872,3 +872,8 @@ Key acceptance:
 
 - CIのWindows E2Eが`手動のマウス操作を検出したためクリックを送信しませんでした。`で1回失敗した。同じ座標の移動は同じ実行内で成功しており、原因は未特定。
 - 検出時の段階・期待位置・実測位置・送信直後の読み値・経過時間を、E2Eトレースのerrorイベント`input_diagnostics`に残す。検出の条件と許容幅は変えていない。[設計](design/issue-1192-manual-mouse-e2e.md)。
+
+## 2026-12-28 ResourceRefの詳しい記述とLocal Handle storeの最初のスライス（Issue #448）
+
+- `inference_resource.ResourceDescriptor`（kind・大きさ・SHA256・期限・扱い区分・ROI座標を上限つきで検査）と、メモリ上の`local_handle_store.LocalHandleStore`（件数と総量の上限、失効、解放、hash照合）を追加した。#522の`ResourceRef`とwire形式は変えていない。
+- `remote_data_classes`はIMAGEを`raw_frame`、IMAGE_ROIを`cropped_image`へ対応させ、ほかは拒否する。Remote upload・Frame共有・実行経路への配線は未実装（#571・#572）。[設計](design/issue-448-resource-ref.md)
