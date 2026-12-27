@@ -97485,7 +97485,7 @@
       "module": "ai_game_player.pipeline",
       "path": "src/ai_game_player/pipeline.py",
       "source_location": {
-        "end_line": 1248,
+        "end_line": 1254,
         "start_line": 1
       },
       "symbols": [
@@ -97505,7 +97505,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1248,
+            "end_line": 1254,
             "start_line": 85
           }
         },
@@ -98243,8 +98243,8 @@
           "signature": "(self, result: ExecutionObservation, token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 917,
-            "start_line": 905
+            "end_line": 923,
+            "start_line": 906
           }
         },
         {
@@ -98284,8 +98284,8 @@
           "signature": "(self, event: SelfCheckEvent, result: ExecutionObservation, token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 947,
-            "start_line": 926
+            "end_line": 953,
+            "start_line": 932
           }
         },
         {
@@ -98313,8 +98313,8 @@
           "signature": "(self, event: SelfCheckEvent) -> SelfCheckEvent",
           "source_location": {
             "column": 4,
-            "end_line": 957,
-            "start_line": 955
+            "end_line": 963,
+            "start_line": 961
           }
         },
         {
@@ -98342,8 +98342,8 @@
           "signature": "(self, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 975,
-            "start_line": 965
+            "end_line": 981,
+            "start_line": 971
           }
         },
         {
@@ -98365,8 +98365,8 @@
           "signature": "(self) -> list[ExecutionResult]",
           "source_location": {
             "column": 4,
-            "end_line": 983,
-            "start_line": 982
+            "end_line": 989,
+            "start_line": 988
           }
         },
         {
@@ -98406,8 +98406,8 @@
           "signature": "(self, status: str, confidence: float, evidence: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 998,
-            "start_line": 985
+            "end_line": 1004,
+            "start_line": 991
           }
         },
         {
@@ -98435,8 +98435,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1002,
-            "start_line": 1000
+            "end_line": 1008,
+            "start_line": 1006
           }
         },
         {
@@ -98464,8 +98464,8 @@
           "signature": "(self, *, expected_rearm_token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1033,
-            "start_line": 1011
+            "end_line": 1039,
+            "start_line": 1017
           }
         },
         {
@@ -98480,8 +98480,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 1023,
-            "start_line": 1021
+            "end_line": 1029,
+            "start_line": 1027
           }
         },
         {
@@ -98503,8 +98503,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1037,
-            "start_line": 1035
+            "end_line": 1043,
+            "start_line": 1041
           }
         },
         {
@@ -98526,8 +98526,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1059,
-            "start_line": 1046
+            "end_line": 1065,
+            "start_line": 1052
           }
         },
         {
@@ -98549,8 +98549,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1101,
-            "start_line": 1074
+            "end_line": 1107,
+            "start_line": 1080
           }
         },
         {
@@ -98572,8 +98572,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1140,
-            "start_line": 1110
+            "end_line": 1146,
+            "start_line": 1116
           }
         },
         {
@@ -98607,8 +98607,8 @@
           "signature": "(self, resource: str, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1168,
-            "start_line": 1149
+            "end_line": 1174,
+            "start_line": 1155
           }
         },
         {
@@ -98630,8 +98630,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1178,
-            "start_line": 1170
+            "end_line": 1184,
+            "start_line": 1176
           }
         },
         {
@@ -98659,8 +98659,8 @@
           "signature": "(self, run_token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1189,
-            "start_line": 1186
+            "end_line": 1195,
+            "start_line": 1192
           }
         },
         {
@@ -98700,8 +98700,8 @@
           "signature": "(self, action_id: str, purpose: str, decision_reliability: dict[str, object] | None = …) -> tuple[SafetyEvaluationContext, str]",
           "source_location": {
             "column": 4,
-            "end_line": 1248,
-            "start_line": 1197
+            "end_line": 1254,
+            "start_line": 1203
           }
         }
       ]
@@ -357963,13 +357963,21 @@
             {
               "alias": null,
               "name": "SelfCheckConfig"
+            },
+            {
+              "alias": null,
+              "name": "SelfCheckEvent"
+            },
+            {
+              "alias": null,
+              "name": "SelfCheckSeverity"
             }
           ]
         },
         {
           "kind": "from",
           "level": 0,
-          "line": 22,
+          "line": 27,
           "local_dependencies": [],
           "module": "test_execution_outcome_attribution",
           "names": [
@@ -357995,7 +358003,7 @@
       "module": "tests.test_self_check_wiring",
       "path": "tests/test_self_check_wiring.py",
       "source_location": {
-        "end_line": 304,
+        "end_line": 364,
         "start_line": 1
       },
       "symbols": [
@@ -358015,8 +358023,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 52,
-            "start_line": 34
+            "end_line": 57,
+            "start_line": 39
           }
         },
         {
@@ -358038,8 +358046,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 42,
-            "start_line": 41
+            "end_line": 47,
+            "start_line": 46
           }
         },
         {
@@ -358067,8 +358075,8 @@
           "signature": "(self, candidate)",
           "source_location": {
             "column": 4,
-            "end_line": 52,
-            "start_line": 50
+            "end_line": 57,
+            "start_line": 55
           }
         },
         {
@@ -358089,8 +358097,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 300,
-            "start_line": 59
+            "end_line": 360,
+            "start_line": 64
           }
         },
         {
@@ -358118,8 +358126,8 @@
           "signature": "(self, **arguments)",
           "source_location": {
             "column": 4,
-            "end_line": 85,
-            "start_line": 66
+            "end_line": 90,
+            "start_line": 71
           }
         },
         {
@@ -358153,8 +358161,8 @@
           "signature": "(self, pipeline, source)",
           "source_location": {
             "column": 4,
-            "end_line": 95,
-            "start_line": 93
+            "end_line": 100,
+            "start_line": 98
           }
         },
         {
@@ -358188,8 +358196,8 @@
           "signature": "(self, appended, event_type = …)",
           "source_location": {
             "column": 4,
-            "end_line": 108,
-            "start_line": 103
+            "end_line": 113,
+            "start_line": 108
           }
         },
         {
@@ -358211,8 +358219,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 123,
-            "start_line": 110
+            "end_line": 128,
+            "start_line": 115
           }
         },
         {
@@ -358234,8 +358242,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 131,
-            "start_line": 125
+            "end_line": 136,
+            "start_line": 130
           }
         },
         {
@@ -358257,8 +358265,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 141,
-            "start_line": 133
+            "end_line": 146,
+            "start_line": 138
           }
         },
         {
@@ -358280,8 +358288,77 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 155,
-            "start_line": 143
+            "end_line": 160,
+            "start_line": 148
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_monitor_recovers_on_the_step_after_a_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_monitor_recovers_on_the_step_after_a_failure",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 187,
+            "start_line": 162
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fail_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "sample"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_monitor_recovers_on_the_step_after_a_failure.fail_once",
+          "return_annotation": null,
+          "signature": "(sample)",
+          "source_location": {
+            "column": 8,
+            "end_line": 173,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failed_recovery_for_one_event_does_not_drop_later_events",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_failed_recovery_for_one_event_does_not_drop_later_events",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 189
           }
         },
         {
@@ -358303,8 +358380,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 172,
-            "start_line": 157
+            "end_line": 232,
+            "start_line": 217
           }
         },
         {
@@ -358326,8 +358403,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 186,
-            "start_line": 174
+            "end_line": 246,
+            "start_line": 234
           }
         },
         {
@@ -358349,8 +358426,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 209,
-            "start_line": 188
+            "end_line": 269,
+            "start_line": 248
           }
         },
         {
@@ -358372,8 +358449,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 237,
-            "start_line": 211
+            "end_line": 297,
+            "start_line": 271
           }
         },
         {
@@ -358395,8 +358472,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 248,
-            "start_line": 239
+            "end_line": 308,
+            "start_line": 299
           }
         },
         {
@@ -358418,8 +358495,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 250
+            "end_line": 324,
+            "start_line": 310
           }
         },
         {
@@ -358441,8 +358518,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 274,
-            "start_line": 266
+            "end_line": 334,
+            "start_line": 326
           }
         },
         {
@@ -358464,8 +358541,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 300,
-            "start_line": 276
+            "end_line": 360,
+            "start_line": 336
           }
         }
       ]

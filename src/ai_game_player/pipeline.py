@@ -896,7 +896,8 @@ class DecisionPipeline:
     #   "責務": "_run_self_check: 実操作の結果を監視し、イベントを記録して回復側へ渡す",
     #   "処理": [
     #     "無効、または停止・再開で世代が変わった場合は何もしない",
-    #     "新しいイベントだけをJournalへ記録し、recovery_adapterがあればhandle_eventへ渡す",
+    #     "observeの例外は記録して戻る。失敗した1 stepの検出は捨て、次のstepの監視は続ける",
+    #     "新しいイベントを1件ずつ公開し、1件の公開が失敗しても記録して残りのイベントを続ける",
     #     "監視側の例外はここで止めて記録し、呼び出し元の判断と入力の流れを変えない"
     #   ],
     #   "引数": {"result": "受領記録と対応する操作後のOutcome", "token": "観測した実行世代"},
@@ -911,17 +912,22 @@ class DecisionPipeline:
             return
         try:
             self.last_self_check_events = self.self_check.observe(result)
-            for event in self.last_self_check_events:
-                self._publish_self_check_event(event, result, token)
         except Exception as error:
             self._record_self_check_failure(error)
+            return
+        # イベントごとに捕捉し、1件の公開失敗で後続のイベントを落とさない
+        for event in self.last_self_check_events:
+            try:
+                self._publish_self_check_event(event, result, token)
+            except Exception as error:
+                self._record_self_check_failure(error)
 
     # {
     #   "責務": "_publish_self_check_event: 1件のイベントをJournalと回復Adapterへ渡す",
     #   "処理": ["Journalの失敗は記録して回復側への通知を続ける", "回復Adapterの停止要求はAdapter自身が行い、ここでは入力も例外送出もしない"],
     #   "引数": {"event": "検出イベント", "result": "検出元の実行結果", "token": "実行世代"},
     #   "戻り値": [],
-    #   "エラー": {"Exception": "回復Adapterの失敗は呼び出し元が記録する"}
+    #   "エラー": {"Exception": "回復Adapterの失敗は呼び出し元（イベントごとの捕捉）が記録し、後続イベントを続ける"}
     # }
     def _publish_self_check_event(
         self, event: SelfCheckEvent, result: ExecutionObservation, token: int

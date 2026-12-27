@@ -18,7 +18,12 @@ from ai_game_player.recovery_controller import RecoveryController
 from ai_game_player.recovery_models import RecoveryAction
 from ai_game_player.recovery_session_adapter import RecoverySessionAdapter
 from ai_game_player.run_control import ExecutionCancelled
-from ai_game_player.self_check_models import SelfCheckCategory, SelfCheckConfig
+from ai_game_player.self_check_models import (
+    SelfCheckCategory,
+    SelfCheckConfig,
+    SelfCheckEvent,
+    SelfCheckSeverity,
+)
 from test_execution_outcome_attribution import (
     SequenceProvider,
     Source,
@@ -153,6 +158,61 @@ class SelfCheckWiringTests(unittest.TestCase):
             self.events(appended, "self_check.failure"),
             [{"error_type": "RuntimeError"}] * 2,
         )
+
+    def test_monitor_recovers_on_the_step_after_a_failure(self):
+        pipeline, source, backend, appended = self.live()
+        monitor = pipeline.self_check.monitor
+        original = monitor.observe
+        calls = {"count": 0}
+
+        # 最初の1回だけ失敗し、以降は実際の検出器へ渡す
+        def fail_once(sample):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise RuntimeError("boom")
+            return original(sample)
+
+        with mock.patch.object(monitor, "observe", side_effect=fail_once):
+            for _ in range(5):
+                self.step(pipeline, source)
+
+        # 失敗した1 stepは入力を止めず、次のstepから検出が続く
+        self.assertEqual(backend.sent, ["a"] * 5)
+        self.assertEqual(
+            self.events(appended, "self_check.failure"),
+            [{"error_type": "RuntimeError"}],
+        )
+        categories = [item["category"] for item in self.events(appended)]
+        self.assertEqual(categories.count("stagnation"), 1)
+        self.assertEqual(categories.count("repeated_cycle"), 1)
+
+    def test_failed_recovery_for_one_event_does_not_drop_later_events(self):
+        recovery = mock.Mock()
+        recovery.handle_event.side_effect = [RuntimeError("adapter"), mock.Mock()]
+        pipeline, source, _backend, appended = self.live(recovery_adapter=recovery)
+        first = SelfCheckEvent(
+            SelfCheckCategory.STAGNATION,
+            SelfCheckSeverity.WARNING,
+            1,
+            "scene",
+            "reason",
+            ("evidence",),
+        )
+        second = replace(first, category=SelfCheckCategory.REPEATED_CYCLE)
+        with mock.patch.object(
+            pipeline.self_check, "observe", return_value=(first, second)
+        ):
+            self.step(pipeline, source)
+
+        # 1件目の回復Adapterの失敗を記録し、2件目も回復Adapterへ渡す
+        self.assertEqual(recovery.handle_event.call_count, 2)
+        delivered = recovery.handle_event.call_args_list[1].args[0]
+        self.assertEqual(delivered.category, SelfCheckCategory.REPEATED_CYCLE)
+        self.assertEqual(
+            self.events(appended, "self_check.failure"),
+            [{"error_type": "RuntimeError"}],
+        )
+        self.assertEqual(len(self.events(appended)), 2)
 
     def test_safety_block_is_unchanged_after_a_detection(self):
         pipeline, source, backend, _appended = self.live()

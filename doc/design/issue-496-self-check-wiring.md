@@ -50,6 +50,9 @@ flowchart LR
 
 - MonitorはOSへ入力しません。候補、Safety、Reliability、送信直前の検査は変更しません。
 - Monitor・Journal・回復Adapterの例外はPipeline内で止め、`self_check.failure`として記録します。判断と入力の順序は変わりません。
+- 監視が失敗しても実プレイを続けます。理由は、監視が補助であり、入力の可否を決めるのは既存の判断・Safety・Reliability・送信直前の検査だからです。監視は入力を許可する役割を持たないため、失敗で入力を止めると監視の不調だけでプレイが止まります。安全確認は別経路で従来どおり行われ、この変更で弱まりません。
+- 失敗した1 stepの検出は捨てます。次のstepは通常どおり監視し、`tests/test_self_check_wiring.py`の`test_monitor_recovers_on_the_step_after_a_failure`が、失敗後に反復・停滞が再び検出されることを確認します。
+- 1つのstepで複数のイベントが出た場合、1件の公開（Journal・回復Adapter）が失敗しても、残りのイベントを1件ずつ公開します（`test_failed_recovery_for_one_event_does_not_drop_later_events`）。
 - `recovery_adapter`の`REQUEST_STOP`は、Adapterの停止要求で止めます。次の`ensure_running`が入力を拒否します。`REOBSERVE`と`REDECIDE`は入力を起こしません。
 - 停止された場合、`GameSessionController`は同じ周期の次stepを始めません。
 - `self_check_enabled=False`では、従来どおり何もしません。
