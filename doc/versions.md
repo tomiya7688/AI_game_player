@@ -11,6 +11,11 @@
 
 - `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。
 - eng 欠落時の `choco install tesseract --force` をやめ、固定 commit の `eng.traineddata` を SHA256 照合して配置する。欠落時は判定に使った状態を出力する。
+## 2026-12-27 資源の圧迫を反映したLIGHT・MODERATE・HEAVY・BLOCKEDの分類とadmission（ヒステリシス・cooldown）を追加（Issue #545）
+
+- `pressure_classifier.py` に、#544の予算と操作の実測コストを基底に、RAM・VRAM・CPU・GPU・I/O・推論p95・キュー待ちの圧迫で格上げする分類を追加した。圧迫の入りと出はヒステリシス、admissionの緩和はcooldownで抑える。観測の欠測・異常・古い値は安全側（圧迫扱い）にし、理由を型付きで残す。時刻は注入し、分類は純粋関数、状態は圧迫の集合と操作ごとの決定だけにした。
+- 試験は12件（決定論的、wall-clockの閾値なし）。測定はadmitでp50約76μs、p95約210μs（検証記録）。
+- 未接続: pipelineへの配線、観測の取得元の実装、閾値とcooldownの実機測定。既定値はすべて仮の値・未測定。[設計](design/issue-545-pressure-classifier.md)、[検証記録](verification/issue-545-pressure-classifier.md)。
 
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 
