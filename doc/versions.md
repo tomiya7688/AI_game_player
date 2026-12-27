@@ -1,3 +1,6 @@
+## 2026-12-27 スキルの保存と再利用、操作列の蒸留の設計書を追加（Issue #890）
+
+- 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
 ## 2026-12-27 InferenceTask v2の要求（Request）と型付き結果（Result）の版付きschemaを追加（Issue #522）
 
 - `inference_task_v2.py`（要求・17種類のtask kind・6種類の結果型の対応表・入力・ResourceRefの最小型）と`inference_result_v2.py`（分類・検出・領域・埋め込み・テキスト・判断の結果、`validate_result_v2`）を追加した。判断の結果は#525の`CandidateDecisionResult`を包み、Actionへの経路は既存の`to_action_decision`の1本だけにする。v1（`inference_provider/v1`）と#525の型は変更していない。試験は`tests/test_inference_task_v2.py`の20件。性能は未測定、Provider・Adapter・Pipelineへの接続は未実装。ResourceRefの本体は#448、JSON Schemaファイルは残件。[設計](design/issue-522-inference-task-v2.md)。
