@@ -3,6 +3,12 @@
 - #171の`ChampionRegistry`と#532の`KnowledgePromotionGate`は実装を統合せず、状態・理由の分類・差し戻し・鮮度・監査の契約を揃える方針にした。コードは未変更。
 - 無関係な却下で評価が無効になること、#532の差し戻しが往復すること、#171の基準を弱められることを実行して確認した。
 - [設計](design/issue-885-gate-contract.md)、[検証記録](verification/issue-885-gate-contract.md)。
+## 2026-12-27 未知判定を実観測・判断文脈へLiveで接続した（Issue #497の一部）
+
+- `live_unknownness.py`の`LiveUnknownnessAdapter`を追加し、`DecisionPipeline`が判断の直後・Safetyより前に1 Frameあたり1回だけ観測する（既定で有効、`live_unknownness_enabled=False`で無効）。
+- 根拠は候補の認識確信度（低いほど不確か）と評価器の不一致だけから作る。Frameの同一性は`capture_metadata`の`frame_id`と`source_generation`で判断し、同じFrameの再送は評価しない。
+- 結果は`last_live_unknownness`とJournalの`unknownness.result`へ残すだけで、入力・既存の未知ゲート・Safetyは変えない。例外は`unknownness.failure`として記録し、入力を止めない。
+- 残件: Policy（#206）への供給、Knowledge scope（RETRIEVAL_MISS）とtransition scopeの根拠、planningの読み直し後のFrame、実機の確認は未対応。[設計](design/issue-497-unknownness-wiring.md)、[検証](verification/issue-497-unknownness-live-cost.md)。
 
 ## 2026-12-27 ローカルモデルのlifecycle（常駐・退避・warm）の設計を追加（Issue #873）
 
