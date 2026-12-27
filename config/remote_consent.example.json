@@ -1,0 +1,29 @@
+{
+  "grants": [
+    {
+      "data_class": "decision_context",
+      "destination": "ollama.example.invalid",
+      "mode": "allow"
+    },
+    {
+      "data_class": "ocr_text",
+      "destination": "ollama.example.invalid",
+      "mode": "allow"
+    },
+    {
+      "data_class": "ui_metadata",
+      "destination": "ollama.example.invalid",
+      "mode": "allow"
+    },
+    {
+      "data_class": "history",
+      "destination": "ollama.example.invalid",
+      "mode": "allow"
+    },
+    {
+      "data_class": "model_output",
+      "destination": "ollama.example.invalid",
+      "mode": "allow"
+    }
+  ]
+}

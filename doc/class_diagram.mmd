@@ -771,6 +771,7 @@ classDiagram
     class ConsentStore {
         +from_file()
         +_grants()
+        +_permits()
         +is_granted()
         +is_granted_for_any_destination()
     }
@@ -2022,6 +2023,8 @@ classDiagram
         +__init__()
         +run()
         +_run_stage()
+        +_is_consented()
+        +_emit()
     }
     Enum <|-- JudgeLayer
     class JudgeLayer {
@@ -2990,6 +2993,7 @@ classDiagram
     class OllamaProvider {
         +list_models()
         +__init__()
+        +_authorized()
         +assess_outcome()
         +choose()
         +choose_context()
@@ -3064,6 +3068,17 @@ classDiagram
     class ConfiguredRegionDetector {
         +__init__()
         +detect()
+    }
+    RuntimeError <|-- RemoteTransmissionDenied
+    class RemoteTransmissionDenied {
+        +__init__()
+    }
+    class RemoteTransmissionGate {
+        +__init__()
+        +authorize()
+        +_check()
+        +_hold_scope()
+        +_emit()
     }
     RetentionValueError <|-- ReplayReservoirError
     class ReplayReservoirError {
