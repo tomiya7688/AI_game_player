@@ -406,8 +406,8 @@ class WindowsInputExecutor:
                         self.motion_profile.mouse.click_down_seconds
                     )
                 finally:
+                    # 送信時刻は _mouse_up が送信成功の直後に記録する。
                     self._release_click()
-                    self._cursor_sends.button_at = self._now()
 
     # {
     #   "責務": ["_move_cursor: カーソルを経路に沿って連続移動し、停止監視へ通知する"],
@@ -786,7 +786,7 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": "選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す",
-    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する。それ以外は自己入力の印を付けて送る",
+    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する。それ以外は自己入力の印を付けて送る。送信成功の直後に送信時刻を記録し、台帳更新はその後に行う",
     #   "引数": [
     #     "button: held状態に記録した解放対象のマウスボタン名",
     #     "record: 解放後に台帳記録を消すか"
@@ -810,6 +810,8 @@ class WindowsInputExecutor:
                     0x0004, 0, 0, 0, SELF_INPUT_MARKER
                 )
             released = True
+            # 送信成功の直後・台帳更新より前に時刻を残す。台帳の待ちを送信時刻に含めないため。
+            self._cursor_sends.button_at = self._now()
         finally:
             if released:
                 self._held_mouse.discard(button)

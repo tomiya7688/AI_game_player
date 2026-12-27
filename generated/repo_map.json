@@ -174535,7 +174535,7 @@
       "module": "ai_game_player.windows_input",
       "path": "src/ai_game_player/windows_input.py",
       "source_location": {
-        "end_line": 873,
+        "end_line": 875,
         "start_line": 1
       },
       "symbols": [
@@ -174571,7 +174571,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 873,
+            "end_line": 875,
             "start_line": 86
           }
         },
@@ -175381,7 +175381,7 @@
           "signature": "(self, button: str, *, record: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 818,
+            "end_line": 820,
             "start_line": 797
           }
         },
@@ -175404,8 +175404,8 @@
           "signature": "(self) -> ContextManager[None]",
           "source_location": {
             "column": 4,
-            "end_line": 829,
-            "start_line": 827
+            "end_line": 831,
+            "start_line": 829
           }
         },
         {
@@ -175433,8 +175433,8 @@
           "signature": "(self, virtual_key: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 833,
-            "start_line": 831
+            "end_line": 835,
+            "start_line": 833
           }
         },
         {
@@ -175462,8 +175462,8 @@
           "signature": "(self, virtual_key: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 840,
-            "start_line": 835
+            "end_line": 842,
+            "start_line": 837
           }
         },
         {
@@ -175491,8 +175491,8 @@
           "signature": "(self, button: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 844,
-            "start_line": 842
+            "end_line": 846,
+            "start_line": 844
           }
         },
         {
@@ -175520,8 +175520,8 @@
           "signature": "(self, button: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 851,
-            "start_line": 846
+            "end_line": 853,
+            "start_line": 848
           }
         },
         {
@@ -175549,8 +175549,8 @@
           "signature": "(self, duration: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 873,
-            "start_line": 860
+            "end_line": 875,
+            "start_line": 862
           }
         }
       ]
@@ -412140,7 +412140,7 @@
       "module": "tests.test_windows_input",
       "path": "tests/test_windows_input.py",
       "source_location": {
-        "end_line": 678,
+        "end_line": 765,
         "start_line": 1
       },
       "symbols": [
@@ -412732,7 +412732,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 678,
+            "end_line": 765,
             "start_line": 141
           }
         },
@@ -413458,6 +413458,201 @@
           }
         },
         {
+          "bases": [
+            "MemoryLedgerStore"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SlowLedgerStore",
+          "parameters": [],
+          "qualified_name": "WindowsInputTest.SlowLedgerStore",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 4,
+            "end_line": 522,
+            "start_line": 515
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            }
+          ],
+          "qualified_name": "WindowsInputTest.SlowLedgerStore.__init__",
+          "return_annotation": null,
+          "signature": "(self, clock)",
+          "source_location": {
+            "column": 8,
+            "end_line": 518,
+            "start_line": 516
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "write",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "WindowsInputTest.SlowLedgerStore.write",
+          "return_annotation": null,
+          "signature": "(self, value)",
+          "source_location": {
+            "column": 8,
+            "end_line": 522,
+            "start_line": 520
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_make_slow_mouse_executor",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WindowsInputTest._make_slow_mouse_executor",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 539,
+            "start_line": 530
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_release_click_records_send_time_before_ledger_update",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WindowsInputTest.test_release_click_records_send_time_before_ledger_update",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 553,
+            "start_line": 541
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_release_all_records_send_time_before_ledger_update",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WindowsInputTest.test_release_all_records_send_time_before_ledger_update",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 566,
+            "start_line": 555
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_release_without_held_button_keeps_previous_send_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WindowsInputTest.test_release_without_held_button_keeps_previous_send_time",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 579,
+            "start_line": 568
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failed_mouse_release_keeps_previous_send_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "WindowsInputTest.test_failed_mouse_release_keeps_previous_send_time",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 594,
+            "start_line": 581
+          }
+        },
+        {
           "bases": [],
           "data_model": null,
           "decorators": [],
@@ -413476,8 +413671,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 544,
-            "start_line": 509
+            "end_line": 631,
+            "start_line": 596
           }
         },
         {
@@ -413499,8 +413694,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 582,
-            "start_line": 546
+            "end_line": 669,
+            "start_line": 633
           }
         },
         {
@@ -413522,8 +413717,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 618,
-            "start_line": 584
+            "end_line": 705,
+            "start_line": 671
           }
         },
         {
@@ -413545,8 +413740,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 645,
-            "start_line": 620
+            "end_line": 732,
+            "start_line": 707
           }
         },
         {
@@ -413568,8 +413763,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 674,
-            "start_line": 647
+            "end_line": 761,
+            "start_line": 734
           }
         },
         {
@@ -413591,8 +413786,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 678,
-            "start_line": 676
+            "end_line": 765,
+            "start_line": 763
           }
         }
       ]
