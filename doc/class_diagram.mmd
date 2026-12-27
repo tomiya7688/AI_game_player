@@ -1,4 +1,15 @@
 classDiagram
+    str <|-- CadenceProfile
+    Enum <|-- CadenceProfile
+    class CadenceProfile {
+    }
+    class CadenceDecision {
+    }
+    class LoopCadenceMetrics {
+        +__init__()
+        +record()
+        +summary()
+    }
     class ExecutionResult {
     }
     Protocol <|-- LiveExecutor
@@ -35,15 +46,13 @@ classDiagram
     }
     class ActionSafetyResult {
         +__post_init__()
+        +request_text()
         +to_dict()
     }
     class ActionSafetyEvaluator {
         +__init__()
         +evaluate()
-        +_normalize()
-        +_contains()
         +_risk_level()
-        +_goal_supports()
     }
     class ActionSafetyAuditLog {
         +__init__()
@@ -858,6 +867,49 @@ classDiagram
         +run()
         +_deadline_check()
     }
+    class DecisionProviderAdapter {
+        +__init__()
+        +choose_context()
+        +_withheld()
+    }
+    str <|-- ProviderKind
+    Enum <|-- ProviderKind
+    class ProviderKind {
+    }
+    str <|-- InputModality
+    Enum <|-- InputModality
+    class InputModality {
+    }
+    str <|-- DecisionCapability
+    Enum <|-- DecisionCapability
+    class DecisionCapability {
+    }
+    str <|-- LatencyClass
+    Enum <|-- LatencyClass
+    class LatencyClass {
+    }
+    str <|-- LocalOrRemote
+    Enum <|-- LocalOrRemote
+    class LocalOrRemote {
+    }
+    ValueError <|-- DecisionContractError
+    class DecisionContractError {
+        +__init__()
+    }
+    class ProviderCapability {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class CandidateDecisionRequest {
+        +__post_init__()
+        +from_decision_context()
+    }
+    class CandidateDecisionResult {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
     str <|-- ReliabilityStatus
     Enum <|-- ReliabilityStatus
     class ReliabilityStatus {
@@ -905,6 +957,32 @@ classDiagram
     class EffectComparisonBatch {
     }
     class _Judged {
+    }
+    class EmbeddingCapability {
+        +semantic_evidence()
+    }
+    class RetrievalSettings {
+        +__post_init__()
+    }
+    class RetrievalMatch {
+    }
+    class RetrievalReport {
+    }
+    EmbeddingCache <|-- BoundedEmbeddingCache
+    class BoundedEmbeddingCache {
+        +__init__()
+        +get()
+        +put()
+        +__len__()
+        +vector_bytes()
+        +clear()
+    }
+    class EmbeddingRetrievalAdapter {
+        +__init__()
+        +replace_providers()
+        +query()
+        +metrics()
+        +_search()
     }
     class GamePlayerEngine {
         +__init__()
@@ -959,6 +1037,37 @@ classDiagram
         +register_unit()
         +register_producer()
         +snapshot()
+    }
+    Enum <|-- ValueType
+    class ValueType {
+    }
+    Enum <|-- EvaluationKind
+    class EvaluationKind {
+    }
+    Enum <|-- Reason
+    class Reason {
+    }
+    ValueError <|-- ExpressionError
+    class ExpressionError {
+        +__init__()
+    }
+    class Instruction {
+    }
+    class CompiledEvaluationExpression {
+    }
+    class ValueResult {
+    }
+    class _Compiler {
+        +__init__()
+        +visit()
+        +_unit()
+        +_constant()
+        +_key()
+        +_signal()
+        +_difference()
+        +_operator()
+        +_same()
+        +_range()
     }
     class AxisPrediction {
         +__post_init__()
@@ -1102,6 +1211,28 @@ classDiagram
     class ValueScore {
     }
     class FusionResult {
+        +to_dict()
+    }
+    str <|-- EvidenceNeed
+    Enum <|-- EvidenceNeed
+    class EvidenceNeed {
+    }
+    class EvidenceScope {
+        +__post_init__()
+    }
+    class EvidenceSignals {
+        +__post_init__()
+    }
+    class EvidenceOption {
+        +__post_init__()
+    }
+    class EvidenceBudget {
+        +__post_init__()
+    }
+    class EvidencePlan {
+        +to_dict()
+    }
+    class EvidencePlanResult {
         +to_dict()
     }
     class ExecutionHistory {
@@ -1459,6 +1590,51 @@ classDiagram
         +_unavailable()
         +_window()
     }
+    ValueError <|-- FriendMessageError
+    class FriendMessageError {
+        +__init__()
+    }
+    str <|-- Provenance
+    Enum <|-- Provenance
+    class Provenance {
+    }
+    str <|-- OfferKind
+    Enum <|-- OfferKind
+    class OfferKind {
+    }
+    str <|-- StopTiming
+    Enum <|-- StopTiming
+    class StopTiming {
+    }
+    str <|-- Decision
+    Enum <|-- Decision
+    class Decision {
+    }
+    str <|-- Authority
+    Enum <|-- Authority
+    class Authority {
+    }
+    str <|-- HostKind
+    Enum <|-- HostKind
+    class HostKind {
+    }
+    str <|-- HostOrigin
+    Enum <|-- HostOrigin
+    class HostOrigin {
+    }
+    class FriendMessage {
+        +__post_init__()
+        +expires_at_ms()
+    }
+    class PlayerGoalOffer {
+        +__post_init__()
+    }
+    class PlayerDisposition {
+        +__post_init__()
+    }
+    class HostControlIntent {
+        +__post_init__()
+    }
     class FusionScope {
         +__post_init__()
     }
@@ -1524,6 +1700,7 @@ classDiagram
     }
     class GameSessionController {
         +__init__()
+        +cadence_metrics()
         +status()
         +snapshot()
         +is_running()
@@ -1951,6 +2128,20 @@ classDiagram
     }
     class UtilityEstimate {
     }
+    class LiveOcrFusionConfig {
+        +__post_init__()
+        +is_fused()
+    }
+    class SessionOcrFusionAdapter {
+        +__init__()
+        +_build_pipeline()
+        +begin_frame()
+        +end_frame()
+        +recognize_batch()
+        +reset()
+        +close()
+        +_ensure_open()
+    }
     str <|-- ChangeKind
     Enum <|-- ChangeKind
     class ChangeKind {
@@ -1987,6 +2178,49 @@ classDiagram
         +_debounce()
         +_add()
         +_emit()
+    }
+    str <|-- EvidenceType
+    Enum <|-- EvidenceType
+    class EvidenceType {
+        +is_actual()
+    }
+    str <|-- AddResult
+    Enum <|-- AddResult
+    class AddResult {
+    }
+    class BucketKey {
+        +sort_key()
+    }
+    class QualitySample {
+        +__post_init__()
+        +bucket_key()
+        +group_id()
+        +value_units()
+        +weight_units()
+        +to_dict()
+    }
+    class MethodQualitySnapshot {
+    }
+    class _Bucket {
+        +__init__()
+        +add()
+        +remove()
+        +oldest()
+        +_refresh()
+    }
+    class MethodQualityLedger {
+        +__init__()
+        +add_observation()
+        +_add_new()
+        +_replace_proxy()
+        +_forget()
+        +_evict_oldest_pending()
+        +expire_pending()
+        +snapshot()
+        +snapshots()
+        +rebuild()
+        +to_dict()
+        +from_dict()
     }
     str <|-- TaskCategory
     Enum <|-- TaskCategory
@@ -2073,6 +2307,9 @@ classDiagram
         +__init__()
         +set_capture_region()
         +capture_observation()
+        +_analyze_with_session_fusion()
+        +_close_ocr_fusion()
+        +reset_ocr_fusion_history()
         +subscribe_frames()
         +_get_latest_frame_packet()
         +_ensure_frame_producer()
@@ -2122,7 +2359,10 @@ classDiagram
     class OcrFusionPipeline {
         +__init__()
         +recognize()
+        +fuse_results()
+        +recognize_batch_without_history()
         +recognize_batch()
+        +commit_history()
         +_run()
         +_not_run_statuses()
         +_needs_fallback()
@@ -2221,6 +2461,7 @@ classDiagram
     }
     class TerminalTextDetector {
         +detect()
+        +_strong_value()
     }
     class StateDeltaDetector {
         +detect()
@@ -2597,6 +2838,37 @@ classDiagram
         +__init__()
         +detect()
     }
+    str <|-- Preset
+    Enum <|-- Preset
+    class Preset {
+    }
+    str <|-- OperationClass
+    Enum <|-- OperationClass
+    class OperationClass {
+    }
+    class ResourceAmount {
+        +__post_init__()
+        +resolve_bytes()
+    }
+    class ResourceBudget {
+        +__post_init__()
+        +to_mapping()
+        +from_mapping()
+    }
+    class HostFacts {
+        +__post_init__()
+    }
+    class ResolvedBudget {
+        +ram_limit_bytes()
+        +ram_reserve_bytes()
+        +vram_limit_bytes()
+        +limits()
+    }
+    class OperationCost {
+        +__post_init__()
+    }
+    class LoadResult {
+    }
     RuntimeError <|-- RetentionSafetyError
     class RetentionSafetyError {
     }
@@ -2715,6 +2987,10 @@ classDiagram
         +ensure_running()
     }
     class ResolutionFailure {
+    }
+    LookupError <|-- ResolutionError
+    class ResolutionError {
+        +__init__()
     }
     class LifecycleHandle {
         +__init__()
@@ -2845,6 +3121,31 @@ classDiagram
         +close()
         +__enter__()
         +__exit__()
+    }
+    class PipelineResourceTrace {
+        +__init__()
+        +record()
+    }
+    class DecisionProviderEntry {
+        +is_remote()
+    }
+    class ProviderResolution {
+    }
+    LookupError <|-- ProviderUnavailableError
+    class ProviderUnavailableError {
+        +__init__()
+    }
+    class DecisionProviderCatalog {
+        +__init__()
+        +register()
+        +disable()
+        +enable()
+        +names()
+        +supports()
+        +resolve()
+        +_entry()
+        +_chain()
+        +_factory()
     }
     class RuntimeRegistry {
         +__init__()
@@ -3062,10 +3363,6 @@ classDiagram
     }
     class SessionRuntimeConfiguration {
     }
-    class _PipelineResourceTrace {
-        +__init__()
-        +record()
-    }
     class ManagedSessionRuntime {
         +__init__()
         +run()
@@ -3080,6 +3377,7 @@ classDiagram
     class RuntimeComposition {
         +__init__()
         +create_session_runtime()
+        +_publish_runtime()
         +assess_outcome()
         +assess_locally()
         +explain_actions()
@@ -3189,9 +3487,14 @@ classDiagram
     class SafetyEvent {
         +to_dict()
     }
+    Protocol <|-- SafetyJournalSink
+    class SafetyJournalSink {
+        +append()
+    }
     class SafetyLog {
         +__init__()
         +append()
+        +_append_journal()
         +events()
     }
     class EmergencyStop {
@@ -3355,6 +3658,30 @@ classDiagram
     class SemanticChangeBatch {
     }
     class _Side {
+    }
+    class RiskSignal {
+        +__post_init__()
+    }
+    Protocol <|-- SemanticRiskEscalator
+    class SemanticRiskEscalator {
+        +assess()
+    }
+    class SemanticRiskLexicon {
+        +load()
+        +extended()
+        +categories()
+        +ends_session()
+        +goal_supports()
+        +is_question()
+        +prose_lines()
+        +label_state()
+    }
+    class SemanticRiskAssessment {
+        +categories()
+    }
+    class SemanticRiskAdapter {
+        +__init__()
+        +assess()
     }
     Exception <|-- _Abort
     class _Abort {
@@ -3655,6 +3982,12 @@ classDiagram
         +__init__()
         +update()
     }
+    class TerminalEvidenceContext {
+        +__post_init__()
+        +is_strong_site()
+        +is_stable()
+        +to_dict()
+    }
     class DiagnosisCase {
         +__post_init__()
     }
@@ -3831,10 +4164,16 @@ classDiagram
     class UiDetectionBatch {
         +to_dict()
     }
+    class UiAdmissionContext {
+    }
     class UiDetectionPipeline {
         +__init__()
         +detect()
         +detect_batch()
+        +_admission_reason()
+        +fingerprint()
+        +_changed_since_reference()
+        +_cells()
         +_run()
         +_skipped()
         +_fuse()
@@ -3890,6 +4229,45 @@ classDiagram
     class UiDetectionImpactEvaluator {
         +__init__()
         +assess()
+    }
+    str <|-- UnknownActionKind
+    Enum <|-- UnknownActionKind
+    class UnknownActionKind {
+    }
+    str <|-- AdmissionVerdict
+    Enum <|-- AdmissionVerdict
+    class AdmissionVerdict {
+    }
+    str <|-- ConstraintStatus
+    Enum <|-- ConstraintStatus
+    class ConstraintStatus {
+    }
+    str <|-- EscalationCapability
+    Enum <|-- EscalationCapability
+    class EscalationCapability {
+    }
+    class ProtectedConstraint {
+        +__post_init__()
+    }
+    class CandidateAssessment {
+        +__post_init__()
+    }
+    class EvidenceOption {
+        +__post_init__()
+    }
+    class UnknownActionBudget {
+        +__post_init__()
+    }
+    class RemainingBudget {
+    }
+    class EscalationRequest {
+    }
+    class UnknownActionContext {
+        +__post_init__()
+    }
+    class UnknownActionDecision {
+        +requires_reverify()
+        +to_planning_outcome()
     }
     str <|-- UnknownnessType
     Enum <|-- UnknownnessType

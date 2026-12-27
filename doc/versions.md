@@ -1,6 +1,58 @@
 ## 2026-12-25 共有captureから新しい有界のFrameWindowを作る収集器を追加（Issue #548）
 
 - `frame_window.py`の`FrameWindowCollector`が、届き済みのFrameを最大5件読み、世代・Action/Scene境界・期限・順序・座標で選んで最大3枚（上限5枚・32MiB）を返す。追加のcaptureと待ちは無く、新しいFrameが無ければ期限内の予備1枚、Producer停止・例外は`UNAVAILABLE`とする。Live経路（`capture_observation`）は未変更で、接続は#550、統合は#549。[設計](design/issue-548-frame-window.md)。
+## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を直した（Issue #1169）
+
+- `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。
+- eng 欠落時の `choco install tesseract --force` をやめ、固定 commit の `eng.traineddata` を SHA256 照合して配置する。欠落時は判定に使った状態を出力する。
+
+## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
+
+- `tools/dependency_inventory.py` が、pyproject・requirements・`core/rust/Cargo.lock`・`native/CMakeLists.txt`・`THIRD_PARTY_NOTICES.md` から、名前・版・scope・出所・Licenseを決定論的なJSONで出す（ネットワーク非接続、標準ライブラリのみ）。Rust直接依存のLicenseは notices と版が一致した時だけ付け、他は `unknown`。試験は `tests/test_dependency_inventory.py`（10件、skipなし）。脆弱性DB照会、SBOM出力、release artifactへの接続、Python側のLicense判定は未実装。[設計](design/issue-267-dependency-audit.md)。
+## 2026-12-25 未知の場面の行動方針（ACT・EXPLORE・OBSERVE_MORE・ABSTAIN・STOP）の純粋な決定関数を追加（Issue #206）
+
+- `unknown_action_policy.py` に、OS安全のhard制限とゲーム内リスクを分けた決定関数 `decide_unknown_action` を追加した。OS安全（Admission・保護制約・Stop・旧世代・target喪失）は候補の拒否やSTOPに使い、ゲーム内の被弾・敗北・不可逆な一手は、Player許可のprofile内かどうかだけで見る。未知性は停止の理由にしない。追加観測は期待改善がコストと待機損を上回り期限内に実行できる時だけ選ぶ。再観測・探索・総時間は有限予算で制限する。実入力・実観測・Orchestrator・Learning markerは未接続で、ACT/EXPLOREは既存のVerifier/Safetyの再通過を要求する印を返すだけ。試験は合成入力のみで、実ゲームでの行動率・目標達成は未確認。[設計](design/issue-206-unknown-action-policy.md)。
+## 2026-12-25 TerminalTextの部分一致だけで成功・失敗を確定しないよう修正（Issue #509）
+
+- OCR行全体が終端語と一致した時だけ終端の候補にし、部分一致（`CLEAR CACHE`、`GAME OVER攻略`、`SUCCESS rate`、`セーブデータをクリア`等）では確定しない。`terminal_context.py`の`TerminalEvidenceContext`（overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が揃った時だけ`terminal`根拠を返す。文脈が無い時は`terminal_candidate`となり、融合では終端として数えない。失敗は独立した状態根拠がある時だけ確定する。本番経路は、観測の`ocr_results`（bbox・confidence・frame_id）と状態差分から文脈を組み立てる。中央の大きな行の成功・失敗語が、状態差分または後続観測で支えられた時だけ終端になる。後続観測を渡す仕組みは未実装。`scene_center`の位置規則は推定で、実ゲームの検証は未実施。p50/p95は合成入力で約0.1〜0.3ms（p95は約2〜4ms）、precisionは未測定。[設計](design/issue-509-terminal-text.md)。
+- 単語単位のOCRは同じ行に結合してから終端語と照合し、同じ文字・位置の重複は1件に数える。標準のTesseract経路も`ocr_results`を作る（PRレビュー指摘への対応）。
+## 2026-12-25 版付きResourceBudgetとAuto・Lightweight・Balanced・Performance Presetの解決契約を追加（Issue #544）
+
+- `resource_budget.py` に、絶対値と割合の両方を持つ版1の `ResourceBudget`、Preset既定値（仮の値・未測定）、hardwareの可否を優先する `resolve_budget`、OS強制・安全の硬い上限への丸め（診断つき）、操作の4段階分類（LIGHT・MODERATE・HEAVY・BLOCKED）、支配的なボトルネック、ヒステリシス、版と検証つきの保存・読込（壊れたファイルは既定値へ戻し上書きしない）を追加した。VRAMが0または不明ならGPU学習は不可になる。既定値は実機で測っていない。#221・#222の実装、#279のProfile Store、Mode admissionと設定UI、実行経路への接続は未実装。[設計](design/issue-544-resource-budget.md)。
+
+## 2026-12-26 不可逆・高リスク操作の判定を多言語・構造化Evidenceにし、判定できないclickをSAFEにしないようにした（Issue #504）
+
+- `semantic_risk.py` を追加し、危険句・曖昧語・安全語を `assets/safety/semantic_risk_lexicon.json`（英日）へ移した。`SafetyEvaluationContext` の `risk_signals` / `expected_effect` と画面のOCR文字も根拠にする。空・未知言語・曖昧語のclickは `SUSPICIOUS` になり、実入力は止まる。従来の英語句の判定は弱めていない。安全語のclickも画面の危険句を調べる（別のボタンの終了表示は、確認の操作や文の目印がない場合だけ除く。削除・課金などのメニュー項目は `safety_vocabulary allow-menu` で利用者が宣言した場合だけ除く）。利用者は `python -m ai_game_player.safety_vocabulary allow` でゲームごとに不明な表示を許可できる（危険分類・曖昧語・BLOCKは解除できない）。`pipeline.py` からのsignal供給、実ゲームでの誤判定率は未実施。[設計](design/issue-504-risk-evidence.md)。
+## 2026-12-26 連続実行の操作間隔をProfileで解決するCadence Policyと、スケジュール待ち・critical pathの計測を追加（Issue #506）
+
+- `action_cadence.py` に、Profile（fixed・turn_based・fast_realtime・auto）から操作間隔を決める純粋な関数 `resolve_loop_interval_ms` を追加した。既定は現行と同じ1000msで、下限100ms・上限60000msの範囲に丸める。auto は計測p95が無ければ1000msへ戻す。
+- `GameSessionController.start_loop` に任意の `profile` を追加した。省略時は従来どおり `interval_ms` をそのまま使う。
+- `GameSessionController` が、予約時刻からの遅れ（スケジュール待ち）と、loop発火から次の予約までの時間（critical path）を有界の窓（200件）に記録し、p50・p95を返す（`cadence_metrics`）。時計は注入できる。
+- GUI と Headless からの Profile 選択・保存は未実装（`app.py` が行数上限を超えているため）。実ゲームでの効果は未確認。設計は `doc/design/issue-506-action-cadence.md`。
+- 試験: `tests/test_action_cadence.py`（決定的な fake clock）と既存の `tests/test_game_session.py` など。
+## 2026-12-25 友達の発言・Player提案・Playerの採否・ホスト制御の版付き型とTTL契約を追加（Issue #536）
+
+- `friend_message.py` に、認証済みの友達の発言（`FriendMessage`）、Playerへの提案（`PlayerGoalOffer`、権限は常に `NONE`）、Playerの採否（`PlayerDisposition`）、ホスト制御（`HostControlIntent`）を追加した。Chat由来の発言からホスト制御は作れず、ゲーム内文字列の出所は拒否する。TTL・文字数・項目数・未処理件数の上限と拒否理由（`FriendMessageError.reason`）を定めた。Goal・TaskQueue・停止機構・Chat入力は変更していない。自然文の解釈、Playerの採否判断（#843）、停止タイミングの実行（#438）は未実装。[設計](design/issue-536-friend-message.md)。
+## 2026-12-25 Session単位のOCR融合Adapterを追加し、LiveObservationServiceで既存のOcrFusionPipelineを同じSessionで使えるようにした（Issue #492）
+
+- `live_ocr_fusion.py` に、融合modeの設定 `LiveOcrFusionConfig` と、Session（`LiveObservationService`の寿命）ごとに1回だけ組み立てる `SessionOcrFusionAdapter` を追加した。融合の計算は既存の `OcrFusionPipeline` をそのまま使う。`LiveObservationService` は `ocr_fusion_config` を `fused` にした時だけ、AnalyzerとAdapterをFrameごとに作り直さず保持し、画面の世代が変わった時に時間履歴をresetし、closeで提供元を1回だけ解放する。未指定・singleの既定の単一OCR経路は変えていない。期限超過は主系の結果だけに戻し、要素の上限超過は信頼度の高い順に切って監査に残す。`OcrFusionPipeline.fuse_results` を公開した。試験は合成のfakeとfixtureだけで、DecisionPipeline.run()までの接続と、保存先への`frame_id`の出現、下流の読み取りも確認した。合成50フレームでは、単一OCRと融合の上位1件の誤りは同じ10/50で、融合の精度改善は確認できなかった。GUI・Headless既定Sessionからの構成、実ゲーム・実OCRでの精度は未実施。[設計](design/issue-492-live-ocr-fusion.md)。
+## 2026-12-26 UIの文字ハッシュ埋め込みをlexicalと宣言し、任意の検索Adapterを追加（Issue #494）
+
+- `HashedTextEmbeddingProvider` のlaneを `semantic` から `lexical` に改めた（旧データは読む時に変換し、形式は変えない）。`embedding_retrieval.py` に既定で無効の `EmbeddingRetrievalAdapter` を追加した。空のcacheを渡すと捨てていた `EmbeddingPipeline` の不具合を直した。Live接続、実機の測定、意味の学習済みモデルは未実装。[設計](design/issue-494-embedding-capability.md)。
+## 2026-12-26 型付きDecision Providerを既存Engineへ接続する参照Adapterを追加（Issue #526）
+
+- `decision_provider_adapter.py`の`DecisionProviderAdapter`を`GamePlayerEngine`の`provider`引数へ渡すと、許可候補だけの要求でProviderを呼び、VerifierとSafetyの境界を通った場合だけ判断が確定する。無効・期限超過・Provider失敗は非操作の保留、候補外は契約エラーにする。確率と応答時間は`journal_result_recorder`でSession Journalへ記録できる。試験は固定値のFakeだけで、実モデル、Registry（#441）、Router（#161）、Background（#162）、設定での選択は未実装。[設計](design/issue-526-provider-wiring.md)。
+
+## 2026-12-25 通常9×9将棋の独立審判（合法手・千日手・持将棋・時計・棋譜の再生）を追加（Issue #737）
+
+- `tools/test_games/referees/shogi_referee.py` に、`python-shogi==1.1.1`を再利用する独立審判を追加した。打ち歩詰めは審判が独立に判定し、反則・時間切れ・投了の負け、通常の千日手の先後交代の指し直し（上限3回で未解決）、連続王手の負け、持将棋の24点法、入玉宣言の未解決、障害の`INFRA_INVALID`、棋譜の再生と署名照合、1行1JSONの別プロセス利用を持つ。日本将棋連盟の公式原文との照合、入玉宣言の条件、GUIとの接続は未実装のため、Issueは開いたままにする。[設計](design/issue-737-shogi-referee.md)。
+## 2026-12-25 整数と有理数を誤差なしで計算する純RustのKernelを追加（Issue #775の最初のスライス）
+
+- `native/math_kernel`に`compute`（`math.compute/v1`）を追加した。四則・整数べき・最小/最大/合計/積・切り詰め・比較・階乗・順列・組合せ・超幾何分布を、bit長（入出力256、途中512）と時間の上限つきで計算する。超過や不正入力は型付きエラーになる。浮動小数点・10進数・統計・行列・判断への接続は未実装。設計は[issue-775](design/issue-775-math-kernel.md)
+## 2026-12-25 WOF準拠の8×8オセロの独立審判（盤面・合法手・反転・pass・終局・棋譜の再検証）の最初のスライスを追加（Issue #736）
+
+- `tools/test_games/referees/othello_referee.py` に、標準ライブラリだけのオセロ審判を追加した。合法手・反転・pass・終局と石数、局面digest、棋譜の書出しと標準初期局面からの再検証、型付きの拒否（`RecordError` のcode）を持つ。初期局面からのperft（深さ1〜5で 4, 12, 56, 244, 1396）を試験で固定した。時計・opening・公開情報の隔離・Match Runner・統計・INFRA_INVALID・protocol JSONは未実装。WOFの原典は未確認で、規則はIssue本文と一般の規則に限る。[設計](design/issue-736-othello-referee.md)。
+
 ## 2026-12-25 有界の型付きTableの検索・集計・期待値・有限遷移DPの最初のスライスを追加（Issue #776）
 
 - `bounded_table.py` に、行・列・セル・集計キー・DP段数・反復数の上限つきの不変Table（`TableSnapshot`、出所と世代と内容hashを持つ）、完全一致検索、線形補間（外挿なし）、キー別集計（欠損は別に数える）、正確な期待値、有限遷移の後ろ向きBellman DPを追加した。数値は `Fraction` で正確に計算し、floatは拒否する。#775（正確算術・Rust Kernel）は未実装のため標準ライブラリだけで閉じた。実行経路への接続、フィルタ・結合・並べ替え・arg演算・キャッシュ・永続化・未知質量の区間演算は未実装。[設計](design/issue-776-tables.md)。
@@ -679,7 +731,34 @@ Key acceptance:
 
 - Champion周辺の更新量を小さく試し、改善で広げ、回帰や無改善で縮める純粋な`challenger_search`を追加した。予算・停止理由・再現できる履歴を持つ。昇格は行わない。Trainer実行・Journal保存・runtime接続は未実装。[設計](design/issue-427-challenger-search.md)。
 
+## 2026-12-25 型付きGoal・Value式DSLの最初のスライス（Issue #762）
+
+- 任意のコードを実行しない型付き式`evaluation_expression`（読込時の型・単位・上限の検査、欠測を0にしない評価）と`config/evaluation_expression_v2.schema.json`を追加した。実行経路・保存・GUIには未接続。区間検査とv1の20 fixture移行は未実装。[設計](design/issue-762-value-dsl.md)。
 ## 2026-12-25 遅延・複数行動の効果をepisodeへ関連付ける最初のスライス（Issue #713）
 
 - `episode_effect_attribution`を追加した。送信済みの行動と観測された効果を、同じ`EpisodeKey`・窓内・上限内で期待の述語IDが一致する行動だけへ関連付ける純粋な関数（`observe_effect`）と、受領記録から行動を作る`record_action`。直前の行動への自動帰属はしない。一致が無ければ`UNKNOWN`、一致が2件以上なら`UNRESOLVED`、矛盾は`CONFLICT`、確信度は`uncalibrated`。
 - 試験は`tests/test_episode_effect_attribution.py`の17件（受入条件の8シナリオを含む）。実行経路・Runtime・学習器へは接続していない。Issueの完了条件（独立ラベルでの精度・CPU・bytes計測、#712への受け渡し、CENSORED）は未実施で、設計書`doc/design/issue-713-outcome.md`の残件に書いた。
+
+## 2026-12-25 EvidencePlanの型付き契約とCheap-first policy（Issue #551）
+
+- `evidence_plan.plan_evidence`を追加した。Vision・Decision・Verifyの需要を、予算（Frame数・判断回数・計算量・追加件数・時間）の中でcheap-firstに1件ずつ選ぶ純粋なpolicy。SafetyのBLOCKは追加を選ばずABSTAINにする。予算切れはABSTAIN・OBSERVE_MORE・STOPに分ける。実行経路（pipeline・perception・safety・ui_recognition）への接続は#552で行う。閾値は既定値で、測定値ではない。[設計](design/issue-551-evidence-plan.md)。
+## 2026-12-25 UIカスケードのカバレッジ対応（Issue #499）
+
+- `UiDetectionPipeline.detect_batch()`の汎用検出の呼出し判定を、高信頼の既知要素が1件あれば省略する旧判定から、説明すべき領域（`required_rois`）・画面世代・説明済み外の輝度変化を見る判定へ変えた。`context`が無い時は汎用検出を呼ぶ（安全側）。判定理由`admission_reason`と画面指紋`fingerprint`を結果に追加した。既知ボタンの横に新規ダイアログがある場合の見逃しを、試験で再現・解消した。[設計](design/issue-499-coverage-cascade.md)。
+- 実運用の`perception_stage.py`は`context`を渡さないため、#493の配線まで汎用検出は常に走る（fake条件で約150ms/フレームの増加）。省略の効果は実ゲーム画面で未確認。
+## 2026-12-26 Tesseract の eng 言語データを確認する（Issue #1166）
+
+- `language-ci.yml` と `windows-long-comparison.yml` の `choco install tesseract` 直後に `tools/ci/ensure_tesseract_eng.ps1` を追加した。eng が無ければ `choco install tesseract --force` を1回だけ行い、それでも無ければ throw する。設計は[issue-1166](design/issue-1166-tesseract-data.md)。
+
+## 2026-12-25 非LLMを含む型付きcandidate Decision Providerの契約と境界検証（Issue #525）
+
+- `decision_provider_contract`を追加した。Providerの能力（種類・入力・判断の種類・速さ・確率と確信度の対応）、要求（許可候補のみ・自由座標なし）、応答（`selected_action_id`を必須、確率・確信度・理由は任意）、境界の検証（候補外ID・古いsnapshot/turn・期限超過・確率の範囲と合計・未知キー）を、拒否コード付きで追加した。応答は既存の`ActionDecision`へ変換し、既存の`DecisionVerifier`を通す。
+- 型は#447 v2・#522の`DecisionResult`と同じ名前（`selected_action_id`・`probability_by_action`）で揃えた。`ActionDecision`・`DecisionVerifier`・pipelineは変更していない。
+- 試験は`tests/test_decision_provider_contract.py`の31件。実行経路（Pipeline・Perception・Safety）への配線は#526の範囲で未実装。
+## 2026-12-25 Outcome由来の手法品質と校正不確実性の増分推定（Issue #540）
+
+- Issue #540: 区分（手法・問題種別・game・scene・risk）ごとの手法品質を、代理指標と遅れて届く実結果から増分に推定する`method_quality`を追加。実結果は同じ`sample_id`の代理指標を置き換え、同じ相関IDの標本は1件として数える。品質・不確実性・件数・代理指標の偏り・自己申告信頼度の差は別欄で出し、自己申告だけでは品質は変わらない。区分数・区分内の標本数・保留・保存の各上限を持ち、追い出しと拒否は件数に残す。実行経路（pipeline・perception_stage・safety_guard）へは接続していない。区分の階層fallback、重みへの反映、Runtime・実プレイ検証は残件。[設計](design/issue-540-method-quality.md)
+## 2026-12-25 SafetyGuardの拒否・許可をSession Journalへ相関付けた（Issue #502）
+
+- `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。
+- 追加I/Oのp50/p95は一時Journalで`check()`を2000回測った1回の参考値。JSONLのみはp50 1.156ms・p95 8.635ms、Journal付きはp50 2.257ms・p95 4.917ms（Windows、ノイズが大きい）。受入条件の一部（Recorder/DecisionTrace側の関連付け、旧JSONLの移行）は未実施。

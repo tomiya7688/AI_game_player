@@ -36,7 +36,7 @@
 | [runtime_evaluation_adapter.py](../../src/ai_game_player/runtime_evaluation_adapter.py) | 前回の実結果を6軸へ投影する | `state_delta` からは `progress` と `resources` だけを投影し、`survival` へはterminal_textの成功・失敗根拠がある時だけ値を入れる（`_actual_vector`）。HP等の変化はsurvivalへ届かない（#671の欠落） |
 | `engine.py`/`pipeline.py` の `complete_execution_observation` | 操作後観測の唯一の入口 | #687 はこの入口にhookを足す。Outcomeを二重に生成しない |
 
-**既知の不具合：** `TerminalTextDetector.detect` は、OCR文字列の部分一致（例：`"CLEAR" in text`）で成功・失敗の根拠を作ります。`DeterministicOutcomeFusion.fuse` は `terminal_success > 0` だけで成功を返します。そのため「CLEAR CACHE」ボタンでも勝利と誤判定し得ます（#509、Open）。
+**#509の修正（2026-12-25）：** `TerminalTextDetector.detect` は、OCR行全体が終端語と一致した時だけ候補にします。文脈（`TerminalEvidenceContext`：overlay役割・ROI・Scene・2フレーム継続または独立した状態根拠・高確信）が強い時だけ `terminal` 根拠にします。文脈が無い時は `terminal_candidate` となり、融合では終端として数えません。詳細は [設計](../design/issue-509-terminal-text.md)。本番経路はまだ文脈を渡さないため、実ゲームでの終端検出は未接続です。
 
 ## 何を受け取り、何を返す？
 

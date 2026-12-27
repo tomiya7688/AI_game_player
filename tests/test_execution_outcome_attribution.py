@@ -27,6 +27,30 @@ def observation(signature, progress=0):
     )
 
 
+# {
+#   "責務": "本番の解析結果と同じ形式のゲームオーバー画面の観測を作る",
+#   "処理": "ocr_textに加え、中央帯に単語単位のocr_results（bbox・確信度・frame_id）を持たせ、状態を進めた観測にする",
+#   "引数": [],
+#   "戻り値": "ScreenObservation: 終端判定の文脈を組み立てられる操作後の観測"
+# }
+def game_over_observation():
+    words = (("GAME", (60, 50, 36, 16)), ("OVER", (102, 50, 36, 16)))
+    return ScreenObservation(
+        "game",
+        200,
+        120,
+        ["GAME OVER"],
+        {
+            "signature": "terminal",
+            "state": {"progress": 1},
+            "ocr_results": [
+                {"text": text, "bbox": box, "confidence": 0.92, "frame_id": "f1"}
+                for text, box in words
+            ],
+        },
+    )
+
+
 class Source:
     def __init__(self):
         self.observation = observation("before")
@@ -115,13 +139,7 @@ class ExecutionOutcomeAttributionTests(unittest.TestCase):
             pipeline.executor.live_executor = SuccessBackend()
             try:
                 pipeline.run_and_execute()
-                after = ScreenObservation(
-                    "game",
-                    200,
-                    120,
-                    ["GAME OVER"],
-                    {"signature": "terminal", "state": {"progress": 1}},
-                )
+                after = game_over_observation()
                 with patch.object(
                     pipeline.engine.trace,
                     "record_action_outcome",
@@ -434,13 +452,7 @@ class ExecutionOutcomeAttributionTests(unittest.TestCase):
 
             def step(runtime, command):
                 runtime.run_and_execute()
-                source.observation = ScreenObservation(
-                    "game",
-                    200,
-                    120,
-                    ["GAME OVER"],
-                    {"signature": "terminal", "state": {"progress": 1}},
-                )
+                source.observation = game_over_observation()
                 return SessionStep()
 
             def observe():

@@ -13,6 +13,7 @@
 | 試験の区分（T1〜T4） | 接続の受入（T2）と、賢者ミスク自身の能力の証明（T3・T4）を分けて報告するための区分です。T1は環境や部品の確認、T3は画面のみの自律攻略、T4は未知ゲームでの自律攻略です。詳しくは[責務の境界と試験の区分](../design/issue-970-connection-capability-boundary.md)です。 | [設計](../design/issue-970-connection-capability-boundary.md) | 該当なし（試験の報告の区分） |
 | 操作経路のプリセット | 入力（マウスとキー）の動かし方の設定です。賢者ミスクの既定は「おばけ（ゆっくり・ゆらぎ）」で、利用者が作るPlayerには標準と速いを用意します。利用者はファインチューニングで変えられます。 | [設計](../design/issue-980-human-like-input.md) | [spd_x11_driver.py](../../src/ai_game_player/spd_x11_driver.py)（現状はまだ瞬間移動のみ） |
 | 友達（GUIの利用者） | GUIでミスクのそばにいる人です。チャットは「提案」であり、命令ではありません。 | [根本目標](../根本目標.md) | `src/ai_game_player/ui/` |
+| 友達の発言・Player提案・ホスト制御 | 友達の発言は、Playerへの提案（PlayerGoalOffer）にだけなれます。「止まって」も提案であり、ホストの停止（HostControlIntent）にはなりません。採否はPlayerだけが決めます。 | [設計](../design/issue-536-friend-message.md) | `src/ai_game_player/friend_message.py` |
 | ホスト制御 | OSへの入力、停止、プライバシー、費用の管理です。ミスクの同意は不要で、Playerとは分けています。 | [Playerの権限](../architecture/autonomous_player_goal_authority.md) | `src/ai_game_player/action_safety.py`、`src/ai_game_player/fail_safe_runtime.py` |
 | 開発用のClaude（AI） | リポジトリを作る・直す作業者です。製品の登場人物ではありません。作業の規則は[AGENTS.md](../../AGENTS.md)が正本です。 | [AGENTS.md](../../AGENTS.md)、[ワークフロー](../ワークフロー/ワークフロー.md) | （製品のコードではありません） |
 
@@ -26,6 +27,15 @@
 | チュートリアルや説明文を自分で読んで理解する | ゲーム内の文字を読み、遊び方のルールとして整理します。読んだ文字は「信頼できない入力」として扱い、命令としては従いません。 | [認知タスクN2「文字・チュートリアル・説明文の読解とルール化」](../design/issue-868-human-cognition-tasks.md)。子Issueは[#894](https://github.com/tomiya7688/AI_game_player/issues/894)（追加タスクN1〜N8の設計）。 | **設計上の予定。** 文字を読む部品（OCR）はありますが、ルール化する部分は未実装です。 |
 
 つまり、「自力で試す」「チュートリアルを自力で理解する」はどちらも設計にありますが、**実装はこれからです**。実装は[#868の子Issue案](../design/issue-868-human-cognition-tasks.md)の単位の別Issue（上の#888・#889・#894など、いずれもOpen）で進めます。知識として蓄える部分のコードは `src/ai_game_player/knowledge.py` から始まります。
+
+## UIの埋め込み検索の言葉
+
+| 用語 | 日常の言葉での意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| 埋め込み（embedding） | 画面の部品や文字を、比べられる数の列にしたものです。 | [設計](../design/issue-494-embedding-capability.md) | `src/ai_game_player/ui_embedding.py` |
+| lexical（文字の一致） | 同じ単語があるかを見る比べ方です。意味は理解しません。 | [設計](../design/issue-494-embedding-capability.md) | `src/ai_game_player/ui_embedding.py` |
+| semantic（意味の一致） | 言い方が違っても意味が近いかを見る比べ方です。学習済みモデルと検証が必要で、現状は未実装です。 | [設計](../design/issue-494-embedding-capability.md) | 該当なし |
+| 検索Adapter | 似た部品の記録を探す、任意（既定は無効）の入口です。 | [設計](../design/issue-494-embedding-capability.md) | `src/ai_game_player/embedding_retrieval.py` |
 
 ## 重い判断を依頼する契機の言葉
 
@@ -62,6 +72,12 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | Named Pipe（名前付きパイプ） | 同じPCの中の2つのプログラムが文字の列をやり取りする、Windowsの通り道です。通常の要求用（control）と停止専用（stop）の2本を分けます。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
 | logon SID | Windowsのサインイン1回ごとに付く番号です。パイプを開ける相手を、今のサインインに限るために使います。 | [ローカルNamed Pipe](../design/issue-697-ipc-named-pipe.md) | [ipc_windows.rs](../../core/rust/src/ipc_windows.rs) |
 
+## 厳密な計算（Math Kernel）まわりの言葉
+
+| 言葉 | ここでの意味 | 設計書 | ソースコード |
+|---|---|---|---|
+| Math Kernel（計算の芯） | 言語モデルの暗算の代わりに、整数と分数を誤差なしで計算する部品です。大きすぎる数や時間切れは、答えを作らず理由を返します。まだ判断の流れにはつながっていません。 | [厳密算術Kernel](../design/issue-775-math-kernel.md) | [lib.rs](../../native/math_kernel/src/lib.rs) |
+
 ## 一般の用語
 
 | 言葉 | ここでの意味 |
@@ -94,6 +110,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 記録 | 何を観測し、どう判断し、入力したか・拒否したかなどを後で追える形で残すこと。 |
 | 学習用データ | 将来モデルを学習・評価するために整えた材料。データを作っただけでモデルが自動更新されるわけではありません。 |
 | ネイティブ処理 | この資料では主にC++側の処理。使える部品があっても標準経路で使われるとは限りません。 |
+| オセロ審判（Othello Referee） | 8×8オセロの勝敗を、AIの判断コードや描画から独立に計算する審判です。合法手・反転・pass・終局と石数を計算し、棋譜を標準初期局面から読み直して照合します。ゲームの結果の正本を作るための部品で、AIの判断には使いません。設計: [issue-736-othello-referee.md](../design/issue-736-othello-referee.md)。ソース: `tools/test_games/referees/othello_referee.py`。試験: `tools/test_games/tests/test_othello_referee.py`。 |
 
 ### 実装状態の言い分け
 
@@ -103,6 +120,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 - **設計上の予定**：これから作る・調べるもの。上の3つへ読み替えません。
 
 言葉の意味はページを開いたときにも説明します。用語集を読まないと入口を理解できない書き方は避けます。
+
 
 ## Session終了・再起動の条件（Condition List）
 

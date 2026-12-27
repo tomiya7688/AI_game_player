@@ -107,10 +107,13 @@ jobs:
         run: |
           python -m pip install -e ".[ocr,browser-validation]" psutil==7.1.0
           if ($LASTEXITCODE -ne 0) { throw "Comparison Python dependencies failed" }
-          choco install tesseract --no-progress --yes
+          # Issue #1169: choco の停止を防ぐため上限時間つきで実行する。超過時は再試行せず失敗させ、自分で非0終了した時だけ1回再試行する。
+          ./tools/ci/invoke_with_timeout.ps1 -Name "choco install tesseract" -FilePath choco -ArgumentList @("install", "tesseract", "--no-progress", "--yes") -TimeoutSec 240 -Retries 1
           if ($LASTEXITCODE -ne 0) { throw "Comparison OCR executable install failed" }
           $ocr = Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"
           if (-not (Test-Path $ocr)) { throw "Comparison OCR executable missing" }
+          ./tools/ci/ensure_tesseract_eng.ps1 -OcrPath $ocr
+          if ($LASTEXITCODE -ne 0) { throw "Comparison OCR eng language data check failed" }
           "TESSERACT_CMD=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           (Split-Path $ocr) | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - uses: actions/download-artifact@v4
