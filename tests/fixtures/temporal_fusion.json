@@ -24,6 +24,17 @@
       {"ref": "2:a", "bbox": [10, 15, 40, 8], "frames": [2], "status": "LOW_CONFIDENCE", "uncertainty": 0.7}
     ]
   },
+  "text_missing_with_overlap": {
+    "mode": "MAJORITY_PRESENCE",
+    "frames": [
+      [["a", [10, 10, 40, 20], 0.9, "ocr", "Start"]],
+      [["a", [10, 10, 40, 20], 0.9, "ocr", null]],
+      [["a", [10, 10, 40, 20], 0.9, "ocr", "Start"]]
+    ],
+    "expected": [
+      {"ref": "3:a", "bbox": [10, 10, 40, 20], "frames": [1, 2, 3], "status": "FUSED", "uncertainty": 0.1}
+    ]
+  },
   "bbox_outlier": {
     "mode": "MEDIAN_GEOMETRY",
     "frames": [

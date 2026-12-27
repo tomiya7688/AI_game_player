@@ -158,6 +158,9 @@ class TemporalElementFusionTest(unittest.TestCase):
     def test_text_missing_is_not_joined_without_overlap(self) -> None:
         self._golden("text_missing_without_overlap")
 
+    def test_text_missing_with_overlap_is_joined(self) -> None:
+        self._golden("text_missing_with_overlap")
+
     def test_bbox_outlier_excluded(self) -> None:
         self._golden("bbox_outlier")
 

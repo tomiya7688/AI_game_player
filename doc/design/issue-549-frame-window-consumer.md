@@ -154,7 +154,7 @@ Issueの完了条件5項目と、Issue本文のGoldensを1対1で対応させま
 | C1 方式をfixtureで再現 | `test_majority_two_of_three`、`test_top_two_confidence`、`test_best_of_burst`、`test_median_geometry_two_disagree_is_unknown`、`test_trimmed_mean`、`test_bbox_outlier_excluded` | `bbox` は期待値の ±1 px。`source_frame_ids`、`uncertainty`、`status`、`outliers` を assert する。 |
 | C2 似たUIで誤対応付けしない | `test_duplicate_buttons_not_merged`、`test_crossing_elements_unknown` | 同名のbuttonが2つのとき、2件として残る。交差して追跡できないものは `UNKNOWN`。 |
 | C3 相関を独立confidenceにしない | `test_correlated_group_counts_once` | 同じ `source` の3票の結果が、群の最大値と一致する。掛け算で増えない。 |
-| C4 negative fixtureと計測 | `test_text_missing_is_not_joined_without_overlap`（noise）、`test_scene_action_target_boundary_rejected`・`test_geometry_mismatch_and_missing_frame_dropped`（stale・世代）、`test_zero_and_overflow_unknown`（error・上限）、`test_bad_geometry_dropped`（error）、`test_fuse_never_reads_pixels` | 理由と件数を assert。画素へのアクセスで失敗する番兵を渡し、tracemalloc のピークが閾値以下であることを確認する。 |
+| C4 negative fixtureと計測 | `test_text_missing_is_not_joined_without_overlap`・`test_text_missing_with_overlap_is_joined`（noise）、`test_scene_action_target_boundary_rejected`・`test_geometry_mismatch_and_missing_frame_dropped`（stale・世代）、`test_zero_and_overflow_unknown`（error・上限）、`test_bad_geometry_dropped`（error）、`test_fuse_never_reads_pixels` | 理由と件数を assert。画素へのアクセスで失敗する番兵を渡し、tracemalloc のピークが閾値以下であることを確認する。 |
 | C4 計測 | `python tests/test_temporal_element_fusion.py --measure`（合否に使わない） | 結果は [検証記録](../verification/issue-549-temporal-fusion.md)。 |
 | C5 Method Fidelity・接続段階 | 試験なし。本書の「#405との対応」と「範囲外・残件」で確認する | 文書検査（`Check-Docs.ps1`）と完了報告で確認する。 |
 
