@@ -142,6 +142,7 @@
 | [`doc/design/issue-540-method-quality.md`](../doc/design/issue-540-method-quality.md) | Issue 540 Outcome由来の手法品質と校正不確実性の増分推定 | 手法（認識・評価・判断の手法）の「判断の質」を、実行中に得られる証拠から増分に推定します。 | #409 | 2026-12-25 |
 | [`doc/design/issue-544-resource-budget.md`](../doc/design/issue-544-resource-budget.md) | Issue 544 版付きResourceBudgetとPreset契約 | 目的は、後続の425（Mode admission・設定UI）が使う型と判定関数を先に固定することです。 | #425 | 2026-12-25 |
 | [`doc/design/issue-548-frame-window.md`](../doc/design/issue-548-frame-window.md) | Issue 548 共有captureから新しい有界のFrameWindowを作る | src/ai_game_player/frame_window.pyのFrameWindowCollectorが、呼び出し元の持つsubscriptionから届き済みのFrameを読みます。 | - | - |
+| [`doc/design/issue-549-frame-window-consumer.md`](../doc/design/issue-549-frame-window-consumer.md) | Issue 549 複数認識EvidenceのElement対応付けと頑健な統合 | 同じ画面を複数Frameで見て、1枚だけの誤検出、一時的な重なり、文字の欠落を減らします。 | #405 | 2026-12-27 |
 | [`doc/design/issue-551-evidence-plan.md`](../doc/design/issue-551-evidence-plan.md) | Issue 551 EvidencePlanの型付き契約とCheap-first Policy | 1つのStepで「追加のFrame」「追加の推論」「optional verifier」「追加の軽量Method」のどれを、どれだけ使うかを決める純粋な契約を追加します。 | #406 | 2026-12-25 |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
@@ -270,6 +271,7 @@
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
 | [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |
 | [`doc/verification/issue-526-adapter-cost.md`](../doc/verification/issue-526-adapter-cost.md) | Decision Provider Adapterの処理時間（526） | 固定値のFakeを使うと、Adapterの1回の判断は、候補256件でも中央値が約0.12ミリ秒、95パーセンタイルが約0.25ミリ秒でした。 | - | - |
+| [`doc/verification/issue-549-temporal-fusion.md`](../doc/verification/issue-549-temporal-fusion.md) | 複数Frameの要素統合（549）の合成ノイズと処理時間 | 合成ノイズでは、単一の最新Frameで取りこぼした要素を288件補い、108件を失いました。 | - | - |
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
 | [`doc/verification/issue-557-input-origin.md`](../doc/verification/issue-557-input-origin.md) | 自己送信入力の印と起源分類の確認（557） | fakeでは、AIが送るF12とESCは自己入力、同じキーの物理入力は停止と分類されました。 | - | - |
