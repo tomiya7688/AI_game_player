@@ -60994,6 +60994,553 @@
       ]
     },
     {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.frame_stream",
+        "ai_game_player.frame_subscriber"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "Counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "threading",
+          "names": [
+            {
+              "alias": null,
+              "name": "Lock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "monotonic"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_stream"
+          ],
+          "module": "ai_game_player.frame_stream",
+          "names": [
+            {
+              "alias": null,
+              "name": "FramePacket"
+            },
+            {
+              "alias": null,
+              "name": "FrameProducerError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_subscriber"
+          ],
+          "module": "ai_game_player.frame_subscriber",
+          "names": [
+            {
+              "alias": null,
+              "name": "FrameSubscriber"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.frame_window",
+      "path": "src/ai_game_player/frame_window.py",
+      "source_location": {
+        "end_line": 330,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FrameWindowStatus",
+          "parameters": [],
+          "qualified_name": "FrameWindowStatus",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 29,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FrameWindowScope",
+          "parameters": [],
+          "qualified_name": "FrameWindowScope",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 60,
+            "start_line": 37
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowScope.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 60,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FrameWindow",
+          "parameters": [],
+          "qualified_name": "FrameWindow",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 77,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FrameWindowCollector",
+          "parameters": [],
+          "qualified_name": "FrameWindowCollector",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 330,
+            "start_line": 84
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Callable[[], float]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector.__init__",
+          "return_annotation": "None",
+          "signature": "(self, clock: Callable[[], float] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 99,
+            "start_line": 91
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "collect",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FrameSubscriber",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "subscriber"
+            },
+            {
+              "annotation": "FrameWindowScope",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "current_scope"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "max_frames"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "max_age_seconds"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector.collect",
+          "return_annotation": "FrameWindow",
+          "signature": "(self, *, subscriber: FrameSubscriber, current_scope: FrameWindowScope, max_frames: int = …, max_age_seconds: float = …) -> FrameWindow",
+          "source_location": {
+            "column": 4,
+            "end_line": 205,
+            "start_line": 108
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "reset",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector.reset",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 224,
+            "start_line": 213
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "close",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector.close",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 238,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_forget",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector._forget",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 249,
+            "start_line": 246
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_rejection",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FramePacket",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "packet"
+            },
+            {
+              "annotation": "FrameWindowScope",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scope"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "max_age_seconds"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector._rejection",
+          "return_annotation": "str | None",
+          "signature": "(self, packet: FramePacket, scope: FrameWindowScope, now: float, max_age_seconds: float) -> str | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_unavailable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FrameWindowScope",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scope"
+            },
+            {
+              "annotation": "Counter[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reasons"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cause"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector._unavailable",
+          "return_annotation": "FrameWindow",
+          "signature": "(self, scope: FrameWindowScope, reasons: Counter[str], cause: str) -> FrameWindow",
+          "source_location": {
+            "column": 4,
+            "end_line": 290,
+            "start_line": 286
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_window",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FrameWindowScope",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scope"
+            },
+            {
+              "annotation": "tuple[FramePacket, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "packets"
+            },
+            {
+              "annotation": "Counter[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reasons"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            }
+          ],
+          "qualified_name": "FrameWindowCollector._window",
+          "return_annotation": "FrameWindow",
+          "signature": "(self, scope: FrameWindowScope, packets: tuple[FramePacket, ...], reasons: Counter[str], now: float) -> FrameWindow",
+          "source_location": {
+            "column": 4,
+            "end_line": 330,
+            "start_line": 298
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [],
       "imports": [
         {
@@ -151901,6 +152448,784 @@
             "column": 0,
             "end_line": 302,
             "start_line": 274
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.candidate_identity",
+        "ai_game_player.frame_stream",
+        "ai_game_player.frame_window",
+        "ai_game_player.models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "Counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "itertools",
+          "names": [
+            {
+              "alias": null,
+              "name": "groupby"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "floor"
+            },
+            {
+              "alias": null,
+              "name": "hypot"
+            },
+            {
+              "alias": null,
+              "name": "isfinite"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "statistics",
+          "names": [
+            {
+              "alias": null,
+              "name": "median"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "iou"
+            },
+            {
+              "alias": null,
+              "name": "valid_bbox"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_stream"
+          ],
+          "module": "ai_game_player.frame_stream",
+          "names": [
+            {
+              "alias": null,
+              "name": "FramePacket"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_window"
+          ],
+          "module": "ai_game_player.frame_window",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_WINDOW_FRAMES"
+            },
+            {
+              "alias": null,
+              "name": "FrameWindow"
+            },
+            {
+              "alias": null,
+              "name": "FrameWindowStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.temporal_element_fusion",
+      "path": "src/ai_game_player/temporal_element_fusion.py",
+      "source_location": {
+        "end_line": 498,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FusionMode",
+          "parameters": [],
+          "qualified_name": "FusionMode",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 39,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ElementStatus",
+          "parameters": [],
+          "qualified_name": "ElementStatus",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 49,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReportStatus",
+          "parameters": [],
+          "qualified_name": "ReportStatus",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FusionPolicy",
+          "parameters": [],
+          "qualified_name": "FusionPolicy",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 92,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FusionPolicy.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 92,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FusedElement",
+          "parameters": [],
+          "qualified_name": "FusedElement",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 112,
+            "start_line": 100
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FusionReport",
+          "parameters": [],
+          "qualified_name": "FusionReport",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 128,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "_Member",
+          "parameters": [],
+          "qualified_name": "_Member",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 139,
+            "start_line": 136
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass"
+          ],
+          "kind": "class",
+          "name": "_Cluster",
+          "parameters": [],
+          "qualified_name": "_Cluster",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 150,
+            "start_line": 147
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TemporalElementFusion",
+          "parameters": [],
+          "qualified_name": "TemporalElementFusion",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 232,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "fuse",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FrameWindow",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_window"
+            },
+            {
+              "annotation": "Mapping[int, tuple[DetectedElement, ...]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elements_by_frame"
+            },
+            {
+              "annotation": "FusionPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "TemporalElementFusion.fuse",
+          "return_annotation": "FusionReport",
+          "signature": "(self, frame_window: FrameWindow, elements_by_frame: Mapping[int, tuple[DetectedElement, ...]], policy: FusionPolicy) -> FusionReport",
+          "source_location": {
+            "column": 4,
+            "end_line": 232,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_layout",
+          "parameters": [
+            {
+              "annotation": "FramePacket",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "packet"
+            }
+          ],
+          "qualified_name": "_layout",
+          "return_annotation": "tuple[object, ...]",
+          "signature": "(packet: FramePacket) -> tuple[object, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 243,
+            "start_line": 241
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_members",
+          "parameters": [
+            {
+              "annotation": "FramePacket",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "packet"
+            },
+            {
+              "annotation": "tuple[DetectedElement, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elements"
+            },
+            {
+              "annotation": "list[tuple[str, str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "dropped"
+            }
+          ],
+          "qualified_name": "_members",
+          "return_annotation": "list[_Member]",
+          "signature": "(packet: FramePacket, elements: tuple[DetectedElement, ...], dropped: list[tuple[str, str]]) -> list[_Member]",
+          "source_location": {
+            "column": 0,
+            "end_line": 274,
+            "start_line": 252
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_candidate_key",
+          "parameters": [
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "right"
+            },
+            {
+              "annotation": "FusionPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "_candidate_key",
+          "return_annotation": "tuple[float, float] | None",
+          "signature": "(left: DetectedElement, right: DetectedElement, policy: FusionPolicy) -> tuple[float, float] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 302,
+            "start_line": 283
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_associate",
+          "parameters": [
+            {
+              "annotation": "list[_Cluster]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "clusters"
+            },
+            {
+              "annotation": "list[_Member]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "members"
+            },
+            {
+              "annotation": "FusionPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "_associate",
+          "return_annotation": "int",
+          "signature": "(clusters: list[_Cluster], members: list[_Member], policy: FusionPolicy) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 349,
+            "start_line": 311
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_geometry",
+          "parameters": [
+            {
+              "annotation": "_Member",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "member"
+            }
+          ],
+          "qualified_name": "_geometry",
+          "return_annotation": "tuple[float, float, float, float]",
+          "signature": "(member: _Member) -> tuple[float, float, float, float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 360,
+            "start_line": 358
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reject_outliers",
+          "parameters": [
+            {
+              "annotation": "list[_Member]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "members"
+            },
+            {
+              "annotation": "FusionPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            }
+          ],
+          "qualified_name": "_reject_outliers",
+          "return_annotation": "tuple[list[_Member], list[tuple[_Member, str]]]",
+          "signature": "(members: list[_Member], policy: FusionPolicy) -> tuple[list[_Member], list[tuple[_Member, str]]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 393,
+            "start_line": 369
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_tolerance",
+          "parameters": [
+            {
+              "annotation": "list[_Member]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "members"
+            }
+          ],
+          "qualified_name": "_tolerance",
+          "return_annotation": "float",
+          "signature": "(members: list[_Member]) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 404,
+            "start_line": 402
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_group_maxima",
+          "parameters": [
+            {
+              "annotation": "list[_Member]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "members"
+            }
+          ],
+          "qualified_name": "_group_maxima",
+          "return_annotation": "list[float]",
+          "signature": "(members: list[_Member]) -> list[float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 418,
+            "start_line": 413
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_combine",
+          "parameters": [
+            {
+              "annotation": "list[_Member]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "members"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frames"
+            },
+            {
+              "annotation": "FusionMode",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            }
+          ],
+          "qualified_name": "_combine",
+          "return_annotation": "tuple[list[float], float]",
+          "signature": "(members: list[_Member], frames: int, mode: FusionMode) -> tuple[list[float], float]",
+          "source_location": {
+            "column": 0,
+            "end_line": 445,
+            "start_line": 427
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fuse",
+          "parameters": [
+            {
+              "annotation": "_Cluster",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cluster"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frames"
+            },
+            {
+              "annotation": "tuple[int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "size"
+            },
+            {
+              "annotation": "FusionPolicy",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "policy"
+            },
+            {
+              "annotation": "list[tuple[str, str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outliers"
+            }
+          ],
+          "qualified_name": "_fuse",
+          "return_annotation": "FusedElement",
+          "signature": "(cluster: _Cluster, frames: int, size: tuple[int, int], policy: FusionPolicy, outliers: list[tuple[str, str]]) -> FusedElement",
+          "source_location": {
+            "column": 0,
+            "end_line": 498,
+            "start_line": 454
           }
         }
       ]
@@ -247084,6 +248409,795 @@
             "column": 4,
             "end_line": 129,
             "start_line": 123
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.frame_stream",
+        "ai_game_player.frame_subscriber",
+        "ai_game_player.frame_window",
+        "ai_game_player.screen_capture"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_stream"
+          ],
+          "module": "ai_game_player.frame_stream",
+          "names": [
+            {
+              "alias": null,
+              "name": "FrameDeliveryMode"
+            },
+            {
+              "alias": null,
+              "name": "FramePacket"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_subscriber"
+          ],
+          "module": "ai_game_player.frame_subscriber",
+          "names": [
+            {
+              "alias": null,
+              "name": "FrameSubscriber"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_window"
+          ],
+          "module": "ai_game_player.frame_window",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_WINDOW_BYTES"
+            },
+            {
+              "alias": null,
+              "name": "FrameWindowCollector"
+            },
+            {
+              "alias": null,
+              "name": "FrameWindowScope"
+            },
+            {
+              "alias": null,
+              "name": "FrameWindowStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_frame_window",
+      "path": "tests/test_frame_window.py",
+      "source_location": {
+        "end_line": 305,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_scope",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "make_scope",
+          "return_annotation": null,
+          "signature": "(**changes)",
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 24
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_packet",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frame_id"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "captured_at"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bgra"
+            }
+          ],
+          "qualified_name": "make_packet",
+          "return_annotation": null,
+          "signature": "(frame_id, captured_at, generation = …, width = …, bgra = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 47,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FrameWindowCollectorTests",
+          "parameters": [],
+          "qualified_name": "FrameWindowCollectorTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 301,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 64,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "new_subscriber",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_pending"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.new_subscriber",
+          "return_annotation": null,
+          "signature": "(self, max_pending = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "collect",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "packets"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "scope"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "options"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.collect",
+          "return_annotation": null,
+          "signature": "(self, *packets, scope = …, **options)",
+          "source_location": {
+            "column": 4,
+            "end_line": 88,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "ids",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "window"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.ids",
+          "return_annotation": null,
+          "signature": "(self, window)",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_returns_newest_three_without_copy",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_returns_newest_three_without_copy",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 117,
+            "start_line": 99
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_age_limit_is_inclusive",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_age_limit_is_inclusive",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_old_generation_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_old_generation_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 133,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_newer_generation_than_scope_is_unavailable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_newer_generation_than_scope_is_unavailable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 140,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scope_switch_never_reuses_retained_frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_scope_switch_never_reuses_retained_frame",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 153,
+            "start_line": 142
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_frames_before_action_boundary_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_frames_before_action_boundary_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 162,
+            "start_line": 155
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_future_duplicate_and_time_rollback_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_future_duplicate_and_time_rollback_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_roi_or_size_change_keeps_only_newest_layout",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_roi_or_size_change_keeps_only_newest_layout",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 181,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_queue_overflow_is_counted_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_queue_overflow_is_counted_once",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 186,
+            "start_line": 183
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_last_single_frame_fallback_expires",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_last_single_frame_fallback_expires",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 196,
+            "start_line": 188
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_frame_yet_is_unavailable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_no_frame_yet_is_unavailable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 201,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_producer_error_and_stop_fail_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_producer_error_and_stop_fail_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 203
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_reset_discards_pending_and_retained_frames",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_reset_discards_pending_and_retained_frames",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 222,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_close_releases_subscription_and_pending",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_close_releases_subscription_and_pending",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 232,
+            "start_line": 224
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_new_subscription_forgets_previous_stream",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_new_subscription_forgets_previous_stream",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 238,
+            "start_line": 234
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_byte_limit_degrades_to_single_or_unavailable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_byte_limit_degrades_to_single_or_unavailable",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 255,
+            "start_line": 240
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_noisy_pixels_are_passed_through_unchanged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_noisy_pixels_are_passed_through_unchanged",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 265,
+            "start_line": 257
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rejects_invalid_arguments",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_rejects_invalid_arguments",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 282,
+            "start_line": 267
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_measures_latency_and_retained_bytes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FrameWindowCollectorTests.test_measures_latency_and_retained_bytes",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 301,
+            "start_line": 284
           }
         }
       ]
@@ -374440,6 +376554,967 @@
             "column": 4,
             "end_line": 178,
             "start_line": 143
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.candidate_identity",
+        "ai_game_player.frame_stream",
+        "ai_game_player.frame_window",
+        "ai_game_player.models",
+        "ai_game_player.screen_capture",
+        "ai_game_player.temporal_element_fusion"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "platform",
+          "names": [
+            {
+              "alias": null,
+              "name": "platform"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "statistics",
+          "names": [
+            {
+              "alias": null,
+              "name": "statistics"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "tracemalloc",
+          "names": [
+            {
+              "alias": null,
+              "name": "tracemalloc"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.candidate_identity"
+          ],
+          "module": "ai_game_player.candidate_identity",
+          "names": [
+            {
+              "alias": null,
+              "name": "iou"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_stream"
+          ],
+          "module": "ai_game_player.frame_stream",
+          "names": [
+            {
+              "alias": null,
+              "name": "FramePacket"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.frame_window"
+          ],
+          "module": "ai_game_player.frame_window",
+          "names": [
+            {
+              "alias": null,
+              "name": "FrameWindow"
+            },
+            {
+              "alias": null,
+              "name": "FrameWindowStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "DetectedElement"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.screen_capture"
+          ],
+          "module": "ai_game_player.screen_capture",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenFrame"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 23,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.temporal_element_fusion"
+          ],
+          "module": "ai_game_player.temporal_element_fusion",
+          "names": [
+            {
+              "alias": null,
+              "name": "FusionMode"
+            },
+            {
+              "alias": null,
+              "name": "FusionPolicy"
+            },
+            {
+              "alias": null,
+              "name": "ReportStatus"
+            },
+            {
+              "alias": null,
+              "name": "TemporalElementFusion"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_temporal_element_fusion",
+      "path": "tests/test_temporal_element_fusion.py",
+      "source_location": {
+        "end_line": 382,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_UntouchablePixels",
+          "parameters": [],
+          "qualified_name": "_UntouchablePixels",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 49,
+            "start_line": 39
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_fail",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            }
+          ],
+          "qualified_name": "_UntouchablePixels._fail",
+          "return_annotation": "None",
+          "signature": "(self, *args: object) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 47,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_element",
+          "parameters": [
+            {
+              "annotation": "list",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "row"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "_element",
+          "return_annotation": "DetectedElement",
+          "signature": "(row: list, **kwargs: object) -> DetectedElement",
+          "source_location": {
+            "column": 0,
+            "end_line": 62,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_window",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "count"
+            },
+            {
+              "annotation": "tuple[int, ...] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "generations"
+            },
+            {
+              "annotation": "tuple[int, ...] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "widths"
+            },
+            {
+              "annotation": "object",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            }
+          ],
+          "qualified_name": "_window",
+          "return_annotation": "FrameWindow",
+          "signature": "(count: int, generations: tuple[int, ...] | None = …, widths: tuple[int, ...] | None = …, pixels: object = …) -> FrameWindow",
+          "source_location": {
+            "column": 0,
+            "end_line": 94,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fuse",
+          "parameters": [
+            {
+              "annotation": "list",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "frames"
+            },
+            {
+              "annotation": "FusionMode",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            }
+          ],
+          "qualified_name": "_fuse",
+          "return_annotation": null,
+          "signature": "(frames: list, mode: FusionMode = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 108,
+            "start_line": 103
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TemporalElementFusionTest",
+          "parameters": [],
+          "qualified_name": "TemporalElementFusionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 289,
+            "start_line": 115
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_golden",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest._golden",
+          "return_annotation": null,
+          "signature": "(self, name: str)",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_majority_two_of_three",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_majority_two_of_three",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 151
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_text_missing_is_not_joined_without_overlap",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_text_missing_is_not_joined_without_overlap",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 160
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_text_missing_with_overlap_is_joined",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_text_missing_with_overlap_is_joined",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 164,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bbox_outlier_excluded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_bbox_outlier_excluded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 167,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_top_two_confidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_top_two_confidence",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 170,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_best_of_burst",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_best_of_burst",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 173,
+            "start_line": 172
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_median_geometry_two_disagree_is_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_median_geometry_two_disagree_is_unknown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 175
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_trimmed_mean",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_trimmed_mean",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 179,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_duplicate_buttons_not_merged",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_duplicate_buttons_not_merged",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 182,
+            "start_line": 181
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_crossing_elements_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_crossing_elements_unknown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 185,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_correlated_group_counts_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_correlated_group_counts_once",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 189,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_type_and_kind_must_match",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_type_and_kind_must_match",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 194,
+            "start_line": 191
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_dangerous_is_kept_even_from_outlier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_dangerous_is_kept_even_from_outlier",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 203,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_action_target_boundary_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_scene_action_target_boundary_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_geometry_mismatch_and_missing_frame_dropped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_geometry_mismatch_and_missing_frame_dropped",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 227,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_single_frame_passes_through",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_single_frame_passes_through",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 233,
+            "start_line": 229
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_zero_and_overflow_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_zero_and_overflow_unknown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 252,
+            "start_line": 235
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_bad_geometry_dropped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_bad_geometry_dropped",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 264,
+            "start_line": 254
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_arguments_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_invalid_arguments_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 273,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fuse_never_reads_pixels",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemporalElementFusionTest.test_fuse_never_reads_pixels",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 289,
+            "start_line": 275
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_ref",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            }
+          ],
+          "qualified_name": "_ref",
+          "return_annotation": "str",
+          "signature": "(element) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 299,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_measure",
+          "parameters": [],
+          "qualified_name": "_measure",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 375,
+            "start_line": 308
           }
         }
       ]
