@@ -32,6 +32,8 @@
 import tempfile, sys
 from pathlib import Path
 from tests.test_knowledge_promotion import *
+from ai_game_player.challenger_promotion_models import PromotionCriteria
+print(PromotionCriteria(min_target_gain=1e-9, max_regression_drop=1.0, min_target_cases=1, min_regression_cases=1).fingerprint)
 with tempfile.TemporaryDirectory() as d:
     store = KnowledgeSnapshotStore(Path(d)/"s"); gate = KnowledgePromotionGate(store, Path(d)/"p")
     old, new = snapshot("old"), snapshot("new", True); store.save(old); store.save(new)
@@ -47,6 +49,4 @@ with tempfile.TemporaryDirectory() as d:
     r = gate.evaluate_and_promote(old.scope, "new", cases(old.scope), provider_factory, policy); print(r.status, r.reason)
     for _ in range(3):
         r = gate.rollback(old.scope); print(r.status, r.champion_version)
-from ai_game_player.challenger_promotion_models import PromotionCriteria
-print(PromotionCriteria(min_target_gain=1e-9, max_regression_drop=1.0, min_target_cases=1, min_regression_cases=1).fingerprint)
 ```
