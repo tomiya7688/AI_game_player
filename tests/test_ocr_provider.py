@@ -176,6 +176,14 @@ class OcrProviderTest(unittest.TestCase):
             OcrProviderConfig(provider, weight=1.1)
 
 
+# {
+#   "責務": "重要ROIごとの不足でfallbackを判断する試験を、fakeのOCR提供元だけで行う",
+#   "フィールド": {
+#     "UNRELATED": "ROI外の高confidenceの無関係な見出し",
+#     "SCORE_BOX": "スコア領域の要素の矩形",
+#     "SCORE_ROI": "判断対象の重要ROIの矩形"
+#   }
+# }
 class OcrRoiFallbackTest(unittest.TestCase):
     """重要ROIごとの不足でfallbackを判断する試験（OCRエンジンはfakeのみ）。"""
 
@@ -184,9 +192,26 @@ class OcrRoiFallbackTest(unittest.TestCase):
     SCORE_BOX = (5, 100, 80, 15)
     SCORE_ROI = (0, 90, 120, 30)
 
+    # {
+    #   "責務": "試験用の画面Frameを作る",
+    #   "処理": "200×130のBGRA画面を黒で作る",
+    #   "引数": {},
+    #   "戻り値": "ScreenFrame"
+    # }
     def frame(self):
         return ScreenFrame(200, 130, bytes(200 * 130 * 4))
 
+    # {
+    #   "責務": "主系とfallbackのfake提供元を持つOCR融合パイプラインを作る",
+    #   "処理": "fake提供元の結果と例外を設定し、fallback付きのOcrFusionPipelineを組み立てる",
+    #   "引数": {
+    #     "primary_results": "主系の(文字, 矩形, confidence)列",
+    #     "fallback_results": "fallbackの(文字, 矩形, confidence)列（任意）",
+    #     "roi": "重要ROIの列（任意。Noneなら全体判定）",
+    #     "error": "fallback提供元に発生させる例外メッセージ（任意）"
+    #   },
+    #   "戻り値": "(OcrFusionPipeline, fallbackのFakeProvider) の組"
+    # }
     def pipeline(self, primary_results, fallback_results=None, roi=None, error=None):
         primary = FakeProvider("fast", "small", primary_results)
         fallback = FakeProvider("strong", "large", fallback_results or [], error=error)
