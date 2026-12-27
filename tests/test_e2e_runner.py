@@ -5,6 +5,10 @@ from pathlib import Path
 
 from ai_game_player.e2e_runner import run_continuous_e2e
 from ai_game_player.loop_guard import LoopGuard
+from ai_game_player.manual_mouse_diagnostics import (
+    MANUAL_MOUSE_MESSAGE,
+    ManualMouseDetected,
+)
 from ai_game_player.models import ActionCandidate, ScreenObservation
 from ai_game_player.no_allowed_candidates_error import NoAllowedCandidatesError
 from ai_game_player.engine import GamePlayerEngine
@@ -268,6 +272,23 @@ class E2ERunnerTest(unittest.TestCase):
                 self.assertFalse(report["success"])
                 self.assertEqual(report["stop_reason"], category)
                 self.assertEqual(probes, [False])
+
+    # {
+    #   "責務": ["test_error_event_keeps_input_diagnostics: 検出時の診断がerrorイベントへ残ることを検証する"],
+    #   "処理": ["診断を持つ例外を2手目で送出し、トレースの内容と分類を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_error_event_keeps_input_diagnostics(self):
+        pipeline = CompletionBoundaryPipeline(
+            ManualMouseDetected({"stage": "move", "delta": [3, 0]})
+        )
+        report, events = self.run_boundary_case(pipeline, lambda: False)
+        self.assertEqual(report["stop_reason"], "execution_failure")
+        self.assertEqual(events[-2]["error"], MANUAL_MOUSE_MESSAGE)
+        self.assertEqual(
+            events[-2]["input_diagnostics"], {"stage": "move", "delta": [3, 0]}
+        )
 
     def test_empty_candidates_require_completion_live_input_and_running_controller(
         self,

@@ -506,6 +506,97 @@ class WindowsInputTest(unittest.TestCase):
         self.assertEqual(ledger.snapshot()["held_keys"], {})
         self.assertEqual(ledger.snapshot()["held_mouse"], {})
 
+    # {
+    #   "責務": ["SlowLedgerStore: 台帳の書込みで共有時計を進め、台帳更新に時間がかかる状況を再現する"],
+    #   "フィールド": ["clock: 共有時計を保持する1要素のlist"]
+    # }
+    class SlowLedgerStore(MemoryLedgerStore):
+        def __init__(self, clock):
+            super().__init__()
+            self.clock = clock
+
+        # {
+        #   "責務": ["write: 台帳の保存前に共有時計を200ms進めてから保存する"],
+        #   "処理": ["clockの先頭要素へ0.2を加え、親クラスのwriteで値を保存する"],
+        #   "引数": ["value: 保存する台帳の辞書"],
+        #   "戻り値": []
+        # }
+        def write(self, value):
+            self.clock[0] += 0.2
+            super().write(value)
+
+    # {
+    #   "責務": ["_make_slow_mouse_executor: 台帳更新が時計を進めるexecutorを作る"],
+    #   "処理": ["共有時計を100.0から始め、executorの時刻をその時計へ結びつける"],
+    #   "引数": ["なし"],
+    #   "戻り値": ["tuple: (executor, 共有時計のlist, fake user32)"]
+    # }
+    def _make_slow_mouse_executor(self):
+        clock = [100.0]
+        ledger = InputLedger(
+            Path("unused-input-ledger.json"),
+            store=self.SlowLedgerStore(clock),
+            clock=lambda: clock[0],
+        )
+        executor = WindowsInputExecutor(input_ledger=ledger)
+        executor._now = lambda: clock[0]
+        return executor, clock, FakeUser32()
+
+    def test_release_click_records_send_time_before_ledger_update(self):
+        executor, clock, user32 = self._make_slow_mouse_executor()
+        with patch.object(
+            ctypes, "windll", SimpleNamespace(user32=user32), create=True
+        ):
+            executor._mouse_down("left")
+            clock[0] = 105.0  # OSへ解放を送る時刻。台帳更新で200ms進む。
+            with patch.object(windows_input.os, "name", "nt"):
+                executor._release_click()
+
+        self.assertEqual(user32.mouse_events[-1], (0x0004, 0, 0))
+        self.assertEqual(executor._cursor_sends.button_at, 105.0)
+        self.assertAlmostEqual(clock[0], 105.2)
+
+    def test_release_all_records_send_time_before_ledger_update(self):
+        executor, clock, user32 = self._make_slow_mouse_executor()
+        with patch.object(
+            ctypes, "windll", SimpleNamespace(user32=user32), create=True
+        ):
+            executor._mouse_down("left")
+            clock[0] = 105.0
+            with patch.object(windows_input.os, "name", "nt"):
+                executor.release_all()
+
+        self.assertEqual(user32.mouse_events[-1], (0x0004, 0, 0))
+        self.assertEqual(executor._cursor_sends.button_at, 105.0)
+
+    def test_release_without_held_button_keeps_previous_send_time(self):
+        executor, clock, user32 = self._make_slow_mouse_executor()
+        executor._cursor_sends.button_at = 42.0
+        with patch.object(
+            ctypes, "windll", SimpleNamespace(user32=user32), create=True
+        ):
+            with patch.object(windows_input.os, "name", "nt"):
+                executor._release_click()
+                executor.release_all()
+
+        self.assertEqual(user32.mouse_events, [])
+        self.assertEqual(executor._cursor_sends.button_at, 42.0)
+
+    def test_failed_mouse_release_keeps_previous_send_time(self):
+        executor, clock, user32 = self._make_slow_mouse_executor()
+        executor._cursor_sends.button_at = 42.0
+        with patch.object(
+            ctypes, "windll", SimpleNamespace(user32=user32), create=True
+        ):
+            executor._mouse_down("left")
+            user32.failed_mouse_flags.add(0x0004)
+            with patch.object(windows_input.os, "name", "nt"):
+                with self.assertRaises(RuntimeError):
+                    executor._release_click()
+
+        self.assertEqual(executor._cursor_sends.button_at, 42.0)
+        self.assertEqual(executor._held_mouse, {"left"})
+
     def test_failed_window_messages_leave_no_held_state_or_ledger_entry(self):
         user32 = FakeUser32()
         ledger = InputLedger(

@@ -22,6 +22,12 @@ from ai_game_player.input_motion_profile import (
     expand_action,
 )
 from ai_game_player.key_timing import KeyPlan, KeyTimingProfile, plan_key_action
+from ai_game_player.manual_mouse_diagnostics import (
+    CursorSendRecord,
+    ManualMouseDetected,
+    build_diagnostics,
+    try_read_cursor,
+)
 from ai_game_player.models import ActionCandidate
 from ai_game_player.windows_abi import configure_user32_prototypes
 
@@ -124,6 +130,7 @@ class WindowsInputExecutor:
         self._sleep = sleep
         self._last_key_release_at: float | None = None
         self.last_key_trace: list[tuple[str, int, float]] = []
+        self._cursor_sends = CursorSendRecord()
         self.input_dispatch_started = False
         self.input_dispatch_started_at_ns: int | None = None
         self._held_keys: set[int] = set()
@@ -351,6 +358,10 @@ class WindowsInputExecutor:
             foreground = int(user32.GetForegroundWindow() or 0)
             x, y = x + rect[0], y + rect[1]
         start = self._read_cursor(user32)
+        # 直前のクリックのボタン送信時刻は、次のクリックの診断へ引き継ぐ。
+        button_at = self._cursor_sends.button_at
+        self._cursor_sends = CursorSendRecord()
+        self._cursor_sends.button_at = button_at
         # 対象の矩形も x・y と同じ座標系へ移す（Fitts則の有効幅は矩形から求めるため）。
         bbox = candidate.bbox
         if bbox is not None and self.window_handle is not None:
@@ -372,7 +383,7 @@ class WindowsInputExecutor:
         #   "エラー": ["RuntimeError: いずれかが一致しない"]
         # }
         def verify_click() -> None:
-            self._verify_unchanged(user32, rect, foreground, (x, y))
+            self._verify_unchanged(user32, rect, foreground, (x, y), "pre_click")
             if self.window_handle is not None:
                 hit = user32.WindowFromPoint(wintypes.POINT(x, y))
                 root = user32.GetAncestor(hit, _GA_ROOT) if hit else None
@@ -395,6 +406,7 @@ class WindowsInputExecutor:
                         self.motion_profile.mouse.click_down_seconds
                     )
                 finally:
+                    # 送信時刻は _mouse_up が送信成功の直後に記録する。
                     self._release_click()
 
     # {
@@ -428,9 +440,11 @@ class WindowsInputExecutor:
         completed = False
         origin = self._now()
         try:
-            for offset, point in trajectory_points(step, bounds):
+            points = trajectory_points(step, bounds)
+            self._cursor_sends.planned_count = len(points)
+            for offset, point in points:
                 self._interruptible_sleep(max(0.0, origin + offset - self._now()))
-                self._verify_unchanged(user32, rect, foreground, last)
+                self._verify_unchanged(user32, rect, foreground, last, "move")
                 notify(point, True)
                 self._admit_input()
                 self._mark_dispatch_started()
@@ -439,6 +453,10 @@ class WindowsInputExecutor:
                         "SetCursorPos に失敗したためクリックを送信しませんでした。"
                         "対象ウィンドウが有効か確認し、必要ならウィンドウを再選択してから再試行してください。"
                     )
+                # 直後の読み値は診断用。判定は次の点の前の照合が行う。
+                self._cursor_sends.record(
+                    last, point, self._now(), try_read_cursor(user32)
+                )
                 last = sent = point
             completed = True
         finally:
@@ -447,7 +465,7 @@ class WindowsInputExecutor:
     # {
     #   "責務": ["_verify_unchanged: 対象ウィンドウとカーソルが移動開始時の想定どおりかを確認する"],
     #   "処理": ["HWNDとPID、矩形、前面ウィンドウを照合し、カーソルが直前の位置にあるかを確認する"],
-    #   "引数": ["user32: user32, rect: 開始時の矩形, foreground: 開始時の前面ウィンドウ, expected: カーソルがあるべき画面座標"],
+    #   "引数": ["user32: user32, rect: 開始時の矩形, foreground: 開始時の前面ウィンドウ, expected: カーソルがあるべき画面座標, stage: 診断に残す段階（moveまたはpre_click）"],
     #   "戻り値": [],
     #   "エラー": ["RuntimeError: 対象の喪失・移動・前面の変化・手動のカーソル移動"]
     # }
@@ -457,6 +475,7 @@ class WindowsInputExecutor:
         rect: tuple[int, int, int, int] | None,
         foreground: int,
         expected: tuple[int, int],
+        stage: str,
     ) -> None:
         if self.window_handle is not None:
             if self.window_process_id is not None:
@@ -469,9 +488,18 @@ class WindowsInputExecutor:
                 raise RuntimeError(
                     "前面ウィンドウが変わったためクリックを送信しませんでした。"
                 )
-        if not cursor_matches(self._read_cursor(user32), expected):
-            raise RuntimeError(
-                "手動のマウス操作を検出したためクリックを送信しませんでした。"
+        actual = self._read_cursor(user32)
+        if not cursor_matches(actual, expected):
+            raise ManualMouseDetected(
+                build_diagnostics(
+                    user32,
+                    self._cursor_sends,
+                    stage=stage,
+                    expected=expected,
+                    actual=actual,
+                    rect=rect,
+                    now=self._now(),
+                )
             )
 
     # {
@@ -758,7 +786,7 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": "選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す",
-    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する。それ以外は自己入力の印を付けて送る",
+    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する。それ以外は自己入力の印を付けて送る。送信成功の直後に送信時刻を記録し、台帳更新はその後に行う",
     #   "引数": [
     #     "button: held状態に記録した解放対象のマウスボタン名",
     #     "record: 解放後に台帳記録を消すか"
@@ -782,6 +810,8 @@ class WindowsInputExecutor:
                     0x0004, 0, 0, 0, SELF_INPUT_MARKER
                 )
             released = True
+            # 送信成功の直後・台帳更新より前に時刻を残す。台帳の待ちを送信時刻に含めないため。
+            self._cursor_sends.button_at = self._now()
         finally:
             if released:
                 self._held_mouse.discard(button)

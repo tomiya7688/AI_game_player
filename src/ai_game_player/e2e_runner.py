@@ -258,15 +258,16 @@ def run_continuous_e2e(
                 time.sleep(step_delay_seconds)
         except Exception as exc:
             category = _classify_error(exc)
-            append_e2e_event(
-                log_path,
-                {
-                    "event": "error",
-                    "step": step_index,
-                    "error": str(exc),
-                    "category": category,
-                },
-            )
+            event = {
+                "event": "error",
+                "step": step_index,
+                "error": str(exc),
+                "category": category,
+            }
+            diagnostics = getattr(exc, "input_diagnostics", None)
+            if isinstance(diagnostics, dict):
+                event["input_diagnostics"] = diagnostics
+            append_e2e_event(log_path, event)
             return _finish(
                 log_path, False, completed_steps, started, category, live_verified
             )
