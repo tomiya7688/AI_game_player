@@ -196,6 +196,10 @@ def valid_bbox() -> tuple[float, float, float, float]:
     return (0.1, 0.1, 0.2, 0.2)
 
 
+# {
+#   "責務": "InferenceTask v2の要求・結果・束縛の試験をまとめる",
+#   "フィールド": {"値": "unittest.TestCaseの試験メソッドと補助メソッド"}
+# }
 class InferenceTaskV2Test(unittest.TestCase):
     # {
     #   "責務": "コードの拒否理由が期待どおりかを確かめる",
