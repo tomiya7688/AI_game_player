@@ -1,3 +1,6 @@
+## 2026-12-27 ローカルモデルのlifecycle（常駐・退避・warm）の設計を追加（Issue #873）
+
+- 常駐を1つの調停者が決め、#872の台帳で予約し、停止を確認してから解放する設計を追加した。loadを待つ呼出しはQueueで待ち、deadline超過は降格する。設計のみで、コードは変更していない。[設計](design/issue-873-local-model-lifecycle.md)。
 ## 2026-12-27 類似Experienceのprototype圧縮を追加（Issue #799）
 
 - `experience_compaction.py`に、普通の成功の近似重複をscopeごとに有界・決定論的にまとめ、medoidの代表と分布を持つprototypeとmanifestを作る`compact_experiences`を追加した。失敗・不一致・回帰参照・希少・保護対象は原本を保持する。原本は削除せず、`publish_compaction`がmanifestをatomicに公開した後にだけ削除候補を返す。`rollback_compaction`で直前の版へ戻せる。保存層・削除実行・#37/#173の評価への接続、増分再圧縮、閾値の実測調整は未実装。[設計](design/issue-799-experience-compaction.md)、[検証](verification/issue-799-experience-compaction.md)。

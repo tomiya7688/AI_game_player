@@ -151,7 +151,7 @@ sequenceDiagram
 
 軽量適応の更新ごとの判定は、今の`LightResourceSample`を使い続けます。
 利用可能RAMは、台帳の残量に軽量適応自身の予約分を足して作り、`set_resources`へ渡します。
-常駐モデルの予約とload/unloadは、#873が同じ台帳を使って扱います。
+常駐モデルの予約とload/unloadは、[#873](issue-873-local-model-lifecycle.md)が同じ台帳を使って扱います。
 
 ## 予算と上限
 
