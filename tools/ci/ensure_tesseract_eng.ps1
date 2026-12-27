@@ -12,7 +12,7 @@
 #                       あれば SHA256 を照合して使い、無い・不一致なら取得し直す。取得・検証できた時だけ書く。
 #
 # 取得の上限:
-#   curl は --retry 3 --retry-delay 5 --retry-max-time (2 x DownloadTimeoutSec) で再試行する（503 等の一時障害）。
+#   curl は --retry 3 --retry-delay 5 --retry-max-time (2 x DownloadTimeoutSec) --retry-all-errors で再試行する（503 等の一時障害と途中切断）。
 #   外側のラッパーは 4 x DownloadTimeoutSec + 30 秒で打ち切り、ラッパー自体の再試行は行わない（試行の二重化を防ぐ）。
 #
 # 終了コード:
@@ -112,7 +112,8 @@ try {
         $runner = Join-Path $PSScriptRoot "invoke_with_timeout.ps1"
         # curl の --retry は 503 等の一時障害だけを対象に、回数と総時間を上限で止める。
         $retryMaxSec = 2 * $DownloadTimeoutSec
-        $curlArguments = @("--fail", "--location", "--silent", "--show-error", "--max-time", "$DownloadTimeoutSec", "--retry", "3", "--retry-delay", "5", "--retry-max-time", "$retryMaxSec", "--output", $download, $EngUrl)
+        # --retry-all-errors は途中切断(終了コード18)も再試行対象にする。curl は再試行時に出力を作り直すため、部分ファイルへの追記は起きない（試験で確認）。
+        $curlArguments = @("--fail", "--location", "--silent", "--show-error", "--max-time", "$DownloadTimeoutSec", "--retry", "3", "--retry-delay", "5", "--retry-max-time", "$retryMaxSec", "--retry-all-errors", "--output", $download, $EngUrl)
         # curl 自身が再試行するため、ラッパーの再試行は 0 にする（合計の上限を読めるように）。
         & $runner -Name "eng.traineddata の取得" -FilePath curl -ArgumentList $curlArguments -TimeoutSec (4 * $DownloadTimeoutSec + 30) -Retries 0
         if ($LASTEXITCODE -ne 0) {
@@ -123,7 +124,11 @@ try {
             throw "取得した eng.traineddata の SHA256 が一致しないため配置しません（期待 $EngSha256、実際 $actual）。"
         }
         if ($CachePath) {
-            New-Item -ItemType Directory -Path (Split-Path -Parent $CachePath) -Force | Out-Null
+            # ファイル名だけの指定では親が空になるため、親がある時だけ作成する（空の -Path で New-Item が失敗するのを防ぐ）。
+            $cacheDirectory = Split-Path -Parent $CachePath
+            if ($cacheDirectory) {
+                New-Item -ItemType Directory -Path $cacheDirectory -Force | Out-Null
+            }
             Copy-Item -LiteralPath $download -Destination $CachePath -Force
         }
     }
