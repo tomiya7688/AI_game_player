@@ -64,6 +64,13 @@ FIELD_RULES: dict[str, str] = {
     "decision_context/evaluation_projection/**": "model_output",
 }
 
+# 分類規則の途中に現れるpath（rootを含む）。空のdict・listはここか分類できるpathだけ送る
+KNOWN_CONTAINERS = frozenset(
+    tuple(rule.removesuffix("/**").split("/"))[:length]
+    for rule in FIELD_RULES
+    for length in range(len(rule.removesuffix("/**").split("/")))
+)
+
 
 # {
 #   "責務": "endpointがこのPCの外を指すかを判定する",
@@ -129,7 +136,7 @@ def _strip(value: object, path: tuple[str, ...]) -> tuple[object, set[str]]:
 
 # {
 #   "責務": "実payloadに含まれる区分を集める",
-#   "処理": ["末端の値ごとに分類する", "空のdict・listはdataを運ばないので区分に数えない"],
+#   "処理": ["末端の値ごとに分類する", "空のdict・listは区分に数えないが、分類できず規則の途中でもないpathなら未分類にする（field名自体が送られるため）"],
 #   "引数": {"value": "JSONから読み戻した値", "path": "ここまでのfield名"},
 #   "戻り値": {"classes": "含まれる区分ID", "unclassified": "分類規則が無いfieldがあればTrue"}
 # }
@@ -143,7 +150,11 @@ def _payload_classes(
             else [(path + ("[]",), child) for child in value]
         )
         classes: set[str] = set()
-        unclassified = False
+        unclassified = (
+            not children
+            and path not in KNOWN_CONTAINERS
+            and classify_path(path) is None
+        )
         for child_path, child in children:
             found, unknown = _payload_classes(child, child_path)
             classes |= found

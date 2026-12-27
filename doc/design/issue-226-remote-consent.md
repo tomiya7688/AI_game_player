@@ -44,6 +44,7 @@ flowchart TD
 ```
 
 - manifestはdata inventoryの `transmitters` です。区分はProviderの申告ではなく、実payloadの全fieldを `remote_transmission.FIELD_RULES` で分類して決めます。
+- 空のdict・listは区分に数えません。ただし、分類できず分類規則の途中でもないfieldは、空でも拒否します（field名が送られるためです）。
 - 認証情報は、禁止field名と、endpointのuserinfo・queryで拒否します。OCR文字列の中身の秘密は検出しません（非対象のredaction）。
 - 知識の抜粋（停止候補の抜粋を含む）は `knowledge`（`remote: never`）のため、外部宛てからは常に除きます。
 - 再試行は、同じ `snapshot_id` と宛先で最初に許可した区分を超えると拒否します（記憶は上限256件、プロセス内）。
@@ -58,7 +59,7 @@ flowchart TD
 
 ## 試験
 
-`tests/test_remote_transmission.py`（既定拒否、宛先・区分ごとの同意、knowledge除去、認証情報、未分類、再試行、auto、道具）、`tests/test_judge_fallback.py`、`tests/test_provider_wire_data_classes.py`。実ネットワークは使いません。
+`tests/test_remote_transmission.py`（既定拒否、宛先・区分ごとの同意、knowledge除去、認証情報、未分類、空の項目、LAN・private address宛て、再試行、auto、道具）、`tests/test_judge_fallback.py`、`tests/test_provider_wire_data_classes.py`。実ネットワークは使いません。
 
 ## 残件
 

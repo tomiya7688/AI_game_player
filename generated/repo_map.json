@@ -119820,7 +119820,7 @@
       "module": "ai_game_player.remote_transmission",
       "path": "src/ai_game_player/remote_transmission.py",
       "source_location": {
-        "end_line": 373,
+        "end_line": 384,
         "start_line": 1
       },
       "symbols": [
@@ -119843,8 +119843,8 @@
           "signature": "(endpoint: str) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 81,
-            "start_line": 74
+            "end_line": 88,
+            "start_line": 81
           }
         },
         {
@@ -119866,8 +119866,8 @@
           "signature": "(path: tuple[str, ...]) -> str | None",
           "source_location": {
             "column": 0,
-            "end_line": 98,
-            "start_line": 90
+            "end_line": 105,
+            "start_line": 97
           }
         },
         {
@@ -119895,8 +119895,8 @@
           "signature": "(value: object, path: tuple[str, ...]) -> tuple[object, set[str]]",
           "source_location": {
             "column": 0,
-            "end_line": 127,
-            "start_line": 107
+            "end_line": 134,
+            "start_line": 114
           }
         },
         {
@@ -119924,8 +119924,8 @@
           "signature": "(value: object, path: tuple[str, ...] = …) -> tuple[set[str], bool]",
           "source_location": {
             "column": 0,
-            "end_line": 155,
-            "start_line": 136
+            "end_line": 166,
+            "start_line": 143
           }
         },
         {
@@ -119946,8 +119946,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 185,
-            "start_line": 162
+            "end_line": 196,
+            "start_line": 173
           }
         },
         {
@@ -119987,8 +119987,8 @@
           "signature": "(self, reason: str, destination: str, data_classes: tuple[str, ...] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 185,
-            "start_line": 169
+            "end_line": 196,
+            "start_line": 180
           }
         },
         {
@@ -120010,8 +120010,8 @@
           "signature": "(event: dict[str, object]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 196,
-            "start_line": 194
+            "end_line": 207,
+            "start_line": 205
           }
         },
         {
@@ -120030,8 +120030,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 357,
-            "start_line": 209
+            "end_line": 368,
+            "start_line": 220
           }
         },
         {
@@ -120071,8 +120071,8 @@
           "signature": "(self, consent: ConsentStore | None = …, inventory: DataInventory | None = …, audit: Callable[[dict[str, object]], None] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 216
+            "end_line": 237,
+            "start_line": 227
           }
         },
         {
@@ -120118,8 +120118,8 @@
           "signature": "(self, site: str, endpoint: str, payload: dict[str, object], request_key: str | None = …) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 267,
-            "start_line": 235
+            "end_line": 278,
+            "start_line": 246
           }
         },
         {
@@ -120159,8 +120159,8 @@
           "signature": "(self, site: str, destination: str, wire: dict[str, object]) -> frozenset[str]",
           "source_location": {
             "column": 4,
-            "end_line": 306,
-            "start_line": 275
+            "end_line": 317,
+            "start_line": 286
           }
         },
         {
@@ -120200,8 +120200,8 @@
           "signature": "(self, destination: str, request_key: str, required: frozenset[str]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 328,
-            "start_line": 314
+            "end_line": 339,
+            "start_line": 325
           }
         },
         {
@@ -120253,8 +120253,8 @@
           "signature": "(self, site: str, destination: str, data_classes: tuple[str, ...], removed: set[str], reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 357,
-            "start_line": 336
+            "end_line": 368,
+            "start_line": 347
           }
         },
         {
@@ -120269,8 +120269,8 @@
           "signature": "() -> RemoteTransmissionGate",
           "source_location": {
             "column": 0,
-            "end_line": 373,
-            "start_line": 369
+            "end_line": 384,
+            "start_line": 380
           }
         }
       ]
@@ -344063,7 +344063,7 @@
       "module": "tests.test_remote_transmission",
       "path": "tests/test_remote_transmission.py",
       "source_location": {
-        "end_line": 215,
+        "end_line": 278,
         "start_line": 1
       },
       "symbols": [
@@ -344215,7 +344215,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 211,
+            "end_line": 274,
             "start_line": 83
           }
         },
@@ -344389,8 +344389,54 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 152,
+            "end_line": 156,
             "start_line": 148
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_lan_addresses_need_consent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_lan_addresses_need_consent",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 182,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_empty_containers_fail_closed_only_when_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteTransmissionTest.test_empty_containers_fail_closed_only_when_unknown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 190
           }
         },
         {
@@ -344412,8 +344458,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 161,
-            "start_line": 154
+            "end_line": 224,
+            "start_line": 217
           }
         },
         {
@@ -344435,8 +344481,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 174,
-            "start_line": 163
+            "end_line": 237,
+            "start_line": 226
           }
         },
         {
@@ -344458,8 +344504,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 177,
-            "start_line": 176
+            "end_line": 240,
+            "start_line": 239
           }
         },
         {
@@ -344481,8 +344527,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 188,
-            "start_line": 179
+            "end_line": 251,
+            "start_line": 242
           }
         },
         {
@@ -344504,8 +344550,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 190
+            "end_line": 259,
+            "start_line": 253
           }
         },
         {
@@ -344527,8 +344573,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 200,
-            "start_line": 198
+            "end_line": 263,
+            "start_line": 261
           }
         },
         {
@@ -344550,8 +344596,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 202
+            "end_line": 274,
+            "start_line": 265
           }
         }
       ]

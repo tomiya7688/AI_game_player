@@ -147,9 +147,72 @@ class RemoteTransmissionTest(unittest.TestCase):
 
     def test_loopback_is_unchanged(self) -> None:
         payload = {"anything": 1}
-        for endpoint in ("http://127.0.0.1:11434", "http://localhost:1"):
+        for endpoint in (
+            "http://127.0.0.1:11434",
+            "http://localhost:1",
+            "http://[::1]:11434",
+        ):
             self.assertIs(payload, self.gate({}).authorize(SITE, endpoint, payload))
         self.assertTrue(is_remote_endpoint("http://192.168.0.2:11434"))
+
+    # {
+    #   "責務": "LAN・private addressも端末外として、同意が無ければ送らないことを確かめる",
+    #   "処理": ["別の宛先だけの同意で拒否される", "urlopenが呼ばれない", "そのaddressの同意があれば通る"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_lan_addresses_need_consent(self) -> None:
+        payload = {"observation": {"screen_id": "a"}}
+        gate = self.gate(grants())
+        for endpoint in (
+            "http://192.168.0.2:11434",
+            "http://10.0.0.5:11434",
+            "http://172.16.0.1:11434",
+            "http://169.254.1.1:11434",
+            "http://[fd00::1]:11434",
+        ):
+            with self.subTest(endpoint=endpoint):
+                self.denied(gate, payload, "consent_missing", endpoint)
+                provider = OllamaProvider("m", endpoint, gate=gate)
+                with patch("ai_game_player.provider.urlopen") as urlopen:
+                    with self.assertRaises(RemoteTransmissionDenied):
+                        provider.choose_context(self.context)
+                urlopen.assert_not_called()
+        allowed = self.gate(grants(destination="192.168.0.2"))
+        allowed.authorize(SITE, "http://192.168.0.2:11434", payload)
+
+    # {
+    #   "責務": "空のdict・listでも未登録のfieldは拒否し、正規の空の項目は通すことを確かめる",
+    #   "処理": ["未登録の空コンテナを拒否する", "登録済みと規則の途中の空コンテナを通す", "前画面なしの状態評価が送れる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_empty_containers_fail_closed_only_when_unknown(self) -> None:
+        gate = self.gate(grants())
+        for payload in (
+            {"raw_frame": {}},
+            {"raw_frame": []},
+            {"observation": {"unknown": []}},
+        ):
+            with self.subTest(payload=payload):
+                self.denied(gate, payload, "unclassified_field")
+        gate.authorize(
+            SITE,
+            REMOTE,
+            {
+                "previous": {},
+                "observation": {"screen_id": "a", "features": {}, "ocr_text": []},
+                "decision_context": {"candidates": [], "recent_history": []},
+            },
+        )
+        provider = OllamaProvider("m", REMOTE, gate=gate)
+        with patch("ai_game_player.provider.urlopen", return_value=_Response()) as sent:
+            try:
+                provider.assess_outcome(ScreenObservation("s", 1, 1, [], {}))
+            except (RuntimeError, ValueError) as error:
+                # 固定応答は判断用なので解析は失敗してよい。関門の拒否は許さない
+                self.assertNotIsInstance(error, RemoteTransmissionDenied)
+        sent.assert_called_once()
 
     def test_consent_is_per_class_and_destination(self) -> None:
         payload = {"decision_context": {"state": {"visible_text": ["a"]}}}
