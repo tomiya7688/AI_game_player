@@ -2,6 +2,16 @@
 
 - `pending_friend_message.py`に、認証済みの友達の発言（`FriendMessage`）を保留し、次の呼び出しで1回だけ届ける`PendingFriendMessageQueue`を追加した。受信は保留に加えるだけで、文字列を解析せず、Goal・TaskQueueを変えない。届けた項目は出所`FRIEND_CHAT`・権限`NONE`の固定値で、観測文字列とは別の項目として扱う。期限切れ・セッション変更・場面変更・停止中の発言は届けず、理由（`DropReason`）つきで返す。上限は保留16件、1回の届け数8件、届け済みIDの再投入拒否は直近64件。緊急停止はこの経路を通らない。
 - 試験は`tests/test_pending_friend_message.py`の15件（決定論的・fake時刻）。Provider呼び出し（pipeline）への配線は未実装で、残件。[設計](design/issue-584-pending-friend-message.md)。
+## 2026-12-27 OCR fallbackを全体の最大confidenceではなく重要ROIごとの不足で判断できるようにした（Issue #500）
+
+- `OcrFusionPipeline` に任意の `roi_requirements`（`OcrRoiRequirement`: ROI・種別 text/numeric・期待文字列）を追加した。ROIを指定すると、ROIごとに閾値以上で条件を満たす要素があるかで fallback を判断する。無関係な高confidence文字があっても、重要ROIが不足していれば fallback する。
+- `OcrBatch.fallback_reasons`（`OcrFallbackReason`: roi_id・code・candidate_count）を既定値付きで追加した。code は missing・low_confidence・kind_mismatch・expected_missing、ROI未指定時は no_elements・max_confidence_below_threshold。
+- ROI未指定・空のROI列は従来の全体判定のままで、fallbackの判断結果は変わらない。
+- 試験 `tests/test_ocr_provider.py`（`OcrRoiFallbackTest`、11件、OCRはfakeのみ）。残件: 実OCRでの偽陽性・偽陰性・p95・最終Decisionへの影響の比較、時間・資源上限、呼出し元からのROI指定（実行時配線）、`FrameAnalyzer` の features・Trace への理由の載せ方。
+- 設計: `doc/design/issue-500-roi-ocr-fallback.md`、検証記録: `doc/verification/issue-500-roi-ocr-fallback.md`。
+## 2026-12-27 AIが送るキー・マウス入力に自己送信の印を付け、入力起源の分類関数を追加（Issue #557の一部）
+
+- `keybd_event`・`mouse_event`（緊急解放を含む）の`dwExtraInfo`に固定の印を付け、`input_origin.py`に物理・自己・他者注入・不明の分類と停止方針を追加した。分類を読む低レベルhook（#556）は未配線で、停止監視は`GetAsyncKeyState`のままのため、F12の拒否は解除していない。試験はfakeのみで、実機は未確認。[設計](design/issue-557-self-input-marker.md)。
 ## 2026-12-27 複数Frameの要素を対応付けて統合する純粋計算部品を追加（Issue #549）
 
 - `temporal_element_fusion.py`の`TemporalElementFusion.fuse`が、`FrameWindow`とFrameごとの`DetectedElement`から、型・kindとIoUまたは中心距離＋文字で一対一に対応付け、外れ値を除いて`FusedElement`を返す。同じ`source`の根拠は1つとして扱い、衝突は`UNKNOWN`、支持不足は`LOW_CONFIDENCE`で残す。画素は読まない。Live経路には未接続（#550）。合成入力だけで確認し、実ゲームは未確認。128要素×5枚はp50約0.23秒。[設計](design/issue-549-frame-window-consumer.md)。
@@ -12,6 +22,11 @@
 
 - `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。
 - eng 欠落時の `choco install tesseract --force` をやめ、固定 commit の `eng.traineddata` を SHA256 照合して配置する。欠落時は判定に使った状態を出力する。
+## 2026-12-27 資源の圧迫を反映したLIGHT・MODERATE・HEAVY・BLOCKEDの分類とadmission（ヒステリシス・cooldown）を追加（Issue #545）
+
+- `pressure_classifier.py` に、#544の予算と操作の実測コストを基底に、RAM・VRAM・CPU・GPU・I/O・推論p95・キュー待ちの圧迫で格上げする分類を追加した。圧迫の入りと出はヒステリシス、admissionの緩和はcooldownで抑える。観測の欠測・異常・古い値は安全側（圧迫扱い）にし、理由を型付きで残す。時刻は注入し、分類は純粋関数、状態は圧迫の集合と操作ごとの決定だけにした。
+- 試験は12件（決定論的、wall-clockの閾値なし）。測定はadmitでp50約76μs、p95約210μs（検証記録）。
+- 未接続: pipelineへの配線、観測の取得元の実装、閾値とcooldownの実機測定。既定値はすべて仮の値・未測定。[設計](design/issue-545-pressure-classifier.md)、[検証記録](verification/issue-545-pressure-classifier.md)。
 
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 

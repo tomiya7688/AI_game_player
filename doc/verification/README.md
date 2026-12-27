@@ -12,3 +12,5 @@
 | 2026-12-26 | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路（#797） | [issue-797-audit-vision-ocr.md](issue-797-audit-vision-ocr.md) |
 | 2026-12-26 | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路（#798） | [issue-798-audit-runtime-safety.md](issue-798-audit-runtime-safety.md) |
 | 2026-12-26 | Decision Provider Adapter（#526）の処理時間 | [issue-526-adapter-cost.md](issue-526-adapter-cost.md) |
+| 2026-12-27 | 負荷分類とadmissionの処理時間・メモリと決定論的試験（#545） | [issue-545-pressure-classifier.md](issue-545-pressure-classifier.md) |
+| 2026-12-27 | 自己送信入力の印と起源分類（#557） | [issue-557-input-origin.md](issue-557-input-origin.md) |
