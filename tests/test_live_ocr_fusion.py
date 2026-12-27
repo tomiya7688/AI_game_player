@@ -211,6 +211,54 @@ class SessionOcrFusionAdapterTests(unittest.TestCase):
         self.assertEqual([element.text for element in batch.elements], ["OK"])
         self.assertEqual(fallback.calls, 1)
 
+    # {
+    #   "責務": "アダプターがバッチを作り直しても、fallbackの判定理由（上流のno_elements）が失われないことを確かめる",
+    #   "処理": "主系が空でfallbackが動く設定でバッチを作り、fallback_reasonsを比べる",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_fallback_reasons_survive_adapter_rebuild(self):
+        block = FIXTURE["primary_empty_fallback"]
+        primary = provider_from_fixture(block)
+        fallback = provider_from_fixture(block, "fallback")
+        adapter = SessionOcrFusionAdapter(
+            LiveOcrFusionConfig(
+                mode="fused",
+                providers=(
+                    OcrProviderConfig(primary),
+                    OcrProviderConfig(fallback, fallback=True),
+                ),
+            )
+        )
+        self.addCleanup(adapter.close)
+
+        batch = adapter.recognize_batch(make_frame(), "frame-1")
+
+        self.assertTrue(batch.fallback_used)
+        self.assertEqual(
+            [reason.to_dict() for reason in batch.fallback_reasons],
+            [{"roi_id": "frame", "code": "no_elements", "candidate_count": 0}],
+        )
+
+    # {
+    #   "責務": "fallbackが無く主系も空の時、no_elementsの理由がアダプターの返却値に残ることを確かめる",
+    #   "処理": "主系だけの設定で空の結果を認識し、fallback_usedとfallback_reasonsを比べる",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_primary_only_empty_keeps_no_elements_reason(self):
+        primary = provider_from_fixture(FIXTURE["primary_empty_fallback"])
+        adapter = SessionOcrFusionAdapter(self.fused_config(primary))
+        self.addCleanup(adapter.close)
+
+        batch = adapter.recognize_batch(make_frame(), "frame-1")
+
+        self.assertFalse(batch.fallback_used)
+        self.assertEqual(
+            [reason.to_dict() for reason in batch.fallback_reasons],
+            [{"roi_id": "frame", "code": "no_elements", "candidate_count": 0}],
+        )
+
     def test_provider_error_is_isolated(self):
         block = FIXTURE["agree"]
         broken = provider_from_fixture(block, error="engine crashed")
