@@ -7,7 +7,13 @@
 #   -OcrPath            tesseract 実行ファイルのパス（必須）
 #   -EngUrl             eng.traineddata の取得元（既定は固定 commit。試験で差し替える）
 #   -EngSha256          期待する SHA256（試験で差し替える）
-#   -DownloadTimeoutSec 1回の取得の上限秒（既定 120。再試行1回）
+#   -DownloadTimeoutSec 1回の試行の上限秒（既定 120）。curl の --max-time に使う。
+#   -CachePath          SHA256 検証済みの eng.traineddata を置くパス（任意。actions/cache 用）。
+#                       あれば SHA256 を照合して使い、無い・不一致なら取得し直す。取得・検証できた時だけ書く。
+#
+# 取得の上限:
+#   curl は --retry 3 --retry-delay 5 --retry-max-time (2 x DownloadTimeoutSec) で再試行する（503 等の一時障害）。
+#   外側のラッパーは 4 x DownloadTimeoutSec + 30 秒で打ち切り、ラッパー自体の再試行は行わない（試行の二重化を防ぐ）。
 #
 # 終了コード:
 #   0 = eng が --list-langs に存在する
@@ -18,7 +24,8 @@ param(
     [string]$OcrPath,
     [string]$EngUrl = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/923915d4ced2a7235221788285785a29c4a42d4a/eng.traineddata",
     [string]$EngSha256 = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
-    [int]$DownloadTimeoutSec = 120
+    [int]$DownloadTimeoutSec = 120,
+    [string]$CachePath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -87,15 +94,38 @@ $work = Join-Path ([System.IO.Path]::GetTempPath()) ("eng-" + [guid]::NewGuid().
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
     $download = Join-Path $work "eng.traineddata"
-    $runner = Join-Path $PSScriptRoot "invoke_with_timeout.ps1"
-    $curlArguments = @("--fail", "--location", "--silent", "--show-error", "--max-time", "$DownloadTimeoutSec", "--output", $download, $EngUrl)
-    & $runner -Name "eng.traineddata の取得" -FilePath curl -ArgumentList $curlArguments -TimeoutSec ($DownloadTimeoutSec + 30) -Retries 1
-    if ($LASTEXITCODE -ne 0) {
-        throw "eng.traineddata の取得に失敗しました（上限時間つき実行の終了コード $LASTEXITCODE）: $EngUrl"
+    $verified = $false
+    # キャッシュは SHA256 を照合してから使う。一致しなければ破棄して取得し直す。
+    if ($CachePath -and (Test-Path -LiteralPath $CachePath)) {
+        $cachedHash = (Get-FileHash -LiteralPath $CachePath -Algorithm SHA256).Hash
+        if ($cachedHash -eq $EngSha256) {
+            Copy-Item -LiteralPath $CachePath -Destination $download
+            $verified = $true
+            Write-Host "キャッシュの eng.traineddata を使います（SHA256 一致）: $CachePath"
+        }
+        else {
+            Write-Host "キャッシュの SHA256 が一致しないため破棄して取得し直します: $CachePath"
+            Remove-Item -LiteralPath $CachePath -Force
+        }
     }
-    $actual = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash
-    if ($actual -ne $EngSha256) {
-        throw "取得した eng.traineddata の SHA256 が一致しないため配置しません（期待 $EngSha256、実際 $actual）。"
+    if (-not $verified) {
+        $runner = Join-Path $PSScriptRoot "invoke_with_timeout.ps1"
+        # curl の --retry は 503 等の一時障害だけを対象に、回数と総時間を上限で止める。
+        $retryMaxSec = 2 * $DownloadTimeoutSec
+        $curlArguments = @("--fail", "--location", "--silent", "--show-error", "--max-time", "$DownloadTimeoutSec", "--retry", "3", "--retry-delay", "5", "--retry-max-time", "$retryMaxSec", "--output", $download, $EngUrl)
+        # curl 自身が再試行するため、ラッパーの再試行は 0 にする（合計の上限を読めるように）。
+        & $runner -Name "eng.traineddata の取得" -FilePath curl -ArgumentList $curlArguments -TimeoutSec (4 * $DownloadTimeoutSec + 30) -Retries 0
+        if ($LASTEXITCODE -ne 0) {
+            throw "eng.traineddata の取得に失敗しました（上限時間つき実行の終了コード $LASTEXITCODE）: $EngUrl"
+        }
+        $actual = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash
+        if ($actual -ne $EngSha256) {
+            throw "取得した eng.traineddata の SHA256 が一致しないため配置しません（期待 $EngSha256、実際 $actual）。"
+        }
+        if ($CachePath) {
+            New-Item -ItemType Directory -Path (Split-Path -Parent $CachePath) -Force | Out-Null
+            Copy-Item -LiteralPath $download -Destination $CachePath -Force
+        }
     }
     New-Item -ItemType Directory -Path $tessdata -Force | Out-Null
     Copy-Item -LiteralPath $download -Destination (Join-Path $tessdata "eng.traineddata") -Force

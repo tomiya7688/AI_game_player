@@ -397522,7 +397522,7 @@
       "module": "tests.test_tesseract_eng_check_workflow",
       "path": "tests/test_tesseract_eng_check_workflow.py",
       "source_location": {
-        "end_line": 129,
+        "end_line": 191,
         "start_line": 1
       },
       "symbols": [
@@ -397544,7 +397544,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 62,
+            "end_line": 83,
             "start_line": 28
           }
         },
@@ -397595,6 +397595,29 @@
           }
         },
         {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_windows_long_restores_pinned_cache_before_install",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TesseractEngCheckWorkflowTests.test_windows_long_restores_pinned_cache_before_install",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 83,
+            "start_line": 70
+          }
+        },
+        {
           "bases": [
             "unittest.TestCase"
           ],
@@ -397614,8 +397637,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 125,
-            "start_line": 73
+            "end_line": 187,
+            "start_line": 94
           }
         },
         {
@@ -397642,15 +397665,27 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "sha256"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "url"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "extra"
             }
           ],
           "qualified_name": "EnsureTesseractEngBehaviorTests.run_script",
           "return_annotation": null,
-          "signature": "(self, tmp, sha256)",
+          "signature": "(self, tmp, sha256, url = …, extra = …)",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 80
+            "end_line": 122,
+            "start_line": 101
           }
         },
         {
@@ -397672,8 +397707,54 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 106
+            "end_line": 137,
+            "start_line": 130
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cache_hit_is_used_without_download",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EnsureTesseractEngBehaviorTests.test_cache_hit_is_used_without_download",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 145
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_verified_download_is_written_to_cache",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EnsureTesseractEngBehaviorTests.test_verified_download_is_written_to_cache",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 175,
+            "start_line": 166
           }
         },
         {
@@ -397695,8 +397776,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 125,
-            "start_line": 121
+            "end_line": 187,
+            "start_line": 183
           }
         }
       ]
