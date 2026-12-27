@@ -1,6 +1,9 @@
 ## 2026-12-27 スキルの保存と再利用、操作列の蒸留の設計書を追加（Issue #890）
 
 - 設計のみで、実装はありません。技能の中間表現は#784、原本の削除は#874を使い、本書は状態・昇格済みだけの検索・蒸留の条件・保持宣言を定めます。昇格の経路は未決です。[設計](design/issue-890-skill-reuse.md)。
+## 2026-12-27 ローカルモデルのlifecycle（常駐・退避・warm）の設計を追加（Issue #873）
+
+- 常駐を1つの調停者が決め、#872の台帳で予約し、停止を確認してから解放する設計を追加した。loadを待つ呼出しはQueueで待ち、deadline超過は降格する。設計のみで、コードは変更していない。[設計](design/issue-873-local-model-lifecycle.md)。
 ## 2026-12-27 Self-Checkの監視を実操作の結果へ接続した（Issue #496の一部）
 
 - `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。
