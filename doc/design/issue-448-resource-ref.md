@@ -49,7 +49,7 @@ Parent: #448。関連: #570（本スライス）、#571（Frame・共有buffer�
 | `expires_at` | はい | epochからのミリ秒（整数） |
 | `privacy_class` | はい | #522の`PrivacyClass`の空でない重複なし集合 |
 | `source_scope` | はい | 寿命の単位（task idやsession idなど）。1〜128文字 |
-| `frame_id` | IMAGE_ROIは必須 | 1〜128文字 |
+| `frame_id` | `roi`があれば必須 | 1〜128文字 |
 | `roi`・`coordinate_space` | IMAGE_ROIは必須、MASKは任意 | 組で指定。`[x1,y1,x2,y2]`の0〜1で`x1<x2`・`y1<y2`。座標系は`frame_normalized`だけ |
 | `width`・`height` | 画像とMASKは必須 | 各1〜16384。画素数は4000万以内（展開爆弾の対策） |
 | `channels` | rawのIMAGEは必須 | 1〜4 |
@@ -89,10 +89,11 @@ flowchart TD
 ### Local Handleの規則
 
 - 件数と総量に上限があります（既定256件・256MiB）。上限を超える登録は拒否します。生きている資源は黙って追い出しません。
-- 期限切れの資源は、操作のたびに取り除きます。壁時計と単調時計のどちらかが期限に達したら失効です。
+- 期限切れの資源は、登録・読み出し・解放・使用量の確認のたびに取り除きます。壁時計と単調時計のどちらかが期限に達したら失効です。
 - 登録できる期限は、今から1時間以内です。
 - handleは通し番号を持ちます。通し番号は再利用しないため、同じ`resource_id`を登録し直しても古いhandleは読めません。
-- 生きている`resource_id`の再登録は拒否します。複数のtaskは同じhandleを読み直して再利用します。
+- 生きている`resource_id`の再登録は拒否します。複数のtaskは同じhandleか`ResourceRef`で読み直して再利用します。
+- `resolve(ref)`は、要求に入る`ResourceRef`から読みます。`sha256`の無い参照と、`media_type`か`sha256`が登録内容と違う参照は拒否します。
 - 受け取ったbytesは複写します。呼び出し側の書き換えは反映されません。
 
 ### 送信区分（#226との接続点）
@@ -121,5 +122,6 @@ flowchart TD
 
 - 画像の`width`・`height`は申告値です。encode済みbytesの中身とは照合しません（decodeする側の#571・#572で確認します）。
 - Frameの共有・再captureの回避は#571です。
+- 1つのtaskが解放すると、ほかのtaskも読めなくなります。参照カウントやleaseは#786の登録簿への配線で扱います。
 - Remote upload、content-addressed cache、同意の実施、計測（encode・upload時間など）は#572です。
 - `InputItem`への`ResourceDescriptor`の接続、#786の登録簿への配線、実行経路への接続は未実装です。

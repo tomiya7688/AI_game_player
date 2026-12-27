@@ -16,7 +16,7 @@ import time
 
 from ai_game_player.decision_provider_contract import DecisionContractError
 from ai_game_player.inference_resource import MIB, ResourceDescriptor
-from ai_game_player.inference_task_v2 import require_int
+from ai_game_player.inference_task_v2 import ResourceRef, require_int
 
 DEFAULT_MAX_COUNT = 256
 DEFAULT_MAX_TOTAL_BYTES = 256 * MIB
@@ -169,13 +169,35 @@ class LocalHandleStore:
             return entry.data
 
     # {
+    #   "責務": "要求や結果に入っている最小の参照から内容を返す",
+    #   "処理": ["型とsha256の有無を確かめる", "失効分を取り除く", "idで引き、media_typeとsha256が登録内容と一致するか確かめる"],
+    #   "引数": {"ref": "sha256を持つResourceRef"},
+    #   "戻り値": {"bytes": "不変の内容"},
+    #   "エラー": {"DecisionContractError": "解放済み・失効・不明・内容の不一致・sha256なし"}
+    # }
+    def resolve(self, ref: ResourceRef) -> bytes:
+        if not isinstance(ref, ResourceRef) or ref.sha256 is None:
+            raise DecisionContractError(
+                "invalid_value", "sha256 を持つ ResourceRef が必要です"
+            )
+        with self._lock:
+            self._purge_expired()
+            entry = self._entries.get(ref.resource_id)
+            if entry is None or entry.handle.descriptor.to_ref() != ref:
+                raise DecisionContractError(
+                    "invalid_value", "参照先は解放済みか失効しているか一致しません"
+                )
+            return entry.data
+
+    # {
     #   "責務": "1件を解放する",
-    #   "処理": ["handleが一致する時だけ取り除く"],
+    #   "処理": ["失効分を取り除く", "handleが一致する時だけ取り除く"],
     #   "引数": {"handle": "解放するhandle"},
     #   "戻り値": {"bool": "今回解放したらTrue"}
     # }
     def release(self, handle: LocalHandle) -> bool:
         with self._lock:
+            self._purge_expired()
             if self._find(handle) is None:
                 return False
             self._remove(handle.descriptor.resource_id)
@@ -183,12 +205,13 @@ class LocalHandleStore:
 
     # {
     #   "責務": "同じ寿命の単位の資源をまとめて解放する",
-    #   "処理": ["source_scopeが一致する資源を取り除く"],
+    #   "処理": ["失効分を取り除く", "source_scopeが一致する資源を取り除く"],
     #   "引数": {"source_scope": "寿命の単位の識別子"},
     #   "戻り値": {"int": "解放した件数"}
     # }
     def release_scope(self, source_scope: str) -> int:
         with self._lock:
+            self._purge_expired()
             targets = [
                 resource_id
                 for resource_id, entry in self._entries.items()

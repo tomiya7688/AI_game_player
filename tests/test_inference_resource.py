@@ -151,7 +151,21 @@ class ResourceDescriptorTest(_Base):
             "roi on text": fields_for(
                 roi=[0, 0, 1, 1], coordinate_space="frame_normalized"
             ),
-            "roi missing": roi_fields(roi=[0, 0, 1, 1], coordinate_space="pixel"),
+            "roi pixel space": roi_fields(roi=[0, 0, 1, 1], coordinate_space="pixel"),
+            "roi without frame": fields_for(
+                kind="MASK",
+                media_type="image/png",
+                width=2,
+                height=4,
+                roi=[0, 0, 1, 1],
+                coordinate_space="frame_normalized",
+            ),
+            **{
+                f"roi missing {name}": {
+                    key: value for key, value in roi_fields().items() if key != name
+                }
+                for name in ("roi", "frame_id", "coordinate_space")
+            },
             "roi order": roi_fields(roi=[0.5, 0, 0.5, 1]),
             "roi range": roi_fields(roi=[0, 0, 1.5, 1]),
             "roi nan": roi_fields(roi=[float("nan"), 0, 1, 1]),
@@ -301,6 +315,29 @@ class LocalHandleStoreTest(_Base):
         self.assertEqual(DATA, self.store.get(new))
         other = self.make_store().put(describe(), DATA)
         self.assert_code("invalid_value", lambda: self.store.get(other))
+
+    # {
+    #   "責務": "ResourceRefからの参照が、一致する間だけ読めることを確かめる",
+    #   "処理": ["不一致と解放後と別内容の再登録を拒否する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_resolve_ref(self):
+        handle = self.store.put(describe(), DATA)
+        ref = handle.descriptor.to_ref()
+        self.assertEqual(DATA, self.store.resolve(ref))
+        for bad in (
+            ResourceRef("r1", "text/plain"),
+            ResourceRef("r1", "text/plain", "0" * 64),
+            ResourceRef("r1", "application/json", ref.sha256),
+            handle,
+        ):
+            self.assert_code("invalid_value", lambda: self.store.resolve(bad))
+        self.store.release(handle)
+        self.assert_code("invalid_value", lambda: self.store.resolve(ref))
+        other = b"ABCDEFGH"
+        self.store.put(describe(sha256=hashlib.sha256(other).hexdigest()), other)
+        self.assert_code("invalid_value", lambda: self.store.resolve(ref))
 
     # {
     #   "責務": "hash・大きさ・型の不一致を登録前に拒否することを確かめる",

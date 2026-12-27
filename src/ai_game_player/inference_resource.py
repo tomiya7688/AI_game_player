@@ -190,19 +190,20 @@ class ResourceDescriptor:
 
     # {
     #   "責務": "矩形と座標系の組と、kindごとの要否を検査する",
-    #   "処理": ["組で指定されているか確かめる", "IMAGE_ROIは矩形とframeを必須にする", "矩形を持てないkindを拒否する"],
+    #   "処理": ["組で指定されているか確かめる", "IMAGE_ROIは矩形を必須にする", "矩形があればframeを必須にする", "矩形を持てないkindを拒否する"],
     #   "引数": {"kind": "資源の種類"},
     #   "戻り値": []
     # }
     def _check_roi_fields(self, kind: ResourceKind) -> None:
         if (self.roi is None) != (self.coordinate_space is None):
             raise _invalid("roi と coordinate_space は組で指定してください")
-        if kind is ResourceKind.IMAGE_ROI and (
-            self.roi is None or self.frame_id is None
-        ):
-            raise _invalid("IMAGE_ROI には roi と frame_id が必要です")
         if self.roi is None:
+            if kind is ResourceKind.IMAGE_ROI:
+                raise _invalid("IMAGE_ROI には roi が必要です")
             return
+        # どのframeの座標か分からない矩形は、古いframeと混同するため拒否する
+        if self.frame_id is None:
+            raise _invalid("roi には frame_id が必要です")
         if kind not in _ROI_KINDS:
             raise _invalid(f"{kind.value} には roi を指定できません")
         if self.coordinate_space != COORDINATE_SPACE:
