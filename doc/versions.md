@@ -867,3 +867,8 @@ Key acceptance:
 
 - `SafetyLog`に任意のSession Journal追記先を追加し、判定1件につき`safety.guard.decision`を1件追記する。`assessment_id`・`snapshot_id`は`safety_correlation_scope`でPipelineの実行呼出しの間だけ束縛する。Journal追記の失敗では判定を変えず、`journal_failures`で診断欠損を示す。`safety_guard.jsonl`の書式は変えない。[設計](design/issue-502-safety-journal.md)。
 - 追加I/Oのp50/p95は一時Journalで`check()`を2000回測った1回の参考値。JSONLのみはp50 1.156ms・p95 8.635ms、Journal付きはp50 2.257ms・p95 4.917ms（Windows、ノイズが大きい）。受入条件の一部（Recorder/DecisionTrace側の関連付け、旧JSONLの移行）は未実施。
+
+## 2026-12-28 ResourceRefの詳しい記述とLocal Handle storeの最初のスライス（Issue #448）
+
+- `inference_resource.ResourceDescriptor`（kind・大きさ・SHA256・期限・扱い区分・ROI座標を上限つきで検査）と、メモリ上の`local_handle_store.LocalHandleStore`（件数と総量の上限、失効、解放、hash照合）を追加した。#522の`ResourceRef`とwire形式は変えていない。
+- `remote_data_classes`はIMAGEを`raw_frame`、IMAGE_ROIを`cropped_image`へ対応させ、ほかは拒否する。Remote upload・Frame共有・実行経路への配線は未実装（#571・#572）。[設計](design/issue-448-resource-ref.md)
