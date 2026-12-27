@@ -142,6 +142,7 @@
 | [`doc/design/issue-536-friend-message.md`](../doc/design/issue-536-friend-message.md) | Issue 536 友達の発言・Player提案・ホスト制御の版付き型とTTL契約 | 友達が隣から「止まって」と言っても、賢者ミスク本人が遊びを止めるかどうかを決めます。 | - | - |
 | [`doc/design/issue-540-method-quality.md`](../doc/design/issue-540-method-quality.md) | Issue 540 Outcome由来の手法品質と校正不確実性の増分推定 | 手法（認識・評価・判断の手法）の「判断の質」を、実行中に得られる証拠から増分に推定します。 | #409 | 2026-12-25 |
 | [`doc/design/issue-544-resource-budget.md`](../doc/design/issue-544-resource-budget.md) | Issue 544 版付きResourceBudgetとPreset契約 | 目的は、後続の425（Mode admission・設定UI）が使う型と判定関数を先に固定することです。 | #425 | 2026-12-25 |
+| [`doc/design/issue-548-frame-window.md`](../doc/design/issue-548-frame-window.md) | Issue 548 共有captureから新しい有界のFrameWindowを作る | src/ai_game_player/frame_window.pyのFrameWindowCollectorが、呼び出し元の持つsubscriptionから届き済みのFrameを読みます。 | - | - |
 | [`doc/design/issue-551-evidence-plan.md`](../doc/design/issue-551-evidence-plan.md) | Issue 551 EvidencePlanの型付き契約とCheap-first Policy | 1つのStepで「追加のFrame」「追加の推論」「optional verifier」「追加の軽量Method」のどれを、どれだけ使うかを決める純粋な契約を追加します。 | #406 | 2026-12-25 |
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
