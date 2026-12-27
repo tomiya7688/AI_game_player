@@ -1841,6 +1841,15 @@ classDiagram
         +sleep()
         +should_stop()
     }
+    str <|-- InputOrigin
+    Enum <|-- InputOrigin
+    class InputOrigin {
+    }
+    class SentKeyRecord {
+        +__init__()
+        +note()
+        +recently_sent()
+    }
     class StagedJournalAppend {
         +__init__()
         +publish()

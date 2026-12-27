@@ -1,6 +1,9 @@
 ## 2026-12-25 固定容量のReplay Reservoir選択（強制条件・class下限・件数/bytes上限）を追加（Issue #796）
 
 - `replay_reservoir.py` に、#793のRetentionValueVectorをpolicyで投影し、同じdigestの群、強制削除・強制保持、大きい成果物を先に分けてから、class下限と残容量greedyで固定容量の集合を選ぶ `select_replay_reservoir`（参照版）と、順位を二分挿入で保つ `ReplayReservoirIndex`（増分版）を追加した。unknownの候補はpriorで並べ、価値0として除外しない。保持前後のclass・game・scene別の件数とbytesを報告する。試験は`tests/test_replay_reservoir.py`の23件（増分と参照版の一致、保持と削除の衝突の拒否を含む）。候補プールの有界化、per_game/per_scene下限、保存層・削除・Training samplerへの接続は未実装。[設計](design/issue-796-replay-reservoir.md)。
+## 2026-12-27 AIが送るキー・マウス入力に自己送信の印を付け、入力起源の分類関数を追加（Issue #557の一部）
+
+- `keybd_event`・`mouse_event`（緊急解放を含む）の`dwExtraInfo`に固定の印を付け、`input_origin.py`に物理・自己・他者注入・不明の分類と停止方針を追加した。分類を読む低レベルhook（#556）は未配線で、停止監視は`GetAsyncKeyState`のままのため、F12の拒否は解除していない。試験はfakeのみで、実機は未確認。[設計](design/issue-557-self-input-marker.md)。
 ## 2026-12-27 複数Frameの要素を対応付けて統合する純粋計算部品を追加（Issue #549）
 
 - `temporal_element_fusion.py`の`TemporalElementFusion.fuse`が、`FrameWindow`とFrameごとの`DetectedElement`から、型・kindとIoUまたは中心距離＋文字で一対一に対応付け、外れ値を除いて`FusedElement`を返す。同じ`source`の根拠は1つとして扱い、衝突は`UNKNOWN`、支持不足は`LOW_CONFIDENCE`で残す。画素は読まない。Live経路には未接続（#550）。合成入力だけで確認し、実ゲームは未確認。128要素×5枚はp50約0.23秒。[設計](design/issue-549-frame-window-consumer.md)。
