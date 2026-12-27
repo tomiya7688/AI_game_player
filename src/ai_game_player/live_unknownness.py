@@ -30,7 +30,7 @@ DEFAULT_MAX_SAMPLE_GAP_SECONDS = 120.0
 
 # {
 #   "責務": "LiveUnknownnessAvailability: 1 Frameの未知判定が実際に評価されたかを区別する",
-#   "値": {
+#   "フィールド": {
 #     "assessed": "今回のFrameを評価した",
 #     "reused": "同じFrameと世代の再送。前回の結果を流用し、Monitorは更新しない",
 #     "not_assessed": "根拠が無い、または判断文脈が無いため評価していない。未知なしとは扱わない"

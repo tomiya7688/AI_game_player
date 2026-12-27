@@ -1037,10 +1037,10 @@ class DecisionPipeline:
             self._record_live_unknownness_failure(error)
 
     # {
-    #   責務: [_record_live_unknownness_failure: 未知観測の失敗を例外の型名だけで記録する]
-    #   処理: [Journalがあれば追記し、追記の失敗は無視して本処理を続ける]
-    #   引数: [error: 発生した例外]
-    #   戻り値: []
+    #   "責務": "_record_live_unknownness_failure: 未知観測の失敗を例外の型名だけで記録する",
+    #   "処理": ["Journalがあれば追記し、追記の失敗は無視して本処理を続ける"],
+    #   "引数": {"error": "発生した例外"},
+    #   "戻り値": []
     # }
     def _record_live_unknownness_failure(self, error: Exception) -> None:
         if self.event_journal is None:
