@@ -1,5 +1,5 @@
 Spec-Status: PARTIAL（同一プロセス内の不変Frame参照、lease、stale拒否、計数を実装します）。
-Spec-Note: 未実装は、shared memory・一時ファイル・ROIの切り出し・実行経路への配線・実画面での実測は未実装です。
+Spec-Note: shared memory・一時ファイル・ROIの切り出し・実行経路への配線・実画面での実測は未実装です。
 Depends-On: #448（`ResourceDescriptor`・`LocalHandleStore`。再利用し、変更しません）。
 Depends-Also: #258（`SharedFrameProducer`。読み取り専用の`live_frame_window`を追加します）、#786（`ClosableOwnerAdapter`。変更しません）。
 Decision-Gaps: none（今回のスライス）。
@@ -23,7 +23,7 @@ Parent: #448。関連: #571（本書）、#264（parity・性能）、#787（長
 
 | 対象 | 状態 | 扱い |
 |---|---|---|
-| `shared_frame_producer.py` | `FramePacket`（`frame_id`・`source_generation`・`ScreenFrame`）を配る。解像度変更では世代が変わらない | 読み取り専用の`live_frame_window`だけを追加する |
+| `shared_frame_producer.py` | `FramePacket`（`frame_id`・`source_generation`・`ScreenFrame`）を配る。解像度変更では世代が変わらない | `live_frame_window`と、有効範囲の追跡（`replace_source`とcapture loop）を追加する。配送の動きは変えない |
 | `local_handle_store.py`（#448） | 上限・TTL・SHA256照合・解放つきのbytes保管 | Adapterが専有のstoreを持つ。変更しない |
 | `inference_resource.py`（#448） | `ResourceDescriptor`・`to_frame_bbox` | 記述の型として使う |
 | `runtime/resource_lifecycle.py`（#786） | 資源のleaseと解放順 | Adapter全体を`ClosableOwnerAdapter`で登録できる |
@@ -40,7 +40,7 @@ Parent: #448。関連: #571（本書）、#264（parity・性能）、#787（長
 
 記述は`kind=IMAGE`、`media_type=application/octet-stream`（BGRA）、`channels=4`、`frame_id`は`FramePacket.frame_id`の文字列です。`resource_id`はAdapterの識別子・世代・`frame_id`を含みます。`source_scope`はAdapterの識別子と世代です。`privacy_class`の既定は`local_only`です。このため#448の送信区分の判定は拒否します。
 
-ROIは、Frame全体を0〜1とする#448の`frame_normalized`だけを使います。ROI内の結果は`to_frame_bbox`で戻し、pixel座標は`width`・`height`を掛けて求めます。ROIのpixelの切り出しは未実装です。
+ROIは、Frame全体を0〜1とする#448の`frame_normalized`だけを使います。今回発行する記述はFrame全体で`roi`を持たないため、`to_frame_bbox`は使えません。将来の`IMAGE_ROI`では、ROI内の結果を`to_frame_bbox`で戻し、pixel座標は`width`・`height`を掛けて求めます。ROIのpixelの切り出しは未実装です。
 
 backendは`SAME_PROCESS`だけです。`SHARED_MEMORY`と`TEMP_FILE`は指定すると拒否します。
 

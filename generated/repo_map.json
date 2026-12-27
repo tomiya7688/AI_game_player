@@ -154812,7 +154812,7 @@
       "module": "ai_game_player.shared_frame_producer",
       "path": "src/ai_game_player/shared_frame_producer.py",
       "source_location": {
-        "end_line": 305,
+        "end_line": 307,
         "start_line": 1
       },
       "symbols": [
@@ -154832,8 +154832,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 305,
-            "start_line": 34
+            "end_line": 307,
+            "start_line": 33
           }
         },
         {
@@ -155031,8 +155031,8 @@
           "signature": "(self, capture_source: FrameCapture) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 177,
-            "start_line": 162
+            "end_line": 178,
+            "start_line": 163
           }
         },
         {
@@ -155066,8 +155066,8 @@
           "signature": "(self, subscriber: FrameSubscriber, dropped_frames: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 190,
-            "start_line": 185
+            "end_line": 191,
+            "start_line": 186
           }
         },
         {
@@ -155101,8 +155101,8 @@
           "signature": "(self, subscribers: list[FrameSubscriber], error: Exception | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 204,
-            "start_line": 197
+            "end_line": 205,
+            "start_line": 198
           }
         },
         {
@@ -155130,8 +155130,8 @@
           "signature": "(self, error: Exception | None) -> list[FrameSubscriber]",
           "source_location": {
             "column": 4,
-            "end_line": 218,
-            "start_line": 211
+            "end_line": 219,
+            "start_line": 212
           }
         },
         {
@@ -155153,8 +155153,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 305,
-            "start_line": 225
+            "end_line": 307,
+            "start_line": 227
           }
         }
       ]

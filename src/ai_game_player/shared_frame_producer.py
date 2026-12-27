@@ -27,15 +27,15 @@ __all__ = [
 
 
 # {
-#   責務: [SharedFrameProducer: 1 capture backendを周期実行し、同じFramePacketをbounded subscriber queueへ配る]
-#   フィールド: [capture_source: 現在のframe取得backend, interval_seconds: capture完了後に待つcadence秒数, subscribers: delivery mode別にframeを受け取るconsumer集合, source_generation: source変更で増える世代]
-#   処理: [1: backendからframeを1回取得する, 2: producer内frame_idとsource世代を付与する, 3: queueを満たさないconsumerだけへ配り遅いconsumerを待たない]
+#   "責務": "1つのcapture backendを周期実行し、同じFramePacketを上限つきの購読queueへ配る",
+#   "フィールド": {"_capture_source": "現在のframe取得backend", "interval_seconds": "capture後の待ち秒数", "_subscribers": "配送先", "_source_generation": "source切替で増える世代", "_window_first_frame_id": "現在のsourceと解像度で有効な最初のframe_id", "_window_size": "直近に配ったframeの幅と高さ"}
 # }
 class SharedFrameProducer:
     # {
-    #   責務: [__init__: capture backend、周期、metrics、thread lifecycleを初期化する]
-    #   引数: [capture_source: ScreenFrameを同期取得するbackend, interval_seconds: 各capture後の待ち時間。小さい値ほどcapture cadenceが上がる]
-    #   戻り値: []
+    #   "責務": "capture backend・周期・計数・thread状態を初期化する",
+    #   "処理": ["引数を検査する", "計数と有効範囲を初期化する"],
+    #   "引数": {"capture_source": "ScreenFrameを同期取得するbackend", "interval_seconds": "各capture後の待ち秒数"},
+    #   "戻り値": []
     # }
     def __init__(
         self, capture_source: FrameCapture, interval_seconds: float = 1 / 15
@@ -155,9 +155,10 @@ class SharedFrameProducer:
         return True
 
     # {
-    #   責務: [replace_source: backendを切り替え、旧sourceの未読frameを破棄して世代を進める]
-    #   引数: [capture_source: 切替後にcapture()を呼び出すbackend]
-    #   戻り値: [int: 切替後のsource_generation]
+    #   "責務": "backendを切り替え、旧sourceの未読frameを破棄して世代を進める",
+    #   "処理": ["backendと停止状態を確かめる", "世代と有効範囲の先頭を進める", "購読queueを空にする"],
+    #   "引数": {"capture_source": "切替後のbackend"},
+    #   "戻り値": {"int": "切替後のsource_generation"}
     # }
     def replace_source(self, capture_source: FrameCapture) -> int:
         if not callable(getattr(capture_source, "capture", None)):
@@ -218,9 +219,10 @@ class SharedFrameProducer:
         return subscribers
 
     # {
-    #   責務: [_capture_loop: cadenceごとにcaptureし、共通packetを各consumerへ配る]
-    #   処理: [capture failureまたはstop要求でthreadを終了し、source変更中に返った旧frameは配送しない]
-    #   戻り値: []
+    #   "責務": "周期ごとにcaptureし、共通のpacketを各購読へ配る",
+    #   "処理": ["captureの失敗か停止要求で終了する", "切替中に返った旧frameは配らない", "解像度が変われば有効範囲の先頭を進める"],
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def _capture_loop(self) -> None:
         error = None
