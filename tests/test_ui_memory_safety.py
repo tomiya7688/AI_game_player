@@ -133,6 +133,22 @@ class UiMemorySafetyTest(unittest.TestCase):
             )
             self.assertEqual(memory.promote_cross_game(), [])
 
+    def test_hard_negative_in_a_shared_game_blocks_promotion(self):
+        # 否定例が昇格対象の遷移と同じゲーム・同じ遷移にある場合も、見た目単位で昇格を止める
+        with tempfile.TemporaryDirectory() as directory:
+            memory = UiRecognitionMemory(Path(directory) / "ui_memory.json")
+            frame = make_frame()
+            memory.record("game-a", frame, element(), transition_id="menu->play")
+            memory.record("game-b", frame, element(), transition_id="menu->play")
+            memory.record(
+                "game-a",
+                frame,
+                element(),
+                sample_kind="hard_negative",
+                transition_id="menu->play",
+            )
+            self.assertEqual(memory.promote_cross_game(), [])
+
     def test_legacy_prototype_loads_but_is_not_transferred(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ui_memory.json"

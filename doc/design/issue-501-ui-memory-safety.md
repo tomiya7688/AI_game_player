@@ -37,6 +37,7 @@
 1. 正例（positive）を持つゲームが `min_games` 以上ある。
 2. 同じ `transition_id` を持つ正例が、`min_games` 以上の異なるゲームにある（操作結果の一致）。`transition_id` が空の正例は根拠に数えない。
 3. 同じ `visual_id` の否定例（hard_negative）が、どのゲームにもない（否定例と同じ見た目は昇格しない）。
+   - 否定例の判定は `visual_id` 単位で全ゲーム・全transitionを対象にする。否定例のゲームや `transition_id` で範囲を絞らないため、否定例と同じ見た目が別ゲーム・別transitionの共有だけで昇格する抜け道はない（レビュー指摘 luna-02 を検証し、反例の試験で確認）。
 
 昇格したprototypeは `validation = "transition_shared_v1"` を持つ。`detect_prototypes` は、この印が無い（旧版で作られた）prototypeを転用しない。旧データは読み込めるが、次回 `promote_cross_game` 実行で置き換わる。
 
@@ -62,6 +63,7 @@
 - 4x4輝度が同じでも、transitionが違う2ゲームは昇格しない（反例）。
 - 同じ輝度・同じtransitionの2ゲームは昇格する（正例）。
 - 同じ見た目の否定例があれば昇格しない。
+- 否定例が昇格対象と同じゲーム・同じtransitionにあっても昇格しない（`test_hard_negative_in_a_shared_game_blocks_promotion`）。
 - 未知ゲームは要素を返さない（false positive 無し）。
 - 旧版prototype（`validation` 無し）は転用しない。旧JSONは読み込める。
 

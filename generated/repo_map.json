@@ -385688,7 +385688,7 @@
       "module": "tests.test_ui_memory_safety",
       "path": "tests/test_ui_memory_safety.py",
       "source_location": {
-        "end_line": 171,
+        "end_line": 187,
         "start_line": 1
       },
       "symbols": [
@@ -385786,7 +385786,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 167,
+            "end_line": 183,
             "start_line": 68
           }
         },
@@ -385956,6 +385956,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_hard_negative_in_a_shared_game_blocks_promotion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "UiMemorySafetyTest.test_hard_negative_in_a_shared_game_blocks_promotion",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 150,
+            "start_line": 136
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_legacy_prototype_loads_but_is_not_transferred",
           "parameters": [
             {
@@ -385970,8 +385993,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 136
+            "end_line": 176,
+            "start_line": 152
           }
         },
         {
@@ -385993,8 +386016,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 167,
-            "start_line": 162
+            "end_line": 183,
+            "start_line": 178
           }
         }
       ]
