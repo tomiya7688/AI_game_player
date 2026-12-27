@@ -4,6 +4,7 @@
 
 | 日付 | 対象 | 記録 |
 |---|---|---|
+| 2026-12-27 | 保留中の友達メッセージの配達規則の決定論的試験（#584） | [issue-584-pending-friend-message.md](issue-584-pending-friend-message.md) |
 | 2026-12-27 | 複数Frameの要素統合（#549）の合成ノイズと処理時間 | [issue-549-temporal-fusion.md](issue-549-temporal-fusion.md) |
 | 2026-12-11 | 証拠の統合（#554）の処理時間とメモリ | [issue-554-fusion-cost.md](issue-554-fusion-cost.md) |
 | 2026-12-12 | OCR寄与の配線（#555）の統合時間 | [issue-555-wiring-cost.md](issue-555-wiring-cost.md) |
