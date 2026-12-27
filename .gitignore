@@ -31,6 +31,7 @@ build/knowledge-builder/
 # BazaarLink / 送信同意の利用者ローカル設定（雛形は config/*.example.json）
 config/bazaarlink.json
 config/remote_consent.json
+config/remote_consent.json.tmp
 config/consent.json
 core/rust/target/
 .codex/next_issue.md.tmp
