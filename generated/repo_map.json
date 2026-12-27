@@ -74148,6 +74148,32 @@
           "level": 0,
           "line": 11,
           "local_dependencies": [],
+          "module": "datetime",
+          "names": [
+            {
+              "alias": null,
+              "name": "datetime"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
           "module": "typing",
           "names": [
             {
@@ -74159,7 +74185,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.decision_provider_contract"
@@ -74211,7 +74237,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 27,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.inference_result_v2"
@@ -74243,7 +74269,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 32,
+          "line": 34,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.inference_task_v2"
@@ -74304,7 +74330,7 @@
       "module": "ai_game_player.inference_v1_bridge",
       "path": "src/ai_game_player/inference_v1_bridge.py",
       "source_location": {
-        "end_line": 708,
+        "end_line": 769,
         "start_line": 1
       },
       "symbols": [
@@ -74326,8 +74352,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 163,
-            "start_line": 120
+            "end_line": 169,
+            "start_line": 125
           }
         },
         {
@@ -74349,8 +74375,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 163,
-            "start_line": 137
+            "end_line": 169,
+            "start_line": 142
           }
         },
         {
@@ -74378,8 +74404,8 @@
           "signature": "(data: object, *, requester: str) -> tuple[InferenceTaskRequest, V1RequestEnvelope]",
           "source_location": {
             "column": 0,
-            "end_line": 256,
-            "start_line": 173
+            "end_line": 263,
+            "start_line": 179
           }
         },
         {
@@ -74407,8 +74433,8 @@
           "signature": "(task: InferenceTaskRequest, envelope: V1RequestEnvelope) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 321,
-            "start_line": 266
+            "end_line": 327,
+            "start_line": 273
           }
         },
         {
@@ -74448,8 +74474,8 @@
           "signature": "(request: CandidateDecisionRequest, *, provenance: Provenance, privacy_class: tuple[PrivacyClass, ...], session_id: str | None = …) -> InferenceTaskRequest",
           "source_location": {
             "column": 0,
-            "end_line": 368,
-            "start_line": 331
+            "end_line": 374,
+            "start_line": 337
           }
         },
         {
@@ -74464,15 +74490,21 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "task"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "state_retained_by_caller"
             }
           ],
           "qualified_name": "decision_request_from_task",
           "return_annotation": "CandidateDecisionRequest",
-          "signature": "(task: InferenceTaskRequest) -> CandidateDecisionRequest",
+          "signature": "(task: InferenceTaskRequest, *, state_retained_by_caller: bool = …) -> CandidateDecisionRequest",
           "source_location": {
             "column": 0,
-            "end_line": 413,
-            "start_line": 378
+            "end_line": 424,
+            "start_line": 384
           }
         },
         {
@@ -74500,8 +74532,8 @@
           "signature": "(data: object, task: InferenceTaskRequest) -> DecisionResult",
           "source_location": {
             "column": 0,
-            "end_line": 501,
-            "start_line": 423
+            "end_line": 513,
+            "start_line": 434
           }
         },
         {
@@ -74529,8 +74561,8 @@
           "signature": "(result: InferenceResult, *, provider_version: str) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 552,
-            "start_line": 511
+            "end_line": 567,
+            "start_line": 523
           }
         },
         {
@@ -74576,8 +74608,8 @@
           "signature": "(name: str, value: object, required: tuple[str, ...], optional: tuple[str, ...], schema: str | None = …) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 579,
-            "start_line": 561
+            "end_line": 594,
+            "start_line": 576
           }
         },
         {
@@ -74617,8 +74649,60 @@
           "signature": "(name: str, value: object, max_length: int, *, allow_empty: bool = …) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 592,
-            "start_line": 588
+            "end_line": 607,
+            "start_line": 603
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_not_loosened",
+          "parameters": [
+            {
+              "annotation": "InferenceTaskRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "task"
+            },
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "privacy"
+            }
+          ],
+          "qualified_name": "_check_not_loosened",
+          "return_annotation": "None",
+          "signature": "(task: InferenceTaskRequest, privacy: dict[str, Any]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 634,
+            "start_line": 617
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_date_time",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_date_time",
+          "return_annotation": "None",
+          "signature": "(value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 653,
+            "start_line": 644
           }
         },
         {
@@ -74646,8 +74730,8 @@
           "signature": "(name: str, value: object) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 604,
-            "start_line": 601
+            "end_line": 665,
+            "start_line": 662
           }
         },
         {
@@ -74669,8 +74753,8 @@
           "signature": "(value: object) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 629,
-            "start_line": 613
+            "end_line": 690,
+            "start_line": 674
           }
         },
         {
@@ -74692,8 +74776,8 @@
           "signature": "(value: object) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 658,
-            "start_line": 638
+            "end_line": 719,
+            "start_line": 699
           }
         },
         {
@@ -74715,8 +74799,8 @@
           "signature": "(privacy: dict[str, Any]) -> tuple[PrivacyClass, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 672,
-            "start_line": 667
+            "end_line": 733,
+            "start_line": 728
           }
         },
         {
@@ -74738,8 +74822,8 @@
           "signature": "(top: dict[str, Any]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 695,
-            "start_line": 681
+            "end_line": 756,
+            "start_line": 742
           }
         },
         {
@@ -74767,8 +74851,8 @@
           "signature": "(task: InferenceTaskRequest, kind: InputKind) -> Any",
           "source_location": {
             "column": 0,
-            "end_line": 708,
-            "start_line": 704
+            "end_line": 769,
+            "start_line": 765
           }
         }
       ]
@@ -272017,9 +272101,22 @@
           ]
         },
         {
-          "kind": "import",
+          "kind": "from",
           "level": 0,
           "line": 10,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
           "local_dependencies": [],
           "module": "importlib.util",
           "names": [
@@ -272032,7 +272129,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "json",
           "names": [
@@ -272045,7 +272142,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -272058,7 +272155,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -272071,7 +272168,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -272084,7 +272181,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.decision_provider_contract"
@@ -272132,7 +272229,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 27,
+          "line": 28,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.inference_capability_v2"
@@ -272160,13 +272257,17 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 33,
+          "line": 34,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.inference_result_v2"
           ],
           "module": "ai_game_player.inference_result_v2",
           "names": [
+            {
+              "alias": null,
+              "name": "DecisionResult"
+            },
             {
               "alias": null,
               "name": "DetectedObject"
@@ -272208,7 +272309,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 44,
+          "line": 46,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.inference_task_v2"
@@ -272252,7 +272353,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 54,
+          "line": 56,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.inference_v1_bridge"
@@ -272288,7 +272389,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 397,
+          "line": 399,
           "local_dependencies": [],
           "module": "jsonschema",
           "names": [
@@ -272302,7 +272403,7 @@
       "module": "tests.test_inference_v1_bridge",
       "path": "tests/test_inference_v1_bridge.py",
       "source_location": {
-        "end_line": 497,
+        "end_line": 634,
         "start_line": 1
       },
       "symbols": [
@@ -272325,8 +272426,8 @@
           "signature": "(name: str) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 74,
-            "start_line": 73
+            "end_line": 76,
+            "start_line": 75
           }
         },
         {
@@ -272354,8 +272455,8 @@
           "signature": "(path: str, value: object) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 90,
-            "start_line": 83
+            "end_line": 92,
+            "start_line": 85
           }
         },
         {
@@ -272377,8 +272478,8 @@
           "signature": "(provider_id: str) -> ProviderCapability",
           "source_location": {
             "column": 0,
-            "end_line": 111,
-            "start_line": 99
+            "end_line": 113,
+            "start_line": 101
           }
         },
         {
@@ -272400,8 +272501,8 @@
           "signature": "(provider_id: str) -> InferenceCapabilityV2",
           "source_location": {
             "column": 0,
-            "end_line": 152,
-            "start_line": 120
+            "end_line": 154,
+            "start_line": 122
           }
         },
         {
@@ -272423,8 +272524,8 @@
           "signature": "(task: InferenceTaskRequest) -> InferenceResult",
           "source_location": {
             "column": 0,
-            "end_line": 175,
-            "start_line": 161
+            "end_line": 177,
+            "start_line": 163
           }
         },
         {
@@ -272445,8 +272546,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 286,
-            "start_line": 182
+            "end_line": 288,
+            "start_line": 184
           }
         },
         {
@@ -272468,8 +272569,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 202,
-            "start_line": 189
+            "end_line": 204,
+            "start_line": 191
           }
         },
         {
@@ -272491,8 +272592,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 223,
-            "start_line": 210
+            "end_line": 225,
+            "start_line": 212
           }
         },
         {
@@ -272514,8 +272615,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 258,
-            "start_line": 231
+            "end_line": 260,
+            "start_line": 233
           }
         },
         {
@@ -272537,8 +272638,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 286,
-            "start_line": 266
+            "end_line": 288,
+            "start_line": 268
           }
         },
         {
@@ -272559,8 +272660,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 410,
-            "start_line": 293
+            "end_line": 414,
+            "start_line": 295
           }
         },
         {
@@ -272582,8 +272683,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 303,
-            "start_line": 300
+            "end_line": 305,
+            "start_line": 302
           }
         },
         {
@@ -272605,8 +272706,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 325,
-            "start_line": 311
+            "end_line": 327,
+            "start_line": 313
           }
         },
         {
@@ -272628,8 +272729,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 349,
-            "start_line": 333
+            "end_line": 351,
+            "start_line": 335
           }
         },
         {
@@ -272651,8 +272752,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 387,
-            "start_line": 357
+            "end_line": 389,
+            "start_line": 359
           }
         },
         {
@@ -272676,8 +272777,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 410,
-            "start_line": 396
+            "end_line": 414,
+            "start_line": 398
           }
         },
         {
@@ -272698,8 +272799,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 451,
-            "start_line": 417
+            "end_line": 456,
+            "start_line": 421
           }
         },
         {
@@ -272721,8 +272822,215 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 451,
-            "start_line": 424
+            "end_line": 456,
+            "start_line": 428
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReviewRegressionTest",
+          "parameters": [],
+          "qualified_name": "ReviewRegressionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 588,
+            "start_line": 463
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 473,
+            "start_line": 470
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_assert_code",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "function"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest._assert_code",
+          "return_annotation": "None",
+          "signature": "(self, code: str, function: Any, *args: Any, **kwargs: Any) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 484,
+            "start_line": 481
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_sensitive_mark_is_not_cleared_when_remote_allowed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest.test_sensitive_mark_is_not_cleared_when_remote_allowed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 501,
+            "start_line": 492
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_decision_request_rejects_dropped_content",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest.test_decision_request_rejects_dropped_content",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 519,
+            "start_line": 509
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_response_is_bound_only_to_candidate_decision",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest.test_response_is_bound_only_to_candidate_decision",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 538,
+            "start_line": 527
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_response_rejects_unrepresentable_values",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest.test_response_rejects_unrepresentable_values",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 568,
+            "start_line": 546
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_created_at_must_be_date_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReviewRegressionTest.test_created_at_must_be_date_time",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 588,
+            "start_line": 576
           }
         },
         {
@@ -272743,8 +273051,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 493,
-            "start_line": 458
+            "end_line": 630,
+            "start_line": 595
           }
         },
         {
@@ -272766,8 +273074,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 493,
-            "start_line": 465
+            "end_line": 630,
+            "start_line": 602
           }
         }
       ]

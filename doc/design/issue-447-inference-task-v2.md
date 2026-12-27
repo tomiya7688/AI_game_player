@@ -46,7 +46,7 @@ Actionへ進む経路は、従来どおり#525の`to_action_decision`の1本だ�
 | `context.frame_id`・`turn_id` | `frame_id`・`turn_id` | 必須。整数は10進の文字列にし、真偽値とnullは拒否 |
 | `context.session_id` | `session_id` | nullは省略と同じ |
 | `constraints.deadline_ms` | `deadline_ms` | |
-| `privacy` | `privacy_class` | 下の表 |
+| `privacy` | `privacy_class` | 下の表。機微の印は拡張`kadoka.v1_sensitive_data_present`にも保ちます |
 | `model`・`trace_id`・`created_at`・`max_output_tokens`・`stop`・`sampling`・`privacy`・`extensions` | `V1RequestEnvelope` | v2の要求には入れず、並べて返す |
 
 `input.messages`（画像を含みます）は拒否します。画像の参照は#448の完成後に扱います。
@@ -67,9 +67,14 @@ v1に無い値は`V1RequestEnvelope`で明示して渡します。既定値は�
 
 - `CANDIDATE_DECISION`以外のtask kind。
 - 候補集合1件と構造化入力1件以外の入力。
-- `options`・`extensions`・`priority`を持つ要求（v1で失われるためです）。
+- `options`・`priority`・機微の印以外の`extensions`を持つ要求（v1で失われるためです）。
 - 期限の無い要求。
-- envelopeのprivacyを上の表で写した区分に、要求の`local_only`・`user_private`が含まれない要求。外部送信の許可や機微の印の消失を防ぎます。
+- privacyが緩む要求。次のいずれかです。
+  - `local_only`なのに、envelopeが外部送信を許可している。
+  - 機微の印が真なのに、envelopeが機微なしにしている。
+  - `user_private`で、envelopeが機微なし。ただし印が偽で外部送信を許可する組は、元の要求と同じなので通します。
+
+`created_at`は時差つきのdate-timeだけを受け付けます。
 
 整数だった`turn_id`・`frame_id`は、文字列のまま出ます。`provenance`はCore側の要求が保持し、v1へは出しません。
 
@@ -83,18 +88,20 @@ v1に無い値は`V1RequestEnvelope`で明示して渡します。既定値は�
 
 - `freeform_reasoning`と拡張kindは拒否します。
 - `goal`は`inline_text`の入力1件、`strategic_prior_id`は拡張`kadoka.strategic_prior_id`にします。
-- `decision_request_from_task`は`structured`の入力を写しません。#525の要求は画面の状態を持たないためです。
-- それ以外の拡張・`options`・入力は拒否します。
+- #525の要求は画面の状態を持ちません。`structured`の入力がある要求は拒否します。呼び出し側が状態を保持する時は`state_retained_by_caller=True`を指定します。
+- `priority`、`options`、上記以外の拡張と入力は拒否します。
+- `privacy_class`・`provenance`・`session_id`は#525の要求に項目がありません。Core側の要求が保持します。
 - `task_from_decision_request`の`privacy_class`と`provenance`は、呼び出し側が必ず指定します。
 
 ### 応答
 
 - `status`が`success`でない応答は結果にしません。`timeout`は`deadline_exceeded`、`cancelled`は`provider_cancelled`、`error`は`provider_error`で拒否します。例外にはv1の定義済みのエラーコードだけを含め、message本文は含めません。
+- 要求は`CANDIDATE_DECISION`だけです。`SCORE_CANDIDATES`と`BINARY_GATE`へは束縛しません。
 - `request_id`の不一致は`stale_or_mismatched_binding`です。
 - `latency_ms`は`timing.total_ms`です。`result_id`は`request_id`と同じ値です。
 - `usage`と応答の`extensions`は写しません。
 - v2 → v1では、`model_id`の無い結果は拒否します。`provider_version`は引数で受け取ります。
-- `probability_by_action`と校正の区別は、v1の`result`に項目が無いため、応答の`extensions`へ入れます。
+- `probability_by_action`、校正済みの確信度、`warnings`、結果の`extensions`を持つ結果は、v1の応答にしません。読み戻せないためです。
 
 ### 上限の食い違い
 

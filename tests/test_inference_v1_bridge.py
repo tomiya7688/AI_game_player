@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 import importlib.util
 import json
 from pathlib import Path
@@ -31,6 +32,7 @@ from ai_game_player.inference_capability_v2 import (
     check_result_v2,
 )
 from ai_game_player.inference_result_v2 import (
+    DecisionResult,
     DetectedObject,
     DetectionResult,
     EmbeddingResult,
@@ -317,7 +319,7 @@ class V1ResponseBridgeTest(unittest.TestCase):
         self.assertFalse(result.meta.confidence_calibrated)
         action = to_action_decision(
             _decision_capability("kadoka.local.llamacpp"),
-            decision_request_from_task(self.task),
+            decision_request_from_task(self.task, state_retained_by_caller=True),
             result.as_candidate_result(),
         )
         self.assertEqual(
@@ -407,7 +409,9 @@ class V1ResponseBridgeTest(unittest.TestCase):
             schema = json.loads(
                 (_SCHEMA_DIR / f"{name}.schema.json").read_text(encoding="utf-8")
             )
-            Draft202012Validator(schema).validate(data)
+            Draft202012Validator(
+                schema, format_checker=Draft202012Validator.FORMAT_CHECKER
+            ).validate(data)
 
 
 # {
@@ -444,11 +448,144 @@ class DecisionContractBridgeTest(unittest.TestCase):
                     "privacy_class": (PrivacyClass.LOCAL_ONLY,),
                 }
                 if capability is DecisionCapability.FREEFORM_REASONING:
-                    with self.assertRaises(DecisionContractError):
+                    with self.assertRaises(DecisionContractError) as caught:
                         task_from_decision_request(request, **arguments)
+                    self.assertEqual(caught.exception.code, "unsupported_task_kind")
                     continue
                 task = task_from_decision_request(request, **arguments)
                 self.assertEqual(decision_request_from_task(task), request)
+
+
+# {
+#   "責務": "PR #1190のレビュー指摘の再発を防ぐ（表せないものは拒否する）",
+#   "フィールド": {}
+# }
+class ReviewRegressionTest(unittest.TestCase):
+    # {
+    #   "責務": "例の要求に対応する判断の要求を用意する",
+    #   "処理": ["例の要求を変換する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def setUp(self) -> None:
+        self.task, self.envelope = task_from_v1_request(
+            _example("decision_request.json"), requester="core"
+        )
+
+    # {
+    #   "責務": "拒否理由のコードを確かめる",
+    #   "処理": ["呼び出して例外のコードを比べる"],
+    #   "引数": {"code": "期待するコード", "function": "呼び出す関数", "args": "引数", "kwargs": "キーワード引数"},
+    #   "戻り値": []
+    # }
+    def _assert_code(self, code: str, function: Any, *args: Any, **kwargs: Any) -> None:
+        with self.assertRaises(DecisionContractError) as caught:
+            function(*args, **kwargs)
+        self.assertEqual(caught.exception.code, code)
+
+    # {
+    #   "責務": "送信許可が真でも機微の印がenvelopeの差し替えで消えないことを確かめる",
+    #   "処理": ["機微ありの要求を作る", "機微なしのenvelopeで戻して拒否を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_sensitive_mark_is_not_cleared_when_remote_allowed(self) -> None:
+        data = _request_with("privacy.remote_transmission_allowed", True)
+        data["privacy"]["sensitive_data_present"] = True
+        task, envelope = task_from_v1_request(data, requester="core")
+        self.assertEqual(
+            v1_request_from_task(task, envelope)["privacy"], data["privacy"]
+        )
+        plain = _request_with("privacy.remote_transmission_allowed", True)
+        _, cleared = task_from_v1_request(plain, requester="core")
+        self._assert_code("privacy_not_allowed", v1_request_from_task, task, cleared)
+
+    # {
+    #   "責務": "#525の要求で表せないpriorityと構造化入力を黙って落とさないことを確かめる",
+    #   "処理": ["priority付きを拒否する", "構造化入力つきは明示が無ければ拒否する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_decision_request_rejects_dropped_content(self) -> None:
+        self._assert_code("unrepresentable", decision_request_from_task, self.task)
+        urgent = InferenceTaskRequest.from_dict(
+            {**self.task.to_dict(), "priority": "urgent"}
+        )
+        self._assert_code(
+            "unrepresentable",
+            decision_request_from_task,
+            urgent,
+            state_retained_by_caller=True,
+        )
+
+    # {
+    #   "責務": "候補選択の応答を別の種類の判断の要求へ束縛しないことを確かめる",
+    #   "処理": ["task kindを差し替えて応答を変換する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_response_is_bound_only_to_candidate_decision(self) -> None:
+        for kind in ("SCORE_CANDIDATES", "BINARY_GATE"):
+            with self.subTest(kind=kind):
+                task = InferenceTaskRequest.from_dict(
+                    {**self.task.to_dict(), "task_kind": kind}
+                )
+                self._assert_code(
+                    "unsupported_task_kind",
+                    result_from_v1_response,
+                    _example("decision_response.json"),
+                    task,
+                )
+
+    # {
+    #   "責務": "v1の応答で表せない値を持つ結果を拒否することを確かめる",
+    #   "処理": ["確率・校正・警告・拡張を足して拒否を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_response_rejects_unrepresentable_values(self) -> None:
+        result = result_from_v1_response(_example("decision_response.json"), self.task)
+        cases = {
+            "probability": ({}, {"probability_by_action": {"move-left": 1.0}}),
+            "calibrated": (
+                {"confidence_calibrated": True},
+                {"confidence_calibrated": True},
+            ),
+            "warnings": ({"warnings": ("low light",)}, {}),
+            "extensions": ({"extensions": {"a.b": 1}}, {}),
+        }
+        for name, (meta, decision) in cases.items():
+            with self.subTest(name=name):
+                changed = DecisionResult(
+                    replace(result.meta, **{"extensions": {}, **meta}),
+                    replace(result.decision, **decision),
+                )
+                self._assert_code(
+                    "unrepresentable",
+                    v1_response_from_result,
+                    changed,
+                    provider_version="0.1.0",
+                )
+
+    # {
+    #   "責務": "v1のschemaが求める日時の形でないcreated_atを出力しないことを確かめる",
+    #   "処理": ["不正な日時を拒否する", "時差つきの日時は通す"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_created_at_must_be_date_time(self) -> None:
+        for value in ("yesterday", "2026-09-20", "2026-09-20T02:30:00", ""):
+            with self.subTest(value=value):
+                self._assert_code(
+                    "invalid_value",
+                    task_from_v1_request,
+                    _request_with("context.created_at", value),
+                    requester="core",
+                )
+        task_from_v1_request(
+            _request_with("context.created_at", "2026-09-20T02:30:00Z"),
+            requester="core",
+        )
 
 
 # {

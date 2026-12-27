@@ -8,6 +8,8 @@ v1の契約（schemas/inference_provider/v1）と#525・#522の型は変更し�
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
+import re
 from typing import Any
 
 from ai_game_player.decision_provider_contract import (
@@ -51,9 +53,12 @@ SCHEMA_V1_RESPONSE = "kadoka.inference.response/1"
 V1_SOURCE = "inference_provider/v1"
 # 戦略priorの参照IDを入れる拡張の鍵。
 EXT_STRATEGIC_PRIOR = "kadoka.strategic_prior_id"
-# v1の応答へ、v1に項目の無い値を入れる拡張の鍵。
-EXT_PROBABILITY = "kadoka.v2_probability_by_action"
-EXT_CALIBRATED = "kadoka.v2_confidence_calibrated"
+# v1の機微の印を保つ拡張の鍵。user_privateだけでは機微の有無を区別できないため。
+EXT_SENSITIVE = "kadoka.v1_sensitive_data_present"
+# v1のschemaが求めるdate-time（RFC 3339）の形。時差は必須。
+_DATE_TIME = re.compile(
+    r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})"
+)
 # v1だけが持つ上限。
 _V1_MAX_PROVIDER_LENGTH = 64
 _V1_MAX_MODEL_ID_LENGTH = 256
@@ -143,7 +148,8 @@ class V1RequestEnvelope:
         _check_optional_text(
             "model.revision", self.model_revision, _V1_MAX_MODEL_ID_LENGTH
         )
-        _check_optional_text("created_at", self.created_at, MAX_ID_LENGTH)
+        if self.created_at is not None:
+            _check_date_time(self.created_at)
         if (
             not isinstance(self.stop, (list, tuple))
             or len(self.stop) > _V1_MAX_STOP
@@ -252,6 +258,7 @@ def task_from_v1_request(
         session_id=context.get("session_id"),
         frame_id=_binding_text("frame_id", context.get("frame_id")),
         turn_id=_binding_text("turn_id", context.get("turn_id")),
+        extensions={EXT_SENSITIVE: envelope.privacy["sensitive_data_present"]},
     )
     return task, envelope
 
@@ -270,7 +277,11 @@ def v1_request_from_task(
         raise DecisionContractError(
             "unsupported_task_kind", "v1へ変換できるのは CANDIDATE_DECISION だけです"
         )
-    if task.options or task.extensions or task.priority is not None:
+    if (
+        task.options
+        or set(task.extensions) - {EXT_SENSITIVE}
+        or task.priority is not None
+    ):
         raise DecisionContractError(
             "unrepresentable", "options・extensions・priority はv1で表せません"
         )
@@ -282,12 +293,7 @@ def v1_request_from_task(
         )
     if task.deadline_ms is None:
         raise DecisionContractError("invalid_value", "v1には期限が必要です")
-    # envelopeが表す区分に無い制限（local_only・user_private）を持つ要求は、緩むので出さない。
-    required = set(task.privacy_class) - {PrivacyClass.PUBLIC}
-    if not required <= set(_privacy_classes(envelope.privacy)):
-        raise DecisionContractError(
-            "privacy_not_allowed", "v1のprivacyが要求の扱い区分より緩くなります"
-        )
+    _check_not_loosened(task, envelope.privacy)
     context: dict[str, Any] = {
         "trace_id": envelope.trace_id,
         "turn_id": task.turn_id,
@@ -375,24 +381,29 @@ def task_from_decision_request(
 #   "戻り値": {"CandidateDecisionRequest": "#525の要求"},
 #   "エラー": {"DecisionContractError": "対応しない種類や表せない内容の場合"}
 # }
-def decision_request_from_task(task: InferenceTaskRequest) -> CandidateDecisionRequest:
+def decision_request_from_task(
+    task: InferenceTaskRequest, *, state_retained_by_caller: bool = False
+) -> CandidateDecisionRequest:
     capability = _DECISION_KINDS.get(task.task_kind)  # type: ignore[arg-type]
     if capability is None:
         raise DecisionContractError(
             "unsupported_task_kind", "判断の要求へ変換できないtask kindです"
         )
-    if task.options or set(task.extensions) - {EXT_STRATEGIC_PRIOR}:
+    if (
+        task.options
+        or set(task.extensions) - {EXT_STRATEGIC_PRIOR, EXT_SENSITIVE}
+        or task.priority is not None
+    ):
         raise DecisionContractError(
-            "unrepresentable", "options・未対応の拡張は判断の要求で表せません"
+            "unrepresentable",
+            "options・priority・未対応の拡張は判断の要求で表せません",
         )
     candidates = _single_input(task, InputKind.CANDIDATE_SET)
     goal = _single_input(task, InputKind.INLINE_TEXT)
-    # structuredは画面の状態であり、#525の要求には項目が無いので写さない。
-    allowed_kinds = {
-        InputKind.CANDIDATE_SET,
-        InputKind.INLINE_TEXT,
-        InputKind.STRUCTURED,
-    }
+    # structuredは#525の要求に項目が無い。呼び出し側が保持すると明示した時だけ外す。
+    allowed_kinds = {InputKind.CANDIDATE_SET, InputKind.INLINE_TEXT}
+    if state_retained_by_caller:
+        allowed_kinds.add(InputKind.STRUCTURED)
     if candidates is None or any(
         item.kind not in allowed_kinds for item in task.inputs
     ):
@@ -421,9 +432,10 @@ def decision_request_from_task(task: InferenceTaskRequest) -> CandidateDecisionR
 #   "エラー": {"DecisionContractError": "失敗の応答、束縛の不一致、不正な値"}
 # }
 def result_from_v1_response(data: object, task: InferenceTaskRequest) -> DecisionResult:
-    if task.desired_output is not OutputKind.DECISION:
+    if task.task_kind is not TaskKind.CANDIDATE_DECISION:
         raise DecisionContractError(
-            "unsupported_output", "v1の判断の応答は判断の要求にだけ使えます"
+            "unsupported_task_kind",
+            "v1の判断の応答は CANDIDATE_DECISION の要求にだけ使えます",
         )
     top = _require_object(
         "response",
@@ -503,7 +515,7 @@ def result_from_v1_response(data: object, task: InferenceTaskRequest) -> Decisio
 
 # {
 #   "責務": "v2の判断の結果から、v1の成功応答を作る",
-#   "処理": ["判断の結果だけを受け付ける", "v1の上限と必須項目を確かめる", "v1に項目の無い値は拡張へ入れる"],
+#   "処理": ["判断の結果だけを受け付ける", "v1の上限と必須項目を確かめる", "v1から読み戻せない値を持つ結果は拒否する"],
 #   "引数": {"result": "判断の結果", "provider_version": "Providerの版（1〜64文字）"},
 #   "戻り値": {"dict": "v1の応答のJSON辞書"},
 #   "エラー": {"DecisionContractError": "v1で表せない場合"}
@@ -521,6 +533,16 @@ def v1_response_from_result(
     if meta.model_id is None:
         raise DecisionContractError(
             "unrepresentable", "v1の応答には model_id が必要です"
+        )
+    # 確率・校正・警告・拡張はv1の応答から読み戻せないため、黙って落とさない。
+    if (
+        decision.probability_by_action is not None
+        or decision.confidence_calibrated
+        or meta.warnings
+        or meta.extensions
+    ):
+        raise DecisionContractError(
+            "unrepresentable", "確率・校正・警告・拡張はv1の応答で表せません"
         )
     selection: dict[str, Any] = {"selected_action_id": decision.selected_action_id}
     if decision.confidence is not None:
@@ -542,13 +564,6 @@ def v1_response_from_result(
         "result": selection,
         "timing": {"total_ms": meta.latency_ms},
     }
-    extensions: dict[str, Any] = {}
-    if decision.probability_by_action is not None:
-        extensions[EXT_PROBABILITY] = dict(decision.probability_by_action)
-    if decision.confidence_calibrated:
-        extensions[EXT_CALIBRATED] = True
-    if extensions:
-        data["extensions"] = extensions
     return data
 
 
@@ -590,6 +605,52 @@ def _check_optional_text(
 ) -> None:
     if value is not None:
         _require_text(name, value, max_length, allow_empty=allow_empty)
+
+
+# {
+#   "責務": "v1へ戻すprivacyが要求の扱い区分と機微の印より緩くならないことを確かめる",
+#   "処理": ["local_onlyへの送信許可を拒否する", "機微の印がある要求は機微ありを必須にする", "user_privateの要求は機微ありか、機微なしと記録された送信可の元の組だけを許す"],
+#   "引数": {"task": "v2の要求", "privacy": "検査済みのv1のprivacy辞書"},
+#   "戻り値": [],
+#   "エラー": {"DecisionContractError": "緩くなる場合"}
+# }
+def _check_not_loosened(task: InferenceTaskRequest, privacy: dict[str, Any]) -> None:
+    classes = set(task.privacy_class)
+    remote = privacy["remote_transmission_allowed"]
+    sensitive = privacy["sensitive_data_present"]
+    mark = task.extensions.get(EXT_SENSITIVE)
+    loosened = (
+        (PrivacyClass.LOCAL_ONLY in classes and remote)
+        or (mark is True and not sensitive)
+        or (
+            PrivacyClass.USER_PRIVATE in classes
+            and not sensitive
+            and not (mark is False and remote)
+        )
+    )
+    if loosened:
+        raise DecisionContractError(
+            "privacy_not_allowed", "v1のprivacyが要求の扱い区分より緩くなります"
+        )
+
+
+# {
+#   "責務": "v1のcreated_atがdate-timeの形であることを確かめる",
+#   "処理": ["RFC 3339の形を確かめる", "実在する日時かを確かめる"],
+#   "引数": {"value": "created_atの値"},
+#   "戻り値": [],
+#   "エラー": {"DecisionContractError": "形が違う場合"}
+# }
+def _check_date_time(value: object) -> None:
+    text = _require_text("created_at", value, MAX_ID_LENGTH)
+    valid = _DATE_TIME.fullmatch(text) is not None
+    if valid:
+        try:
+            datetime.fromisoformat(text.upper().replace("Z", "+00:00"))
+        except ValueError:
+            valid = False
+    if not valid:
+        raise DecisionContractError("invalid_value", "created_at は date-time です")
 
 
 # {
