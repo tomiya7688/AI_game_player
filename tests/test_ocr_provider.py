@@ -341,6 +341,66 @@ class OcrRoiFallbackTest(unittest.TestCase):
             batch.fallback_reasons[0].code, "max_confidence_below_threshold"
         )
 
+    # {
+    #   "責務": "同じROIの複数候補のうち、最も先の段階まで進んだ候補で理由コードが決まることを確かめる",
+    #   "処理": "低confidenceの数字と閾値以上の非数字を同じROIに置き、kind_mismatchになることを比べる",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_reason_uses_furthest_stage_among_candidates(self):
+        pipeline, _ = self.pipeline(
+            [("12", (5, 95, 30, 10), 0.3), ("ABC", (50, 95, 30, 10), 0.9)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric")],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertEqual(
+            [reason.to_dict() for reason in batch.fallback_reasons],
+            [{"roi_id": "score", "code": "kind_mismatch", "candidate_count": 2}],
+        )
+
+    # {
+    #   "責務": "数字条件を満たす候補があれば、期待文字列の不一致（expected_missing）を優先して返すことを確かめる",
+    #   "処理": "閾値以上の非数字と閾値以上の数字（期待文字列と不一致）を同じROIに置く",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_expected_text_mismatch_beats_kind_mismatch(self):
+        pipeline, _ = self.pipeline(
+            [("ABC", (5, 95, 30, 10), 0.9), ("77", (50, 95, 30, 10), 0.9)],
+            roi=[OcrRoiRequirement("score", self.SCORE_ROI, "numeric", "OK")],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertEqual(
+            [reason.to_dict() for reason in batch.fallback_reasons],
+            [{"roi_id": "score", "code": "expected_missing", "candidate_count": 2}],
+        )
+
+    # {
+    #   "責務": "複数の重要ROIが不足した時、ROIごとに1件ずつ宣言順で理由を返し、満たしたROIは含めないことを確かめる",
+    #   "処理": "低confidenceのみのROI・満たすROI・候補なしのROIを宣言順に並べて判定する",
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_multiple_unsatisfied_rois_report_one_reason_each_in_declared_order(self):
+        right = (140, 0, 40, 20)
+        hp = (0, 40, 60, 20)
+        pipeline, _ = self.pipeline(
+            [("LOW", (150, 0, 20, 10), 0.2), ("HP 10", (5, 45, 40, 10), 0.9)],
+            roi=[
+                OcrRoiRequirement("right", right),
+                OcrRoiRequirement("hp", hp),
+                OcrRoiRequirement("score", self.SCORE_ROI, "numeric"),
+            ],
+        )
+        batch = pipeline.recognize_batch(self.frame(), "f1")
+        self.assertEqual(
+            [reason.to_dict() for reason in batch.fallback_reasons],
+            [
+                {"roi_id": "right", "code": "low_confidence", "candidate_count": 1},
+                {"roi_id": "score", "code": "missing", "candidate_count": 0},
+            ],
+        )
+
     def test_invalid_roi_requirement_is_rejected(self):
         with self.assertRaises(ValueError):
             OcrRoiRequirement("", self.SCORE_ROI)

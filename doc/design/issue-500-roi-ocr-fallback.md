@@ -45,12 +45,35 @@
 | `kind_mismatch` | 閾値以上の候補はあるが、数値ROIで数字を含まない |
 | `expected_missing` | 閾値以上の候補はあるが、期待文字列と一致しない |
 
+### 理由コードの優先順位
+
+ROIごとに、候補（ROIと重なり50%以上の要素）の中で最も先の段階まで進んだ状態で理由を決めます。判定は次の順に行い、最初に当てはまったコードを使います。
+
+1. 候補が0件なら `missing`。
+2. 閾値以上の候補が0件なら `low_confidence`（低confidenceの候補は、閾値以上の候補より前の段階で失敗したとみなす）。
+3. 数値ROIで、閾値以上の候補のどれにも数字が無ければ `kind_mismatch`。
+4. それ以外（閾値以上・数字条件を満たす候補はあるが、期待文字列に一致しない）は `expected_missing`。
+
+実装は `OcrFusionPipeline._roi_fallback_reasons` です。条件を満たす候補が1つでもあればそのROIは不足なしとし、理由を作りません。
+
+### 集約規則
+
+- ROIごとに理由は必ず1件だけ作る。同じROIの複数候補は、上の順で1件に集約する。
+- 複数のROIが不足した時は、`roi_requirements` の宣言順に並べて全件を返す。満たしたROIは含めない。
+- `candidate_count` は、confidenceに関係なくROIと重なる50%以上の要素数とする。
+- ROI未指定の時は、理由は全体判定の1件（`frame` / `no_elements` または `max_confidence_below_threshold`）だけになる。
+- `OcrBatch.fallback_reasons` は判定理由であり、`fallback_used` は fallback を実行して採用したかを表す。期限超過で fallback 結果を捨てた時も、判定理由は残す。
+- `SessionOcrFusionAdapter` がバッチを作り直す時も、`fallback_reasons` を引き継ぐ（上流の `no_elements` などを失わない）。
+- `roi_id` の重複は現時点で検証していない（残件）。
+
 ## テスト方針
 
 - 高confidenceの無関係文字と低confidenceの重要ROIが同じFrameにある時、ROI指定でfallbackし、ROI未指定では既存どおりfallbackしないことを比べる。
 - 数値ROIで数字が無い時に `kind_mismatch`、期待文字列が無い時に `expected_missing` になる。
 - 要素が無いROIは `missing`、低confidenceのみは `low_confidence` になる。
 - fallback失敗（fallback提供元が例外）でも理由と状態が残る。
+- 同じROIの複数候補で最も先の段階の理由になること、期待文字列の不一致が種別不一致より優先されること、複数不足のROIが宣言順に1件ずつ並ぶことを試験する。
+- アダプターがバッチを作り直しても `fallback_reasons`（no_elements を含む）が残ることを試験する。
 - OCRエンジンはすべて fake で試験する。実OCRの精度・p95・最終Decisionへの影響は今回測定しない（残件）。
 
 ## 未決事項

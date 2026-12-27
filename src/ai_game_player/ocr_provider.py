@@ -440,7 +440,16 @@ class OcrFusionPipeline:
     #     "条件を満たす要素があればそのROIは不足なし"
     #   ],
     #   "引数": {"elements": "主系の融合後の要素列"},
-    #   "戻り値": "不足したROIごとのOcrFallbackReasonの列"
+    #   "戻り値": "不足したROIごとのOcrFallbackReasonの列",
+    #   "補足": {
+    #     "理由コードの判定順": "missing → low_confidence → kind_mismatch → expected_missing の順に、最初に当てはまったものを使う。候補の中で最も先の段階まで進んだ状態を表す",
+    #     "missing": "候補が1つも無い",
+    #     "low_confidence": "候補はあるが、閾値以上の候補が1つも無い",
+    #     "kind_mismatch": "閾値以上の候補はあるが、数値ROIで数字を含む候補が無い",
+    #     "expected_missing": "閾値以上・数字条件を満たす候補はあるが、期待文字列に一致しない",
+    #     "集約規則": "ROIごとに理由は1件だけ作る。複数の不足があれば、roi_requirementsの宣言順に並べて全件返す。同じROIの複数候補は1件の理由に集約する",
+    #     "candidate_count": "confidenceに関係なく、ROIと重なり50%以上の要素数"
+    #   }
     # }
     def _roi_fallback_reasons(
         self, elements: list[DetectedElement]
