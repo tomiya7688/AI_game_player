@@ -139,7 +139,9 @@ class TemporalElementFusionTest(unittest.TestCase):
             self.assertEqual(list(element.source_frame_ids), expected["frames"])
             self.assertEqual(element.status.value, expected["status"])
             self.assertAlmostEqual(element.uncertainty, expected["uncertainty"])
-            self.assertEqual(len(element.evidence_ref), len(expected["frames"]))
+            self.assertEqual(
+                list(element.evidence_ref), expected["evidence"], expected["ref"]
+            )
         self.assertEqual(
             [list(item) for item in report.outliers], case.get("outliers", [])
         )
