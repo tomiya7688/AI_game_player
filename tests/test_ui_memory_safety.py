@@ -60,6 +60,9 @@ def element(bbox=(4, 3, 8, 4), text="START"):
 
 # {
 #   "責務": "UI記憶の位置再照合と横断昇格の安全条件を、反例を含めて検証する。",
+#   "フィールド": {
+#     "試験": "unittest.TestCaseの試験メソッド群。状態は持たない"
+#   },
 #   "処理": ["位置変化・曖昧な画面・未知ゲーム・同輝度の別操作・否定例・旧データを個別に試験する"]
 # }
 class UiMemorySafetyTest(unittest.TestCase):
