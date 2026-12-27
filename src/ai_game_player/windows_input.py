@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 from ai_game_player.cursor_trajectory import cursor_matches, trajectory_points
 from ai_game_player.fail_safe_runtime import InputLedger, _note_suppressed
 from ai_game_player.input_modes import validate_input_mode
+from ai_game_player.input_origin import SELF_INPUT_MARKER, SENT_KEYS
 from ai_game_player.input_motion_profile import (
     InputMotionProfile,
     InputStep,
@@ -664,7 +665,7 @@ class WindowsInputExecutor:
 
     # {
     #   責務: [_key_down: 選択した入力方式でキー押下を送り、成功したheld状態を記録する]
-    #   処理: [記録と押下を台帳の排他区間で行う。window_message方式ではPostMessageWの戻り値を検査し、失敗時はledgerを解放する]
+    #   処理: [記録と押下を台帳の排他区間で行う。window_message方式ではPostMessageWの戻り値を検査し、失敗時はledgerを解放する。それ以外は自己入力の印と送信記録を付けてkeybd_eventで送る]
     #   引数: [virtual_key: Windowsが定義する押下対象の仮想キーコード]
     #   戻り値: []
     #   エラー: [対象HWND欠落またはwindow_message送信失敗でRuntimeError。対象の応答状態と入力方式の確認を促す]
@@ -689,7 +690,8 @@ class WindowsInputExecutor:
                 else:
                     self._admit_input()
                     self._mark_dispatch_started()
-                    user32.keybd_event(virtual_key, 0, 0, 0)
+                    SENT_KEYS.note(virtual_key)
+                    user32.keybd_event(virtual_key, 0, 0, SELF_INPUT_MARKER)
             except Exception:
                 self._ledger_release_key(virtual_key)
                 raise
@@ -697,7 +699,7 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": "選択した入力方式でキー解放を送り、成功後にheld状態を消す",
-    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する",
+    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する。それ以外は自己入力の印と送信記録を付けてkeybd_eventで送る",
     #   "引数": [
     #     "virtual_key: Windowsが定義する解放対象の仮想キーコード",
     #     "record: 解放後に台帳記録を消すか"
@@ -718,7 +720,8 @@ class WindowsInputExecutor:
                         "キーが押されたままの可能性があります。Sessionを停止し、対象ウィンドウの状態を確認してください。"
                     )
             else:
-                user32.keybd_event(virtual_key, 0, 2, 0)
+                SENT_KEYS.note(virtual_key)
+                user32.keybd_event(virtual_key, 0, 2, SELF_INPUT_MARKER)
             released = True
         finally:
             if released:
@@ -728,7 +731,7 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": ["_mouse_down: owned ledgerを登録してからマウス押下APIを呼ぶ"],
-    #   "処理": ["記録と押下を台帳の排他区間で行う。前処理後にdispatch信号を立て、API完了後にheld状態を保存する"],
+    #   "処理": ["記録と押下を台帳の排他区間で行う。前処理後にdispatch信号を立て、自己入力の印を付けて送り、API完了後にheld状態を保存する"],
     #   "引数": ["button: 押下対象。現在はleftのみ, verify: 排他区間内で押下の直前に行う再検証"],
     #   "戻り値": ["なし"],
     #   "エラー": ["ValueError: 非対応button, Exception: ledgerまたは入力APIの失敗"]
@@ -745,7 +748,9 @@ class WindowsInputExecutor:
                 if verify is not None:
                     verify()
                 self._mark_dispatch_started()
-                _user32_with_prototypes().mouse_event(0x0002, 0, 0, 0, 0)
+                _user32_with_prototypes().mouse_event(
+                    0x0002, 0, 0, 0, SELF_INPUT_MARKER
+                )
             except Exception:
                 self._ledger_release_mouse(button)
                 raise
@@ -753,7 +758,7 @@ class WindowsInputExecutor:
 
     # {
     #   "責務": "選択した入力方式でマウスボタンを解放し、成功後にheld状態を消す",
-    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する",
+    #   "処理": "window_message方式ではPostMessageWの戻り値を検査し、失敗時はheld状態とledgerを維持する。それ以外は自己入力の印を付けて送る",
     #   "引数": [
     #     "button: held状態に記録した解放対象のマウスボタン名",
     #     "record: 解放後に台帳記録を消すか"
@@ -773,7 +778,9 @@ class WindowsInputExecutor:
                 ):
                     raise RuntimeError(WINDOW_MESSAGE_MOUSE_UP_FAILURE_MESSAGE)
             elif button == "left":
-                _user32_with_prototypes().mouse_event(0x0004, 0, 0, 0, 0)
+                _user32_with_prototypes().mouse_event(
+                    0x0004, 0, 0, 0, SELF_INPUT_MARKER
+                )
             released = True
         finally:
             if released:

@@ -10,8 +10,10 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
+from types import MappingProxyType
 from typing import Any
 
 from ai_game_player.decision_provider_contract import (
@@ -200,6 +202,52 @@ def require_mapping(name: str, value: object) -> dict[str, Any]:
 
 
 # {
+#   "責務": "任意項目を辞書から読む。キーが無ければ既定値、キーがあって null なら拒否する（省略と null を区別する）",
+#   "処理": ["キーが無ければ既定値を返す", "値が None なら invalid_value で拒否する", "あれば値を返す"],
+#   "引数": {"mapping": "読み込み元の辞書", "key": "項目名", "default": "キーが無い時の既定値"},
+#   "戻り値": {"Any": "項目の値、または既定値"}
+# }
+def optional_get(mapping: dict[str, Any], key: str, default: Any = None) -> Any:
+    # 省略と null を区別し、null を「省略」と同じ扱いにしない（版付き schema の厳密化）。
+    if key not in mapping:
+        return default
+    value = mapping[key]
+    if value is None:
+        raise DecisionContractError(
+            "invalid_value", f"{key} は省略するか値を入れてください（null は不可）"
+        )
+    return value
+
+
+# {
+#   "責務": "JSON互換の値を不変な形（読み取り専用の辞書と組）に変える。保持する値を呼出し側の変更から切り離す",
+#   "処理": ["辞書を読み取り専用の辞書へ再帰で変える", "配列を組へ再帰で変える", "それ以外はそのまま返す"],
+#   "引数": {"value": "検査済みの値"},
+#   "戻り値": {"Any": "不変化した値"}
+# }
+def freeze_json(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({key: freeze_json(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(freeze_json(item) for item in value)
+    return value
+
+
+# {
+#   "責務": "不変化したJSON互換の値を、JSONへ出せる可変の値に戻す",
+#   "処理": ["読み取り専用の辞書を辞書へ再帰で戻す", "組を配列へ再帰で戻す", "それ以外はそのまま返す"],
+#   "引数": {"value": "不変化した値"},
+#   "戻り値": {"Any": "JSON用の可変な値"}
+# }
+def thaw_json(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: thaw_json(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [thaw_json(item) for item in value]
+    return value
+
+
+# {
 #   "責務": "整数フィールドが真偽値でない整数であり、範囲内であることを検査する",
 #   "処理": ["真偽値を拒否する", "整数以外を拒否する", "範囲外を拒否する"],
 #   "引数": {"name": "フィールド名", "value": "検査する値", "low": "下限", "high": "上限"},
@@ -376,9 +424,9 @@ class ResourceRef:
         mapping = require_mapping("resource_ref", data)
         _check_known_keys(mapping, {"resource_id", "media_type", "sha256"})
         return cls(
-            resource_id=mapping.get("resource_id"),  # type: ignore[arg-type]
-            media_type=mapping.get("media_type"),  # type: ignore[arg-type]
-            sha256=mapping.get("sha256"),
+            resource_id=optional_get(mapping, "resource_id"),  # type: ignore[arg-type]
+            media_type=optional_get(mapping, "media_type"),  # type: ignore[arg-type]
+            sha256=optional_get(mapping, "sha256"),
         )
 
 
@@ -416,8 +464,8 @@ class InputItem:
         value: Any = self.value
         if isinstance(value, ResourceRef):
             value = value.to_dict()
-        elif isinstance(value, tuple):
-            value = list(value)
+        else:
+            value = thaw_json(value)
         return {"kind": self.kind.value, "value": value}
 
     # {
@@ -454,7 +502,7 @@ def _check_input_value(kind: InputKind, value: Any) -> Any:
         normalized = require_mapping("structured", value)
         normalized = normalize_json("structured", normalized)
         check_structured_size("structured", normalized)
-        return normalized
+        return freeze_json(normalized)
     if kind is InputKind.RESOURCE_REF:
         if isinstance(value, ResourceRef):
             return value
@@ -541,9 +589,9 @@ class Provenance:
         mapping = require_mapping("provenance", data)
         _check_known_keys(mapping, {"requester", "source", "parent_task_id"})
         return cls(
-            requester=mapping.get("requester"),  # type: ignore[arg-type]
-            source=mapping.get("source", ""),
-            parent_task_id=mapping.get("parent_task_id"),
+            requester=optional_get(mapping, "requester"),  # type: ignore[arg-type]
+            source=optional_get(mapping, "source", ""),
+            parent_task_id=optional_get(mapping, "parent_task_id"),
         )
 
 
@@ -643,13 +691,17 @@ class InferenceTaskRequest:
         object.__setattr__(
             self,
             "options",
-            check_keyed_mapping("options", self.options, MAX_OPTIONS, None),
+            freeze_json(
+                check_keyed_mapping("options", self.options, MAX_OPTIONS, None)
+            ),
         )
         object.__setattr__(
             self,
             "extensions",
-            check_keyed_mapping(
-                "extensions", self.extensions, MAX_EXTENSIONS, EXT_KEY_PATTERN
+            freeze_json(
+                check_keyed_mapping(
+                    "extensions", self.extensions, MAX_EXTENSIONS, EXT_KEY_PATTERN
+                )
             ),
         )
         if self.deadline_ms is not None:
@@ -683,11 +735,11 @@ class InferenceTaskRequest:
             "task_id": self.task_id,
             "task_kind": kind,
             "inputs": [item.to_dict() for item in self.inputs],
-            "options": self.options,
+            "options": thaw_json(self.options),
             "desired_output": self.desired_output.value,
             "provenance": self.provenance.to_dict(),
             "privacy_class": [item.value for item in self.privacy_class],
-            "extensions": self.extensions,
+            "extensions": thaw_json(self.extensions),
         }
         if self.deadline_ms is not None:
             data["deadline_ms"] = self.deadline_ms
@@ -723,7 +775,7 @@ class InferenceTaskRequest:
             raise DecisionContractError(
                 "invalid_value", f"必須の項目がありません: {', '.join(missing)}"
             )
-        inputs = mapping.get("inputs", [])
+        inputs = optional_get(mapping, "inputs", [])
         if not isinstance(inputs, list):
             raise DecisionContractError(
                 "invalid_value", "inputs は配列である必要があります"
@@ -737,13 +789,13 @@ class InferenceTaskRequest:
             if isinstance(mapping["privacy_class"], list)
             else mapping["privacy_class"],
             inputs=tuple(InputItem.from_dict(item) for item in inputs),
-            options=mapping.get("options", {}),
-            deadline_ms=mapping.get("deadline_ms"),
-            priority=mapping.get("priority"),
-            session_id=mapping.get("session_id"),
-            frame_id=mapping.get("frame_id"),
-            turn_id=mapping.get("turn_id"),
-            extensions=mapping.get("extensions", {}),
+            options=optional_get(mapping, "options", {}),
+            deadline_ms=optional_get(mapping, "deadline_ms"),
+            priority=optional_get(mapping, "priority"),
+            session_id=optional_get(mapping, "session_id"),
+            frame_id=optional_get(mapping, "frame_id"),
+            turn_id=optional_get(mapping, "turn_id"),
+            extensions=optional_get(mapping, "extensions", {}),
         )
 
 

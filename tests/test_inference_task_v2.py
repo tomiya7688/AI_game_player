@@ -780,5 +780,60 @@ def make_meta_with(**overrides: Any) -> ResultMeta:
     return ResultMeta(**values)
 
 
+class ImmutabilityAndStrictNullTest(unittest.TestCase):
+    # {
+    #   "責務": "拡張の不変化、非結果型の拒否、循環参照の拒否、任意項目の null 拒否を確かめる",
+    #   "処理": ["保持された拡張を変更できないことを確かめる", "結果の型でない値を拒否することを確かめる", "循環参照を拒否することを確かめる", "null の任意項目を拒否することを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+
+    def test_extensions_cannot_be_changed_after_validation(self) -> None:
+        source: dict[str, Any] = {"acme.flag": 1, "acme.list": [1, 2]}
+        meta = make_meta_with(extensions=source)
+        request = make_request(extensions=source)
+        source["acme.flag"] = 99
+        with self.assertRaises(TypeError):
+            meta.extensions["acme.flag"] = 2  # type: ignore[index]
+        with self.assertRaises(TypeError):
+            request.extensions["acme.new"] = 2  # type: ignore[index]
+        self.assertEqual(meta.extensions["acme.flag"], 1)
+        self.assertEqual(request.extensions["acme.flag"], 1)
+        dumped = meta.to_dict()["extensions"]
+        dumped["acme.flag"] = 5
+        self.assertEqual(meta.extensions["acme.flag"], 1)
+        self.assertEqual(meta.to_dict()["extensions"]["acme.list"], [1, 2])
+
+    def test_validate_rejects_a_value_that_is_not_a_result(self) -> None:
+        with self.assertRaises(DecisionContractError):
+            validate_result_v2(make_request(), object())  # type: ignore[arg-type]
+
+    def test_cyclic_json_value_is_rejected_as_contract_error(self) -> None:
+        cyclic: dict[str, Any] = {}
+        cyclic["self"] = cyclic
+        with self.assertRaises(DecisionContractError):
+            make_meta_with(extensions={"acme.x": cyclic})
+        with self.assertRaises(DecisionContractError):
+            make_request(extensions={"acme.x": cyclic})
+
+    def test_explicit_null_optional_fields_are_rejected(self) -> None:
+        with self.assertRaises(DecisionContractError):
+            ResourceRef.from_dict(
+                {"resource_id": "a", "media_type": "b", "sha256": None}
+            )
+        with self.assertRaises(DecisionContractError):
+            Provenance.from_dict({"requester": "a", "source": None})
+        with self.assertRaises(DecisionContractError):
+            Provenance.from_dict({"requester": "a", "parent_task_id": None})
+        data = result_to_dict(make_result(OutputKind.CLASSIFICATION))
+        data["meta"]["model_id"] = None
+        with self.assertRaises(DecisionContractError):
+            result_from_dict(json_roundtrip(data))
+        request = make_request().to_dict()
+        request["deadline_ms"] = None
+        with self.assertRaises(DecisionContractError):
+            InferenceTaskRequest.from_dict(json_roundtrip(request))
+
+
 if __name__ == "__main__":
     unittest.main()

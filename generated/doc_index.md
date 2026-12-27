@@ -148,6 +148,7 @@
 | [`doc/design/issue-553-reliability-profile.md`](../doc/design/issue-553-reliability-profile.md) | Issue 553 手法の信頼度プロファイルと、証拠の相関グループ | 同じ画面を複数の認識手法で読むと、似た結果が何件も出ます。 | #407 | 2026-12-11 |
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
 | [`doc/design/issue-555-fusion-wiring.md`](../doc/design/issue-555-fusion-wiring.md) | Issue 555 OCRの手法ごとの寄与を、判断材料と記録へつなぐ | 統合は観測と記録だけです。 | #407 | 2026-12-12 |
+| [`doc/design/issue-557-self-input-marker.md`](../doc/design/issue-557-self-input-marker.md) | 自己送信入力の印と停止キーの起源境界（Issue 557） | 停止の監視は GetAsyncKeyState(F12) の2か所です（EmergencyStopMonitor と Application._poll_global_stop）。 | - | - |
 | [`doc/design/issue-568-external-agent-registration.md`](../doc/design/issue-568-external-agent-registration.md) | Issue 568 External Agent の登録・Permission・Request契約 | どの項目にも、秘密の値を持たせません。 | - | - |
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
 | [`doc/design/issue-575-readiness-templates.md`](../doc/design/issue-575-readiness-templates.md) | Issue 575 実装者が設計選択を繰り返さないIssue FormとPR Templateを作る | 実装者が設計の未決事項を毎回の作業で決め直すと、実装の判断がぶれ、人間が説明できない変更が増えます。 | - | - |
@@ -275,6 +276,7 @@
 | [`doc/verification/issue-549-temporal-fusion.md`](../doc/verification/issue-549-temporal-fusion.md) | 複数Frameの要素統合（549）の合成ノイズと処理時間 | 合成ノイズでは、単一の最新Frameで取りこぼした要素を288件補い、108件を失いました。 | - | - |
 | [`doc/verification/issue-554-fusion-cost.md`](../doc/verification/issue-554-fusion-cost.md) | 証拠の統合（554）の処理時間とメモリ | 入力8件なら中央値は1ms未満です。 | - | - |
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
+| [`doc/verification/issue-557-input-origin.md`](../doc/verification/issue-557-input-origin.md) | 自己送信入力の印と起源分類の確認（557） | fakeでは、AIが送るF12とESCは自己入力、同じキーの物理入力は停止と分類されました。 | - | - |
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
 | [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
 | [`doc/versions.md`](../doc/versions.md) | Versions | Application versionとSchema/API/ABI versionは独立して管理する。 | - | - |

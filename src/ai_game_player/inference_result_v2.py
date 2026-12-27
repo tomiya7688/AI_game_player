@@ -34,10 +34,13 @@ from ai_game_player.inference_task_v2 import (
     ResourceRef,
     check_keyed_mapping,
     check_structured_size,
+    freeze_json,
     normalize_json,
+    optional_get,
     require_int,
     require_mapping,
     require_unique_texts,
+    thaw_json,
 )
 
 # 結果の版の識別子。
@@ -168,8 +171,10 @@ class ResultMeta:
         object.__setattr__(
             self,
             "extensions",
-            check_keyed_mapping(
-                "extensions", self.extensions, MAX_EXTENSIONS, EXT_KEY_PATTERN
+            freeze_json(
+                check_keyed_mapping(
+                    "extensions", self.extensions, MAX_EXTENSIONS, EXT_KEY_PATTERN
+                )
             ),
         )
 
@@ -188,7 +193,7 @@ class ResultMeta:
             "confidence_calibrated": self.confidence_calibrated,
             "provenance": self.provenance.to_dict(),
             "warnings": list(self.warnings),
-            "extensions": self.extensions,
+            "extensions": thaw_json(self.extensions),
         }
         for name in (
             "confidence",
@@ -225,14 +230,14 @@ class ResultMeta:
             latency_ms=mapping["latency_ms"],
             confidence_calibrated=mapping["confidence_calibrated"],
             provenance=Provenance.from_dict(mapping["provenance"]),
-            confidence=mapping.get("confidence"),
-            model_id=mapping.get("model_id"),
-            model_version=mapping.get("model_version"),
-            frame_id=mapping.get("frame_id"),
-            turn_id=mapping.get("turn_id"),
-            session_id=mapping.get("session_id"),
-            warnings=mapping.get("warnings", []),
-            extensions=mapping.get("extensions", {}),
+            confidence=optional_get(mapping, "confidence"),
+            model_id=optional_get(mapping, "model_id"),
+            model_version=optional_get(mapping, "model_version"),
+            frame_id=optional_get(mapping, "frame_id"),
+            turn_id=optional_get(mapping, "turn_id"),
+            session_id=optional_get(mapping, "session_id"),
+            warnings=optional_get(mapping, "warnings", []),
+            extensions=optional_get(mapping, "extensions", {}),
         )
 
 
@@ -348,7 +353,9 @@ class ClassificationResult:
     ) -> ClassificationResult:
         _check_known_keys(payload, {"labels", "scores"})
         return cls(
-            meta=meta, labels=payload.get("labels"), scores=payload.get("scores")
+            meta=meta,
+            labels=optional_get(payload, "labels"),
+            scores=optional_get(payload, "scores"),
         )  # type: ignore[arg-type]
 
 
@@ -397,9 +404,9 @@ class DetectedObject:
         mapping = require_mapping("object", data)
         _check_known_keys(mapping, {"class_label", "bbox", "score"})
         return cls(
-            class_label=mapping.get("class_label"),
-            bbox=mapping.get("bbox"),
-            score=mapping.get("score"),
+            class_label=optional_get(mapping, "class_label"),
+            bbox=optional_get(mapping, "bbox"),
+            score=optional_get(mapping, "score"),
         )  # type: ignore[arg-type]
 
 
@@ -443,7 +450,7 @@ class DetectionResult:
         cls, meta: ResultMeta, payload: dict[str, Any]
     ) -> DetectionResult:
         _check_known_keys(payload, {"objects"})
-        items = payload.get("objects")
+        items = optional_get(payload, "objects")
         if not isinstance(items, list):
             raise DecisionContractError(
                 "invalid_value", "objects は配列である必要があります"
@@ -527,13 +534,13 @@ class SegmentMask:
         _check_known_keys(
             mapping, {"score", "class_label", "mask_ref", "polygon", "rle"}
         )
-        mask_ref = mapping.get("mask_ref")
+        mask_ref = optional_get(mapping, "mask_ref")
         return cls(
-            score=mapping.get("score"),  # type: ignore[arg-type]
-            class_label=mapping.get("class_label"),
+            score=optional_get(mapping, "score"),  # type: ignore[arg-type]
+            class_label=optional_get(mapping, "class_label"),
             mask_ref=None if mask_ref is None else ResourceRef.from_dict(mask_ref),
-            polygon=mapping.get("polygon"),
-            rle=mapping.get("rle"),
+            polygon=optional_get(mapping, "polygon"),
+            rle=optional_get(mapping, "rle"),
         )
 
 
@@ -578,7 +585,7 @@ class SegmentationResult:
         cls, meta: ResultMeta, payload: dict[str, Any]
     ) -> SegmentationResult:
         _check_known_keys(payload, {"masks"})
-        items = payload.get("masks")
+        items = optional_get(payload, "masks")
         if not isinstance(items, list):
             raise DecisionContractError(
                 "invalid_value", "masks は配列である必要があります"
@@ -692,12 +699,12 @@ class EmbeddingResult:
         _check_known_keys(
             payload, {"dimension", "metric_hint", "inline_vector", "vector_ref"}
         )
-        ref = payload.get("vector_ref")
+        ref = optional_get(payload, "vector_ref")
         return cls(
             meta=meta,
-            dimension=payload.get("dimension"),  # type: ignore[arg-type]
-            metric_hint=payload.get("metric_hint"),  # type: ignore[arg-type]
-            inline_vector=payload.get("inline_vector"),
+            dimension=optional_get(payload, "dimension"),  # type: ignore[arg-type]
+            metric_hint=optional_get(payload, "metric_hint"),  # type: ignore[arg-type]
+            inline_vector=optional_get(payload, "inline_vector"),
             vector_ref=None if ref is None else ResourceRef.from_dict(ref),
         )
 
@@ -755,8 +762,8 @@ class TextResult:
         _check_known_keys(payload, {"text", "structured_fields"})
         return cls(
             meta=meta,
-            text=payload.get("text"),
-            structured_fields=payload.get("structured_fields"),
+            text=optional_get(payload, "text"),
+            structured_fields=optional_get(payload, "structured_fields"),
         )  # type: ignore[arg-type]
 
 
@@ -836,7 +843,7 @@ class DecisionResult:
         return cls(
             meta=meta,
             decision=CandidateDecisionResult.from_dict(
-                require_mapping("decision", payload.get("decision"))
+                require_mapping("decision", optional_get(payload, "decision"))
             ),
         )
 
@@ -859,6 +866,15 @@ InferenceResult = (
     | EmbeddingResult
     | TextResult
     | DecisionResult
+)
+# 結果の型の組。isinstance の検査に使う。
+_RESULT_TYPES = (
+    ClassificationResult,
+    DetectionResult,
+    SegmentationResult,
+    EmbeddingResult,
+    TextResult,
+    DecisionResult,
 )
 
 
@@ -938,6 +954,10 @@ def validate_result_v2(request: InferenceTaskRequest, result: InferenceResult) -
         raise DecisionContractError(
             "invalid_value", "request は InferenceTaskRequest である必要があります"
         )
+    if not isinstance(result, _RESULT_TYPES):
+        raise DecisionContractError(
+            "invalid_value", "result は推論の結果の型である必要があります"
+        )
     if result.OUTPUT is not request.desired_output:
         raise DecisionContractError(
             "invalid_value", "結果の型が要求の desired_output と一致しません"
@@ -960,12 +980,13 @@ def validate_result_v2(request: InferenceTaskRequest, result: InferenceResult) -
             )
         if result.decision.selected_action_id not in candidates:
             raise DecisionContractError("invalid_value", "選んだ候補が候補集合の外です")
-        if result.decision.probability_by_action is not None:
-            _check_within(
-                "probability_by_action",
-                tuple(result.decision.probability_by_action),
-                candidates,
-            )
+        probabilities = result.decision.probability_by_action
+        if probabilities is not None:
+            if not isinstance(probabilities, dict):
+                raise DecisionContractError(
+                    "invalid_value", "probability_by_action は辞書である必要があります"
+                )
+            _check_within("probability_by_action", tuple(probabilities), candidates)
 
 
 # {
