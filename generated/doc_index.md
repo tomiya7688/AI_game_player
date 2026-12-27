@@ -132,6 +132,7 @@
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
 | [`doc/design/issue-498-composition-resolver.md`](../doc/design/issue-498-composition-resolver.md) | Issue 498: CompositionResolverを実Session生成へ接続する | 実Sessionの判断Providerを、固定の名前辞書ではなく、登録したCapability ManifestとCompositionResolverから選びます。 | #220 | 2026-12-26 |
 | [`doc/design/issue-499-coverage-cascade.md`](../doc/design/issue-499-coverage-cascade.md) | Issue 499 カバレッジ対応のUIカスケード（汎用検出の呼出し判定） | detect_batch() の旧判定は次の1行だった。 | - | - |
+| [`doc/design/issue-500-roi-ocr-fallback.md`](../doc/design/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallbackを重要ROIごとの不足で判断する | OcrFusionPipeline._needs_fallback() は、全要素の max(confidence) が fallback_threshold（既定0.55）以上なら fallbac… | - | - |
 | [`doc/design/issue-502-safety-journal.md`](../doc/design/issue-502-safety-journal.md) | Issue 502 SafetyGuard の拒否ログを Session Journal と相関付ける | Executor直前の SafetyGuard の判定（allow / block / emergency）を、Session Event Journal へ同じ Session ID と相関IDで… | - | - |
 | [`doc/design/issue-504-risk-evidence.md`](../doc/design/issue-504-risk-evidence.md) | 多言語・構造化リスクEvidence（Issue 504） | judge_layer.GameProfile、LaunchProfile、EvaluationProfile、ConfigStore には許可語彙の設定がありません。 | - | - |
 | [`doc/design/issue-506-action-cadence.md`](../doc/design/issue-506-action-cadence.md) | Issue 506: GUI操作ループの固定1000msをCadence Policyへ置き換える | 連続実行（GUI の「連続実行」ボタン）の操作間隔は app.py の LOOP_STEP_DELAY_MS = 1000 で全ゲーム共通に固定されている。 | #19 / #161 / #409 / #411 / #425 / #44（関連） | - |
@@ -270,6 +271,7 @@
 | [`doc/security/python_security_profile.md`](../doc/security/python_security_profile.md) | Python Security Profile | この文書は、Python層のセキュリティ静的解析（Issue 114）の判定規則、抑制の管理方法、CIでの実行方法を説明します。 | - | - |
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
+| [`doc/verification/issue-500-roi-ocr-fallback.md`](../doc/verification/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallback判定の検証記録 | 関連試験: tests/test_ocr_provider.py（21件）、tests/test_live_ocr_fusion.py、tests/test_perception_stage.py、… | - | - |
 | [`doc/verification/issue-504-semantic-risk.md`](../doc/verification/issue-504-semantic-risk.md) | 意味リスク判定の誤判定数と処理時間（504） | - | - | - |
 | [`doc/verification/issue-526-adapter-cost.md`](../doc/verification/issue-526-adapter-cost.md) | Decision Provider Adapterの処理時間（526） | 固定値のFakeを使うと、Adapterの1回の判断は、候補256件でも中央値が約0.12ミリ秒、95パーセンタイルが約0.25ミリ秒でした。 | - | - |
 | [`doc/verification/issue-545-pressure-classifier.md`](../doc/verification/issue-545-pressure-classifier.md) | 負荷分類とadmissionの処理時間・メモリと決定論的試験（545） | AdmissionGate.admit の1回の判定は、中央値が約76マイクロ秒、95パーセンタイルが約141マイクロ秒でした。 | - | - |

@@ -173,6 +173,7 @@ class SessionOcrFusionAdapter:
     #     "begin_frameで設定した識別子があれば、それを優先して使う",
     #     "パイプラインを実行し、経過時間を測る",
     #     "期限超過なら主系の結果だけに戻し、deadline_exceededを監査に残す",
+    #     "fallbackの判定理由（fallback_reasons）は作り直すバッチへそのまま引き継ぐ",
     #     "要素数が上限を超えたら信頼度の高い順に切り、truncatedを監査に残す"
     #   ],
     #   "引数": {
@@ -247,12 +248,14 @@ class SessionOcrFusionAdapter:
                     )
                 )
                 elements = tuple(ordered[: self._config.max_results])
+            # fallbackの判定理由は、上流で記録された分（no_elementsなど）を含めて引き継ぐ
             return OcrBatch(
                 batch.frame_id,
                 tuple(results),
                 tuple(elements),
                 tuple(statuses),
                 fallback_used,
+                batch.fallback_reasons,
             )
 
     # {

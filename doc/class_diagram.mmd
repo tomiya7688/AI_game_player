@@ -2361,6 +2361,12 @@ classDiagram
     class OcrProviderStatus {
         +to_dict()
     }
+    class OcrFallbackReason {
+        +to_dict()
+    }
+    class OcrRoiRequirement {
+        +__post_init__()
+    }
     class OcrBatch {
         +to_candidate_dicts()
         +to_dict()
@@ -2374,7 +2380,11 @@ classDiagram
         +commit_history()
         +_run()
         +_not_run_statuses()
-        +_needs_fallback()
+        +_fallback_reasons()
+        +_roi_fallback_reasons()
+        +_satisfies()
+        +_covers()
+        +_has_digit()
         +_fuse()
         +_element()
         +_weight()

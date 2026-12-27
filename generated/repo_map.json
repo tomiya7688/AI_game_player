@@ -83640,7 +83640,7 @@
       "module": "ai_game_player.live_ocr_fusion",
       "path": "src/ai_game_player/live_ocr_fusion.py",
       "source_location": {
-        "end_line": 314,
+        "end_line": 317,
         "start_line": 1
       },
       "symbols": [
@@ -83753,7 +83753,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 314,
+            "end_line": 317,
             "start_line": 108
           }
         },
@@ -83898,8 +83898,8 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> OcrBatch",
           "source_location": {
             "column": 4,
-            "end_line": 256,
-            "start_line": 185
+            "end_line": 259,
+            "start_line": 186
           }
         },
         {
@@ -83921,8 +83921,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 265
+            "end_line": 271,
+            "start_line": 268
           }
         },
         {
@@ -83944,8 +83944,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 303,
-            "start_line": 281
+            "end_line": 306,
+            "start_line": 284
           }
         },
         {
@@ -83967,8 +83967,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 314,
-            "start_line": 312
+            "end_line": 317,
+            "start_line": 315
           }
         }
       ]
@@ -89680,7 +89680,7 @@
       "module": "ai_game_player.ocr_provider",
       "path": "src/ai_game_player/ocr_provider.py",
       "source_location": {
-        "end_line": 474,
+        "end_line": 664,
         "start_line": 1
       },
       "symbols": [
@@ -90067,6 +90067,96 @@
             "dataclass(frozen=True)"
           ],
           "kind": "class",
+          "name": "OcrFallbackReason",
+          "parameters": [],
+          "qualified_name": "OcrFallbackReason",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 153,
+            "start_line": 141
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrFallbackReason.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 153,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "OcrRoiRequirement",
+          "parameters": [],
+          "qualified_name": "OcrRoiRequirement",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 188,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiRequirement.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
           "name": "OcrBatch",
           "parameters": [],
           "qualified_name": "OcrBatch",
@@ -90074,8 +90164,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 167,
-            "start_line": 133
+            "end_line": 228,
+            "start_line": 192
           }
         },
         {
@@ -90097,8 +90187,8 @@
           "signature": "(self) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 158,
-            "start_line": 140
+            "end_line": 219,
+            "start_line": 201
           }
         },
         {
@@ -90120,8 +90210,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 167,
-            "start_line": 160
+            "end_line": 228,
+            "start_line": 221
           }
         },
         {
@@ -90140,8 +90230,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 425,
-            "start_line": 170
+            "end_line": 615,
+            "start_line": 231
           }
         },
         {
@@ -90180,15 +90270,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "temporal_window"
+            },
+            {
+              "annotation": "list[OcrRoiRequirement] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "roi_requirements"
             }
           ],
           "qualified_name": "OcrFusionPipeline.__init__",
           "return_annotation": "None",
-          "signature": "(self, providers: list[OcrProviderConfig], fallback_threshold: float = …, iou_threshold: float = …, temporal_window: int = …) -> None",
+          "signature": "(self, providers: list[OcrProviderConfig], fallback_threshold: float = …, iou_threshold: float = …, temporal_window: int = …, roi_requirements: list[OcrRoiRequirement] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 200,
-            "start_line": 173
+            "end_line": 278,
+            "start_line": 246
           }
         },
         {
@@ -90222,8 +90318,8 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> list[dict[str, Any]]",
           "source_location": {
             "column": 4,
-            "end_line": 203,
-            "start_line": 202
+            "end_line": 281,
+            "start_line": 280
           }
         },
         {
@@ -90251,8 +90347,8 @@
           "signature": "(self, results: list[OcrResult]) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 212,
-            "start_line": 211
+            "end_line": 290,
+            "start_line": 289
           }
         },
         {
@@ -90286,8 +90382,8 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> OcrBatch",
           "source_location": {
             "column": 4,
-            "end_line": 246,
-            "start_line": 220
+            "end_line": 326,
+            "start_line": 298
           }
         },
         {
@@ -90321,8 +90417,8 @@
           "signature": "(self, frame: ScreenFrame, frame_id: str = …) -> OcrBatch",
           "source_location": {
             "column": 4,
-            "end_line": 257,
-            "start_line": 254
+            "end_line": 337,
+            "start_line": 334
           }
         },
         {
@@ -90350,8 +90446,8 @@
           "signature": "(self, results) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 267,
-            "start_line": 265
+            "end_line": 347,
+            "start_line": 345
           }
         },
         {
@@ -90391,8 +90487,8 @@
           "signature": "(self, configs: list[OcrProviderConfig], frame: ScreenFrame, frame_id: str) -> tuple[list[OcrResult], list[OcrProviderStatus]]",
           "source_location": {
             "column": 4,
-            "end_line": 310,
-            "start_line": 269
+            "end_line": 390,
+            "start_line": 349
           }
         },
         {
@@ -90420,8 +90516,8 @@
           "signature": "(self, configs: list[OcrProviderConfig]) -> list[OcrProviderStatus]",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 318
+            "end_line": 409,
+            "start_line": 398
           }
         },
         {
@@ -90429,7 +90525,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "_needs_fallback",
+          "name": "_fallback_reasons",
           "parameters": [
             {
               "annotation": null,
@@ -90444,13 +90540,141 @@
               "name": "elements"
             }
           ],
-          "qualified_name": "OcrFusionPipeline._needs_fallback",
-          "return_annotation": "bool",
-          "signature": "(self, elements: list[DetectedElement]) -> bool",
+          "qualified_name": "OcrFusionPipeline._fallback_reasons",
+          "return_annotation": "list[OcrFallbackReason]",
+          "signature": "(self, elements: list[DetectedElement]) -> list[OcrFallbackReason]",
           "source_location": {
             "column": 4,
-            "end_line": 335,
-            "start_line": 331
+            "end_line": 433,
+            "start_line": 420
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_roi_fallback_reasons",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[DetectedElement]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elements"
+            }
+          ],
+          "qualified_name": "OcrFusionPipeline._roi_fallback_reasons",
+          "return_annotation": "list[OcrFallbackReason]",
+          "signature": "(self, elements: list[DetectedElement]) -> list[OcrFallbackReason]",
+          "source_location": {
+            "column": 4,
+            "end_line": 481,
+            "start_line": 454
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_satisfies",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "OcrRoiRequirement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "roi"
+            },
+            {
+              "annotation": "DetectedElement",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            }
+          ],
+          "qualified_name": "OcrFusionPipeline._satisfies",
+          "return_annotation": "bool",
+          "signature": "(self, roi: OcrRoiRequirement, element: DetectedElement) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 498,
+            "start_line": 489
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_covers",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "roi"
+            },
+            {
+              "annotation": "tuple[int, int, int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "element"
+            }
+          ],
+          "qualified_name": "OcrFusionPipeline._covers",
+          "return_annotation": "bool",
+          "signature": "(self, roi: tuple[int, int, int, int], element: tuple[int, int, int, int]) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 516,
+            "start_line": 506
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_has_digit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "text"
+            }
+          ],
+          "qualified_name": "OcrFusionPipeline._has_digit",
+          "return_annotation": "bool",
+          "signature": "(self, text: str | None) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 525,
+            "start_line": 524
           }
         },
         {
@@ -90478,8 +90702,8 @@
           "signature": "(self, results: list[OcrResult]) -> list[DetectedElement]",
           "source_location": {
             "column": 4,
-            "end_line": 347,
-            "start_line": 337
+            "end_line": 537,
+            "start_line": 527
           }
         },
         {
@@ -90507,8 +90731,8 @@
           "signature": "(self, group: list[OcrResult]) -> DetectedElement",
           "source_location": {
             "column": 4,
-            "end_line": 383,
-            "start_line": 349
+            "end_line": 573,
+            "start_line": 539
           }
         },
         {
@@ -90536,8 +90760,8 @@
           "signature": "(self, result: OcrResult) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 388,
-            "start_line": 385
+            "end_line": 578,
+            "start_line": 575
           }
         },
         {
@@ -90565,8 +90789,8 @@
           "signature": "(self, result: OcrResult) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 395,
-            "start_line": 390
+            "end_line": 585,
+            "start_line": 580
           }
         },
         {
@@ -90600,8 +90824,8 @@
           "signature": "(self, left: OcrResult, right: OcrResult) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 401,
-            "start_line": 397
+            "end_line": 591,
+            "start_line": 587
           }
         },
         {
@@ -90629,8 +90853,8 @@
           "signature": "(self, text: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 404,
-            "start_line": 403
+            "end_line": 594,
+            "start_line": 593
           }
         },
         {
@@ -90664,8 +90888,8 @@
           "signature": "(self, left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 425,
-            "start_line": 412
+            "end_line": 615,
+            "start_line": 602
           }
         },
         {
@@ -90686,8 +90910,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 436,
-            "start_line": 429
+            "end_line": 626,
+            "start_line": 619
           }
         },
         {
@@ -90709,8 +90933,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 436,
-            "start_line": 435
+            "end_line": 626,
+            "start_line": 625
           }
         },
         {
@@ -90729,8 +90953,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 474,
-            "start_line": 439
+            "end_line": 664,
+            "start_line": 629
           }
         },
         {
@@ -90782,8 +91006,8 @@
           "signature": "(self, reference_text: str, observed_text: str, expected_action_id: str | None = …, decision_action_id: str | None = …, execution_action_id: str | None = …) -> OcrDecisionImpact",
           "source_location": {
             "column": 4,
-            "end_line": 471,
-            "start_line": 442
+            "end_line": 661,
+            "start_line": 632
           }
         },
         {
@@ -90811,8 +91035,8 @@
           "signature": "(self, text: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 474,
-            "start_line": 473
+            "end_line": 664,
+            "start_line": 663
           }
         }
       ]
@@ -275915,7 +276139,7 @@
       "module": "tests.test_live_ocr_fusion",
       "path": "tests/test_live_ocr_fusion.py",
       "source_location": {
-        "end_line": 993,
+        "end_line": 1041,
         "start_line": 1
       },
       "symbols": [
@@ -276210,7 +276434,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 356,
+            "end_line": 404,
             "start_line": 147
           }
         },
@@ -276329,6 +276553,52 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_fallback_reasons_survive_adapter_rebuild",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SessionOcrFusionAdapterTests.test_fallback_reasons_survive_adapter_rebuild",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 241,
+            "start_line": 220
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_primary_only_empty_keeps_no_elements_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SessionOcrFusionAdapterTests.test_primary_only_empty_keeps_no_elements_reason",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 249
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_provider_error_is_isolated",
           "parameters": [
             {
@@ -276343,8 +276613,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 227,
-            "start_line": 214
+            "end_line": 275,
+            "start_line": 262
           }
         },
         {
@@ -276366,8 +276636,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 244,
-            "start_line": 229
+            "end_line": 292,
+            "start_line": 277
           }
         },
         {
@@ -276389,8 +276659,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 276,
-            "start_line": 246
+            "end_line": 324,
+            "start_line": 294
           }
         },
         {
@@ -276412,8 +276682,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 284
+            "end_line": 360,
+            "start_line": 332
           }
         },
         {
@@ -276435,8 +276705,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 330,
-            "start_line": 314
+            "end_line": 378,
+            "start_line": 362
           }
         },
         {
@@ -276458,8 +276728,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 343,
-            "start_line": 332
+            "end_line": 391,
+            "start_line": 380
           }
         },
         {
@@ -276481,8 +276751,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 345
+            "end_line": 404,
+            "start_line": 393
           }
         },
         {
@@ -276503,8 +276773,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 507,
-            "start_line": 363
+            "end_line": 555,
+            "start_line": 411
           }
         },
         {
@@ -276544,8 +276814,8 @@
           "signature": "(self, ocr_fusion_config = …, ocr_factory = …, analyzer_factory = …)",
           "source_location": {
             "column": 4,
-            "end_line": 383,
-            "start_line": 370
+            "end_line": 431,
+            "start_line": 418
           }
         },
         {
@@ -276567,8 +276837,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 392,
-            "start_line": 385
+            "end_line": 440,
+            "start_line": 433
           }
         },
         {
@@ -276590,8 +276860,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 413,
-            "start_line": 394
+            "end_line": 461,
+            "start_line": 442
           }
         },
         {
@@ -276613,8 +276883,8 @@
           "signature": "(recognizer)",
           "source_location": {
             "column": 8,
-            "end_line": 401,
-            "start_line": 399
+            "end_line": 449,
+            "start_line": 447
           }
         },
         {
@@ -276636,8 +276906,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 438,
-            "start_line": 415
+            "end_line": 486,
+            "start_line": 463
           }
         },
         {
@@ -276659,8 +276929,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 460,
-            "start_line": 440
+            "end_line": 508,
+            "start_line": 488
           }
         },
         {
@@ -276682,8 +276952,8 @@
           "signature": "(window_handle)",
           "source_location": {
             "column": 8,
-            "end_line": 453,
-            "start_line": 451
+            "end_line": 501,
+            "start_line": 499
           }
         },
         {
@@ -276705,8 +276975,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 479,
-            "start_line": 462
+            "end_line": 527,
+            "start_line": 510
           }
         },
         {
@@ -276728,8 +276998,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 507,
-            "start_line": 487
+            "end_line": 555,
+            "start_line": 535
           }
         },
         {
@@ -276751,8 +277021,8 @@
           "signature": "(_adapter)",
           "source_location": {
             "column": 8,
-            "end_line": 491,
-            "start_line": 490
+            "end_line": 539,
+            "start_line": 538
           }
         },
         {
@@ -276773,8 +277043,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 598,
-            "start_line": 514
+            "end_line": 646,
+            "start_line": 562
           }
         },
         {
@@ -276796,8 +277066,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 569,
-            "start_line": 519
+            "end_line": 617,
+            "start_line": 567
           }
         },
         {
@@ -276819,8 +277089,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 598,
-            "start_line": 577
+            "end_line": 646,
+            "start_line": 625
           }
         },
         {
@@ -276841,8 +277111,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 651,
-            "start_line": 605
+            "end_line": 699,
+            "start_line": 653
           }
         },
         {
@@ -276864,8 +277134,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 628,
-            "start_line": 606
+            "end_line": 676,
+            "start_line": 654
           }
         },
         {
@@ -276887,8 +277157,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 647,
-            "start_line": 630
+            "end_line": 695,
+            "start_line": 678
           }
         },
         {
@@ -276910,8 +277180,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 651,
-            "start_line": 649
+            "end_line": 699,
+            "start_line": 697
           }
         },
         {
@@ -276932,8 +277202,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 825,
-            "start_line": 658
+            "end_line": 873,
+            "start_line": 706
           }
         },
         {
@@ -276979,8 +277249,8 @@
           "signature": "(self, config, capture_frame = …, maximum_frame_age_seconds = …, capture_region = …)",
           "source_location": {
             "column": 4,
-            "end_line": 683,
-            "start_line": 665
+            "end_line": 731,
+            "start_line": 713
           }
         },
         {
@@ -277008,8 +277278,8 @@
           "signature": "(self, *providers)",
           "source_location": {
             "column": 4,
-            "end_line": 694,
-            "start_line": 691
+            "end_line": 742,
+            "start_line": 739
           }
         },
         {
@@ -277031,8 +277301,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 712,
-            "start_line": 696
+            "end_line": 760,
+            "start_line": 744
           }
         },
         {
@@ -277054,8 +277324,8 @@
           "signature": "(_handle)",
           "source_location": {
             "column": 8,
-            "end_line": 706,
-            "start_line": 700
+            "end_line": 754,
+            "start_line": 748
           }
         },
         {
@@ -277077,8 +277347,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 727,
-            "start_line": 714
+            "end_line": 775,
+            "start_line": 762
           }
         },
         {
@@ -277100,8 +277370,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 755,
-            "start_line": 729
+            "end_line": 803,
+            "start_line": 777
           }
         },
         {
@@ -277116,8 +277386,8 @@
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 740,
-            "start_line": 737
+            "end_line": 788,
+            "start_line": 785
           }
         },
         {
@@ -277139,8 +277409,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 784,
-            "start_line": 757
+            "end_line": 832,
+            "start_line": 805
           }
         },
         {
@@ -277162,8 +277432,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 825,
-            "start_line": 786
+            "end_line": 873,
+            "start_line": 834
           }
         },
         {
@@ -277182,8 +277452,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 797,
-            "start_line": 795
+            "end_line": 845,
+            "start_line": 843
           }
         },
         {
@@ -277205,8 +277475,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 797,
-            "start_line": 796
+            "end_line": 845,
+            "start_line": 844
           }
         },
         {
@@ -277227,8 +277497,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 804,
-            "start_line": 799
+            "end_line": 852,
+            "start_line": 847
           }
         },
         {
@@ -277274,8 +277544,8 @@
           "signature": "(self, candidates, observation, purpose = …, personality = …)",
           "source_location": {
             "column": 12,
-            "end_line": 804,
-            "start_line": 800
+            "end_line": 852,
+            "start_line": 848
           }
         },
         {
@@ -277297,8 +277567,8 @@
           "signature": "(*providers)",
           "source_location": {
             "column": 0,
-            "end_line": 846,
-            "start_line": 834
+            "end_line": 894,
+            "start_line": 882
           }
         },
         {
@@ -277320,8 +277590,8 @@
           "signature": "(batch)",
           "source_location": {
             "column": 0,
-            "end_line": 868,
-            "start_line": 855
+            "end_line": 916,
+            "start_line": 903
           }
         },
         {
@@ -277355,8 +277625,8 @@
           "signature": "(fused, frames = …, timings = …)",
           "source_location": {
             "column": 0,
-            "end_line": 971,
-            "start_line": 877
+            "end_line": 1019,
+            "start_line": 925
           }
         },
         {
@@ -277384,8 +277654,8 @@
           "signature": "(index, with_misread)",
           "source_location": {
             "column": 4,
-            "end_line": 908,
-            "start_line": 886
+            "end_line": 956,
+            "start_line": 934
           }
         },
         {
@@ -277404,8 +277674,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 912,
-            "start_line": 910
+            "end_line": 960,
+            "start_line": 958
           }
         },
         {
@@ -277433,8 +277703,8 @@
           "signature": "(self, frame)",
           "source_location": {
             "column": 8,
-            "end_line": 912,
-            "start_line": 911
+            "end_line": 960,
+            "start_line": 959
           }
         },
         {
@@ -277455,8 +277725,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 921,
-            "start_line": 914
+            "end_line": 969,
+            "start_line": 962
           }
         },
         {
@@ -277496,8 +277766,8 @@
           "signature": "(self, name, model, with_misread)",
           "source_location": {
             "column": 8,
-            "end_line": 917,
-            "start_line": 915
+            "end_line": 965,
+            "start_line": 963
           }
         },
         {
@@ -277531,8 +277801,8 @@
           "signature": "(self, frame, frame_id = …)",
           "source_location": {
             "column": 8,
-            "end_line": 921,
-            "start_line": 919
+            "end_line": 969,
+            "start_line": 967
           }
         },
         {
@@ -277547,8 +277817,8 @@
           "signature": "()",
           "source_location": {
             "column": 4,
-            "end_line": 925,
-            "start_line": 923
+            "end_line": 973,
+            "start_line": 971
           }
         },
         {
@@ -277570,8 +277840,8 @@
           "signature": "(recognizer)",
           "source_location": {
             "column": 4,
-            "end_line": 929,
-            "start_line": 927
+            "end_line": 977,
+            "start_line": 975
           }
         },
         {
@@ -277592,8 +277862,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 989,
-            "start_line": 978
+            "end_line": 1037,
+            "start_line": 1026
           }
         },
         {
@@ -277615,8 +277885,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 989,
-            "start_line": 979
+            "end_line": 1037,
+            "start_line": 1027
           }
         }
       ]
@@ -286579,6 +286849,10 @@
             },
             {
               "alias": null,
+              "name": "OcrRoiRequirement"
+            },
+            {
+              "alias": null,
               "name": "RecognizerOcrProvider"
             }
           ]
@@ -286586,7 +286860,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.screen_capture"
@@ -286603,7 +286877,7 @@
       "module": "tests.test_ocr_provider",
       "path": "tests/test_ocr_provider.py",
       "source_location": {
-        "end_line": 179,
+        "end_line": 416,
         "start_line": 1
       },
       "symbols": [
@@ -286623,8 +286897,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 38,
-            "start_line": 14
+            "end_line": 39,
+            "start_line": 15
           }
         },
         {
@@ -286676,8 +286950,8 @@
           "signature": "(self, name, model, results = …, preprocessing = …, error = …)",
           "source_location": {
             "column": 4,
-            "end_line": 21,
-            "start_line": 15
+            "end_line": 22,
+            "start_line": 16
           }
         },
         {
@@ -286711,8 +286985,8 @@
           "signature": "(self, frame, frame_id = …)",
           "source_location": {
             "column": 4,
-            "end_line": 38,
-            "start_line": 23
+            "end_line": 39,
+            "start_line": 24
           }
         },
         {
@@ -286731,8 +287005,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 52,
-            "start_line": 41
+            "end_line": 53,
+            "start_line": 42
           }
         },
         {
@@ -286760,8 +287034,8 @@
           "signature": "(self, frame)",
           "source_location": {
             "column": 4,
-            "end_line": 52,
-            "start_line": 42
+            "end_line": 53,
+            "start_line": 43
           }
         },
         {
@@ -286782,8 +287056,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 175,
-            "start_line": 55
+            "end_line": 176,
+            "start_line": 56
           }
         },
         {
@@ -286805,8 +287079,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 57,
-            "start_line": 56
+            "end_line": 58,
+            "start_line": 57
           }
         },
         {
@@ -286828,8 +287102,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 59
+            "end_line": 69,
+            "start_line": 60
           }
         },
         {
@@ -286851,8 +287125,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 70
+            "end_line": 83,
+            "start_line": 71
           }
         },
         {
@@ -286874,8 +287148,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 92,
-            "start_line": 84
+            "end_line": 93,
+            "start_line": 85
           }
         },
         {
@@ -286897,8 +287171,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 104,
-            "start_line": 94
+            "end_line": 105,
+            "start_line": 95
           }
         },
         {
@@ -286920,8 +287194,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 117,
-            "start_line": 106
+            "end_line": 118,
+            "start_line": 107
           }
         },
         {
@@ -286943,8 +287217,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 130,
-            "start_line": 119
+            "end_line": 131,
+            "start_line": 120
           }
         },
         {
@@ -286966,8 +287240,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 139,
-            "start_line": 132
+            "end_line": 140,
+            "start_line": 133
           }
         },
         {
@@ -286989,8 +287263,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 141
+            "end_line": 161,
+            "start_line": 142
           }
         },
         {
@@ -287012,8 +287286,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 170,
-            "start_line": 162
+            "end_line": 171,
+            "start_line": 163
           }
         },
         {
@@ -287035,8 +287309,422 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 175,
-            "start_line": 172
+            "end_line": 176,
+            "start_line": 173
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "OcrRoiFallbackTest",
+          "parameters": [],
+          "qualified_name": "OcrRoiFallbackTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 412,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "frame",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.frame",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 202,
+            "start_line": 201
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "pipeline",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "primary_results"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "fallback_results"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "roi"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.pipeline",
+          "return_annotation": null,
+          "signature": "(self, primary_results, fallback_results = …, roi = …, error = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 223,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_low_confidence_important_roi_triggers_fallback_despite_high_unrelated_text",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_low_confidence_important_roi_triggers_fallback_despite_high_unrelated_text",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 241,
+            "start_line": 225
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_without_roi_the_same_frame_keeps_global_max_behavior",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_without_roi_the_same_frame_keeps_global_max_behavior",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 252,
+            "start_line": 243
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_empty_roi_list_is_the_same_as_no_roi",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_empty_roi_list_is_the_same_as_no_roi",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 258,
+            "start_line": 254
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_satisfied_roi_skips_fallback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_satisfied_roi_skips_fallback",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 268,
+            "start_line": 260
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_numeric_roi_without_digits_reports_kind_mismatch",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_numeric_roi_without_digits_reports_kind_mismatch",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 279,
+            "start_line": 270
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expected_text_missing_reports_expected_missing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_expected_text_missing_reports_expected_missing",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expected_text_matches_after_normalization",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_expected_text_matches_after_normalization",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 307,
+            "start_line": 296
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_roi_without_any_element_reports_missing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_roi_without_any_element_reports_missing",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 318,
+            "start_line": 309
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fallback_failure_keeps_reasons_and_error_status",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_fallback_failure_keeps_reasons_and_error_status",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 334,
+            "start_line": 320
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_global_fallback_records_reason_when_no_roi",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_global_fallback_records_reason_when_no_roi",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 342,
+            "start_line": 336
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_reason_uses_furthest_stage_among_candidates",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_reason_uses_furthest_stage_among_candidates",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 359,
+            "start_line": 350
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expected_text_mismatch_beats_kind_mismatch",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_expected_text_mismatch_beats_kind_mismatch",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 376,
+            "start_line": 367
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_multiple_unsatisfied_rois_report_one_reason_each_in_declared_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_multiple_unsatisfied_rois_report_one_reason_each_in_declared_order",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 402,
+            "start_line": 384
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_roi_requirement_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OcrRoiFallbackTest.test_invalid_roi_requirement_is_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 412,
+            "start_line": 404
           }
         }
       ]
