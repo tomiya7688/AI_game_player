@@ -437,6 +437,9 @@ class GameSessionController:
             complete = getattr(self._runtime, "complete_execution_observation", None)
             if callable(complete):
                 complete(observation.screen, expected_rearm_token=self.rearm_token)
+                # 完了処理中の停止要求（Self-Checkの回復など）の後に次stepを始めない
+                if generation != self._loop_generation or not self.is_looping:
+                    return True
         if observation.terminal_reason is not None:
             self._finish(SessionStatus.COMPLETED, observation.terminal_reason)
             return True

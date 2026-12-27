@@ -49,6 +49,8 @@ from ai_game_player.safety_guard import (
 from ai_game_player.hook_runtime import HookRuntime
 from ai_game_player.perception_hook_boundary import PerceptionHookBoundary
 from ai_game_player.runtime_log import RuntimeLog
+from ai_game_player.self_check_models import SelfCheckConfig, SelfCheckEvent
+from ai_game_player.self_check_session_adapter import SelfCheckSessionAdapter
 from ai_game_player.recovery_models import RecoveryAction, RecoveryPlan
 from ai_game_player.recovery_session_adapter import RecoverySessionAdapter
 from ai_game_player.unknownness import (
@@ -119,7 +121,10 @@ class DecisionPipeline:
     #     "recovery_adapter": "持続的な未知をSelfCheckEventへ変換して渡す回復Adapter。未指定なら見送りだけ行う",
     #     "monotonic_clock": "回復Adapterへ渡すmonotonic時刻の取得関数（試験で差し替える）",
     #     "perception": "指定時だけ高度な認識を非同期に実行し、同じ画面の結果を候補へ統合する段階。Pipelineのcloseが停止する",
-    #     "hook_runtime": "指定時だけperception/output境界をread/inject Hookへ公開する。runtimeは既定で無効で、Hook出力は候補・判断・Safetyへ戻さない"
+    #     "hook_runtime": "指定時だけperception/output境界をread/inject Hookへ公開する。runtimeは既定で無効で、Hook出力は候補・判断・Safetyへ戻さない",
+    #     "self_check_enabled": "Trueなら実操作の結果をSelfCheckMonitorへ渡す。Falseなら何もしない",
+    #     "self_check_config": "SelfCheckの検出設定。未指定は既定値",
+    #     "expected_outcome_provider": "実行結果から期待statusを返す任意の関数。未指定なら期待との不一致は判定しない"
     #   },
     #   "戻り値": []
     # }
@@ -159,6 +164,10 @@ class DecisionPipeline:
         recovery_adapter: RecoverySessionAdapter | None = None,
         monotonic_clock: Callable[[], float] = time.monotonic,
         perception: PerceptionStage | None = None,
+        self_check_enabled: bool = True,
+        self_check_config: SelfCheckConfig | None = None,
+        expected_outcome_provider: Callable[[ExecutionObservation], str | None]
+        | None = None,
     ) -> None:
         self.source = source
         self.perception = perception
@@ -169,6 +178,15 @@ class DecisionPipeline:
         self._unknownness_step = 0
         self.last_unknownness_result: UnknownnessResult | None = None
         self.last_recovery_plan: RecoveryPlan | None = None
+        self.self_check = (
+            SelfCheckSessionAdapter(
+                self_check_config, monotonic_clock, expected_outcome_provider
+            )
+            if self_check_enabled
+            else None
+        )
+        self.last_self_check_events: tuple[SelfCheckEvent, ...] = ()
+        self._recovery_step = 0
         self.last_observation: ScreenObservation | None = None
         self.expected_fresh_reference: ObservationFreshness | None = None
         self.reobservation_check: Callable[[], None] | None = None
@@ -744,7 +762,7 @@ class DecisionPipeline:
         )
         if event is not None and self.recovery_adapter is not None:
             plan = self.recovery_adapter.handle_event(
-                event,
+                self._order_recovery_event(event),
                 snapshot_id=snapshot_id or observation_id,
                 action_generation=run_token,
                 now_monotonic=self._monotonic_clock(),
@@ -864,11 +882,97 @@ class DecisionPipeline:
         validate = getattr(self.engine.provider, "validate_execution_observation", None)
         if callable(validate) and self.engine.has_pending_execution_observation:
             validate(observation)
-        return self.engine.complete_execution_observation(
+        result = self.engine.complete_execution_observation(
             observation,
             token,
             commit_guard=lambda commit: self.controller.run_if_current(token, commit),
         )
+        # 世代guardのlockを抜けた後に監視する。監視は入力の可否を変えない
+        if result is not None:
+            self._run_self_check(result, token)
+        return result
+
+    # {
+    #   "責務": "_run_self_check: 実操作の結果を監視し、イベントを記録して回復側へ渡す",
+    #   "処理": [
+    #     "無効、または停止・再開で世代が変わった場合は何もしない",
+    #     "新しいイベントだけをJournalへ記録し、recovery_adapterがあればhandle_eventへ渡す",
+    #     "監視側の例外はここで止めて記録し、呼び出し元の判断と入力の流れを変えない"
+    #   ],
+    #   "引数": {"result": "受領記録と対応する操作後のOutcome", "token": "観測した実行世代"},
+    #   "戻り値": []
+    # }
+    def _run_self_check(self, result: ExecutionObservation, token: int) -> None:
+        if (
+            self.self_check is None
+            or not self.controller.is_running
+            or self.controller.rearm_token != token
+        ):
+            return
+        try:
+            self.last_self_check_events = self.self_check.observe(result)
+            for event in self.last_self_check_events:
+                self._publish_self_check_event(event, result, token)
+        except Exception as error:
+            self._record_self_check_failure(error)
+
+    # {
+    #   "責務": "_publish_self_check_event: 1件のイベントをJournalと回復Adapterへ渡す",
+    #   "処理": ["Journalの失敗は記録して回復側への通知を続ける", "回復Adapterの停止要求はAdapter自身が行い、ここでは入力も例外送出もしない"],
+    #   "引数": {"event": "検出イベント", "result": "検出元の実行結果", "token": "実行世代"},
+    #   "戻り値": [],
+    #   "エラー": {"Exception": "回復Adapterの失敗は呼び出し元が記録する"}
+    # }
+    def _publish_self_check_event(
+        self, event: SelfCheckEvent, result: ExecutionObservation, token: int
+    ) -> None:
+        snapshot_id = result.receipt.snapshot_id
+        if self.event_journal is not None:
+            try:
+                self.event_journal.append(
+                    "self_check.event",
+                    status=event.severity.value,
+                    snapshot_id=snapshot_id,
+                    payload=event.to_dict(),
+                )
+            except Exception as error:
+                self._record_self_check_failure(error)
+        if self.recovery_adapter is not None:
+            self.last_recovery_plan = self.recovery_adapter.handle_event(
+                self._order_recovery_event(event),
+                snapshot_id=snapshot_id,
+                action_generation=token,
+                now_monotonic=self._monotonic_clock(),
+                stop_requested=not self.controller.is_running,
+            )
+
+    # {
+    #   "責務": "_order_recovery_event: 未知判定とSelf-Checkが共用する回復Adapterへ、小さくならないstep番号で渡す",
+    #   "処理": ["これまでの最大値以上へstep番号をそろえる"],
+    #   "引数": {"event": "送るイベント"},
+    #   "戻り値": {"SelfCheckEvent": "step番号をそろえたイベント"}
+    # }
+    def _order_recovery_event(self, event: SelfCheckEvent) -> SelfCheckEvent:
+        self._recovery_step = max(self._recovery_step, event.step_count)
+        return replace(event, step_count=self._recovery_step)
+
+    # {
+    #   "責務": "_record_self_check_failure: 監視の失敗を例外の型名だけで記録する",
+    #   "処理": ["Journalがあれば追記し、追記の失敗は無視して本処理を続ける"],
+    #   "引数": {"error": "発生した例外"},
+    #   "戻り値": []
+    # }
+    def _record_self_check_failure(self, error: Exception) -> None:
+        if self.event_journal is None:
+            return
+        try:
+            self.event_journal.append(
+                "self_check.failure",
+                status="failed",
+                payload={"error_type": type(error).__name__},
+            )
+        except Exception:
+            pass
 
     # {
     #   責務: [load_execution_history: pipelineが現在のlegacy互換形で保持する実行履歴を返す]

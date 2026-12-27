@@ -1,3 +1,9 @@
+## 2026-12-27 Self-Checkの監視を実操作の結果へ接続した（Issue #496の一部）
+
+- `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。
+- 回復の停止要求を完了処理中に受けた場合、GameSessionは同じ周期の次stepを始めない。
+- 残件: dry-run、期待結果の生成、評価器の対立の入力、Profiler保存、既定構成の回復Adapter、実機の2048は未対応。[設計](design/issue-496-self-check-wiring.md)、[測定](verification/issue-496-self-check-cost.md)
+
 ## 2026-12-27 OCR fallbackを全体の最大confidenceではなく重要ROIごとの不足で判断できるようにした（Issue #500）
 
 - `OcrFusionPipeline` に任意の `roi_requirements`（`OcrRoiRequirement`: ROI・種別 text/numeric・期待文字列）を追加した。ROIを指定すると、ROIごとに閾値以上で条件を満たす要素があるかで fallback を判断する。無関係な高confidence文字があっても、重要ROIが不足していれば fallback する。

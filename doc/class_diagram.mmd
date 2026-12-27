@@ -2555,6 +2555,10 @@ classDiagram
         +_record_planning_withheld()
         +_record_execution_receipt()
         +complete_execution_observation()
+        +_run_self_check()
+        +_publish_self_check_event()
+        +_order_recovery_event()
+        +_record_self_check_failure()
         +load_execution_history()
         +record_safety_outcome()
         +trigger_emergency_stop()
@@ -3691,6 +3695,10 @@ classDiagram
     class SelfCheckEvent {
         +__post_init__()
         +to_dict()
+    }
+    class SelfCheckSessionAdapter {
+        +__init__()
+        +observe()
     }
     str <|-- ElementRole
     Enum <|-- ElementRole

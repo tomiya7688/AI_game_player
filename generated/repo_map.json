@@ -64882,7 +64882,7 @@
       "module": "ai_game_player.game_session",
       "path": "src/ai_game_player/game_session.py",
       "source_location": {
-        "end_line": 562,
+        "end_line": 565,
         "start_line": 1
       },
       "symbols": [
@@ -65238,7 +65238,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 562,
+            "end_line": 565,
             "start_line": 105
           }
         },
@@ -65839,7 +65839,7 @@
           "signature": "(self, observation: LoopObservation, generation: int) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 461,
+            "end_line": 464,
             "start_line": 431
           }
         },
@@ -65874,8 +65874,8 @@
           "signature": "(self, status: SessionStatus, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 491,
-            "start_line": 469
+            "end_line": 494,
+            "start_line": 472
           }
         },
         {
@@ -65903,8 +65903,8 @@
           "signature": "(self, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 504,
-            "start_line": 499
+            "end_line": 507,
+            "start_line": 502
           }
         },
         {
@@ -65938,8 +65938,8 @@
           "signature": "(self, error: Exception, runtime_already_closed: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 529,
-            "start_line": 512
+            "end_line": 532,
+            "start_line": 515
           }
         },
         {
@@ -65961,8 +65961,8 @@
           "signature": "(self) -> Exception | None",
           "source_location": {
             "column": 4,
-            "end_line": 540,
-            "start_line": 531
+            "end_line": 543,
+            "start_line": 534
           }
         },
         {
@@ -65984,8 +65984,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 550,
-            "start_line": 542
+            "end_line": 553,
+            "start_line": 545
           }
         },
         {
@@ -66013,8 +66013,8 @@
           "signature": "(self, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 556,
-            "start_line": 552
+            "end_line": 559,
+            "start_line": 555
           }
         },
         {
@@ -66036,8 +66036,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 562,
-            "start_line": 558
+            "end_line": 565,
+            "start_line": 561
           }
         }
       ]
@@ -96826,6 +96826,8 @@
         "ai_game_player.runtime_evaluation_adapter",
         "ai_game_player.runtime_log",
         "ai_game_player.safety_guard",
+        "ai_game_player.self_check_models",
+        "ai_game_player.self_check_session_adapter",
         "ai_game_player.unknownness",
         "ai_game_player.unknownness_recovery_bridge"
       ],
@@ -97373,6 +97375,42 @@
           "line": 52,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.self_check_models"
+          ],
+          "module": "ai_game_player.self_check_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "SelfCheckConfig"
+            },
+            {
+              "alias": null,
+              "name": "SelfCheckEvent"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 53,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.self_check_session_adapter"
+          ],
+          "module": "ai_game_player.self_check_session_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "SelfCheckSessionAdapter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 54,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.recovery_models"
           ],
           "module": "ai_game_player.recovery_models",
@@ -97390,7 +97428,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 53,
+          "line": 55,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.recovery_session_adapter"
@@ -97406,7 +97444,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 54,
+          "line": 56,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.unknownness"
@@ -97430,7 +97468,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 59,
+          "line": 61,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.unknownness_recovery_bridge"
@@ -97447,7 +97485,7 @@
       "module": "ai_game_player.pipeline",
       "path": "src/ai_game_player/pipeline.py",
       "source_location": {
-        "end_line": 1144,
+        "end_line": 1248,
         "start_line": 1
       },
       "symbols": [
@@ -97467,8 +97505,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1144,
-            "start_line": 83
+            "end_line": 1248,
+            "start_line": 85
           }
         },
         {
@@ -97651,15 +97689,33 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "perception"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "self_check_enabled"
+            },
+            {
+              "annotation": "SelfCheckConfig | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "self_check_config"
+            },
+            {
+              "annotation": "Callable[[ExecutionObservation], str | None] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "expected_outcome_provider"
             }
           ],
           "qualified_name": "DecisionPipeline.__init__",
           "return_annotation": "None",
-          "signature": "(self, source: ObservationSource, game_directory: Path, provider: object | None = …, controller: RunController | None = …, dry_run: bool = …, window_handle: int | None = …, input_mode: str = …, window_process_id: int | None = …, safety_evaluator: ActionSafetyEvaluator | None = …, safety_guard: SafetyGuard | None = …, safety_guard_config: SafetyGuardConfig | None = …, emergency_stop: EmergencyStop | None = …, fail_safe_runtime: FailSafeRuntime | None = …, fail_safe_config: FailSafeConfig | None = …, external_watchdog: bool = …, automated_cursor_position_callback: Callable[[tuple[int, int] | None, bool], None] | None = …, event_journal: EventJournal | None = …, runtime_log: RuntimeLog | None = …, migrate_legacy: bool = …, migrate_runtime_log: bool = …, knowledge_adapter: KnowledgeFeatureAdapter | None = …, evaluation_adapter: RuntimeEvaluationAdapter | None = …, hook_runtime: HookRuntime | None = …, unknownness_monitor: UnknownnessMonitor | None = …, unknownness_evidence_provider: Callable[[ScreenObservation], Iterable[UnknownnessEvidence]] | None = …, recovery_adapter: RecoverySessionAdapter | None = …, monotonic_clock: Callable[[], float] = …, perception: PerceptionStage | None = …) -> None",
+          "signature": "(self, source: ObservationSource, game_directory: Path, provider: object | None = …, controller: RunController | None = …, dry_run: bool = …, window_handle: int | None = …, input_mode: str = …, window_process_id: int | None = …, safety_evaluator: ActionSafetyEvaluator | None = …, safety_guard: SafetyGuard | None = …, safety_guard_config: SafetyGuardConfig | None = …, emergency_stop: EmergencyStop | None = …, fail_safe_runtime: FailSafeRuntime | None = …, fail_safe_config: FailSafeConfig | None = …, external_watchdog: bool = …, automated_cursor_position_callback: Callable[[tuple[int, int] | None, bool], None] | None = …, event_journal: EventJournal | None = …, runtime_log: RuntimeLog | None = …, migrate_legacy: bool = …, migrate_runtime_log: bool = …, knowledge_adapter: KnowledgeFeatureAdapter | None = …, evaluation_adapter: RuntimeEvaluationAdapter | None = …, hook_runtime: HookRuntime | None = …, unknownness_monitor: UnknownnessMonitor | None = …, unknownness_evidence_provider: Callable[[ScreenObservation], Iterable[UnknownnessEvidence]] | None = …, recovery_adapter: RecoverySessionAdapter | None = …, monotonic_clock: Callable[[], float] = …, perception: PerceptionStage | None = …, self_check_enabled: bool = …, self_check_config: SelfCheckConfig | None = …, expected_outcome_provider: Callable[[ExecutionObservation], str | None] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 263,
-            "start_line": 126
+            "end_line": 281,
+            "start_line": 131
           }
         },
         {
@@ -97681,8 +97737,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 273,
-            "start_line": 272
+            "end_line": 291,
+            "start_line": 290
           }
         },
         {
@@ -97716,8 +97772,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, *, require_fresh_observation: bool = …) -> tuple[ScreenObservation, list[ActionCandidate]]",
           "source_location": {
             "column": 4,
-            "end_line": 354,
-            "start_line": 300
+            "end_line": 372,
+            "start_line": 318
           }
         },
         {
@@ -97763,8 +97819,8 @@
           "signature": "(self, observation: ScreenObservation, configured: list[ActionCandidate], ocr_texts: list[dict[str, object]] | None, recognized: list[DetectedElement]) -> list[ActionCandidate]",
           "source_location": {
             "column": 4,
-            "end_line": 388,
-            "start_line": 363
+            "end_line": 406,
+            "start_line": 381
           }
         },
         {
@@ -97816,8 +97872,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, purpose: str = …, personality: str = …, expected_rearm_token: int | None = …, require_fresh_observation: bool = …) -> tuple[ActionDecision, list[ActionCandidate], ScreenObservation]",
           "source_location": {
             "column": 4,
-            "end_line": 420,
-            "start_line": 396
+            "end_line": 438,
+            "start_line": 414
           }
         },
         {
@@ -97869,8 +97925,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, purpose: str = …, personality: str = …, expected_rearm_token: int | None = …, require_fresh_observation: bool = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 448,
-            "start_line": 429
+            "end_line": 466,
+            "start_line": 447
           }
         },
         {
@@ -97922,8 +97978,8 @@
           "signature": "(self, ocr_texts: list[dict[str, object]] | None = …, purpose: str = …, personality: str = …, expected_rearm_token: int | None = …, require_fresh_observation: bool = …) -> ExecutionResult",
           "source_location": {
             "column": 4,
-            "end_line": 688,
-            "start_line": 457
+            "end_line": 706,
+            "start_line": 475
           }
         },
         {
@@ -97938,8 +97994,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 632,
-            "start_line": 627
+            "end_line": 650,
+            "start_line": 645
           }
         },
         {
@@ -97985,8 +98041,8 @@
           "signature": "(self, observation: ScreenObservation, action_id: str, snapshot_id: str, run_token: int) -> ExecutionResult | None",
           "source_location": {
             "column": 4,
-            "end_line": 759,
-            "start_line": 712
+            "end_line": 777,
+            "start_line": 730
           }
         },
         {
@@ -98020,8 +98076,8 @@
           "signature": "(self, withheld: DecisionWithheld, generation: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 781,
-            "start_line": 766
+            "end_line": 799,
+            "start_line": 784
           }
         },
         {
@@ -98036,8 +98092,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 779,
-            "start_line": 776
+            "end_line": 797,
+            "start_line": 794
           }
         },
         {
@@ -98101,8 +98157,8 @@
           "signature": "(self, observation: ScreenObservation, action_id: str, snapshot_id: str, generation: int, status: str, dispatch: bool | None, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 844,
-            "start_line": 791
+            "end_line": 862,
+            "start_line": 809
           }
         },
         {
@@ -98117,8 +98173,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 833,
-            "start_line": 823
+            "end_line": 851,
+            "start_line": 841
           }
         },
         {
@@ -98152,8 +98208,142 @@
           "signature": "(self, observation: ScreenObservation, *, expected_rearm_token: int | None = …) -> ExecutionObservation | None",
           "source_location": {
             "column": 4,
-            "end_line": 871,
-            "start_line": 853
+            "end_line": 893,
+            "start_line": 871
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_run_self_check",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ExecutionObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "token"
+            }
+          ],
+          "qualified_name": "DecisionPipeline._run_self_check",
+          "return_annotation": "None",
+          "signature": "(self, result: ExecutionObservation, token: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 917,
+            "start_line": 905
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_publish_self_check_event",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SelfCheckEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            },
+            {
+              "annotation": "ExecutionObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "token"
+            }
+          ],
+          "qualified_name": "DecisionPipeline._publish_self_check_event",
+          "return_annotation": "None",
+          "signature": "(self, event: SelfCheckEvent, result: ExecutionObservation, token: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 947,
+            "start_line": 926
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_order_recovery_event",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SelfCheckEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            }
+          ],
+          "qualified_name": "DecisionPipeline._order_recovery_event",
+          "return_annotation": "SelfCheckEvent",
+          "signature": "(self, event: SelfCheckEvent) -> SelfCheckEvent",
+          "source_location": {
+            "column": 4,
+            "end_line": 957,
+            "start_line": 955
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_record_self_check_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Exception",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "DecisionPipeline._record_self_check_failure",
+          "return_annotation": "None",
+          "signature": "(self, error: Exception) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 975,
+            "start_line": 965
           }
         },
         {
@@ -98175,8 +98365,8 @@
           "signature": "(self) -> list[ExecutionResult]",
           "source_location": {
             "column": 4,
-            "end_line": 879,
-            "start_line": 878
+            "end_line": 983,
+            "start_line": 982
           }
         },
         {
@@ -98216,8 +98406,8 @@
           "signature": "(self, status: str, confidence: float, evidence: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 894,
-            "start_line": 881
+            "end_line": 998,
+            "start_line": 985
           }
         },
         {
@@ -98245,8 +98435,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 898,
-            "start_line": 896
+            "end_line": 1002,
+            "start_line": 1000
           }
         },
         {
@@ -98274,8 +98464,8 @@
           "signature": "(self, *, expected_rearm_token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 929,
-            "start_line": 907
+            "end_line": 1033,
+            "start_line": 1011
           }
         },
         {
@@ -98290,8 +98480,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 919,
-            "start_line": 917
+            "end_line": 1023,
+            "start_line": 1021
           }
         },
         {
@@ -98313,8 +98503,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 933,
-            "start_line": 931
+            "end_line": 1037,
+            "start_line": 1035
           }
         },
         {
@@ -98336,8 +98526,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 955,
-            "start_line": 942
+            "end_line": 1059,
+            "start_line": 1046
           }
         },
         {
@@ -98359,8 +98549,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 997,
-            "start_line": 970
+            "end_line": 1101,
+            "start_line": 1074
           }
         },
         {
@@ -98382,8 +98572,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1036,
-            "start_line": 1006
+            "end_line": 1140,
+            "start_line": 1110
           }
         },
         {
@@ -98417,8 +98607,8 @@
           "signature": "(self, resource: str, error: Exception) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1064,
-            "start_line": 1045
+            "end_line": 1168,
+            "start_line": 1149
           }
         },
         {
@@ -98440,8 +98630,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1074,
-            "start_line": 1066
+            "end_line": 1178,
+            "start_line": 1170
           }
         },
         {
@@ -98469,8 +98659,8 @@
           "signature": "(self, run_token: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1085,
-            "start_line": 1082
+            "end_line": 1189,
+            "start_line": 1186
           }
         },
         {
@@ -98510,8 +98700,8 @@
           "signature": "(self, action_id: str, purpose: str, decision_reliability: dict[str, object] | None = …) -> tuple[SafetyEvaluationContext, str]",
           "source_location": {
             "column": 4,
-            "end_line": 1144,
-            "start_line": 1093
+            "end_line": 1248,
+            "start_line": 1197
           }
         }
       ]
@@ -139911,6 +140101,189 @@
             "column": 4,
             "end_line": 240,
             "start_line": 231
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.execution_receipt",
+        "ai_game_player.self_check",
+        "ai_game_player.self_check_models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.execution_receipt"
+          ],
+          "module": "ai_game_player.execution_receipt",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.self_check"
+          ],
+          "module": "ai_game_player.self_check",
+          "names": [
+            {
+              "alias": null,
+              "name": "SelfCheckMonitor"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.self_check_models"
+          ],
+          "module": "ai_game_player.self_check_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "SelfCheckConfig"
+            },
+            {
+              "alias": null,
+              "name": "SelfCheckEvent"
+            },
+            {
+              "alias": null,
+              "name": "SelfCheckSample"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.self_check_session_adapter",
+      "path": "src/ai_game_player/self_check_session_adapter.py",
+      "source_location": {
+        "end_line": 100,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SelfCheckSessionAdapter",
+          "parameters": [],
+          "qualified_name": "SelfCheckSessionAdapter",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 100,
+            "start_line": 25
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SelfCheckConfig | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "config"
+            },
+            {
+              "annotation": "Callable[[], float]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            },
+            {
+              "annotation": "Callable[[ExecutionObservation], str | None] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "expected_outcome_provider"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "max_sample_gap_seconds"
+            }
+          ],
+          "qualified_name": "SelfCheckSessionAdapter.__init__",
+          "return_annotation": "None",
+          "signature": "(self, config: SelfCheckConfig | None, clock: Callable[[], float], expected_outcome_provider: Callable[[ExecutionObservation], str | None] | None = …, max_sample_gap_seconds: float = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 52,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "observe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "ExecutionObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "SelfCheckSessionAdapter.observe",
+          "return_annotation": "tuple[SelfCheckEvent, ...]",
+          "signature": "(self, result: ExecutionObservation) -> tuple[SelfCheckEvent, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 100,
+            "start_line": 66
           }
         }
       ]
@@ -357320,6 +357693,779 @@
             "column": 4,
             "end_line": 364,
             "start_line": 362
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_executor",
+        "ai_game_player.action_safety",
+        "ai_game_player.event_journal",
+        "ai_game_player.game_session",
+        "ai_game_player.models",
+        "ai_game_player.pipeline",
+        "ai_game_player.recovery_controller",
+        "ai_game_player.recovery_models",
+        "ai_game_player.recovery_session_adapter",
+        "ai_game_player.run_control",
+        "ai_game_player.self_check_models"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_executor"
+          ],
+          "module": "ai_game_player.action_executor",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionResult"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_safety"
+          ],
+          "module": "ai_game_player.action_safety",
+          "names": [
+            {
+              "alias": null,
+              "name": "SafetyStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.event_journal"
+          ],
+          "module": "ai_game_player.event_journal",
+          "names": [
+            {
+              "alias": null,
+              "name": "EventJournal"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.game_session"
+          ],
+          "module": "ai_game_player.game_session",
+          "names": [
+            {
+              "alias": null,
+              "name": "GameSessionController"
+            },
+            {
+              "alias": null,
+              "name": "LoopObservation"
+            },
+            {
+              "alias": null,
+              "name": "SessionStep"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.pipeline"
+          ],
+          "module": "ai_game_player.pipeline",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionPipeline"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.recovery_controller"
+          ],
+          "module": "ai_game_player.recovery_controller",
+          "names": [
+            {
+              "alias": null,
+              "name": "RecoveryController"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.recovery_models"
+          ],
+          "module": "ai_game_player.recovery_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "RecoveryAction"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.recovery_session_adapter"
+          ],
+          "module": "ai_game_player.recovery_session_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "RecoverySessionAdapter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.run_control"
+          ],
+          "module": "ai_game_player.run_control",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionCancelled"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.self_check_models"
+          ],
+          "module": "ai_game_player.self_check_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "SelfCheckCategory"
+            },
+            {
+              "alias": null,
+              "name": "SelfCheckConfig"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [],
+          "module": "test_execution_outcome_attribution",
+          "names": [
+            {
+              "alias": null,
+              "name": "SequenceProvider"
+            },
+            {
+              "alias": null,
+              "name": "Source"
+            },
+            {
+              "alias": null,
+              "name": "game_over_observation"
+            },
+            {
+              "alias": null,
+              "name": "observation"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_self_check_wiring",
+      "path": "tests/test_self_check_wiring.py",
+      "source_location": {
+        "end_line": 300,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CountingBackend",
+          "parameters": [],
+          "qualified_name": "CountingBackend",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 52,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CountingBackend.__init__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 42,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "execute",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            }
+          ],
+          "qualified_name": "CountingBackend.execute",
+          "return_annotation": null,
+          "signature": "(self, candidate)",
+          "source_location": {
+            "column": 4,
+            "end_line": 52,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SelfCheckWiringTests",
+          "parameters": [],
+          "qualified_name": "SelfCheckWiringTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 296,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "live",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "arguments"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.live",
+          "return_annotation": null,
+          "signature": "(self, **arguments)",
+          "source_location": {
+            "column": 4,
+            "end_line": 81,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "step",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pipeline"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.step",
+          "return_annotation": null,
+          "signature": "(self, pipeline, source)",
+          "source_location": {
+            "column": 4,
+            "end_line": 91,
+            "start_line": 89
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "events",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "appended"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "event_type"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.events",
+          "return_annotation": null,
+          "signature": "(self, appended, event_type = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 104,
+            "start_line": 99
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeated_action_without_progress_is_detected_once_per_outcome",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_repeated_action_without_progress_is_detected_once_per_outcome",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 119,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_next_run_completes_a_single_step_outcome",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_next_run_completes_a_single_step_outcome",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 127,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disabled_monitor_keeps_dispatch_and_records_nothing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_disabled_monitor_keeps_dispatch_and_records_nothing",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 137,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_monitor_failure_is_contained",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_monitor_failure_is_contained",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 151,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_safety_block_is_unchanged_after_a_detection",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_safety_block_is_unchanged_after_a_detection",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 168,
+            "start_line": 153
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_warning_reaches_recovery_without_extra_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_warning_reaches_recovery_without_extra_input",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 182,
+            "start_line": 170
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_critical_mismatch_stops_before_the_next_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_critical_mismatch_stops_before_the_next_input",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 205,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_history_resets_on_rearm_scene_change_and_long_gap",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_history_resets_on_rearm_scene_change_and_long_gap",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 233,
+            "start_line": 207
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_late_outcome_of_a_stopped_generation_is_ignored",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_late_outcome_of_a_stopped_generation_is_ignored",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 244,
+            "start_line": 235
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scene_duration_uses_time_since_scene_entry",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_scene_duration_uses_time_since_scene_entry",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 246
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_history_stays_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_history_stays_bounded",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 270,
+            "start_line": 262
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_loop_does_not_step_when_completion_stops_the_session",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SelfCheckWiringTests.test_loop_does_not_step_when_completion_stops_the_session",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 296,
+            "start_line": 272
           }
         }
       ]
