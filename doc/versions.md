@@ -1,3 +1,9 @@
+## 2026-12-28 fail-safeのarm中にleaseが失効する不具合を直した（Issue #794）
+
+- 初期化と明示rearmで、lease期限を決めた後にRuntime lockを持ったままjournal保存とwatchdog起動を行っていた。heartbeatが更新できず、CIのWindows E2Eで最初の観測が`lease_expired`になった。
+- 期限はlease保存の直前に決め、watchdogはlockの外で起動する。起動完了まで入力は拒否する。TTLと失効の条件は変えていない。
+- 試験 `tests/test_fail_safe_arming_lease.py`。[設計](design/issue-794-observation-lease.md)。
+
 ## 2026-12-27 昇格Gateの共通契約を評価した設計書を追加（Issue #885、設計のみ）
 
 - #171の`ChampionRegistry`と#532の`KnowledgePromotionGate`は実装を統合せず、状態・理由の分類・差し戻し・鮮度・監査の契約を揃える方針にした。コードは未変更。

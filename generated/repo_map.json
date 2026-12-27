@@ -58179,7 +58179,7 @@
       "module": "ai_game_player.fail_safe_runtime",
       "path": "src/ai_game_player/fail_safe_runtime.py",
       "source_location": {
-        "end_line": 1737,
+        "end_line": 1782,
         "start_line": 1
       },
       "symbols": [
@@ -59218,8 +59218,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1313,
-            "start_line": 568
+            "end_line": 1358,
+            "start_line": 569
           }
         },
         {
@@ -59289,8 +59289,8 @@
           "signature": "(self, state_directory: Path, config: FailSafeConfig | None = …, *, clock: Callable[[], float] | None = …, journal: FailSafeJournal | None = …, lease_store: AtomicJsonStore | None = …, ledger: InputLedger | None = …, release_callback: Callable[[], None] | None = …, external_watchdog: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 631,
-            "start_line": 577
+            "end_line": 634,
+            "start_line": 578
           }
         },
         {
@@ -59314,8 +59314,8 @@
           "signature": "(self) -> FailSafeState",
           "source_location": {
             "column": 4,
-            "end_line": 636,
-            "start_line": 634
+            "end_line": 639,
+            "start_line": 637
           }
         },
         {
@@ -59339,8 +59339,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 641,
-            "start_line": 639
+            "end_line": 644,
+            "start_line": 642
           }
         },
         {
@@ -59364,8 +59364,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 646,
-            "start_line": 644
+            "end_line": 649,
+            "start_line": 647
           }
         },
         {
@@ -59389,8 +59389,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 651,
-            "start_line": 649
+            "end_line": 654,
+            "start_line": 652
           }
         },
         {
@@ -59430,8 +59430,8 @@
           "signature": "(self, *, target_pid: int, target_handle: int, session_id: str | None = …) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 667,
-            "start_line": 660
+            "end_line": 674,
+            "start_line": 664
           }
         },
         {
@@ -59471,8 +59471,8 @@
           "signature": "(self, *, target_pid: int, target_handle: int, session_id: str | None = …) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 682,
-            "start_line": 676
+            "end_line": 692,
+            "start_line": 683
           }
         },
         {
@@ -59494,8 +59494,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 701,
-            "start_line": 690
+            "end_line": 711,
+            "start_line": 700
           }
         },
         {
@@ -59541,8 +59541,37 @@
           "signature": "(self, target_pid: int, target_handle: int, session_id: str | None, *, initial_only: bool) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 754,
-            "start_line": 710
+            "end_line": 760,
+            "start_line": 721
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_finish_arming",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "epoch"
+            }
+          ],
+          "qualified_name": "FailSafeRuntime._finish_arming",
+          "return_annotation": "None",
+          "signature": "(self, epoch: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 788,
+            "start_line": 769
           }
         },
         {
@@ -59570,8 +59599,8 @@
           "signature": "(self, *, enabled: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 769,
-            "start_line": 761
+            "end_line": 803,
+            "start_line": 795
           }
         },
         {
@@ -59593,8 +59622,8 @@
           "signature": "(self) -> dict[str, object] | None",
           "source_location": {
             "column": 4,
-            "end_line": 786,
-            "start_line": 776
+            "end_line": 820,
+            "start_line": 810
           }
         },
         {
@@ -59616,8 +59645,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 803,
-            "start_line": 794
+            "end_line": 837,
+            "start_line": 828
           }
         },
         {
@@ -59645,8 +59674,8 @@
           "signature": "(self, recorder: HeartbeatDiagnostics) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 853,
-            "start_line": 811
+            "end_line": 887,
+            "start_line": 845
           }
         },
         {
@@ -59674,8 +59703,8 @@
           "signature": "(event: str, renewed: float | None) -> None",
           "source_location": {
             "column": 16,
-            "end_line": 830,
-            "start_line": 822
+            "end_line": 864,
+            "start_line": 856
           }
         },
         {
@@ -59703,8 +59732,8 @@
           "signature": "(self, observed_at: float | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 887,
-            "start_line": 861
+            "end_line": 921,
+            "start_line": 895
           }
         },
         {
@@ -59750,8 +59779,8 @@
           "signature": "(self, action_id: str, *, target_pid: int, target_handle: int, session_id: str | None = …) -> FailSafeCommand",
           "source_location": {
             "column": 4,
-            "end_line": 908,
-            "start_line": 889
+            "end_line": 942,
+            "start_line": 923
           }
         },
         {
@@ -59779,8 +59808,8 @@
           "signature": "(self, command: FailSafeCommand) -> FailSafeDecision",
           "source_location": {
             "column": 4,
-            "end_line": 994,
-            "start_line": 915
+            "end_line": 1030,
+            "start_line": 949
           }
         },
         {
@@ -59808,8 +59837,8 @@
           "signature": "(self, command: FailSafeCommand) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1010,
-            "start_line": 1001
+            "end_line": 1046,
+            "start_line": 1037
           }
         },
         {
@@ -59837,8 +59866,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1014,
-            "start_line": 1012
+            "end_line": 1050,
+            "start_line": 1048
           }
         },
         {
@@ -59866,8 +59895,8 @@
           "signature": "(self, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1018,
-            "start_line": 1016
+            "end_line": 1054,
+            "start_line": 1052
           }
         },
         {
@@ -59895,8 +59924,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1022,
-            "start_line": 1020
+            "end_line": 1058,
+            "start_line": 1056
           }
         },
         {
@@ -59918,8 +59947,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1047,
-            "start_line": 1030
+            "end_line": 1083,
+            "start_line": 1066
           }
         },
         {
@@ -59941,8 +59970,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1060,
-            "start_line": 1049
+            "end_line": 1096,
+            "start_line": 1085
           }
         },
         {
@@ -59970,8 +59999,8 @@
           "signature": "(self, interval: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1075,
-            "start_line": 1069
+            "end_line": 1111,
+            "start_line": 1105
           }
         },
         {
@@ -59993,8 +60022,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 1085,
-            "start_line": 1082
+            "end_line": 1121,
+            "start_line": 1118
           }
         },
         {
@@ -60022,8 +60051,8 @@
           "signature": "(self, now: float) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1098,
-            "start_line": 1093
+            "end_line": 1134,
+            "start_line": 1129
           }
         },
         {
@@ -60057,8 +60086,8 @@
           "signature": "(self, persisted: dict[str, object], exists: bool) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1113,
-            "start_line": 1105
+            "end_line": 1149,
+            "start_line": 1141
           }
         },
         {
@@ -60080,8 +60109,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1118,
-            "start_line": 1115
+            "end_line": 1154,
+            "start_line": 1151
           }
         },
         {
@@ -60115,8 +60144,8 @@
           "signature": "(self, persisted: dict[str, object], exists: bool) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1158,
-            "start_line": 1126
+            "end_line": 1194,
+            "start_line": 1162
           }
         },
         {
@@ -60156,8 +60185,8 @@
           "signature": "(self, state: FailSafeState, reason: str, *, details: dict[str, object] | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1180,
-            "start_line": 1166
+            "end_line": 1216,
+            "start_line": 1202
           }
         },
         {
@@ -60179,8 +60208,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1194,
-            "start_line": 1189
+            "end_line": 1230,
+            "start_line": 1225
           }
         },
         {
@@ -60213,15 +60242,21 @@
               "has_default": true,
               "kind": "keyword_only",
               "name": "details"
+            },
+            {
+              "annotation": "Callable[[], object] | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "before_lease_write"
             }
           ],
           "qualified_name": "FailSafeRuntime._persist_or_fail",
           "return_annotation": "bool",
-          "signature": "(self, reason: str, *, allow_state_change: bool = …, details: dict[str, object] | None = …) -> bool",
+          "signature": "(self, reason: str, *, allow_state_change: bool = …, details: dict[str, object] | None = …, before_lease_write: Callable[[], object] | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1224,
-            "start_line": 1196
+            "end_line": 1269,
+            "start_line": 1238
           }
         },
         {
@@ -60261,8 +60296,8 @@
           "signature": "(self, reason: str, *, extend_at_commit: bool = …, observer: Callable[[str, float | None], None] | None = …) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 1289,
-            "start_line": 1235
+            "end_line": 1334,
+            "start_line": 1280
           }
         },
         {
@@ -60290,8 +60325,8 @@
           "signature": "(event: str, renewed: float | None = …) -> None",
           "source_location": {
             "column": 8,
-            "end_line": 1249,
-            "start_line": 1244
+            "end_line": 1294,
+            "start_line": 1289
           }
         },
         {
@@ -60319,8 +60354,8 @@
           "signature": "(persisted: dict[str, object], exists: bool) -> bool",
           "source_location": {
             "column": 8,
-            "end_line": 1256,
-            "start_line": 1251
+            "end_line": 1301,
+            "start_line": 1296
           }
         },
         {
@@ -60335,8 +60370,8 @@
           "signature": "() -> dict[str, object] | None",
           "source_location": {
             "column": 8,
-            "end_line": 1270,
-            "start_line": 1258
+            "end_line": 1315,
+            "start_line": 1303
           }
         },
         {
@@ -60358,8 +60393,8 @@
           "signature": "(self) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 1310,
-            "start_line": 1291
+            "end_line": 1355,
+            "start_line": 1336
           }
         },
         {
@@ -60393,8 +60428,8 @@
           "signature": "(self, code: str, reason: str) -> FailSafeDecision",
           "source_location": {
             "column": 4,
-            "end_line": 1313,
-            "start_line": 1312
+            "end_line": 1358,
+            "start_line": 1357
           }
         },
         {
@@ -60428,8 +60463,8 @@
           "signature": "(state_directory: Path, *, max_runtime_seconds: float | None = …, clock: Callable[[], float] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 1461,
-            "start_line": 1330
+            "end_line": 1506,
+            "start_line": 1375
           }
         },
         {
@@ -60451,8 +60486,8 @@
           "signature": "(ledger: InputLedger) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1476,
-            "start_line": 1470
+            "end_line": 1521,
+            "start_line": 1515
           }
         },
         {
@@ -60504,8 +60539,8 @@
           "signature": "(ledger: InputLedger, lease_store: AtomicJsonStore, stopped_epoch: str, started: float, max_runtime_seconds: float | None, clock: Callable[[], float]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1524,
-            "start_line": 1486
+            "end_line": 1569,
+            "start_line": 1531
           }
         },
         {
@@ -60529,8 +60564,8 @@
           "signature": "(ledger: InputLedger) -> Iterator[bool]",
           "source_location": {
             "column": 0,
-            "end_line": 1546,
-            "start_line": 1534
+            "end_line": 1591,
+            "start_line": 1579
           }
         },
         {
@@ -60564,8 +60599,8 @@
           "signature": "(ledger: InputLedger, *, release_all: bool, now: float) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1558,
-            "start_line": 1556
+            "end_line": 1603,
+            "start_line": 1601
           }
         },
         {
@@ -60605,8 +60640,8 @@
           "signature": "(ledger: InputLedger, *, release_all: bool, now: float, commit: bool) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1650,
-            "start_line": 1568
+            "end_line": 1695,
+            "start_line": 1613
           }
         },
         {
@@ -60628,8 +60663,8 @@
           "signature": "(pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1676,
-            "start_line": 1653
+            "end_line": 1721,
+            "start_line": 1698
           }
         },
         {
@@ -60657,8 +60692,8 @@
           "signature": "(handle: int, pid: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1687,
-            "start_line": 1679
+            "end_line": 1732,
+            "start_line": 1724
           }
         },
         {
@@ -60692,8 +60727,8 @@
           "signature": "(virtual_key: int, input_mode: str, target_handle: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1713,
-            "start_line": 1697
+            "end_line": 1758,
+            "start_line": 1742
           }
         },
         {
@@ -60727,8 +60762,8 @@
           "signature": "(button: str, input_mode: str, target_handle: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 1737,
-            "start_line": 1723
+            "end_line": 1782,
+            "start_line": 1768
           }
         }
       ]
@@ -245016,6 +245051,606 @@
             "column": 4,
             "end_line": 742,
             "start_line": 731
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.fail_safe_runtime"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 2,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "threading",
+          "names": [
+            {
+              "alias": null,
+              "name": "threading"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.fail_safe_runtime"
+          ],
+          "module": "ai_game_player.fail_safe_runtime",
+          "names": [
+            {
+              "alias": null,
+              "name": "FailSafeConfig"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeRuntime"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeState"
+            },
+            {
+              "alias": null,
+              "name": "run_external_watchdog"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_fail_safe_arming_lease",
+      "path": "tests/test_fail_safe_arming_lease.py",
+      "source_location": {
+        "end_line": 192,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeClock",
+          "parameters": [],
+          "qualified_name": "FakeClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 27,
+            "start_line": 22
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 24,
+            "start_line": 23
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__call__",
+          "return_annotation": "float",
+          "signature": "(self) -> float",
+          "source_location": {
+            "column": 4,
+            "end_line": 27,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "patch(REDACTED, return_value=True)"
+          ],
+          "kind": "class",
+          "name": "ArmingLeaseTests",
+          "parameters": [],
+          "qualified_name": "ArmingLeaseTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 188,
+            "start_line": 35
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 63,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "arm",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "method"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.arm",
+          "return_annotation": "None",
+          "signature": "(self, method: str = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 72,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_lock_free",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.assert_lock_free",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 92,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "probe",
+          "parameters": [],
+          "qualified_name": "ArmingLeaseTests.assert_lock_free.probe",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 87,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "slow_spawn",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.slow_spawn",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 110,
+            "start_line": 100
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_admits_after_observation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.assert_admits_after_observation",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 123,
+            "start_line": 118
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_slow_watchdog_start_keeps_lease_renewable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_matches"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_slow_watchdog_start_keeps_lease_renewable",
+          "return_annotation": null,
+          "signature": "(self, _matches)",
+          "source_location": {
+            "column": 4,
+            "end_line": 133,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_slow_journal_does_not_consume_the_lease",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_matches"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_slow_journal_does_not_consume_the_lease",
+          "return_annotation": null,
+          "signature": "(self, _matches)",
+          "source_location": {
+            "column": 4,
+            "end_line": 144,
+            "start_line": 135
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "slow_record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_slow_journal_does_not_consume_the_lease.slow_record",
+          "return_annotation": null,
+          "signature": "(*args, **kwargs)",
+          "source_location": {
+            "column": 8,
+            "end_line": 140,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_command_is_admitted_until_arming_finishes",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_matches"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_no_command_is_admitted_until_arming_finishes",
+          "return_annotation": null,
+          "signature": "(self, _matches)",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 146
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "spawn",
+          "parameters": [],
+          "qualified_name": "ArmingLeaseTests.test_no_command_is_admitted_until_arming_finishes.spawn",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 155,
+            "start_line": 149
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_during_watchdog_start_is_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_matches"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_stop_during_watchdog_start_is_kept",
+          "return_annotation": null,
+          "signature": "(self, _matches)",
+          "source_location": {
+            "column": 4,
+            "end_line": 172,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "spawn",
+          "parameters": [],
+          "qualified_name": "ArmingLeaseTests.test_stop_during_watchdog_start_is_kept.spawn",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 166,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_watchdog_start_failure_stops_the_runtime",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_matches"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_watchdog_start_failure_stops_the_runtime",
+          "return_annotation": null,
+          "signature": "(self, _matches)",
+          "source_location": {
+            "column": 4,
+            "end_line": 182,
+            "start_line": 174
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "spawn",
+          "parameters": [],
+          "qualified_name": "ArmingLeaseTests.test_watchdog_start_failure_stops_the_runtime.spawn",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 176,
+            "start_line": 175
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_lease_without_renewal_still_expires",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_matches"
+            }
+          ],
+          "qualified_name": "ArmingLeaseTests.test_lease_without_renewal_still_expires",
+          "return_annotation": null,
+          "signature": "(self, _matches)",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 184
           }
         }
       ]
