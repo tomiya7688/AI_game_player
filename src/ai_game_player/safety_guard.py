@@ -507,6 +507,8 @@ class NativeSafetyValidator:
 
 class SafetyGuard:
     SUPPORTED_KINDS = frozenset({"click", "double_click", "key", "wait"})
+    # F12は停止監視が入力起源を区別できないため拒否を続ける（解除の条件はIssue #556の配線。
+    # 設計: doc/design/issue-557-self-input-marker.md）。
     DENIED_KEY_LABELS = frozenset(
         {
             "ALT+TAB",
