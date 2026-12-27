@@ -5,6 +5,10 @@
 - ROI未指定・空のROI列は従来の全体判定のままで、fallbackの判断結果は変わらない。
 - 試験 `tests/test_ocr_provider.py`（`OcrRoiFallbackTest`、11件、OCRはfakeのみ）。残件: 実OCRでの偽陽性・偽陰性・p95・最終Decisionへの影響の比較、時間・資源上限、呼出し元からのROI指定（実行時配線）、`FrameAnalyzer` の features・Trace への理由の載せ方。
 - 設計: `doc/design/issue-500-roi-ocr-fallback.md`、検証記録: `doc/verification/issue-500-roi-ocr-fallback.md`。
+## 2026-12-27 Windows比較jobのtesseract導入が止まる問題を直した（Issue #1169）
+
+- `tools/ci/invoke_with_timeout.ps1` を追加した。停止しうる外部コマンドに上限時間を付け、超過時は子孫を含むプロセス木を止めて再試行せず失敗させる。自分で非0終了した時だけ1回再試行する。
+- eng 欠落時の `choco install tesseract --force` をやめ、固定 commit の `eng.traineddata` を SHA256 照合して配置する。欠落時は判定に使った状態を出力する。
 
 ## 2026-12-25 依存インベントリ（Python・Rust・native宣言の一覧をJSONで出す）の最初のスライスを追加（Issue #267）
 
@@ -19,6 +23,7 @@
 ## 2026-12-25 版付きResourceBudgetとAuto・Lightweight・Balanced・Performance Presetの解決契約を追加（Issue #544）
 
 - `resource_budget.py` に、絶対値と割合の両方を持つ版1の `ResourceBudget`、Preset既定値（仮の値・未測定）、hardwareの可否を優先する `resolve_budget`、OS強制・安全の硬い上限への丸め（診断つき）、操作の4段階分類（LIGHT・MODERATE・HEAVY・BLOCKED）、支配的なボトルネック、ヒステリシス、版と検証つきの保存・読込（壊れたファイルは既定値へ戻し上書きしない）を追加した。VRAMが0または不明ならGPU学習は不可になる。既定値は実機で測っていない。#221・#222の実装、#279のProfile Store、Mode admissionと設定UI、実行経路への接続は未実装。[設計](design/issue-544-resource-budget.md)。
+
 ## 2026-12-26 不可逆・高リスク操作の判定を多言語・構造化Evidenceにし、判定できないclickをSAFEにしないようにした（Issue #504）
 
 - `semantic_risk.py` を追加し、危険句・曖昧語・安全語を `assets/safety/semantic_risk_lexicon.json`（英日）へ移した。`SafetyEvaluationContext` の `risk_signals` / `expected_effect` と画面のOCR文字も根拠にする。空・未知言語・曖昧語のclickは `SUSPICIOUS` になり、実入力は止まる。従来の英語句の判定は弱めていない。安全語のclickも画面の危険句を調べる（別のボタンの終了表示は、確認の操作や文の目印がない場合だけ除く。削除・課金などのメニュー項目は `safety_vocabulary allow-menu` で利用者が宣言した場合だけ除く）。利用者は `python -m ai_game_player.safety_vocabulary allow` でゲームごとに不明な表示を許可できる（危険分類・曖昧語・BLOCKは解除できない）。`pipeline.py` からのsignal供給、実ゲームでの誤判定率は未実施。[設計](design/issue-504-risk-evidence.md)。
