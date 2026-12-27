@@ -128,6 +128,7 @@
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
+| [`doc/design/issue-447-inference-task-v2.md`](../doc/design/issue-447-inference-task-v2.md) | Issue 447 標準Multimodal Task v2の全体像とv1互換の変換 | 利用者の操作はありません。 | #447。子: #522、#523、#524（本書の変換と偽Providerの契約試験）。 | 2026-12-28 |
 | [`doc/design/issue-492-live-ocr-fusion.md`](../doc/design/issue-492-live-ocr-fusion.md) | Issue 492 LiveObservationServiceの同一Sessionで既存OcrFusionPipelineを使うLiveOcrFusionAdapter | 通常のLiveObservationService.capture_observation()は、Frameごとにocr_factory()とanalyzer_factory()を呼び、OCRとAn… | #9（Closed残件）、#70 | 2026-12-25 |
 | [`doc/design/issue-494-embedding-capability.md`](../doc/design/issue-494-embedding-capability.md) | Issue 494: 埋め込みの能力の正しい宣言と、任意の検索Adapter | 人間に近さの判定基準のうち「結果から学ぶ」の前提になります。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
@@ -283,6 +284,7 @@
 | [`doc/security/python_security_profile.md`](../doc/security/python_security_profile.md) | Python Security Profile | この文書は、Python層のセキュリティ静的解析（Issue 114）の判定規則、抑制の管理方法、CIでの実行方法を説明します。 | - | - |
 | [`doc/security/threat_model.md`](../doc/security/threat_model.md) | Kadoka AI Game Player 脅威モデル | この文書は、Kadoka AI Game Playerの保守者とContributorが、実装・テスト・CI（コード変更を自動build / testする継続的インテグレーション）で先に扱うセキュリ… | - | - |
 | [`doc/verification/README.md`](../doc/verification/README.md) | 検証のポータル | 測定・実験・調査の記録を1件1ファイルで置きます。 | - | - |
+| [`doc/verification/issue-447-inference-v1-bridge.md`](../doc/verification/issue-447-inference-v1-bridge.md) | Issue 447 v1とInferenceTask v2の変換の検証記録 | 実VendorのAdapterと実モデルでの確認はしていません。 | - | - |
 | [`doc/verification/issue-496-self-check-cost.md`](../doc/verification/issue-496-self-check-cost.md) | Self-Checkの監視と記録の費用（496） | 監視1回はp95で0.075ms、イベント1件のJournal追記はp95で1.5msでした。 | - | - |
 | [`doc/verification/issue-497-unknownness-live-cost.md`](../doc/verification/issue-497-unknownness-live-cost.md) | Live未知判定の処理時間（497） | 判断1回あたりの未知判定（観測・根拠作成・Monitor評価）は、候補20件でp50が約0.35ms、p95が約0.66msでした。 | - | - |
 | [`doc/verification/issue-500-roi-ocr-fallback.md`](../doc/verification/issue-500-roi-ocr-fallback.md) | Issue 500 OCR fallback判定の検証記録 | 関連試験: tests/test_ocr_provider.py（21件）、tests/test_live_ocr_fusion.py、tests/test_perception_stage.py、… | - | - |

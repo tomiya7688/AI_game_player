@@ -20,6 +20,7 @@
 | [frame_*](#group-pfx-frame) | 5 | 直下の`frame_`で始まるモジュール |
 | [game_*](#group-pfx-game) | 5 | 直下の`game_`で始まるモジュール |
 | [hook_*](#group-pfx-hook) | 4 | 直下の`hook_`で始まるモジュール |
+| [inference_*](#group-pfx-inference) | 4 | 直下の`inference_`で始まるモジュール |
 | [knowledge_*](#group-pfx-knowledge) | 14 | 直下の`knowledge_`で始まるモジュール |
 | [light_*](#group-pfx-light) | 6 | 直下の`light_`で始まるモジュール |
 | [outcome_*](#group-pfx-outcome) | 4 | 直下の`outcome_`で始まるモジュール |
@@ -31,7 +32,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 149 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 146 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -67,6 +68,7 @@ flowchart LR
     group_pfx_frame["frame_* (5)"]
     group_pfx_game["game_* (5)"]
     group_pfx_hook["hook_* (4)"]
+    group_pfx_inference["inference_* (4)"]
     group_pfx_knowledge["knowledge_* (14)"]
     group_pfx_light["light_* (6)"]
     group_pfx_outcome["outcome_* (4)"]
@@ -78,11 +80,11 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (149)"]
+    group_misc_top["(その他の直下) (146)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|19| group_pfx_decision
+    group_misc_top -->|16| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|8| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
@@ -121,6 +123,7 @@ flowchart LR
     group_pfx_game -->|1| group_pfx_outcome
     group_pfx_game -->|2| group_pfx_screen
     group_pfx_hook -->|5| group_misc_top
+    group_pfx_inference -->|4| group_pfx_decision
     group_pfx_knowledge -->|18| group_misc_top
     group_pfx_knowledge -->|2| group_pfx_artifact
     group_pfx_knowledge -->|4| group_pfx_decision
@@ -240,7 +243,7 @@ flowchart LR
 | [`decision_context`](../src/ai_game_player/decision_context.py) | `EvaluatorEvidence`, `KnowledgeEvidence`, `CandidateDecisionContext` | DecisionTraceStoreがメモリに保持する直近trace件数の上限 | 12: `atomic_json`, `decision_withheld`, `deferred_trace_append`, `evaluator`, `execution_receipt` 他7 | 19: `applications.quality.process.performance_processing`, `baseline_provider`, `decision_provider_adapter`, `decision_provider_contract`, `decision_verifier` 他14 |
 | [`decision_orchestrator`](../src/ai_game_player/decision_orchestrator.py) | `DecisionOrchestrator` | 非操作結果を保ちながら、有限回だけ実Sourceへ再取得を依頼する | 5: `action_executor`, `decision_withheld`, `models`, `observation_freshness`, `planning_outcome` | 1: `runtime.session_composition` |
 | [`decision_provider_adapter`](../src/ai_game_player/decision_provider_adapter.py) | `DecisionProviderAdapter` | 型付きDecision Providerを既存GamePlayerEngineのprovider引数へ接続する参照Adapter。 | 7: `decision_context`, `decision_provider_contract`, `decision_withheld`, `event_journal`, `models` 他2 | - |
-| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 4: `decision_provider_adapter`, `inference_capability_v2`, `inference_result_v2`, `inference_task_v2` |
+| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 5: `decision_provider_adapter`, `inference_capability_v2`, `inference_result_v2`, `inference_task_v2`, `inference_v1_bridge` |
 | [`decision_reliability`](../src/ai_game_player/decision_reliability.py) | `ReliabilityStatus`, `ReliabilityEvidence`, `ReliabilityResult` | 候補選択の検査結果を、後続処理が実行・確認・拒否のどれに扱うかを4段階で示す | 1: `models` | 3: `decision_verifier`, `evidence_plan`, `knowledge_evaluation` |
 | [`decision_verifier`](../src/ai_game_player/decision_verifier.py) | `DecisionVerifier` | 判断元の選択が現在の画面で許可された候補に基づくか、実行規則だけで照合する | 3: `decision_context`, `decision_reliability`, `models` | 3: `engine`, `knowledge_evaluation`, `pipeline` |
 | [`decision_withheld`](../src/ai_game_player/decision_withheld.py) | `DecisionDisposition`, `DecisionWithheld` | 入力を提案しなかった判断をSessionへ伝える | 1: `planning_outcome` | 13: `app`, `baseline_provider`, `decision_context`, `decision_orchestrator`, `decision_provider_adapter` 他8 |
@@ -290,6 +293,16 @@ flowchart LR
 | [`hook_envelope`](../src/ai_game_player/hook_envelope.py) | - | 入力Envelopeから、Hook出力として必要なprovenanceを付けた新しい検証済みEnvelopeを作る | 2: `hook_registration`, `stage_envelope` | - |
 | [`hook_registration`](../src/ai_game_player/hook_registration.py) | `HookMode`, `HookFailurePolicy`, `HookRegistration` | Hookがstage境界のEnvelopeへ行える操作の種類を列挙する | 1: `stage_envelope` | 5: `hook_envelope`, `hook_runtime`, `perception_hook_boundary`, `plugin_capability_manifest`, `plugin_capability_policy` |
 | [`hook_runtime`](../src/ai_game_player/hook_runtime.py) | `HookAccessPolicy`, `_HookContractViolation`, `_HookCapabilityDenied` | Hookの登録・入力・出力を権限の宣言と照合する判定の形を定める（#152 PluginCapabilityPolicyが実装する） | 4: `hook_dispatch_result`, `hook_registration`, `stage_envelope`, `stage_envelope_codec` | 2: `perception_hook_boundary`, `pipeline` |
+
+<a id="group-pfx-inference"></a>
+## inference_*
+
+| モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
+|---|---|---|---|---|
+| [`inference_capability_v2`](../src/ai_game_player/inference_capability_v2.py) | `CapabilityLocation`, `InferenceCapabilityV2`, `InferenceContextV2` | InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査（Issue #523）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
+| [`inference_result_v2`](../src/ai_game_player/inference_result_v2.py) | `MetricHint`, `ResultMeta`, `ClassificationResult` | InferenceTask v2の型付き結果（Result）と要求との束縛の検査（Issue #522）。 | 2: `decision_provider_contract`, `inference_task_v2` | 2: `inference_capability_v2`, `inference_v1_bridge` |
+| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 3: `inference_capability_v2`, `inference_result_v2`, `inference_v1_bridge` |
+| [`inference_v1_bridge`](../src/ai_game_player/inference_v1_bridge.py) | `V1RequestEnvelope` | Provider API v1と#525の判断契約を、InferenceTask v2へ変換する（Issue #447・#524）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
 
 <a id="group-pfx-knowledge"></a>
 ## knowledge_*
@@ -535,9 +548,6 @@ flowchart LR
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の経過時刻nsをlease期限と同じく休止込みで取得する | - | 1: `fail_safe_runtime` |
 | [`history`](../src/ai_game_player/history.py) | `HistoryStore` | 画面観測と選択判断を追記形式のJSON履歴として管理する | 3: `atomic_json`, `journal_adapters`, `models` | 1: `engine` |
 | [`improvement_path`](../src/ai_game_player/improvement_path.py) | `ImprovementRequest`, `ImprovementOutcome`, `ImprovementTicket` | 改善の部品を、ModeのLEARN/EVALUATE/PROMOTE段階で非同期に起動する口。 | 14: `artifact_store`, `challenger_evaluation`, `challenger_evaluation_models`, `challenger_promotion`, `challenger_promotion_models` 他9 | 1: `light_session` |
-| [`inference_capability_v2`](../src/ai_game_player/inference_capability_v2.py) | `CapabilityLocation`, `InferenceCapabilityV2`, `InferenceContextV2` | InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査（Issue #523）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
-| [`inference_result_v2`](../src/ai_game_player/inference_result_v2.py) | `MetricHint`, `ResultMeta`, `ClassificationResult` | InferenceTask v2の型付き結果（Result）と要求との束縛の検査（Issue #522）。 | 2: `decision_provider_contract`, `inference_task_v2` | 1: `inference_capability_v2` |
-| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 2: `inference_capability_v2`, `inference_result_v2` |
 | [`input_modes`](../src/ai_game_player/input_modes.py) | - | (責務コメントなし) | - | 2: `action_executor`, `windows_input` |
 | [`input_motion_profile`](../src/ai_game_player/input_motion_profile.py) | `Easing`, `PathStyle`, `MouseMotionProfile` | Player Input Motion Profile（操作感の時間設定）と、意味Actionの入力時間列への展開（Issue #389）。 | 3: `key_timing`, `models`, `spd_motion` | 2: `cursor_trajectory`, `windows_input` |
 | [`input_origin`](../src/ai_game_player/input_origin.py) | `InputOrigin`, `SentKeyRecord` | 自己送信入力の印と、キーボードイベントの入力起源の分類（Issue #557）。 | - | 2: `fail_safe_runtime`, `windows_input` |

@@ -1,3 +1,9 @@
+## 2026-12-28 Provider API v1と判断契約をInferenceTask v2へ変換する層を追加（Issue #447・#524）
+
+- `inference_v1_bridge.py`で、v1の判断の要求・応答と#525の判断要求・結果をv2と相互に変換する。v1の契約は変更していない。
+- 表せない項目・上限の超過・失敗の応答は拒否し、v1のprivacyは`public`へ緩めない。
+- 偽Multimodal Providerの契約試験を追加した。実Provider・送信経路・Pipelineには未接続。[設計](design/issue-447-inference-task-v2.md)、[検証記録](verification/issue-447-inference-v1-bridge.md)。
+
 ## 2026-12-28 追加タスクN1〜N8（文字の読解・操作の取りこぼし監視ほか）の設計を追加（Issue #894）
 
 - 画面の文字はSafetyを厳しくする方向にだけ使う信頼できない入力にし、入力が届かなかった疑いのある操作は成功にせず、再送もしない設計を追加した。N5・N8は保留。設計のみで、コードは変更していない。[設計](design/issue-894-added-tasks.md)。
