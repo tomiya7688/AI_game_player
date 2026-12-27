@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-game-player:replay-reservoir-policy:1",
+  "title": "AI Game Player Replay Reservoir Policy v1",
+  "description": "固定容量のReplay Reservoir（Issue #796）のpolicyを表す。件数・bytesの上限、class別の下限と上限割合、game・scene別の上限割合、順位づけ専用のprior、value policyのversion、seedを持つ。max_item_bytes≦max_bytes、下限≦上限件数、下限の合計≦max_itemsの相互検査はコード（ReplayReservoirPolicy）で行う。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "max_items",
+    "max_bytes",
+    "max_item_bytes",
+    "min_items_by_class",
+    "max_fraction_by_class",
+    "max_fraction_by_game",
+    "max_fraction_by_scene",
+    "unknown_score_prior",
+    "value_policy_ref",
+    "seed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "max_items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "max_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000000000
+    },
+    "max_item_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000000000
+    },
+    "min_items_by_class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failure_recovery", "disagreement", "regression", "rare_event", "ordinary_success", "unknown"],
+      "properties": {
+        "failure_recovery": {"type": "integer", "minimum": 0},
+        "disagreement": {"type": "integer", "minimum": 0},
+        "regression": {"type": "integer", "minimum": 0},
+        "rare_event": {"type": "integer", "minimum": 0},
+        "ordinary_success": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "max_fraction_by_class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failure_recovery", "disagreement", "regression", "rare_event", "ordinary_success", "unknown"],
+      "properties": {
+        "failure_recovery": {"type": "number", "minimum": 0, "maximum": 1},
+        "disagreement": {"type": "number", "minimum": 0, "maximum": 1},
+        "regression": {"type": "number", "minimum": 0, "maximum": 1},
+        "rare_event": {"type": "number", "minimum": 0, "maximum": 1},
+        "ordinary_success": {"type": "number", "minimum": 0, "maximum": 1},
+        "unknown": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "max_fraction_by_game": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "max_fraction_by_scene": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "unknown_score_prior": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "value_policy_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "seed": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  }
+}
