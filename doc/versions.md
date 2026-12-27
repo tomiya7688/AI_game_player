@@ -1,3 +1,9 @@
+## 2026-12-27 昇格Gateの共通契約を評価した設計書を追加（Issue #885、設計のみ）
+
+- #171の`ChampionRegistry`と#532の`KnowledgePromotionGate`は実装を統合せず、状態・理由の分類・差し戻し・鮮度・監査の契約を揃える方針にした。コードは未変更。
+- 無関係な却下で評価が無効になること、#532の差し戻しが往復すること、#171の基準を弱められることを実行して確認した。
+- [設計](design/issue-885-gate-contract.md)、[検証記録](verification/issue-885-gate-contract.md)。
+
 ## 2026-12-27 Self-Checkの監視を実操作の結果へ接続した（Issue #496の一部）
 
 - `DecisionPipeline.complete_execution_observation`が、実入力の結果1件ごとに`SelfCheckMonitor`へ渡すようにした（既定で有効、`self_check_enabled=False`で無効）。イベントはJournalの`self_check.event`、`last_self_check_events`、指定時は`recovery_adapter`へ渡す。監視は入力せず、監視の失敗は`self_check.failure`に記録して入力の流れを変えない。
