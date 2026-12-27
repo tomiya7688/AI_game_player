@@ -12,53 +12,15 @@ from ai_game_player.knowledge import KnowledgeStore
 from ai_game_player.models import ActionCandidate, ScreenObservation
 from ai_game_player.outcome import OutcomeAssessment
 from ai_game_player.provider import OllamaProvider
+from ai_game_player.remote_transmission import FIELD_RULES, NON_DATA
 
 HAS_JSONSCHEMA = importlib.util.find_spec("jsonschema") is not None
 PROVIDER_SCHEMAS = Path(__file__).parents[1] / "schemas" / "inference_provider" / "v1"
 
-# 利用者dataを含まないprotocol定数・設定。data classではない。
-NON_DATA = "<non-data>"
 BODY_KEYS = {"model": NON_DATA, "stream": NON_DATA, "format": NON_DATA}
 
-# path（"/"区切り、list要素は"[]"）→data class。末尾"/**"はそのpath自体と配下全て。
-# 最長一致・完全一致優先。新しい送信fieldはここへ分類しない限りtestが失敗する（Issue #806）。
-FIELD_RULES: dict[str, str] = {
-    "instruction": NON_DATA,
-    "personality": "decision_context",
-    "purpose": "decision_context",
-    "observation/screen_id": "ui_metadata",
-    "observation/width": "ui_metadata",
-    "observation/height": "ui_metadata",
-    "observation/features/**": "ui_metadata",
-    "observation/ocr_text/**": "ocr_text",
-    "previous/screen_id": "ui_metadata",
-    "previous/width": "ui_metadata",
-    "previous/height": "ui_metadata",
-    "previous/features/**": "ui_metadata",
-    "previous/ocr_text/**": "ocr_text",
-    "allowed_actions/**": "ui_metadata",
-    "decision_context/schema": "decision_context",
-    "decision_context/snapshot_id": "decision_context",
-    "decision_context/allowed_action_ids/**": "decision_context",
-    "decision_context/goal/**": "decision_context",
-    "decision_context/uncertainty/**": "decision_context",
-    "decision_context/state/visible_text/**": "ocr_text",
-    "decision_context/state/**": "ui_metadata",
-    "decision_context/candidates/[]/action_id": "ui_metadata",
-    "decision_context/candidates/[]/kind": "ui_metadata",
-    "decision_context/candidates/[]/label": "ui_metadata",
-    "decision_context/candidates/[]/recognition_confidence": "ui_metadata",
-    "decision_context/candidates/[]/allowed": "ui_metadata",
-    "decision_context/candidates/[]/uncertainty/**": "ui_metadata",
-    "decision_context/candidates/[]/evaluation/**": "model_output",
-    "decision_context/candidates/[]/knowledge/**": "knowledge",
-    "decision_context/previous_outcome/**": "model_output",
-    "decision_context/recent_history/**": "history",
-    "decision_context/knowledge_projection/**": "knowledge",
-    "decision_context/evaluation_projection/**": "model_output",
-}
-# remote:neverなのに現行payloadへ入るclass。#226で同意判定へ含めるか送信を止める。
-KNOWN_REMOTE_GAP = frozenset({"knowledge"})
+# remote:neverでloopback宛てだけに入るclass。外部宛てはRemoteTransmissionGateが取り除く。
+LOOPBACK_ONLY_CLASSES = frozenset({"knowledge"})
 # 明示のexpose_to_models時だけ現れる項目。既定payloadでは出現しないのが正しい。
 OPTIONAL_RULES = frozenset(
     {
@@ -280,12 +242,14 @@ class ProviderWireDataClassesTest(unittest.TestCase):
         }
         self.assertEqual(observed, declared)
         remote = self.inventory.remote_eligible_classes()
-        # knowledgeは保存本体の方針がremote:never。現行の送信挙動は変えず、
-        # 同意判定の対象外のまま送られている事実を既知の差分として固定する（#226が解消する）。
+        # knowledgeは保存本体の方針がremote:never。loopback宛ての挙動は変えず、
+        # 外部宛てではgateが取り除く（tests/test_remote_transmission.py）。
         for site, classes in observed.items():
-            self.assertLessEqual(classes - KNOWN_REMOTE_GAP, remote, site)
-            self.assertLessEqual(classes & KNOWN_REMOTE_GAP, KNOWN_REMOTE_GAP, site)
-        self.assertEqual(frozenset({"knowledge"}), KNOWN_REMOTE_GAP)
+            self.assertLessEqual(classes - LOOPBACK_ONLY_CLASSES, remote, site)
+            self.assertLessEqual(
+                classes & LOOPBACK_ONLY_CLASSES, LOOPBACK_ONLY_CLASSES, site
+            )
+        self.assertEqual(frozenset({"knowledge"}), LOOPBACK_ONLY_CLASSES)
         self.assertNotIn("knowledge", remote)
 
     def test_every_rule_is_exercised_by_real_payloads(self) -> None:
