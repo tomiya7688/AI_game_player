@@ -371,8 +371,8 @@ class EventJournal:
 
     # {
     #   責務: [append: Session eventにID・UTC/monotonic時刻・連番を割り当て、SQLite transactionで1 recordを永続化する]
-    #   処理: [BEGIN前にEnvelope入力とJSON serializationを検証し、event_id指定時は同じevent内容の再送を既存recordへ解決する]
-    #   引数: [event_type: eventの種類, event_id: 移行再試行で使用する任意の安定ID, status/frame_id/turn_id/snapshot_id/correlation_id: 関連付ける状態とID, payload: 小さなJSON data object, artifact_refs: 大きなdataを別保存した場合の参照]
+    #   処理: [BEGIN前にEnvelope入力とJSON serializationを検証し、event_id指定時は同じevent内容の再送を既存recordへ解決する, best_effortの追記失敗はrollback後に未保存と確認できればJournalを不健全にしない]
+    #   引数: [event_type: eventの種類, event_id: 移行再試行で使用する任意の安定ID, status/frame_id/turn_id/snapshot_id/correlation_id: 関連付ける状態とID, payload: 小さなJSON data object, artifact_refs: 大きなdataを別保存した場合の参照, best_effort: 観測専用の記録。失敗は送出するが、後続の必須記録を止めない]
     #   戻り値: [EventEnvelope: 新規commitしたeventまたは同一内容で既にcommit済みのevent]
     #   エラー: [EventJournalClosedError: Journalがclose済みの場合, EventJournalError: 入力contract違反・event ID内容衝突・transaction失敗の場合]
     # }
@@ -388,6 +388,7 @@ class EventJournal:
         correlation_id: str | None = None,
         payload: Mapping[str, Any] | None = None,
         artifact_refs: tuple[ArtifactReference, ...] = (),
+        best_effort: bool = False,
     ) -> EventEnvelope:
         with self._lock:
             self._ensure_writable()
@@ -465,8 +466,14 @@ class EventJournal:
                     )
                 connection.commit()
             except BaseException as error:
-                self._write_failed = True
                 self._rollback_open_transaction()
+                # 観測専用の追記は、何も保存されていないと確認できた場合だけ健全なままにする
+                if not (
+                    best_effort
+                    and isinstance(error, sqlite3.Error)
+                    and self._is_unchanged_after_rollback()
+                ):
+                    self._write_failed = True
                 if isinstance(error, sqlite3.Error):
                     raise EventJournalError(
                         "event journal transaction failed; reopen to recover"
@@ -476,6 +483,25 @@ class EventJournal:
             self._last_committed_sequence = event.sequence
             self._next_sequence += 1
             return event
+
+    # {
+    #   "責務": "_is_unchanged_after_rollback: 失敗した追記が何も残していないことを確認する",
+    #   "処理": ["transactionが残っていないことと、metadataのcommit済み連番がinstanceの値と同じことを調べる"],
+    #   "引数": [],
+    #   "戻り値": {"bool": "未保存と確認できた場合だけTrue。調べられない場合はFalse"}
+    # }
+    def _is_unchanged_after_rollback(self) -> bool:
+        try:
+            connection = self._require_connection()
+            if connection.in_transaction:
+                return False
+            row = connection.execute(
+                "SELECT last_committed_sequence FROM journal_metadata WHERE singleton_id=?",
+                (SQLITE_JOURNAL_METADATA_ID,),
+            ).fetchone()
+        except (EventJournalError, sqlite3.Error):
+            return False
+        return row is not None and row[0] == self._last_committed_sequence
 
     # {
     #   責務: [_read_event_by_id: migrationで再送されたevent IDが既に保存済みか確認する]
