@@ -151,7 +151,7 @@ sequenceDiagram
 
 軽量適応の更新ごとの判定は、今の`LightResourceSample`を使い続けます。
 利用可能RAMは、台帳の残量に軽量適応自身の予約分を足して作り、`set_resources`へ渡します。
-常駐モデルの予約とload/unloadは、#873が同じ台帳を使って扱います。
+常駐モデルの予約とload/unloadは、[#873](issue-873-local-model-lifecycle.md)が同じ台帳を使って扱います。
 
 ## 予算と上限
 
@@ -304,6 +304,8 @@ Issueの受入条件は、スライス3まで終わった時点で全て満た�
 - Mode別の上限と資源圧の発生（#546）、設定画面（#547）です。
 - モデルの常駐・退避（#873）、呼出し間隔と追従呼出し（#879）です。
 - 同期のProvider（ミクロ層のOllamaやOCR）の承認です。ただし常駐分は#873で予約します。
+
+[#873](issue-873-local-model-lifecycle.md)は、スライス1へ`kind`の`micro`と台帳の`restore`の追加を求めています。
 
 残件（Decision-Gaps）は次のとおりです。
 

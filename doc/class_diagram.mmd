@@ -1834,6 +1834,20 @@ classDiagram
         +_restore()
         +close()
     }
+    str <|-- CapabilityLocation
+    Enum <|-- CapabilityLocation
+    class CapabilityLocation {
+    }
+    class InferenceCapabilityV2 {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class InferenceContextV2 {
+        +__post_init__()
+    }
+    class ProviderSelection {
+    }
     str <|-- MetricHint
     Enum <|-- MetricHint
     class MetricHint {
