@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
+from ai_game_player.model_call_record import selection_facts
 from ai_game_player.provider import OllamaProvider, RuleProvider
 from ai_game_player.remote_transmission import is_remote_endpoint
 from ai_game_player.runtime.composition import (
@@ -230,7 +231,7 @@ class DecisionProviderCatalog:
             raise ProviderUnavailableError(name, (*skipped, *error.failures)) from error
         selected = feature.manifest.manifest_id
         replaced = selected != requested.manifest.manifest_id
-        return ProviderResolution(
+        resolution = ProviderResolution(
             requested=name,
             manifest_id=selected,
             provider=feature.provider,
@@ -238,6 +239,8 @@ class DecisionProviderCatalog:
             reasons=(*skipped, *feature.reasons) if replaced else feature.reasons,
             elapsed_ms=(time.perf_counter() - started) * 1000,
         )
+        _attach_model_call_selection(feature.provider, resolution, self)
+        return resolution
 
     # {
     #   "責務": "名前から登録を取り出す。",
@@ -311,6 +314,33 @@ class DecisionProviderCatalog:
                 raise
 
         return create
+
+
+# {
+#   "責務": "解決したProviderへ、呼び出し記録用の選択の事実を付ける（#627）",
+#   "処理": ["選んだManifestの宣言能力と代替理由の分類を付ける", "付けられないProviderは付けず、表示側で未確認にする"],
+#   "引数": {"provider": "解決したProvider", "resolution": "選択結果", "catalog": "登録"},
+#   "戻り値": []
+# }
+def _attach_model_call_selection(
+    provider: Any,
+    resolution: ProviderResolution,
+    catalog: DecisionProviderCatalog,
+) -> None:
+    try:
+        provider.model_call_selection = selection_facts(
+            resolution.requested,
+            resolution.manifest_id,
+            catalog.manifest_id(resolution.requested),
+            catalog.capabilities(resolution.manifest_id),
+            resolution.degraded,
+            resolution.reasons,
+        )
+    except Exception as error:
+        # 記録用の属性はSession開始の必須条件にしない。型名だけを残して未確認で続ける
+        _LOGGER.warning(
+            "model call selection was not attached error=%s", type(error).__name__
+        )
 
 
 # {

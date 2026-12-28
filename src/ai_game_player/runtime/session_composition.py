@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import inspect
 import json
-import logging
 import os
 import threading
 import time
@@ -22,7 +21,6 @@ from ai_game_player.atomic_json import stage_json_write
 from ai_game_player.data_inventory import load_data_inventory
 from ai_game_player.evaluator import ActionEvaluator
 from ai_game_player.event_journal import EventJournal
-from ai_game_player.model_call_record import selection_facts
 from ai_game_player.fusion_context import ocr_method_key
 from ai_game_player.method_reliability import (
     MethodReliabilityProfile,
@@ -84,9 +82,6 @@ MIGRATION_LOCK_RETRY_INTERVAL_SECONDS = 0.05
 MIGRATION_LOCK_TIMEOUT_SECONDS = 30.0
 
 
-_LOGGER = logging.getLogger(__name__)
-
-
 # {
 #   責務: [_legacy_migration_lock: 複数プロセスによる同時legacy移行をOS file lockで直列化する]
 #   処理: [Windows byte-range lockの競合を有限時間だけ再試行し、期限後はerrorを返す。他OSはfcntl flockで待つ]
@@ -144,34 +139,6 @@ def _windows_migration_lock(lock_file: BinaryIO, lock_path: Path) -> Iterator[No
     finally:
         lock_file.seek(0)
         msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
-
-
-# {
-#   "責務": "解決したProviderへ、呼び出し記録用の選択の事実を付ける（#627）",
-#   "処理": ["選んだManifestの宣言能力と代替理由の分類を付ける", "属性を持てないProviderは付けず、表示側で未確認にする"],
-#   "引数": {"provider": "解決したProvider", "resolution": "選択結果", "catalog": "登録"},
-#   "戻り値": []
-# }
-def _attach_model_call_selection(
-    provider: Any,
-    resolution: ProviderResolution,
-    catalog: DecisionProviderCatalog,
-) -> None:
-    facts = selection_facts(
-        resolution.requested,
-        resolution.manifest_id,
-        catalog.manifest_id(resolution.requested),
-        catalog.capabilities(resolution.manifest_id),
-        resolution.degraded,
-        resolution.reasons,
-    )
-    try:
-        provider.model_call_selection = facts
-    except Exception as error:
-        # 記録用の属性はSession開始の必須条件にしない。型名だけを残して未確認で続ける
-        _LOGGER.warning(
-            "model call selection was not attached error=%s", type(error).__name__
-        )
 
 
 # {
@@ -835,7 +802,6 @@ class RuntimeComposition:
             configuration.provider_name, configuration.model, configuration.endpoint
         )
         provider = resolution.provider
-        _attach_model_call_selection(provider, resolution, self.provider_catalog)
         session_id = uuid4().hex
         pipeline_arguments = {
             "evaluation_adapter": RuntimeEvaluationAdapter(

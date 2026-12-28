@@ -27,9 +27,9 @@ from ai_game_player.provider import OllamaProvider, RuleProvider
 from ai_game_player.runtime.composition import ResolutionFailure
 from ai_game_player.runtime.provider_selection import (
     DecisionProviderCatalog,
+    _attach_model_call_selection,
     default_catalog,
 )
-from ai_game_player.runtime.session_composition import _attach_model_call_selection
 
 ENDPOINT = "http://127.0.0.1:11434"
 
@@ -202,7 +202,6 @@ class ModelCallRecordTests(unittest.TestCase):
             )
         )
         resolution = catalog.resolve("Broken", "m", ENDPOINT)
-        _attach_model_call_selection(resolution.provider, resolution, catalog)
         record_model_call(
             self.journal,
             resolution.provider,
