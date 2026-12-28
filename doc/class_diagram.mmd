@@ -218,6 +218,20 @@ classDiagram
         +_write()
         +_record_path()
     }
+    class ScanLimits {
+    }
+    class ArtifactDeclaration {
+    }
+    class Finding {
+    }
+    class ScanReport {
+        +to_dict()
+    }
+    class _Collector {
+        +__init__()
+        +add()
+        +verdict()
+    }
     ValueError <|-- ArtifactIntegrityError
     class ArtifactIntegrityError {
     }

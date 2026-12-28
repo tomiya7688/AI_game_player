@@ -964,6 +964,11 @@ Key acceptance:
 - `inference_resource.ResourceDescriptor`（kind・大きさ・SHA256・期限・扱い区分・ROI座標を上限つきで検査）と、メモリ上の`local_handle_store.LocalHandleStore`（件数と総量の上限、失効、解放、hash照合）を追加した。#522の`ResourceRef`とwire形式は変えていない。
 - `remote_data_classes`はIMAGEを`raw_frame`、IMAGE_ROIを`cropped_image`へ対応させ、ほかは拒否する。Remote upload・Frame共有・実行経路への配線は未実装（#571・#572）。[設計](design/issue-448-resource-ref.md)
 
+## 2026-12-28 外部Artifactの静的scannerと版つきscan reportを追加（Issue #272の最初のスライス）
+
+- `artifact_scanner.scan_artifact`が、対象を展開してdiskへ書かず・実行せずに検査し、版1の`ScanReport`を返す。hash・sizeの不一致、license・provenanceの欠落、archiveのpath traversal・link・件数や展開sizeの超過・破損、実行fileは拒否する。未知の型・形式、圧縮container、入れ子archive、暗号化、任意code実行が可能な直列化形式は人の確認へ送る。判定は承認ではなく、自動昇格はしない。
+- 受入manifest（#271）は未実装のため、scannerが最小の申告`ArtifactDeclaration`を受け取る。`artifact_quarantine`は変更していない。
+- 試験は`tests/test_artifact_scanner.py`。approve/rejectへの接続と型ごとのschema adapterは未実装。[設計](design/issue-272-artifact-scanner.md)。
 ## 2026-12-28 Deferred Stop Policyの純粋な判定を追加（Issue #438）
 
 - 版つき`StopIntent`（5種のmode・期限・fallback・発信元）と、境界イベントを受けて停止すべきかを返す純粋な`deferred_stop_policy.decide_stop`を追加した。Emergency・致命的な安全停止は最優先で即時停止し、友達の発言と発信元不明はREJECTで停止しない。期限は等号を含めて超過すると、fallbackに従う（STOP_NOWは停止、ASK_USERは停止せず確認待ち、KEEP_WAITING_BOUNDEDは延長期限まで継続）。実行経路（GameSessionController・run_control）へは接続していない。cancel/replace、profile既定値、boundaryとOutcomeの解決、配線、ASK_USERの確認UIは残件。[設計](design/issue-438-deferred-stop.md)
