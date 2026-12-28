@@ -2590,6 +2590,41 @@ classDiagram
         +__init__()
         +record()
     }
+    str <|-- StartState
+    Enum <|-- StartState
+    class StartState {
+    }
+    class CostBucketKey {
+        +__post_init__()
+    }
+    class CostObservation {
+        +__post_init__()
+    }
+    class MetricTrack {
+        +__init__()
+        +add()
+        +percentile()
+    }
+    class _Bucket {
+        +__init__()
+    }
+    class CostPrior {
+        +__post_init__()
+    }
+    class MetricSummary {
+    }
+    class CostEstimate {
+    }
+    class CostStatsTable {
+        +__init__()
+        +_now()
+        +record()
+        +set_prior()
+        +invalidate_prior()
+        +estimate()
+        +bucket_count()
+        +counters()
+    }
     str <|-- EvidenceType
     Enum <|-- EvidenceType
     class EvidenceType {
