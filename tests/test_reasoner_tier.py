@@ -40,6 +40,7 @@ from ai_game_player.reasoner_tier import (
     CODE_CAPABILITY_UNKNOWN,
     CODE_COST_UNKNOWN,
     CODE_DEADLINE_TOO_SHORT,
+    CODE_DIFFICULTY_ABOVE_TIERS,
     CODE_DISABLED,
     CODE_DUPLICATE_MODEL,
     CODE_GPU_NOT_ALLOWED,
@@ -54,6 +55,7 @@ from ai_game_player.reasoner_tier import (
     TIER_PROFILE_V1,
     EscalationSignal,
     ModelCandidate,
+    MIN_P95_SAMPLES,
     ModelCostObservation,
     PlacementStatus,
     ReasonerSignal,
@@ -488,6 +490,77 @@ class PlacementTest(unittest.TestCase):
         with self.assertRaises(DecisionContractError) as ctx:
             place_task(replace(_task(), difficulty=5), [_cand("m")])
         self.assertEqual(ctx.exception.code, CODE_LIMIT_EXCEEDED)
+
+
+class ReviewFixTest(unittest.TestCase):
+    # {
+    #   "責務": "レビュー指摘への対応（上限超えの要求、少数標本、不正な型、schema_versionのbool）を確かめる試験",
+    #   "フィールド": {"試験": "unittestが実行するテストメソッドの集合（状態は持たない）"},
+    #   "処理": ["有効な難しさが4を超える要求は配置しないことを確かめる", "少数標本のp95は使わないことを確かめる", "不正な型は拒否することを確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_difficulty_above_top_tier_is_never_placed(self) -> None:
+        for task in (
+            _task(difficulty=4, risk=RiskLevel.HIGH),
+            _task(difficulty=4, ambiguity=3),
+        ):
+            result = place_task(task, [_cand("top", level=4, p95=100)])
+            self.assertEqual(result.status, PlacementStatus.NOT_PLACED)
+            self.assertIsNone(result.required_tier)
+            self.assertEqual(result.reason_code, CODE_DIFFICULTY_ABOVE_TIERS)
+            self.assertEqual(result.rejections[0].code, CODE_DIFFICULTY_ABOVE_TIERS)
+
+    def test_bump_within_top_tier_is_placed_at_tier4(self) -> None:
+        result = place_task(
+            _task(difficulty=3, risk=RiskLevel.HIGH), [_cand("top", level=4)]
+        )
+        self.assertEqual(result.status, PlacementStatus.PLACED)
+        self.assertEqual(result.tier, ReasonerTier.TIER4)
+        self.assertEqual(result.effective_difficulty, 4)
+
+    def test_small_sample_p95_is_treated_as_unknown_cost(self) -> None:
+        cand = _cand("few", samples=MIN_P95_SAMPLES - 1)
+        self.assertEqual(
+            classify_candidate(cand, TIER_PROFILE_V1), (None, CODE_COST_UNKNOWN)
+        )
+        result = place_task(_task(), [cand])
+        self.assertEqual(result.rejections[0].code, CODE_COST_UNKNOWN)
+        enough = _cand("enough", samples=MIN_P95_SAMPLES)
+        self.assertEqual(classify_candidate(enough, TIER_PROFILE_V1)[1], None)
+
+    def test_non_candidate_and_unhashable_tier_are_invalid_value(self) -> None:
+        with self.assertRaises(DecisionContractError) as ctx:
+            place_task(_task(), [object()])  # type: ignore[list-item]
+        self.assertEqual(ctx.exception.code, CODE_INVALID_VALUE)
+        data = {
+            "schema": "reasoner_tier_profile/v1",
+            "schema_version": 1,
+            "profile_version": 1,
+            "tiers": [
+                {
+                    "tier": ["tier0"],
+                    "max_difficulty": 0,
+                    "max_p95_ms": 10,
+                    "max_ram_mb": 64,
+                    "max_vram_mb": 0,
+                }
+            ],
+        }
+        with self.assertRaises(DecisionContractError) as ctx:
+            parse_tier_profile(data)
+        self.assertEqual(ctx.exception.code, CODE_INVALID_VALUE)
+
+    def test_bool_schema_version_is_rejected(self) -> None:
+        data = {
+            "schema": "reasoner_tier_profile/v1",
+            "schema_version": True,
+            "profile_version": 1,
+            "tiers": [],
+        }
+        with self.assertRaises(DecisionContractError) as ctx:
+            parse_tier_profile(data)
+        self.assertEqual(ctx.exception.code, CODE_UNSUPPORTED_VERSION)
 
 
 # {

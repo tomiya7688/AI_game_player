@@ -48,6 +48,8 @@ MAX_LATENCY_MS = 10_000_000
 MAX_SAMPLES = 10_000_000
 # あいまい度がこの値以上なら有効な難しさを1上げる。
 AMBIGUITY_THRESHOLD = 3
+# p95を判定に使うための最低標本数。これ未満は少数標本として未測定（cost_unknown）扱いにする。
+MIN_P95_SAMPLES = 10
 
 # 拒否理由のコード（この契約で新設する分）。既存の値は reasoner_profile から再利用する。
 CODE_INVALID_VALUE = "invalid_value"
@@ -63,6 +65,8 @@ CODE_VRAM_EXCEEDED = "vram_budget_exceeded"
 CODE_ABOVE_TIERS = "cost_above_tiers"
 CODE_NO_CANDIDATES = "no_candidates"
 CODE_NO_ELIGIBLE = "no_eligible_candidate"
+# 有効な難しさが最上位のTier（4）を超える時の理由。上限へ丸めず配置しない（fail closed）。
+CODE_DIFFICULTY_ABOVE_TIERS = "difficulty_above_tiers"
 
 
 # {
@@ -213,7 +217,13 @@ def parse_tier_profile(data: Mapping[str, Any]) -> TierProfile:
     _check_keys(data, {"schema", "schema_version", "profile_version", "tiers"})
     if data.get("schema") != SCHEMA_TIER_PROFILE:
         raise DecisionContractError(CODE_UNSUPPORTED_VERSION, "未知のProfileの版です")
-    if data.get("schema_version") != TIER_PROFILE_SCHEMA_VERSION:
+    schema_version = data.get("schema_version")
+    # bool は int の部分型のためTrueが1として通ってしまうので、型を先に拒否する。
+    if (
+        isinstance(schema_version, bool)
+        or not isinstance(schema_version, int)
+        or schema_version != TIER_PROFILE_SCHEMA_VERSION
+    ):
         raise DecisionContractError(CODE_UNSUPPORTED_VERSION, "未知の版の整数です")
     version = require_int(
         "profile_version", data.get("profile_version"), 1, MAX_PROFILE_VERSION
@@ -246,7 +256,8 @@ def _parse_tier_spec(item: object) -> TierSpec:
     )
     try:
         tier = ReasonerTier(item.get("tier"))
-    except ValueError as exc:
+    except (ValueError, TypeError) as exc:
+        # 配列などの変換できない値はTypeErrorになるため、同じ拒否に揃える。
         raise DecisionContractError(CODE_INVALID_VALUE, "未知のTierです") from exc
     return TierSpec(
         tier=tier,
@@ -283,7 +294,7 @@ def _check_keys(data: Mapping[Any, Any], expected: set[str]) -> None:
 #     "p95_ms": "p95（ms）。p50以上",
 #     "ram_mb": "必要なRAM（MB）",
 #     "vram_mb": "必要なVRAM（MB）。0はGPUを使わない",
-#     "samples": "標本数。0は未測定として配置しない"
+#     "samples": "標本数。MIN_P95_SAMPLES未満は少数標本として未測定扱い（配置しない）"
 #   }
 # }
 @dataclass(frozen=True)
@@ -420,8 +431,8 @@ class Rejection:
 #     "status": "placed・not_placed",
 #     "model_id": "配置したModelの識別（配置できない時は無し）",
 #     "tier": "配置したTier（配置できない時は無し）",
-#     "required_tier": "要求が必要とするTier",
-#     "effective_difficulty": "リスクとあいまい度を加えた有効な難しさ",
+#     "required_tier": "要求が必要とするTier（有効な難しさが4を超える時は無し）",
+#     "effective_difficulty": "リスクとあいまい度を加えた有効な難しさ（上限で丸めない。4を超えれば配置しない）",
 #     "reason_code": "配置できなかった全体の理由（配置時は無し）",
 #     "rejections": "候補ごとの不合格の理由（model_idの昇順）"
 #   }
@@ -431,7 +442,7 @@ class PlacementResult:
     status: PlacementStatus
     model_id: str | None
     tier: ReasonerTier | None
-    required_tier: ReasonerTier
+    required_tier: ReasonerTier | None
     effective_difficulty: int
     reason_code: str | None
     rejections: tuple[Rejection, ...]
@@ -508,9 +519,9 @@ def _tier_index(tier: ReasonerTier) -> int:
 
 # {
 #   "責務": "難しさ・リスク・あいまい度から有効な難しさを決定論的に求める",
-#   "処理": ["リスクがhighなら1上げる", "あいまい度が閾値以上なら1上げる", "上限4で打ち切る"],
+#   "処理": ["リスクがhighなら1上げる", "あいまい度が閾値以上なら1上げる", "上限では丸めず、加点後の値をそのまま返す（4を超えれば呼び出し側が配置しない）"],
 #   "引数": {"task": "要求"},
-#   "戻り値": ["有効な難しさ（0〜4）"]
+#   "戻り値": ["有効な難しさ（0〜6。4を超える値は配置不可）"]
 # }
 def effective_difficulty(task: TaskDifficulty) -> int:
     bump = 0
@@ -518,7 +529,7 @@ def effective_difficulty(task: TaskDifficulty) -> int:
         bump += 1
     if task.ambiguity >= AMBIGUITY_THRESHOLD:
         bump += 1
-    return min(MAX_DIFFICULTY, task.difficulty + bump)
+    return task.difficulty + bump
 
 
 # {
@@ -552,6 +563,16 @@ def _cost_tier(cost: ModelCostObservation, profile: TierProfile) -> ReasonerTier
 
 
 # {
+#   "責務": "コストが判定に使える（測定済みで標本が最低数以上）かを返す。少数標本のp95は使わない",
+#   "処理": ["コストが無ければ偽", "標本数が最低数（MIN_P95_SAMPLES）以上なら真"],
+#   "引数": {"cost": "測定値（無ければNone）"},
+#   "戻り値": ["判定に使えるならTrue"]
+# }
+def _has_known_cost(cost: ModelCostObservation | None) -> bool:
+    return cost is not None and cost.samples >= MIN_P95_SAMPLES
+
+
+# {
 #   "責務": "候補の所属Tierを、コストと能力レベルから決める。Modelのサイズは使わない",
 #   "処理": ["コストが無い・標本0なら不明とする", "能力レベルが無ければ不明とする", "コストのTierと能力のTierの大きい方を所属とする", "どちらも求まらなければ上限超えとする"],
 #   "引数": {"candidate": "候補", "profile": "Tier Profile"},
@@ -561,7 +582,7 @@ def classify_candidate(
     candidate: ModelCandidate, profile: TierProfile = TIER_PROFILE_V1
 ) -> tuple[ReasonerTier | None, str | None]:
     cost = candidate.cost
-    if cost is None or cost.samples == 0:
+    if not _has_known_cost(cost):
         return None, CODE_COST_UNKNOWN
     if candidate.capability_level is None:
         return None, CODE_CAPABILITY_UNKNOWN
@@ -619,7 +640,7 @@ def _judge(
     if candidate.capability_level < difficulty:
         return CODE_CAPABILITY_INSUFFICIENT, None
     cost = candidate.cost
-    if cost is None or cost.samples == 0:
+    if not _has_known_cost(cost):
         return CODE_COST_UNKNOWN, None
     if cost.p95_ms > task.deadline_ms:
         return CODE_DEADLINE_TOO_SHORT, None
@@ -650,9 +671,24 @@ def place_task(
         raise DecisionContractError(
             CODE_INVALID_VALUE, "task は要求である必要があります"
         )
-    ordered = sorted(candidates, key=lambda c: c.registration.model_id)
-    _check_unique_ids(ordered)
+    items = list(candidates)
+    _check_unique_ids(items)
+    ordered = sorted(items, key=lambda c: c.registration.model_id)
     difficulty = effective_difficulty(task)
+    if difficulty > MAX_DIFFICULTY:
+        # 上限へ丸めると要求が弱くなるため、最上位のTierを超える要求は全候補を配置しない。
+        return PlacementResult(
+            PlacementStatus.NOT_PLACED,
+            None,
+            None,
+            None,
+            difficulty,
+            CODE_DIFFICULTY_ABOVE_TIERS,
+            tuple(
+                Rejection(c.registration.model_id, CODE_DIFFICULTY_ABOVE_TIERS)
+                for c in ordered
+            ),
+        )
     required = _capability_tier(difficulty, profile)
     if required is None:
         raise DecisionContractError(CODE_INVALID_VALUE, "必要なTierがありません")
@@ -707,6 +743,10 @@ def place_task(
 def _check_unique_ids(candidates: Sequence[ModelCandidate]) -> None:
     seen: set[str] = set()
     for candidate in candidates:
+        if not isinstance(candidate, ModelCandidate):
+            raise DecisionContractError(
+                CODE_INVALID_VALUE, "候補は ModelCandidate である必要があります"
+            )
         model_id = candidate.registration.model_id
         if model_id in seen:
             raise DecisionContractError(
