@@ -303839,7 +303839,7 @@
       "module": "tests.test_model_call_record",
       "path": "tests/test_model_call_record.py",
       "source_location": {
-        "end_line": 418,
+        "end_line": 419,
         "start_line": 1
       },
       "symbols": [
@@ -303985,7 +303985,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 414,
+            "end_line": 415,
             "start_line": 71
           }
         },
@@ -304423,7 +304423,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 316,
+            "end_line": 317,
             "start_line": 289
           }
         },
@@ -304486,18 +304486,16 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 301,
+            "end_line": 302,
             "start_line": 294
           }
         },
         {
           "bases": [],
           "data_model": null,
-          "decorators": [
-            "property"
-          ],
+          "decorators": [],
           "kind": "method",
-          "name": "last_call_evidence",
+          "name": "_get_evidence",
           "parameters": [
             {
               "annotation": null,
@@ -304506,23 +304504,21 @@
               "name": "self"
             }
           ],
-          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence.last_call_evidence",
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence._get_evidence",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 297,
-            "start_line": 296
+            "end_line": 296,
+            "start_line": 295
           }
         },
         {
           "bases": [],
           "data_model": null,
-          "decorators": [
-            "last_call_evidence.setter"
-          ],
+          "decorators": [],
           "kind": "method",
-          "name": "last_call_evidence",
+          "name": "_set_evidence",
           "parameters": [
             {
               "annotation": null,
@@ -304537,13 +304533,13 @@
               "name": "_value"
             }
           ],
-          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence.last_call_evidence",
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence._set_evidence",
           "return_annotation": "None",
           "signature": "(self, _value: object) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 301,
-            "start_line": 300
+            "end_line": 299,
+            "start_line": 298
           }
         },
         {
@@ -304558,8 +304554,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 12,
-            "end_line": 312,
-            "start_line": 311
+            "end_line": 313,
+            "start_line": 312
           }
         },
         {
@@ -304581,8 +304577,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 325,
-            "start_line": 318
+            "end_line": 326,
+            "start_line": 319
           }
         },
         {
@@ -304601,8 +304597,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 321,
-            "start_line": 319
+            "end_line": 322,
+            "start_line": 320
           }
         },
         {
@@ -304636,8 +304632,8 @@
           "signature": "(self, _name: str, _value: object) -> None",
           "source_location": {
             "column": 12,
-            "end_line": 321,
-            "start_line": 320
+            "end_line": 322,
+            "start_line": 321
           }
         },
         {
@@ -304659,8 +304655,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 340,
-            "start_line": 327
+            "end_line": 341,
+            "start_line": 328
           }
         },
         {
@@ -304675,8 +304671,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 331,
-            "start_line": 328
+            "end_line": 332,
+            "start_line": 329
           }
         },
         {
@@ -304691,8 +304687,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 335,
-            "start_line": 333
+            "end_line": 336,
+            "start_line": 334
           }
         },
         {
@@ -304714,8 +304710,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 342
+            "end_line": 357,
+            "start_line": 343
           }
         },
         {
@@ -304737,8 +304733,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 372,
-            "start_line": 358
+            "end_line": 373,
+            "start_line": 359
           }
         },
         {
@@ -304753,8 +304749,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 365,
-            "start_line": 364
+            "end_line": 366,
+            "start_line": 365
           }
         },
         {
@@ -304776,8 +304772,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 380,
-            "start_line": 374
+            "end_line": 381,
+            "start_line": 375
           }
         },
         {
@@ -304799,8 +304795,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 384,
-            "start_line": 382
+            "end_line": 385,
+            "start_line": 383
           }
         },
         {
@@ -304822,8 +304818,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 414,
-            "start_line": 386
+            "end_line": 415,
+            "start_line": 387
           }
         },
         {
@@ -304851,8 +304847,8 @@
           "signature": "(event_type: str, **arguments: object)",
           "source_location": {
             "column": 8,
-            "end_line": 395,
-            "start_line": 391
+            "end_line": 396,
+            "start_line": 392
           }
         },
         {
@@ -304867,8 +304863,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 399,
-            "start_line": 397
+            "end_line": 400,
+            "start_line": 398
           }
         },
         {
@@ -304889,8 +304885,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 404,
-            "start_line": 401
+            "end_line": 405,
+            "start_line": 402
           }
         },
         {
@@ -304924,8 +304920,8 @@
           "signature": "(self, context, personality = …)",
           "source_location": {
             "column": 12,
-            "end_line": 404,
-            "start_line": 402
+            "end_line": 405,
+            "start_line": 403
           }
         }
       ]
