@@ -80,14 +80,63 @@ def probe_page_frame(capture, window_handle):
 
 
 # {
+#   "責務": {"require_startup_scripts": "描画済みでも、起動scriptが配信されていなければ準備未完にする"},
+#   "処理": [
+#     "renderedでない結果はそのまま返す",
+#     "serverの配信counterが無ければ(診断無効)そのまま返す",
+#     "固定の起動scriptでHTTP200の完了が無いものがあれば、stateをscripts_unservedにして名前を残す"
+#   ],
+#   "引数": {"launcher": "比較episodeのlauncher", "result": "画素による描画判定"},
+#   "戻り値": {"result": "描画判定。未配信があればunserved_scriptsを足したdict"}
+# }
+def require_startup_scripts(launcher, result):
+    if result.get("state") != "rendered":
+        return result
+    summary = getattr(
+        getattr(launcher, "server", None), "resource_response_summary", None
+    )
+    resources = summary().get("resources") if callable(summary) else None
+    if not isinstance(resources, dict):
+        return result
+    from tools.reference_browser_diagnostics import RESOURCE_NAMES
+
+    # {
+    #   "責務": {"served": "1件の配信counterがHTTP200の完了を示すか判定する"},
+    #   "処理": ["dictでない値と整数でないcompletedは未配信にする", "completedが正でlast_statusが200ならTrue"],
+    #   "引数": {"entry": "資源1件の配信counter"},
+    #   "戻り値": {"served": "bool"}
+    # }
+    def served(entry):
+        if not isinstance(entry, dict):
+            return False
+        completed = entry.get("completed")
+        return (
+            type(completed) is int and completed > 0 and entry.get("last_status") == 200
+        )
+
+    # 静的なHTML/CSSは描けてもscriptが1本欠けるとゲームは始まらない(画素では区別できない)。
+    unserved = sorted(
+        name
+        for name in set(RESOURCE_NAMES.values())
+        if name.endswith("_js") and not served(resources.get(name))
+    )
+    if not unserved:
+        return result
+    return {**result, "state": "scripts_unserved", "unserved_scripts": unserved}
+
+
+# {
 #   "責務": {"page_probe_for": "episodeのlauncherが持つ入力なしの描画probeを返す"},
-#   "処理": ["launcher.probe_page_render（所有windowの生frame標本だけを見る）を探す", "無ければNoneを返す"],
+#   "処理": ["launcher.probe_page_render（所有windowの生frame標本を見る）を探す", "無ければNoneを返す", "結果へ起動scriptの配信確認を足す"],
 #   "引数": {"episode": "比較episode"},
-#   "戻り値": {"probe": "引数なしで状態dictを返す関数。使えない環境ではNone"}
+#   "戻り値": {"probe": "引数なしのcallable、またはNone"}
 # }
 def page_probe_for(episode):
-    probe = getattr(getattr(episode, "launcher", None), "probe_page_render", None)
-    return probe if callable(probe) else None
+    launcher = getattr(episode, "launcher", None)
+    probe = getattr(launcher, "probe_page_render", None)
+    if not callable(probe):
+        return None
+    return lambda: require_startup_scripts(launcher, probe())
 
 
 # {

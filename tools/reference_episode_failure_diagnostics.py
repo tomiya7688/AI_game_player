@@ -130,6 +130,12 @@ def _preserved_ms(episode: Any) -> float | None:
         return None
 
 
+# {
+#   "責務": {"collect_episode_failure_diagnostics": "失敗episodeの診断を1回だけ集めて保存する"},
+#   "処理": ["明示診断が無ければNoneを返す", "heartbeat、ブラウザ状態と相関記録、ブラウザlogの複製を順に集める", "上限内に収めてJSON保存し1行出力する"],
+#   "引数": {"episode": "失敗したepisode", "frame_preserved": "失敗Frameを保全済みか"},
+#   "戻り値": {"result": "診断dict。診断無効ならNone"}
+# }
 def collect_episode_failure_diagnostics(
     episode: Any, *, frame_preserved: bool
 ) -> dict[str, object] | None:
@@ -193,6 +199,21 @@ def collect_episode_failure_diagnostics(
                 "status": "unavailable",
                 "reason": "failure_frame_not_preserved",
             }
+    if browser_enabled:
+        # profileはclose時に消えるため、ここで複製する。失敗しても元の失敗は変えない。
+        copy_logs = getattr(
+            getattr(episode, "launcher", None), "copy_failure_browser_logs", None
+        )
+        if callable(copy_logs):
+            try:
+                result["browser_logs"] = copy_logs(
+                    episode._failure_diagnostics_path.parent
+                )
+            except Exception as error:
+                result["browser_logs"] = {
+                    "status": "unavailable",
+                    "error_type": type(error).__name__[:64],
+                }
     for name, maximum_bytes in (
         ("heartbeat", 32 * 1024),
         ("browser", 16 * 1024),
