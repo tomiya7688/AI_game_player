@@ -439,7 +439,7 @@ class StateDeltaDetector:
 
     # {
     #   "責務": "構造化状態の差分を、視覚変化とは別の根拠として返す",
-    #   "処理": "状態・テキスト・要素の差分を比べ、変化・安定・不明を決める",
+    #   "処理": "状態・テキスト・要素の差分を比べ、変化・安定・不明を決める。前後で同じ数値指標は評価側の向き判定用にunchanged_fieldsへ残す",
     #   "引数": {"before": "操作前の観測", "after": "操作後の観測"},
     #   "戻り値": "OutcomeEvidence: state_deltaの根拠"
     # }
@@ -477,6 +477,16 @@ class StateDeltaDetector:
             "state_evidence_available": has_state_evidence,
         }
         _add_generic_deltas(details, before_state, after_state)
+        # 変化なしの指標は欠測と区別して残す。変化判定には使わない。
+        unchanged_fields = {
+            key: {"before": before_state[key], "after": after_state[key]}
+            for key in _NUMERIC_STATE_KEYS
+            if key in before_state
+            and key in after_state
+            and before_state[key] == after_state[key]
+        }
+        if unchanged_fields:
+            details["unchanged_fields"] = unchanged_fields
 
         if not has_state_evidence:
             return OutcomeEvidence(
