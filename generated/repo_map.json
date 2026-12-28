@@ -39863,6 +39863,19 @@
           "level": 0,
           "line": 7,
           "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclasses"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
           "module": "math",
           "names": [
             {
@@ -39874,7 +39887,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "collections.abc",
           "names": [
@@ -39891,7 +39904,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -39904,7 +39917,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "enum",
           "names": [
@@ -39917,7 +39930,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "typing",
           "names": [
@@ -39934,7 +39947,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.decision_context"
@@ -39950,7 +39963,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.decision_reliability"
@@ -39970,7 +39983,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 16,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -39987,7 +40000,7 @@
       "module": "ai_game_player.decision_sampling",
       "path": "src/ai_game_player/decision_sampling.py",
       "source_location": {
-        "end_line": 442,
+        "end_line": 470,
         "start_line": 1
       },
       "symbols": [
@@ -40009,8 +40022,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 42,
-            "start_line": 28
+            "end_line": 43,
+            "start_line": 29
           }
         },
         {
@@ -40056,8 +40069,8 @@
           "signature": "(self, decision_output: object, context: DecisionContext, observation: ScreenObservation, *, evaluator_allowed_action_ids: Sequence[str] | None = …) -> ReliabilityResult",
           "source_location": {
             "column": 4,
-            "end_line": 42,
-            "start_line": 35
+            "end_line": 43,
+            "start_line": 36
           }
         },
         {
@@ -40079,8 +40092,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 56,
-            "start_line": 53
+            "end_line": 57,
+            "start_line": 54
           }
         },
         {
@@ -40102,8 +40115,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 76,
-            "start_line": 70
+            "end_line": 77,
+            "start_line": 71
           }
         },
         {
@@ -40124,8 +40137,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 124,
-            "start_line": 99
+            "end_line": 125,
+            "start_line": 100
           }
         },
         {
@@ -40147,8 +40160,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 124,
-            "start_line": 110
+            "end_line": 125,
+            "start_line": 111
           }
         },
         {
@@ -40169,8 +40182,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 149,
-            "start_line": 141
+            "end_line": 150,
+            "start_line": 142
           }
         },
         {
@@ -40191,8 +40204,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 201,
-            "start_line": 164
+            "end_line": 202,
+            "start_line": 165
           }
         },
         {
@@ -40214,8 +40227,8 @@
           "signature": "(self) -> tuple[SampleRecord, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 178
+            "end_line": 182,
+            "start_line": 179
           }
         },
         {
@@ -40237,8 +40250,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 201,
-            "start_line": 189
+            "end_line": 202,
+            "start_line": 190
           }
         },
         {
@@ -40257,8 +40270,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 429,
-            "start_line": 217
+            "end_line": 457,
+            "start_line": 218
           }
         },
         {
@@ -40328,8 +40341,8 @@
           "signature": "(self, *, context: DecisionContext, provider: Callable[[DecisionContext, int], object], verifier: SampleVerifier, observation: ScreenObservation, limits: SamplingLimits, clock: Callable[[], float], cancel: Callable[[], str | None], epoch: Callable[[], object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 233
+            "end_line": 265,
+            "start_line": 234
           }
         },
         {
@@ -40351,8 +40364,45 @@
           "signature": "(self) -> SamplingResult",
           "source_location": {
             "column": 4,
-            "end_line": 310,
-            "start_line": 276
+            "end_line": 319,
+            "start_line": 277
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "staticmethod"
+          ],
+          "kind": "method",
+          "name": "_discarded",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index"
+            },
+            {
+              "annotation": "StopReason",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stop"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "elapsed"
+            }
+          ],
+          "qualified_name": "DecisionSampler._discarded",
+          "return_annotation": "SampleRecord",
+          "signature": "(index: int, stop: StopReason, elapsed: float) -> SampleRecord",
+          "source_location": {
+            "column": 4,
+            "end_line": 338,
+            "start_line": 328
           }
         },
         {
@@ -40386,8 +40436,8 @@
           "signature": "(self, start: float, epoch_at_start: object) -> StopReason | None",
           "source_location": {
             "column": 4,
-            "end_line": 332,
-            "start_line": 322
+            "end_line": 360,
+            "start_line": 350
           }
         },
         {
@@ -40415,8 +40465,8 @@
           "signature": "(self, index: int) -> tuple[object | None, str]",
           "source_location": {
             "column": 4,
-            "end_line": 344,
-            "start_line": 340
+            "end_line": 372,
+            "start_line": 368
           }
         },
         {
@@ -40462,8 +40512,8 @@
           "signature": "(self, index: int, output: object | None, error: str, elapsed: float) -> SampleRecord",
           "source_location": {
             "column": 4,
-            "end_line": 402,
-            "start_line": 362
+            "end_line": 430,
+            "start_line": 390
           }
         },
         {
@@ -40509,8 +40559,8 @@
           "signature": "(self, reason: StopReason, start: float, calls: int, records: Sequence[SampleRecord]) -> SamplingResult",
           "source_location": {
             "column": 4,
-            "end_line": 429,
-            "start_line": 415
+            "end_line": 457,
+            "start_line": 443
           }
         },
         {
@@ -40550,8 +40600,8 @@
           "signature": "(name: str, value: object, low: int, high: int) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 442,
-            "start_line": 438
+            "end_line": 470,
+            "start_line": 466
           }
         }
       ]
@@ -243782,7 +243832,7 @@
       "module": "tests.test_decision_sampling",
       "path": "tests/test_decision_sampling.py",
       "source_location": {
-        "end_line": 354,
+        "end_line": 396,
         "start_line": 1
       },
       "symbols": [
@@ -243988,7 +244038,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 350,
+            "end_line": 392,
             "start_line": 76
           }
         },
@@ -244739,6 +244789,200 @@
             "column": 12,
             "end_line": 340,
             "start_line": 337
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_timeout_during_verification_discards_sample_not_completed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionSamplingTest.test_timeout_during_verification_discards_sample_not_completed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 370,
+            "start_line": 352
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SlowVerifier",
+          "parameters": [],
+          "qualified_name": "DecisionSamplingTest.test_timeout_during_verification_discards_sample_not_completed.SlowVerifier",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 360,
+            "start_line": 357
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "verify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "observation"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "DecisionSamplingTest.test_timeout_during_verification_discards_sample_not_completed.SlowVerifier.verify",
+          "return_annotation": null,
+          "signature": "(self, output, context, observation, **kwargs)",
+          "source_location": {
+            "column": 12,
+            "end_line": 360,
+            "start_line": 358
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_timeout_exactly_at_limit_is_not_completed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionSamplingTest.test_timeout_exactly_at_limit_is_not_completed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 381,
+            "start_line": 372
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "provider",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index"
+            }
+          ],
+          "qualified_name": "DecisionSamplingTest.test_timeout_exactly_at_limit_is_not_completed.provider",
+          "return_annotation": null,
+          "signature": "(context, index)",
+          "source_location": {
+            "column": 8,
+            "end_line": 376,
+            "start_line": 374
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_completed_run_within_budget_keeps_samples",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecisionSamplingTest.test_completed_run_within_budget_keeps_samples",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 392,
+            "start_line": 383
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "provider",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "index"
+            }
+          ],
+          "qualified_name": "DecisionSamplingTest.test_completed_run_within_budget_keeps_samples.provider",
+          "return_annotation": null,
+          "signature": "(context, index)",
+          "source_location": {
+            "column": 8,
+            "end_line": 387,
+            "start_line": 385
           }
         }
       ]

@@ -4,6 +4,7 @@
 本番のProviderは接続せず、呼出し元が注入したcallableだけを使う。
 """
 
+import dataclasses
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -290,24 +291,51 @@ class DecisionSampler:
             output, error = self._call_provider(index)
             call_elapsed = self._clock() - call_started
 
-            # 呼出し中に停止や期限切れが起きたら、その結果は集約へ渡さない。
+            # 同期の呼出しは途中で打ち切れないため、呼出し後に停止を確かめ、
+            # 停止していれば検査せず破棄する。
             stop = self._check_stop(start, epoch_at_start)
             if stop is not None:
-                records.append(
-                    SampleRecord(
-                        index,
-                        SampleOutcome.DISCARDED,
-                        "",
-                        "",
-                        "",
-                        "",
-                        ("stopped_during_call", stop.value),
-                        call_elapsed,
-                    )
-                )
+                records.append(self._discarded(index, stop, call_elapsed))
                 return self._finish(stop, start, calls, records)
-            records.append(self._judge(index, output, error, call_elapsed))
+            record = self._judge(index, output, error, call_elapsed)
+
+            # 検査にも時間がかかるため、検査後にも確かめ、超過した標本は採用しない。
+            stop = self._check_stop(start, epoch_at_start)
+            if stop is not None:
+                records.append(self._discarded(index, stop, call_elapsed))
+                return self._finish(stop, start, calls, records)
+            records.append(record)
+
+        # 完了を宣言する直前にも確かめ、最後の標本が上限を超えていれば破棄する。
+        stop = self._check_stop(start, epoch_at_start)
+        if stop is not None and records:
+            last = records[-1]
+            records[-1] = dataclasses.replace(
+                last,
+                outcome=SampleOutcome.DISCARDED,
+                reason_codes=("stopped_before_completion", stop.value),
+            )
+            return self._finish(stop, start, calls, records)
         return self._finish(StopReason.COMPLETED, start, calls, records)
+
+    # {
+    #   "責務": "停止後に得られた判断を、採用せず破棄の記録として残す",
+    #   "処理": ["停止理由を理由コードへ含める", "判断の内容は保存せず、時間と番号だけを残す"],
+    #   "引数": {"index": "呼出し番号", "stop": "停止理由", "elapsed": "呼出しに要した時間（ミリ秒）"},
+    #   "戻り値": {"record": "破棄された標本の記録"}
+    # }
+    @staticmethod
+    def _discarded(index: int, stop: StopReason, elapsed: float) -> SampleRecord:
+        return SampleRecord(
+            index,
+            SampleOutcome.DISCARDED,
+            "",
+            "",
+            "",
+            "",
+            ("stopped_during_call", stop.value),
+            elapsed,
+        )
 
     # {
     #   "責務": "取消し・期限・epoch変化のいずれかが起きたかを判定し、停止理由を返す",

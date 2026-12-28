@@ -349,6 +349,48 @@ class DecisionSamplingTest(unittest.TestCase):
                 self.assertEqual(result.records[0].outcome, SampleOutcome.ACCEPTED)
                 self.assertEqual(result.records[0].status, status.value)
 
+    def test_timeout_during_verification_discards_sample_not_completed(self):
+        # 固定時計で、検査にだけ時間がかかる場合も完了として採用しないことを確かめる。
+        clock = self.clock
+        inner = self.verifier
+
+        class SlowVerifier:
+            def verify(self, output, context, observation, **kwargs):
+                clock.advance(400)
+                return inner.verify(output, context, observation, **kwargs)
+
+        result = self.sampler(
+            lambda c, i: self.decision(),
+            limits=self.limits(1, total=300.0),
+            verifier=SlowVerifier(),
+        ).run()
+
+        self.assertIs(result.stop_reason, StopReason.TIMEOUT)
+        self.assertEqual(result.records[0].outcome, SampleOutcome.DISCARDED)
+        self.assertEqual(result.aggregation_input(), ())
+
+    def test_timeout_exactly_at_limit_is_not_completed(self):
+        # 経過時間が上限と等しい時点で打ち切る（>=）ことを、固定時計で確かめる。
+        def provider(context, index):
+            self.clock.advance(300)
+            return self.decision()
+
+        result = self.sampler(provider, limits=self.limits(1, total=300.0)).run()
+
+        self.assertIs(result.stop_reason, StopReason.TIMEOUT)
+        self.assertEqual(result.aggregation_input(), ())
+
+    def test_completed_run_within_budget_keeps_samples(self):
+        # 上限より十分短い固定時計では、全sampleが採用されることを確かめる。
+        def provider(context, index):
+            self.clock.advance(10)
+            return self.decision()
+
+        result = self.sampler(provider, limits=self.limits(2, total=300.0)).run()
+
+        self.assertIs(result.stop_reason, StopReason.COMPLETED)
+        self.assertEqual(len(result.aggregation_input()), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
