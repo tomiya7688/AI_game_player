@@ -2,7 +2,7 @@
 
 - 別threadの`kadoka_wgc_close`が、実行中の`next_frame`の使う状態を破棄し得た。開いているhandleの台帳（`native/src/handle_registry.hpp`）で参照固定し、解放済みhandleと二重closeは`INVALID_ARGUMENT`にする。外部のC ABI利用での潜在リスクで、標準Python経路は直列化されているため再現していない。
 - worker終了要求を`command_mutex`内で立て、通知の取りこぼしでjoinが終わらない経路を塞いだ。
-- Pythonの`NativeWgcWindow`はlock内でsessionを再検査し、並行する二重closeが例外にならないようにした。
+- Pythonの`NativeWgcWindow`はlock内でsessionを再検査し、並行した二重closeでも例外を出さないようにした。
 - frame leaseは呼び出し側が排他する契約にした。Windows sanitizerのCIと実windowの競合試験は未実施。[設計](design/issue-652-wgc-release-race.md)。
 
 ## 2026-12-28 選んだモデルの設定と実際の呼び出しをSession Journalで区別する（Issue #627の最初の縦切り）
