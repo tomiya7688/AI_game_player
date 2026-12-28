@@ -1,3 +1,9 @@
+## 2026-12-28 先行Hint Contextを次の認識・ROI・候補順位へ反映する純粋Adapterを追加（Issue #562の最初の縦切り）
+
+- `hint_refinement.py`の`build_refinement_plan`で、`check_freshness`がACCEPTEDの時だけ、SOFT項目から候補順位、DETECTOR項目から認識方法の提案、ROI・MODALの矩形を作る。鮮度が有効でない時は何も反映せず入力順のまま返す。
+- HARD制約（ROI外・EXCLUDE）に違反する候補は除外せず、末尾へ回して注記する。候補の除外は安全ブロックだけ。残り候補の`HARD違反の割合`が0.8以上、または残りが0件なら、再観測と追加検出器を要求する。
+- 試験は`tests/test_hint_refinement.py`（19件）。実行経路（認識・ActionCandidate・planner・run_control）には接続していない。実Stage効果・p50/p95・前Outcomeの失敗判定は後回し。[設計](design/issue-562-refinement-adapter.md)。
+
 ## 2026-12-28 同一snapshotのbounded Decision Sampleと打切り時の集約除外を追加（Issue #573の最初の縦切り）
 
 - `decision_sampling.py`の`DecisionSampler`が、同じ`DecisionContext`（snapshot・許可候補）で判断元を上限つきで複数回呼び、各結果を#43の`DecisionVerifier`で検査する。`REJECT`（候補外・snapshot不一致・理由の矛盾など）は`REJECTED`、`TRUST`・`CAUTION`・`VERIFY`は`ACCEPTED`としてstatusを残す。
