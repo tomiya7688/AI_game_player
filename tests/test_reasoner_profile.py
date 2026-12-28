@@ -55,9 +55,10 @@ CALLS = 2
 
 # {
 #   "責務": "同意の判定を固定の組だけ許すfake（#226のConsentStoreと同じ形）",
-#   "処理": ["許可する宛先の集合を保持する", "is_grantedで区分と宛先の組を照合する"],
-#   "引数": {"destinations": "許可する宛先（model_id）の集合"},
-#   "戻り値": []
+#   "フィールド": {
+#     "destinations": "許可する宛先（model_id）の集合",
+#     "calls": "問い合わせた（区分, 宛先）の記録"
+#   }
 # }
 class FakeConsent:
     def __init__(self, destinations: frozenset[str]) -> None:
@@ -204,10 +205,8 @@ def _profile(overrides: dict[str, dict[str, Any]] | None = None) -> ReasonerProf
 
 
 # {
-#   "責務": "Profileの型と辞書の形（版・往復・項目）を確かめる",
-#   "処理": ["正常な辞書を読む", "to_dictで辞書に戻す", "JSONの往復を確かめる"],
-#   "引数": [],
-#   "戻り値": []
+#   "責務": "Profileの型と辞書の形（版・往復・項目・Roleの配置）を確かめる試験",
+#   "フィールド": {"unittest.TestCase": "各試験メソッドを実行する基底クラス"}
 # }
 class ReasonerProfileShapeTests(unittest.TestCase):
     def test_round_trip_is_json_safe_and_stable(self) -> None:
@@ -282,10 +281,8 @@ class ReasonerProfileShapeTests(unittest.TestCase):
 
 
 # {
-#   "責務": "正常なProfileが検証を通り、Routing Snapshotに同じ配置が現れることを確かめる",
-#   "処理": ["全Roleが有効なProfileを検証する", "Snapshotの版・Role数・primaryを確かめる", "Snapshotが不変であることを確かめる"],
-#   "引数": [],
-#   "戻り値": []
+#   "責務": "validate_reasoner_profileの拒否理由と正常系（Snapshot）を確かめる試験",
+#   "フィールド": {"unittest.TestCase": "各試験メソッドを実行する基底クラス"}
 # }
 class ReasonerProfileValidationTests(unittest.TestCase):
     def test_valid_profile_builds_immutable_snapshot(self) -> None:
@@ -503,10 +500,8 @@ class ReasonerProfileValidationTests(unittest.TestCase):
 
 
 # {
-#   "責務": "登録のmodel_idと宣言のprovider_idの不一致、未知の課金状態を拒否する",
-#   "処理": ["provider_idが違う登録を作る", "課金の値に未知の文字列を渡す"],
-#   "引数": [],
-#   "戻り値": []
+#   "責務": "ModelRegistrationの値の検査（model_idとprovider_idの一致、列挙の検査）を確かめる試験",
+#   "フィールド": {"unittest.TestCase": "各試験メソッドを実行する基底クラス"}
 # }
 class ModelRegistrationTests(unittest.TestCase):
     def test_mismatch_and_unknown_enum_are_rejected(self) -> None:
