@@ -21,6 +21,16 @@ from ai_game_player.expression_template import (
 )
 
 
+# {
+#   "責務": "試験用の有効なExpressionEventを作る",
+#   "処理": [
+#     "1: 既定値の辞書を作る",
+#     "2: 指定された項目で既定値を置き換える",
+#     "3: ExpressionEventを作って返す"
+#   ],
+#   "引数": {"overrides": "置き換える項目"},
+#   "戻り値": {"result": "作成したExpressionEvent"}
+# }
 def _event(**overrides: object) -> ExpressionEvent:
     values: dict[str, object] = {
         "kind": ExpressionKind.INTENT,
@@ -36,6 +46,10 @@ def _event(**overrides: object) -> ExpressionEvent:
     return ExpressionEvent(**values)  # type: ignore[arg-type]
 
 
+# {
+#   "責務": "ExpressionEventの型・検証の試験",
+#   "フィールド": {"試験": "往復変換・拒否・上限の確認"}
+# }
 class ExpressionEventValidationTest(unittest.TestCase):
     def test_four_kinds_round_trip_through_versioned_dict(self) -> None:
         for kind in ExpressionKind:
@@ -95,6 +109,10 @@ class ExpressionEventValidationTest(unittest.TestCase):
             _event(snapshot_id="snap 1/../x")
 
 
+# {
+#   "責務": "Template文言生成の試験",
+#   "フィールド": {"試験": "OFF・TEMPLATE・段階・profileの確認"}
+# }
 class TemplateMessageTest(unittest.TestCase):
     def test_off_returns_none_and_does_not_change_event(self) -> None:
         event = _event()

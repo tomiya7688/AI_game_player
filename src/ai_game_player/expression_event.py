@@ -45,7 +45,7 @@ _SNAPSHOT_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 
 # {
 #   "責務": "Eventの種類（message type）を表す",
-#   "値": {
+#   "フィールド": {
 #     "INTENT": "次に選ぼうとしている行動",
 #     "HESITATION": "判断に迷っている状態",
 #     "EXPECTATION": "行動の後に期待する結果",
@@ -61,7 +61,7 @@ class ExpressionKind(Enum):
 
 # {
 #   "責務": "文言生成の動作モードを表す",
-#   "値": {
+#   "フィールド": {
 #     "OFF": "文言を作らない（Game Decision/Actionへ影響しない）",
 #     "TEMPLATE": "固定Templateから文言を作る（Modelは使わない）"
 #   }
