@@ -4,6 +4,12 @@
 - LOCKEDの削除・格下げ・変更、未知の項目、誤分類、版と世代の不一致、権限や条件の不足は拒否する。権限と確認はhostが渡した値だけを使い、文書の自己申告は受け付けない。
 - F12はLOCKEDにしない（#435）。ただし、停止キーの出どころを区別する確認ができるまで緩められない。
 - 実行経路には未接続で、安全の判定と既定値は変えていない。境界での強制（#519）、緩和の保存と期限（#520）、表示（#521）は未実装。[設計](design/issue-518-safety-tier.md)。
+## 2026-12-28 版つきReasonerProfileと登録Model・同意を注入する検証を追加（Issue #585の最初のスライス）
+
+- `reasoner_profile.py`で、版1のReasonerProfileを不変の型として検証する。7つのRoleの配置（primary・fallback・締め切り・呼び出し上限）を持ち、未登録Model、Roleの重複・欠落、fallbackの重複、必要capabilityの不足、p95より短い締め切り、秘密らしい項目名・値を理由コード付きで拒否する。
+- Remoteは、fallbackに置けず、検証済み・無料であり、同意（注入口）があるprimaryだけ通す。同意なし・課金不明は既定で拒否する。Localの課金は対象外。
+- 検証が通ったstackは不変の`ReasonerRoutingSnapshot`になる。登録は#441の実装まで最小の`ModelRegistration`を注入する。
+- 試験はfakeの登録とfakeの同意だけを使う（13件）。保存・実行経路への配線・#440のCascade・Role設定UIは未実装。[設計](design/issue-585-reasoner-profile.md)。
 ## 2026-12-28 Native WGCのclose競合を直し、C ABIの寿命契約を明記（Issue #652の最初の縦切り）
 
 - 別threadの`kadoka_wgc_close`が、実行中の`next_frame`の使う状態を破棄し得た。開いているhandleの台帳（`native/src/handle_registry.hpp`）で参照固定し、解放済みhandleと二重closeは`INVALID_ARGUMENT`にする。ただし解放済みaddressが新しいsessionに再利用された場合は区別できない（契約は`native/include/kadoka/runtime_api.h`）。外部のC ABI利用での潜在リスクで、標準Python経路は直列化されているため再現していない。
