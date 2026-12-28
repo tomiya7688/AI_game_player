@@ -243,37 +243,38 @@ def _check_stages(stages: Sequence[CascadeStage]) -> tuple[CascadeStage, ...]:
 
 
 # {
-#   "責務": "次の段へ進む前に、停止すべき理由（キャンセル・期限・時刻の逆行）があるかを確かめる",
-#   "処理": ["時刻の逆行を確かめる", "キャンセルを確かめる", "経過が期限以上か確かめる"],
+#   "責務": "停止すべき理由（キャンセル・期限・時刻の逆行）を、時刻を1回だけ読んで判定する",
+#   "処理": ["時刻を1回読んで経過を得る", "時刻の逆行を確かめる", "キャンセルを確かめる", "経過が期限以上か確かめる"],
 #   "引数": {
 #     "timer": "経過時間の計測",
 #     "is_cancelled": "キャンセルされたかを返す関数",
 #     "deadline_ms": "期限（ms）"
 #   },
-#   "戻り値": ["停止の理由コード。停止しない時はNone"]
+#   "戻り値": ["停止の理由コード（停止しない時はNone）と、判定に使った経過（ms）の組"]
 # }
-def _stop_reason(
+def _checkpoint(
     timer: _BudgetClock, is_cancelled: Callable[[], bool], deadline_ms: int
-) -> str | None:
+) -> tuple[str | None, int]:
+    # 判定と後続の計算が同じ時刻を使うよう、ここで1回だけ読む。
     elapsed = timer.elapsed()
     if timer.regressed:
-        return REASON_CLOCK_REGRESSED
+        return REASON_CLOCK_REGRESSED, elapsed
     if is_cancelled():
-        return REASON_CANCELLED
+        return REASON_CANCELLED, elapsed
     if elapsed >= deadline_ms:
-        return REASON_DEADLINE
-    return None
+        return REASON_DEADLINE, elapsed
+    return None, elapsed
 
 
 # {
 #   "責務": "停止・延期・不採用の結果を組み立てる。fallbackの出力を返す",
-#   "処理": ["経過を読む", "結果の型に値を詰めて返す"],
+#   "処理": ["渡された経過を結果に入れる", "結果の型に値を詰めて返す"],
 #   "引数": {
 #     "outcome": "結果の状態",
 #     "reason_code": "理由コード",
 #     "attempts": "試行の記録",
 #     "calls": "段を呼んだ回数",
-#     "timer": "経過時間の計測",
+#     "elapsed_ms": "判定に使った経過（ms）",
 #     "fallback_output": "fallbackの出力"
 #   },
 #   "戻り値": ["CascadeResult"]
@@ -283,7 +284,7 @@ def _not_adopted(
     reason_code: str,
     attempts: list[CascadeAttempt],
     calls: int,
-    timer: _BudgetClock,
+    elapsed_ms: int,
     fallback_output: Any,
 ) -> CascadeResult:
     return CascadeResult(
@@ -294,7 +295,7 @@ def _not_adopted(
         output=fallback_output,
         reason_code=reason_code,
         calls=calls,
-        elapsed_ms=timer.elapsed(),
+        elapsed_ms=elapsed_ms,
         attempts=tuple(attempts),
     )
 
@@ -303,10 +304,10 @@ def _not_adopted(
 #   "責務": "安い段から順に呼び、検査を通った最初の出力で終えるか、期限・キャンセル・上限・失敗でfallbackを返す",
 #   "処理": [
 #     "段と予算と関数を検査する",
-#     "段ごとに、停止理由・呼出し回数・推定p95を確かめてから呼ぶ",
-#     "呼出しの後、検査の前に、停止理由を確かめる。超えていれば出力を捨てる",
-#     "検査の後、もう一度停止理由を確かめる。超えていれば出力を捨てる",
-#     "TRUSTなら採用して終える。それ以外は試行を記録して次の段へ進む"
+#     "段ごとに、検査点（時刻を1回読む）で停止理由を確かめ、その時刻から残り時間を求めてから呼ぶ",
+#     "呼出しの後と検査の後に検査点を通す。停止理由があれば、その時刻を使って出力を捨てる",
+#     "例外・不正な検査結果では試行を記録し、検査点で停止理由を確かめてから次の段へ進む",
+#     "全段の終了後にも検査点を通し、停止理由があれば最終理由に反映する"
 #   ],
 #   "引数": {
 #     "stages": "安い順に並べた段の配列",
@@ -338,26 +339,32 @@ def run_cascade(
     attempts: list[CascadeAttempt] = []
     calls = 0
     if not ordered:
+        now = timer.elapsed()
         return _not_adopted(
             CascadeOutcome.FALLBACK,
             REASON_NO_STAGES,
             attempts,
             calls,
-            timer,
+            now,
             fallback_output,
         )
 
+    def record_failure(current: CascadeStage, code: str) -> CascadeResult | None:
+        # 例外・不正な検査結果を試行に残す。停止条件が成立していれば、その理由で終える。
+        reason, now = _checkpoint(timer, is_cancelled, budget.deadline_ms)
+        attempts.append(CascadeAttempt(current.tier, current.model_id, code, now))
+        if reason is None:
+            return None
+        return _not_adopted(
+            CascadeOutcome.FALLBACK, reason, attempts, calls, now, fallback_output
+        )
+
     for index, current in enumerate(ordered):
-        # 呼出しの前: 停止理由・呼出し回数・推定p95を確かめる。
-        reason = _stop_reason(timer, is_cancelled, budget.deadline_ms)
+        # 呼出しの前: 検査点で停止理由と経過を1回で得る。
+        reason, now = _checkpoint(timer, is_cancelled, budget.deadline_ms)
         if reason is not None:
             return _not_adopted(
-                CascadeOutcome.FALLBACK,
-                reason,
-                attempts,
-                calls,
-                timer,
-                fallback_output,
+                CascadeOutcome.FALLBACK, reason, attempts, calls, now, fallback_output
             )
         if calls >= budget.max_calls:
             return _not_adopted(
@@ -365,10 +372,11 @@ def run_cascade(
                 REASON_CALL_LIMIT,
                 attempts,
                 calls,
-                timer,
+                now,
                 fallback_output,
             )
-        remaining = budget.deadline_ms - timer.elapsed()
+        # 検査点の時刻より期限が先なので、残り時間は正になる。
+        remaining = budget.deadline_ms - now
         if (
             current.estimated_p95_ms is not None
             and current.estimated_p95_ms > remaining
@@ -379,7 +387,7 @@ def run_cascade(
                 REASON_DEFERRED,
                 attempts,
                 calls,
-                timer,
+                now,
                 fallback_output,
             )
 
@@ -388,75 +396,44 @@ def run_cascade(
         try:
             output = current.invoke(remaining)
         except Exception:
-            attempts.append(
-                CascadeAttempt(
-                    current.tier,
-                    current.model_id,
-                    REASON_PROVIDER_ERROR,
-                    timer.elapsed(),
-                )
-            )
+            stopped = record_failure(current, REASON_PROVIDER_ERROR)
+            if stopped is not None:
+                return stopped
             continue
 
         # 呼出しの後: 期限を超えていれば、有効に見える出力でも捨てる。
-        reason = _stop_reason(timer, is_cancelled, budget.deadline_ms)
+        reason, now = _checkpoint(timer, is_cancelled, budget.deadline_ms)
         if reason is not None:
-            attempts.append(
-                CascadeAttempt(current.tier, current.model_id, reason, timer.elapsed())
-            )
+            attempts.append(CascadeAttempt(current.tier, current.model_id, reason, now))
             return _not_adopted(
-                CascadeOutcome.FALLBACK,
-                reason,
-                attempts,
-                calls,
-                timer,
-                fallback_output,
+                CascadeOutcome.FALLBACK, reason, attempts, calls, now, fallback_output
             )
 
         # 検査: 例外や型の違う結果は採用せず、次の段へ進む。
         try:
             verdict = current.verify(output)
         except Exception:
-            attempts.append(
-                CascadeAttempt(
-                    current.tier,
-                    current.model_id,
-                    REASON_VERIFIER_ERROR,
-                    timer.elapsed(),
-                )
-            )
+            stopped = record_failure(current, REASON_VERIFIER_ERROR)
+            if stopped is not None:
+                return stopped
             continue
         if not isinstance(verdict, ReliabilityStatus):
-            attempts.append(
-                CascadeAttempt(
-                    current.tier,
-                    current.model_id,
-                    REASON_VERIFIER_ERROR,
-                    timer.elapsed(),
-                )
-            )
+            stopped = record_failure(current, REASON_VERIFIER_ERROR)
+            if stopped is not None:
+                return stopped
             continue
 
-        # 検査の後: 検査に使った時間を含めて、もう一度期限を確かめる。
-        reason = _stop_reason(timer, is_cancelled, budget.deadline_ms)
+        # 検査の後: 検査に使った時間を含めて、もう一度期限を確かめる。採用の経過も同じ時刻を使う。
+        reason, now = _checkpoint(timer, is_cancelled, budget.deadline_ms)
         if reason is not None:
-            attempts.append(
-                CascadeAttempt(current.tier, current.model_id, reason, timer.elapsed())
-            )
+            attempts.append(CascadeAttempt(current.tier, current.model_id, reason, now))
             return _not_adopted(
-                CascadeOutcome.FALLBACK,
-                reason,
-                attempts,
-                calls,
-                timer,
-                fallback_output,
+                CascadeOutcome.FALLBACK, reason, attempts, calls, now, fallback_output
             )
 
         if verdict is ReliabilityStatus.TRUST:
             attempts.append(
-                CascadeAttempt(
-                    current.tier, current.model_id, REASON_ADOPTED, timer.elapsed()
-                )
+                CascadeAttempt(current.tier, current.model_id, REASON_ADOPTED, now)
             )
             return CascadeResult(
                 outcome=CascadeOutcome.ADOPTED,
@@ -466,7 +443,7 @@ def run_cascade(
                 output=output,
                 reason_code=REASON_ADOPTED,
                 calls=calls,
-                elapsed_ms=timer.elapsed(),
+                elapsed_ms=now,
                 attempts=tuple(attempts),
             )
         attempts.append(
@@ -474,15 +451,17 @@ def run_cascade(
                 current.tier,
                 current.model_id,
                 f"verify_{verdict.value.lower()}",
-                timer.elapsed(),
+                now,
             )
         )
 
+    # 全段の終了後: 停止条件が成立していれば、その理由を最終理由に反映する。
+    reason, now = _checkpoint(timer, is_cancelled, budget.deadline_ms)
     return _not_adopted(
         CascadeOutcome.FALLBACK,
-        REASON_NO_STAGE_ACCEPTED,
+        reason or REASON_NO_STAGE_ACCEPTED,
         attempts,
         calls,
-        timer,
+        now,
         fallback_output,
     )

@@ -599,6 +599,194 @@ class ReasonerCascadeTest(unittest.TestCase):
 
 
 # {
+#   "責務": "読まれるたびに決まった時刻の列を返す時計。列の最後の値は以後繰り返す",
+#   "フィールド": {"values": "返す時刻（ms）の列", "index": "次に返す位置"}
+# }
+class SequenceClock:
+    # {
+    #   "責務": "時刻の列と読んだ位置を初期化する",
+    #   "処理": ["時刻の列を保持する", "位置を0にする"],
+    #   "引数": {"values": "返す時刻（ms）の列"},
+    #   "戻り値": []
+    # }
+    def __init__(self, values) -> None:
+        self.values = list(values)
+        self.index = 0
+
+    # {
+    #   "責務": "時計を1回読む。実行器の clock として使う",
+    #   "処理": ["位置の時刻を返す（列の終わり以降は最後の値）", "位置を1つ進める"],
+    #   "引数": [],
+    #   "戻り値": ["時刻（ms）"]
+    # }
+    def __call__(self) -> int:
+        value = self.values[min(self.index, len(self.values) - 1)]
+        self.index += 1
+        return value
+
+
+# {
+#   "責務": "時刻の読取の回数と、最終段の例外後の停止理由に関する試験を行う",
+#   "フィールド": {"clock": "試験ごとの偽の時計（各試験で作る）"}
+# }
+class CascadeClockAndFinalStageTest(unittest.TestCase):
+    # {
+    #   "責務": "期限をまたぐ時刻の読取で、残り時間が負にならないことを試験する",
+    #   "処理": ["読取列が期限をまたぐ偽の時計を作る", "1段の実行器を呼ぶ", "渡された残り時間と結果を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_remaining_budget_is_positive_when_deadline_passes_between_reads(self):
+        received = []
+
+        def invoke(remaining_ms):
+            received.append(remaining_ms)
+            return "x"
+
+        stages = [
+            stage(
+                ReasonerTier.TIER0,
+                "cheap",
+                invoke,
+                fixed_verdict(ReliabilityStatus.TRUST),
+            )
+        ]
+
+        result = run_cascade(
+            stages,
+            CascadeBudget(deadline_ms=1000, max_calls=5),
+            clock=SequenceClock([0, 999, 1001]),
+            is_cancelled=lambda: False,
+            fallback_output="fallback",
+        )
+
+        self.assertEqual(received, [1])
+        self.assertEqual(result.outcome, CascadeOutcome.FALLBACK)
+        self.assertEqual(result.reason_code, REASON_DEADLINE)
+        self.assertEqual(result.output, "fallback")
+
+    # {
+    #   "責務": "採用の経過が、検査の後に判定した時刻と同じ値になることを試験する",
+    #   "処理": ["採用される出力の検査を通す偽の時計を作る", "実行器を呼ぶ", "経過の値を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_adopted_elapsed_uses_the_same_reading_as_the_deadline_check(self):
+        stages = [
+            stage(
+                ReasonerTier.TIER0,
+                "cheap",
+                lambda ms: "x",
+                fixed_verdict(ReliabilityStatus.TRUST),
+            )
+        ]
+
+        result = run_cascade(
+            stages,
+            CascadeBudget(deadline_ms=1000, max_calls=5),
+            clock=SequenceClock([0, 0, 0, 999]),
+            is_cancelled=lambda: False,
+            fallback_output="fallback",
+        )
+
+        self.assertEqual(result.outcome, CascadeOutcome.ADOPTED)
+        self.assertEqual(result.elapsed_ms, 999)
+
+    # {
+    #   "責務": "検査の後に時刻が逆行した出力を採用しないことを試験する",
+    #   "処理": ["検査の後に逆行する偽の時計を作る", "実行器を呼ぶ", "理由と採用の有無を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_clock_regression_after_verify_prevents_adoption(self):
+        stages = [
+            stage(
+                ReasonerTier.TIER0,
+                "cheap",
+                lambda ms: "x",
+                fixed_verdict(ReliabilityStatus.TRUST),
+            )
+        ]
+
+        result = run_cascade(
+            stages,
+            CascadeBudget(deadline_ms=1000, max_calls=5),
+            clock=SequenceClock([100, 100, 100, 50]),
+            is_cancelled=lambda: False,
+            fallback_output="fallback",
+        )
+
+        self.assertEqual(result.outcome, CascadeOutcome.FALLBACK)
+        self.assertEqual(result.reason_code, REASON_CLOCK_REGRESSED)
+
+    # {
+    #   "責務": "最終段で例外が起き、同時にキャンセルされた時の最終理由を試験する",
+    #   "処理": ["例外の前にキャンセルを立てる段を作る", "実行器を呼ぶ", "最終理由と試行の記録を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_final_stage_exception_with_cancel_reports_cancelled(self):
+        flags = {"cancel": False}
+
+        def broken(remaining_ms):
+            flags["cancel"] = True
+            raise RuntimeError("provider failed")
+
+        stages = [
+            stage(
+                ReasonerTier.TIER0,
+                "broken",
+                broken,
+                fixed_verdict(ReliabilityStatus.TRUST),
+            )
+        ]
+
+        result = run_cascade(
+            stages,
+            CascadeBudget(deadline_ms=1000, max_calls=5),
+            clock=FakeClock(),
+            is_cancelled=lambda: flags["cancel"],
+            fallback_output="fallback",
+        )
+
+        self.assertEqual(result.reason_code, REASON_CANCELLED)
+        self.assertEqual(result.attempts[0].reason_code, REASON_PROVIDER_ERROR)
+
+    # {
+    #   "責務": "最終段の検査で例外が起き、同時に期限を超えた時の最終理由を試験する",
+    #   "処理": ["検査の中で時間を進めて例外にする段を作る", "実行器を呼ぶ", "最終理由と試行の記録を確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_final_stage_verifier_exception_past_deadline_reports_deadline(self):
+        clock = FakeClock()
+
+        def slow_broken(output):
+            clock.advance(1000)
+            raise ValueError("verifier failed")
+
+        stages = [
+            stage(
+                ReasonerTier.TIER0,
+                "cheap",
+                make_invoke("cheap", "x", clock, 0, CallLog()),
+                slow_broken,
+            )
+        ]
+
+        result = run_cascade(
+            stages,
+            CascadeBudget(deadline_ms=1000, max_calls=5),
+            clock=clock,
+            is_cancelled=lambda: False,
+            fallback_output="fallback",
+        )
+
+        self.assertEqual(result.reason_code, REASON_DEADLINE)
+        self.assertEqual(result.attempts[0].reason_code, REASON_VERIFIER_ERROR)
+
+
+# {
 #   "責務": "実際のDecisionVerifierを通して、文脈に合う出力だけが採用されることを試験する",
 #   "フィールド": {"verifier": "実際の検査器"}
 # }

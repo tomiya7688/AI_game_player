@@ -129377,7 +129377,7 @@
       "module": "ai_game_player.reasoner_cascade",
       "path": "src/ai_game_player/reasoner_cascade.py",
       "source_location": {
-        "end_line": 488,
+        "end_line": 467,
         "start_line": 1
       },
       "symbols": [
@@ -129661,7 +129661,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "function",
-          "name": "_stop_reason",
+          "name": "_checkpoint",
           "parameters": [
             {
               "annotation": "_BudgetClock",
@@ -129682,12 +129682,12 @@
               "name": "deadline_ms"
             }
           ],
-          "qualified_name": "_stop_reason",
-          "return_annotation": "str | None",
-          "signature": "(timer: _BudgetClock, is_cancelled: Callable[[], bool], deadline_ms: int) -> str | None",
+          "qualified_name": "_checkpoint",
+          "return_annotation": "tuple[str | None, int]",
+          "signature": "(timer: _BudgetClock, is_cancelled: Callable[[], bool], deadline_ms: int) -> tuple[str | None, int]",
           "source_location": {
             "column": 0,
-            "end_line": 265,
+            "end_line": 266,
             "start_line": 255
           }
         },
@@ -129723,10 +129723,10 @@
               "name": "calls"
             },
             {
-              "annotation": "_BudgetClock",
+              "annotation": "int",
               "has_default": false,
               "kind": "positional_or_keyword",
-              "name": "timer"
+              "name": "elapsed_ms"
             },
             {
               "annotation": "Any",
@@ -129737,11 +129737,11 @@
           ],
           "qualified_name": "_not_adopted",
           "return_annotation": "CascadeResult",
-          "signature": "(outcome: CascadeOutcome, reason_code: str, attempts: list[CascadeAttempt], calls: int, timer: _BudgetClock, fallback_output: Any) -> CascadeResult",
+          "signature": "(outcome: CascadeOutcome, reason_code: str, attempts: list[CascadeAttempt], calls: int, elapsed_ms: int, fallback_output: Any) -> CascadeResult",
           "source_location": {
             "column": 0,
-            "end_line": 299,
-            "start_line": 281
+            "end_line": 300,
+            "start_line": 282
           }
         },
         {
@@ -129787,8 +129787,37 @@
           "signature": "(stages: Sequence[CascadeStage], budget: CascadeBudget, *, clock: Callable[[], int], is_cancelled: Callable[[], bool], fallback_output: Any = …) -> CascadeResult",
           "source_location": {
             "column": 0,
-            "end_line": 488,
-            "start_line": 320
+            "end_line": 467,
+            "start_line": 321
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "record_failure",
+          "parameters": [
+            {
+              "annotation": "CascadeStage",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "current"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            }
+          ],
+          "qualified_name": "run_cascade.record_failure",
+          "return_annotation": "CascadeResult | None",
+          "signature": "(current: CascadeStage, code: str) -> CascadeResult | None",
+          "source_location": {
+            "column": 4,
+            "end_line": 360,
+            "start_line": 352
           }
         }
       ]
@@ -368654,7 +368683,7 @@
       "module": "tests.test_reasoner_cascade",
       "path": "tests/test_reasoner_cascade.py",
       "source_location": {
-        "end_line": 689,
+        "end_line": 885,
         "start_line": 1
       },
       "symbols": [
@@ -369018,8 +369047,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 594,
-            "start_line": 166
+            "end_line": 598,
+            "start_line": 170
           }
         },
         {
@@ -369041,8 +369070,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 176,
-            "start_line": 173
+            "end_line": 180,
+            "start_line": 177
           }
         },
         {
@@ -369088,8 +369117,8 @@
           "signature": "(self, stages, budget = …, cancelled = …, fallback = …)",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 184
+            "end_line": 197,
+            "start_line": 188
           }
         },
         {
@@ -369111,8 +369140,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 209,
-            "start_line": 195
+            "end_line": 213,
+            "start_line": 199
           }
         },
         {
@@ -369134,8 +369163,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 225,
-            "start_line": 211
+            "end_line": 229,
+            "start_line": 215
           }
         },
         {
@@ -369157,8 +369186,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 242,
-            "start_line": 227
+            "end_line": 246,
+            "start_line": 231
           }
         },
         {
@@ -369180,8 +369209,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 244
+            "end_line": 268,
+            "start_line": 248
           }
         },
         {
@@ -369203,8 +369232,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 279,
-            "start_line": 266
+            "end_line": 283,
+            "start_line": 270
           }
         },
         {
@@ -369226,8 +369255,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 303,
-            "start_line": 281
+            "end_line": 307,
+            "start_line": 285
           }
         },
         {
@@ -369249,8 +369278,8 @@
           "signature": "(output)",
           "source_location": {
             "column": 8,
-            "end_line": 287,
-            "start_line": 285
+            "end_line": 291,
+            "start_line": 289
           }
         },
         {
@@ -369272,8 +369301,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 324,
-            "start_line": 305
+            "end_line": 328,
+            "start_line": 309
           }
         },
         {
@@ -369295,8 +369324,8 @@
           "signature": "(output)",
           "source_location": {
             "column": 8,
-            "end_line": 309,
-            "start_line": 307
+            "end_line": 313,
+            "start_line": 311
           }
         },
         {
@@ -369318,8 +369347,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 348,
-            "start_line": 326
+            "end_line": 352,
+            "start_line": 330
           }
         },
         {
@@ -369341,8 +369370,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 364,
-            "start_line": 350
+            "end_line": 368,
+            "start_line": 354
           }
         },
         {
@@ -369364,8 +369393,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 375,
-            "start_line": 366
+            "end_line": 379,
+            "start_line": 370
           }
         },
         {
@@ -369387,8 +369416,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 398,
-            "start_line": 377
+            "end_line": 402,
+            "start_line": 381
           }
         },
         {
@@ -369410,8 +369439,8 @@
           "signature": "(remaining_ms)",
           "source_location": {
             "column": 8,
-            "end_line": 383,
-            "start_line": 380
+            "end_line": 387,
+            "start_line": 384
           }
         },
         {
@@ -369433,8 +369462,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 412,
-            "start_line": 400
+            "end_line": 416,
+            "start_line": 404
           }
         },
         {
@@ -369456,8 +369485,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 437,
-            "start_line": 414
+            "end_line": 441,
+            "start_line": 418
           }
         },
         {
@@ -369479,8 +369508,8 @@
           "signature": "(remaining_ms)",
           "source_location": {
             "column": 8,
-            "end_line": 417,
-            "start_line": 415
+            "end_line": 421,
+            "start_line": 419
           }
         },
         {
@@ -369502,8 +369531,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 453,
-            "start_line": 439
+            "end_line": 457,
+            "start_line": 443
           }
         },
         {
@@ -369525,8 +369554,8 @@
           "signature": "(remaining_ms)",
           "source_location": {
             "column": 8,
-            "end_line": 441,
-            "start_line": 440
+            "end_line": 445,
+            "start_line": 444
           }
         },
         {
@@ -369548,8 +369577,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 477,
-            "start_line": 455
+            "end_line": 481,
+            "start_line": 459
           }
         },
         {
@@ -369571,8 +369600,8 @@
           "signature": "(output)",
           "source_location": {
             "column": 8,
-            "end_line": 457,
-            "start_line": 456
+            "end_line": 461,
+            "start_line": 460
           }
         },
         {
@@ -369594,8 +369623,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 492,
-            "start_line": 479
+            "end_line": 496,
+            "start_line": 483
           }
         },
         {
@@ -369617,8 +369646,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 520,
-            "start_line": 494
+            "end_line": 524,
+            "start_line": 498
           }
         },
         {
@@ -369637,8 +369666,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 500,
-            "start_line": 495
+            "end_line": 504,
+            "start_line": 499
           }
         },
         {
@@ -369660,8 +369689,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 497,
-            "start_line": 496
+            "end_line": 501,
+            "start_line": 500
           }
         },
         {
@@ -369683,8 +369712,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 500,
-            "start_line": 499
+            "end_line": 504,
+            "start_line": 503
           }
         },
         {
@@ -369706,8 +369735,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 527,
-            "start_line": 522
+            "end_line": 531,
+            "start_line": 526
           }
         },
         {
@@ -369729,8 +369758,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 562,
-            "start_line": 529
+            "end_line": 566,
+            "start_line": 533
           }
         },
         {
@@ -369752,8 +369781,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 577,
-            "start_line": 564
+            "end_line": 581,
+            "start_line": 568
           }
         },
         {
@@ -369775,8 +369804,286 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 594,
-            "start_line": 579
+            "end_line": 598,
+            "start_line": 583
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SequenceClock",
+          "parameters": [],
+          "qualified_name": "SequenceClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 625,
+            "start_line": 605
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            }
+          ],
+          "qualified_name": "SequenceClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self, values) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 614,
+            "start_line": 612
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SequenceClock.__call__",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 625,
+            "start_line": 622
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CascadeClockAndFinalStageTest",
+          "parameters": [],
+          "qualified_name": "CascadeClockAndFinalStageTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 786,
+            "start_line": 632
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_remaining_budget_is_positive_when_deadline_passes_between_reads",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_remaining_budget_is_positive_when_deadline_passes_between_reads",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 666,
+            "start_line": 639
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "invoke",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "remaining_ms"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_remaining_budget_is_positive_when_deadline_passes_between_reads.invoke",
+          "return_annotation": null,
+          "signature": "(remaining_ms)",
+          "source_location": {
+            "column": 8,
+            "end_line": 644,
+            "start_line": 642
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_adopted_elapsed_uses_the_same_reading_as_the_deadline_check",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_adopted_elapsed_uses_the_same_reading_as_the_deadline_check",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 693,
+            "start_line": 674
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_clock_regression_after_verify_prevents_adoption",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_clock_regression_after_verify_prevents_adoption",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 720,
+            "start_line": 701
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_final_stage_exception_with_cancel_reports_cancelled",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_final_stage_exception_with_cancel_reports_cancelled",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 753,
+            "start_line": 728
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "broken",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "remaining_ms"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_final_stage_exception_with_cancel_reports_cancelled.broken",
+          "return_annotation": null,
+          "signature": "(remaining_ms)",
+          "source_location": {
+            "column": 8,
+            "end_line": 733,
+            "start_line": 731
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_final_stage_verifier_exception_past_deadline_reports_deadline",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_final_stage_verifier_exception_past_deadline_reports_deadline",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 786,
+            "start_line": 761
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "slow_broken",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "CascadeClockAndFinalStageTest.test_final_stage_verifier_exception_past_deadline_reports_deadline.slow_broken",
+          "return_annotation": null,
+          "signature": "(output)",
+          "source_location": {
+            "column": 8,
+            "end_line": 766,
+            "start_line": 764
           }
         },
         {
@@ -369797,8 +370104,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 685,
-            "start_line": 597
+            "end_line": 881,
+            "start_line": 793
           }
         },
         {
@@ -369820,8 +370127,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 612,
-            "start_line": 604
+            "end_line": 808,
+            "start_line": 800
           }
         },
         {
@@ -369849,8 +370156,8 @@
           "signature": "(self, snapshot_id = …)",
           "source_location": {
             "column": 4,
-            "end_line": 628,
-            "start_line": 620
+            "end_line": 824,
+            "start_line": 816
           }
         },
         {
@@ -369878,8 +370185,8 @@
           "signature": "(self, context)",
           "source_location": {
             "column": 4,
-            "end_line": 640,
-            "start_line": 636
+            "end_line": 836,
+            "start_line": 832
           }
         },
         {
@@ -369901,8 +370208,8 @@
           "signature": "(output)",
           "source_location": {
             "column": 8,
-            "end_line": 638,
-            "start_line": 637
+            "end_line": 834,
+            "start_line": 833
           }
         },
         {
@@ -369924,8 +370231,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 662,
-            "start_line": 642
+            "end_line": 858,
+            "start_line": 838
           }
         },
         {
@@ -369947,8 +370254,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 685,
-            "start_line": 664
+            "end_line": 881,
+            "start_line": 860
           }
         }
       ]
