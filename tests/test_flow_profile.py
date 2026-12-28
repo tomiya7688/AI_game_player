@@ -134,6 +134,10 @@ def relax(component: str) -> dict:
     }
 
 
+# {
+#   "責務": "FlowProfileTest: 復号・検査・差分の正常系と拒否を確かめる",
+#   "フィールド": {}
+# }
 class FlowProfileTest(unittest.TestCase):
     # {
     #   "責務": "compile: 文書を復号して検査する",
