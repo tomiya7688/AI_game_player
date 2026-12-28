@@ -1,3 +1,9 @@
+## 2026-12-28 版つきFlowProfileのSchemaとSafety/Capability Validatorを追加（Issue #580の最初のスライス）
+
+- `flow_profile`が版1の構成（node、edge、GUARDEDを外す記録、Baseとの差分）を厳密に復号し、`flow_profile_validator.compile_flow_profile`が起動前に検査して`FlowSnapshot`を作る。
+- 循環、未知のstage・部品、契約の不一致、順序違反、`core.safety`/`core.execution`の欠落・無効化・置換・迂回、Kernel予約ID、未検証の能力は拒否する。緩める設定はない。
+- 実行経路には未接続。Kernel本体（#434）、Hook/Script実行（#151・#432）、UI、Replay（#153）は未実装。[設計](design/issue-580-flow-profile.md)。
+
 ## 2026-12-28 大きい資源をWorkerへ上限つきで渡す転送Adapterを追加（Issue #572の最初のスライス）
 
 - `remote_resource_transfer.RemoteResourceTransfer`が#448の資源をSHA256指定で渡し、Workerにある内容は送らない。既定は無効で、区分×宛先の同意（#226）が無ければWorkerを呼ばずに拒否する。

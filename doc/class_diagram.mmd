@@ -1555,6 +1555,30 @@ classDiagram
     }
     class Feasibility {
     }
+    ValueError <|-- FlowProfileError
+    class FlowProfileError {
+        +__init__()
+    }
+    class FlowNode {
+        +to_dict()
+    }
+    class GuardRelaxation {
+    }
+    class FlowProfile {
+        +from_dict()
+        +to_dict()
+    }
+    class FlowProfileDiff {
+    }
+    class FlowComponent {
+    }
+    class FlowComponentCatalog {
+        +__init__()
+        +get()
+        +guarded()
+    }
+    class FlowSnapshot {
+    }
     class FrameAnalyzer {
         +__init__()
         +analyze()
