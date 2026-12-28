@@ -33,7 +33,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 162 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 163 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -50,10 +50,10 @@
 | [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 17 | 自由文・パスを含まない有界の参照IDを検証する |
 | [`ai_game_player.decision_withheld`](../src/ai_game_player/decision_withheld.py) | 14 | 入力を提案しなかった判断をSessionへ伝える |
 | [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 13 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
+| [`ai_game_player.decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | 13 | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 |
 | [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 13 | 停止または再開で失効した実行を表す |
 | [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 13 | (責務コメントなし) |
 | [`ai_game_player.artifact_store`](../src/ai_game_player/artifact_store.py) | 12 | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する |
-| [`ai_game_player.decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | 12 | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 |
 
 ## グループ間の依存図
 
@@ -82,17 +82,17 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (162)"]
+    group_misc_top["(その他の直下) (163)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|22| group_pfx_decision
+    group_misc_top -->|24| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|6| group_pfx_external
     group_misc_top -->|8| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
     group_misc_top -->|6| group_pfx_hook
-    group_misc_top -->|10| group_pfx_inference
+    group_misc_top -->|11| group_pfx_inference
     group_misc_top -->|20| group_pfx_knowledge
     group_misc_top -->|9| group_pfx_outcome
     group_misc_top -->|16| group_pfx_planning
@@ -253,8 +253,8 @@ flowchart LR
 | [`decision_context`](../src/ai_game_player/decision_context.py) | `EvaluatorEvidence`, `KnowledgeEvidence`, `CandidateDecisionContext` | DecisionTraceStoreがメモリに保持する直近trace件数の上限 | 12: `atomic_json`, `decision_withheld`, `deferred_trace_append`, `evaluator`, `execution_receipt` 他7 | 20: `applications.quality.process.performance_processing`, `baseline_provider`, `decision_provider_adapter`, `decision_provider_contract`, `decision_sampling` 他15 |
 | [`decision_orchestrator`](../src/ai_game_player/decision_orchestrator.py) | `DecisionOrchestrator` | 非操作結果を保ちながら、有限回だけ実Sourceへ再取得を依頼する | 5: `action_executor`, `decision_withheld`, `models`, `observation_freshness`, `planning_outcome` | 1: `runtime.session_composition` |
 | [`decision_provider_adapter`](../src/ai_game_player/decision_provider_adapter.py) | `DecisionProviderAdapter` | 型付きDecision Providerを既存GamePlayerEngineのprovider引数へ接続する参照Adapter。 | 7: `decision_context`, `decision_provider_contract`, `decision_withheld`, `event_journal`, `models` 他2 | - |
-| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 12: `decision_provider_adapter`, `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2` 他7 |
-| [`decision_reliability`](../src/ai_game_player/decision_reliability.py) | `ReliabilityStatus`, `ReliabilityEvidence`, `ReliabilityResult` | 候補選択の検査結果を、後続処理が実行・確認・拒否のどれに扱うかを4段階で示す | 1: `models` | 4: `decision_sampling`, `decision_verifier`, `evidence_plan`, `knowledge_evaluation` |
+| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 13: `decision_provider_adapter`, `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2` 他8 |
+| [`decision_reliability`](../src/ai_game_player/decision_reliability.py) | `ReliabilityStatus`, `ReliabilityEvidence`, `ReliabilityResult` | 候補選択の検査結果を、後続処理が実行・確認・拒否のどれに扱うかを4段階で示す | 1: `models` | 5: `decision_sampling`, `decision_verifier`, `evidence_plan`, `knowledge_evaluation`, `reasoner_cascade` |
 | [`decision_sampling`](../src/ai_game_player/decision_sampling.py) | `SampleVerifier`, `SampleOutcome`, `StopReason` | 同一Decision snapshotに対する判断を上限つきで複数回取得し、#43 Verifierで検査する。 | 3: `decision_context`, `decision_reliability`, `models` | - |
 | [`decision_verifier`](../src/ai_game_player/decision_verifier.py) | `DecisionVerifier` | 判断元の選択が現在の画面で許可された候補に基づくか、実行規則だけで照合する | 3: `decision_context`, `decision_reliability`, `models` | 3: `engine`, `knowledge_evaluation`, `pipeline` |
 | [`decision_withheld`](../src/ai_game_player/decision_withheld.py) | `DecisionDisposition`, `DecisionWithheld` | 入力を提案しなかった判断をSessionへ伝える | 1: `planning_outcome` | 14: `app`, `baseline_provider`, `decision_context`, `decision_orchestrator`, `decision_provider_adapter` 他9 |
@@ -324,7 +324,7 @@ flowchart LR
 | [`inference_capability_v2`](../src/ai_game_player/inference_capability_v2.py) | `CapabilityLocation`, `InferenceCapabilityV2`, `InferenceContextV2` | InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査（Issue #523）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | 2: `reasoner_profile`, `reasoner_tier` |
 | [`inference_resource`](../src/ai_game_player/inference_resource.py) | `ResourceKind`, `ResourceDescriptor` | 大きい資源の詳しい記述と、上限つきのfail closedな検査（Issue #448）。 | 2: `decision_provider_contract`, `inference_task_v2` | 4: `frame_ref_adapter`, `local_handle_store`, `remote_resource_transfer`, `resource_envelope` |
 | [`inference_result_v2`](../src/ai_game_player/inference_result_v2.py) | `MetricHint`, `ResultMeta`, `ClassificationResult` | InferenceTask v2の型付き結果（Result）と要求との束縛の検査（Issue #522）。 | 2: `decision_provider_contract`, `inference_task_v2` | 2: `inference_capability_v2`, `inference_v1_bridge` |
-| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 10: `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2`, `inference_v1_bridge` 他5 |
+| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 11: `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2`, `inference_v1_bridge` 他6 |
 | [`inference_v1_bridge`](../src/ai_game_player/inference_v1_bridge.py) | `V1RequestEnvelope` | Provider API v1と#525の判断契約を、InferenceTask v2へ変換する（Issue #447・#524）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
 
 <a id="group-pfx-knowledge"></a>
@@ -623,8 +623,9 @@ flowchart LR
 | [`prior_holder`](../src/ai_game_player/prior_holder.py) | `PriorHolder` | 有効な StrategicPrior を最大1件だけ持ち、Knowledge投影の入力として渡す保持器。 | 1: `strategic_prior` | 2: `light_session`, `runtime.session_composition` |
 | [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
 | [`provider_transport_security`](../src/ai_game_player/provider_transport_security.py) | `AuthMode`, `DeploymentKind`, `TransportAuthPolicy` | Provider APIのtransport securityの契約と検査（Issue #238）。 | - | - |
+| [`reasoner_cascade`](../src/ai_game_player/reasoner_cascade.py) | `CascadeOutcome`, `CascadeStage`, `CascadeBudget` | Reasoner Cascade Executor（安い段から順に呼び、早期終了・期限・キャンセル・呼出し上限・fallbackを扱う）（Issue #560）。 | 4: `decision_provider_contract`, `decision_reliability`, `inference_task_v2`, `reasoner_tier` | - |
 | [`reasoner_profile`](../src/ai_game_player/reasoner_profile.py) | `ReasonerRole`, `ModelVerification`, `ModelBilling` | 版つきReasonerProfile（利用者が組むRoleごとのstack）の型と検証（Issue #585）。 | 4: `decision_provider_contract`, `external_agent_runner`, `inference_capability_v2`, `inference_task_v2` | 1: `reasoner_tier` |
-| [`reasoner_tier`](../src/ai_game_player/reasoner_tier.py) | `ReasonerTier`, `RiskLevel`, `ReasonerSignal` | Reasoner Tier契約（Tier0〜4の意味）と登録Modelの決定論的な配置判定（Issue #559）。 | 4: `decision_provider_contract`, `inference_capability_v2`, `inference_task_v2`, `reasoner_profile` | - |
+| [`reasoner_tier`](../src/ai_game_player/reasoner_tier.py) | `ReasonerTier`, `RiskLevel`, `ReasonerSignal` | Reasoner Tier契約（Tier0〜4の意味）と登録Modelの決定論的な配置判定（Issue #559）。 | 4: `decision_provider_contract`, `inference_capability_v2`, `inference_task_v2`, `reasoner_profile` | 1: `reasoner_cascade` |
 | [`recovery_controller`](../src/ai_game_player/recovery_controller.py) | `_RecoveryEpisode`, `RecoveryController` | 1つのSelf-Check異常に対するRecoveryの進行をController内部で保持する | 2: `recovery_models`, `self_check_models` | 1: `recovery_session_adapter` |
 | [`recovery_models`](../src/ai_game_player/recovery_models.py) | `RecoveryAction`, `RecoveryState`, `RecoveryReason` | Recovery Controllerが呼出側へ要求する次の行動を表す | - | 3: `pipeline`, `recovery_controller`, `recovery_session_adapter` |
 | [`recovery_session_adapter`](../src/ai_game_player/recovery_session_adapter.py) | `RecoveryJournal`, `RecoverySessionAdapter` | Recovery記録に必要なEvent Journalのappend契約を表す | 3: `recovery_controller`, `recovery_models`, `self_check_models` | 1: `pipeline` |
