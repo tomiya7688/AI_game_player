@@ -1916,6 +1916,51 @@ classDiagram
         +summary()
         +snapshot()
     }
+    ValueError <|-- HintContextError
+    class HintContextError {
+    }
+    str <|-- HintScope
+    Enum <|-- HintScope
+    class HintScope {
+    }
+    str <|-- HintStrength
+    Enum <|-- HintStrength
+    class HintStrength {
+    }
+    str <|-- HintSource
+    Enum <|-- HintSource
+    class HintSource {
+    }
+    str <|-- HintKind
+    Enum <|-- HintKind
+    class HintKind {
+    }
+    class BoundingBox {
+        +__post_init__()
+        +contains()
+    }
+    class HintProvenance {
+        +__post_init__()
+    }
+    class HintGeneration {
+        +__post_init__()
+    }
+    class HintItem {
+        +__post_init__()
+    }
+    class HintContext {
+        +__post_init__()
+        +expires_at_ms()
+    }
+    str <|-- FreshnessDecision
+    Enum <|-- FreshnessDecision
+    class FreshnessDecision {
+    }
+    class CandidateRef {
+        +__post_init__()
+    }
+    class HintApplication {
+    }
     class HistoryStore {
         +__init__()
         +append()

@@ -166,6 +166,7 @@
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
 | [`doc/design/issue-555-fusion-wiring.md`](../doc/design/issue-555-fusion-wiring.md) | Issue 555 OCRの手法ごとの寄与を、判断材料と記録へつなぐ | 統合は観測と記録だけです。 | #407 | 2026-12-12 |
 | [`doc/design/issue-557-self-input-marker.md`](../doc/design/issue-557-self-input-marker.md) | 自己送信入力の印と停止キーの起源境界（Issue 557） | 停止の監視は GetAsyncKeyState(F12) の2か所です（EmergencyStopMonitor と Application._poll_global_stop）。 | - | - |
+| [`doc/design/issue-561-hint-context.md`](../doc/design/issue-561-hint-context.md) | Issue 561 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別 | - | - | - |
 | [`doc/design/issue-568-external-agent-registration.md`](../doc/design/issue-568-external-agent-registration.md) | Issue 568 External Agent の登録・Permission・Request契約 | どの項目にも、秘密の値を持たせません。 | - | - |
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
 | [`doc/design/issue-571-shared-frame-ref.md`](../doc/design/issue-571-shared-frame-ref.md) | Issue 571 同一FrameのImmutable Frame Ref（最初のスライス） | 利用者の操作はありません。 | #448。関連: #571（本書）、#264（parity・性能）、#787（長時間の漏れ検証）。 | 2026-12-28 |

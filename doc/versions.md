@@ -1,3 +1,10 @@
+## 2026-12-28 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別を追加（Issue #561の最初の縦切り）
+
+- `hint_context.py`で、版・schema_version・envelope_id・世代（frame・snapshot・turn・action）・ttlを持つHint Contextと、17種の型付きHint項目を定義した。件数（32件）・テキスト長（2〜80文字、`screen_condition_model`と一致）・座標・confidenceの上限は拒否して切り詰めない。
+- `check_freshness`で形式版・版・発行前・期限切れ（期限時刻ちょうどを含む）・世代不一致を理由つきで判定する。時刻と世代は引数で受け取る。
+- `apply_hints`で、safety_blockedの候補を除外し、HARD（ROI・EXCLUDE、ホスト設定か決定論的規則の出所に限る）で除外し、残りをSOFTのスコアで順位づけする。SOFTは除外も復活もしない。友達の発言はHARDにもGoalにもできない。
+- 試験は`tests/test_hint_context.py`（37件）。実行経路（ActionCandidate・planner・run_control）には接続していない。StageEnvelope（#150）とGoalPlanSnapshot（#843）は参照IDだけで結び、配線・p50/p95・stop連携は残件。[設計](design/issue-561-hint-context.md)。
+
 ## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
 
 - `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
