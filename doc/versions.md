@@ -6,6 +6,37 @@
 - 鍵は128件まで（超過は拒否して件数を数える）。永続化・実行経路・Cost Probe（#222）との接続は未実装。階層fallbackと限界改善量は#409の残件。[設計](design/issue-539-cost-stats.md)。
 - 試験は`tests/test_method_cost_stats.py`（17件）。ベンチマーク`tools/benchmark_method_cost_stats.py`（上限いっぱい128鍵、2000回）の結果は追加1件あたり平均6.4マイクロ秒、推定31マイクロ秒。実機のp50・p95は未計測。
 
+## 2026-12-28 先行Hint Contextを次の認識・ROI・候補順位へ反映する純粋Adapterを追加（Issue #562の最初の縦切り）
+
+- `hint_refinement.py`の`build_refinement_plan`で、`check_freshness`がACCEPTEDの時だけ、SOFT項目から候補順位、DETECTOR項目から認識方法の提案、ROI・MODALの矩形を作る。鮮度が有効でない時は何も反映せず入力順のまま返す。
+- HARD制約（ROI外・EXCLUDE）に違反する候補は除外せず、末尾へ回して注記する。候補の除外は安全ブロックだけ。残り候補の`HARD違反の割合`が0.8以上、または残りが0件なら、再観測と追加検出器を要求する。
+- 試験は`tests/test_hint_refinement.py`（19件）。実行経路（認識・ActionCandidate・planner・run_control）には接続していない。実Stage効果・p50/p95・前Outcomeの失敗判定は後回し。[設計](design/issue-562-refinement-adapter.md)。
+
+## 2026-12-28 同一snapshotのbounded Decision Sampleと打切り時の集約除外を追加（Issue #573の最初の縦切り）
+
+- `decision_sampling.py`の`DecisionSampler`が、同じ`DecisionContext`（snapshot・許可候補）で判断元を上限つきで複数回呼び、各結果を#43の`DecisionVerifier`で検査する。`REJECT`（候補外・snapshot不一致・理由の矛盾など）は`REJECTED`、`TRUST`・`CAUTION`・`VERIFY`は`ACCEPTED`としてstatusを残す。
+- 呼出し回数（最大16）・経過時間（最大60000ms）・保持件数（最大16）を`SamplingLimits`で検査し、範囲外は拒否する。取消し（stop・rearm・timeout）、action epochの変化、保持上限で打切る。呼出しの前後に停止を確かめ、呼出し中に停止した結果は`DISCARDED`にする。
+- 時間上限は、Provider呼出し後・検査後・完了直前の3点で確かめる。超過した標本は採用せず、同期呼出しの途中打切りは行わない（設計書の時間上限の契約を参照）。
+- 打切りでは完了済みのsampleも集約へ渡さない（`aggregation_input()`が空）。Provider自身のconfidenceは使わず、`confidence`を含む出力は形式検査で拒否される。
+- 試験は`tests/test_decision_sampling.py`（15件）。実モデル・ネットワークは使わず、時計・取消し・epochは注入する。本番Providerへの接続、投票・合意度・Journal記録（#574）、seed・temperatureの多様化（#428）は未実装。[設計](design/issue-573-decision-sampling.md)。
+
+## 2026-12-28 Reasoner Tier契約と登録Modelの決定論的な配置判定を追加（Issue #559の最初のスライス）
+
+- `reasoner_tier.py`で、Tier0〜4を版つき`TierProfile`（扱える難しさとp95・RAM・VRAMの上限、5件が単調に増える）として定義し、Modelの所属をコストと宣言された能力レベルから決める（サイズは使わない）。
+- `place_task`が、要求（Role・難しさ・リスク・あいまい度・締め切り・予算・Remote許可）と候補から、最も安い合格候補を決定論的に選ぶ。能力不足・能力不明・コスト不明・締め切り超過・無効・Remote不許可などは配置せず、候補ごとの理由コードを返す。同じTierに複数のModelを置ける（`group_by_tier`）。
+- 型つきの`EscalationSignal`（RESOLVE・ABSTAIN・ESCALATE・REQUEST_MORE_CONTEXT）を定義した。発行は行わない。`PlanningOutcome`（planner段階）とは別の語彙にした。
+- 登録（#441）とコストの実測（#539）は未実装のため、`ModelCandidate`と`ModelCostObservation`を注入する。実機のp50・p95での検証、Cascadeへの配線、#585への接続は未実施。[設計](design/issue-559-reasoner-tier.md)。
+- 試験は注入した候補だけを使う（39件）。最上位のTierを超える要求は配置しない・少数標本のp95は使わない・不正な型はDecisionContractErrorで拒否する、をレビュー指摘として反映した。
+
+## 2026-12-28 停止した既定の緊急停止監視を再起動し、作り直せなければ緊急停止で止める（Issue #1209）
+
+- `ensure_default_emergency_monitor()`は、監視スレッドが生きていなければ作り直す。作り直しに失敗した時、または開始直後に止まった時は既定の緊急停止を立ててNoneを返す（fail-closed）。以前は死んだ監視を「監視あり」として返していた。
+- 既に立った緊急停止は再起動で解除しない。解除は従来どおり`rearm_default_emergency_stop()`だけが行う。
+- `EmergencyStopMonitor.is_running()`を追加した。
+- PRレビュー指摘に対応した。確認と設定を1ロックにし（`EmergencyStop.trigger_if_clear`）、監視を確保できない時は緊急停止の解除を拒否し、独自の緊急停止にも失敗を反映する（実行境界）。起動失敗後の再試行は許すが、停止は明示の解除まで残る。
+- `tests/test_safety_default_monitor_restart.py`（12件）は実キー入力・実画面を使わず、poller注入の実スレッドとOS判定の代理で試験する。既定の監視と緊急停止は試験の前後に復元する。
+- 安全系の試験（test_safety*・test_fail_safe*・test_action_executor_state_dir・test_input_origin・test_run_control*、187件合格・1件skip）、ruff、bug_check、generate_docs（--checkを含む）を通した。
+- 実機のF12押下での挙動は未確認。[設計](design/issue-1209-monitor-restart.md)。
 ## 2026-12-28 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別を追加（Issue #561の最初の縦切り）
 
 - `hint_context.py`で、版・schema_version・envelope_id・世代（frame・snapshot・turn・action）・ttlを持つHint Contextと、17種の型付きHint項目を定義した。件数（32件）・テキスト長（2〜80文字、`screen_condition_model`と一致）・座標・confidenceの上限は拒否して切り詰めない。
