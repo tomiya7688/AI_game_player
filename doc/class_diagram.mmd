@@ -196,6 +196,24 @@ classDiagram
         +_classify()
         +_emit()
     }
+    RuntimeError <|-- IntakeError
+    class IntakeError {
+    }
+    class IntakeManifest {
+        +to_json_value()
+        +to_declaration()
+    }
+    class ArtifactIntake {
+        +__init__()
+        +receive()
+        +_discard_staging()
+        +begin_scan()
+        +finish_scan()
+        +advance()
+        +promote()
+        +resolve_approved()
+        +_quarantine_manifest_path()
+    }
     RetentionIndexError <|-- QuarantineRecordError
     class QuarantineRecordError {
     }

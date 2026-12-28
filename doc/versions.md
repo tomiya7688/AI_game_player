@@ -1,3 +1,11 @@
+## 2026-12-28 外部Artifactの版つきintake manifestと隔離・承認昇格を追加（Issue #271の最初の縦切り）
+
+- `artifact_intake.py`が、版1のintake manifest（型・出所・発行者・license・hash・size・状態）を検査する。状態は`received`→`scanning`→`approved`/`rejected`の3遷移だけを許し、期待する現在の状態が違う遷移は拒否する。
+- 受入は`quarantine/`へ、staging経由で原子的に確定する。宣言したhash・sizeと実測が違えば失敗し、stagingを後始末する。scannerの`no_findings`だけを`approved`にし、`manual_review`は人の承認が無いまま通さないため`rejected`にする。
+- `approved`の昇格は`approved/`へのrenameで行い、既存の移動先は上書きしない。runtimeの`resolve_approved`は`approved/`以外・未承認・link/junction・改ざんを拒否する。
+- 試験は`tests/test_artifact_intake.py`（25件）。symlinkのsource試験はWindowsの権限が無いためskipする。昇格と解決のdirectory試験はjunctionで実行する。
+- scanner結果からの自動承認、既存resolverへの配線、人の承認手順、プロセス間のlockは未実装。[設計](design/issue-271-intake-manifest.md)。
+
 ## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
 
 - `tests/test_fail_safe_runtime_invariant.py`が、start/rearm・観測・heartbeat・target変更・古いepoch/sequence/session・重複command・期限切れ・押下の保持と解放を含む操作列を`random.Random(seed)`で生成し、各操作の後に不変条件を検査する。
