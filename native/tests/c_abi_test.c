@@ -67,6 +67,15 @@ int main(void) {
         return 7;
     }
     fprintf(stderr, "C ABI stage: frame preprocessing passed\n");
+#if defined(_WIN32)
+    /* 開いていないsession handleは参照せずに拒否する(Issue #652)。 */
+    wgc_session = (kadoka_wgc_session*)&wgc_supported;
+    if (kadoka_wgc_next_frame(wgc_session, 0u, &wgc_frame) != KADOKA_RUNTIME_STATUS_INVALID_ARGUMENT ||
+        kadoka_wgc_close(&wgc_session) != KADOKA_RUNTIME_STATUS_INVALID_ARGUMENT || wgc_session == 0) {
+        (void)kadoka_runtime_shutdown(&runtime);
+        return 8;
+    }
+#endif
     if (kadoka_runtime_shutdown(&runtime) != KADOKA_RUNTIME_STATUS_OK || runtime != 0) {
         return 5;
     }

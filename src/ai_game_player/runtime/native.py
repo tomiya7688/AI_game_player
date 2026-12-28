@@ -421,7 +421,7 @@ class NativeRuntime:
 
     # {
     #   責務: [_capture_wgc_frame: frame leaseからmetadataとcaller-owned BGRA pixelを取得する]
-    #   処理: [任意のbyte予算をallocation/copy前に検査し、拒否時もframe leaseを解放する]
+    #   処理: [lock内でsessionが開いていることを確かめ、任意のbyte予算をallocation/copy前に検査し、拒否時もframe leaseを解放する]
     #   引数: [session: window capture session, timeout_ms: WGC frame arrivalを待つ上限ミリ秒,
     #     max_frame_bytes: 指定時は画素allocation/copy前に拒否するbyte上限。既定Noneは従来契約]
     #   戻り値: [ScreenFrame: tightly packed BGRA pixelとQPC由来timestampを持つframe]
@@ -441,6 +441,9 @@ class NativeRuntime:
         with self._lock:
             if not self.is_healthy():
                 raise NativeRuntimeError("wgc_next_frame (closed/unhealthy)", NativeStatus.INVALID_ARGUMENT)
+            # lock待ちの間に別threadがcloseした場合は、NULLのsessionをnativeへ渡さない。
+            if not session.value:
+                raise NativeRuntimeError("wgc_capture (closed session)", NativeStatus.INVALID_ARGUMENT)
             frame = ctypes.c_void_p()
             status = int(next_frame(session, timeout_ms, ctypes.byref(frame)))
             _check("wgc_next_frame", status)
@@ -754,6 +757,8 @@ class NativeWgcWindow:
 
     # {
     #   責務: [close: WGC sessionとframe poolを終了し、native session handleを解放する]
+    #   処理: [Runtimeのlock内で再検査し、並行する二重closeを1回の解放にする]
+    #   引数: []
     #   戻り値: []
     #   エラー: [Native Runtimeがsession資源を解放できない場合: close failureを送出]
     # }
@@ -764,6 +769,8 @@ class NativeWgcWindow:
         if close_session is None:
             raise NativeRuntimeError("wgc_close (unsupported capability)", NativeStatus.NOT_IMPLEMENTED)
         with self._runtime._lock:
+            if not self._session.value:
+                return
             status = int(close_session(ctypes.byref(self._session)))
             _check("wgc_close", status)
             if self._session.value:
