@@ -1,3 +1,9 @@
+## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
+
+- `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
+- log・traceのredaction（構造化値、自由文、logging filter）と、endpoint URLの検査（平文HTTPはloopbackのIPリテラルだけ、remoteはHTTPS必須、userinfo・特殊address・曖昧な数値表記は拒否）を追加した。
+- 試験はネットワークを使わない（17件）。HTTPサーバー・クライアントへの配線、token受け渡し、manifest schemaの項目追加は未実装。[設計](design/issue-238-transport-security.md)。
+
 ## 2026-12-28 安全機能のLOCKED/GUARDED/OPTIONAL分類と版つきPolicy契約を追加（Issue #518）
 
 - `safety_tier.SAFETY_TIER_TABLE`が、既存の拒否code・検査名・設定項目を18項目へ分類する（LOCKED 9、GUARDED 7、OPTIONAL 2）。各項目は無効化権限、許す操作、必須条件、根拠を持つ。表と実装の食い違いは試験で検出する。
