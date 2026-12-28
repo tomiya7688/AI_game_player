@@ -163,6 +163,42 @@ class SessionAuthTest(unittest.TestCase):
         self.assert_rejected(duplicated, "malformed_credentials")
 
     # {
+    #   "責務": "重複と空のtokenはtokenの状態を見る前のヘッダ段階で拒否することを確かめる",
+    #   "処理": ["未発行の状態で送り、理由がmalformed_credentialsになることを調べる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_duplicate_and_empty_rejected_at_header_stage(self) -> None:
+        for headers in (
+            {"Authorization": "Bearer a", "authorization": "Bearer a"},
+            {"Authorization": "Bearer a, Bearer a"},
+            {"Authorization": "Bearer a,b"},
+            {"Authorization": "Bearer "},
+            {"Authorization": "Bearer"},
+            {"Authorization": ""},
+        ):
+            with self.subTest(headers=headers):
+                self.assert_rejected(headers, "malformed_credentials")
+
+    # {
+    #   "責務": "照合中にrotationと取り消しが割り込めないことを確かめる",
+    #   "処理": ["比較の時点で状態のlockが保持されていることを調べる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_comparison_is_serialized_with_rotation(self) -> None:
+        value = self.manager.issue().reveal()
+        locked: list[bool] = []
+
+        def compare(left: bytes, right: bytes) -> bool:
+            locked.append(self.manager._lock.locked())
+            return left == right
+
+        with mock.patch("hmac.compare_digest", side_effect=compare):
+            self.manager.authenticate(bearer(value))
+        self.assertEqual(locked, [True])
+
+    # {
     #   "責務": "寿命とrotationと取り消しを確かめる",
     #   "処理": ["時計を進める", "rotation後の旧tokenを拒否する", "revoke後を拒否する"],
     #   "引数": {},
@@ -332,6 +368,34 @@ class RedactionTest(unittest.TestCase):
                 self.assertNotIn(value, redact_text(text))
         self.assertNotIn(value, redact_text(f"raw {value} end", secrets=(value,)))
         self.assertEqual(redact_text("max_tokens=10"), "max_tokens=10")
+
+    # {
+    #   "責務": "未知の認証方式でもAuthorizationの値全体が残らないことを確かめる",
+    #   "処理": ["引用符・複数の値・折り返し・名前と値の組を調べる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_unknown_auth_scheme_is_fully_redacted(self) -> None:
+        value = self.make_value()
+        for text in (
+            f"Authorization: Custom {value}",
+            f'Authorization: Custom "{value}"',
+            f'Authorization: Digest username="a", response="{value}"',
+            f"Proxy-Authorization: Custom a {value}",
+            f"{{'Authorization': 'Custom {value}'}}",
+            f"Authorization: Custom\r\n  {value}",
+            f"Cookie: a='1'; b={value}",
+        ):
+            with self.subTest(text=text[:30]):
+                self.assertNotIn(value, redact_text(text))
+        for pairs in (
+            [("Authorization", f"Custom {value}")],
+            (["x-api-key", value],),
+            [(b"authorization", f"Custom {value}".encode())],
+        ):
+            with self.subTest(pairs=type(pairs).__name__):
+                self.assertNotIn(value, repr(redact_value(pairs)))
+        self.assertIn("next line", redact_text("Authorization: x\nnext line"))
 
     # {
     #   "責務": "構造化値を複製して置き換えることを確かめる",

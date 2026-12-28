@@ -113,6 +113,7 @@
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-226-remote-consent.md`](../doc/design/issue-226-remote-consent.md) | Issue 226 外部送信の同意をruntimeで強制する | OllamaProvider は、endpointを端末外へ変えると、同意の確認なしに画面の文字列・候補・履歴・知識の抜粋を送っていました。 | - | - |
 | [`doc/design/issue-238-transport-security.md`](../doc/design/issue-238-transport-security.md) | Issue 238 Provider APIのtransport security（session認証・redaction・HTTPS検査） | localhostのHTTPだけでは、同じPCの別processが推論サービスを呼べます。 | #174。関連: #123、#175、#806。 | 2026-12-28 |
+| [`doc/design/issue-266-runtime-invariant.md`](../doc/design/issue-266-runtime-invariant.md) | 設計: Runtime不変条件のProperty-based試験（Issue 266） | 順序依存の不具合は単一fixtureでは見つけにくい。 | - | - |
 | [`doc/design/issue-267-dependency-audit.md`](../doc/design/issue-267-dependency-audit.md) | Issue 267 設計: Dependency Audit / SBOM（最初のスライス: 依存インベントリ） | 多言語・runtime・model の依存が増えると手作業の追跡では漏れが出る。 | - | - |
 | [`doc/design/issue-380-native-preprocess.md`](../doc/design/issue-380-native-preprocess.md) | Issue 380 Native Frame Preprocess Runtime Selection（通常Sessionでのbackend選択とfallback） | 通常のObservation生成経路（LiveObservationService）が、FAST_CVのNative前処理を選べるようにします。 | #380 | 2026-12-25 |
 | [`doc/design/issue-381-legacy-loop.md`](../doc/design/issue-381-legacy-loop.md) | Issue 381 旧Tk loop互換経路の削除と実行状態機械の一本化 | Issueが挙げた旧loopの3メソッドは、32（コミット6b3d4d7）で削除済みでした。 | #381 | 2026-12-25 |
@@ -129,6 +130,7 @@
 | [`doc/design/issue-426-aggressiveness.md`](../doc/design/issue-426-aggressiveness.md) | Issue 426 Adaptation Aggressiveness（適応の積極度） | aは0..1の正規化値とする。 | - | - |
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
+| [`doc/design/issue-438-deferred-stop.md`](../doc/design/issue-438-deferred-stop.md) | Issue 438 Deferred Stop Policy（区切り・条件つき停止の判定） | StopIntentの生成時に、型・非負の整数・空でないID・modeごとの必須ID（AFTER_CURRENT_ACTIONはaction_id、AT_SAFE_BOUNDARYはboundary… | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-447-inference-task-v2.md`](../doc/design/issue-447-inference-task-v2.md) | Issue 447 標準Multimodal Task v2の全体像とv1互換の変換 | 利用者の操作はありません。 | #447。子: #522、#523、#524（本書の変換と偽Providerの契約試験）。 | 2026-12-28 |
 | [`doc/design/issue-448-resource-ref.md`](../doc/design/issue-448-resource-ref.md) | Issue 448 ResourceRefのschemaとLocal Handle（最初のスライス） | 利用者の操作はありません。 | #448。関連: #570（本スライス）、#571（Frame・共有buffer）、#572（Remote upload）。 | 2026-12-28 |

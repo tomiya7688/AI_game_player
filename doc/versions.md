@@ -2,8 +2,19 @@
 
 - `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
 - log・traceのredaction（構造化値、自由文、logging filter）と、endpoint URLの検査（平文HTTPはloopbackのIPリテラルだけ、remoteはHTTPS必須、userinfo・特殊address・曖昧な数値表記は拒否）を追加した。
-- 試験はネットワークを使わない（17件）。HTTPサーバー・クライアントへの配線、token受け渡し、manifest schemaの項目追加は未実装。[設計](design/issue-238-transport-security.md)。
+- 試験はネットワークを使わない（20件）。HTTPサーバー・クライアントへの配線、token受け渡し、manifest schemaの項目追加は未実装。[設計](design/issue-238-transport-security.md)。
 
+## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
+
+- `tests/test_fail_safe_runtime_invariant.py`が、start/rearm・観測・heartbeat・target変更・古いepoch/sequence/session・重複command・期限切れ・押下の保持と解放を含む操作列を`random.Random(seed)`で生成し、各操作の後に不変条件を検査する。
+- 検査する不変条件は、停止後の許可禁止、古い・重複・別対象・別sessionのcommand拒否、期限切れ拒否、停止時の解放、明示rearm以外での有効化禁止。根拠と違反名は[設計](design/issue-266-runtime-invariant.md)にある。
+- 違反時はseed・違反名・最小化した操作列を報告する。`FAIL_SAFE_PROPERTY_SAVE_DIR`で最小化列をJSONとして保存でき、`FAIL_SAFE_PROPERTY_SEED`と`FAIL_SAFE_PROPERTY_CASES`で再現・case数を変えられる。
+- 実OSへの入力は発生させない（解放関数はfake、時計はfake）。外部パッケージは追加していない。
+- 試験の自己検証として、停止後も許可する不具合を注入すると`no_input_when_not_active`が検出されることを確かめる。
+- 既定は40 seed（各45操作）。seed 1000〜1299（300 seed、各45操作）の追加確認を行い、違反は出なかった。実装は変更していない。
+- レビュー指摘を反映した。再開の例外を握りつぶさず違反として報告し、到達性の集計は違反がない列だけで検査する。網羅範囲と対象外を設計に明記した。
+- CodeRabbitの指摘を反映した。延長の期限検査・保持の記録・先行条件を満たした対象変更の復旧を検査し、4つの注入不具合（期限検査の削除、保持の無効化、対象変更の別code拒否、停止後の許可）が検出されることを試験にした。違反報告に操作番号を追加した。固定seedで到達性を確かめる。
+- crash/recovery、artifact/job lifecycle、CI（Deep CIのcase数増加）への接続は未実施。[設計](design/issue-266-runtime-invariant.md)の未決事項を参照。
 ## 2026-12-28 安全機能のLOCKED/GUARDED/OPTIONAL分類と版つきPolicy契約を追加（Issue #518）
 
 - `safety_tier.SAFETY_TIER_TABLE`が、既存の拒否code・検査名・設定項目を18項目へ分類する（LOCKED 9、GUARDED 7、OPTIONAL 2）。各項目は無効化権限、許す操作、必須条件、根拠を持つ。表と実装の食い違いは試験で検出する。
@@ -952,3 +963,7 @@ Key acceptance:
 
 - `inference_resource.ResourceDescriptor`（kind・大きさ・SHA256・期限・扱い区分・ROI座標を上限つきで検査）と、メモリ上の`local_handle_store.LocalHandleStore`（件数と総量の上限、失効、解放、hash照合）を追加した。#522の`ResourceRef`とwire形式は変えていない。
 - `remote_data_classes`はIMAGEを`raw_frame`、IMAGE_ROIを`cropped_image`へ対応させ、ほかは拒否する。Remote upload・Frame共有・実行経路への配線は未実装（#571・#572）。[設計](design/issue-448-resource-ref.md)
+
+## 2026-12-28 Deferred Stop Policyの純粋な判定を追加（Issue #438）
+
+- 版つき`StopIntent`（5種のmode・期限・fallback・発信元）と、境界イベントを受けて停止すべきかを返す純粋な`deferred_stop_policy.decide_stop`を追加した。Emergency・致命的な安全停止は最優先で即時停止し、友達の発言と発信元不明はREJECTで停止しない。期限は等号を含めて超過すると、fallbackに従う（STOP_NOWは停止、ASK_USERは停止せず確認待ち、KEEP_WAITING_BOUNDEDは延長期限まで継続）。実行経路（GameSessionController・run_control）へは接続していない。cancel/replace、profile既定値、boundaryとOutcomeの解決、配線、ASK_USERの確認UIは残件。[設計](design/issue-438-deferred-stop.md)

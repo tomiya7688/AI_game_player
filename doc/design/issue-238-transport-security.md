@@ -39,6 +39,8 @@ localhostのHTTPだけでは、同じPCの別processが推論サービスを呼�
 - 取り消し（`revoke`）の後と、発行前は、すべて拒否します。
 - 照合は、両方のSHA-256同士を`hmac.compare_digest`で比べます。
 - `Authorization`ヘッダは1個だけで、形は`Bearer <token>`だけです。schemeの大小文字は区別しません。
+- 重複（大小文字違いの名前を含みます）、`,`で結合した値、空のtokenは、tokenの状態を見る前のヘッダ段階で`malformed_credentials`にします。
+- 照合と寿命の判定はlockの中で行い、rotationと取り消しに直列化します。
 - `SessionToken`の`repr`と`str`は値を出しません。pickleと複製はできません。値は`reveal()`だけで取り出します。
 
 ```mermaid
@@ -59,12 +61,15 @@ flowchart LR
 - ファイル・manifest・trace・replayへは書きません。
 - serviceはloopback（`127.0.0.1`か`::1`）だけへbindします。
 
+HTTP層（#239）は、重複した`Authorization`を1個に選んだり捨てたりせず、すべて`authenticate`へ渡すか、同じ401で拒否します。
+
 ## redaction
 
 | 対象 | 置き換え |
 |---|---|
 | 発行中のtokenなど、呼び出し側が渡す既知の値 | `***` |
-| `Authorization`・`Cookie`の行 | 行末か引用符まで`***` |
+| `Authorization`・`Cookie`の名前と`:`か`=`の後 | 方式や引用符を解釈せず、行末と字下げした折り返し行まで`***` |
+| 名前と値の2要素の組（`items()`の結果） | 名前が秘密らしければ値全体を`***` |
 | 自由文中の`Bearer`・`Basic`の後の値 | schemeを残して`***` |
 | URLのuserinfo | `***@` |
 | `token=`・`api_key:`などの代入の値（空白まで） | `***` |

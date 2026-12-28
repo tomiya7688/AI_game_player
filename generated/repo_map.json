@@ -38720,6 +38720,743 @@
         {
           "kind": "from",
           "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.deferred_stop_policy",
+      "path": "src/ai_game_player/deferred_stop_policy.py",
+      "source_location": {
+        "end_line": 648,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopMode",
+          "parameters": [],
+          "qualified_name": "StopMode",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 31,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FallbackPolicy",
+          "parameters": [],
+          "qualified_name": "FallbackPolicy",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 45,
+            "start_line": 42
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopSource",
+          "parameters": [],
+          "qualified_name": "StopSource",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 61,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "BoundaryKind",
+          "parameters": [],
+          "qualified_name": "BoundaryKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 81,
+            "start_line": 74
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopDecision",
+          "parameters": [],
+          "qualified_name": "StopDecision",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 93
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopIntentState",
+          "parameters": [],
+          "qualified_name": "StopIntentState",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 122,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopIntentError",
+          "parameters": [],
+          "qualified_name": "StopIntentError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 130,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_text",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_text",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 142,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_optional_text",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_optional_text",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 154,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_require_non_negative_int",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_require_non_negative_int",
+          "return_annotation": "None",
+          "signature": "(name: str, value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 166,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_enum_or_none",
+          "parameters": [
+            {
+              "annotation": "type[Enum]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "enum_type"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_enum_or_none",
+          "return_annotation": "Enum | None",
+          "signature": "(enum_type: type[Enum], value: object) -> Enum | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 183,
+            "start_line": 175
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "StopProvenance",
+          "parameters": [],
+          "qualified_name": "StopProvenance",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 208,
+            "start_line": 194
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopProvenance.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 208,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "StopIntent",
+          "parameters": [],
+          "qualified_name": "StopIntent",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 304,
+            "start_line": 227
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopIntent.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 279,
+            "start_line": 250
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_check_fallback_deadlines",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopIntent._check_fallback_deadlines",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 304,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "BoundaryEvent",
+          "parameters": [],
+          "qualified_name": "BoundaryEvent",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 363,
+            "start_line": 331
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "BoundaryEvent.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 363,
+            "start_line": 350
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "IntentVerdict",
+          "parameters": [],
+          "qualified_name": "IntentVerdict",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 375,
+            "start_line": 371
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "StopPolicyResult",
+          "parameters": [],
+          "qualified_name": "StopPolicyResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 386,
+            "start_line": 383
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_stop_intent",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "raw"
+            }
+          ],
+          "qualified_name": "parse_stop_intent",
+          "return_annotation": "StopIntent",
+          "signature": "(raw: Mapping[str, object]) -> StopIntent",
+          "source_location": {
+            "column": 0,
+            "end_line": 427,
+            "start_line": 396
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_optional_str",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_optional_str",
+          "return_annotation": "str | None",
+          "signature": "(value: object) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 437,
+            "start_line": 436
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_match_boundary",
+          "parameters": [
+            {
+              "annotation": "StopIntent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "intent"
+            },
+            {
+              "annotation": "BoundaryEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            }
+          ],
+          "qualified_name": "_match_boundary",
+          "return_annotation": "bool",
+          "signature": "(intent: StopIntent, event: BoundaryEvent) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 472,
+            "start_line": 446
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_verdict",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "intent_id"
+            },
+            {
+              "annotation": "StopDecision",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "decision"
+            },
+            {
+              "annotation": "StopIntentState",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_verdict",
+          "return_annotation": "IntentVerdict",
+          "signature": "(intent_id: str, decision: StopDecision, state: StopIntentState, reason: str) -> IntentVerdict",
+          "source_location": {
+            "column": 0,
+            "end_line": 486,
+            "start_line": 481
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_judge_intent",
+          "parameters": [
+            {
+              "annotation": "StopIntent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "intent"
+            },
+            {
+              "annotation": "BoundaryEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            }
+          ],
+          "qualified_name": "_judge_intent",
+          "return_annotation": "IntentVerdict",
+          "signature": "(intent: StopIntent, event: BoundaryEvent) -> IntentVerdict",
+          "source_location": {
+            "column": 0,
+            "end_line": 569,
+            "start_line": 501
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_judge_after_deadline",
+          "parameters": [
+            {
+              "annotation": "StopIntent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "intent"
+            },
+            {
+              "annotation": "BoundaryEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            }
+          ],
+          "qualified_name": "_judge_after_deadline",
+          "return_annotation": "IntentVerdict | None",
+          "signature": "(intent: StopIntent, event: BoundaryEvent) -> IntentVerdict | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 604,
+            "start_line": 582
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "decide_stop",
+          "parameters": [
+            {
+              "annotation": "Sequence[StopIntent]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "intents"
+            },
+            {
+              "annotation": "BoundaryEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            }
+          ],
+          "qualified_name": "decide_stop",
+          "return_annotation": "StopPolicyResult",
+          "signature": "(intents: Sequence[StopIntent], event: BoundaryEvent) -> StopPolicyResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 648,
+            "start_line": 620
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
           "line": 3,
           "local_dependencies": [],
           "module": "collections.abc",
@@ -124993,7 +125730,7 @@
       "module": "ai_game_player.provider_transport_security",
       "path": "src/ai_game_player/provider_transport_security.py",
       "source_location": {
-        "end_line": 489,
+        "end_line": 498,
         "start_line": 1
       },
       "symbols": [
@@ -125559,7 +126296,7 @@
           "signature": "(value: object, secrets: Iterable[str] = …, _seen: frozenset[int] = …) -> object",
           "source_location": {
             "column": 0,
-            "end_line": 356,
+            "end_line": 365,
             "start_line": 334
           }
         },
@@ -125581,8 +126318,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 404,
-            "start_line": 363
+            "end_line": 413,
+            "start_line": 372
           }
         },
         {
@@ -125610,8 +126347,8 @@
           "signature": "(self, secrets: Callable[[], Iterable[str]] = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 372,
-            "start_line": 370
+            "end_line": 381,
+            "start_line": 379
           }
         },
         {
@@ -125639,8 +126376,8 @@
           "signature": "(self, record: logging.LogRecord) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 404,
-            "start_line": 380
+            "end_line": 413,
+            "start_line": 389
           }
         },
         {
@@ -125661,8 +126398,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 420,
-            "start_line": 411
+            "end_line": 429,
+            "start_line": 420
           }
         },
         {
@@ -125690,8 +126427,8 @@
           "signature": "(self, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 420,
-            "start_line": 418
+            "end_line": 429,
+            "start_line": 427
           }
         },
         {
@@ -125719,8 +126456,8 @@
           "signature": "(url: object, kind: DeploymentKind) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 462,
-            "start_line": 429
+            "end_line": 471,
+            "start_line": 438
           }
         },
         {
@@ -125742,8 +126479,8 @@
           "signature": "(host: str) -> tuple[bool, bool]",
           "source_location": {
             "column": 0,
-            "end_line": 489,
-            "start_line": 471
+            "end_line": 498,
+            "start_line": 480
           }
         }
       ]
@@ -237516,6 +238253,693 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.deferred_stop_policy"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 1,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.deferred_stop_policy"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": "policy",
+              "name": "deferred_stop_policy"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_deferred_stop_policy",
+      "path": "tests/test_deferred_stop_policy.py",
+      "source_location": {
+        "end_line": 540,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_intent",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_intent",
+          "return_annotation": "policy.StopIntent",
+          "signature": "(**overrides: object) -> policy.StopIntent",
+          "source_location": {
+            "column": 0,
+            "end_line": 45,
+            "start_line": 29
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_event",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_event",
+          "return_annotation": "policy.BoundaryEvent",
+          "signature": "(**overrides: object) -> policy.BoundaryEvent",
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StopIntentConstructionTest",
+          "parameters": [],
+          "qualified_name": "StopIntentConstructionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 170,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_five_modes_are_representable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopIntentConstructionTest.test_five_modes_are_representable",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 108,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_required_binding_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopIntentConstructionTest.test_missing_required_binding_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 127,
+            "start_line": 117
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_values_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopIntentConstructionTest.test_invalid_values_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 136
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_keeps_unknown_mode_and_source_as_none",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StopIntentConstructionTest.test_parse_keeps_unknown_mode_and_source_as_none",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 170,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DecideStopTest",
+          "parameters": [],
+          "qualified_name": "DecideStopTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 536,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_now_stops_on_next_tick",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_now_stops_on_next_tick",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 187,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_after_current_action_binds_to_action",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_after_current_action_binds_to_action",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 205,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_at_safe_boundary_matches_boundary_type",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_at_safe_boundary_matches_boundary_type",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 228,
+            "start_line": 213
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_after_current_task_accepts_all_terminal_kinds",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_after_current_task_accepts_all_terminal_kinds",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 251,
+            "start_line": 236
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_after_condition_matches_condition_id",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_after_condition_matches_condition_id",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 274,
+            "start_line": 259
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_is_inclusive",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_deadline_is_inclusive",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 290,
+            "start_line": 282
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_stop_and_ask_user_are_distinct",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_deadline_stop_and_ask_user_are_distinct",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 318,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ask_user_waits_before_deadline",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_ask_user_waits_before_deadline",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 334,
+            "start_line": 326
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_keep_waiting_continues_until_extension",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_keep_waiting_continues_until_extension",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 360,
+            "start_line": 342
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_keep_waiting_requires_bounded_extension",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_keep_waiting_requires_bounded_extension",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 382,
+            "start_line": 369
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_now_ignores_deadline_fallback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_now_ignores_deadline_fallback",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 393,
+            "start_line": 390
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_emergency_overrides_pending_and_rejected_intents",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_emergency_overrides_pending_and_rejected_intents",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 410,
+            "start_line": 401
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fatal_safety_stop_is_immediate",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_fatal_safety_stop_is_immediate",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 423,
+            "start_line": 418
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_friend_and_unknown_source_do_not_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_friend_and_unknown_source_do_not_stop",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 441,
+            "start_line": 431
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_player_accepted_suggestion_is_honored",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_player_accepted_suggestion_is_honored",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 459,
+            "start_line": 449
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_mode_stops_now",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_unknown_mode_stops_now",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 479,
+            "start_line": 467
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stale_session_or_generation_is_discarded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_stale_session_or_generation_is_discarded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 497,
+            "start_line": 487
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_any_stop_intent_stops_the_run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_any_stop_intent_stops_the_run",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 513,
+            "start_line": 505
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_empty_intents_continue",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_empty_intents_continue",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 522,
+            "start_line": 521
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_decision_is_deterministic",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DecideStopTest.test_decision_is_deterministic",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 536,
+            "start_line": 530
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.deferred_trace_append"
       ],
       "imports": [
@@ -266666,6 +268090,1271 @@
             "column": 4,
             "end_line": 481,
             "start_line": 448
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.fail_safe_runtime"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "contextlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "Counter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Iterator"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.fail_safe_runtime"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": "fsr",
+              "name": "fail_safe_runtime"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.fail_safe_runtime"
+          ],
+          "module": "ai_game_player.fail_safe_runtime",
+          "names": [
+            {
+              "alias": null,
+              "name": "FailSafeCommand"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeConfig"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeDecision"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeRuntime"
+            },
+            {
+              "alias": null,
+              "name": "FailSafeState"
+            },
+            {
+              "alias": null,
+              "name": "InputLedger"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_fail_safe_runtime_invariant",
+      "path": "tests/test_fail_safe_runtime_invariant.py",
+      "source_location": {
+        "end_line": 776,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "AssertionError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Violation",
+          "parameters": [],
+          "qualified_name": "_Violation",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 70,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "_Violation.__init__",
+          "return_annotation": "None",
+          "signature": "(self, name: str, message: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 70,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_FakeClock",
+          "parameters": [],
+          "qualified_name": "_FakeClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 100,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "start"
+            }
+          ],
+          "qualified_name": "_FakeClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self, start: float = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 82,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_FakeClock.__call__",
+          "return_annotation": "float",
+          "signature": "(self) -> float",
+          "source_location": {
+            "column": 4,
+            "end_line": 91,
+            "start_line": 90
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "advance",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seconds"
+            }
+          ],
+          "qualified_name": "_FakeClock.advance",
+          "return_annotation": "None",
+          "signature": "(self, seconds: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 100,
+            "start_line": 99
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "generate_sequence",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "length"
+            }
+          ],
+          "qualified_name": "generate_sequence",
+          "return_annotation": "list[dict[str, object]]",
+          "signature": "(seed: int, length: int = …) -> list[dict[str, object]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 133,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Harness",
+          "parameters": [],
+          "qualified_name": "_Harness",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 490,
+            "start_line": 143
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "root"
+            }
+          ],
+          "qualified_name": "_Harness.__init__",
+          "return_annotation": "None",
+          "signature": "(self, root: Path) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_release_callback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Harness._release_callback",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 179,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_held",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Harness._held",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 189,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_require",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "condition"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "_Harness._require",
+          "return_annotation": "None",
+          "signature": "(self, condition: bool, name: str, message: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 199,
+            "start_line": 197
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_sync_epoch",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Harness._sync_epoch",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 212,
+            "start_line": 207
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_lease_expired_now",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Harness._lease_expired_now",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 226,
+            "start_line": 220
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "apply",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "op"
+            }
+          ],
+          "qualified_name": "_Harness.apply",
+          "return_annotation": "None",
+          "signature": "(self, op: dict[str, object]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 234
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_rearm",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target_index"
+            }
+          ],
+          "qualified_name": "_Harness._rearm",
+          "return_annotation": "None",
+          "signature": "(self, target_index: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 309,
+            "start_line": 302
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_command",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "op"
+            }
+          ],
+          "qualified_name": "_Harness._command",
+          "return_annotation": "None",
+          "signature": "(self, op: dict[str, object]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 337,
+            "start_line": 317
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_preceded_by_checks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FailSafeCommand",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "FailSafeState",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state_before"
+            }
+          ],
+          "qualified_name": "_Harness._preceded_by_checks",
+          "return_annotation": "bool",
+          "signature": "(self, command: FailSafeCommand, now: float, state_before: FailSafeState) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 361,
+            "start_line": 345
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_check",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FailSafeCommand",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            }
+          ],
+          "qualified_name": "_Harness._check",
+          "return_annotation": "None",
+          "signature": "(self, command: FailSafeCommand) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 445,
+            "start_line": 369
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_check_transition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "FailSafeState",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state_before"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "calls_before"
+            }
+          ],
+          "qualified_name": "_Harness._check_transition",
+          "return_annotation": "None",
+          "signature": "(self, name: str, state_before: FailSafeState, calls_before: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 473,
+            "start_line": 453
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "finish",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Harness.finish",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 490,
+            "start_line": 481
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "contextlib.contextmanager"
+          ],
+          "kind": "function",
+          "name": "_fake_os_inputs",
+          "parameters": [],
+          "qualified_name": "_fake_os_inputs",
+          "return_annotation": "Iterator[None]",
+          "signature": "() -> Iterator[None]",
+          "source_location": {
+            "column": 0,
+            "end_line": 507,
+            "start_line": 500
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run_sequence",
+          "parameters": [
+            {
+              "annotation": "list[dict[str, object]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ops"
+            },
+            {
+              "annotation": "Counter[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "stats"
+            }
+          ],
+          "qualified_name": "run_sequence",
+          "return_annotation": "tuple[str, str] | None",
+          "signature": "(ops: list[dict[str, object]], stats: Counter[str] | None = …) -> tuple[str, str] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 538,
+            "start_line": 516
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "minimize_sequence",
+          "parameters": [
+            {
+              "annotation": "list[dict[str, object]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ops"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "minimize_sequence",
+          "return_annotation": "list[dict[str, object]]",
+          "signature": "(ops: list[dict[str, object]], name: str) -> list[dict[str, object]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 565,
+            "start_line": 547
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FailSafeRuntimeInvariantTest",
+          "parameters": [],
+          "qualified_name": "FailSafeRuntimeInvariantTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 772,
+            "start_line": 575
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_generated_sequences_keep_runtime_invariants",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_generated_sequences_keep_runtime_invariants",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 598,
+            "start_line": 582
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_generated_sequences_reach_allow_and_each_rejection",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_generated_sequences_reach_allow_and_each_rejection",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 627,
+            "start_line": 606
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_seed_reproduces_the_same_sequence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_seed_reproduces_the_same_sequence",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 639,
+            "start_line": 635
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_assert_fault_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expected"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest._assert_fault_detected",
+          "return_annotation": "None",
+          "signature": "(self, expected: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 661,
+            "start_line": 647
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_allow_after_stop_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_allow_after_stop_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 685,
+            "start_line": 669
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "faulty",
+          "parameters": [
+            {
+              "annotation": "FailSafeRuntime",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FailSafeCommand",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_allow_after_stop_is_detected.faulty",
+          "return_annotation": "FailSafeDecision",
+          "signature": "(self: FailSafeRuntime, command: FailSafeCommand) -> FailSafeDecision",
+          "source_location": {
+            "column": 8,
+            "end_line": 682,
+            "start_line": 678
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_lease_expiry_check_removed_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_lease_expiry_check_removed_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 705,
+            "start_line": 693
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "no_expiry",
+          "parameters": [
+            {
+              "annotation": "FailSafeRuntime",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_lease_expiry_check_removed_is_detected.no_expiry",
+          "return_annotation": "bool",
+          "signature": "(self: FailSafeRuntime, now: float) -> bool",
+          "source_location": {
+            "column": 8,
+            "end_line": 702,
+            "start_line": 700
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_hold_not_recorded_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_hold_not_recorded_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 727,
+            "start_line": 713
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "no_op",
+          "parameters": [
+            {
+              "annotation": "InputLedger",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ttl_seconds"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_hold_not_recorded_is_detected.no_op",
+          "return_annotation": "None",
+          "signature": "(self: InputLedger, key: object, ttl_seconds: float) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 721,
+            "start_line": 720
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_target_change_without_recovery_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_target_change_without_recovery_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 755,
+            "start_line": 735
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "faulty",
+          "parameters": [
+            {
+              "annotation": "FailSafeRuntime",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FailSafeCommand",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_target_change_without_recovery_is_detected.faulty",
+          "return_annotation": "FailSafeDecision",
+          "signature": "(self: FailSafeRuntime, command: FailSafeCommand) -> FailSafeDecision",
+          "source_location": {
+            "column": 8,
+            "end_line": 752,
+            "start_line": 744
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_save",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest._save",
+          "return_annotation": "None",
+          "signature": "(self, name: str, seed: int, payload: dict[str, object]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 772,
+            "start_line": 763
           }
         }
       ]
@@ -351091,7 +353780,7 @@
       "module": "tests.test_provider_transport_security",
       "path": "tests/test_provider_transport_security.py",
       "source_location": {
-        "end_line": 527,
+        "end_line": 591,
         "start_line": 1
       },
       "symbols": [
@@ -351202,7 +353891,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 240,
+            "end_line": 276,
             "start_line": 82
           }
         },
@@ -351338,6 +354027,81 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_duplicate_and_empty_rejected_at_header_stage",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SessionAuthTest.test_duplicate_and_empty_rejected_at_header_stage",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 181,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_comparison_is_serialized_with_rotation",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SessionAuthTest.test_comparison_is_serialized_with_rotation",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 199,
+            "start_line": 189
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "compare",
+          "parameters": [
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "right"
+            }
+          ],
+          "qualified_name": "SessionAuthTest.test_comparison_is_serialized_with_rotation.compare",
+          "return_annotation": "bool",
+          "signature": "(left: bytes, right: bytes) -> bool",
+          "source_location": {
+            "column": 8,
+            "end_line": 195,
+            "start_line": 193
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_lifetime_rotation_and_revoke",
           "parameters": [
             {
@@ -351352,8 +354116,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 182,
-            "start_line": 171
+            "end_line": 218,
+            "start_line": 207
           }
         },
         {
@@ -351375,8 +354139,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 190
+            "end_line": 229,
+            "start_line": 226
           }
         },
         {
@@ -351398,8 +354162,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 204,
-            "start_line": 201
+            "end_line": 240,
+            "start_line": 237
           }
         },
         {
@@ -351421,8 +354185,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 212
+            "end_line": 262,
+            "start_line": 248
           }
         },
         {
@@ -351446,8 +354210,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 240,
-            "start_line": 235
+            "end_line": 276,
+            "start_line": 271
           }
         },
         {
@@ -351468,8 +354232,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 295,
-            "start_line": 247
+            "end_line": 331,
+            "start_line": 283
           }
         },
         {
@@ -351491,8 +354255,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 274,
-            "start_line": 254
+            "end_line": 310,
+            "start_line": 290
           }
         },
         {
@@ -351514,8 +354278,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 295,
-            "start_line": 282
+            "end_line": 331,
+            "start_line": 318
           }
         },
         {
@@ -351536,8 +354300,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 381,
-            "start_line": 302
+            "end_line": 445,
+            "start_line": 338
           }
         },
         {
@@ -351559,8 +354323,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 310,
-            "start_line": 309
+            "end_line": 346,
+            "start_line": 345
           }
         },
         {
@@ -351582,8 +354346,31 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 334,
-            "start_line": 318
+            "end_line": 370,
+            "start_line": 354
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_auth_scheme_is_fully_redacted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RedactionTest.test_unknown_auth_scheme_is_fully_redacted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 398,
+            "start_line": 378
           }
         },
         {
@@ -351605,8 +354392,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 356,
-            "start_line": 342
+            "end_line": 420,
+            "start_line": 406
           }
         },
         {
@@ -351628,8 +354415,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 381,
-            "start_line": 364
+            "end_line": 445,
+            "start_line": 428
           }
         },
         {
@@ -351650,8 +354437,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 523,
-            "start_line": 388
+            "end_line": 587,
+            "start_line": 452
           }
         },
         {
@@ -351673,8 +354460,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 419,
-            "start_line": 395
+            "end_line": 483,
+            "start_line": 459
           }
         },
         {
@@ -351696,8 +354483,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 474,
-            "start_line": 427
+            "end_line": 538,
+            "start_line": 491
           }
         },
         {
@@ -351719,8 +354506,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 496,
-            "start_line": 482
+            "end_line": 560,
+            "start_line": 546
           }
         },
         {
@@ -351742,8 +354529,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 523,
-            "start_line": 504
+            "end_line": 587,
+            "start_line": 568
           }
         }
       ]

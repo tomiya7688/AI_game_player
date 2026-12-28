@@ -34,9 +34,9 @@ MASK = "***"
 _BEARER_HEADER = re.compile(r"[Bb][Ee][Aa][Rr][Ee][Rr] ([A-Za-z0-9._~+/=-]{1,512})")
 _AUTH_SCHEME = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+")
 _URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/?#\s\"']*@")
-# Authorization・Cookieは未知のschemeや複数の値があるため、行末か引用符まで伏せる
+# Authorization・Cookieは方式や引用符を解釈せず、行の残りと折り返し行を丸ごと伏せる
 _HEADER_LINE = re.compile(
-    r"(?i)\b((?:authorization|cookie)[\"']?[ \t]*[:=][ \t]*[\"']?)[^\s\"'][^\r\n\"'}]*"
+    r"(?i)\b((?:authorization|cookie)[\"']?[ \t]*[:=])[^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*"
 )
 _ASSIGNMENT = re.compile(
     r"(?i)((?:api[_-]?key|password|secret|credential|token)"
@@ -285,16 +285,16 @@ class SessionTokenManager:
         match = _BEARER_HEADER.fullmatch(values[0])
         if match is None:
             return "malformed_credentials"
+        # 照合と寿命の判定はrotation・revokeと直列化する
         with self._lock:
-            token, expires_at = self._token, self._expires_at
-        if token is None:
-            return "no_session_token"
-        given = hashlib.sha256(match.group(1).encode("ascii")).digest()
-        expected = hashlib.sha256(token.reveal().encode("ascii")).digest()
-        if not hmac.compare_digest(given, expected):
-            return "token_mismatch"
-        if not self._clock() < expires_at:
-            return "token_expired"
+            if self._token is None:
+                return "no_session_token"
+            given = hashlib.sha256(match.group(1).encode("ascii")).digest()
+            expected = hashlib.sha256(self._token.reveal().encode("ascii")).digest()
+            if not hmac.compare_digest(given, expected):
+                return "token_mismatch"
+            if not self._clock() < self._expires_at:
+                return "token_expired"
         return None
 
 
@@ -327,7 +327,7 @@ def _is_sensitive_key(key: object) -> bool:
 
 # {
 #   "責務": "traceやlogへ出す構造化値の秘密を伏せた複製を作る（元の値は変えない）",
-#   "処理": ["秘密キーの値を丸ごと伏せる", "dict・list・tupleをたどる", "それ以外の型は文字列化して伏せる", "循環と深すぎる値は固定文字列にする"],
+#   "処理": ["秘密キーの値と、秘密の名前と値の組の値を丸ごと伏せる", "dict・list・tupleをたどる", "それ以外の型は文字列化して伏せる", "循環と深すぎる値は固定文字列にする"],
 #   "引数": {"value": "対象の値", "secrets": "既知の秘密の値", "_seen": "たどり中のcontainerのid"},
 #   "戻り値": {"value": "伏せた後の値"}
 # }
@@ -353,6 +353,15 @@ def redact_value(
             )
             for key, child in value.items()
         }
+    # ("Authorization", 値)のような名前と値の組は、値を丸ごと伏せる
+    if (
+        isinstance(value, (list, tuple))
+        and len(value) == 2
+        and isinstance(value[0], (str, bytes))
+        and _is_sensitive_key(value[0])
+        and not isinstance(value[1], (bool, type(None)))
+    ):
+        return [redact_value(value[0], known, seen), MASK]
     return [redact_value(child, known, seen) for child in value]
 
 
