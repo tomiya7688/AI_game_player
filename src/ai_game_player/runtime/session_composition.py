@@ -21,6 +21,7 @@ from ai_game_player.atomic_json import stage_json_write
 from ai_game_player.data_inventory import load_data_inventory
 from ai_game_player.evaluator import ActionEvaluator
 from ai_game_player.event_journal import EventJournal
+from ai_game_player.model_call_record import selection_facts
 from ai_game_player.fusion_context import ocr_method_key
 from ai_game_player.method_reliability import (
     MethodReliabilityProfile,
@@ -139,6 +140,30 @@ def _windows_migration_lock(lock_file: BinaryIO, lock_path: Path) -> Iterator[No
     finally:
         lock_file.seek(0)
         msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+# {
+#   "責務": "解決したProviderへ、呼び出し記録用の選択の事実を付ける（#627）",
+#   "処理": ["選んだManifestの宣言能力と代替理由の分類を付ける", "属性を持てないProviderは付けず、表示側で未確認にする"],
+#   "引数": {"provider": "解決したProvider", "resolution": "選択結果", "catalog": "登録"},
+#   "戻り値": []
+# }
+def _attach_model_call_selection(
+    provider: Any,
+    resolution: ProviderResolution,
+    catalog: DecisionProviderCatalog,
+) -> None:
+    facts = selection_facts(
+        resolution.requested,
+        resolution.manifest_id,
+        catalog.capabilities(resolution.manifest_id),
+        resolution.degraded,
+        resolution.reasons,
+    )
+    try:
+        provider.model_call_selection = facts
+    except AttributeError:
+        return
 
 
 # {
@@ -802,6 +827,7 @@ class RuntimeComposition:
             configuration.provider_name, configuration.model, configuration.endpoint
         )
         provider = resolution.provider
+        _attach_model_call_selection(provider, resolution, self.provider_catalog)
         session_id = uuid4().hex
         pipeline_arguments = {
             "evaluation_adapter": RuntimeEvaluationAdapter(

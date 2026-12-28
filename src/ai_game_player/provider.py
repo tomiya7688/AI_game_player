@@ -5,7 +5,26 @@ from urllib.request import Request, urlopen
 from ai_game_player.decision_context import DecisionContext
 from ai_game_player.models import ActionCandidate, ActionDecision, ScreenObservation
 from ai_game_player.no_allowed_candidates_error import NoAllowedCandidatesError
-from ai_game_player.remote_transmission import RemoteTransmissionGate, default_gate
+from ai_game_player.remote_transmission import (
+    RemoteTransmissionGate,
+    default_gate,
+    is_remote_endpoint,
+)
+
+
+# {
+#   "責務": "サービス応答が申告するモデル名を取り出す。申告がなければ推測しない（#627）",
+#   "処理": ["JSONの最上位のmodelが空でない文字列の時だけ返す"],
+#   "引数": {"body": "応答本文"},
+#   "戻り値": {"str | None": "申告されたモデル名"}
+# }
+def _served_model(body: bytes) -> str | None:
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        return None
+    model = payload.get("model") if isinstance(payload, dict) else None
+    return model if isinstance(model, str) and model else None
 
 
 # {
@@ -20,6 +39,21 @@ from ai_game_player.remote_transmission import RemoteTransmissionGate, default_g
 #   ]
 # }
 class RuleProvider:
+    # {
+    #   "責務": "呼び出し記録用の識別を返す。モデルを使わない規則であることを示す（#627）",
+    #   "処理": ["固定の辞書を返す"],
+    #   "引数": [],
+    #   "戻り値": {"dict": "Provider名・区分・入力形式・送信範囲"}
+    # }
+    def describe_model_call(self) -> dict[str, object]:
+        return {
+            "provider": "rule",
+            "uses_model": False,
+            "destination": "in_process",
+            "input_format": "structured_state",
+            "sent_scope": "送信なし",
+        }
+
     def assess_outcome(
         self, observation: ScreenObservation, previous: ScreenObservation | None = None
     ):
@@ -164,6 +198,24 @@ class OllamaProvider:
         self.endpoint = endpoint.rstrip("/")
         self.timeout = timeout
         self.gate = gate
+        # 直近の判断要求の送出・応答の証拠（#627）。呼び出し記録だけが読む
+        self.last_call_evidence: dict[str, object] | None = None
+
+    # {
+    #   "責務": "呼び出し記録用の静的な識別を返す。接続先URLは含めない（#627）",
+    #   "処理": ["接続先を端末内か外部かの区分にする", "送る情報の範囲を固定の文言で示す"],
+    #   "引数": [],
+    #   "戻り値": {"dict": "Provider名・設定モデル・区分・入力形式・送信範囲"}
+    # }
+    def describe_model_call(self) -> dict[str, object]:
+        return {
+            "provider": "ollama",
+            "uses_model": True,
+            "configured_model": self.model,
+            "destination": "remote" if is_remote_endpoint(self.endpoint) else "local",
+            "input_format": "structured_state_json",
+            "sent_scope": "画面由来の構造化情報・候補・目的（画像なし）",
+        }
 
     # {
     #   "責務": "送信直前に関門を通し、送ってよい内容だけを返す",
@@ -350,11 +402,16 @@ class OllamaProvider:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
+        self.last_call_evidence = {"responded": False, "served_model": None}
         try:
             with urlopen(request, timeout=self.timeout) as response:
                 response_body = response.read()
         except Exception as exc:
             raise RuntimeError(f"Ollamaへ判断を要求できません: {exc}") from exc
+        self.last_call_evidence = {
+            "responded": True,
+            "served_model": _served_model(response_body),
+        }
 
         # JSON構文や必須のresponse項目が壊れていても、通信障害と区別できるよう検証器向けの失敗値にする。
         try:

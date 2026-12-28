@@ -1,3 +1,10 @@
+## 2026-12-28 選んだモデルの設定と実際の呼び出しをSession Journalで区別する（Issue #627の最初の縦切り）
+
+- 判断Providerの呼び出し（`GamePlayerEngine.step`）を`model_call.started`/`model_call.finished`として記録する。対応可能・設定済み・今回選択・読込み確認・実際の呼び出しを別の事実にし、完了・失敗・時間切れ・保留と代替を残す。
+- 実際のモデル名はサービス応答の申告だけを使う。取得できない値は理由つきで「未確認」、ローカル規則のモデル欄は「対象外」にする。prompt・画像・判断理由・接続先URL・例外の文言は記録しない。
+- `python -m ai_game_player.model_call_view <session.sqlite3>`で読取り専用表示する。
+- 意味評価・GUI状態評価・OCRの接続、読込み確認とモデル版の取得、GUI画面、実モデルでの確認は未実施。[設計](design/issue-627-model-call-evidence.md)。
+
 ## 2026-12-28 同じFrameを再captureせずに共有する不変のFrame参照を追加（Issue #571の最初のスライス）
 
 - `frame_ref_adapter.FrameRefAdapter`が`SharedFrameProducer`のFrameを#448の`ResourceRef`として貸し出す。本体は複写せず、leaseの数・TTL・件数と総量の上限を持つ。解放後・失効・内容の不一致は拒否する。

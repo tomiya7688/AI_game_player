@@ -120,6 +120,18 @@ class DecisionProviderCatalog:
         self._entries[item.name] = item
 
     # {
+    #   "責務": "登録Manifestが宣言する能力を返す（#627の記録用）。",
+    #   "処理": ["Manifest IDが一致する登録を探す"],
+    #   "引数": {"manifest_id": "Manifest ID"},
+    #   "戻り値": {"frozenset": "宣言能力。未登録なら空"}
+    # }
+    def capabilities(self, manifest_id: str) -> frozenset[str]:
+        for item in self._entries.values():
+            if item.manifest.manifest_id == manifest_id:
+                return item.manifest.capabilities
+        return frozenset()
+
+    # {
     #   "責務": "Providerを無効化する。",
     #   "処理": ["登録を確認して無効の集合へ加える"],
     #   "引数": {"name": "登録名"},
