@@ -46,6 +46,12 @@ class _Response:
     def __exit__(self, *_args: object) -> None:
         return None
 
+    # {
+    #   "責務": "応答本文を返す。",
+    #   "処理": ["保持した本文を返す"],
+    #   "引数": [],
+    #   "戻り値": {"bytes": "応答本文"}
+    # }
     def read(self) -> bytes:
         return self.body
 
