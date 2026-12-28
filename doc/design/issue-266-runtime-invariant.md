@@ -49,6 +49,14 @@
 
 許可判定（`allowed=True`）は、上の検査をすべて通ったときだけ返すこととする。
 
+## 網羅範囲と対象外
+
+この試験は、上の不変条件の検査に限られる。仕様上の全項目を網羅したとは扱わない。
+
+- 網羅する: `check_command` の許可・拒否の判定（状態、epoch、sequence、target、session、観測、発行時刻、observation/lease期限）と、停止・有効化の遷移、台帳の押下の解放（release callback経由）。
+- 対象外（未検査）: 許可後の実入力の副作用（executor・windows_inputの送信）、台帳の書込失敗・保存失敗（`storage_failure`系）、外部watchdog（別プロセス）、heartbeat診断、複数threadの競合（arm/stopの交錯）、crash後の復元、Artifact/Job lifecycle、schema fuzz。
+- 再開の拒否（RuntimeError）は、単一threadの試験では起きない前提とし、握りつぶさず違反として報告する。
+
 ## 判定と報告
 
 - 各操作の後に、違反がないことを確認する。違反があれば、その操作番号と違反名を報告する。

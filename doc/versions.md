@@ -6,6 +6,7 @@
 - 実OSへの入力は発生させない（解放関数はfake、時計はfake）。外部パッケージは追加していない。
 - 試験の自己検証として、停止後も許可する不具合を注入すると`no_input_when_not_active`が検出されることを確かめる。
 - 既定は40 seed（各45操作）。seed 1000〜1299（300 seed、各45操作）の追加確認を行い、違反は出なかった。実装は変更していない。
+- レビュー指摘を反映した。再開の例外を握りつぶさず違反として報告し、到達性の集計は違反がない列だけで検査する。網羅範囲と対象外を設計に明記した。
 - crash/recovery、artifact/job lifecycle、CI（Deep CIのcase数増加）への接続は未実施。[設計](design/issue-266-runtime-invariant.md)の未決事項を参照。
 
 ## 2026-12-28 版つきFlowProfileのSchemaとSafety/Capability Validatorを追加（Issue #580の最初のスライス）

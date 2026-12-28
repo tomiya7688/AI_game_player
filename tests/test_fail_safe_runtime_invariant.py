@@ -254,17 +254,15 @@ class _Harness:
 
     # {
     #   "責務": "明示的な再開を行い、再開先の対象を記録する",
-    #   "処理": "対象を指定して再開する。停止中の再開拒否（RuntimeError）は想定内として扱い、epochが変わった時だけ対象を記録する",
+    #   "処理": "対象を指定して再開する。単一threadの試験では再開の拒否は起きないため、RuntimeErrorを握りつぶさず違反（unexpected_exception）として報告する。epochが変わった時だけ対象を記録する",
     #   "引数": "target_index: _TARGETSの番号",
     #   "戻り値": "なし"
     # }
     def _rearm(self, target_index: int) -> None:
         pid, handle = _TARGETS[target_index % len(_TARGETS)]
         epoch_before = self.runtime.epoch
-        try:
-            self.runtime.rearm(target_pid=pid, target_handle=handle)
-        except RuntimeError:
-            pass
+        # 理由: 停止との競合を避ける拒否（stopped before re-arm）は、単一threadの試験では起きない。例外を握りつぶすと原因の見落としになるため、そのまま伝える。
+        self.runtime.rearm(target_pid=pid, target_handle=handle)
         if self.runtime.epoch != epoch_before:
             self.target = (pid, handle)
             self.lease_touch = self.clock.now
@@ -532,7 +530,11 @@ class FailSafeRuntimeInvariantTest(unittest.TestCase):
         stats: Counter[str] = Counter()
         base = int(os.environ.get("FAIL_SAFE_PROPERTY_SEED", _BASE_SEED))
         for seed in range(base, base + _DEFAULT_CASES):
-            run_sequence(generate_sequence(seed), stats)
+            failure = run_sequence(generate_sequence(seed), stats)
+            # 理由: 違反で途中終了した列の集計は不完全なため、違反があれば到達性の判定より先に失敗させる。
+            self.assertIsNone(
+                failure, f"seed={seed} failed before coverage check: {failure}"
+            )
         for code in (
             "allowed",
             "runtime_not_active",
