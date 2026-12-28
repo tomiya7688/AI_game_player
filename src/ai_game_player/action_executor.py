@@ -18,7 +18,7 @@ from ai_game_player.safety_guard import (
     SafetyLog,
     TargetState,
     default_emergency_stop,
-    ensure_default_emergency_monitor,
+    ensure_default_emergency_monitor_for_input,
 )
 
 
@@ -111,6 +111,7 @@ class ActionExecutor:
         )
         self.automated_cursor_position_callback = automated_cursor_position_callback
         production_live = not dry_run and live_executor is None
+        self._production_live = production_live
         if safety_guard is None:
             if safety_config is None:
                 bound_windows_target = production_live and window_handle is not None
@@ -149,8 +150,11 @@ class ActionExecutor:
         self.fail_safe_runtime = fail_safe_runtime
         if self.fail_safe_runtime is not None:
             self.fail_safe_runtime.release_callback = self._release_live_inputs
-        if production_live:
-            ensure_default_emergency_monitor()
+        if production_live and not ensure_default_emergency_monitor_for_input():
+            # 監視を開始できない実入力は、実際に使う緊急停止を立てて止める
+            self.emergency_stop.trigger_if_clear(
+                "emergency stop monitor could not start"
+            )
 
     # {
     #   責務: [
@@ -344,6 +348,10 @@ class ActionExecutor:
             raise RuntimeError("initial safety lease is not active")
 
     def rearm_safety(self) -> None:
+        if self._production_live and not ensure_default_emergency_monitor_for_input():
+            raise RuntimeError(
+                "emergency_stop_monitor_unavailable: 監視を復旧できないため緊急停止を解除しません"
+            )
         self.safety_guard.rearm()
         runtime = self.fail_safe_runtime
         if runtime is None:

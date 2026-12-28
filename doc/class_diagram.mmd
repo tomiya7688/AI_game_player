@@ -4187,12 +4187,14 @@ classDiagram
         +reason()
         +is_triggered()
         +trigger()
+        +trigger_if_clear()
         +rearm()
     }
     class EmergencyStopMonitor {
         +__init__()
         +start()
         +stop()
+        +is_running()
         +poll_once()
         +_run()
         +_windows_f12_pressed()
