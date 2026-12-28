@@ -284,6 +284,20 @@ class EmergencyStop:
             self._reason = reason
             self._event.set()
 
+    # {
+    #   "責務": ["trigger_if_clear: 停止が未設定の時だけ理由付きで停止を立てる"],
+    #   "処理": ["ロック内で現在の状態を確かめ、未設定なら理由と停止を設定する。設定済みなら理由を変えない"],
+    #   "引数": ["reason: 停止理由"],
+    #   "戻り値": ["bool: 今回立てたらTrue、既に立っていたらFalse"]
+    # }
+    def trigger_if_clear(self, reason: str) -> bool:
+        with self._lock:
+            if self._event.is_set():
+                return False
+            self._reason = reason
+            self._event.set()
+            return True
+
     def rearm(self) -> None:
         with self._lock:
             self._reason = ""
@@ -836,9 +850,32 @@ def ensure_default_emergency_monitor() -> EmergencyStopMonitor | None:
 #   "副作用": ["既定の緊急停止の状態を変える"]
 # }
 def _fail_closed_default_stop(reason: str) -> None:
-    if not _DEFAULT_EMERGENCY_STOP.is_triggered():
-        _DEFAULT_EMERGENCY_STOP.trigger(reason)
+    _DEFAULT_EMERGENCY_STOP.trigger_if_clear(reason)
 
 
+# {
+#   "責務": ["ensure_default_emergency_monitor_for_input: 実入力の前に既定の監視が動いていることを確かめる"],
+#   "処理": ["Windows以外は監視を不要として真を返す。Windowsでは監視を確保できたかを返す"],
+#   "引数": [],
+#   "戻り値": ["bool: 実入力を許せる状態ならTrue。Windowsで監視が動かなければFalse"],
+#   "副作用": ["Windowsでは監視の作り直しと、失敗時の既定の緊急停止を行う"]
+# }
+def ensure_default_emergency_monitor_for_input() -> bool:
+    if os.name != "nt":
+        return True
+    return ensure_default_emergency_monitor() is not None
+
+
+# {
+#   "責務": ["rearm_default_emergency_stop: 既定の緊急停止を明示的に解除する"],
+#   "処理": ["Windowsでは監視を確保できた時だけ解除する。監視を復旧できなければ解除を拒否する"],
+#   "引数": [],
+#   "戻り値": [],
+#   "エラー": ["RuntimeError: 監視を復旧できないため解除を拒否した"]
+# }
 def rearm_default_emergency_stop() -> None:
+    if not ensure_default_emergency_monitor_for_input():
+        raise RuntimeError(
+            "emergency_stop_monitor_unavailable: 監視を復旧できないため緊急停止を解除しません"
+        )
     _DEFAULT_EMERGENCY_STOP.rearm()
