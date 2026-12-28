@@ -154489,6 +154489,1123 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.stage_envelope",
+        "ai_game_player.stage_envelope_codec"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "TypeVar"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.stage_envelope"
+          ],
+          "module": "ai_game_player.stage_envelope",
+          "names": [
+            {
+              "alias": null,
+              "name": "StageEnvelopeError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.stage_envelope_codec"
+          ],
+          "module": "ai_game_player.stage_envelope_codec",
+          "names": [
+            {
+              "alias": null,
+              "name": "_decode_utf8_text"
+            },
+            {
+              "alias": null,
+              "name": "_object_without_duplicate_keys"
+            },
+            {
+              "alias": null,
+              "name": "_reject_excessive_nesting"
+            },
+            {
+              "alias": null,
+              "name": "_reject_non_finite_constant"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.safety_tier",
+      "path": "src/ai_game_player/safety_tier.py",
+      "source_location": {
+        "end_line": 913,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SafetyTier",
+          "parameters": [],
+          "qualified_name": "SafetyTier",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 57,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PolicyAuthority",
+          "parameters": [],
+          "qualified_name": "PolicyAuthority",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PolicyOperation",
+          "parameters": [],
+          "qualified_name": "PolicyOperation",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 88,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PolicyCondition",
+          "parameters": [],
+          "qualified_name": "PolicyCondition",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 108,
+            "start_line": 102
+          }
+        },
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SafetyTierError",
+          "parameters": [],
+          "qualified_name": "SafetyTierError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 148,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "SafetyTierError.__init__",
+          "return_annotation": "None",
+          "signature": "(self, code: str, message: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 148,
+            "start_line": 146
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "PolicyCapability",
+          "parameters": [],
+          "qualified_name": "PolicyCapability",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 225,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyCapability.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 206,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyCapability.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 225,
+            "start_line": 214
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SafetyTierTable",
+          "parameters": [],
+          "qualified_name": "SafetyTierTable",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 268,
+            "start_line": 237
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTable.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 255,
+            "start_line": 249
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTable.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 268,
+            "start_line": 263
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "PolicyChange",
+          "parameters": [],
+          "qualified_name": "PolicyChange",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 295,
+            "start_line": 280
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyChange.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 295,
+            "start_line": 292
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "PolicyProfile",
+          "parameters": [],
+          "qualified_name": "PolicyProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 344,
+            "start_line": 307
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyProfile.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 324,
+            "start_line": 319
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PolicyProfile.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 344,
+            "start_line": 332
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "decode_safety_tier_table",
+          "parameters": [
+            {
+              "annotation": "bytes | str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "decode_safety_tier_table",
+          "return_annotation": "SafetyTierTable",
+          "signature": "(data: bytes | str) -> SafetyTierTable",
+          "source_location": {
+            "column": 0,
+            "end_line": 381,
+            "start_line": 354
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "check_table_upgrade",
+          "parameters": [
+            {
+              "annotation": "SafetyTierTable",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base"
+            },
+            {
+              "annotation": "SafetyTierTable",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "new"
+            }
+          ],
+          "qualified_name": "check_table_upgrade",
+          "return_annotation": "None",
+          "signature": "(base: SafetyTierTable, new: SafetyTierTable) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 396,
+            "start_line": 391
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "capability_for_surface",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "surface"
+            }
+          ],
+          "qualified_name": "capability_for_surface",
+          "return_annotation": "PolicyCapability",
+          "signature": "(surface: str) -> PolicyCapability",
+          "source_location": {
+            "column": 0,
+            "end_line": 410,
+            "start_line": 406
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "decode_policy_profile",
+          "parameters": [
+            {
+              "annotation": "bytes | str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "decode_policy_profile",
+          "return_annotation": "PolicyProfile",
+          "signature": "(data: bytes | str) -> PolicyProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 432,
+            "start_line": 420
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "validate_policy_profile",
+          "parameters": [
+            {
+              "annotation": "PolicyProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "PolicyAuthority",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "authority"
+            },
+            {
+              "annotation": "Mapping[str, frozenset[PolicyCondition]] | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "host_verified"
+            }
+          ],
+          "qualified_name": "validate_policy_profile",
+          "return_annotation": "tuple[PolicyCapability, ...]",
+          "signature": "(profile: PolicyProfile, *, authority: PolicyAuthority = …, host_verified: Mapping[str, frozenset[PolicyCondition]] | None = …) -> tuple[PolicyCapability, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 481,
+            "start_line": 447
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reject_weakening",
+          "parameters": [
+            {
+              "annotation": "SafetyTierTable",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base"
+            },
+            {
+              "annotation": "SafetyTierTable",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "new"
+            }
+          ],
+          "qualified_name": "_reject_weakening",
+          "return_annotation": "None",
+          "signature": "(base: SafetyTierTable, new: SafetyTierTable) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 505,
+            "start_line": 491
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_malformed",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "_malformed",
+          "return_annotation": "SafetyTierError",
+          "signature": "(message: str) -> SafetyTierError",
+          "source_location": {
+            "column": 0,
+            "end_line": 515,
+            "start_line": 514
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_load",
+          "parameters": [
+            {
+              "annotation": "bytes | str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "names"
+            }
+          ],
+          "qualified_name": "_load",
+          "return_annotation": "Mapping[str, Any]",
+          "signature": "(data: bytes | str, names: tuple[str, ...]) -> Mapping[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 544,
+            "start_line": 525
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_versions",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "schema_version"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            }
+          ],
+          "qualified_name": "_versions",
+          "return_annotation": "None",
+          "signature": "(schema_version: object, generation: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 559,
+            "start_line": 553
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fields",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "names"
+            }
+          ],
+          "qualified_name": "_fields",
+          "return_annotation": "None",
+          "signature": "(value: object, names: tuple[str, ...]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 570,
+            "start_line": 568
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_list",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_list",
+          "return_annotation": "list[Any]",
+          "signature": "(value: object, label: str) -> list[Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 584,
+            "start_line": 579
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_tuple_of",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "type",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_tuple_of",
+          "return_annotation": "None",
+          "signature": "(value: object, kind: type, label: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 599,
+            "start_line": 593
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_instance",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "type",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_instance",
+          "return_annotation": "None",
+          "signature": "(value: object, kind: type, label: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 610,
+            "start_line": 608
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_members",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "type[Enum]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_members",
+          "return_annotation": "None",
+          "signature": "(value: object, kind: type[Enum], label: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 623,
+            "start_line": 619
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_member",
+          "parameters": [
+            {
+              "annotation": "type[_E]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_member",
+          "return_annotation": "_E",
+          "signature": "(kind: type[_E], value: object) -> _E",
+          "source_location": {
+            "column": 0,
+            "end_line": 637,
+            "start_line": 632
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_member_set",
+          "parameters": [
+            {
+              "annotation": "type[_E]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_member_set",
+          "return_annotation": "frozenset[_E]",
+          "signature": "(kind: type[_E], value: object) -> frozenset[_E]",
+          "source_location": {
+            "column": 0,
+            "end_line": 650,
+            "start_line": 646
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_id",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_id",
+          "return_annotation": "None",
+          "signature": "(value: object) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 661,
+            "start_line": 659
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_text",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_text",
+          "return_annotation": "None",
+          "signature": "(value: object, label: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 677,
+            "start_line": 670
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_capability",
+          "parameters": [
+            {
+              "annotation": "SafetyTier",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "tier"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capability_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evidence"
+            },
+            {
+              "annotation": "Mapping[str, str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "surfaces"
+            },
+            {
+              "annotation": "frozenset[PolicyCondition]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "extra"
+            }
+          ],
+          "qualified_name": "_capability",
+          "return_annotation": "PolicyCapability",
+          "signature": "(tier: SafetyTier, capability_id: str, evidence: str, surfaces: Mapping[str, str], extra: frozenset[PolicyCondition] = …) -> PolicyCapability",
+          "source_location": {
+            "column": 0,
+            "end_line": 712,
+            "start_line": 692
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.atomic_json",
         "ai_game_player.semantic_risk"
       ],
@@ -388591,6 +389708,1035 @@
             "column": 4,
             "end_line": 62,
             "start_line": 46
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.fail_safe_runtime",
+        "ai_game_player.flow_profile",
+        "ai_game_player.flow_profile_validator",
+        "ai_game_player.plugin_capability_manifest",
+        "ai_game_player.safety_guard",
+        "ai_game_player.safety_tier"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "ast",
+          "names": [
+            {
+              "alias": null,
+              "name": "ast"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "copy",
+          "names": [
+            {
+              "alias": null,
+              "name": "copy"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclasses"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.safety_tier"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": null,
+              "name": "safety_tier"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.fail_safe_runtime"
+          ],
+          "module": "ai_game_player.fail_safe_runtime",
+          "names": [
+            {
+              "alias": null,
+              "name": "FailSafeConfig"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile"
+          ],
+          "module": "ai_game_player.flow_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowProfileError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile_validator"
+          ],
+          "module": "ai_game_player.flow_profile_validator",
+          "names": [
+            {
+              "alias": null,
+              "name": "REQUIRED_SAFETY"
+            },
+            {
+              "alias": null,
+              "name": "FlowComponent"
+            },
+            {
+              "alias": null,
+              "name": "FlowComponentCatalog"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.plugin_capability_manifest"
+          ],
+          "module": "ai_game_player.plugin_capability_manifest",
+          "names": [
+            {
+              "alias": null,
+              "name": "FORBIDDEN_PERMISSIONS"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.safety_guard"
+          ],
+          "module": "ai_game_player.safety_guard",
+          "names": [
+            {
+              "alias": null,
+              "name": "SafetyGuard"
+            },
+            {
+              "alias": null,
+              "name": "SafetyGuardConfig"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 23,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.safety_tier"
+          ],
+          "module": "ai_game_player.safety_tier",
+          "names": [
+            {
+              "alias": null,
+              "name": "GUARDED_CONDITIONS"
+            },
+            {
+              "alias": null,
+              "name": "SAFETY_TIER_TABLE"
+            },
+            {
+              "alias": null,
+              "name": "PolicyAuthority"
+            },
+            {
+              "alias": null,
+              "name": "PolicyChange"
+            },
+            {
+              "alias": null,
+              "name": "PolicyCondition"
+            },
+            {
+              "alias": null,
+              "name": "PolicyOperation"
+            },
+            {
+              "alias": null,
+              "name": "PolicyProfile"
+            },
+            {
+              "alias": null,
+              "name": "SafetyTier"
+            },
+            {
+              "alias": null,
+              "name": "SafetyTierError"
+            },
+            {
+              "alias": null,
+              "name": "SafetyTierTable"
+            },
+            {
+              "alias": null,
+              "name": "capability_for_surface"
+            },
+            {
+              "alias": null,
+              "name": "check_table_upgrade"
+            },
+            {
+              "alias": null,
+              "name": "decode_policy_profile"
+            },
+            {
+              "alias": null,
+              "name": "decode_safety_tier_table"
+            },
+            {
+              "alias": null,
+              "name": "validate_policy_profile"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_safety_tier",
+      "path": "tests/test_safety_tier.py",
+      "source_location": {
+        "end_line": 686,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "source_tree",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "source_tree",
+          "return_annotation": "ast.Module",
+          "signature": "(name: str) -> ast.Module",
+          "source_location": {
+            "column": 0,
+            "end_line": 53,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "call_codes",
+          "parameters": [
+            {
+              "annotation": "ast.Module",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "tree"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "function"
+            }
+          ],
+          "qualified_name": "call_codes",
+          "return_annotation": "set[str]",
+          "signature": "(tree: ast.Module, function: str) -> set[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 87,
+            "start_line": 62
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "watchdog_reasons",
+          "parameters": [],
+          "qualified_name": "watchdog_reasons",
+          "return_annotation": "set[str]",
+          "signature": "() -> set[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 110,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "field_names",
+          "parameters": [
+            {
+              "annotation": "type",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "config"
+            }
+          ],
+          "qualified_name": "field_names",
+          "return_annotation": "set[str]",
+          "signature": "(config: type) -> set[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 120,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "table_document",
+          "parameters": [],
+          "qualified_name": "table_document",
+          "return_annotation": "dict",
+          "signature": "() -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 130,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "entry",
+          "parameters": [
+            {
+              "annotation": "dict",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "document"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capability_id"
+            }
+          ],
+          "qualified_name": "entry",
+          "return_annotation": "dict",
+          "signature": "(document: dict, capability_id: str) -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 144,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "profile",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capability_id"
+            },
+            {
+              "annotation": "PolicyOperation",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "operation"
+            }
+          ],
+          "qualified_name": "profile",
+          "return_annotation": "PolicyProfile",
+          "signature": "(capability_id: str, operation: PolicyOperation = …) -> PolicyProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 159,
+            "start_line": 153
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SafetyTierTests",
+          "parameters": [],
+          "qualified_name": "SafetyTierTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 682,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_code",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "Callable[..., object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "call"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.assert_code",
+          "return_annotation": "None",
+          "signature": "(self, code: str, call: Callable[..., object], *args: object, **kwargs: object) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 178,
+            "start_line": 173
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_table_matches_the_implemented_checks_exactly",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_matches_the_implemented_checks_exactly",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 209,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_code_collection_reads_keywords_and_rejects_unreadable_calls",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_code_collection_reads_keywords_and_rejects_unreadable_calls",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 216,
+            "start_line": 211
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_expected_tiers",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_expected_tiers",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 240,
+            "start_line": 218
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_table_round_trip",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_round_trip",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_every_locked_capability_resists_removal_and_downgrade",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_every_locked_capability_resists_removal_and_downgrade",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 281,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_table_documents_cannot_weaken_or_misclassify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_documents_cannot_weaken_or_misclassify",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 369,
+            "start_line": 283
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "move_surface",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "surface"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_documents_cannot_weaken_or_misclassify.move_surface",
+          "return_annotation": "Callable[[dict], None]",
+          "signature": "(surface: str, source: str, target: str) -> Callable[[dict], None]",
+          "source_location": {
+            "column": 8,
+            "end_line": 303,
+            "start_line": 290
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "apply",
+          "parameters": [
+            {
+              "annotation": "dict",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "document"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_documents_cannot_weaken_or_misclassify.move_surface.apply",
+          "return_annotation": "None",
+          "signature": "(document: dict) -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 301,
+            "start_line": 299
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_versions_and_json_are_strict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_versions_and_json_are_strict",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 407,
+            "start_line": 371
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_table_upgrade_only_keeps_or_strengthens",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_upgrade_only_keeps_or_strengthens",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 458,
+            "start_line": 409
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "upgraded",
+          "parameters": [
+            {
+              "annotation": "tuple",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "items"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_table_upgrade_only_keeps_or_strengthens.upgraded",
+          "return_annotation": "SafetyTierTable",
+          "signature": "(items: tuple, generation: int = …) -> SafetyTierTable",
+          "source_location": {
+            "column": 8,
+            "end_line": 420,
+            "start_line": 419
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_surface_cannot_move_to_another_capability",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_surface_cannot_move_to_another_capability",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 499,
+            "start_line": 460
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "swapped",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "first"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "second"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "generation"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_surface_cannot_move_to_another_capability.swapped",
+          "return_annotation": "SafetyTierTable",
+          "signature": "(first: str, second: str, generation: int) -> SafetyTierTable",
+          "source_location": {
+            "column": 8,
+            "end_line": 481,
+            "start_line": 469
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_strong_new_home_does_not_hide_a_downgrade",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_strong_new_home_does_not_hide_a_downgrade",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 522,
+            "start_line": 501
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_guarded_change_requires_expert_and_every_condition",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_guarded_change_requires_expert_and_every_condition",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 561,
+            "start_line": 524
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_hotkey_key_waits_for_verified_origin",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_stop_hotkey_key_waits_for_verified_origin",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 580,
+            "start_line": 563
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_optional_is_free_for_the_user_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_optional_is_free_for_the_user_only",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 590,
+            "start_line": 582
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_profiles_are_rejected_as_a_whole",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_invalid_profiles_are_rejected_as_a_whole",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 638,
+            "start_line": 592
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_untyped_host_values_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_untyped_host_values_are_rejected",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 666,
+            "start_line": 640
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_kernel_ids_are_already_rejected_by_flows",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SafetyTierTests.test_kernel_ids_are_already_rejected_by_flows",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 682,
+            "start_line": 668
           }
         }
       ]

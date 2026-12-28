@@ -4043,6 +4043,41 @@ classDiagram
         +_log()
         +_normalize_key()
     }
+    str <|-- SafetyTier
+    Enum <|-- SafetyTier
+    class SafetyTier {
+    }
+    str <|-- PolicyAuthority
+    Enum <|-- PolicyAuthority
+    class PolicyAuthority {
+    }
+    str <|-- PolicyOperation
+    Enum <|-- PolicyOperation
+    class PolicyOperation {
+    }
+    str <|-- PolicyCondition
+    Enum <|-- PolicyCondition
+    class PolicyCondition {
+    }
+    ValueError <|-- SafetyTierError
+    class SafetyTierError {
+        +__init__()
+    }
+    class PolicyCapability {
+        +__post_init__()
+        +to_dict()
+    }
+    class SafetyTierTable {
+        +__post_init__()
+        +to_dict()
+    }
+    class PolicyChange {
+        +__post_init__()
+    }
+    class PolicyProfile {
+        +__post_init__()
+        +to_dict()
+    }
     ctypes.Structure <|-- BitmapInfoHeader
     class BitmapInfoHeader {
     }
