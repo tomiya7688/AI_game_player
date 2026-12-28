@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `kadoka_wgc_next_frame` と `kadoka_wgc_close` | closeが `delete *session` で状態を破棄し、next_frameが使用中の `request_mutex` も消える。next_frameは状態を参照固定していない | 発生しない（`NativeRuntime._lock` で直列化） | 台帳で参照固定する |
 | `WgcSessionState::close` | `close_requested` を `command_mutex` の外で立てる。workerが条件を調べて待つ直前に通知が来ると失われ、joinが終わらない | 発生し得る（closeのたびの時間差） | mutex内で立てる |
-| `NativeWgcWindow.close` | session値の検査がlockの外にある。2 threadが同時に閉じると、後の側がNULLを渡して例外になる | 発生する（メモリ破壊はしない） | lock内で再検査する |
+| `NativeWgcWindow.close` | session値の検査がlockの外にある。2 threadが同時に閉じると、後の側がNULLを渡して例外になる | 同じobjectを2 threadから閉じた場合に発生（メモリ破壊はしない） | lock内で再検査する |
 | `NativeWgcWindow.capture` | 検査の後にcloseされると、NULLのsessionをnativeへ渡す | nativeが `INVALID_ARGUMENT` で拒否する | lock内で再検査する |
 | frameの `copy_bgra`・`get_info` と `release` | 同じleaseを並行に使うと解放後参照になり得る。排他の契約がなかった | 発生しない（同じlock内で順に呼ぶ） | 契約の明記だけ |
 
@@ -59,4 +59,5 @@ WGCのCOM objectを作る・使う・閉じる処理は、従来どおり専用�
 - frame leaseの台帳化はしていません。pointerの複製による二重releaseは契約違反のままです。
 - 世代番号によるaddress再利用の対策は未実装です。
 - D3D Mapの `pData`・`RowPitch` の防御検査は未実装です。
+- 新しい `handle_registry_test` だけは `-fanalyzer` の対象外です。GCC 14で標準library内の誤検出が出たためです。ASan/UBSanは適用し、既存の試験の解析は変えていません。
 - 通知の取りこぼしは、決定論的な試験がありません。原典の読み取りで確認しました。

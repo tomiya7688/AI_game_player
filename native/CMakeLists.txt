@@ -62,7 +62,6 @@ if(BUILD_TESTING)
 
     find_package(Threads REQUIRED)
     add_executable(kadoka_handle_registry_test tests/handle_registry_test.cpp)
-    target_include_directories(kadoka_handle_registry_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(kadoka_handle_registry_test PRIVATE Threads::Threads)
     target_compile_features(kadoka_handle_registry_test PRIVATE cxx_std_20)
     if(MSVC)

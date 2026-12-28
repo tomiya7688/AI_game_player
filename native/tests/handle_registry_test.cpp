@@ -1,4 +1,4 @@
-#include "handle_registry.hpp"
+#include "../src/handle_registry.hpp"
 
 #include <cassert>
 #include <future>
