@@ -2,7 +2,7 @@ Spec-Status: PARTIAL（資源の記述型・上限つき検査・メモリ上の
 Depends-On: #522（`ResourceRef`・`PrivacyClass`。再利用し、変更しません）、#226（送信の関門。変更しません）。
 Decision-Gaps: none（今回のスライス）。`coordinate_space`は`frame_normalized`だけにします。pixel座標は#571で扱います。
 Last-Checked: 2026-12-28
-Parent: #448。関連: #570（本スライス）、#571（Frame・共有buffer）、#572（Remote upload）。
+Parent: #448。関連: #570（[版つき封筒と寿命](issue-570-resource-ref.md)）、#571（Frame・共有buffer）、#572（Remote upload）。
 
 # Issue #448 ResourceRefのschemaとLocal Handle（最初のスライス）
 

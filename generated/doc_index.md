@@ -138,7 +138,7 @@
 | [`doc/design/issue-438-deferred-stop.md`](../doc/design/issue-438-deferred-stop.md) | Issue 438 Deferred Stop Policy（区切り・条件つき停止の判定） | StopIntentの生成時に、型・非負の整数・空でないID・modeごとの必須ID（AFTER_CURRENT_ACTIONはaction_id、AT_SAFE_BOUNDARYはboundary… | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-447-inference-task-v2.md`](../doc/design/issue-447-inference-task-v2.md) | Issue 447 標準Multimodal Task v2の全体像とv1互換の変換 | 利用者の操作はありません。 | #447。子: #522、#523、#524（本書の変換と偽Providerの契約試験）。 | 2026-12-28 |
-| [`doc/design/issue-448-resource-ref.md`](../doc/design/issue-448-resource-ref.md) | Issue 448 ResourceRefのschemaとLocal Handle（最初のスライス） | 利用者の操作はありません。 | #448。関連: #570（本スライス）、#571（Frame・共有buffer）、#572（Remote upload）。 | 2026-12-28 |
+| [`doc/design/issue-448-resource-ref.md`](../doc/design/issue-448-resource-ref.md) | Issue 448 ResourceRefのschemaとLocal Handle（最初のスライス） | 利用者の操作はありません。 | #448。関連: #570（[版つき封筒と寿命](issue-570-resource-ref.md)）、#571（Frame・共有buffer）、#572（Remote upload）。 | 2026-12-28 |
 | [`doc/design/issue-492-live-ocr-fusion.md`](../doc/design/issue-492-live-ocr-fusion.md) | Issue 492 LiveObservationServiceの同一Sessionで既存OcrFusionPipelineを使うLiveOcrFusionAdapter | 通常のLiveObservationService.capture_observation()は、Frameごとにocr_factory()とanalyzer_factory()を呼び、OCRとAn… | #9（Closed残件）、#70 | 2026-12-25 |
 | [`doc/design/issue-494-embedding-capability.md`](../doc/design/issue-494-embedding-capability.md) | Issue 494: 埋め込みの能力の正しい宣言と、任意の検索Adapter | 人間に近さの判定基準のうち「結果から学ぶ」の前提になります。 | - | - |
 | [`doc/design/issue-495-candidate-identity.md`](../doc/design/issue-495-candidate-identity.md) | 候補の同一性ガード（CandidateIdentityGuard）仕様（495） | 統合で外した候補が、後の処理で戻らないようにします（967）。 | - | - |
@@ -168,8 +168,10 @@
 | [`doc/design/issue-554-evidence-fusion.md`](../doc/design/issue-554-evidence-fusion.md) | Issue 554 相関を考慮した証拠の統合と、衝突・再観測の判定 | 複数の認識手法の結果を、1つの値へまとめる計算を追加します。 | #407 | 2026-12-11 |
 | [`doc/design/issue-555-fusion-wiring.md`](../doc/design/issue-555-fusion-wiring.md) | Issue 555 OCRの手法ごとの寄与を、判断材料と記録へつなぐ | 統合は観測と記録だけです。 | #407 | 2026-12-12 |
 | [`doc/design/issue-557-self-input-marker.md`](../doc/design/issue-557-self-input-marker.md) | 自己送信入力の印と停止キーの起源境界（Issue 557） | 停止の監視は GetAsyncKeyState(F12) の2か所です（EmergencyStopMonitor と Application._poll_global_stop）。 | - | - |
+| [`doc/design/issue-561-hint-context.md`](../doc/design/issue-561-hint-context.md) | Issue 561 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別 | - | - | - |
 | [`doc/design/issue-568-external-agent-registration.md`](../doc/design/issue-568-external-agent-registration.md) | Issue 568 External Agent の登録・Permission・Request契約 | どの項目にも、秘密の値を持たせません。 | - | - |
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
+| [`doc/design/issue-570-resource-ref.md`](../doc/design/issue-570-resource-ref.md) | Issue 570 版つきResourceEnvelopeとlifetime契約（最初のスライス） | 利用者（開発者）はこのモジュールを直接使いません。 | - | - |
 | [`doc/design/issue-571-shared-frame-ref.md`](../doc/design/issue-571-shared-frame-ref.md) | Issue 571 同一FrameのImmutable Frame Ref（最初のスライス） | 利用者の操作はありません。 | #448。関連: #571（本書）、#264（parity・性能）、#787（長時間の漏れ検証）。 | 2026-12-28 |
 | [`doc/design/issue-572-remote-resource.md`](../doc/design/issue-572-remote-resource.md) | Issue 572 Remote Resource Transfer Adapter（最初のスライス） | 利用者の操作はありません。 | #448。関連: #449（LAN上のWorker）、#571（Frame参照）。 | 2026-12-28 |
 | [`doc/design/issue-575-readiness-templates.md`](../doc/design/issue-575-readiness-templates.md) | Issue 575 実装者が設計選択を繰り返さないIssue FormとPR Templateを作る | 実装者が設計の未決事項を毎回の作業で決め直すと、実装の判断がぶれ、人間が説明できない変更が増えます。 | - | - |
