@@ -3212,6 +3212,45 @@ classDiagram
         +choose_context()
         +_request_decision()
     }
+    str <|-- AuthMode
+    Enum <|-- AuthMode
+    class AuthMode {
+    }
+    str <|-- DeploymentKind
+    Enum <|-- DeploymentKind
+    class DeploymentKind {
+    }
+    class TransportAuthPolicy {
+        +from_dict()
+        +to_dict()
+    }
+    Exception <|-- TransportAuthError
+    class TransportAuthError {
+        +__init__()
+        +error_body()
+    }
+    class SessionToken {
+        +__init__()
+        +reveal()
+        +__repr__()
+        +__reduce__()
+    }
+    class SessionTokenManager {
+        +__init__()
+        +issue()
+        +revoke()
+        +authenticate()
+        +_rejection_reason()
+    }
+    logging.Filter <|-- RedactingLogFilter
+    class RedactingLogFilter {
+        +__init__()
+        +filter()
+    }
+    ValueError <|-- EndpointRejected
+    class EndpointRejected {
+        +__init__()
+    }
     str <|-- ReasonerRole
     Enum <|-- ReasonerRole
     class ReasonerRole {
