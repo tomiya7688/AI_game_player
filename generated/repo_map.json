@@ -407229,7 +407229,7 @@
       "module": "tests.test_tesseract_eng_check_workflow",
       "path": "tests/test_tesseract_eng_check_workflow.py",
       "source_location": {
-        "end_line": 264,
+        "end_line": 316,
         "start_line": 1
       },
       "symbols": [
@@ -407251,7 +407251,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 85,
+            "end_line": 94,
             "start_line": 30
           }
         },
@@ -407274,7 +407274,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 46,
+            "end_line": 51,
             "start_line": 37
           }
         },
@@ -407297,8 +407297,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 54
+            "end_line": 69,
+            "start_line": 59
           }
         },
         {
@@ -407306,7 +407306,7 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_windows_long_restores_pinned_cache_before_install",
+          "name": "test_both_workflows_restore_pinned_cache_before_install",
           "parameters": [
             {
               "annotation": null,
@@ -407315,13 +407315,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "TesseractEngCheckWorkflowTests.test_windows_long_restores_pinned_cache_before_install",
+          "qualified_name": "TesseractEngCheckWorkflowTests.test_both_workflows_restore_pinned_cache_before_install",
           "return_annotation": null,
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 85,
-            "start_line": 72
+            "end_line": 94,
+            "start_line": 77
           }
         },
         {
@@ -407344,8 +407344,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 260,
-            "start_line": 96
+            "end_line": 312,
+            "start_line": 105
           }
         },
         {
@@ -407390,15 +407390,21 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "cwd"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "fallback"
             }
           ],
           "qualified_name": "EnsureTesseractEngBehaviorTests.run_script",
           "return_annotation": null,
-          "signature": "(self, tmp, sha256, url = …, extra = …, cwd = …)",
+          "signature": "(self, tmp, sha256, url = …, extra = …, cwd = …, fallback = …)",
           "source_location": {
             "column": 4,
-            "end_line": 125,
-            "start_line": 103
+            "end_line": 137,
+            "start_line": 112
           }
         },
         {
@@ -407420,8 +407426,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 140,
-            "start_line": 133
+            "end_line": 152,
+            "start_line": 145
           }
         },
         {
@@ -407443,8 +407449,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 161,
-            "start_line": 148
+            "end_line": 173,
+            "start_line": 160
           }
         },
         {
@@ -407466,8 +407472,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 178,
-            "start_line": 169
+            "end_line": 190,
+            "start_line": 181
           }
         },
         {
@@ -407489,8 +407495,54 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 190,
-            "start_line": 186
+            "end_line": 202,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fallback_is_used_when_primary_download_fails",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EnsureTesseractEngBehaviorTests.test_fallback_is_used_when_primary_download_fails",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 221,
+            "start_line": 210
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fallback_mismatch_after_primary_mismatch_is_not_placed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EnsureTesseractEngBehaviorTests.test_fallback_mismatch_after_primary_mismatch_is_not_placed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 242,
+            "start_line": 229
           }
         },
         {
@@ -407512,8 +407564,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 240,
-            "start_line": 198
+            "end_line": 292,
+            "start_line": 250
           }
         },
         {
@@ -407534,8 +407586,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 223,
-            "start_line": 203
+            "end_line": 275,
+            "start_line": 255
           }
         },
         {
@@ -407557,8 +407609,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 217,
-            "start_line": 207
+            "end_line": 269,
+            "start_line": 259
           }
         },
         {
@@ -407586,8 +407638,8 @@
           "signature": "(self, *args)",
           "source_location": {
             "column": 12,
-            "end_line": 223,
-            "start_line": 222
+            "end_line": 275,
+            "start_line": 274
           }
         },
         {
@@ -407609,8 +407661,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 260,
-            "start_line": 248
+            "end_line": 312,
+            "start_line": 300
           }
         }
       ]

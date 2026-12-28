@@ -40,6 +40,11 @@ class TesseractEngCheckWorkflowTests(unittest.TestCase):
         # Issue #1169: --force の再インストールは停止するため使わない。
         self.assertNotIn('"--force"', text)
         self.assertRegex(text, r"tessdata_fast/[0-9a-f]{40}/eng\.traineddata")
+        # 予備の取得元も同じ commit を指す（版を混ぜない）。
+        self.assertRegex(
+            text,
+            r"cdn\.jsdelivr\.net/gh/tesseract-ocr/tessdata_fast@[0-9a-f]{40}/eng\.traineddata",
+        )
         self.assertRegex(text, r'\$EngSha256 = "[0-9a-f]{64}"')
         self.assertIn("Get-FileHash", text)
         self.assertIn("invoke_with_timeout.ps1", text)
@@ -64,25 +69,29 @@ class TesseractEngCheckWorkflowTests(unittest.TestCase):
                 self.assertLess(text.index(CALL), text.index('"TESSERACT_CMD=$ocr"'))
 
     # {
-    #   "責務": {"test_windows_long_restores_pinned_cache_before_install": "windows-long-comparisonがSHA256検証済みeng取得物を、版固定のactions/cacheで導入の前に復元することを検証する"},
-    #   "処理": ["workflow本文を読み、cacheのcommit SHA固定、キー、保存先、導入より前の位置を検査する"],
+    #   "責務": {"test_both_workflows_restore_pinned_cache_before_install": "両workflowがSHA256検証済みeng取得物を、同じ版固定のactions/cacheで導入の前に復元し、確認にも-CachePathを渡すことを検証する"},
+    #   "処理": ["両workflowの本文を読み、cacheのcommit SHA固定、同一のキー、保存先、導入より前の位置、-CachePathの有無を検査する"],
     #   "引数": {"self": "unittest のテストケース"},
     #   "戻り値": []
     # }
-    def test_windows_long_restores_pinned_cache_before_install(self):
-        text = WORKFLOWS[1].read_text(encoding="utf-8")
-        # actions/cache は commit SHA に固定し、版をコメントで残す。
-        self.assertRegex(text, r"uses: actions/cache@[0-9a-f]{40} # v4")
-        self.assertIn("path: build/tesseract-eng/eng.traineddata", text)
-        self.assertIn(
-            "key: tesseract-eng-traineddata-923915d4ced2a7235221788285785a29c4a42d4a-7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
-            text,
-        )
-        self.assertLess(
-            text.index("uses: actions/cache@"),
-            text.index('invoke_with_timeout.ps1 -Name "choco install tesseract"'),
-        )
-        self.assertIn("-CachePath", text)
+    def test_both_workflows_restore_pinned_cache_before_install(self):
+        for path in WORKFLOWS:
+            with self.subTest(workflow=str(path)):
+                text = path.read_text(encoding="utf-8")
+                # actions/cache は commit SHA に固定し、版をコメントで残す。
+                self.assertRegex(text, r"uses: actions/cache@[0-9a-f]{40} # v4")
+                self.assertIn("path: build/tesseract-eng/eng.traineddata", text)
+                self.assertIn(
+                    "key: tesseract-eng-traineddata-923915d4ced2a7235221788285785a29c4a42d4a-7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+                    text,
+                )
+                self.assertLess(
+                    text.index("uses: actions/cache@"),
+                    text.index(
+                        'invoke_with_timeout.ps1 -Name "choco install tesseract"'
+                    ),
+                )
+                self.assertIn("-CachePath", text)
 
 
 # {
@@ -97,10 +106,10 @@ class EnsureTesseractEngBehaviorTests(unittest.TestCase):
     # {
     #   "責務": {"run_script": "一時ディレクトリに偽のtesseractと取得元を作り、確認スクリプトを実行する"},
     #   "処理": ["偽tesseractとosdだけのtessdataと取得元ファイルを作る", "指定のSHA256でスクリプトを実行する"],
-    #   "引数": {"tmp": "一時ディレクトリ", "sha256": "期待値として渡すハッシュ", "url": "取得元（省略時は一時ファイル）", "extra": "追加のスクリプト引数"},
+    #   "引数": {"tmp": "一時ディレクトリ", "sha256": "期待値として渡すハッシュ", "url": "主の取得元（省略時は一時ファイル）", "fallback": "予備の取得元（省略時は存在しないファイル。外部へ出ないため）", "extra": "追加のスクリプト引数"},
     #   "戻り値": ["CompletedProcess と 配置先のパス"]
     # }
-    def run_script(self, tmp, sha256, url=None, extra=(), cwd=None):
+    def run_script(self, tmp, sha256, url=None, extra=(), cwd=None, fallback=None):
         root = Path(tmp)
         (root / "tessdata").mkdir()
         (root / "tessdata" / "osd.traineddata").write_bytes(b"osd")
@@ -110,9 +119,12 @@ class EnsureTesseractEngBehaviorTests(unittest.TestCase):
         source.write_bytes(b"english")
         if url is None:
             url = source.as_uri()
+        # 予備を省略した時は存在しないローカルURLにし、試験が外部の取得元へ出ないようにする。
+        if fallback is None:
+            fallback = (root / "missing-fallback.bin").as_uri()
         result = subprocess.run(
             [PWSH, "-NoProfile", "-NonInteractive", "-File", str(SCRIPT.resolve())]
-            + ["-OcrPath", str(fake), "-EngUrl", url]
+            + ["-OcrPath", str(fake), "-EngUrl", url, "-EngFallbackUrl", fallback]
             + ["-EngSha256", sha256, "-DownloadTimeoutSec", "30"]
             + list(extra),
             capture_output=True,
@@ -186,6 +198,46 @@ class EnsureTesseractEngBehaviorTests(unittest.TestCase):
     def test_hash_mismatch_is_not_placed(self):
         with tempfile.TemporaryDirectory() as tmp:
             result, placed = self.run_script(tmp, "0" * 64)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertFalse(placed.exists())
+
+    # {
+    #   "責務": {"test_fallback_is_used_when_primary_download_fails": "主の取得が失敗した時だけ予備を使い、SHA256一致なら配置することを検証する"},
+    #   "処理": ["主を存在しないファイルにし、予備に正しい内容を置いて実行する", "終了コード0と配置内容を確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_fallback_is_used_when_primary_download_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fallback = Path(tmp) / "fallback.bin"
+            fallback.write_bytes(b"english")
+            result, placed = self.run_script(
+                tmp,
+                hashlib.sha256(b"english").hexdigest(),
+                url=(Path(tmp) / "missing-primary.bin").as_uri(),
+                fallback=fallback.as_uri(),
+            )
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(b"english", placed.read_bytes())
+
+    # {
+    #   "責務": {"test_fallback_mismatch_after_primary_mismatch_is_not_placed": "主も予備もSHA256が一致しなければ配置せず失敗することを検証する"},
+    #   "処理": ["主と予備に別内容のファイルを置いて実行する", "非0終了と未配置を確かめる"],
+    #   "引数": {"self": "unittest のテストケース"},
+    #   "戻り値": []
+    # }
+    def test_fallback_mismatch_after_primary_mismatch_is_not_placed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            primary = Path(tmp) / "primary.bin"
+            primary.write_bytes(b"wrong-primary")
+            fallback = Path(tmp) / "fallback.bin"
+            fallback.write_bytes(b"wrong-fallback")
+            result, placed = self.run_script(
+                tmp,
+                hashlib.sha256(b"english").hexdigest(),
+                url=primary.as_uri(),
+                fallback=fallback.as_uri(),
+            )
             self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertFalse(placed.exists())
 

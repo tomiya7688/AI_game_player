@@ -412,6 +412,13 @@ jobs:
         with:
           python-version: "3.14"
       - uses: ./.github/actions/python-trust-floor
+      # SHA256 検証済みの eng.traineddata だけを保存する（取得元・版はスクリプトの既定値と同じ）。windows-long-comparison.yml と同じ版・同じキーを使う。
+      - name: Restore the verified eng.traineddata cache
+        id: eng_cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build/tesseract-eng/eng.traineddata
+          key: tesseract-eng-traineddata-923915d4ced2a7235221788285785a29c4a42d4a-7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
       - name: Install optional comparison OCR and process sampler
         id: comparison_dependencies
         shell: pwsh
@@ -423,7 +430,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Comparison OCR executable install failed" }
           $ocr = Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"
           if (-not (Test-Path $ocr)) { throw "Comparison OCR executable missing" }
-          ./tools/ci/ensure_tesseract_eng.ps1 -OcrPath $ocr
+          ./tools/ci/ensure_tesseract_eng.ps1 -OcrPath $ocr -CachePath (Join-Path $PWD "build/tesseract-eng/eng.traineddata")
           if ($LASTEXITCODE -ne 0) { throw "Comparison OCR eng language data check failed" }
           "TESSERACT_CMD=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           (Split-Path $ocr) | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8

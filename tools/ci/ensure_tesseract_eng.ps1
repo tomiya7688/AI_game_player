@@ -8,12 +8,17 @@
 #   -EngUrl             eng.traineddata の取得元（既定は固定 commit。試験で差し替える）
 #   -EngSha256          期待する SHA256（試験で差し替える）
 #   -DownloadTimeoutSec 1回の試行の上限秒（既定 120）。curl の --max-time に使う。
+#   -EngFallbackUrl     主の取得元が失敗した時だけ使う予備の取得元（既定は同じ固定 commit の jsDelivr 配信）。
+#   -TotalTimeoutSec    取得（主と予備の合計）の総上限秒（既定 480 = 4 x DownloadTimeoutSec）。
+#                       workflow の job timeout（choco 導入の上限と合わせて20分）を超えないための上限。
 #   -CachePath          SHA256 検証済みの eng.traineddata を置くパス（任意。actions/cache 用）。
 #                       あれば SHA256 を照合して使い、無い・不一致なら取得し直す。取得・検証できた時だけ書く。
 #
 # 取得の上限:
-#   curl は --retry 3 --retry-delay 5 --retry-max-time (2 x DownloadTimeoutSec) --retry-all-errors で再試行する（503 等の一時障害と途中切断）。
-#   外側のラッパーは 4 x DownloadTimeoutSec + 30 秒で打ち切り、ラッパー自体の再試行は行わない（試行の二重化を防ぐ）。
+#   主と予備の順に試す。各取得元は curl --retry 3 --retry-delay 5 --retry-max-time (2 x DownloadTimeoutSec) --retry-all-errors で再試行する（503 等の一時障害と途中切断）。
+#   取得元ごとのラッパーは 4 x DownloadTimeoutSec + 30 秒と残りの総上限の小さい方で打ち切り、ラッパー自体の再試行は行わない（試行の二重化を防ぐ）。
+#   取得の失敗（curl の非0終了）と SHA256 不一致はどちらも「その取得元が使えない」として次の取得元へ進む。
+#   どの取得元からも SHA256 が一致しなければ配置せず失敗する。SHA256 照合は弱めない。
 #
 # 終了コード:
 #   0 = eng が --list-langs に存在する
@@ -23,8 +28,10 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$OcrPath,
     [string]$EngUrl = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/923915d4ced2a7235221788285785a29c4a42d4a/eng.traineddata",
+    [string]$EngFallbackUrl = "https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@923915d4ced2a7235221788285785a29c4a42d4a/eng.traineddata",
     [string]$EngSha256 = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
     [int]$DownloadTimeoutSec = 120,
+    [int]$TotalTimeoutSec = 480,
     [string]$CachePath = ""
 )
 
@@ -112,16 +119,42 @@ try {
         $runner = Join-Path $PSScriptRoot "invoke_with_timeout.ps1"
         # curl の --retry は 503 等の一時障害だけを対象に、回数と総時間を上限で止める。
         $retryMaxSec = 2 * $DownloadTimeoutSec
-        # --retry-all-errors は途中切断(終了コード18)も再試行対象にする。curl は再試行時に出力を作り直すため、部分ファイルへの追記は起きない（試験で確認）。
-        $curlArguments = @("--fail", "--location", "--silent", "--show-error", "--max-time", "$DownloadTimeoutSec", "--retry", "3", "--retry-delay", "5", "--retry-max-time", "$retryMaxSec", "--retry-all-errors", "--output", $download, $EngUrl)
-        # curl 自身が再試行するため、ラッパーの再試行は 0 にする（合計の上限を読めるように）。
-        & $runner -Name "eng.traineddata の取得" -FilePath curl -ArgumentList $curlArguments -TimeoutSec (4 * $DownloadTimeoutSec + 30) -Retries 0
-        if ($LASTEXITCODE -ne 0) {
-            throw "eng.traineddata の取得に失敗しました（上限時間つき実行の終了コード $LASTEXITCODE）: $EngUrl"
+        # 主と予備の取得元を順に試す。総上限は $TotalTimeoutSec を起点の期限として共有する。
+        $deadline = (Get-Date).AddSeconds($TotalTimeoutSec)
+        $sources = @(
+            [pscustomobject]@{ Label = "主"; Url = $EngUrl },
+            [pscustomobject]@{ Label = "予備"; Url = $EngFallbackUrl }
+        )
+        $downloaded = $false
+        $failures = @()
+        foreach ($source in $sources) {
+            $remaining = [int][Math]::Floor(($deadline - (Get-Date)).TotalSeconds)
+            if ($remaining -lt 1) {
+                $failures += "$($source.Label): 総上限 $TotalTimeoutSec 秒を使い切ったため試行しませんでした"
+                break
+            }
+            # --retry-all-errors は途中切断(終了コード18)も再試行対象にする。curl は再試行時に出力を作り直すため、部分ファイルへの追記は起きない（試験で確認）。
+            $curlArguments = @("--fail", "--location", "--silent", "--show-error", "--max-time", "$DownloadTimeoutSec", "--retry", "3", "--retry-delay", "5", "--retry-max-time", "$retryMaxSec", "--retry-all-errors", "--output", $download, $source.Url)
+            # curl 自身が再試行するため、ラッパーの再試行は 0 にする（合計の上限を読めるように）。
+            $wrapperSec = [Math]::Min($remaining, 4 * $DownloadTimeoutSec + 30)
+            & $runner -Name "eng.traineddata の取得（$($source.Label)）" -FilePath curl -ArgumentList $curlArguments -TimeoutSec $wrapperSec -Retries 0
+            if ($LASTEXITCODE -ne 0) {
+                $failures += "$($source.Label): 取得に失敗（終了コード $LASTEXITCODE）: $($source.Url)"
+                continue
+            }
+            $actual = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash
+            if ($actual -ne $EngSha256) {
+                # 不一致の取得物は配置もキャッシュもしない。次の取得元で取り直す。
+                $failures += "$($source.Label): SHA256 が一致しません（期待 $EngSha256、実際 $actual）: $($source.Url)"
+                Remove-Item -LiteralPath $download -Force -ErrorAction SilentlyContinue
+                continue
+            }
+            Write-Host "eng.traineddata を取得しました（$($source.Label)、SHA256 一致）: $($source.Url)"
+            $downloaded = $true
+            break
         }
-        $actual = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash
-        if ($actual -ne $EngSha256) {
-            throw "取得した eng.traineddata の SHA256 が一致しないため配置しません（期待 $EngSha256、実際 $actual）。"
+        if (-not $downloaded) {
+            throw "eng.traineddata を検証済みの形で取得できませんでした。配置しません。 " + ($failures -join " / ")
         }
         if ($CachePath) {
             # ファイル名だけの指定では親が空になるため、親がある時だけ作成する（空の -Path で New-Item が失敗するのを防ぐ）。
