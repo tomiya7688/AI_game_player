@@ -187,6 +187,12 @@ def _task(
     )
 
 
+# {
+#   "責務": "Tier Profileの形・版・検査（未知の版・項目・範囲外・順序・単調性）を確かめる試験",
+#   "処理": ["既定のProfileの検証と、不正な辞書の拒否を個別のメソッドで確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class TierProfileTest(unittest.TestCase):
     # {
     #   "責務": "既定のTierProfileの形と、Tierごとの上限の単調性を確かめる",
@@ -288,6 +294,12 @@ class TierProfileTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, CODE_LIMIT_EXCEEDED)
 
 
+# {
+#   "責務": "Tierの所属がコストと能力で決まり、Modelのサイズに依らないことを確かめる試験",
+#   "処理": ["同じコスト・能力ならidに依らず同じTierになること、不明とコスト超過の拒否を確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class ClassifyTest(unittest.TestCase):
     # {
     #   "責務": "Tierの所属がコストと能力で決まり、サイズに依らないことを確かめる",
@@ -345,6 +357,12 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(unclassified, ())
 
 
+# {
+#   "責務": "配置判定の正常系・不合格の理由コード・不正入力の拒否を確かめる試験",
+#   "処理": ["最も安い候補の選択、各不合格の理由、候補順序に依らない結果を確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class PlacementTest(unittest.TestCase):
     # {
     #   "責務": "配置判定の正常系と、理由コードつきの不合格を確かめる",
@@ -469,6 +487,12 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, CODE_LIMIT_EXCEEDED)
 
 
+# {
+#   "責務": "EscalationSignalの必須項目と目標Tierの関係を確かめる試験",
+#   "処理": ["ESCALATEは上のTierだけを指し、他の信号は目標Tierを持てないことを確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class EscalationSignalTest(unittest.TestCase):
     # {
     #   "責務": "EscalationSignalが信号ごとの必須項目を満たすことを確かめる",
@@ -517,6 +541,12 @@ class EscalationSignalTest(unittest.TestCase):
             )
 
 
+# {
+#   "責務": "既定のTier Profileが版つきの型として保持されることを確かめる試験",
+#   "処理": ["既定の版と件数を確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class TierProfileTypeTest(unittest.TestCase):
     # {
     #   "責務": "TierProfileの型が既定の値をそのまま保持することを確かめる",
