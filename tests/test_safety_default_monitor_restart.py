@@ -27,6 +27,36 @@ from ai_game_player.safety_guard import (
 
 
 # {
+#   "責務": ["_BrokenMonitor: 開始時に例外を出す監視の代用を提供し、起動失敗を再現する"],
+#   "フィールド": ["stop: 対象の緊急停止"]
+# }
+class _BrokenMonitor:
+    """開始時に例外を出す監視の代用（起動失敗の再現用）。"""
+
+    def __init__(self, stop):
+        self.stop = stop
+
+    # {
+    #   "責務": ["start: 監視の開始が失敗する状況を再現する"],
+    #   "処理": ["常にRuntimeErrorを出す"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": ["RuntimeError: 常に送出する"]
+    # }
+    def start(self):
+        raise RuntimeError("can't start new thread")
+
+    # {
+    #   "責務": ["is_running: 起動に失敗した監視は動いていないと返す"],
+    #   "処理": ["常にFalseを返す"],
+    #   "引数": [],
+    #   "戻り値": ["bool: 常にFalse"]
+    # }
+    def is_running(self):
+        return False
+
+
+# {
 #   "責務": ["_NtOsProxy: safety_guard の os を、name だけ nt に見せる代理にする"],
 #   "処理": ["name を nt に固定し、それ以外の属性は実際の os へ委譲する"],
 #   "フィールド": ["name: 常に nt を返す文字列"],
