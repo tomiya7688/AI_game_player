@@ -51,17 +51,24 @@
 
 ### ResourceEnvelopeTable
 
-- 上限: 既定の件数64、硬上限1024。TTLは既定5分、上限1時間（`MAX_TTL_MS`と同じ）。
+- 上限: 既定の件数64、硬上限1024。件数は「生きている封筒」の数で、発行前に期限切れを取り除いてから数える。TTLは既定5分（`issue`の`ttl_ms`を省略すると使う）、上限1時間（`MAX_TTL_MS`と同じ）。
 - 時計: 壁時計（epochミリ秒）と単調時計（秒）を注入できる。どちらか一方でも期限に達したら失効とする。
+- 読み取り順: 発行でも失効判定でも、単調時計を壁時計より先に読む。読み取りの間に止まっても、単調時計の期限が遅れない（壁時計の後退と組み合わせても延びない）。
 - 発行する`lease_id`は、表ごとの乱数の接頭辞と通し番号で作る。通し番号は再利用しない。
 
 ## 処理の流れ
+
+### 発行時の期限（ttl_msと記述の期限）
+
+- lease期限 = `min(発行時刻 + ttl_ms, descriptor.expires_at)`。壁時計の期限は、この値を使う。単調時計の期限は発行時の単調時計の基準値に、同じ残り時間を足した値にする。
+- 記述の期限に達している（`発行時刻 >= expires_at`）場合は、ttlに関係なく発行を拒否する。ttlは1ms以上なので、期限を検査した後の`min`は必ず発行時刻より後になる。
+- 試験: `tests/test_resource_envelope.py`の`test_default_ttl`・`test_descriptor_expiry_caps_ttl`・`test_stall_between_clock_reads_does_not_extend_deadline`。
 
 ```mermaid
 flowchart TD
   A[issue: descriptor・owner・ttl] --> B{閉じていないか・期限内か・ttlは上限内か}
   B -->|no| X[拒否]
-  B -->|yes| C{resource_id重複・件数上限か}
+  B -->|yes| C{resource_id重複・生きている件数が上限未満か}
   C -->|no| D[lease_idを発行して登録]
   C -->|yes| X
   E[check: envelope] --> F{失効分を除く後、登録内容と完全一致か}

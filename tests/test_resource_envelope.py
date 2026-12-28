@@ -104,12 +104,13 @@ class EnvelopeSchemaTests(unittest.TestCase):
             {**base, "schema_version": True},
             {k: v for k, v in base.items() if k != "schema_version"},
             {**base, "extra": 1},
+            {**base, 1: "x"},
             {**base, "owner_id": None},
             {**base, "lease_id": ""},
             {**base, "descriptor": {**base["descriptor"], "media_type": "image/png"}},
         ]
         for case in bad_cases:
-            with self.subTest(case=sorted(case)):
+            with self.subTest(case=sorted(map(str, case))):
                 with self.assertRaises(DecisionContractError):
                     ResourceEnvelope.from_dict(case)
 
@@ -252,6 +253,104 @@ class LeaseLifetimeTests(unittest.TestCase):
         for gone in (a1, a2):
             with self.assertRaises(DecisionContractError):
                 table.check(gone)
+
+
+# {
+#   "責務": "期限の契約（ttlと記述の期限の短い方、上限の数え方、読み取り順、壁時計だけの失効）を試験する",
+#   "フィールド": {}
+# }
+class LeaseContractTests(unittest.TestCase):
+    # {
+    #   "責務": "ttlを省略すると既定の5分で発行されることを確かめる",
+    #   "処理": ["ttlを省略して発行し、既定値を明示した発行と期限が一致するか確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_default_ttl(self) -> None:
+        table, advance = table_with_clock()
+        table.issue(descriptor_for(expires_at=NOW + 10 * DEFAULT_TTL_MS), "o")
+        advance(DEFAULT_TTL_MS - 1)
+        self.assertEqual(table.usage(), 1)
+        advance(1)
+        self.assertEqual(table.usage(), 0)
+
+    # {
+    #   "責務": "記述の期限が短い時はttlより先に失効し、期限に達したdescriptorは発行を拒否することを確かめる",
+    #   "処理": ["期限が短いと期限で失効する", "期限ちょうどの記述は発行を拒否する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_descriptor_expiry_caps_ttl(self) -> None:
+        table, advance = table_with_clock()
+        envelope = table.issue(descriptor_for(expires_at=NOW + 1_000), "o", MAX_TTL_MS)
+        advance(999)
+        table.check(envelope)
+        advance(1)
+        with self.assertRaises(DecisionContractError):
+            table.check(envelope)
+        table2, _ = table_with_clock()
+        with self.assertRaises(DecisionContractError):
+            table2.issue(descriptor_for(expires_at=NOW), "o", DEFAULT_TTL_MS)
+
+    # {
+    #   "責務": "壁時計だけが期限に達した時も失効することを確かめる",
+    #   "処理": ["単調時計を進めずに壁時計だけ期限へ進め、確認が拒否されるか確かめる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_wall_clock_only_expiry(self) -> None:
+        clock = {"wall": NOW, "mono": 100.0}
+        table = ResourceEnvelopeTable(
+            now_ms=lambda: clock["wall"], monotonic=lambda: clock["mono"]
+        )
+        envelope = table.issue(descriptor_for(), "o", DEFAULT_TTL_MS)
+        # 壁時計だけを期限まで進め、単調時計は発行時のまま
+        clock["wall"] += DEFAULT_TTL_MS
+        with self.assertRaises(DecisionContractError):
+            table.check(envelope)
+
+    # {
+    #   "責務": "時計の読み取り間に止まり、壁時計が後退しても期限が延びないことを確かめる",
+    #   "処理": ["発行の途中で単調時計を5秒進める", "壁時計を戻したまま単調時計の期限を越えると失効する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_stall_between_clock_reads_does_not_extend_deadline(self) -> None:
+        clock = {"wall": NOW, "mono": 100.0, "stall": False}
+
+        # {
+        #   "責務": "壁時計を読む時に、指定された場合だけ単調時計を5秒進める（停止の模擬）",
+        #   "処理": ["停止フラグがあれば単調時計を進めて消す", "壁時計を返す"],
+        #   "引数": [],
+        #   "戻り値": {"int": "壁時計（epochミリ秒）"}
+        # }
+        def wall() -> int:
+            if clock["stall"]:
+                clock["mono"] += 5.0
+                clock["stall"] = False
+            return clock["wall"]
+
+        table = ResourceEnvelopeTable(now_ms=wall, monotonic=lambda: clock["mono"])
+        clock["stall"] = True
+        envelope = table.issue(descriptor_for(), "o", 1_000)
+        # 壁時計を後退させ、単調時計だけを発行時の期限（101.0秒）へ進める
+        clock["mono"] = 101.0
+        with self.assertRaises(DecisionContractError):
+            table.check(envelope)
+
+    # {
+    #   "責務": "上限は生きている封筒の数で数え、期限切れの封筒が残っていても再発行できることを確かめる",
+    #   "処理": ["上限まで発行する", "期限切れにしてから発行すると成功する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_limit_counts_live_envelopes(self) -> None:
+        table, advance = table_with_clock(max_count=1)
+        table.issue(descriptor_for(), "o", 1_000)
+        advance(1_000)
+        fresh = table.issue(descriptor_for(resource_id="res-2"), "o", 1_000)
+        self.assertEqual(table.usage(), 1)
+        table.check(fresh)
 
 
 if __name__ == "__main__":

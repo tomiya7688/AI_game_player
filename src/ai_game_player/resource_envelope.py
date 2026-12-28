@@ -119,6 +119,9 @@ class ResourceEnvelope:
     def from_dict(cls, data: object) -> ResourceEnvelope:
         if not isinstance(data, dict):
             raise _invalid("resource_envelope は辞書である必要があります")
+        # 項目名が文字列でないと、未知項目の報告で別の例外になるため先に拒否する
+        if not all(isinstance(key, str) for key in data):
+            raise _invalid("項目名は文字列である必要があります")
         _check_known_keys(data, set(_ENVELOPE_KEYS))
         if set(data) != _ENVELOPE_KEYS:
             raise _invalid("resource_envelope の項目が不足しています")
@@ -193,7 +196,10 @@ class ResourceEnvelopeTable:
     #   "エラー": {"DecisionContractError": "閉鎖済み・期限切れ・衝突・上限超過・不正な引数"}
     # }
     def issue(
-        self, descriptor: ResourceDescriptor, owner_id: str, ttl_ms: int
+        self,
+        descriptor: ResourceDescriptor,
+        owner_id: str,
+        ttl_ms: int = DEFAULT_TTL_MS,
     ) -> ResourceEnvelope:
         if not isinstance(descriptor, ResourceDescriptor):
             raise _invalid("descriptor は ResourceDescriptor が必要です")
@@ -202,8 +208,11 @@ class ResourceEnvelopeTable:
         with self._lock:
             if self._closed:
                 raise _invalid("表は閉じています")
+            # 単調時計は壁時計より先に読む。読み取り間に止まっても期限が遅れない
+            monotonic_base = self._monotonic()
             self._purge_expired()
             now_ms = self._now_ms()
+            # 記述の期限に達していれば、ttlの長さに関係なく拒否する（min(now+ttl, expires_at) > now が成り立つ条件）
             if now_ms >= descriptor.expires_at:
                 raise _invalid("資源は失効しています")
             if any(
@@ -226,7 +235,7 @@ class ResourceEnvelopeTable:
             self._leases[envelope.lease_id] = _Lease(
                 envelope,
                 deadline_ms,
-                self._monotonic() + (deadline_ms - now_ms) / 1000,
+                monotonic_base + (deadline_ms - now_ms) / 1000,
             )
             return envelope
 
@@ -319,8 +328,8 @@ class ResourceEnvelopeTable:
     #   "戻り値": []
     # }
     def _purge_expired(self) -> None:
-        now_ms = self._now_ms()
         now = self._monotonic()
+        now_ms = self._now_ms()
         expired = [
             lease_id
             for lease_id, lease in self._leases.items()
