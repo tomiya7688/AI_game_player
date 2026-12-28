@@ -100,15 +100,27 @@ def require_startup_scripts(launcher, result):
         return result
     from tools.reference_browser_diagnostics import RESOURCE_NAMES
 
+    # {
+    #   "責務": {"served": "1件の配信counterがHTTP200の完了を示すか判定する"},
+    #   "処理": ["dictでない値と整数でないcompletedは未配信にする", "completedが正でlast_statusが200ならTrue"],
+    #   "引数": {"entry": "資源1件の配信counter"},
+    #   "戻り値": {"served": "bool"}
+    # }
+    def served(entry):
+        if not isinstance(entry, dict):
+            return False
+        completed = entry.get("completed")
+        return (
+            type(completed) is int
+            and completed > 0
+            and entry.get("last_status") == 200
+        )
+
     # 静的なHTML/CSSは描けてもscriptが1本欠けるとゲームは始まらない(画素では区別できない)。
     unserved = sorted(
         name
         for name in set(RESOURCE_NAMES.values())
-        if name.endswith("_js")
-        and not (
-            resources.get(name, {}).get("completed", 0) > 0
-            and resources[name].get("last_status") == 200
-        )
+        if name.endswith("_js") and not served(resources.get(name))
     )
     if not unserved:
         return result

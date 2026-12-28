@@ -75,6 +75,20 @@ class StartupScriptTests(unittest.TestCase):
             self.assertEqual(result["state"], "rendered")
 
     # {
+    #   "責務": {"test_malformed_entry_is_unserved": "壊れた配信counterは例外にせず未配信にする"},
+    #   "処理": ["application_jsの値を不正値に差し替える", "scripts_unservedになることを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_malformed_entry_is_unserved(self):
+        for bad in (None, [], "x", {"completed": None, "last_status": 200}):
+            with self.subTest(bad=bad):
+                resources = served()
+                resources["application_js"] = bad
+                result = page_probe_for(make_episode(resources))()
+                self.assertEqual(result["unserved_scripts"], ["application_js"])
+
+    # {
     #   "責務": {"test_failure_diagnostics_keep_browser_logs": "失敗診断がprofileのlogをepisodeへ複製する"},
     #   "処理": ["一時profileにstderrとnetlogを置く", "失敗診断を集め、複製とresultを確かめる"],
     #   "引数": {},
