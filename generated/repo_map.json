@@ -154598,7 +154598,7 @@
       "module": "ai_game_player.safety_guard",
       "path": "src/ai_game_player/safety_guard.py",
       "source_location": {
-        "end_line": 798,
+        "end_line": 844,
         "start_line": 1
       },
       "symbols": [
@@ -155319,7 +155319,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 344,
+            "end_line": 354,
             "start_line": 293
           }
         },
@@ -155415,6 +155415,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "is_running",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EmergencyStopMonitor.is_running",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 333,
+            "start_line": 331
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "poll_once",
           "parameters": [
             {
@@ -155429,8 +155452,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 333,
-            "start_line": 325
+            "end_line": 343,
+            "start_line": 335
           }
         },
         {
@@ -155452,8 +155475,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 338,
-            "start_line": 335
+            "end_line": 348,
+            "start_line": 345
           }
         },
         {
@@ -155470,8 +155493,8 @@
           "signature": "() -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 344,
-            "start_line": 341
+            "end_line": 354,
+            "start_line": 351
           }
         },
         {
@@ -155490,8 +155513,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 380,
-            "start_line": 347
+            "end_line": 390,
+            "start_line": 357
           }
         },
         {
@@ -155519,8 +155542,8 @@
           "signature": "(self, window_handle: int) -> TargetState",
           "source_location": {
             "column": 4,
-            "end_line": 380,
-            "start_line": 348
+            "end_line": 390,
+            "start_line": 358
           }
         },
         {
@@ -155539,8 +155562,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 505,
-            "start_line": 383
+            "end_line": 515,
+            "start_line": 393
           }
         },
         {
@@ -155561,8 +155584,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 418,
-            "start_line": 406
+            "end_line": 428,
+            "start_line": 416
           }
         },
         {
@@ -155583,8 +155606,8 @@
           "signature": null,
           "source_location": {
             "column": 4,
-            "end_line": 425,
-            "start_line": 420
+            "end_line": 435,
+            "start_line": 430
           }
         },
         {
@@ -155612,8 +155635,8 @@
           "signature": "(self, library: object) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 433,
-            "start_line": 427
+            "end_line": 443,
+            "start_line": 437
           }
         },
         {
@@ -155637,8 +155660,8 @@
           "signature": "(cls) -> REDACTED",
           "source_location": {
             "column": 4,
-            "end_line": 455,
-            "start_line": 436
+            "end_line": 465,
+            "start_line": 446
           }
         },
         {
@@ -155684,8 +155707,8 @@
           "signature": "(self, candidate: ActionCandidate, width: int, height: int, max_hold_seconds: float) -> tuple[bool, int]",
           "source_location": {
             "column": 4,
-            "end_line": 487,
-            "start_line": 464
+            "end_line": 497,
+            "start_line": 474
           }
         },
         {
@@ -155715,8 +155738,8 @@
           "signature": "(cls, label: str) -> tuple[int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 505,
-            "start_line": 490
+            "end_line": 515,
+            "start_line": 500
           }
         },
         {
@@ -155735,8 +155758,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 774,
-            "start_line": 508
+            "end_line": 784,
+            "start_line": 518
           }
         },
         {
@@ -155800,8 +155823,8 @@
           "signature": "(self, config: SafetyGuardConfig | None = …, *, window_handle: int | None = …, target_probe: TargetProbe | None = …, emergency_stop: EmergencyStop | None = …, log: SafetyLog | None = …, clock: Callable[[], float] = …, native_validator: NativeSafetyValidator | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 552,
-            "start_line": 525
+            "end_line": 562,
+            "start_line": 535
           }
         },
         {
@@ -155829,8 +155852,8 @@
           "signature": "(self, candidate: ActionCandidate) -> SafetyDecision",
           "source_location": {
             "column": 4,
-            "end_line": 567,
-            "start_line": 554
+            "end_line": 577,
+            "start_line": 564
           }
         },
         {
@@ -155858,8 +155881,8 @@
           "signature": "(self, state_changed: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 573,
-            "start_line": 569
+            "end_line": 583,
+            "start_line": 579
           }
         },
         {
@@ -155887,8 +155910,8 @@
           "signature": "(self, reason: str = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 576,
-            "start_line": 575
+            "end_line": 586,
+            "start_line": 585
           }
         },
         {
@@ -155910,8 +155933,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 585,
-            "start_line": 578
+            "end_line": 595,
+            "start_line": 588
           }
         },
         {
@@ -155939,8 +155962,8 @@
           "signature": "(self, candidate: ActionCandidate) -> SafetyDecision",
           "source_location": {
             "column": 4,
-            "end_line": 728,
-            "start_line": 587
+            "end_line": 738,
+            "start_line": 597
           }
         },
         {
@@ -155968,8 +155991,8 @@
           "signature": "(self, next_action_id: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 743,
-            "start_line": 730
+            "end_line": 753,
+            "start_line": 740
           }
         },
         {
@@ -155997,8 +156020,8 @@
           "signature": "(self, now: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 750,
-            "start_line": 745
+            "end_line": 760,
+            "start_line": 755
           }
         },
         {
@@ -156032,8 +156055,8 @@
           "signature": "(self, code: str, reason: str) -> SafetyDecision",
           "source_location": {
             "column": 4,
-            "end_line": 755,
-            "start_line": 752
+            "end_line": 765,
+            "start_line": 762
           }
         },
         {
@@ -156067,8 +156090,8 @@
           "signature": "(self, candidate: ActionCandidate, decision: SafetyDecision) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 768,
-            "start_line": 757
+            "end_line": 778,
+            "start_line": 767
           }
         },
         {
@@ -156092,8 +156115,8 @@
           "signature": "(label: str) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 774,
-            "start_line": 771
+            "end_line": 784,
+            "start_line": 781
           }
         },
         {
@@ -156108,8 +156131,8 @@
           "signature": "() -> EmergencyStop",
           "source_location": {
             "column": 0,
-            "end_line": 783,
-            "start_line": 782
+            "end_line": 793,
+            "start_line": 792
           }
         },
         {
@@ -156124,8 +156147,31 @@
           "signature": "() -> EmergencyStopMonitor | None",
           "source_location": {
             "column": 0,
-            "end_line": 794,
-            "start_line": 786
+            "end_line": 828,
+            "start_line": 809
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fail_closed_default_stop",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_fail_closed_default_stop",
+          "return_annotation": "None",
+          "signature": "(reason: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 840,
+            "start_line": 838
           }
         },
         {
@@ -156140,8 +156186,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 0,
-            "end_line": 798,
-            "start_line": 797
+            "end_line": 844,
+            "start_line": 843
           }
         }
       ]
@@ -392059,6 +392105,704 @@
             "column": 4,
             "end_line": 104,
             "start_line": 96
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.models",
+        "ai_game_player.safety_guard"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.safety_guard"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": null,
+              "name": "safety_guard"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.safety_guard"
+          ],
+          "module": "ai_game_player.safety_guard",
+          "names": [
+            {
+              "alias": null,
+              "name": "EmergencyStopMonitor"
+            },
+            {
+              "alias": null,
+              "name": "SafetyGuard"
+            },
+            {
+              "alias": null,
+              "name": "SafetyGuardConfig"
+            },
+            {
+              "alias": null,
+              "name": "default_emergency_stop"
+            },
+            {
+              "alias": null,
+              "name": "ensure_default_emergency_monitor"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_safety_default_monitor_restart",
+      "path": "tests/test_safety_default_monitor_restart.py",
+      "source_location": {
+        "end_line": 249,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_NtOsProxy",
+          "parameters": [],
+          "qualified_name": "_NtOsProxy",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 30
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__getattr__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "attr"
+            }
+          ],
+          "qualified_name": "_NtOsProxy.__getattr__",
+          "return_annotation": null,
+          "signature": "(self, attr)",
+          "source_location": {
+            "column": 4,
+            "end_line": 34,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_wait_until",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "predicate"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "timeout"
+            }
+          ],
+          "qualified_name": "_wait_until",
+          "return_annotation": null,
+          "signature": "(predicate, timeout = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 47,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "DefaultMonitorRestartTests",
+          "parameters": [],
+          "qualified_name": "DefaultMonitorRestartTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 245,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.setUp",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 68,
+            "start_line": 59
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "tearDown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.tearDown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 85,
+            "start_line": 76
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_use_poller",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "poller"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests._use_poller",
+          "return_annotation": null,
+          "signature": "(self, poller)",
+          "source_location": {
+            "column": 4,
+            "end_line": 101,
+            "start_line": 93
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "factory",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stop"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests._use_poller.factory",
+          "return_annotation": null,
+          "signature": "(stop)",
+          "source_location": {
+            "column": 8,
+            "end_line": 97,
+            "start_line": 94
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stopped_monitor_is_restarted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_stopped_monitor_is_restarted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 118,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_alive_monitor_is_reused",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_alive_monitor_is_reused",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 131,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_restart_does_not_clear_triggered_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_restart_does_not_clear_triggered_stop",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_poller_failure_then_restart_keeps_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_poller_failure_then_restart_keeps_stop",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 177,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "flaky",
+          "parameters": [],
+          "qualified_name": "DefaultMonitorRestartTests.test_poller_failure_then_restart_keeps_stop.flaky",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 164,
+            "start_line": 160
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_restart_failure_is_fail_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_restart_failure_is_fail_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 202,
+            "start_line": 185
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_BrokenMonitor",
+          "parameters": [],
+          "qualified_name": "DefaultMonitorRestartTests.test_restart_failure_is_fail_closed._BrokenMonitor",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 194,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stop"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_restart_failure_is_fail_closed._BrokenMonitor.__init__",
+          "return_annotation": null,
+          "signature": "(self, stop)",
+          "source_location": {
+            "column": 12,
+            "end_line": 188,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "start",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_restart_failure_is_fail_closed._BrokenMonitor.start",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 191,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "is_running",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_restart_failure_is_fail_closed._BrokenMonitor.is_running",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 194,
+            "start_line": 193
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_guard_blocks_after_fail_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_guard_blocks_after_fail_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 229,
+            "start_line": 210
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_BrokenMonitor",
+          "parameters": [],
+          "qualified_name": "DefaultMonitorRestartTests.test_guard_blocks_after_fail_closed._BrokenMonitor",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 219,
+            "start_line": 211
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stop"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_guard_blocks_after_fail_closed._BrokenMonitor.__init__",
+          "return_annotation": null,
+          "signature": "(self, stop)",
+          "source_location": {
+            "column": 12,
+            "end_line": 213,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "start",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_guard_blocks_after_fail_closed._BrokenMonitor.start",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 216,
+            "start_line": 215
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "is_running",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_guard_blocks_after_fail_closed._BrokenMonitor.is_running",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 219,
+            "start_line": 218
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_is_running_reflects_thread_state",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "DefaultMonitorRestartTests.test_is_running_reflects_thread_state",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 237
           }
         }
       ]

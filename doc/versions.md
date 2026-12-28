@@ -1,3 +1,12 @@
+## 2026-12-28 停止した既定の緊急停止監視を再起動し、作り直せなければ緊急停止で止める（Issue #1209）
+
+- `ensure_default_emergency_monitor()`は、監視スレッドが生きていなければ作り直す。作り直しに失敗した時、または開始直後に止まった時は既定の緊急停止を立ててNoneを返す（fail-closed）。以前は死んだ監視を「監視あり」として返していた。
+- 既に立った緊急停止は再起動で解除しない。解除は従来どおり`rearm_default_emergency_stop()`だけが行う。
+- `EmergencyStopMonitor.is_running()`を追加した。
+- `tests/test_safety_default_monitor_restart.py`（7件）は実キー入力・実画面を使わず、poller注入の実スレッドとOS判定の代理で試験する。既定の監視と緊急停止は試験の前後に復元する。
+- 安全系の試験（test_safety*・test_fail_safe*・test_action_executor_state_dir・test_input_origin、178件合格・1件skip）、ruff、bug_check、generate_docs（--checkを含む）を通した。
+- 実機のF12押下での挙動は未確認。[設計](design/issue-1209-monitor-restart.md)。
+
 ## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
 
 - `tests/test_fail_safe_runtime_invariant.py`が、start/rearm・観測・heartbeat・target変更・古いepoch/sequence/session・重複command・期限切れ・押下の保持と解放を含む操作列を`random.Random(seed)`で生成し、各操作の後に不変条件を検査する。
