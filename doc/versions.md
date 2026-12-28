@@ -1,3 +1,11 @@
+## 2026-12-28 同一snapshotのbounded Decision Sampleと打切り時の集約除外を追加（Issue #573の最初の縦切り）
+
+- `decision_sampling.py`の`DecisionSampler`が、同じ`DecisionContext`（snapshot・許可候補）で判断元を上限つきで複数回呼び、各結果を#43の`DecisionVerifier`で検査する。`REJECT`（候補外・snapshot不一致・理由の矛盾など）は`REJECTED`、`TRUST`・`CAUTION`・`VERIFY`は`ACCEPTED`としてstatusを残す。
+- 呼出し回数（最大16）・経過時間（最大60000ms）・保持件数（最大16）を`SamplingLimits`で検査し、範囲外は拒否する。取消し（stop・rearm・timeout）、action epochの変化、保持上限で打切る。呼出しの前後に停止を確かめ、呼出し中に停止した結果は`DISCARDED`にする。
+- 時間上限は、Provider呼出し後・検査後・完了直前の3点で確かめる。超過した標本は採用せず、同期呼出しの途中打切りは行わない（設計書の時間上限の契約を参照）。
+- 打切りでは完了済みのsampleも集約へ渡さない（`aggregation_input()`が空）。Provider自身のconfidenceは使わず、`confidence`を含む出力は形式検査で拒否される。
+- 試験は`tests/test_decision_sampling.py`（15件）。実モデル・ネットワークは使わず、時計・取消し・epochは注入する。本番Providerへの接続、投票・合意度・Journal記録（#574）、seed・temperatureの多様化（#428）は未実装。[設計](design/issue-573-decision-sampling.md)。
+
 ## 2026-12-28 Reasoner Tier契約と登録Modelの決定論的な配置判定を追加（Issue #559の最初のスライス）
 
 - `reasoner_tier.py`で、Tier0〜4を版つき`TierProfile`（扱える難しさとp95・RAM・VRAMの上限、5件が単調に増える）として定義し、Modelの所属をコストと宣言された能力レベルから決める（サイズは使わない）。
