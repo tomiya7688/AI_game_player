@@ -381,6 +381,28 @@ class RunEpisodeOrderTests(unittest.TestCase):
         self.assertNotIn("initial_observation", events)
         self.assertEqual(episode.input_calls, 0)
 
+    # {
+    #   "責務": {"test_unserved_scripts_use_dedicated_error": "script未配信の期限切れは描画の遅さと別の文言になることを確かめる"},
+    #   "処理": ["probeをscripts_unservedに固定し、期限0で実行する", "段階と文言を確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_unserved_scripts_use_dedicated_error(self):
+        def unserved_probe(episode):
+            return lambda: {
+                "state": "scripts_unserved",
+                "unserved_scripts": ["application_js"],
+            }
+
+        with patch.object(compare, "page_probe_for", unserved_probe):
+            result, events, _ = self.run_fake("cycling", [BLANK], timeout=0.0)
+        self.assertEqual(result["failure_stage"], "page_readiness")
+        self.assertEqual(
+            result["failure"]["message"],
+            "comparison page readiness startup scripts unserved",
+        )
+        self.assertNotIn("initial_observation", events)
+
     def test_capture_unavailable_uses_dedicated_error_and_stage(self):
         def failing_probe(episode):
             return lambda: {"state": "capture_unavailable", "failure_type": "OSError"}

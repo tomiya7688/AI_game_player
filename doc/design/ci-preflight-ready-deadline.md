@@ -3,6 +3,7 @@
 - Spec-Status: READY
 - Depends-On: #1019（描画準備待ち）、#1023（ブラウザlog保存）、#791（起動失敗の相関記録）
 - Decision-Gaps: ブラウザが`application.js`の要求を落とした理由は未確定（次回失敗のNetLogで確定する）
+- 状態: 実装済み。CIでの再発時の確認は未実施です。
 - 最終確認日: 2026-12-28
 
 ## 要約
@@ -29,6 +30,10 @@ job logとartifact `windows-planning-comparison-481`で確認しました。
 
 同じjobのbaselineとplannerは成功しました。
 
+#791の相関分類は`evidence_incomplete`（不足は`time_order`と`frame_result`）でした。
+`_failure_frame_probe`は`_recognition_failure`の中でしか設定されません。比較の期限切れはそこを通りません。
+serverの証拠だけなら、分類2の`request_not_observed_by_server`の条件に合います。
+
 ## #1019の対策が効かなかった理由
 
 この前の対策（#1019）の判定は「標本画素が4色以上のframeが2回続く」です。`index.html`とCSSだけで、この条件は満たせます。
@@ -45,11 +50,19 @@ job logとartifact `windows-planning-comparison-481`で確認しました。
 
 1. 描画準備のprobeは、frameが`rendered`でも、固定10本の起動scriptに「HTTP 200の完了」が無ければ`scripts_unserved`を返します。
    - 不足したscript名を`unserved_scripts`へ残します。
+   - 期限切れの文言は`comparison page readiness startup scripts unserved`です。描画の期限切れと区別します。
+   - ブラウザはepisodeごとに新しい一時profileを使います。cacheから読まれて未配信に見えることはありません。
    - serverの配信counterがある時だけ働きます（`--save-browser-diagnostics`。CIの比較は指定済み）。
    - 期限（60秒）、観測の期限（45秒）、合格条件は変えません。再読込と再試行は足しません。
 2. 失敗episodeの診断で、ブラウザのstderr（末尾256 KiB）とNetLog（先頭8 MiB）をepisodeのフォルダへ複製します。
    - #1023は起動失敗（窓が無い）の時だけ複製していました。今回はprofileと一緒に消えました。
    - 同じopt-in、同じ上限、同じartifactを使います。
+
+## 未確認
+
+- NetLogはブラウザの稼働中に複製します。末尾が閉じていないJSONや、未書き出しの部分があり得ます。
+- Windowsで稼働中のlogを読めるかは、実ブラウザで未確認です。
+- 次の失敗で、artifactの`netlog.json`が0バイトより大きく、`application.js`の要求があるかを確かめます。
 
 ## 代替案
 
