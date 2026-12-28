@@ -39,7 +39,7 @@ WGCのCOM objectを作る・使う・閉じる処理は、従来どおり専用�
 
 - 台帳はhandleの集合だけを持ち、状態を所有しません。閉じ忘れたsessionがDLL解放時の静的破棄でthreadをjoinすることを避けます。
 - `pin` はlock内で状態の `shared_ptr` を複製します。lockを外した後はhandleに触れません。
-- `remove` はlock内で登録を外します。成功した1人だけがcloseと解放を行います。
+- `remove` はlock内で登録を外します。成功した1人だけがcloseして解放します。
 - joinは時間がかかるため、台帳のlockの外で行います。
 
 ## 試験

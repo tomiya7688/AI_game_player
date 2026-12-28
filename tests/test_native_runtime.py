@@ -221,25 +221,37 @@ class FakeLibrary:
 
 
 # {
-#   責務: [HookLock: lock取得の直前に一度だけ処理を割り込ませ、threadの順序を固定する]
-#   フィールド: [lock: 本来のlock, hook: 次の取得前に一度だけ呼ぶ処理]
+#   "責務": {
+#     "HookLock": "lock取得の直前に一度だけ処理を割り込ませ、threadの順序を固定する"
+#   },
+#   "フィールド": [
+#     "lock: 本来のlock",
+#     "hook: 次の取得前に一度だけ呼ぶ処理"
+#   ]
 # }
 class HookLock:
     # {
-    #   責務: [__init__: 本来のlockと割り込み処理を保持する]
-    #   処理: [引数を保存する]
-    #   引数: [lock: Runtimeのlock, hook: 割り込ませる処理]
-    #   戻り値: []
+    #   "責務": {
+    #     "__init__": "本来のlockと割り込み処理を保持する"
+    #   },
+    #   "処理": "引数を保存する",
+    #   "引数": [
+    #     "lock: Runtimeのlock",
+    #     "hook: 割り込ませる処理"
+    #   ],
+    #   "戻り値": []
     # }
     def __init__(self, lock, hook):
         self.lock = lock
         self.hook = hook
 
     # {
-    #   責務: [__enter__: 割り込み処理の後でlockを取る]
-    #   処理: [hookを外してから呼び、本来のlockを取得する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {
+    #     "__enter__": "割り込み処理の後でlockを取る"
+    #   },
+    #   "処理": "hookを外してから呼び、本来のlockを取得する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def __enter__(self):
         hook, self.hook = self.hook, None
@@ -248,10 +260,14 @@ class HookLock:
         self.lock.acquire()
 
     # {
-    #   責務: [__exit__: lockを解放する]
-    #   処理: [本来のlockを解放する]
-    #   引数: [exc_info: 例外情報]
-    #   戻り値: []
+    #   "責務": {
+    #     "__exit__": "lockを解放する"
+    #   },
+    #   "処理": "本来のlockを解放する",
+    #   "引数": [
+    #     "exc_info: 例外情報"
+    #   ],
+    #   "戻り値": []
     # }
     def __exit__(self, *exc_info):
         self.lock.release()
@@ -326,10 +342,12 @@ class NativeRuntimeTest(unittest.TestCase):
         self.assertFalse(runtime.is_healthy())
 
     # {
-    #   責務: [test_wgc_concurrent_double_close_releases_session_once: 二重closeが例外なく1回の解放になることを検査する]
-    #   処理: [1回目のcloseがlockを待つ間に2回目のcloseを完了させる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {
+    #     "test_wgc_concurrent_double_close_releases_session_once": "二重closeが例外なく1回の解放になることを検査する"
+    #   },
+    #   "処理": "1回目のcloseがlockを待つ間に2回目のcloseを完了させる",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_wgc_concurrent_double_close_releases_session_once(self):
         library = FakeLibrary()
@@ -340,10 +358,12 @@ class NativeRuntimeTest(unittest.TestCase):
         self.assertEqual(library.wgc_closed_sessions, 1)
 
     # {
-    #   責務: [test_wgc_capture_after_racing_close_never_reaches_native: 検査後にcloseされたcaptureがnativeを呼ばないことを検査する]
-    #   処理: [captureがlockを待つ間にcloseを完了させる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {
+    #     "test_wgc_capture_after_racing_close_never_reaches_native": "検査後にcloseされたcaptureがnativeを呼ばないことを検査する"
+    #   },
+    #   "処理": "captureがlockを待つ間にcloseを完了させる",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_wgc_capture_after_racing_close_never_reaches_native(self):
         library = FakeLibrary()
@@ -355,10 +375,12 @@ class NativeRuntimeTest(unittest.TestCase):
         self.assertEqual(library.kadoka_wgc_next_frame.calls, 0)
 
     # {
-    #   責務: [test_wgc_frame_lease_is_used_while_runtime_lock_is_held: frameのcopy中に別threadがcloseできないことを検査する]
-    #   処理: [copyの途中で別threadからlockの非blocking取得を試みる]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": {
+    #     "test_wgc_frame_lease_is_used_while_runtime_lock_is_held": "frameのcopy中に別threadがcloseできないことを検査する"
+    #   },
+    #   "処理": "copyの途中で別threadからlockの非blocking取得を試みる",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_wgc_frame_lease_is_used_while_runtime_lock_is_held(self):
         library = FakeLibrary()
