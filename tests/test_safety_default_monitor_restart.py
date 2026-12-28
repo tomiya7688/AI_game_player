@@ -24,6 +24,7 @@ from ai_game_player.safety_guard import (
 # {
 #   "責務": ["_NtOsProxy: safety_guard の os を、name だけ nt に見せる代理にする"],
 #   "処理": ["name を nt に固定し、それ以外の属性は実際の os へ委譲する"],
+#   "フィールド": ["name: 常に nt を返す文字列"],
 #   "引数": [],
 #   "戻り値": ["_NtOsProxy: os の代わりに使う代理"]
 # }
