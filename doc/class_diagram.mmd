@@ -956,6 +956,36 @@ classDiagram
     }
     class _DecisionFields {
     }
+    Protocol <|-- SampleVerifier
+    class SampleVerifier {
+        +verify()
+    }
+    str <|-- SampleOutcome
+    Enum <|-- SampleOutcome
+    class SampleOutcome {
+    }
+    str <|-- StopReason
+    Enum <|-- StopReason
+    class StopReason {
+    }
+    class SamplingLimits {
+        +__post_init__()
+    }
+    class SampleRecord {
+    }
+    class SamplingResult {
+        +aggregation_input()
+        +to_dict()
+    }
+    class DecisionSampler {
+        +__init__()
+        +run()
+        +_discarded()
+        +_check_stop()
+        +_call_provider()
+        +_judge()
+        +_finish()
+    }
     class DecisionVerifier {
         +verify()
         +normalize_decision()
@@ -1979,6 +2009,8 @@ classDiagram
     }
     class HintApplication {
     }
+    class RefinementPlan {
+    }
     class HistoryStore {
         +__init__()
         +append()
@@ -2589,6 +2621,41 @@ classDiagram
     class CursorSendRecord {
         +__init__()
         +record()
+    }
+    str <|-- StartState
+    Enum <|-- StartState
+    class StartState {
+    }
+    class CostBucketKey {
+        +__post_init__()
+    }
+    class CostObservation {
+        +__post_init__()
+    }
+    class MetricTrack {
+        +__init__()
+        +add()
+        +percentile()
+    }
+    class _Bucket {
+        +__init__()
+    }
+    class CostPrior {
+        +__post_init__()
+    }
+    class MetricSummary {
+    }
+    class CostEstimate {
+    }
+    class CostStatsTable {
+        +__init__()
+        +_now()
+        +record()
+        +set_prior()
+        +invalidate_prior()
+        +estimate()
+        +bucket_count()
+        +counters()
     }
     str <|-- EvidenceType
     Enum <|-- EvidenceType

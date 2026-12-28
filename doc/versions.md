@@ -3,6 +3,27 @@
 - `reasoner_cascade.py`で、Tierの厳密な昇順に並んだ注入された段を安い順に呼ぶ実行器を追加した。検査（`DecisionVerifier`を文脈で包んだ関数）が`TRUST`を返した出力だけを採用し、以後の段を呼ばずに終える（early exit）。`CAUTION`・`VERIFY`・`REJECT`・例外は次の段へ進む。
 - 全体の期限（ms）と呼出し回数の上限、キャンセルを、各呼出しの前・呼出しの後・検査の後の3か所で確かめる。期限を超えた後の出力は、検査が合格でも採用しない。推定p95が残り時間を超える段は呼ばず、延期（`DEFERRED`）として止める。採用しない時は、呼び出し側のfallbackと理由コードを返す。
 - 時計は注入する。時刻が逆行した時は`clock_regressed`で止める。時刻は検査点ごとに1回だけ読み、判定と結果に同じ値を使う。全段の終了後と例外後にも停止条件を確かめる（レビュー指摘への対応）。試験は偽の段と偽の時計だけを使う（28件）。実モデル・実行経路への配線・昇格信号の発行・Deferred Queue（#162）・utility（#409）・実測のp50/p95（#539）は未実装。同期呼出しは途中で止められないため、期限は確認で守る。[設計](design/issue-560-cascade-executor.md)。
+## 2026-12-28 手法・区分・ハードウェア別の実行コスト統計を追加（Issue #539の最初の縦切り）
+
+- `method_cost_stats.py`で、手法（`MethodKey`）・問題種別・場面・ハードウェア・cold/warmを鍵にし、待ち時間・実行時間・CPU・RAM・VRAM・IOをEWMA（係数0.2）と直近窓（64件）の最近傍順位法の分位点（p50・p95）で保持する。件数5件未満の分位点は未知にする。
+- 外れ値は、件数5件以上で現在のEWMAの10倍を超える値をEWMAだけで切り詰める。窓には生の値を入れる。タイムアウトの`wall_ms`は統計に入れず、タイムアウト率にだけ反映する。
+- cold-start事前値は実測と別の欄に持ち、期限（注入した時計）と無効化で管理する。実測が5件未満で事前値が有効なら事前値を返し、実測の件数と平均は`online_count`・`online_ewma`として別に返す。
+- 鍵は128件まで（超過は拒否して件数を数える）。永続化・実行経路・Cost Probe（#222）との接続は未実装。階層fallbackと限界改善量は#409の残件。[設計](design/issue-539-cost-stats.md)。
+- 試験は`tests/test_method_cost_stats.py`（17件）。ベンチマーク`tools/benchmark_method_cost_stats.py`（上限いっぱい128鍵、2000回）の結果は追加1件あたり平均6.4マイクロ秒、推定31マイクロ秒。実機のp50・p95は未計測。
+
+## 2026-12-28 先行Hint Contextを次の認識・ROI・候補順位へ反映する純粋Adapterを追加（Issue #562の最初の縦切り）
+
+- `hint_refinement.py`の`build_refinement_plan`で、`check_freshness`がACCEPTEDの時だけ、SOFT項目から候補順位、DETECTOR項目から認識方法の提案、ROI・MODALの矩形を作る。鮮度が有効でない時は何も反映せず入力順のまま返す。
+- HARD制約（ROI外・EXCLUDE）に違反する候補は除外せず、末尾へ回して注記する。候補の除外は安全ブロックだけ。残り候補の`HARD違反の割合`が0.8以上、または残りが0件なら、再観測と追加検出器を要求する。
+- 試験は`tests/test_hint_refinement.py`（19件）。実行経路（認識・ActionCandidate・planner・run_control）には接続していない。実Stage効果・p50/p95・前Outcomeの失敗判定は後回し。[設計](design/issue-562-refinement-adapter.md)。
+
+## 2026-12-28 同一snapshotのbounded Decision Sampleと打切り時の集約除外を追加（Issue #573の最初の縦切り）
+
+- `decision_sampling.py`の`DecisionSampler`が、同じ`DecisionContext`（snapshot・許可候補）で判断元を上限つきで複数回呼び、各結果を#43の`DecisionVerifier`で検査する。`REJECT`（候補外・snapshot不一致・理由の矛盾など）は`REJECTED`、`TRUST`・`CAUTION`・`VERIFY`は`ACCEPTED`としてstatusを残す。
+- 呼出し回数（最大16）・経過時間（最大60000ms）・保持件数（最大16）を`SamplingLimits`で検査し、範囲外は拒否する。取消し（stop・rearm・timeout）、action epochの変化、保持上限で打切る。呼出しの前後に停止を確かめ、呼出し中に停止した結果は`DISCARDED`にする。
+- 時間上限は、Provider呼出し後・検査後・完了直前の3点で確かめる。超過した標本は採用せず、同期呼出しの途中打切りは行わない（設計書の時間上限の契約を参照）。
+- 打切りでは完了済みのsampleも集約へ渡さない（`aggregation_input()`が空）。Provider自身のconfidenceは使わず、`confidence`を含む出力は形式検査で拒否される。
+- 試験は`tests/test_decision_sampling.py`（15件）。実モデル・ネットワークは使わず、時計・取消し・epochは注入する。本番Providerへの接続、投票・合意度・Journal記録（#574）、seed・temperatureの多様化（#428）は未実装。[設計](design/issue-573-decision-sampling.md)。
 
 ## 2026-12-28 Reasoner Tier契約と登録Modelの決定論的な配置判定を追加（Issue #559の最初のスライス）
 
