@@ -31,7 +31,7 @@ job logとartifact `windows-planning-comparison-481`で確認しました。
 
 ## #1019の対策が効かなかった理由
 
-#1019の判定は「標本画素が4色以上のframeが2回続く」です。`index.html`とCSSだけで、この条件は満たせます。
+この前の対策（#1019）の判定は「標本画素が4色以上のframeが2回続く」です。`index.html`とCSSだけで、この条件は満たせます。
 `application.js`が無いと`GameManager`が作られず、tileが1枚も置かれません。
 盤面は実行可能にならないため、待つだけの初回観測が45秒を使い切ります。期限を延ばしても直りません。
 
