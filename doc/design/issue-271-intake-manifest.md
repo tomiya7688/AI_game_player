@@ -80,6 +80,18 @@ Parent: #119
 
 `received`からの`rejected`は許しません。受入の失敗は`received`を作る前に後始末するため、記録に残す必要がないからです。`approved`と`rejected`は終端です。遷移関数は期待する現在の状態を引数に取り、manifestの状態と違えば拒否します。
 
+## 保存データ
+
+`data_inventory.json`には`ai_game_player.artifact_intake:ArtifactIntake`を次のとおり分類します。
+
+| 保存先 | class | 保持・削除の方針 |
+|---|---|---|
+| `intake/quarantine/<id>/payload` | null（artifact_typesで決まる。`FileSystemArtifactStore`と同じ扱い） | 外部の未信頼contentを隔離する。承認前はruntimeが読まない。rejectedの削除方針は未決事項 |
+| `intake/quarantine/<id>/manifest.json` | null | 入手元・発行者・license・hash・size・状態のみ。利用者の個人データを持たない |
+| `intake/approved/<id>/`（昇格後の同じ2つ） | null | 承認済みのみ。削除は利用者の操作に任せ、自動削除は今回の範囲外 |
+
+`payload`という名前は`FileSystemArtifactStore`が既に分類しているため、`data_inventory.json`の`paths`には`manifest.json`だけを載せます。
+
 ## 処理の流れ
 
 ```mermaid
