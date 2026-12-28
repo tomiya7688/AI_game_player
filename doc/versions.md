@@ -1,3 +1,10 @@
+## 2026-12-28 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別を追加（Issue #561の最初の縦切り）
+
+- `hint_context.py`で、版・schema_version・envelope_id・世代（frame・snapshot・turn・action）・ttlを持つHint Contextと、17種の型付きHint項目を定義した。件数（32件）・テキスト長（2〜80文字、`screen_condition_model`と一致）・座標・confidenceの上限は拒否して切り詰めない。
+- `check_freshness`で形式版・版・発行前・期限切れ（期限時刻ちょうどを含む）・世代不一致を理由つきで判定する。時刻と世代は引数で受け取る。
+- `apply_hints`で、safety_blockedの候補を除外し、HARD（ROI・EXCLUDE、ホスト設定か決定論的規則の出所に限る）で除外し、残りをSOFTのスコアで順位づけする。SOFTは除外も復活もしない。友達の発言はHARDにもGoalにもできない。
+- 試験は`tests/test_hint_context.py`（37件）。実行経路（ActionCandidate・planner・run_control）には接続していない。StageEnvelope（#150）とGoalPlanSnapshot（#843）は参照IDだけで結び、配線・p50/p95・stop連携は残件。[設計](design/issue-561-hint-context.md)。
+
 ## 2026-12-28 外部Artifactの版つきintake manifestと隔離・承認昇格を追加（Issue #271の最初の縦切り）
 
 - `artifact_intake.py`が、版1のintake manifest（型・出所・発行者・license・hash・size・状態）を検査する。状態は`received`→`scanning`→`approved`/`rejected`の3遷移だけを許し、期待する現在の状態が違う遷移は拒否する。
