@@ -264782,6 +264782,10 @@
             {
               "alias": null,
               "name": "FailSafeState"
+            },
+            {
+              "alias": null,
+              "name": "InputLedger"
             }
           ]
         }
@@ -264789,7 +264793,7 @@
       "module": "tests.test_fail_safe_runtime_invariant",
       "path": "tests/test_fail_safe_runtime_invariant.py",
       "source_location": {
-        "end_line": 621,
+        "end_line": 776,
         "start_line": 1
       },
       "symbols": [
@@ -264811,8 +264815,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 69,
-            "start_line": 66
+            "end_line": 70,
+            "start_line": 67
           }
         },
         {
@@ -264846,8 +264850,8 @@
           "signature": "(self, name: str, message: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 69,
-            "start_line": 67
+            "end_line": 70,
+            "start_line": 68
           }
         },
         {
@@ -264866,8 +264870,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 99,
-            "start_line": 79
+            "end_line": 100,
+            "start_line": 80
           }
         },
         {
@@ -264895,8 +264899,8 @@
           "signature": "(self, start: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 80
+            "end_line": 82,
+            "start_line": 81
           }
         },
         {
@@ -264918,8 +264922,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 90,
-            "start_line": 89
+            "end_line": 91,
+            "start_line": 90
           }
         },
         {
@@ -264947,8 +264951,8 @@
           "signature": "(self, seconds: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 99,
-            "start_line": 98
+            "end_line": 100,
+            "start_line": 99
           }
         },
         {
@@ -264976,8 +264980,8 @@
           "signature": "(seed: int, length: int = …) -> list[dict[str, object]]",
           "source_location": {
             "column": 0,
-            "end_line": 132,
-            "start_line": 108
+            "end_line": 133,
+            "start_line": 109
           }
         },
         {
@@ -264996,8 +265000,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 418,
-            "start_line": 142
+            "end_line": 490,
+            "start_line": 143
           }
         },
         {
@@ -265025,8 +265029,8 @@
           "signature": "(self, root: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 151
+            "end_line": 169,
+            "start_line": 152
           }
         },
         {
@@ -265048,8 +265052,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 178,
-            "start_line": 176
+            "end_line": 179,
+            "start_line": 177
           }
         },
         {
@@ -265071,8 +265075,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 188,
-            "start_line": 186
+            "end_line": 189,
+            "start_line": 187
           }
         },
         {
@@ -265112,8 +265116,8 @@
           "signature": "(self, condition: bool, name: str, message: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 198,
-            "start_line": 196
+            "end_line": 199,
+            "start_line": 197
           }
         },
         {
@@ -265135,8 +265139,31 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 206
+            "end_line": 212,
+            "start_line": 207
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_lease_expired_now",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Harness._lease_expired_now",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 226,
+            "start_line": 220
           }
         },
         {
@@ -265164,8 +265191,8 @@
           "signature": "(self, op: dict[str, object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 253,
-            "start_line": 219
+            "end_line": 294,
+            "start_line": 234
           }
         },
         {
@@ -265193,8 +265220,8 @@
           "signature": "(self, target_index: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 261
+            "end_line": 309,
+            "start_line": 302
           }
         },
         {
@@ -265222,8 +265249,49 @@
           "signature": "(self, op: dict[str, object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 296,
-            "start_line": 276
+            "end_line": 337,
+            "start_line": 317
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_preceded_by_checks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FailSafeCommand",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "annotation": "FailSafeState",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state_before"
+            }
+          ],
+          "qualified_name": "_Harness._preceded_by_checks",
+          "return_annotation": "bool",
+          "signature": "(self, command: FailSafeCommand, now: float, state_before: FailSafeState) -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 361,
+            "start_line": 345
           }
         },
         {
@@ -265251,8 +265319,8 @@
           "signature": "(self, command: FailSafeCommand) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 373,
-            "start_line": 304
+            "end_line": 445,
+            "start_line": 369
           }
         },
         {
@@ -265292,8 +265360,8 @@
           "signature": "(self, name: str, state_before: FailSafeState, calls_before: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 401,
-            "start_line": 381
+            "end_line": 473,
+            "start_line": 453
           }
         },
         {
@@ -265315,8 +265383,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 418,
-            "start_line": 409
+            "end_line": 490,
+            "start_line": 481
           }
         },
         {
@@ -265333,8 +265401,8 @@
           "signature": "() -> Iterator[None]",
           "source_location": {
             "column": 0,
-            "end_line": 435,
-            "start_line": 428
+            "end_line": 507,
+            "start_line": 500
           }
         },
         {
@@ -265362,8 +265430,8 @@
           "signature": "(ops: list[dict[str, object]], stats: Counter[str] | None = …) -> tuple[str, str] | None",
           "source_location": {
             "column": 0,
-            "end_line": 461,
-            "start_line": 444
+            "end_line": 538,
+            "start_line": 516
           }
         },
         {
@@ -265391,8 +265459,8 @@
           "signature": "(ops: list[dict[str, object]], name: str) -> list[dict[str, object]]",
           "source_location": {
             "column": 0,
-            "end_line": 488,
-            "start_line": 470
+            "end_line": 565,
+            "start_line": 547
           }
         },
         {
@@ -265413,8 +265481,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 617,
-            "start_line": 498
+            "end_line": 772,
+            "start_line": 575
           }
         },
         {
@@ -265436,8 +265504,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 521,
-            "start_line": 505
+            "end_line": 598,
+            "start_line": 582
           }
         },
         {
@@ -265459,8 +265527,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 552,
-            "start_line": 529
+            "end_line": 627,
+            "start_line": 606
           }
         },
         {
@@ -265482,8 +265550,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 564,
-            "start_line": 560
+            "end_line": 639,
+            "start_line": 635
           }
         },
         {
@@ -265491,7 +265559,36 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
-          "name": "test_injected_allow_after_stop_is_detected",
+          "name": "_assert_fault_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expected"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest._assert_fault_detected",
+          "return_annotation": "None",
+          "signature": "(self, expected: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 661,
+            "start_line": 647
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_allow_after_stop_is_detected",
           "parameters": [
             {
               "annotation": null,
@@ -265500,13 +265597,13 @@
               "name": "self"
             }
           ],
-          "qualified_name": "FailSafeRuntimeInvariantTest.test_injected_allow_after_stop_is_detected",
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_allow_after_stop_is_detected",
           "return_annotation": "None",
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 600,
-            "start_line": 572
+            "end_line": 685,
+            "start_line": 669
           }
         },
         {
@@ -265529,13 +265626,175 @@
               "name": "command"
             }
           ],
-          "qualified_name": "FailSafeRuntimeInvariantTest.test_injected_allow_after_stop_is_detected.faulty",
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_allow_after_stop_is_detected.faulty",
           "return_annotation": "FailSafeDecision",
           "signature": "(self: FailSafeRuntime, command: FailSafeCommand) -> FailSafeDecision",
           "source_location": {
             "column": 8,
-            "end_line": 585,
-            "start_line": 581
+            "end_line": 682,
+            "start_line": 678
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_lease_expiry_check_removed_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_lease_expiry_check_removed_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 705,
+            "start_line": 693
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "no_expiry",
+          "parameters": [
+            {
+              "annotation": "FailSafeRuntime",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_lease_expiry_check_removed_is_detected.no_expiry",
+          "return_annotation": "bool",
+          "signature": "(self: FailSafeRuntime, now: float) -> bool",
+          "source_location": {
+            "column": 8,
+            "end_line": 702,
+            "start_line": 700
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_hold_not_recorded_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_hold_not_recorded_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 727,
+            "start_line": 713
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "no_op",
+          "parameters": [
+            {
+              "annotation": "InputLedger",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ttl_seconds"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_hold_not_recorded_is_detected.no_op",
+          "return_annotation": "None",
+          "signature": "(self: InputLedger, key: object, ttl_seconds: float) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 721,
+            "start_line": 720
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fault_target_change_without_recovery_is_detected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_target_change_without_recovery_is_detected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 755,
+            "start_line": 735
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "faulty",
+          "parameters": [
+            {
+              "annotation": "FailSafeRuntime",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FailSafeCommand",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            }
+          ],
+          "qualified_name": "FailSafeRuntimeInvariantTest.test_fault_target_change_without_recovery_is_detected.faulty",
+          "return_annotation": "FailSafeDecision",
+          "signature": "(self: FailSafeRuntime, command: FailSafeCommand) -> FailSafeDecision",
+          "source_location": {
+            "column": 8,
+            "end_line": 752,
+            "start_line": 744
           }
         },
         {
@@ -265575,8 +265834,8 @@
           "signature": "(self, name: str, seed: int, payload: dict[str, object]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 617,
-            "start_line": 608
+            "end_line": 772,
+            "start_line": 763
           }
         }
       ]

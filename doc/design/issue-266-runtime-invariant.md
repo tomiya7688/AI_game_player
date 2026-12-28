@@ -38,7 +38,10 @@
 | `no_input_when_not_active` | ACTIVE以外の状態で許可判定を返さない | `check_command` の先頭の状態確認 |
 | `stale_epoch_accepted` | 現在のepochと違うcommandを許可しない | `check_command` の `stale_epoch` |
 | `duplicate_or_stale_sequence_accepted` | 同じepochで既に受理したsequence以下を許可しない（replayを含む） | `check_command` の `stale_sequence` |
-| `target_mismatch_accepted` | 再開時の対象と違うcommandを許可しない。対象が変われば RECOVERY_REQUIRED へ移す | `check_command` の `target_changed` |
+| `target_mismatch_accepted` | 再開時の対象と違うcommandを許可しない | `check_command` の `target_changed` |
+| `target_change_not_recovered` | 先行する拒否条件（ACTIVE、lease・観測の期限、epoch、発行時刻、観測、sequence）を満たした対象違いのcommandは、返却codeに関係なく RECOVERY_REQUIRED へ移る | `check_command` の `target_changed` |
+| `lease_expired_renewed` | 期限切れのleaseを、観測・heartbeatで延長して成功させない | `record_observation`・`heartbeat`（`_extend_lease_locked`の期限検査） |
+| `hold_not_recorded` | ACTIVE中の押下・マウス保持は、直後に台帳へ記録されている | `InputLedger.hold_key`・`hold_mouse` |
 | `stale_session_accepted` | 現在のsessionと違うcommandを許可しない | `check_command` の `stale_session` |
 | `stale_observation_accepted` | 最新の観測から作られていないcommandを許可しない | `check_command` の `stale_observation` |
 | `stale_command_accepted` | 発行から`max_command_age_seconds`を超えたcommandを許可しない（-0.05秒の未来許容を除く） | `check_command` の `stale_command` |
@@ -60,7 +63,7 @@
 ## 判定と報告
 
 - 各操作の後に、違反がないことを確認する。違反があれば、その操作番号と違反名を報告する。
-- 失敗時は、seed・違反名・説明・最小化した操作列（JSON）を報告に入れる。`FAIL_SAFE_PROPERTY_SAVE_DIR` が設定されていれば、最小化列を `<違反名>-seed<seed>.json` として保存する。
+- 失敗時は、seed・違反名・操作番号・説明・最小化した操作列（JSON）を報告に入れる。操作番号は操作列の添字で、列の長さは終了処理を指す。`FAIL_SAFE_PROPERTY_SAVE_DIR` が設定されていれば、最小化列を `<違反名>-seed<seed>.json` として保存する。
 - 操作の途中で想定外の例外が出た場合は `unexpected_exception` として同様に報告する。
 - 明示 `rearm` が停止後の再開として `RuntimeError` を返す場合は、想定内の拒否として扱う。
 
@@ -77,7 +80,14 @@
 
 ## 試験の自己検証
 
-`FailSafeRuntime.check_command` に「停止後も許可する」不具合を注入した場合、試験が `no_input_when_not_active` を検出し、最小化列を出すことを確認する。試験が不具合を見逃さないことを、この注入試験で確かめる。
+次の4つの不具合を注入し、試験がそれぞれの違反名で検出し、最小化列が同じ違反を再現することを確認する（試験の`test_fault_*`）。
+
+| 注入 | 期待する違反名 |
+| --- | --- |
+| 停止後の判定を許可へ変える | `no_input_when_not_active` |
+| 延長の期限検査を削除する | `lease_expired_renewed` |
+| 台帳の保持を何もしない | `hold_not_recorded` |
+| 先行条件を満たした対象変更を、状態を変えず別codeで拒否する | `target_change_not_recovered` |
 
 ## 未決事項・制限
 

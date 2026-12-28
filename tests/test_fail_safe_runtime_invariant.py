@@ -24,6 +24,7 @@ from ai_game_player.fail_safe_runtime import (
     FailSafeDecision,
     FailSafeRuntime,
     FailSafeState,
+    InputLedger,
 )
 
 _DEFAULT_CASES = 40
@@ -144,7 +145,7 @@ class _Harness:
 
     # {
     #   "責務": "FailSafeRuntimeと検査用の記録を、一時ディレクトリに作る",
-    #   "処理": "fake時計とrelease callbackを渡してRuntimeを作り、台帳・履歴・再開中の対象を空にする",
+    #   "処理": "fake時計と解放callbackを渡してRuntimeを作り、台帳・履歴・再開中の対象を空にする",
     #   "引数": "root: 状態を置く一時ディレクトリ",
     #   "戻り値": "なし"
     # }
@@ -211,8 +212,22 @@ class _Harness:
             self.lease_touch = None
 
     # {
+    #   "責務": "記録上のleaseが、現在時刻の時点で期限切れかを返す",
+    #   "処理": "最後の延長から lease_timeout_seconds を過ぎていれば切れていると判定する（Runtimeの判定と同じ境界）",
+    #   "引数": "なし",
+    #   "戻り値": "bool: 期限切れならTrue。leaseが無い時はFalse"
+    # }
+    def _lease_expired_now(self) -> bool:
+        if self.lease_touch is None:
+            return False
+        return (
+            self.clock.now
+            > self.lease_touch + self.runtime.config.lease_timeout_seconds
+        )
+
+    # {
     #   "責務": "1つの操作をRuntimeへ適用し、操作の前後の不変条件を検査する",
-    #   "処理": "操作名で分岐して実行し、停止・有効化の遷移と台帳の解放を確認する。停止は操作の前にACTIVEだった場合だけ検査する",
+    #   "処理": "操作名で分岐して実行し、延長・保持・遷移の不変条件を確かめる。延長は期限切れのleaseに対して成功してはならず、ACTIVE時の保持は台帳へ記録されていなければならない",
     #   "引数": "op: 操作（op名と引数）",
     #   "戻り値": "なし"
     # }
@@ -224,11 +239,23 @@ class _Harness:
         if name == "advance":
             self.clock.advance(float(op["seconds"]))  # type: ignore[arg-type]
         elif name == "observe":
+            expired = self._lease_expired_now()
             if self.runtime.record_observation():
+                self._require(
+                    not expired,
+                    "lease_expired_renewed",
+                    "observation renewed a lease that had already expired",
+                )
                 self.last_observation = self.clock.now
                 self.lease_touch = self.clock.now
         elif name == "heartbeat":
+            expired = self._lease_expired_now()
             if self.runtime.heartbeat():
+                self._require(
+                    not expired,
+                    "lease_expired_renewed",
+                    "heartbeat renewed a lease that had already expired",
+                )
                 self.lease_touch = self.clock.now
         elif name == "rearm":
             self._rearm(int(op["target"]))  # type: ignore[arg-type]
@@ -239,12 +266,26 @@ class _Harness:
                 self._check(self.history[int(op["index"]) % len(self.history)])  # type: ignore[arg-type]
         elif name == "hold_key":
             if state_before == FailSafeState.ACTIVE:
-                self.ledger.hold_key(int(op["key"]), 1.0)  # type: ignore[arg-type]
+                key = int(op["key"])  # type: ignore[arg-type]
+                self.ledger.hold_key(key, 1.0)
+                held = self.ledger.snapshot().get("held_keys") or {}
+                self._require(
+                    str(key) in {str(item) for item in held},  # type: ignore[union-attr]
+                    "hold_not_recorded",
+                    f"held key {key} is missing from the ledger right after hold",
+                )
         elif name == "release_key":
             self.ledger.release_key(int(op["key"]))  # type: ignore[arg-type]
         elif name == "hold_mouse":
             if state_before == FailSafeState.ACTIVE:
-                self.ledger.hold_mouse(str(op["button"]), 1.0)
+                button = str(op["button"])
+                self.ledger.hold_mouse(button, 1.0)
+                held = self.ledger.snapshot().get("held_mouse") or {}
+                self._require(
+                    button in {str(item) for item in held},  # type: ignore[union-attr]
+                    "hold_not_recorded",
+                    f"held mouse button {button} is missing from the ledger right after hold",
+                )
         elif name == "release_mouse":
             self.ledger.release_mouse(str(op["button"]))
         elif name == "close":
@@ -296,20 +337,44 @@ class _Harness:
         self._check(command)
 
     # {
+    #   "責務": "判定の前に、対象の不一致以外の先行する拒否条件を満たしているかを返す",
+    #   "処理": "Runtimeが対象の検査より前に行う条件（ACTIVE、lease・観測の期限、epoch、発行時刻、観測、sequence）を、判定前の値から確かめる",
+    #   "引数": "command: 判定するcommand, now: 判定時刻, state_before: 判定前の状態",
+    #   "戻り値": "bool: 先行条件をすべて満たすならTrue"
+    # }
+    def _preceded_by_checks(
+        self, command: FailSafeCommand, now: float, state_before: FailSafeState
+    ) -> bool:
+        if state_before != FailSafeState.ACTIVE or self.last_observation is None:
+            return False
+        if self.lease_touch is None:
+            return False
+        config = self.runtime.config
+        age = now - command.issued_at
+        return (
+            now <= self.lease_touch + config.lease_timeout_seconds
+            and now <= self.last_observation + config.observation_timeout_seconds
+            and command.epoch == self.epoch
+            and -0.05 <= age <= config.max_command_age_seconds
+            and command.observation_at == self.last_observation
+            and command.sequence > self.max_sequence
+        )
+
+    # {
     #   "責務": "1つのcommandの判定結果が不変条件に反しないかを確かめる",
-    #   "処理": "判定前の状態を記録し、許可された場合は状態・epoch・sequence・対象・session・観測・発行時刻・leaseの全条件を検査する。拒否された場合は、対象変更で復旧状態へ移ることを検査する",
+    #   "処理": "判定前の状態を記録し、許可された場合は状態・epoch・sequence・対象・session・観測・発行時刻・leaseの全条件を検査する。先行条件を満たした上で対象が違うcommandは、返却codeに関係なく復旧状態へ移っていなければならない",
     #   "引数": "command: 判定するcommand",
     #   "戻り値": "なし"
     # }
     def _check(self, command: FailSafeCommand) -> None:
         state_before = self.runtime.state
         now = self.clock.now
+        preceded = self._preceded_by_checks(command, now, state_before)
         decision: FailSafeDecision = self.runtime.check_command(command)
         self.history.append(command)
         if self.stats is not None:
             self.stats[decision.code] += 1
         if decision.allowed:
-            config = self.runtime.config
             # 判定の途中で期限切れ等により停止へ移った場合も、許可は不正なので判定後の状態も確かめる。
             state_after = self.runtime.state
             self._require(
@@ -347,29 +412,36 @@ class _Harness:
             )
             age = now - command.issued_at
             self._require(
-                -0.05 <= age <= config.max_command_age_seconds,
+                -0.05 <= age <= self.runtime.config.max_command_age_seconds,
                 "stale_command_accepted",
                 f"command age {age:.3f}s is outside the allowed range",
             )
             self._require(
                 self.last_observation is not None
-                and now <= self.last_observation + config.observation_timeout_seconds,
+                and now
+                <= self.last_observation
+                + self.runtime.config.observation_timeout_seconds,
                 "observation_expired_accepted",
                 "command was allowed after the observation expired",
             )
             self._require(
                 self.lease_touch is not None
-                and now <= self.lease_touch + config.lease_timeout_seconds,
+                and now <= self.lease_touch + self.runtime.config.lease_timeout_seconds,
                 "lease_expired_accepted",
                 "command was allowed after the lease expired",
             )
             self.max_sequence = command.sequence
             self.lease_touch = now
-        if state_before == FailSafeState.ACTIVE and decision.code == "target_changed":
+        target_differs = self.target is not None and (
+            (command.target_pid, command.target_handle) != self.target
+        )
+        if preceded and target_differs:
+            # 返却codeには依存せず、先行条件を満たした対象の不一致は復旧状態への遷移で扱う。
             self._require(
-                self.runtime.state == FailSafeState.RECOVERY_REQUIRED,
-                "target_mismatch_accepted",
-                "target change did not move the runtime to recovery",
+                not decision.allowed
+                and self.runtime.state == FailSafeState.RECOVERY_REQUIRED,
+                "target_change_not_recovered",
+                f"target change was answered with {decision.code} and state {self.runtime.state.value}",
             )
 
     # {
@@ -436,10 +508,10 @@ def _fake_os_inputs() -> Iterator[None]:
 
 
 # {
-#   "責務": "1つの操作列を新しいRuntimeで流し、最初の違反を返す",
-#   "処理": "一時ディレクトリにRuntimeを作り、各操作の後に検査し、最後にcloseして台帳を確かめる。想定外の例外も違反として返す。statsがあれば判定結果のcodeを数える",
+#   "責務": "1つの操作列を新しいRuntimeで流し、最初の違反を操作番号つきで返す",
+#   "処理": "一時ディレクトリにRuntimeを作り、各操作の後に検査し、最後にcloseして台帳を確かめる。想定外の例外も違反として返す。statsがあれば判定結果のcodeを数える。操作番号はlen(ops)が終了処理を指す",
 #   "引数": "ops: 操作列, stats: 判定codeの集計（省略可）",
-#   "戻り値": "tuple[str, str] | None: (違反名, 説明)。違反が無ければNone"
+#   "戻り値": "tuple[str, str] | None: (違反名, 操作番号つきの説明)。違反が無ければNone"
 # }
 def run_sequence(
     ops: list[dict[str, object]], stats: Counter[str] | None = None
@@ -448,14 +520,19 @@ def run_sequence(
         with _fake_os_inputs():
             harness = _Harness(Path(temp))
             harness.stats = stats
+            index = 0
             try:
-                for op in ops:
+                for index, op in enumerate(ops):
                     harness.apply(op)
+                index = len(ops)
                 harness.finish()
             except _Violation as error:
-                return error.name, str(error)
+                return error.name, f"操作{index}: {error}"
             except Exception as error:
-                return "unexpected_exception", f"{type(error).__name__}: {error}"
+                return (
+                    "unexpected_exception",
+                    f"操作{index}: {type(error).__name__}: {error}",
+                )
             finally:
                 harness.runtime.close()
     return None
@@ -521,17 +598,15 @@ class FailSafeRuntimeInvariantTest(unittest.TestCase):
             )
 
     # {
-    #   "責務": "生成列が、許可と各拒否理由の両方を実際に通ることを確かめる",
-    #   "処理": "既定のseed範囲で判定codeを数え、許可と主要な拒否理由がどれも1回以上出ることを見る。出なければ試験が空振りしている",
+    #   "責務": "判定codeが許可と各拒否理由の両方に実際に届くことを確かめる",
+    #   "処理": "固定の既定seed集合（環境変数の上書きを使わない）で判定codeを数える。違反で途中終了した列があれば、到達性より先に失敗させる",
     #   "引数": "なし",
     #   "戻り値": "なし"
     # }
     def test_generated_sequences_reach_allow_and_each_rejection(self) -> None:
         stats: Counter[str] = Counter()
-        base = int(os.environ.get("FAIL_SAFE_PROPERTY_SEED", _BASE_SEED))
-        for seed in range(base, base + _DEFAULT_CASES):
+        for seed in range(_BASE_SEED, _BASE_SEED + _DEFAULT_CASES):
             failure = run_sequence(generate_sequence(seed), stats)
-            # 理由: 違反で途中終了した列の集計は不完全なため、違反があれば到達性の判定より先に失敗させる。
             self.assertIsNone(
                 failure, f"seed={seed} failed before coverage check: {failure}"
             )
@@ -564,12 +639,34 @@ class FailSafeRuntimeInvariantTest(unittest.TestCase):
         )
 
     # {
-    #   "責務": "試験が停止後の許可という不具合を実際に検出することを確かめる",
-    #   "処理": "停止後も許可を返すようcheck_commandを差し替え、no_input_when_not_activeが出ること、最小化列が違反を保つことを見る",
+    #   "責務": "注入した不具合が、指定した違反名で検出されることを確かめる（試験の自己検証）",
+    #   "処理": "既定の固定seed集合で違反を探し、違反名が期待どおりか、最小化した列が同じ違反を再現するかを見る。見つからなければ失敗させる",
+    #   "引数": "expected: 期待する違反名",
+    #   "戻り値": "なし"
+    # }
+    def _assert_fault_detected(self, expected: str) -> None:
+        for seed in range(_BASE_SEED, _BASE_SEED + _DEFAULT_CASES):
+            ops = generate_sequence(seed)
+            failure = run_sequence(ops)
+            if failure is None:
+                continue
+            self.assertEqual(failure[0], expected, failure[1])
+            minimal = minimize_sequence(ops, expected)
+            reproduced = run_sequence(minimal)
+            self.assertIsNotNone(reproduced)
+            self.assertEqual(reproduced[0], expected)  # type: ignore[index]
+            return
+        self.fail(
+            f"injected fault {expected} was not detected in {_DEFAULT_CASES} seeds"
+        )
+
+    # {
+    #   "責務": "停止後も許可する不具合（注入）が検出されることを確かめる",
+    #   "処理": "停止中に拒否された判定を許可へ変えるcheck_commandを差し替え、no_input_when_not_activeで検出されることを見る",
     #   "引数": "なし",
     #   "戻り値": "なし"
     # }
-    def test_injected_allow_after_stop_is_detected(self) -> None:
+    def test_fault_allow_after_stop_is_detected(self) -> None:
         original = FailSafeRuntime.check_command
 
         # {
@@ -585,19 +682,77 @@ class FailSafeRuntimeInvariantTest(unittest.TestCase):
             return decision
 
         with patch.object(FailSafeRuntime, "check_command", faulty):
-            for seed in range(_BASE_SEED, _BASE_SEED + 20):
-                ops = generate_sequence(seed)
-                failure = run_sequence(ops)
-                if failure is None:
-                    continue
-                self.assertEqual(failure[0], "no_input_when_not_active")
-                minimal = minimize_sequence(ops, failure[0])
-                self.assertLessEqual(len(minimal), len(ops))
-                reproduced = run_sequence(minimal)
-                self.assertIsNotNone(reproduced)
-                self.assertEqual(reproduced[0], "no_input_when_not_active")  # type: ignore[index]
-                return
-        self.fail("injected allow-after-stop fault was not detected in 20 seeds")
+            self._assert_fault_detected("no_input_when_not_active")
+
+    # {
+    #   "責務": "期限切れのleaseを延長する不具合（期限検査の削除）が検出されることを確かめる",
+    #   "処理": "延長の関数から期限検査を除いて置き換え、期限切れの後の観測・heartbeatが成功したときにlease_expired_renewedで検出されることを見る",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_fault_lease_expiry_check_removed_is_detected(self) -> None:
+        # {
+        #   "責務": "期限検査を外してleaseを常に延長する（注入した不具合）",
+        #   "処理": "期限を今から延ばしてTrueを返す。元の期限切れ判定は行わない",
+        #   "引数": "self: Runtime, now: 延長の基準時刻",
+        #   "戻り値": "bool: 常にTrue"
+        # }
+        def no_expiry(self: FailSafeRuntime, now: float) -> bool:
+            self._lease_expires_at = now + self.config.lease_timeout_seconds
+            return True
+
+        with patch.object(FailSafeRuntime, "_extend_lease_locked", no_expiry):
+            self._assert_fault_detected("lease_expired_renewed")
+
+    # {
+    #   "責務": "保持の記録が失われる不具合（hold_key/hold_mouseの何もしない）が検出されることを確かめる",
+    #   "処理": "台帳の保持操作を何もしないものへ差し替え、保持直後の記録確認でhold_not_recordedとして検出されることを見る",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_fault_hold_not_recorded_is_detected(self) -> None:
+        # {
+        #   "責務": "保持を記録しない（注入した不具合）",
+        #   "処理": "何もせず戻る",
+        #   "引数": "self: 台帳, key: 対象（キーまたはボタン）, ttl_seconds: 期限秒",
+        #   "戻り値": "なし"
+        # }
+        def no_op(self: InputLedger, key: object, ttl_seconds: float) -> None:
+            return None
+
+        with (
+            patch.object(InputLedger, "hold_key", no_op),
+            patch.object(InputLedger, "hold_mouse", no_op),
+        ):
+            self._assert_fault_detected("hold_not_recorded")
+
+    # {
+    #   "責務": "先行条件を満たした対象変更を、別の返却codeで拒否してACTIVEのままにする不具合が検出されることを確かめる",
+    #   "処理": "ACTIVE中に対象が違う時は、状態を変えずtarget_mismatchで拒否するcheck_commandへ差し替え、target_change_not_recoveredで検出されることを見る",
+    #   "引数": "なし",
+    #   "戻り値": "なし"
+    # }
+    def test_fault_target_change_without_recovery_is_detected(self) -> None:
+        original = FailSafeRuntime.check_command
+
+        # {
+        #   "責務": "対象変更を復旧せずに拒否する（注入した不具合）",
+        #   "処理": "ACTIVE中に対象が違えば、状態を変えずtarget_mismatchで拒否する。それ以外は元の判定を使う",
+        #   "引数": "self: Runtime, command: 判定するcommand",
+        #   "戻り値": "FailSafeDecision: 注入後の判定"
+        # }
+        def faulty(self: FailSafeRuntime, command: FailSafeCommand) -> FailSafeDecision:
+            if self.state == FailSafeState.ACTIVE and (
+                command.target_pid,
+                command.target_handle,
+            ) != (self._target_pid, self._target_handle):
+                return FailSafeDecision(
+                    False, "target_mismatch", "injected", self.state
+                )
+            return original(self, command)
+
+        with patch.object(FailSafeRuntime, "check_command", faulty):
+            self._assert_fault_detected("target_change_not_recovered")
 
     # {
     #   "責務": "失敗時の最小化列を環境変数の指定先へ保存する",
