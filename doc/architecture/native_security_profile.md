@@ -30,7 +30,7 @@
 
 - 既定の `--fail-on medium` では、すべての規則がmergeを止めます。`--fail-on high` を指定すると medium の検出は `advisory:` として表示だけ行います。
 - 許可リストは `config/native_security_allowlist.json` です。各項目は `path`、`rule`、`function`、`code`（コメント・文字列を除き空白を1つに正規化した該当行）、10文字以上の `reason` を必須とします。行番号では照合しないため、該当行の内容が変わると項目は一致しなくなり、未使用項目として失敗します。1項目が許可するのは1件の検出だけで、同じ内容の行が複数あればその件数分の項目が必要です。`path` は `./` や `\` を含んでいても相対POSIXパスへ正規化して照合します。
-- 現在の許可は6件です。`native/src/wgc_capture.cpp` の行単位 `std::memcpy` 1件（コピー前に必要容量を `uint64_t` で検査。D3D Mapの `pData` / `RowPitch` の防御検査は #652）と、C ABIのopaque handle（runtime、WGC session、frame lease）を確保・解放する `new (std::nothrow)` / `delete` 5件です。handleの並行呼出しとlifetimeは #652 で扱います。
+- 現在の許可は6件です。`native/src/wgc_capture.cpp` の行単位 `std::memcpy` 1件（コピー前に必要容量を `uint64_t` で検査。D3D Mapの `pData` / `RowPitch` の防御検査は #652）と、C ABIのopaque handle（runtime、WGC session、frame lease）を確保・解放する `new (std::nothrow)` / `delete` 5件です。handleの並行呼出しとlifetimeの契約は [Issue #652の設計](../design/issue-652-wgc-release-race.md) に従います。
 
 ## clang-tidyの固定設定
 
@@ -53,5 +53,5 @@ python tools/native_clang_tidy.py --clang-tidy clang-tidy
 
 - CodeQL等のC++ SAST、cppcheck等の別系統の静的解析。
 - Windows上のsanitizer（MSVC `/fsanitize=address`）。現行のASan/UBSanはLinuxでWGC stubを検査するだけです（#652のF3）。
-- FFI境界の異常入力（不正stride、過大buffer等）のfuzz/mutation testと、WGC handle/resourceのlifetime・並行呼出し検査（#652、#233）。
+- FFI境界の異常入力（不正stride、過大buffer等）のfuzz/mutation testと、実windowでのWGC frame/resourceのlifetime検査（#652、#233）。台帳の参照固定と登録解除後の寿命規則は `handle_registry_test` で検査します。WGC本体のclose競合を対象とする実window試験と、終了通知の取りこぼしを検出する決定論的試験は未追加です。
 - Safety / Input / FFIの変更に通常のNative変更より厳しいGateを適用する仕組み（#112のseverity policy）。
