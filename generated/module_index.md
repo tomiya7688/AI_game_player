@@ -27,13 +27,14 @@
 | [outcome_*](#group-pfx-outcome) | 4 | 直下の`outcome_`で始まるモジュール |
 | [planner_*](#group-pfx-planner) | 4 | 直下の`planner_`で始まるモジュール |
 | [planning_*](#group-pfx-planning) | 20 | 直下の`planning_`で始まるモジュール |
+| [provider_*](#group-pfx-provider) | 6 | 直下の`provider_`で始まるモジュール |
 | [retention_*](#group-pfx-retention) | 6 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 13 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 160 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 158 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -76,17 +77,18 @@ flowchart LR
     group_pfx_outcome["outcome_* (4)"]
     group_pfx_planner["planner_* (4)"]
     group_pfx_planning["planning_* (20)"]
+    group_pfx_provider["provider_* (6)"]
     group_pfx_retention["retention_* (6)"]
     group_pkg_runtime["runtime (13)"]
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (160)"]
+    group_misc_top["(その他の直下) (158)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|22| group_pfx_decision
+    group_misc_top -->|21| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|6| group_pfx_external
     group_misc_top -->|8| group_pfx_frame
@@ -94,8 +96,9 @@ flowchart LR
     group_misc_top -->|6| group_pfx_hook
     group_misc_top -->|10| group_pfx_inference
     group_misc_top -->|19| group_pfx_knowledge
-    group_misc_top -->|9| group_pfx_outcome
+    group_misc_top -->|8| group_pfx_outcome
     group_misc_top -->|16| group_pfx_planning
+    group_misc_top -->|1| group_pfx_provider
     group_misc_top -->|7| group_pfx_retention
     group_misc_top -->|6| group_pkg_runtime
     group_misc_top -->|12| group_pfx_runtime
@@ -153,9 +156,12 @@ flowchart LR
     group_pfx_planning -->|2| group_pfx_evaluation
     group_pfx_planning -->|2| group_pfx_game
     group_pfx_planning -->|1| group_pfx_planner
+    group_pfx_provider -->|4| group_misc_top
+    group_pfx_provider -->|1| group_pfx_decision
+    group_pfx_provider -->|1| group_pfx_outcome
     group_pfx_retention -->|4| group_misc_top
     group_pfx_retention -->|3| group_pfx_artifact
-    group_pkg_runtime -->|27| group_misc_top
+    group_pkg_runtime -->|25| group_misc_top
     group_pkg_runtime -->|4| group_pfx_artifact
     group_pkg_runtime -->|2| group_pfx_decision
     group_pkg_runtime -->|2| group_pfx_evaluation
@@ -163,6 +169,7 @@ flowchart LR
     group_pkg_runtime -->|1| group_pfx_knowledge
     group_pkg_runtime -->|3| group_pfx_light
     group_pkg_runtime -->|1| group_pfx_outcome
+    group_pkg_runtime -->|2| group_pfx_provider
     group_pkg_runtime -->|5| group_pfx_retention
     group_pkg_runtime -->|11| group_pfx_runtime
     group_pkg_runtime -->|1| group_pfx_screen
@@ -404,6 +411,18 @@ flowchart LR
 | [`planning_worker_diagnostic`](../src/ai_game_player/planning_worker_diagnostic.py) | `WorkerPhase`, `WorkerDiagnostic` | trusted wrapperの段階を固定enumで限定する | 1: `planning_wire` | 4: `bounded_planner`, `planning_file_publisher`, `planning_wire`, `planning_worker` |
 | [`planning_worker_limits`](../src/ai_game_player/planning_worker_limits.py) | - | model/factory import前にworkerのOS資源上限を設定する | - | 1: `planning_worker` |
 
+<a id="group-pfx-provider"></a>
+## provider_*
+
+| モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
+|---|---|---|---|---|
+| [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
+| [`provider_transport_security`](../src/ai_game_player/provider_transport_security.py) | `AuthMode`, `DeploymentKind`, `TransportAuthPolicy` | Provider APIのtransport securityの契約と検査（Issue #238）。 | - | 2: `provider_v1_client`, `provider_v1_server` |
+| [`provider_v1_client`](../src/ai_game_player/provider_v1_client.py) | `ProviderResult`, `ProviderClient` | Provider API v1のHTTP Client（Issue #239）。 | 2: `provider_transport_security`, `provider_v1_contract` | - |
+| [`provider_v1_contract`](../src/ai_game_player/provider_v1_contract.py) | `ContractViolation` | Provider API v1の本文を、厳しいJSON解析とschemaの写しで検査する（Issue #239）。 | 1: `provider_v1_schemas` | 2: `provider_v1_client`, `provider_v1_server` |
+| [`provider_v1_schemas`](../src/ai_game_player/provider_v1_schemas.py) | - | Provider API v1のschemaの写し（Issue #239）。 | - | 1: `provider_v1_contract` |
+| [`provider_v1_server`](../src/ai_game_player/provider_v1_server.py) | `ProviderFailure`, `ReferenceDecisionProvider`, `_Job` | Provider API v1の参照Server（Issue #239）。 | 2: `provider_transport_security`, `provider_v1_contract` | - |
+
 <a id="group-pfx-retention"></a>
 ## retention_*
 
@@ -618,8 +637,6 @@ flowchart LR
 | [`pressure_classifier`](../src/ai_game_player/pressure_classifier.py) | `WorkKind`, `ReasonCode`, `SampleStatus` | 資源の圧迫を反映した負荷分類（LIGHT・MODERATE・HEAVY・BLOCKED）とadmission（Issue #545）。 | 2: `knowledge_scope`, `resource_budget` | - |
 | [`prior_compiler`](../src/ai_game_player/prior_compiler.py) | `PriorRejectionCode`, `PriorAdoption`, `PriorRejection` | マクロ判断の応答を検証し、合格なら StrategicPrior を作る PriorCompiler と理由コード。 | 3: `candidate_category`, `knowledge_scope`, `strategic_prior` | - |
 | [`prior_holder`](../src/ai_game_player/prior_holder.py) | `PriorHolder` | 有効な StrategicPrior を最大1件だけ持ち、Knowledge投影の入力として渡す保持器。 | 1: `strategic_prior` | 2: `light_session`, `runtime.session_composition` |
-| [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
-| [`provider_transport_security`](../src/ai_game_player/provider_transport_security.py) | `AuthMode`, `DeploymentKind`, `TransportAuthPolicy` | Provider APIのtransport securityの契約と検査（Issue #238）。 | - | - |
 | [`reasoner_profile`](../src/ai_game_player/reasoner_profile.py) | `ReasonerRole`, `ModelVerification`, `ModelBilling` | 版つきReasonerProfile（利用者が組むRoleごとのstack）の型と検証（Issue #585）。 | 4: `decision_provider_contract`, `external_agent_runner`, `inference_capability_v2`, `inference_task_v2` | 1: `reasoner_tier` |
 | [`reasoner_tier`](../src/ai_game_player/reasoner_tier.py) | `ReasonerTier`, `RiskLevel`, `ReasonerSignal` | Reasoner Tier契約（Tier0〜4の意味）と登録Modelの決定論的な配置判定（Issue #559）。 | 4: `decision_provider_contract`, `inference_capability_v2`, `inference_task_v2`, `reasoner_profile` | - |
 | [`recovery_controller`](../src/ai_game_player/recovery_controller.py) | `_RecoveryEpisode`, `RecoveryController` | 1つのSelf-Check異常に対するRecoveryの進行をController内部で保持する | 2: `recovery_models`, `self_check_models` | 1: `recovery_session_adapter` |
