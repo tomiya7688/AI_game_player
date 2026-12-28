@@ -196,6 +196,24 @@ classDiagram
         +_classify()
         +_emit()
     }
+    RuntimeError <|-- IntakeError
+    class IntakeError {
+    }
+    class IntakeManifest {
+        +to_json_value()
+        +to_declaration()
+    }
+    class ArtifactIntake {
+        +__init__()
+        +receive()
+        +_discard_staging()
+        +begin_scan()
+        +finish_scan()
+        +advance()
+        +promote()
+        +resolve_approved()
+        +_quarantine_manifest_path()
+    }
     RetentionIndexError <|-- QuarantineRecordError
     class QuarantineRecordError {
     }
@@ -3513,6 +3531,25 @@ classDiagram
         +__post_init__()
     }
     class LoadResult {
+    }
+    class ResourceEnvelope {
+        +__post_init__()
+        +ref()
+        +to_dict()
+        +from_dict()
+    }
+    class _Lease {
+    }
+    class ResourceEnvelopeTable {
+        +__init__()
+        +issue()
+        +check()
+        +release()
+        +release_owner()
+        +close()
+        +usage()
+        +_find()
+        +_purge_expired()
     }
     RuntimeError <|-- RetentionSafetyError
     class RetentionSafetyError {

@@ -5,6 +5,13 @@
 - `apply_hints`で、safety_blockedの候補を除外し、HARD（ROI・EXCLUDE、ホスト設定か決定論的規則の出所に限る）で除外し、残りをSOFTのスコアで順位づけする。SOFTは除外も復活もしない。友達の発言はHARDにもGoalにもできない。
 - 試験は`tests/test_hint_context.py`（37件）。実行経路（ActionCandidate・planner・run_control）には接続していない。StageEnvelope（#150）とGoalPlanSnapshot（#843）は参照IDだけで結び、配線・p50/p95・stop連携は残件。[設計](design/issue-561-hint-context.md)。
 
+## 2026-12-28 外部Artifactの版つきintake manifestと隔離・承認昇格を追加（Issue #271の最初の縦切り）
+
+- `artifact_intake.py`が、版1のintake manifest（型・出所・発行者・license・hash・size・状態）を検査する。状態は`received`→`scanning`→`approved`/`rejected`の3遷移だけを許し、期待する現在の状態が違う遷移は拒否する。
+- 受入は`quarantine/`へ、staging経由で原子的に確定する。宣言したhash・sizeと実測が違えば失敗し、stagingを後始末する。scannerの`no_findings`だけを`approved`にし、`manual_review`は人の承認が無いまま通さないため`rejected`にする。
+- `approved`の昇格は`approved/`へのrenameで行い、既存の移動先は上書きしない。runtimeの`resolve_approved`は`approved/`以外・未承認・link/junction・改ざんを拒否する。
+- 試験は`tests/test_artifact_intake.py`（25件）。symlinkのsource試験はWindowsの権限が無いためskipする。昇格と解決のdirectory試験はjunctionで実行する。
+- scanner結果からの自動承認、既存resolverへの配線、人の承認手順、プロセス間のlockは未実装。[設計](design/issue-271-intake-manifest.md)。
 ## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
 
 - `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
@@ -983,3 +990,8 @@ Key acceptance:
 ## 2026-12-28 比較の描画準備で起動scriptの配信を確認する
 
 - `application.js`が要求されず起動しないページを、描画準備がreadyと判定していた。固定10本のscriptがHTTP 200で完了するまで`scripts_unserved`とする。失敗episodeでもブラウザのstderrとNetLogを残す。期限と合格条件は変えていない。ブラウザが要求を落とした理由は未確定。[設計](design/ci-preflight-ready-deadline.md)。
+## 2026-12-28 版つき資源封筒とlease寿命を追加（Issue #570の最初のスライス）
+
+- `resource_envelope.ResourceEnvelope`（schema_version 1）が、#448の`ResourceDescriptor`を版・lease_id・owner_idで包む。辞書の往復では未知の項目・null・版の不一致・bool版を拒否する。
+- `ResourceEnvelopeTable`が、件数上限（既定64・硬上限1024）、TTL上限（1時間）、壁時計と単調時計の期限（等号を含む）で封筒を管理する。解放後・失効後・改変・別の表の封筒を拒否し、owner単位の解放とcloseを持つ。
+- bytesは#448の`LocalHandleStore`に残し、#786の`ResourceLease`とは名前・責務を分けた。実行経路（#571・#572）への配線、resource・latencyの実測証拠、Method Fidelity Matrixは未実装。[設計](design/issue-570-resource-ref.md)

@@ -11,7 +11,7 @@
 | グループ | モジュール数 | 内容 |
 |---|---|---|
 | [applications](#group-pkg-applications) | 10 | `applications/` |
-| [artifact_*](#group-pfx-artifact) | 5 | 直下の`artifact_`で始まるモジュール |
+| [artifact_*](#group-pfx-artifact) | 6 | 直下の`artifact_`で始まるモジュール |
 | [belief_*](#group-pfx-belief) | 7 | 直下の`belief_`で始まるモジュール |
 | [campaign_*](#group-pfx-campaign) | 5 | 直下の`campaign_`で始まるモジュール |
 | [challenger_*](#group-pfx-challenger) | 9 | 直下の`challenger_`で始まるモジュール |
@@ -33,7 +33,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 158 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 159 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -43,16 +43,16 @@
 | [`ai_game_player.knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | 33 | 自由文やパスを含まない有界の不透明識別子だけを受理する |
 | [`ai_game_player.screen_capture`](../src/ai_game_player/screen_capture.py) | 21 | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する |
 | [`ai_game_player.belief_contract`](../src/ai_game_player/belief_contract.py) | 20 | 確率と比較score、確率が分からない状態を区別する |
+| [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 19 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.decision_context`](../src/ai_game_player/decision_context.py) | 19 | DecisionTraceStoreがメモリに保持する直近trace件数の上限 |
 | [`ai_game_player.experience`](../src/ai_game_player/experience.py) | 19 | (責務コメントなし) |
-| [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 18 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.planning_outcome`](../src/ai_game_player/planning_outcome.py) | 18 | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す |
 | [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 17 | 自由文・パスを含まない有界の参照IDを検証する |
 | [`ai_game_player.decision_withheld`](../src/ai_game_player/decision_withheld.py) | 14 | 入力を提案しなかった判断をSessionへ伝える |
+| [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 13 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
 | [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 13 | 停止または再開で失効した実行を表す |
 | [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 13 | (責務コメントなし) |
 | [`ai_game_player.artifact_store`](../src/ai_game_player/artifact_store.py) | 12 | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する |
-| [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 12 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
 | [`ai_game_player.outcome`](../src/ai_game_player/outcome.py) | 12 | (責務コメントなし) |
 
 ## グループ間の依存図
@@ -60,7 +60,7 @@
 ```mermaid
 flowchart LR
     group_pkg_applications["applications (10)"]
-    group_pfx_artifact["artifact_* (5)"]
+    group_pfx_artifact["artifact_* (6)"]
     group_pfx_belief["belief_* (7)"]
     group_pfx_campaign["campaign_* (5)"]
     group_pfx_challenger["challenger_* (9)"]
@@ -82,17 +82,17 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (158)"]
+    group_misc_top["(その他の直下) (159)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|20| group_pfx_decision
+    group_misc_top -->|21| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|6| group_pfx_external
     group_misc_top -->|8| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
     group_misc_top -->|6| group_pfx_hook
-    group_misc_top -->|6| group_pfx_inference
+    group_misc_top -->|8| group_pfx_inference
     group_misc_top -->|19| group_pfx_knowledge
     group_misc_top -->|9| group_pfx_outcome
     group_misc_top -->|16| group_pfx_planning
@@ -106,8 +106,8 @@ flowchart LR
     group_pkg_applications -->|1| group_pfx_decision
     group_pkg_applications -->|1| group_pfx_frame
     group_pkg_applications -->|1| group_pfx_screen
-    group_pfx_artifact -->|9| group_misc_top
-    group_pfx_artifact -->|9| group_pfx_retention
+    group_pfx_artifact -->|11| group_misc_top
+    group_pfx_artifact -->|10| group_pfx_retention
     group_pfx_belief -->|6| group_misc_top
     group_pfx_challenger -->|8| group_misc_top
     group_pfx_challenger -->|2| group_pfx_artifact
@@ -200,8 +200,9 @@ flowchart LR
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
 | [`artifact_admission`](../src/ai_game_player/artifact_admission.py) | `ArtifactAdmissionError`, `ArtifactAdmissionRequest`, `AdmissionTraceEvent` | put以降の失敗を、補償結果付きで呼出側へ通知する（silent successにしない） | 6: `admission_pending_store`, `artifact_store`, `experience`, `retention_collector`, `retention_index` 他1 | 3: `orphan_reconciler`, `runtime.retention_adapter`, `runtime.session_composition` |
+| [`artifact_intake`](../src/ai_game_player/artifact_intake.py) | `IntakeError`, `IntakeManifest`, `ArtifactIntake` | 外部Artifactを未信頼の隔離領域へ受け入れ、承認済みのものだけをruntimeへ返す（Issue #271）。 | 4: `artifact_scanner`, `atomic_json`, `bounded_file`, `retention_root_lock` | - |
 | [`artifact_quarantine`](../src/ai_game_player/artifact_quarantine.py) | `QuarantineRecordError`, `QuarantineRecord`, `ArtifactQuarantine` | 契約外の値を持つrecordを生成時点で拒否する | 5: `atomic_json`, `bounded_file`, `retention_collector`, `retention_index`, `retention_root_lock` | 2: `orphan_reconciler`, `retention_collector` |
-| [`artifact_scanner`](../src/ai_game_player/artifact_scanner.py) | `ScanLimits`, `ArtifactDeclaration`, `Finding` | 外部Artifactを展開・実行せずに静的検査し、版つきのscan reportを返す（Issue #272）。 | 1: `bounded_file` | - |
+| [`artifact_scanner`](../src/ai_game_player/artifact_scanner.py) | `ScanLimits`, `ArtifactDeclaration`, `Finding` | 外部Artifactを展開・実行せずに静的検査し、版つきのscan reportを返す（Issue #272）。 | 1: `bounded_file` | 1: `artifact_intake` |
 | [`artifact_store`](../src/ai_game_player/artifact_store.py) | `ArtifactIntegrityError`, `ArtifactMetadata`, `IntegrityIssue` | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する | 2: `bounded_file`, `experience` | 12: `artifact_admission`, `challenger_evaluation`, `challenger_update`, `experience_reader`, `improvement_path` 他7 |
 | [`artifact_trash`](../src/ai_game_player/artifact_trash.py) | `TrashIntentError`, `TrashIntent`, `TrashSweepReport` | trash intent recordが契約外で、安全に判断できないことを通知する | 5: `atomic_json`, `bounded_file`, `retention_collector`, `retention_index`, `retention_root_lock` | 2: `orphan_reconciler`, `retention_collector` |
 
@@ -252,7 +253,7 @@ flowchart LR
 | [`decision_context`](../src/ai_game_player/decision_context.py) | `EvaluatorEvidence`, `KnowledgeEvidence`, `CandidateDecisionContext` | DecisionTraceStoreがメモリに保持する直近trace件数の上限 | 12: `atomic_json`, `decision_withheld`, `deferred_trace_append`, `evaluator`, `execution_receipt` 他7 | 19: `applications.quality.process.performance_processing`, `baseline_provider`, `decision_provider_adapter`, `decision_provider_contract`, `decision_verifier` 他14 |
 | [`decision_orchestrator`](../src/ai_game_player/decision_orchestrator.py) | `DecisionOrchestrator` | 非操作結果を保ちながら、有限回だけ実Sourceへ再取得を依頼する | 5: `action_executor`, `decision_withheld`, `models`, `observation_freshness`, `planning_outcome` | 1: `runtime.session_composition` |
 | [`decision_provider_adapter`](../src/ai_game_player/decision_provider_adapter.py) | `DecisionProviderAdapter` | 型付きDecision Providerを既存GamePlayerEngineのprovider引数へ接続する参照Adapter。 | 7: `decision_context`, `decision_provider_contract`, `decision_withheld`, `event_journal`, `models` 他2 | - |
-| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 10: `decision_provider_adapter`, `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2` 他5 |
+| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 11: `decision_provider_adapter`, `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2` 他6 |
 | [`decision_reliability`](../src/ai_game_player/decision_reliability.py) | `ReliabilityStatus`, `ReliabilityEvidence`, `ReliabilityResult` | 候補選択の検査結果を、後続処理が実行・確認・拒否のどれに扱うかを4段階で示す | 1: `models` | 3: `decision_verifier`, `evidence_plan`, `knowledge_evaluation` |
 | [`decision_verifier`](../src/ai_game_player/decision_verifier.py) | `DecisionVerifier` | 判断元の選択が現在の画面で許可された候補に基づくか、実行規則だけで照合する | 3: `decision_context`, `decision_reliability`, `models` | 3: `engine`, `knowledge_evaluation`, `pipeline` |
 | [`decision_withheld`](../src/ai_game_player/decision_withheld.py) | `DecisionDisposition`, `DecisionWithheld` | 入力を提案しなかった判断をSessionへ伝える | 1: `planning_outcome` | 14: `app`, `baseline_provider`, `decision_context`, `decision_orchestrator`, `decision_provider_adapter` 他9 |
@@ -320,9 +321,9 @@ flowchart LR
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
 | [`inference_capability_v2`](../src/ai_game_player/inference_capability_v2.py) | `CapabilityLocation`, `InferenceCapabilityV2`, `InferenceContextV2` | InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査（Issue #523）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | 1: `reasoner_profile` |
-| [`inference_resource`](../src/ai_game_player/inference_resource.py) | `ResourceKind`, `ResourceDescriptor` | 大きい資源の詳しい記述と、上限つきのfail closedな検査（Issue #448）。 | 2: `decision_provider_contract`, `inference_task_v2` | 3: `frame_ref_adapter`, `local_handle_store`, `remote_resource_transfer` |
+| [`inference_resource`](../src/ai_game_player/inference_resource.py) | `ResourceKind`, `ResourceDescriptor` | 大きい資源の詳しい記述と、上限つきのfail closedな検査（Issue #448）。 | 2: `decision_provider_contract`, `inference_task_v2` | 4: `frame_ref_adapter`, `local_handle_store`, `remote_resource_transfer`, `resource_envelope` |
 | [`inference_result_v2`](../src/ai_game_player/inference_result_v2.py) | `MetricHint`, `ResultMeta`, `ClassificationResult` | InferenceTask v2の型付き結果（Result）と要求との束縛の検査（Issue #522）。 | 2: `decision_provider_contract`, `inference_task_v2` | 2: `inference_capability_v2`, `inference_v1_bridge` |
-| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 8: `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2`, `inference_v1_bridge` 他3 |
+| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 9: `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2`, `inference_v1_bridge` 他4 |
 | [`inference_v1_bridge`](../src/ai_game_player/inference_v1_bridge.py) | `V1RequestEnvelope` | Provider API v1と#525の判断契約を、InferenceTask v2へ変換する（Issue #447・#524）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
 
 <a id="group-pfx-knowledge"></a>
@@ -412,7 +413,7 @@ flowchart LR
 | [`retention_index`](../src/ai_game_player/retention_index.py) | `RetentionIndexError`, `RetentionEntry` | 保持索引が契約外で、GCを安全に判断できないことを呼出側へ通知する | - | 8: `artifact_admission`, `artifact_quarantine`, `artifact_trash`, `orphan_reconciler`, `retention_collector` 他3 |
 | [`retention_planner`](../src/ai_game_player/retention_planner.py) | `RemovedEntry`, `BlockedEntry`, `RetentionPlan` | 計画で索引から外す1記録と、その理由を呼出側へ示す | 2: `retention_index`, `retention_policy` | 2: `orphan_reconciler`, `retention_collector` |
 | [`retention_policy`](../src/ai_game_player/retention_policy.py) | `RetentionPolicyError`, `RetentionPolicy` | retention policyが契約外で、GCや受入判断に使えないことを通知する | 1: `retention_index` | 3: `retention_collector`, `retention_planner`, `runtime.session_composition` |
-| [`retention_root_lock`](../src/ai_game_player/retention_root_lock.py) | `RetentionRootUnsafeError`, `RetentionLockTimeoutError`, `_RootLockState` | root・lock fileがsymlink/junction等で、lockも変更も始めずに止めたことを通知する | 1: `cross_process_lock` | 7: `admission_pending_store`, `artifact_admission`, `artifact_quarantine`, `artifact_trash`, `orphan_reconciler` 他2 |
+| [`retention_root_lock`](../src/ai_game_player/retention_root_lock.py) | `RetentionRootUnsafeError`, `RetentionLockTimeoutError`, `_RootLockState` | root・lock fileがsymlink/junction等で、lockも変更も始めずに止めたことを通知する | 1: `cross_process_lock` | 8: `admission_pending_store`, `artifact_admission`, `artifact_intake`, `artifact_quarantine`, `artifact_trash` 他3 |
 | [`retention_value`](../src/ai_game_player/retention_value.py) | `RetentionValueError`, `RetentionValueVector`, `RetentionPolicyError` | Experienceの保存価値を、provenance付きの RetentionValueVector として計算する（Issue #793）。 | - | 2: `experience_compaction`, `replay_reservoir` |
 
 <a id="group-pkg-runtime"></a>
@@ -515,11 +516,11 @@ flowchart LR
 | [`app`](../src/ai_game_player/app.py) | `TkAfterScheduler`, `Application` | Application scheduling constants: Tkイベントポーリングと連続実行間隔を明示する | 23: `action_executor`, `application_workflow`, `capture_region`, `config`, `cursor_trajectory` 他18 | 1: `__main__` |
 | [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | UIからstep開始時に確定したProviderと操作設定を保持する | 12: `candidate_identity`, `candidate_merger`, `capture_region`, `config`, `game_session` 他7 | 1: `app` |
 | [`applications`](../src/ai_game_player/applications/__init__.py) | - | (責務コメントなし) | - | 4: `applications.quality.data.quality_commander`, `applications.quality.data.quality_messenger`, `applications.quality.process.quality_commander`, `applications.quality.process.quality_messenger` |
-| [`atomic_json`](../src/ai_game_player/atomic_json.py) | `StagedJsonWrite` | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する | - | 18: `admission_pending_store`, `artifact_quarantine`, `artifact_trash`, `challenger_promotion`, `decision_context` 他13 |
+| [`atomic_json`](../src/ai_game_player/atomic_json.py) | `StagedJsonWrite` | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する | - | 19: `admission_pending_store`, `artifact_intake`, `artifact_quarantine`, `artifact_trash`, `challenger_promotion` 他14 |
 | [`baseline_provider`](../src/ai_game_player/baseline_provider.py) | `BaselineProviderProfile`, `BaselineDecision`, `BaselineWithheld` | 学習Model・GPU・通信なしで動く判断元が、満たす条件と対応する判断能力を機械可読に宣言する | 4: `decision_context`, `decision_withheld`, `models`, `planning_outcome` | 4: `knowledge_evaluation`, `planner_factory`, `planner_provider`, `provider` |
 | [`bazaarlink_provider`](../src/ai_game_player/bazaarlink_provider.py) | `BazaarLinkConfig`, `BazaarLinkResult`, `_NoRedirect` | BazaarLink（OpenAI互換）フォールバック接続口。 | 2: `external_agent_registration`, `models` | 2: `bazaarlink_settings`, `judge_fallback` |
 | [`bazaarlink_settings`](../src/ai_game_player/bazaarlink_settings.py) | `BazaarLinkSettings` | BazaarLink設定の読込口（既定は無効）。 | 2: `bazaarlink_provider`, `external_agent_runner` | 1: `judge_fallback` |
-| [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 12: `admission_pending_store`, `artifact_quarantine`, `artifact_scanner`, `artifact_store`, `artifact_trash` 他7 |
+| [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 13: `admission_pending_store`, `artifact_intake`, `artifact_quarantine`, `artifact_scanner`, `artifact_store` 他8 |
 | [`bounded_planner`](../src/ai_game_player/bounded_planner.py) | `BoundedExpectimaxPlanner` | 純粋な探索callbackを親の停止/観測/メモリ境界から分離する | 11: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_contract`, `planning_file_reader` 他6 | 1: `planner_factory` |
 | [`bounded_table`](../src/ai_game_player/bounded_table.py) | `TableError`, `TableLimits`, `Column` | codeとメッセージを保持する | - | - |
 | [`bright_region_detector`](../src/ai_game_player/bright_region_detector.py) | `BrightRegionDetector` | (責務コメントなし) | 2: `models`, `screen_capture` | 4: `frame_analyzer`, `frame_preprocessor`, `runtime.frame_preprocess_selection`, `runtime.native` |
@@ -586,7 +587,7 @@ flowchart LR
 | [`learning_identity`](../src/ai_game_player/learning_identity.py) | `LearningIdentityKind`, `LearningIdentityPolicy` | 未実装の意味追跡を仮定せず、profileが保証する再対応だけを区別する | 2: `decision_context`, `knowledge_scope` | 5: `knowledge_feature_adapter`, `light_adaptation`, `light_execution_projection`, `light_session`, `runtime.session_composition` |
 | [`live_ocr_fusion`](../src/ai_game_player/live_ocr_fusion.py) | `LiveOcrFusionConfig`, `SessionOcrFusionAdapter` | (責務コメントなし) | 3: `evidence_fusion`, `ocr_provider`, `screen_capture` | 2: `fusion_context`, `observation_service` |
 | [`live_unknownness`](../src/ai_game_player/live_unknownness.py) | `LiveUnknownnessAvailability`, `LiveUnknownnessSnapshot`, `LiveUnknownnessAdapter` | 実観測と判断結果からUnknownnessMonitor用の根拠を作り、Live Sessionの未知判定を1 Frameずつ更新する（Issue #497）。 | 4: `decision_context`, `knowledge_projection`, `models`, `unknownness` | 1: `pipeline` |
-| [`local_handle_store`](../src/ai_game_player/local_handle_store.py) | `LocalHandle`, `_Entry`, `LocalHandleStore` | 同一プロセス内で資源のbytesを預かる、上限と寿命つきのLocal Handle store（Issue #448）。 | 3: `decision_provider_contract`, `inference_resource`, `inference_task_v2` | 2: `frame_ref_adapter`, `remote_resource_transfer` |
+| [`local_handle_store`](../src/ai_game_player/local_handle_store.py) | `LocalHandle`, `_Entry`, `LocalHandleStore` | 同一プロセス内で資源のbytesを預かる、上限と寿命つきのLocal Handle store（Issue #448）。 | 3: `decision_provider_contract`, `inference_resource`, `inference_task_v2` | 3: `frame_ref_adapter`, `remote_resource_transfer`, `resource_envelope` |
 | [`localized_change`](../src/ai_game_player/localized_change.py) | `ChangeKind`, `BatchStatus`, `LocalizedChange` | 操作前後の ChangeSnapshot を固定規則で比べ、局所要素の差分を返す。 | 2: `candidate_identity`, `change_snapshot` | 2: `effect_comparator`, `semantic_change` |
 | [`loop_guard`](../src/ai_game_player/loop_guard.py) | `LoopGuard` | (責務コメントなし) | 2: `models`, `screen_similarity` | 2: `e2e_runner`, `game_session` |
 | [`macro_trigger`](../src/ai_game_player/macro_trigger.py) | `TriggerReason`, `GoalEvent`, `TriggerEvidence` | (責務コメントなし) | 1: `state_class` | - |
@@ -628,6 +629,7 @@ flowchart LR
 | [`remote_transmission`](../src/ai_game_player/remote_transmission.py) | `RemoteTransmissionDenied`, `RemoteTransmissionGate` | 端末外への送信を、送信直前にCore側で検査する関門（Issue #226）。 | 2: `consent_store`, `data_inventory` | 4: `judge_fallback`, `provider`, `remote_resource_transfer`, `runtime.provider_selection` |
 | [`replay_reservoir`](../src/ai_game_player/replay_reservoir.py) | `ReplayReservoirError`, `ReplayReservoirPolicy`, `ReservoirCandidate` | 固定容量のReplay Reservoirを、保存価値・下限・上限・bytesから決定論的に選ぶ（Issue #796）。 | 1: `retention_value` | 1: `experience_compaction` |
 | [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 版付きResourceBudgetと、Auto・Lightweight・Balanced・Performance Presetの解決契約（Issue #544）。 | 2: `atomic_json`, `knowledge_scope` | 1: `pressure_classifier` |
+| [`resource_envelope`](../src/ai_game_player/resource_envelope.py) | `ResourceEnvelope`, `_Lease`, `ResourceEnvelopeTable` | 版つきの資源封筒（ResourceEnvelope v1）と、lease単位の寿命を管理する表（Issue #570）。 | 4: `decision_provider_contract`, `inference_resource`, `inference_task_v2`, `local_handle_store` | - |
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | (責務コメントなし) | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
 | [`safety_tier`](../src/ai_game_player/safety_tier.py) | `SafetyTier`, `PolicyAuthority`, `PolicyOperation` | 安全機能の階層分類（LOCKED/GUARDED/OPTIONAL）と版つきPolicy契約（Issue #518）。 | 2: `stage_envelope`, `stage_envelope_codec` | - |
