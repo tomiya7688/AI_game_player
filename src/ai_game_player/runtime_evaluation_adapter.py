@@ -29,6 +29,8 @@ _STATE_METRIC_AXES: tuple[tuple[str, tuple[tuple[str, float], ...]], ...] = (
     ("survival", (("hp", 0.5), ("health", 0.5), ("lives", 0.5))),
     ("resources", (("resources", 1.0), ("resource", 0.5), ("currency", 0.5))),
 )
+# 同じ量の別名。ここに無い指標は、それぞれ別の量として扱う。
+_STATE_METRIC_ALIASES = {"health": "hp", "resource": "resources"}
 
 
 # {
@@ -265,7 +267,7 @@ class RuntimeEvaluationAdapter:
 
 # {
 #   "責務": "_state_metric_axes: 検出済みの数値状態差分を版付き対応表で軸の根拠へ変換する",
-#   "処理": "変化した指標と変化なしの指標の有限な差を集め、増・減・変化なしの向きが揃う時だけ優先指標一件を丸めて採用する。全て変化なしの軸は出さない",
+#   "処理": "有限な差を集め、変化した指標の向きが揃い、その別名に変化なしが無い時だけ優先指標一件を丸めて採用する。別の量の変化なしは数えない",
 #   "引数": "details: state_deltaの詳細, confidence: 根拠の確信度と信頼度の積",
 #   "戻り値": "list: 軸の根拠。意味不明・非数値・欠測の指標は含まない"
 # }
@@ -285,11 +287,17 @@ def _state_metric_axes(
             delta = _metric_delta(changes.get(metric))
             if delta is not None:
                 usable.append((metric, factor, delta))
-        # 変化なし(0)も向きの一つとして数える。全て0なら根拠にしない。
-        directions = {(delta > 0) - (delta < 0) for _, _, delta in usable}
-        if len(directions) != 1 or 0 in directions:
+        changed = [item for item in usable if item[2] != 0]
+        if len({delta > 0 for _, _, delta in changed}) != 1:
             continue
-        metric, factor, delta = usable[0]
+        # 同じ量の別名が変化なしなら食い違い。別の量の変化なしは向きに数えない。
+        quantities = {_STATE_METRIC_ALIASES.get(name, name) for name, _, _ in changed}
+        if any(
+            delta == 0 and _STATE_METRIC_ALIASES.get(name, name) in quantities
+            for name, _, delta in usable
+        ):
+            continue
+        metric, factor, delta = changed[0]
         result.append(
             AxisPrediction(
                 axis_name,

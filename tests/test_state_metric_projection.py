@@ -144,29 +144,43 @@ class StateMetricProjectionTests(unittest.TestCase):
                     self.assertEqual(axes[axis]["confidence"], 0)
 
     # {
-    #   "責務": "test_unchanged_alias_disagrees_with_change: 変化なしの指標も向きの判定に含むことを確認する",
-    #   "処理": "同じ軸で増減と変化なしが並ぶと未確認になり、欠測と無効値は判定に含まないことを照合する",
+    #   "責務": "test_unchanged_alias_disagrees_with_change: 変化なしを同じ量の別名でだけ向きの判定に含むことを確認する",
+    #   "処理": "別名の変化なしは軸を未確認にし、別の量の変化なし、欠測、無効値は判定に含まないことを照合する",
     #   "引数": [],
     #   "戻り値": []
     # }
     def test_unchanged_alias_disagrees_with_change(self):
         for before, after, axis in (
-            ({"hp": 100, "lives": 3}, {"hp": 80, "lives": 3}, "survival"),
-            ({"progress": 1, "score": 5}, {"progress": 1, "score": 9}, "progress"),
+            ({"hp": 100, "health": 50}, {"hp": 80, "health": 50}, "survival"),
+            ({"hp": 50, "health": 100}, {"hp": 50, "health": 80}, "survival"),
+            (
+                {"resources": 5, "resource": 5},
+                {"resources": 4, "resource": 5},
+                "resources",
+            ),
+        ):
+            with self.subTest(before=before):
+                self.assertFalse(self.axes_for(before, after)[axis]["available"])
+        for before, after, axis, value in (
+            ({"hp": 100, "lives": 3}, {"hp": 80, "lives": 3}, "survival", -1),
+            ({"progress": 1, "score": 5}, {"progress": 1, "score": 9}, "progress", 1),
+            ({"level": 2, "score": 5}, {"level": 2, "score": 4}, "progress", -1),
             (
                 {"resources": 5, "currency": 5},
                 {"resources": 4, "currency": 5},
                 "resources",
+                -1,
+            ),
+            ({"hp": 100, "health": None}, {"hp": 80, "health": None}, "survival", -1),
+            (
+                {"hp": 100, "health": "full"},
+                {"hp": 80, "health": "full"},
+                "survival",
+                -1,
             ),
         ):
-            with self.subTest(axis=axis):
-                self.assertFalse(self.axes_for(before, after)[axis]["available"])
-        for other in (None, "full"):
-            with self.subTest(other=other):
-                axes = self.axes_for(
-                    {"hp": 100, "lives": other}, {"hp": 80, "lives": other}
-                )
-                self.assertEqual(axes["survival"]["value"], -1)
+            with self.subTest(before=before):
+                self.assertEqual(self.axes_for(before, after)[axis]["value"], value)
 
     # {
     #   "責務": "test_large_integer_delta_is_kept: floatで区別できない整数の差が残ることを確認する",

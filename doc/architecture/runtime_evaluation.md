@@ -46,7 +46,8 @@ actualの既定で受ける根拠は既存core detectorの限定されたもの�
 | semantic Model主張だけ | 6軸のactual根拠として不採用 | confidence=1でもactualは未知 |
 
 数値指標は版付き対応表`state-metric-axis.1`で軸へ投影する。同じ軸では左の指標を一件だけ採用する。
-増・減・変化なし（`unchanged_fields`）が混ざる軸は未知にする。欠測と無効値は向きに数えない。
+変化した指標の増減が食い違う軸は未知にする。同じ量の別名（`hp`と`health`、`resources`と`resource`）の
+片方が変化なし（`unchanged_fields`）の軸も未知にする。別の量の変化なし、欠測、無効値は向きに数えない。
 `progress`/`resources`以外は「増えると良い」が仮定なので、支持率を半分にする。根拠のconfidence×reliabilityはheuristic supportであり、ゲームの
 実際の成果や因果的効果を保証しない。#422のverified no_effect学習とは別の経路である。
 
