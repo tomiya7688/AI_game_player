@@ -163,6 +163,10 @@ def three_stages(clock, log, statuses, cost_ms=10):
     ]
 
 
+# {
+#   "責務": "偽の段と偽の時計で実行器の採用・不採用・停止の規則を試験する",
+#   "フィールド": {"budget": "各試験の既定の予算"}
+# }
 class ReasonerCascadeTest(unittest.TestCase):
     # {
     #   "責務": "各試験の時計・記録・予算を初期化する",
@@ -594,6 +598,10 @@ class ReasonerCascadeTest(unittest.TestCase):
             )
 
 
+# {
+#   "責務": "実際のDecisionVerifierを通して、文脈に合う出力だけが採用されることを試験する",
+#   "フィールド": {"verifier": "実際の検査器"}
+# }
 class CascadeWithRealVerifierTest(unittest.TestCase):
     # {
     #   "責務": "実際のDecisionVerifierを通す文脈と候補を組み立てる",
