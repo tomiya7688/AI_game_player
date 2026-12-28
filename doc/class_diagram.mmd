@@ -3469,6 +3469,25 @@ classDiagram
     }
     class LoadResult {
     }
+    class ResourceEnvelope {
+        +__post_init__()
+        +ref()
+        +to_dict()
+        +from_dict()
+    }
+    class _Lease {
+    }
+    class ResourceEnvelopeTable {
+        +__init__()
+        +issue()
+        +check()
+        +release()
+        +release_owner()
+        +close()
+        +usage()
+        +_find()
+        +_purge_expired()
+    }
     RuntimeError <|-- RetentionSafetyError
     class RetentionSafetyError {
     }
