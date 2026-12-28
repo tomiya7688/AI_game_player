@@ -68,10 +68,11 @@ flowchart LR
 ## 処理の流れと判断
 
 1. 読む前にfileのsizeを上限と比べます。
-2. zipは、中央ディレクトリの署名数で件数を先に数え、宣言された展開合計と圧縮比を判定してから無圧縮とdeflateのentryだけを読んでCRCを確認します。読取り量は`zipfile`が宣言sizeで打ち切ります。bzip2・lzmaなどは、Pythonの版によって展開量を抑えられないため開かず、`unsupported_compression`にします。上限違反が出た時点で走査を打ち切ります。
-3. entry名は`/`と`\`の両方で分割します。`..`、先頭の区切り、`:`、制御文字、空要素、末尾の`.`や空白を拒否します。大文字小文字だけが違う名前は重複とします。
-4. tarは非圧縮だけを読みます。終端の後ろに0以外のbyteがあれば`archive_broken`です（tarfileは途中の壊れたheaderを終端とみなすためです）。sparse memberは拒否します。
-5. gzip・bzip2・xz・7z・rarは、読む前に上限を効かせられないので`unsupported_container`にします。入れ子のarchiveは再帰しません。
+2. zipは、中央ディレクトリの署名数で件数を先に数え、宣言された展開合計と圧縮比を判定してから無圧縮とdeflateのentryだけを読みます。実際のbyte数が宣言sizeと違う場合、CRCが違う場合、deflateの圧縮dataが余る場合は`archive_broken`です。bzip2・lzmaなどは、Pythonの版によって展開量を抑えられないため開かず、`unsupported_compression`にします。上限違反が出た時点で走査を打ち切ります。
+3. zipは、中央ディレクトリ外のdataを許しません。local entryは先頭から隙間なく並び、名前・方式・size・CRCが中央ディレクトリと一致し、終端recordがfileの末尾にある必要があります。孤立entry、前後の付加data、unicode path拡張の別名、無圧縮entryのdata descriptor、zip64の終端recordは`archive_broken`です。展開側の解釈の違いで、検査していない内容が使われるのを防ぐためです。
+4. entry名は`/`と`\`の両方で分割します。`..`、先頭の区切り、`:`、制御文字、空要素、末尾の`.`や空白を拒否します。大文字小文字だけが違う名前は重複とします。
+5. tarは非圧縮だけを読みます。終端の後ろに0以外のbyteがあれば`archive_broken`です（tarfileは途中の壊れたheaderを終端とみなすためです）。sparse memberは拒否します。
+6. gzip・bzip2・xz・7z・rarは、読む前に上限を効かせられないので`unsupported_container`にします。入れ子のarchiveは再帰しません。
 
 既知の型は`model`・`mod`・`plugin`・`replay`、中身を検査できる形式はzip・非圧縮tar・JSONです。それ以外は人の確認へ送ります。
 
@@ -92,5 +93,5 @@ flowchart LR
 - #271（受入manifest、quarantineへの保存、state遷移）と、reportからapprove/rejectへの接続は未実装です。
 - model・plugin・replayごとのschema adapterは未実装です。
 - 64MiBを超える対象は拒否します。大きいModelにはstreaming読込みが必要です。
-- zipは中央ディレクトリを基準に検査します。中央ディレクトリにないlocal entryは見ません。
+- zipの構造検査は厳格です。自己展開形式、comment内に`PK`を含むzip、zip64の終端recordを持つzipは拒否します。
 - 拡張子とmagicによる検出なので、偽装されたscriptは見逃し得ます。malwareの検出やsandbox実行はしません。

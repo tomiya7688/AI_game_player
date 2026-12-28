@@ -53,6 +53,7 @@ _CHUNK: Final = 64 * 1024
 _HEAD: Final = 512
 _ZIP_MAGIC: Final = (b"PK\x03\x04", b"PK\x05\x06")
 _ZIP_CENTRAL_SIGNATURE: Final = b"PK\x01\x02"
+_ZIP_END_SIGNATURE: Final = b"PK\x05\x06"
 _CONTAINER_MAGIC: Final = (
     b"\x1f\x8b",
     b"BZh",
@@ -405,7 +406,8 @@ def _scan_archive(
 # {
 #   "責務": "zipを展開先へ書かずに走査する",
 #   "処理": ["1: 中央ディレクトリを解析する前に署名数で件数を抑える", "2: 宣言sizeと圧縮比を読む前に判定する",
-#     "3: entryの名前と種類を検査する", "4: 無圧縮とdeflateの中身だけを読んでCRCを確認する"],
+#     "3: 中央ディレクトリ外のdataがないことを確認する", "4: entryの名前と種類を検査する",
+#     "5: 無圧縮とdeflateの中身だけを読んで宣言sizeとCRCを確認する"],
 #   "引数": {"data": "zipの内容", "collector": "所見の収集先"},
 #   "戻り値": [],
 #   "エラー": "破損や未対応の圧縮方式は例外（呼出元が拒否にする）"
@@ -426,8 +428,12 @@ def _scan_zip(data: bytes, collector: _Collector) -> None:
         if total > limits.ratio_floor_bytes and total > limits.max_ratio * len(data):
             collector.add("ratio_limit")
             return
+        payloads = _zip_payloads(data, archive)
+        if payloads is None:
+            collector.add("archive_broken")
+            return
         seen: set[str] = set()
-        for info in entries:
+        for info, payload in payloads:
             # filenameはOSの区切り変換やNULでの切り詰めを受けるため、元の名前を検査する。
             name = info.orig_filename
             _check_name(name, seen, collector)
@@ -446,12 +452,137 @@ def _scan_zip(data: bytes, collector: _Collector) -> None:
             elif info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                 collector.add("unsupported_compression", name)
                 _check_entry(info.filename, b"", collector)
+            elif (head := _read_entry(info, payload)) is None:
+                collector.add("archive_broken", name)
+                return
             elif not info.is_dir():
-                head = b""
-                with archive.open(info) as stream:
-                    while chunk := stream.read(_CHUNK):
-                        head = head or chunk[:_HEAD]
                 _check_entry(info.filename, head, collector)
+
+
+# {
+#   "責務": "zip全体が中央ディレクトリのentryだけで隙間なく構成されることを確認し、各entryの圧縮dataを返す",
+#   "処理": ["1: 終端recordが末尾にあり、件数・位置・sizeが中央ディレクトリと一致することを確認する",
+#     "2: 先頭から順にlocal headerを中央ディレクトリと照合する", "3: 孤立entry・重複・前後の付加dataを許さない"],
+#   "引数": {"data": "zipの内容", "archive": "解析済みのzip"},
+#   "戻り値": "list | None: (ZipInfo, 圧縮data)の列。不整合があればNone"
+# }
+def _zip_payloads(
+    data: bytes, archive: zipfile.ZipFile
+) -> list[tuple[zipfile.ZipInfo, bytes]] | None:
+    entries = sorted(archive.infolist(), key=lambda item: item.header_offset)
+    directory = archive.start_dir
+    end = data.rfind(_ZIP_END_SIGNATURE)
+    _, disk, start_disk, here, count, size, offset, comment = struct.unpack_from(
+        "<4s4H2LH", data, end
+    )
+    if (
+        (disk, start_disk, here, count) != (0, 0, len(entries), len(entries))
+        or (offset, size) != (directory, end - directory)
+        or end + 22 + comment != len(data)
+        or b"PK" in data[end + 22 :]
+    ):
+        return None
+    payloads = []
+    position = 0
+    for info in entries:
+        if info.header_offset != position:
+            return None
+        signature, _, flags, method, _, _, crc, packed, plain, length, extra_length = (
+            struct.unpack_from("<4s5H3L2H", data, position)
+        )
+        start = position + 30 + length + extra_length
+        name = data[position + 30 : position + 30 + length]
+        extra = data[position + 30 + length : start]
+        encoding = "utf-8" if info.flag_bits & 0x800 else "cp437"
+        if (
+            signature != _ZIP_MAGIC[0]
+            or name != info.orig_filename.encode(encoding)
+            or (flags ^ info.flag_bits) & 0x809
+            or method != info.compress_type
+            or not _same_unicode_path(extra, name)
+            or not _same_unicode_path(info.extra, name)
+        ):
+            return None
+        position = start + info.compress_size
+        payloads.append((info, data[start:position]))
+        expected = (info.CRC, info.compress_size, info.file_size)
+        zip64 = _extra_field(extra, 0x0001)
+        if flags & 0x8:
+            # 無圧縮は終端をdata内の署名探索に頼るため、中に別のentryを隠せる。
+            if method == zipfile.ZIP_STORED:
+                return None
+            descriptor = struct.pack("<3L" if zip64 is None else "<LQQ", *expected)
+            if data.startswith(b"PK\x07\x08" + descriptor, position):
+                position += 4 + len(descriptor)
+            elif data.startswith(descriptor, position):
+                position += len(descriptor)
+            else:
+                return None
+        else:
+            if 0xFFFFFFFF in (packed, plain) and zip64 and len(zip64) >= 16:
+                plain, packed = struct.unpack_from("<QQ", zip64)
+            if (crc, packed, plain) != expected:
+                return None
+    return payloads if position == directory else None
+
+
+# {
+#   "責務": "zipの拡張fieldから指定IDの内容を取り出す",
+#   "処理": ["IDとsizeの組を順に読む"],
+#   "引数": {"extra": "拡張field列", "wanted": "ID"},
+#   "戻り値": "bytes | None: 内容。なければNone"
+# }
+def _extra_field(extra: bytes, wanted: int) -> bytes | None:
+    while len(extra) >= 4:
+        identifier, size = struct.unpack_from("<2H", extra)
+        if identifier == wanted:
+            return extra[4 : 4 + size]
+        extra = extra[4 + size :]
+    return None
+
+
+# {
+#   "責務": "unicode path拡張が別名を持たないことを確認する（展開側によって使う名前が変わるため）",
+#   "処理": ["拡張fieldがあれば名前部分を元の名前と比べる"],
+#   "引数": {"extra": "拡張field列", "name": "headerの名前"},
+#   "戻り値": "bool: 別名がなければTrue"
+# }
+def _same_unicode_path(extra: bytes, name: bytes) -> bool:
+    field = _extra_field(extra, 0x7075)
+    return field is None or field[5:] == name
+
+
+# {
+#   "責務": "無圧縮かdeflateの中身を上限つきで読み、宣言sizeとCRCに一致することを確認する",
+#   "処理": ["少しずつ展開して実byte数を数え、宣言を超えた時点で打ち切る",
+#     "deflateは圧縮dataを過不足なく使い切ることを確認する"],
+#   "引数": {"info": "entry情報", "payload": "圧縮data"},
+#   "戻り値": "bytes | None: 先頭byte。不一致ならNone",
+#   "エラー": "壊れたdeflateはzlib.error（呼出元が拒否にする）"
+# }
+def _read_entry(info: zipfile.ZipInfo, payload: bytes) -> bytes | None:
+    if info.compress_type == zipfile.ZIP_STORED:
+        same = len(payload) == info.file_size and zlib.crc32(payload) == info.CRC
+        return payload[:_HEAD] if same else None
+    stream = zlib.decompressobj(-zlib.MAX_WBITS)
+    head = b""
+    total = 0
+    checksum = 0
+    while not stream.eof and total <= info.file_size:
+        chunk = stream.decompress(payload, _CHUNK)
+        payload = stream.unconsumed_tail
+        if not chunk and not payload:
+            break
+        head = head or chunk[:_HEAD]
+        total += len(chunk)
+        checksum = zlib.crc32(chunk, checksum)
+    same = (
+        stream.eof
+        and not stream.unused_data
+        and total == info.file_size
+        and checksum == info.CRC
+    )
+    return head if same else None
 
 
 # {

@@ -9345,7 +9345,7 @@
       "module": "ai_game_player.artifact_scanner",
       "path": "src/ai_game_player/artifact_scanner.py",
       "source_location": {
-        "end_line": 548,
+        "end_line": 679,
         "start_line": 1
       },
       "symbols": [
@@ -9367,8 +9367,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 120,
-            "start_line": 113
+            "end_line": 121,
+            "start_line": 114
           }
         },
         {
@@ -9389,8 +9389,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 141,
-            "start_line": 135
+            "end_line": 142,
+            "start_line": 136
           }
         },
         {
@@ -9411,8 +9411,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 156,
-            "start_line": 153
+            "end_line": 157,
+            "start_line": 154
           }
         },
         {
@@ -9433,8 +9433,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 202,
-            "start_line": 173
+            "end_line": 203,
+            "start_line": 174
           }
         },
         {
@@ -9456,8 +9456,8 @@
           "signature": "(self) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 202,
-            "start_line": 189
+            "end_line": 203,
+            "start_line": 190
           }
         },
         {
@@ -9476,8 +9476,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 262,
-            "start_line": 215
+            "end_line": 263,
+            "start_line": 216
           }
         },
         {
@@ -9511,8 +9511,8 @@
           "signature": "(self, artifact_type: str, limits: ScanLimits) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 227,
-            "start_line": 222
+            "end_line": 228,
+            "start_line": 223
           }
         },
         {
@@ -9546,8 +9546,8 @@
           "signature": "(self, code: str, entry: str | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 249,
-            "start_line": 235
+            "end_line": 250,
+            "start_line": 236
           }
         },
         {
@@ -9569,8 +9569,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 262,
-            "start_line": 257
+            "end_line": 263,
+            "start_line": 258
           }
         },
         {
@@ -9610,8 +9610,8 @@
           "signature": "(path: Path, declaration: ArtifactDeclaration, *, limits: ScanLimits = …, clock: Callable[[], int] | None = …) -> ScanReport",
           "source_location": {
             "column": 0,
-            "end_line": 306,
-            "start_line": 277
+            "end_line": 307,
+            "start_line": 278
           }
         },
         {
@@ -9633,8 +9633,8 @@
           "signature": "(value: object) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 321,
-            "start_line": 315
+            "end_line": 322,
+            "start_line": 316
           }
         },
         {
@@ -9662,8 +9662,8 @@
           "signature": "(path: Path, collector: _Collector) -> bytes | None",
           "source_location": {
             "column": 0,
-            "end_line": 340,
-            "start_line": 330
+            "end_line": 341,
+            "start_line": 331
           }
         },
         {
@@ -9703,8 +9703,8 @@
           "signature": "(data: bytes, digest: str, declaration: ArtifactDeclaration, collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 361,
-            "start_line": 349
+            "end_line": 362,
+            "start_line": 350
           }
         },
         {
@@ -9732,8 +9732,8 @@
           "signature": "(data: bytes, collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 387,
-            "start_line": 371
+            "end_line": 388,
+            "start_line": 372
           }
         },
         {
@@ -9767,8 +9767,8 @@
           "signature": "(scan: Callable[[bytes, _Collector], None], data: bytes, collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 402,
-            "start_line": 396
+            "end_line": 403,
+            "start_line": 397
           }
         },
         {
@@ -9796,8 +9796,124 @@
           "signature": "(data: bytes, collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 454,
-            "start_line": 413
+            "end_line": 459,
+            "start_line": 415
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_zip_payloads",
+          "parameters": [
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "annotation": "zipfile.ZipFile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "archive"
+            }
+          ],
+          "qualified_name": "_zip_payloads",
+          "return_annotation": "list[tuple[zipfile.ZipInfo, bytes]] | None",
+          "signature": "(data: bytes, archive: zipfile.ZipFile) -> list[tuple[zipfile.ZipInfo, bytes]] | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 526,
+            "start_line": 469
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_extra_field",
+          "parameters": [
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "extra"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "wanted"
+            }
+          ],
+          "qualified_name": "_extra_field",
+          "return_annotation": "bytes | None",
+          "signature": "(extra: bytes, wanted: int) -> bytes | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 541,
+            "start_line": 535
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_same_unicode_path",
+          "parameters": [
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "extra"
+            },
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "_same_unicode_path",
+          "return_annotation": "bool",
+          "signature": "(extra: bytes, name: bytes) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 552,
+            "start_line": 550
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_read_entry",
+          "parameters": [
+            {
+              "annotation": "zipfile.ZipInfo",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "info"
+            },
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "_read_entry",
+          "return_annotation": "bytes | None",
+          "signature": "(info: zipfile.ZipInfo, payload: bytes) -> bytes | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 585,
+            "start_line": 563
           }
         },
         {
@@ -9825,8 +9941,8 @@
           "signature": "(data: bytes, collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 500,
-            "start_line": 465
+            "end_line": 631,
+            "start_line": 596
           }
         },
         {
@@ -9860,8 +9976,8 @@
           "signature": "(name: str, seen: set[str], collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 525,
-            "start_line": 509
+            "end_line": 656,
+            "start_line": 640
           }
         },
         {
@@ -9895,8 +10011,8 @@
           "signature": "(name: str, head: bytes, collector: _Collector) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 548,
-            "start_line": 534
+            "end_line": 679,
+            "start_line": 665
           }
         }
       ]
@@ -200226,6 +200342,19 @@
           "level": 0,
           "line": 9,
           "local_dependencies": [],
+          "module": "struct",
+          "names": [
+            {
+              "alias": null,
+              "name": "struct"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
           "module": "tarfile",
           "names": [
             {
@@ -200237,7 +200366,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "tempfile",
           "names": [
@@ -200250,7 +200379,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 11,
+          "line": 12,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -200263,7 +200392,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [],
           "module": "zipfile",
           "names": [
@@ -200274,9 +200403,22 @@
           ]
         },
         {
+          "kind": "import",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "zlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "zlib"
+            }
+          ]
+        },
+        {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 15,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -200289,7 +200431,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 16,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -200302,20 +200444,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
-          "local_dependencies": [],
-          "module": "unittest",
-          "names": [
-            {
-              "alias": null,
-              "name": "mock"
-            }
-          ]
-        },
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 17,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.artifact_scanner"
@@ -200348,7 +200477,7 @@
       "module": "tests.test_artifact_scanner",
       "path": "tests/test_artifact_scanner.py",
       "source_location": {
-        "end_line": 369,
+        "end_line": 460,
         "start_line": 1
       },
       "symbols": [
@@ -200383,8 +200512,128 @@
           "signature": "(*entries: tuple[str, bytes], mode: int = …, compression: int = …) -> bytes",
           "source_location": {
             "column": 0,
-            "end_line": 46,
-            "start_line": 32
+            "end_line": 47,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_streamed_zip",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "compression"
+            }
+          ],
+          "qualified_name": "_streamed_zip",
+          "return_annotation": "bytes",
+          "signature": "(compression: int) -> bytes",
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 56
+          }
+        },
+        {
+          "bases": [
+            "io.RawIOBase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Unseekable",
+          "parameters": [],
+          "qualified_name": "_streamed_zip._Unseekable",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 4,
+            "end_line": 66,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_streamed_zip._Unseekable.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 59,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "writable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_streamed_zip._Unseekable.writable",
+          "return_annotation": "bool",
+          "signature": "(self) -> bool",
+          "source_location": {
+            "column": 8,
+            "end_line": 62,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "write",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "_streamed_zip._Unseekable.write",
+          "return_annotation": "int",
+          "signature": "(self, data: object) -> int",
+          "source_location": {
+            "column": 8,
+            "end_line": 66,
+            "start_line": 64
           }
         },
         {
@@ -200406,8 +200655,8 @@
           "signature": "(*members: tuple[tarfile.TarInfo, bytes]) -> bytes",
           "source_location": {
             "column": 0,
-            "end_line": 61,
-            "start_line": 55
+            "end_line": 86,
+            "start_line": 80
           }
         },
         {
@@ -200428,8 +200677,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 365,
-            "start_line": 68
+            "end_line": 456,
+            "start_line": 93
           }
         },
         {
@@ -200451,8 +200700,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 78,
-            "start_line": 75
+            "end_line": 103,
+            "start_line": 100
           }
         },
         {
@@ -200492,8 +200741,8 @@
           "signature": "(self, payload: bytes, limits: ScanLimits | None = …, **changes: object) -> ScanReport",
           "source_location": {
             "column": 4,
-            "end_line": 104,
-            "start_line": 86
+            "end_line": 129,
+            "start_line": 111
           }
         },
         {
@@ -200533,8 +200782,8 @@
           "signature": "(self, report: ScanReport, verdict: str, code: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 114,
-            "start_line": 112
+            "end_line": 139,
+            "start_line": 137
           }
         },
         {
@@ -200556,8 +200805,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 131,
-            "start_line": 122
+            "end_line": 156,
+            "start_line": 147
           }
         },
         {
@@ -200579,8 +200828,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 139
+            "end_line": 179,
+            "start_line": 164
           }
         },
         {
@@ -200602,8 +200851,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 179,
-            "start_line": 162
+            "end_line": 204,
+            "start_line": 187
           }
         },
         {
@@ -200625,8 +200874,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 189,
-            "start_line": 187
+            "end_line": 214,
+            "start_line": 212
           }
         },
         {
@@ -200648,8 +200897,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 211,
-            "start_line": 197
+            "end_line": 236,
+            "start_line": 222
           }
         },
         {
@@ -200671,8 +200920,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 235,
-            "start_line": 219
+            "end_line": 260,
+            "start_line": 244
           }
         },
         {
@@ -200694,8 +200943,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 248,
-            "start_line": 243
+            "end_line": 273,
+            "start_line": 268
           }
         },
         {
@@ -200717,8 +200966,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 274,
-            "start_line": 256
+            "end_line": 299,
+            "start_line": 281
           }
         },
         {
@@ -200740,8 +200989,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 314,
-            "start_line": 282
+            "end_line": 339,
+            "start_line": 307
           }
         },
         {
@@ -200763,8 +201012,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 331,
-            "start_line": 322
+            "end_line": 353,
+            "start_line": 347
           }
         },
         {
@@ -200786,8 +201035,100 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 351,
-            "start_line": 339
+            "end_line": 373,
+            "start_line": 361
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_entries_outside_the_central_directory_are_denied",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactScannerTests.test_entries_outside_the_central_directory_are_denied",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 398,
+            "start_line": 381
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_understated_entry_size_is_denied",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactScannerTests.test_understated_entry_size_is_denied",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 413,
+            "start_line": 406
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_alternate_unicode_path_is_denied",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactScannerTests.test_alternate_unicode_path_is_denied",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 429,
+            "start_line": 421
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_data_descriptor",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ArtifactScannerTests.test_data_descriptor",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 442,
+            "start_line": 437
           }
         },
         {
@@ -200809,8 +201150,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 365,
-            "start_line": 359
+            "end_line": 456,
+            "start_line": 450
           }
         }
       ]

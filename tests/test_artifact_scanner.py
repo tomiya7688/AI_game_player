@@ -6,13 +6,14 @@ import hashlib
 import io
 import os
 import stat
+import struct
 import tarfile
 import tempfile
 import unittest
 import zipfile
+import zlib
 from dataclasses import replace
 from pathlib import Path
-from unittest import mock
 
 from ai_game_player.artifact_scanner import (
     SCAN_REPORT_SCHEMA_VERSION,
@@ -44,6 +45,30 @@ def _zip(
             info.external_attr = mode << 16
             archive.writestr(info, content)
     return buffer.getvalue()
+
+
+# {
+#   "責務": "seekできない出力へ書き、data descriptor付きのzipを作る",
+#   "処理": ["seekを持たないbufferへ書く"],
+#   "引数": {"compression": "圧縮方式"},
+#   "戻り値": "bytes: zip"
+# }
+def _streamed_zip(compression: int) -> bytes:
+    class _Unseekable(io.RawIOBase):
+        def __init__(self) -> None:
+            self.buffer = bytearray()
+
+        def writable(self) -> bool:
+            return True
+
+        def write(self, data: object) -> int:
+            self.buffer += bytes(data)  # type: ignore[arg-type]
+            return len(bytes(data))  # type: ignore[arg-type]
+
+    target = _Unseekable()
+    with zipfile.ZipFile(target, "w", compression) as archive:
+        archive.writestr("a", b"payload")
+    return bytes(target.buffer)
 
 
 # {
@@ -315,17 +340,14 @@ class ArtifactScannerTests(unittest.TestCase):
 
     # {
     #   "責務": "展開量を抑えられない圧縮方式を、開かずに人の確認へ送ることを確認する",
-    #   "処理": ["ZipFile.openを失敗させた状態でbzip2とlzmaのentryを検査する"],
+    #   "処理": ["bzip2とlzmaのentryを検査する"],
     #   "引数": [],
     #   "戻り値": []
     # }
     def test_unbounded_compression_is_not_opened(self) -> None:
         for compression in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA):
             payload = _zip(("a", b"x"), compression=compression)
-            with (
-                self.subTest(compression=compression),
-                mock.patch.object(zipfile.ZipFile, "open", side_effect=AssertionError),
-            ):
+            with self.subTest(compression=compression):
                 self.assert_finding(
                     self.scan(payload), "manual_review", "unsupported_compression"
                 )
@@ -349,6 +371,75 @@ class ArtifactScannerTests(unittest.TestCase):
         # 2件目のheaderを壊すと、tarfileは終端とみなして読み進めない。
         tar[1024 + 148] = ord("9")
         self.assert_finding(self.scan(bytes(tar)), "rejected", "archive_broken")
+
+    # {
+    #   "責務": "中央ディレクトリにないlocal entryや隙間を持つzipを拒否することを確認する",
+    #   "処理": ["前置・中間の孤立entry、末尾の付加data、local名の食違いを与える"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_entries_outside_the_central_directory_are_denied(self) -> None:
+        clean = _zip(("a", b"x"))
+        hidden = _zip(("../evil", b"y"))
+        hidden_local = hidden[: hidden.index(b"PK\x01\x02")]
+        start = clean.index(b"PK\x01\x02")
+        between = bytearray(clean[:start] + hidden_local + clean[start:])
+        end = between.rindex(b"PK\x05\x06")
+        struct.pack_into("<L", between, end + 16, start + len(hidden_local))
+        renamed = bytearray(_zip(("safe.txt", b"x")))
+        renamed[30:38] = b"evil.exe"
+        for label, payload in (
+            ("between", bytes(between)),
+            ("prefix", hidden_local + clean),
+            ("trailing", clean + hidden_local),
+            ("local_name", bytes(renamed)),
+        ):
+            with self.subTest(label=label):
+                self.assert_finding(self.scan(payload), "rejected", "archive_broken")
+
+    # {
+    #   "責務": "宣言sizeより大きく展開されるentryを拒否することを確認する",
+    #   "処理": ["両headerのsizeとCRCを先頭部分の値へ書き換える"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_understated_entry_size_is_denied(self) -> None:
+        content = b"A" * 1000
+        payload = bytearray(_zip(("a", content), compression=zipfile.ZIP_DEFLATED))
+        central = payload.index(b"PK\x01\x02")
+        for crc_at, size_at in ((14, 22), (central + 16, central + 24)):
+            struct.pack_into("<L", payload, crc_at, zlib.crc32(content[:10]))
+            struct.pack_into("<L", payload, size_at, 10)
+        self.assert_finding(self.scan(bytes(payload)), "rejected", "archive_broken")
+
+    # {
+    #   "責務": "unicode path拡張で別名を持つentryを拒否することを確認する",
+    #   "処理": ["元の名前と違う名前を拡張fieldに持たせる"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_alternate_unicode_path_is_denied(self) -> None:
+        name = b"../evil"
+        field = struct.pack("<BL", 1, zlib.crc32(b"a")) + name
+        info = zipfile.ZipInfo("a")
+        info.extra = struct.pack("<HH", 0x7075, len(field)) + field
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr(info, b"x")
+        self.assert_finding(self.scan(buffer.getvalue()), "rejected", "archive_broken")
+
+    # {
+    #   "責務": "data descriptorはdeflateだけを通すことを確認する",
+    #   "処理": ["seekできない出力で作ったzipを検査する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_data_descriptor(self) -> None:
+        report = self.scan(_streamed_zip(zipfile.ZIP_DEFLATED))
+        self.assertEqual(report.verdict, "no_findings", report.findings)
+        self.assert_finding(
+            self.scan(_streamed_zip(zipfile.ZIP_STORED)), "rejected", "archive_broken"
+        )
 
     # {
     #   "責務": "読めない対象を通さないことを確認する",
