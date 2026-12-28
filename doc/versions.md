@@ -1,3 +1,11 @@
+## 2026-12-28 Reasoner Tier契約と登録Modelの決定論的な配置判定を追加（Issue #559の最初のスライス）
+
+- `reasoner_tier.py`で、Tier0〜4を版つき`TierProfile`（扱える難しさとp95・RAM・VRAMの上限、5件が単調に増える）として定義し、Modelの所属をコストと宣言された能力レベルから決める（サイズは使わない）。
+- `place_task`が、要求（Role・難しさ・リスク・あいまい度・締め切り・予算・Remote許可）と候補から、最も安い合格候補を決定論的に選ぶ。能力不足・能力不明・コスト不明・締め切り超過・無効・Remote不許可などは配置せず、候補ごとの理由コードを返す。同じTierに複数のModelを置ける（`group_by_tier`）。
+- 型つきの`EscalationSignal`（RESOLVE・ABSTAIN・ESCALATE・REQUEST_MORE_CONTEXT）を定義した。発行は行わない。`PlanningOutcome`（planner段階）とは別の語彙にした。
+- 登録（#441）とコストの実測（#539）は未実装のため、`ModelCandidate`と`ModelCostObservation`を注入する。実機のp50・p95での検証、Cascadeへの配線、#585への接続は未実施。[設計](design/issue-559-reasoner-tier.md)。
+- 試験は注入した候補だけを使う（39件）。最上位のTierを超える要求は配置しない・少数標本のp95は使わない・不正な型はDecisionContractErrorで拒否する、をレビュー指摘として反映した。
+
 ## 2026-12-28 停止した既定の緊急停止監視を再起動し、作り直せなければ緊急停止で止める（Issue #1209）
 
 - `ensure_default_emergency_monitor()`は、監視スレッドが生きていなければ作り直す。作り直しに失敗した時、または開始直後に止まった時は既定の緊急停止を立ててNoneを返す（fail-closed）。以前は死んだ監視を「監視あり」として返していた。
