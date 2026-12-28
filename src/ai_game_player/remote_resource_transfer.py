@@ -464,6 +464,7 @@ class RemoteResourceTransfer:
         self._check_budget(size)
         # WorkerはTTLをbeginの処理時点から数える。beginの到着が最大で制限時間だけ
         # 遅れても資源の期限を超えないように、その分をTTLから引く
+        anchor = self._monotonic()
         remaining = self._require_live(descriptor)
         begin_limit = max(1, remaining // 2)
         ttl_ms = min(self._ttl_ms, remaining - begin_limit)
@@ -479,7 +480,7 @@ class RemoteResourceTransfer:
                     upload_id, sha256, size, media_type, ttl_ms, left
                 ),
                 sending=True,
-                limit_ms=begin_limit,
+                not_after=anchor + begin_limit / 1000,
             )
             for offset in range(0, size, self._chunk_bytes):
                 chunk = data[offset : offset + self._chunk_bytes]
@@ -511,8 +512,8 @@ class RemoteResourceTransfer:
 
     # {
     #   "責務": "Workerを期限内で1回呼び、失敗と期限超過を理由コードへ直す",
-    #   "処理": ["送信操作は直前に同意と資源の期限を確かめる", "残り時間を渡して呼ぶ", "TimeoutErrorはtimeout、他の例外はnetworkにする", "戻った後に資源と転送の期限を確かめる"],
-    #   "引数": {"attempt": "途中経過", "action": "残りミリ秒を受け取る呼出し", "sending": "内容やhashを送る操作か。解放はFalse", "limit_ms": "この呼出しの制限時間の上限"},
+    #   "処理": ["送信操作は前後で同意と資源の期限を確かめる", "残り時間を渡して呼ぶ", "TimeoutErrorはtimeout、他の例外はnetworkにする", "戻った後に転送の期限を確かめる"],
+    #   "引数": {"attempt": "途中経過", "action": "残りミリ秒を受け取る呼出し", "sending": "内容やhashを送る操作か。解放はFalse", "limit_ms": "この呼出しの制限時間の上限", "not_after": "この呼出しを終える期限（単調時計の秒）"},
     #   "戻り値": {"object": "Workerの戻り値"},
     #   "エラー": {"RemoteTransmissionDenied": "同意の撤回", "RemoteTransferError": "expired・timeout・network"}
     # }
@@ -523,12 +524,14 @@ class RemoteResourceTransfer:
         *,
         sending: bool,
         limit_ms: int | None = None,
+        not_after: float = math.inf,
     ) -> object:
         if sending:
             self._require_consent(attempt.data_classes, attempt.destination)
             self._require_live(attempt.descriptor)
         start = self._monotonic()
-        left = math.ceil((attempt.deadline - start) * 1000)
+        end = min(attempt.deadline, not_after)
+        left = math.ceil((end - start) * 1000)
         if left <= 0:
             raise RemoteTransferError("timeout")
         if limit_ms is not None:
@@ -541,8 +544,10 @@ class RemoteResourceTransfer:
             # Workerの例外文は内容を含みうるので引き継がない
             raise RemoteTransferError("network") from None
         if sending:
+            # 操作中の撤回と失効も成功にしない
+            self._require_consent(attempt.data_classes, attempt.destination)
             self._require_live(attempt.descriptor)
-        if self._monotonic() > min(attempt.deadline, start + left / 1000):
+        if self._monotonic() > min(end, start + left / 1000):
             raise RemoteTransferError("timeout")
         return result
 

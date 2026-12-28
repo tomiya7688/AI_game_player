@@ -63,7 +63,7 @@ flowchart TD
   G -- 一致 --> I[成功]
 ```
 
-同意の確認は、最初のWorker呼出しより前と、各送信操作（`probe`・`begin`・`put_chunk`・`commit`）の直前に行います。途中で撤回されたら以後は送らず、後始末の`abort`・`release`は実行します。hashの問合せだけでも、画面の指紋が宛先へ渡るためです。loopbackの免除はありません。
+同意の確認は、最初のWorker呼出しより前と、各送信操作（`probe`・`begin`・`put_chunk`・`commit`）の前後に行います。途中で撤回されたら以後は送らず、成功にもせず、後始末の`abort`・`release`は実行します。hashの問合せだけでも、画面の指紋が宛先へ渡るためです。loopbackの免除はありません。
 
 区分は`remote_data_classes`で決め、内包区分まで広げます。そのため、送れるのはIMAGEとIMAGE_ROIだけです。`local_only`は拒否します。
 

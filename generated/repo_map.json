@@ -122943,7 +122943,7 @@
       "module": "ai_game_player.remote_resource_transfer",
       "path": "src/ai_game_player/remote_resource_transfer.py",
       "source_location": {
-        "end_line": 698,
+        "end_line": 703,
         "start_line": 1
       },
       "symbols": [
@@ -123338,7 +123338,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 698,
+            "end_line": 703,
             "start_line": 203
           }
         },
@@ -123793,7 +123793,7 @@
           "signature": "(self, data: memoryview, attempt: _Attempt) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 510,
+            "end_line": 511,
             "start_line": 460
           }
         },
@@ -123828,8 +123828,8 @@
           "signature": "(left: int, offset: int = …, chunk: memoryview = …)",
           "source_location": {
             "column": 16,
-            "end_line": 491,
-            "start_line": 488
+            "end_line": 492,
+            "start_line": 489
           }
         },
         {
@@ -123851,8 +123851,8 @@
           "signature": "(left: int) -> str",
           "source_location": {
             "column": 12,
-            "end_line": 499,
-            "start_line": 496
+            "end_line": 500,
+            "start_line": 497
           }
         },
         {
@@ -123891,15 +123891,21 @@
               "has_default": true,
               "kind": "keyword_only",
               "name": "limit_ms"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "not_after"
             }
           ],
           "qualified_name": "RemoteResourceTransfer._call",
           "return_annotation": "object",
-          "signature": "(self, attempt: _Attempt, action: Callable[[int], object], *, sending: bool, limit_ms: int | None = …) -> object",
+          "signature": "(self, attempt: _Attempt, action: Callable[[int], object], *, sending: bool, limit_ms: int | None = …, not_after: float = …) -> object",
           "source_location": {
             "column": 4,
-            "end_line": 547,
-            "start_line": 519
+            "end_line": 552,
+            "start_line": 520
           }
         },
         {
@@ -123933,8 +123939,8 @@
           "signature": "(self, attempt: _Attempt, sha256: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 571,
-            "start_line": 556
+            "end_line": 576,
+            "start_line": 561
           }
         },
         {
@@ -123974,8 +123980,8 @@
           "signature": "(self, attempt: _Attempt, upload_id: str, sha256: str | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 589,
-            "start_line": 579
+            "end_line": 594,
+            "start_line": 584
           }
         },
         {
@@ -124003,8 +124009,8 @@
           "signature": "(self, size: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 602,
-            "start_line": 597
+            "end_line": 607,
+            "start_line": 602
           }
         },
         {
@@ -124026,8 +124032,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 613,
-            "start_line": 610
+            "end_line": 618,
+            "start_line": 615
           }
         },
         {
@@ -124067,8 +124073,8 @@
           "signature": "(self, sha256: str, scope: str, ttl_ms: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 625,
-            "start_line": 621
+            "end_line": 630,
+            "start_line": 626
           }
         },
         {
@@ -124102,8 +124108,8 @@
           "signature": "(self, sha256: str, scope: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 640,
-            "start_line": 633
+            "end_line": 645,
+            "start_line": 638
           }
         },
         {
@@ -124131,8 +124137,8 @@
           "signature": "(self, sha256: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 653,
-            "start_line": 648
+            "end_line": 658,
+            "start_line": 653
           }
         },
         {
@@ -124172,8 +124178,8 @@
           "signature": "(self, descriptor: ResourceDescriptor, attempt: _Attempt, outcome: str) -> TransferRecord",
           "source_location": {
             "column": 4,
-            "end_line": 676,
-            "start_line": 661
+            "end_line": 681,
+            "start_line": 666
           }
         },
         {
@@ -124213,8 +124219,8 @@
           "signature": "(self, destination: str, data_classes: tuple[str, ...], outcome: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 698,
-            "start_line": 684
+            "end_line": 703,
+            "start_line": 689
           }
         }
       ]
@@ -352568,7 +352574,7 @@
       "module": "tests.test_remote_resource_transfer",
       "path": "tests/test_remote_resource_transfer.py",
       "source_location": {
-        "end_line": 514,
+        "end_line": 551,
         "start_line": 1
       },
       "symbols": [
@@ -352619,7 +352625,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 510,
+            "end_line": 547,
             "start_line": 46
           }
         },
@@ -353201,7 +353207,7 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 397,
+            "end_line": 400,
             "start_line": 361
           }
         },
@@ -353217,8 +353223,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 391,
-            "start_line": 389
+            "end_line": 394,
+            "start_line": 392
           }
         },
         {
@@ -353240,8 +353246,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 420,
-            "start_line": 399
+            "end_line": 423,
+            "start_line": 402
           }
         },
         {
@@ -353256,8 +353262,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 407,
-            "start_line": 406
+            "end_line": 410,
+            "start_line": 409
           }
         },
         {
@@ -353279,8 +353285,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 435,
-            "start_line": 422
+            "end_line": 438,
+            "start_line": 425
           }
         },
         {
@@ -353295,8 +353301,63 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 430,
-            "start_line": 429
+            "end_line": 433,
+            "start_line": 432
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_slow_consent_check_does_not_extend_begin_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RemoteResourceTransferTest.test_slow_consent_check_does_not_extend_begin_limit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 472,
+            "start_line": 440
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "load",
+          "parameters": [],
+          "qualified_name": "RemoteResourceTransferTest.test_slow_consent_check_does_not_extend_begin_limit.load",
+          "return_annotation": "dict[str, object]",
+          "signature": "() -> dict[str, object]",
+          "source_location": {
+            "column": 8,
+            "end_line": 455,
+            "start_line": 450
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "delay",
+          "parameters": [],
+          "qualified_name": "RemoteResourceTransferTest.test_slow_consent_check_does_not_extend_begin_limit.delay",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 464,
+            "start_line": 463
           }
         },
         {
@@ -353318,8 +353379,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 467,
-            "start_line": 437
+            "end_line": 504,
+            "start_line": 474
           }
         },
         {
@@ -353334,8 +353395,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 446,
-            "start_line": 444
+            "end_line": 483,
+            "start_line": 481
           }
         },
         {
@@ -353350,8 +353411,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 455,
-            "start_line": 454
+            "end_line": 492,
+            "start_line": 491
           }
         },
         {
@@ -353373,8 +353434,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 488,
-            "start_line": 469
+            "end_line": 525,
+            "start_line": 506
           }
         },
         {
@@ -353389,8 +353450,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 477,
-            "start_line": 476
+            "end_line": 514,
+            "start_line": 513
           }
         },
         {
@@ -353412,8 +353473,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 510,
-            "start_line": 490
+            "end_line": 547,
+            "start_line": 527
           }
         },
         {
@@ -353428,8 +353489,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 498,
-            "start_line": 497
+            "end_line": 535,
+            "start_line": 534
           }
         }
       ]

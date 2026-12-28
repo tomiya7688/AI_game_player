@@ -364,6 +364,7 @@ class RemoteResourceTransferTest(unittest.TestCase):
             ("probe", ["probe"]),
             ("begin", ["probe", "begin"]),
             ("put_chunk", ["probe", "begin", "put_chunk"]),
+            ("commit", ["probe", "begin", *["put_chunk"] * 4, "commit"]),
         )
         for operation, sent in cases:
             with self.subTest(operation=operation):
@@ -375,7 +376,9 @@ class RemoteResourceTransferTest(unittest.TestCase):
                     transfer.upload(self._put())
                 calls = [c for c in self.worker.calls if c not in ("abort", "release")]
                 self.assertEqual(calls, sent)
-                self.assertEqual(self.worker.partial, {})
+                self.assertEqual(
+                    (self.worker.partial, dict(self.worker.cache)), ({}, {})
+                )
                 self.assertEqual(transfer.records()[-1].outcome, "consent_missing")
         self.setUp()
         consent, revoke = self._revocable()
@@ -433,6 +436,40 @@ class RemoteResourceTransferTest(unittest.TestCase):
         handle = self._put(expires_at=self._now_ms() + 4_000)
         self._transfer().upload(handle)
         self.assertLessEqual(self.worker.cache[handle.descriptor.sha256][2], 4.0)
+
+    def test_slow_consent_check_does_not_extend_begin_limit(self) -> None:
+        loads: list[bool] = []
+        grants = [{"data_class": "cropped_image", "destination": "worker.example"}]
+
+        # {
+        #   "責務": "beginの直前の同意確認だけを遅くする",
+        #   "処理": ["probeの後の2回目の読込みで時計を1秒進める"],
+        #   "引数": [],
+        #   "戻り値": {"dict": "同意"}
+        # }
+        def load() -> dict[str, object]:
+            if self.worker.calls == ["probe"]:
+                loads.append(True)
+                if len(loads) == 2:
+                    self.seconds += 1
+            return {"grants": grants}
+
+        # {
+        #   "責務": "beginの遅延を起こす",
+        #   "処理": ["時計を1.9秒進める"],
+        #   "引数": [],
+        #   "戻り値": []
+        # }
+        def delay() -> None:
+            self.seconds += 1.9
+
+        self.worker.faults = {"begin": delay}
+        transfer = self._transfer(consent=ConsentStore(load))
+        handle = self._put(expires_at=self._now_ms() + 4_000)
+        with self.assertRaises(RemoteTransferError) as caught:
+            transfer.upload(handle)
+        self.assertEqual(caught.exception.reason, "timeout")
+        self.assertEqual((self.worker.partial, dict(self.worker.cache)), ({}, {}))
 
     def test_tracking_release_is_bound_by_deadline(self) -> None:
         # {
