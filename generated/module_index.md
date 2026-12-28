@@ -17,6 +17,7 @@
 | [challenger_*](#group-pfx-challenger) | 9 | 直下の`challenger_`で始まるモジュール |
 | [decision_*](#group-pfx-decision) | 7 | 直下の`decision_`で始まるモジュール |
 | [evaluation_*](#group-pfx-evaluation) | 8 | 直下の`evaluation_`で始まるモジュール |
+| [external_*](#group-pfx-external) | 4 | 直下の`external_`で始まるモジュール |
 | [frame_*](#group-pfx-frame) | 6 | 直下の`frame_`で始まるモジュール |
 | [game_*](#group-pfx-game) | 5 | 直下の`game_`で始まるモジュール |
 | [hook_*](#group-pfx-hook) | 4 | 直下の`hook_`で始まるモジュール |
@@ -32,7 +33,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 151 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 149 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -65,6 +66,7 @@ flowchart LR
     group_pfx_challenger["challenger_* (9)"]
     group_pfx_decision["decision_* (7)"]
     group_pfx_evaluation["evaluation_* (8)"]
+    group_pfx_external["external_* (4)"]
     group_pfx_frame["frame_* (6)"]
     group_pfx_game["game_* (5)"]
     group_pfx_hook["hook_* (4)"]
@@ -80,12 +82,13 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (151)"]
+    group_misc_top["(その他の直下) (149)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
     group_misc_top -->|19| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
+    group_misc_top -->|5| group_pfx_external
     group_misc_top -->|8| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
     group_misc_top -->|6| group_pfx_hook
@@ -97,7 +100,7 @@ flowchart LR
     group_misc_top -->|6| group_pkg_runtime
     group_misc_top -->|12| group_pfx_runtime
     group_misc_top -->|14| group_pfx_screen
-    group_misc_top -->|4| group_pfx_spd
+    group_misc_top -->|3| group_pfx_spd
     group_misc_top -->|4| group_pkg_ui
     group_pkg_applications -->|7| group_misc_top
     group_pkg_applications -->|1| group_pfx_decision
@@ -117,6 +120,8 @@ flowchart LR
     group_pfx_evaluation -->|1| group_misc_top
     group_pfx_evaluation -->|2| group_pfx_knowledge
     group_pfx_evaluation -->|3| group_pfx_outcome
+    group_pfx_external -->|2| group_misc_top
+    group_pfx_external -->|1| group_pfx_spd
     group_pfx_frame -->|9| group_misc_top
     group_pfx_frame -->|1| group_pfx_decision
     group_pfx_frame -->|2| group_pfx_inference
@@ -264,6 +269,16 @@ flowchart LR
 | [`evaluation_quality`](../src/ai_game_player/evaluation_quality.py) | `NumericQuality` | 観測/候補の意味を外側に保ったまま有限の品質と不確かさを渡す | - | 5: `evaluation_vector`, `expectimax_search`, `planning_2048`, `planning_contract`, `runtime_evaluation_projection` |
 | [`evaluation_signals`](../src/ai_game_player/evaluation_signals.py) | `SignalKind`, `Availability`, `ConfidenceKind` | 汎用評価の信号 v2 の契約を定義します。 | - | 4: `evaluation_axis_registry`, `evaluation_expression`, `world_model_hypotheses`, `world_model_hypothesis_types` |
 | [`evaluation_vector`](../src/ai_game_player/evaluation_vector.py) | - | typed数値根拠だけを既存6軸と不確かさ付き品質へ変換する | 5: `evaluation_prediction`, `evaluation_primitives`, `evaluation_profile`, `evaluation_quality`, `outcome` | 2: `runtime_evaluation_adapter`, `runtime_evaluation_projection` |
+
+<a id="group-pfx-external"></a>
+## external_*
+
+| モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
+|---|---|---|---|---|
+| [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 4: `bazaarlink_provider`, `claude_cli_registration`, `external_app_profile`, `judge_fallback` |
+| [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 4: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration`, `external_app_profile` |
+| [`external_app_preflight`](../src/ai_game_player/external_app_preflight.py) | `PreflightStatus`, `PreflightObservation`, `PreflightResult` | External App Profileのpreflight（実機に触れない事前判定）。 | 2: `data_class_policy`, `external_app_profile` | - |
+| [`external_app_profile`](../src/ai_game_player/external_app_profile.py) | `ProfileError`, `StepKind`, `AppIdentity` | 版つきExternal App Profile（Step・Window Identity・Selector・Permission）の型と検証。 | 2: `external_agent_registration`, `external_agent_runner` | 1: `external_app_preflight` |
 
 <a id="group-pfx-frame"></a>
 ## frame_*
@@ -523,7 +538,7 @@ flowchart LR
 | [`consent_store`](../src/ai_game_player/consent_store.py) | `ConsentStore` | 送信同意の最小実装（#226 の最小部分）。区分 x 宛先 の組ごとに同意を持つ。 | - | 3: `judge_fallback`, `remote_resource_transfer`, `remote_transmission` |
 | [`cross_process_lock`](../src/ai_game_player/cross_process_lock.py) | - | (責務コメントなし) | - | 7: `challenger_promotion`, `experience_compaction`, `fail_safe_runtime`, `knowledge_promotion`, `knowledge_snapshot_store` 他2 |
 | [`cursor_trajectory`](../src/ai_game_player/cursor_trajectory.py) | - | マウス移動の段階から、時刻つきの整数座標の列を作る（Issue #390）。 | 2: `input_motion_profile`, `spd_motion` | 2: `app`, `windows_input` |
-| [`data_class_policy`](../src/ai_game_player/data_class_policy.py) | `DataClassPolicyError`, `DataClassPolicy` | data class policyが契約外で、保存・送信判断に使えないことを通知する | - | 2: `data_inventory`, `external_agent_registration` |
+| [`data_class_policy`](../src/ai_game_player/data_class_policy.py) | `DataClassPolicyError`, `DataClassPolicy` | data class policyが契約外で、保存・送信判断に使えないことを通知する | - | 3: `data_inventory`, `external_agent_registration`, `external_app_preflight` |
 | [`data_inventory`](../src/ai_game_player/data_inventory.py) | `DataInventoryError`, `DataInventory` | data inventoryが契約外、または問合せ対象が未登録であることを通知する | 2: `bounded_file`, `data_class_policy` | 5: `judge_fallback`, `orphan_reconciler`, `remote_resource_transfer`, `remote_transmission`, `runtime.session_composition` |
 | [`deferred_trace_append`](../src/ai_game_player/deferred_trace_append.py) | `DeferredTraceAppend` | 計画準備後に追記された実行auditを失わず判断traceを公開する | - | 2: `decision_context`, `engine` |
 | [`e2e_runner`](../src/ai_game_player/e2e_runner.py) | - | 操作・観測・完了確認を繰り返し、停止理由と実入力の有無をJSONLへ記録する | 5: `loop_guard`, `models`, `no_allowed_candidates_error`, `pipeline`, `run_control` | - |
@@ -544,8 +559,6 @@ flowchart LR
 | [`experience_compaction`](../src/ai_game_player/experience_compaction.py) | `ExperienceCompactionError`, `CompactionItem`, `CompactionPolicy` | 類似Experienceを、統計付きprototypeへ有界・決定論的に圧縮する（Issue #799）。 | 4: `cross_process_lock`, `perceptual_hasher`, `replay_reservoir`, `retention_value` | - |
 | [`experience_reader`](../src/ai_game_player/experience_reader.py) | `RecoveryNotice`, `ExperienceRecoveryError`, `JsonlExperienceReader` | (責務コメントなし) | 2: `artifact_store`, `experience` | 1: `runtime.retention_adapter` |
 | [`exploration_randomizer`](../src/ai_game_player/exploration_randomizer.py) | `ExplorationStrength`, `StrengthPolicy`, `ExplorationContext` | (責務コメントなし) | 3: `action_safety`, `candidate_identity`, `models` | - |
-| [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 3: `bazaarlink_provider`, `claude_cli_registration`, `judge_fallback` |
-| [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 3: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration` |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 3: `cross_process_lock`, `heartbeat_diagnostic`, `input_origin` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
 | [`feasibility`](../src/ai_game_player/feasibility.py) | `Operation`, `ObservedElement`, `Feasibility` | (責務コメントなし) | 1: `judge_layer` | - |
 | [`friend_message`](../src/ai_game_player/friend_message.py) | `FriendMessageError`, `Provenance`, `OfferKind` | 拒否理由を例外へ設定する | - | 1: `pending_friend_message` |

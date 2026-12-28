@@ -53,5 +53,5 @@ python tools/native_clang_tidy.py --clang-tidy clang-tidy
 
 - CodeQL等のC++ SAST、cppcheck等の別系統の静的解析。
 - Windows上のsanitizer（MSVC `/fsanitize=address`）。現行のASan/UBSanはLinuxでWGC stubを検査するだけです（#652のF3）。
-- FFI境界の異常入力（不正stride、過大buffer等）のfuzz/mutation testと、実windowでのWGC frame/resourceのlifetime検査（#652、#233）。sessionのclose競合は `handle_registry_test` で検査します。
+- FFI境界の異常入力（不正stride、過大buffer等）のfuzz/mutation testと、実windowでのWGC frame/resourceのlifetime検査（#652、#233）。台帳の参照固定と登録解除後の寿命規則は `handle_registry_test` で検査します。WGC本体のclose競合を対象とする実window試験と、終了通知の取りこぼしを検出する決定論的試験は未追加です。
 - Safety / Input / FFIの変更に通常のNative変更より厳しいGateを適用する仕組み（#112のseverity policy）。

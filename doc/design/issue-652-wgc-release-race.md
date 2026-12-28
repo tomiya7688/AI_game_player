@@ -18,7 +18,7 @@
 | `NativeWgcWindow.capture` | 検査の後にcloseされると、NULLのsessionをnativeへ渡す | nativeが `INVALID_ARGUMENT` で拒否する | lock内で再検査する |
 | frameの `copy_bgra`・`get_info` と `release` | 同じleaseを並行に使うと解放後参照になり得る。排他の契約がなかった | 発生しない（同じlock内で順に呼ぶ） | 契約の明記だけ |
 
-WGCのCOM objectを作る・使う・閉じる処理は、従来どおり専用のMTA threadだけが行います。
+sessionとframe poolの作成・使用・終了は、従来どおり専用のMTA threadだけが行います。frame leaseの解放（`capture_frame.Close()`）は、`release` を呼んだthreadで実行します。
 
 ## 契約
 

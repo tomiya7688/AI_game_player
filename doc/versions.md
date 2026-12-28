@@ -1,9 +1,17 @@
 ## 2026-12-28 Native WGCのclose競合を直し、C ABIの寿命契約を明記（Issue #652の最初の縦切り）
 
-- 別threadの`kadoka_wgc_close`が、実行中の`next_frame`の使う状態を破棄し得た。開いているhandleの台帳（`native/src/handle_registry.hpp`）で参照固定し、解放済みhandleと二重closeは`INVALID_ARGUMENT`にする。外部のC ABI利用での潜在リスクで、標準Python経路は直列化されているため再現していない。
+- 別threadの`kadoka_wgc_close`が、実行中の`next_frame`の使う状態を破棄し得た。開いているhandleの台帳（`native/src/handle_registry.hpp`）で参照固定し、解放済みhandleと二重closeは`INVALID_ARGUMENT`にする。ただし解放済みaddressが新しいsessionに再利用された場合は区別できない（契約は`native/include/kadoka/runtime_api.h`）。外部のC ABI利用での潜在リスクで、標準Python経路は直列化されているため再現していない。
 - worker終了要求を`command_mutex`内で立て、通知の取りこぼしでjoinが終わらない経路を塞いだ。
 - Pythonの`NativeWgcWindow`はlock内でsessionを再検査し、並行した二重closeでも例外を出さないようにした。
 - frame leaseは呼び出し側が排他する契約にした。Windows sanitizerのCIと実windowの競合試験は未実施。[設計](design/issue-652-wgc-release-race.md)。
+
+## 2026-12-28 版つきExternal App Profileと実機に触れないPreflightを追加（Issue #589の最初のスライス）
+
+- `external_app_profile.py`で、版1のProfile・Step・App/Window Identity・Selector・Permissionを不変の型として検証する。版が1以外、未知のキー、実行系のキー（`script`・`command`・`exec`など）、列挙外のStep種別、順序違反、timeoutの範囲外・NaN・無限大は拒否する。理由は固定コードで返す。
+- `external_app_preflight.py`の`run_preflight`が、実ウィンドウに触れず観測値と注入関数だけで`pass`・`fail`・`needs_user`を返す。観測の欠落・不明な画面はfail-closedで`fail`にする。ログイン・権限画面は`needs_user`にし、自動で同意しない。
+- 試験はfakeの入力だけを使う（30件）。実ウィンドウ・ctypes・window_selectorを読まないことを構文木で確かめる。preflightの時間はfake入力で測定した（p50とp95は設計書に記録）。
+- #568の検問は変更していない。`desktop_workflow`は引き続き`transport_unsupported`で拒否し、Realtime Defaultへは自動で参加しない。
+- 実ウィンドウ操作・Login画面の検出器・結果抽出・structured transport・#226・#435への配線は未実装（#589の残件）。[設計](design/issue-589-ai-app-profile.md)。
 
 ## 2026-12-28 選んだモデルの設定と実際の呼び出しをSession Journalで区別する（Issue #627の最初の縦切り）
 
