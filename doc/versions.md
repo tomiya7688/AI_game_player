@@ -983,3 +983,8 @@ Key acceptance:
 ## 2026-12-28 比較の描画準備で起動scriptの配信を確認する
 
 - `application.js`が要求されず起動しないページを、描画準備がreadyと判定していた。固定10本のscriptがHTTP 200で完了するまで`scripts_unserved`とする。失敗episodeでもブラウザのstderrとNetLogを残す。期限と合格条件は変えていない。ブラウザが要求を落とした理由は未確定。[設計](design/ci-preflight-ready-deadline.md)。
+## 2026-12-28 版つき資源封筒とlease寿命を追加（Issue #570の最初のスライス）
+
+- `resource_envelope.ResourceEnvelope`（schema_version 1）が、#448の`ResourceDescriptor`を版・lease_id・owner_idで包む。辞書の往復では未知の項目・null・版の不一致・bool版を拒否する。
+- `ResourceEnvelopeTable`が、件数上限（既定64・硬上限1024）、TTL上限（1時間）、壁時計と単調時計の期限（等号を含む）で封筒を管理する。解放後・失効後・改変・別の表の封筒を拒否し、owner単位の解放とcloseを持つ。
+- bytesは#448の`LocalHandleStore`に残し、#786の`ResourceLease`とは名前・責務を分けた。実行経路（#571・#572）への配線、resource・latencyの実測証拠、Method Fidelity Matrixは未実装。[設計](design/issue-570-resource-ref.md)
