@@ -112,6 +112,7 @@
 | [`doc/design/issue-206-unknown-action-policy.md`](../doc/design/issue-206-unknown-action-policy.md) | Issue 206 Unknown Action Policy（未知の場面での行動方針） | unknownnessは理由コードに含めるだけで、STOPや候補拒否の条件にしない。 | - | - |
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-226-remote-consent.md`](../doc/design/issue-226-remote-consent.md) | Issue 226 外部送信の同意をruntimeで強制する | OllamaProvider は、endpointを端末外へ変えると、同意の確認なしに画面の文字列・候補・履歴・知識の抜粋を送っていました。 | - | - |
+| [`doc/design/issue-266-runtime-invariant.md`](../doc/design/issue-266-runtime-invariant.md) | 設計: Runtime不変条件のProperty-based試験（Issue 266） | 順序依存の不具合は単一fixtureでは見つけにくい。 | - | - |
 | [`doc/design/issue-267-dependency-audit.md`](../doc/design/issue-267-dependency-audit.md) | Issue 267 設計: Dependency Audit / SBOM（最初のスライス: 依存インベントリ） | 多言語・runtime・model の依存が増えると手作業の追跡では漏れが出る。 | - | - |
 | [`doc/design/issue-380-native-preprocess.md`](../doc/design/issue-380-native-preprocess.md) | Issue 380 Native Frame Preprocess Runtime Selection（通常Sessionでのbackend選択とfallback） | 通常のObservation生成経路（LiveObservationService）が、FAST_CVのNative前処理を選べるようにします。 | #380 | 2026-12-25 |
 | [`doc/design/issue-381-legacy-loop.md`](../doc/design/issue-381-legacy-loop.md) | Issue 381 旧Tk loop互換経路の削除と実行状態機械の一本化 | Issueが挙げた旧loopの3メソッドは、32（コミット6b3d4d7）で削除済みでした。 | #381 | 2026-12-25 |

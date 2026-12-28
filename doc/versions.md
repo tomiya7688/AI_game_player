@@ -1,3 +1,13 @@
+## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
+
+- `tests/test_fail_safe_runtime_invariant.py`が、start/rearm・観測・heartbeat・target変更・古いepoch/sequence/session・重複command・期限切れ・押下の保持と解放を含む操作列を`random.Random(seed)`で生成し、各操作の後に不変条件を検査する。
+- 検査する不変条件は、停止後の許可禁止、古い・重複・別対象・別sessionのcommand拒否、期限切れ拒否、停止時の解放、明示rearm以外での有効化禁止。根拠と違反名は[設計](design/issue-266-runtime-invariant.md)にある。
+- 違反時はseed・違反名・最小化した操作列を報告する。`FAIL_SAFE_PROPERTY_SAVE_DIR`で最小化列をJSONとして保存でき、`FAIL_SAFE_PROPERTY_SEED`と`FAIL_SAFE_PROPERTY_CASES`で再現・case数を変えられる。
+- 実OSへの入力は発生させない（解放関数はfake、時計はfake）。外部パッケージは追加していない。
+- 試験の自己検証として、停止後も許可する不具合を注入すると`no_input_when_not_active`が検出されることを確かめる。
+- 既定は40 seed（各45操作）。seed 1000〜1299（300 seed、各45操作）の追加確認を行い、違反は出なかった。実装は変更していない。
+- crash/recovery、artifact/job lifecycle、CI（Deep CIのcase数増加）への接続は未実施。[設計](design/issue-266-runtime-invariant.md)の未決事項を参照。
+
 ## 2026-12-28 版つきFlowProfileのSchemaとSafety/Capability Validatorを追加（Issue #580の最初のスライス）
 
 - `flow_profile`が版1の構成（node、edge、GUARDEDを外す記録、Baseとの差分）を厳密に復号し、`flow_profile_validator.compile_flow_profile`が起動前に検査して`FlowSnapshot`を作る。
