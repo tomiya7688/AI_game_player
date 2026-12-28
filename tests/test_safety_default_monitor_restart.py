@@ -63,19 +63,6 @@ class _BrokenMonitor:
 #   "引数": [],
 #   "戻り値": ["_NtOsProxy: os の代わりに使う代理"]
 # }
-class _BrokenMonitor:
-    """開始時に例外を出す監視の代用（起動失敗の再現用）。"""
-
-    def __init__(self, stop):
-        self.stop = stop
-
-    def start(self):
-        raise RuntimeError("can't start new thread")
-
-    def is_running(self):
-        return False
-
-
 class _NtOsProxy:
     name = "nt"
 
