@@ -1,3 +1,9 @@
+## 2026-12-28 安全機能のLOCKED/GUARDED/OPTIONAL分類と版つきPolicy契約を追加（Issue #518）
+
+- `safety_tier.SAFETY_TIER_TABLE`が、既存の拒否code・検査名・設定項目を18項目へ分類する（LOCKED 9、GUARDED 7、OPTIONAL 2）。各項目は無効化権限、許す操作、必須条件、根拠を持つ。表と実装の食い違いは試験で検出する。
+- LOCKEDの削除・格下げ・変更、未知の項目、誤分類、版と世代の不一致、権限や条件の不足は拒否する。権限と確認はhostが渡した値だけを使い、文書の自己申告は受け付けない。
+- F12はLOCKEDにしない（#435）。ただし、停止キーの出どころを区別する確認ができるまで緩められない。
+- 実行経路には未接続で、安全の判定と既定値は変えていない。境界での強制（#519）、緩和の保存と期限（#520）、表示（#521）は未実装。[設計](design/issue-518-safety-tier.md)。
 ## 2026-12-28 版つきFlowProfileのSchemaとSafety/Capability Validatorを追加（Issue #580の最初のスライス）
 
 - `flow_profile`が版1の構成（node、edge、GUARDEDを外す記録、Baseとの差分）を厳密に復号し、`flow_profile_validator.compile_flow_profile`が起動前に検査して`FlowSnapshot`を作る。
