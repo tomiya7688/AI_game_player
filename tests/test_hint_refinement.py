@@ -87,6 +87,10 @@ def _plan(candidates, context, safety_blocked=frozenset()):
     )
 
 
+# {
+#   "責務": ["RefinementPlanTests: build_refinement_plan の反映・注記・要求・不変条件を試験する"],
+#   "フィールド": ["なし（unittest.TestCase の試験メソッドだけを持つ）"]
+# }
 class RefinementPlanTests(unittest.TestCase):
     # {
     #   "責務": ["Hint Contextの鮮度が有効でない時に何も反映しないことを確かめる"],
