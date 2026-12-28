@@ -317,11 +317,10 @@ def _metric_delta(change: object) -> float | None:
 
 
 # {
-#   責務: [_actual_vector: 同Session/scope/世代の正常実送信に対応した前回結果だけを評価する]
-#   処理: [既知core detectorの観測根拠を読み、semantic Model自己申告やpixel差を進捗へ変換しない]
-#   引数: [actual: 不変のreceipt/Outcome対, generation: 現世代, bound: 元判断scope一致,
-#     profile: 元判断に束縛された価値基準]
-#   戻り値: [dict: actual専用6軸。候補hypotheticalへは渡さない]
+#   "責務": "_actual_vector: 同Session/scope/世代の正常実送信に対応した前回結果だけを評価する",
+#   "処理": "既知core detectorの観測根拠を読み、数値状態は版付き対応表state-metric-axis.1で軸へ投影して終端根拠を優先する。semantic Model自己申告やpixel差を進捗へ変換しない",
+#   "引数": "actual: 不変のreceipt/Outcome対, generation: 現世代, bound: 元判断scope一致, profile: 元判断に束縛された価値基準",
+#   "戻り値": "dict: actual専用6軸。候補hypotheticalへは渡さない"
 # }
 def _actual_vector(
     actual: ExecutionObservation | None,

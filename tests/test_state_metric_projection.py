@@ -116,6 +116,7 @@ class StateMetricProjectionTests(unittest.TestCase):
         self.assertEqual(axes["survival"]["source_id"], "observed_state_metric.hp")
         for before, after, axis in (
             ({"hp": 20, "lives": 3}, {"hp": 100, "lives": 2}, "survival"),
+            ({"progress": 0.1, "score": 90}, {"progress": 0.6, "score": 0}, "progress"),
             ({"level": 1, "score": 90}, {"level": 2, "score": 0}, "progress"),
         ):
             with self.subTest(axis=axis):
