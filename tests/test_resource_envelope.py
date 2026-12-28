@@ -70,6 +70,10 @@ def table_with_clock(max_count: int = 8):
     return table, advance
 
 
+# {
+#   "責務": "封筒の版・項目・記述の検査と辞書の往復を試験する",
+#   "フィールド": {}
+# }
 class EnvelopeSchemaTests(unittest.TestCase):
     # {
     #   "責務": "封筒の辞書との往復と参照の一致を確かめる",
@@ -151,6 +155,10 @@ class EnvelopeSchemaTests(unittest.TestCase):
             )
 
 
+# {
+#   "責務": "発行・確認・解放・期限・衝突・上限・owner単位の解放を試験する",
+#   "フィールド": {}
+# }
 class LeaseLifetimeTests(unittest.TestCase):
     # {
     #   "責務": "発行・確認・解放の正常系と、解放後の拒否を確かめる",
