@@ -58,7 +58,8 @@ _COMMAND_KINDS: tuple[str, ...] = (
 
 # {
 #   "責務": "不変条件の違反を、違反名と説明つきで伝える",
-#   "処理": "AssertionErrorを継承し、最小化の時に同じ違反名かを比べられるよう名前を保持する",
+#   "フィールド": "name: 違反名（最小化の時に同じ違反かを比べる）",
+#   "処理": "AssertionErrorを継承し、違反名を保持する",
 #   "引数": "name: 違反名, message: 説明",
 #   "戻り値": "なし"
 # }
@@ -70,6 +71,7 @@ class _Violation(AssertionError):
 
 # {
 #   "責務": "テスト用の秒時計を提供する",
+#   "フィールド": "now: 現在のfake時刻（秒）",
 #   "処理": "現在時刻を保持し、呼ばれた時の値を返す。advanceで手動に進める",
 #   "引数": "なし",
 #   "戻り値": "なし"
@@ -130,6 +132,13 @@ def generate_sequence(
     return ops
 
 
+# {
+#   "責務": "Runtimeへ操作を1つずつ適用し、各操作の前後で不変条件を検査する",
+#   "フィールド": "clock: fake時計, callback_calls: 解放callbackの回数, runtime: 対象のRuntime, ledger: 入力台帳, history: 判定したcommand, target: 再開中の対象, epoch: 検査中のepoch, max_sequence: epoch内の最大受理sequence, last_observation: 最新の観測時刻, lease_touch: 最後にleaseを延長した時刻, stats: 判定code集計（省略可）",
+#   "処理": "操作ごとに分岐して実行し、判定と状態遷移の不変条件を確かめる",
+#   "引数": "なし",
+#   "戻り値": "なし"
+# }
 class _Harness:
     """Runtimeへ操作を1つずつ適用し、各操作の前後で不変条件を検査する。"""
 
@@ -481,6 +490,13 @@ def minimize_sequence(
         chunk = max(1, chunk // 2)
 
 
+# {
+#   "責務": "FailSafeRuntimeの不変条件を生成した操作列で検査する試験をまとめる",
+#   "フィールド": "なし（unittest.TestCaseのテストメソッドだけを持つ）",
+#   "処理": "生成列の検査、判定codeの到達、seedの再現性、注入した不具合の検出を個別のテストとして実行する",
+#   "引数": "なし",
+#   "戻り値": "なし"
+# }
 class FailSafeRuntimeInvariantTest(unittest.TestCase):
     # {
     #   "責務": "生成した操作列で、FailSafeRuntimeの不変条件が破られないことを検査する",
