@@ -2,6 +2,8 @@
 
 #if defined(_WIN32)
 
+#include "handle_registry.hpp"
+
 #define NOMINMAX
 #include <windows.h>
 #include <d3d11.h>
@@ -413,11 +415,17 @@ struct WgcSessionState {
 
     // {
     //   責務: [close: worker終了を要求しWGC資源の解放完了まで待つ]
+    //   処理: [通知の取りこぼしを防ぐためcommand_mutex内で終了要求を立て、workerをjoinする]
+    //   引数: []
     //   戻り値: [void: worker join後に再呼び出しできる終了処理]
     // }
     void close() noexcept {
         std::lock_guard close_lock(close_mutex);
-        close_requested.store(true);
+        {
+            // workerが待機条件を調べた直後に立てると通知が失われるため、同じmutex内で立てる。
+            std::lock_guard command_lock(command_mutex);
+            close_requested.store(true);
+        }
         command_ready.notify_all();
         if (worker_thread.joinable() && worker_thread.get_id() != std::this_thread::get_id()) {
             worker_thread.join();
@@ -600,6 +608,21 @@ struct kadoka_wgc_session {
     std::shared_ptr<WgcSessionState> state;
 };
 
+namespace {
+
+// {
+//   責務: [session_registry: 開いているWGC sessionの台帳を返す]
+//   処理: [初回呼び出しで作る。状態を所有しないためprocess終了時にworkerをjoinしない]
+//   引数: []
+//   戻り値: [HandleRegistry: process内で共有する台帳]
+// }
+kadoka::HandleRegistry<kadoka_wgc_session>& session_registry() {
+    static kadoka::HandleRegistry<kadoka_wgc_session> registry;
+    return registry;
+}
+
+}  // namespace
+
 // {
 //   責務: [copy_frame_to_bgra: BGRA textureをcaller-owned packed pixel bufferへ写す]
 //   引数: [frame: 読み取り元のframe lease, output_bgra: row paddingなしBGRA出力, output_capacity: 出力buffer容量byte]
@@ -711,7 +734,10 @@ int32_t kadoka_wgc_open_window(
         if (session == nullptr) {
             return KADOKA_RUNTIME_STATUS_ALLOCATION_FAILED;
         }
-        *out_session = session;
+        // 登録の確保に失敗した場合もhandleを残さない。
+        std::unique_ptr<kadoka_wgc_session> owned_session(session);
+        session_registry().add(session);
+        *out_session = owned_session.release();
         return KADOKA_RUNTIME_STATUS_OK;
     } catch (const std::bad_alloc&) {
         std::fprintf(stderr, "WGC open_window failed: allocation failure\n");
@@ -734,6 +760,7 @@ int32_t kadoka_wgc_open_window(
 
 // {
 //   責務: [kadoka_wgc_next_frame: workerへcaptureを依頼し最新textureをleaseとして返す]
+//   処理: [台帳で状態を参照固定してから使い、以後session pointerには触れない]
 //   引数: [session: 稼働中のWGC session, timeout_ms: workerのframe取得上限ミリ秒, out_frame: frame lease出力先]
 //   戻り値: [int32_t: frame取得結果のstatus code]
 // }
@@ -742,14 +769,18 @@ int32_t kadoka_wgc_next_frame(
     uint32_t timeout_ms,
     kadoka_wgc_frame** out_frame
 ) {
-    if (session == nullptr || session->state == nullptr || out_frame == nullptr || *out_frame != nullptr) {
+    if (session == nullptr || out_frame == nullptr || *out_frame != nullptr) {
         return KADOKA_RUNTIME_STATUS_INVALID_ARGUMENT;
     }
-    if (!IsWindow(session->state->window)) {
-        return KADOKA_RUNTIME_STATUS_CAPTURE_FAILED;
-    }
     try {
-        auto frame = session->state->next_frame(timeout_ms);
+        const auto state = session_registry().pin(session);
+        if (!state) {
+            return KADOKA_RUNTIME_STATUS_INVALID_ARGUMENT;
+        }
+        if (!IsWindow(state->window)) {
+            return KADOKA_RUNTIME_STATUS_CAPTURE_FAILED;
+        }
+        auto frame = state->next_frame(timeout_ms);
         if (!frame) {
             return KADOKA_RUNTIME_STATUS_TIMEOUT;
         }
@@ -839,11 +870,12 @@ int32_t kadoka_wgc_frame_release(kadoka_wgc_frame** frame) {
 
 // {
 //   責務: [kadoka_wgc_close: WGC sessionのnative資源を解放しpointerをnullへ戻す]
+//   処理: [台帳から外せた呼び出しだけがworkerを終了してhandleを解放する]
 //   引数: [session: close対象のcapture session pointer]
-//   戻り値: [int32_t: session解放結果。null pointerまたはnull sessionではINVALID_ARGUMENT]
+//   戻り値: [int32_t: session解放結果。null pointer、null session、解放済みhandleではINVALID_ARGUMENT]
 // }
 int32_t kadoka_wgc_close(kadoka_wgc_session** session) {
-    if (session == nullptr || *session == nullptr || (*session)->state == nullptr) {
+    if (session == nullptr || *session == nullptr || !session_registry().remove(*session)) {
         return KADOKA_RUNTIME_STATUS_INVALID_ARGUMENT;
     }
     (*session)->state->close();

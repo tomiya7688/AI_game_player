@@ -4,6 +4,29 @@
 - Remoteは、fallbackに置けず、検証済み・無料であり、同意（注入口）があるprimaryだけ通す。同意なし・課金不明は既定で拒否する。Localの課金は対象外。
 - 検証が通ったstackは不変の`ReasonerRoutingSnapshot`になる。登録は#441の実装まで最小の`ModelRegistration`を注入する。
 - 試験はfakeの登録とfakeの同意だけを使う（13件）。保存・実行経路への配線・#440のCascade・Role設定UIは未実装。[設計](design/issue-585-reasoner-profile.md)。
+## 2026-12-28 Native WGCのclose競合を直し、C ABIの寿命契約を明記（Issue #652の最初の縦切り）
+
+- 別threadの`kadoka_wgc_close`が、実行中の`next_frame`の使う状態を破棄し得た。開いているhandleの台帳（`native/src/handle_registry.hpp`）で参照固定し、解放済みhandleと二重closeは`INVALID_ARGUMENT`にする。ただし解放済みaddressが新しいsessionに再利用された場合は区別できない（契約は`native/include/kadoka/runtime_api.h`）。外部のC ABI利用での潜在リスクで、標準Python経路は直列化されているため再現していない。
+- worker終了要求を`command_mutex`内で立て、通知の取りこぼしでjoinが終わらない経路を塞いだ。
+- Pythonの`NativeWgcWindow`はlock内でsessionを再検査し、並行した二重closeでも例外を出さないようにした。
+- frame leaseは呼び出し側が排他する契約にした。Windows sanitizerのCIと実windowの競合試験は未実施。[設計](design/issue-652-wgc-release-race.md)。
+
+## 2026-12-28 版つきFlowProfileのSchemaとSafety/Capability Validatorを追加（Issue #580の最初のスライス）
+
+- `flow_profile`が版1の構成（node、edge、GUARDEDを外す記録、Baseとの差分）を厳密に復号し、`flow_profile_validator.compile_flow_profile`が起動前に検査して`FlowSnapshot`を作る。
+- 循環、未知のstage・部品、契約の不一致、順序違反、`core.safety`/`core.execution`の欠落・無効化・置換・迂回、Kernel予約ID、未検証の能力は拒否する。緩める設定はない。
+- 実行経路には未接続。Kernel本体（#434）、Hook/Script実行（#151・#432）、UI、Replay（#153）は未実装。[設計](design/issue-580-flow-profile.md)。
+## 2026-12-28 ExpressionEventの版つき4種の型とTemplate文言を追加（Issue #587の最初のスライス）
+
+- `expression_event.ExpressionEvent`がINTENT・HESITATION・EXPECTATION・REACTIONの4種を読み取り専用で表す。判断・実行の権限は持たない。`expression-event/v1`の辞書へ変換し、未知の種類・版・余分な項目・形式外の識別子・範囲外の数値・上限超過（provenance 8個、turn、不確かさ）は拒否する。
+- `expression_template.render_template_message`が固定Template profileから文言を作る。Modelは使わない。文言には検証済みの識別子と不確かさの段階（low・mid・high）だけを入れ、画面の生テキストや自由文は入れない。`OFF`は`None`を返し、入力を変えない。
+- 試験は`tests/test_expression_event.py`（14件）。Decision/Intent/Evidence/Outcomeからの生成、実行経路への配線、OFF時のGame Decisionの同一性の統合試験は未実装。安全Kernel・許可対象・Model Providerは変更していない。[設計](design/issue-587-expression-events.md)。
+
+## 2026-12-28 StateDeltaのHP・score等を6軸のactual評価へ投影（Issue #671の最初のスライス）
+
+- `runtime_evaluation_adapter`が版付き対応表`state-metric-axis.1`で、`score`・`level`を`progress`、`hp`・`health`・`lives`を`survival`、`resource`・`currency`を`resources`へ投影する。従来の`progress`・`resources`以外は支持率を半分にする。
+- 非数値・欠測・巨大値・同じ軸で向きが食い違う指標は未確認のままにする。終端根拠は状態指標より優先する。`source_id`に指標名を残す。
+- ゲームごとの向き・単位の対応表、単位不一致の検出、実ゲームでの確認は未実装。[設計](design/issue-671-statedelta-axes.md)。
 
 ## 2026-12-28 版つきExternal App Profileと実機に触れないPreflightを追加（Issue #589の最初のスライス）
 
@@ -12,6 +35,7 @@
 - 試験はfakeの入力だけを使う（30件）。実ウィンドウ・ctypes・window_selectorを読まないことを構文木で確かめる。preflightの時間はfake入力で測定した（p50とp95は設計書に記録）。
 - #568の検問は変更していない。`desktop_workflow`は引き続き`transport_unsupported`で拒否し、Realtime Defaultへは自動で参加しない。
 - 実ウィンドウ操作・Login画面の検出器・結果抽出・structured transport・#226・#435への配線は未実装（#589の残件）。[設計](design/issue-589-ai-app-profile.md)。
+
 ## 2026-12-28 選んだモデルの設定と実際の呼び出しをSession Journalで区別する（Issue #627の最初の縦切り）
 
 - 判断Providerの呼び出し（`GamePlayerEngine.step`）を`model_call.started`/`model_call.finished`として記録する。対応可能・設定済み・今回選択・読込み確認・実際の呼び出しを別の事実にし、完了・失敗・時間切れ・保留と代替を残す。

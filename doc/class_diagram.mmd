@@ -1390,6 +1390,19 @@ classDiagram
     }
     class ExplorationResult {
     }
+    Enum <|-- ExpressionKind
+    class ExpressionKind {
+    }
+    Enum <|-- ExpressionMode
+    class ExpressionMode {
+    }
+    class ExpressionEvent {
+        +__post_init__()
+        +to_dict()
+    }
+    class ExpressionTemplateProfile {
+        +__post_init__()
+    }
     str <|-- TransportKind
     Enum <|-- TransportKind
     class TransportKind {
@@ -1589,6 +1602,30 @@ classDiagram
     class ObservedElement {
     }
     class Feasibility {
+    }
+    ValueError <|-- FlowProfileError
+    class FlowProfileError {
+        +__init__()
+    }
+    class FlowNode {
+        +to_dict()
+    }
+    class GuardRelaxation {
+    }
+    class FlowProfile {
+        +from_dict()
+        +to_dict()
+    }
+    class FlowProfileDiff {
+    }
+    class FlowComponent {
+    }
+    class FlowComponentCatalog {
+        +__init__()
+        +get()
+        +guarded()
+    }
+    class FlowSnapshot {
     }
     class FrameAnalyzer {
         +__init__()

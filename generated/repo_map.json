@@ -55554,6 +55554,443 @@
       ]
     },
     {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.expression_event",
+      "path": "src/ai_game_player/expression_event.py",
+      "source_location": {
+        "end_line": 228,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ExpressionKind",
+          "parameters": [],
+          "qualified_name": "ExpressionKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ExpressionMode",
+          "parameters": [],
+          "qualified_name": "ExpressionMode",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_identifier",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_check_identifier",
+          "return_annotation": "str",
+          "signature": "(name: str, value: object) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 90,
+            "start_line": 87
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ExpressionEvent",
+          "parameters": [],
+          "qualified_name": "ExpressionEvent",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 179,
+            "start_line": 107
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEvent.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 157,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEvent.to_dict",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 179,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "expression_event_from_dict",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "expression_event_from_dict",
+          "return_annotation": "ExpressionEvent",
+          "signature": "(data: Mapping[str, object]) -> ExpressionEvent",
+          "source_location": {
+            "column": 0,
+            "end_line": 228,
+            "start_line": 194
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.expression_event"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.expression_event"
+          ],
+          "module": "ai_game_player.expression_event",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExpressionEvent"
+            },
+            {
+              "alias": null,
+              "name": "ExpressionKind"
+            },
+            {
+              "alias": null,
+              "name": "ExpressionMode"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.expression_template",
+      "path": "src/ai_game_player/expression_template.py",
+      "source_location": {
+        "end_line": 123,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ExpressionTemplateProfile",
+          "parameters": [],
+          "qualified_name": "ExpressionTemplateProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionTemplateProfile.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 59,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_uncertainty_level",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "uncertainty"
+            }
+          ],
+          "qualified_name": "_uncertainty_level",
+          "return_annotation": "str",
+          "signature": "(uncertainty: float) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 90,
+            "start_line": 85
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "render_template_message",
+          "parameters": [
+            {
+              "annotation": "ExpressionEvent",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            },
+            {
+              "annotation": "ExpressionMode",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "mode"
+            },
+            {
+              "annotation": "ExpressionTemplateProfile",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "render_template_message",
+          "return_annotation": "str | None",
+          "signature": "(event: ExpressionEvent, mode: ExpressionMode = …, profile: ExpressionTemplateProfile = …) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 123,
+            "start_line": 108
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [
         "ai_game_player",
         "ai_game_player.data_class_policy",
@@ -62272,6 +62709,1247 @@
             "column": 0,
             "end_line": 150,
             "start_line": 125
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.stage_envelope",
+        "ai_game_player.stage_envelope_codec"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.stage_envelope"
+          ],
+          "module": "ai_game_player.stage_envelope",
+          "names": [
+            {
+              "alias": null,
+              "name": "StageEnvelopeError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.stage_envelope_codec"
+          ],
+          "module": "ai_game_player.stage_envelope_codec",
+          "names": [
+            {
+              "alias": null,
+              "name": "_decode_utf8_text"
+            },
+            {
+              "alias": null,
+              "name": "_object_without_duplicate_keys"
+            },
+            {
+              "alias": null,
+              "name": "_parse_binary64_number"
+            },
+            {
+              "alias": null,
+              "name": "_reject_excessive_nesting"
+            },
+            {
+              "alias": null,
+              "name": "_reject_non_finite_constant"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.flow_profile",
+      "path": "src/ai_game_player/flow_profile.py",
+      "source_location": {
+        "end_line": 468,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "ValueError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlowProfileError",
+          "parameters": [],
+          "qualified_name": "FlowProfileError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 80,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "FlowProfileError.__init__",
+          "return_annotation": "None",
+          "signature": "(self, code: str, message: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 78
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FlowNode",
+          "parameters": [],
+          "qualified_name": "FlowNode",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 121,
+            "start_line": 95
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowNode.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 121,
+            "start_line": 115
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "GuardRelaxation",
+          "parameters": [],
+          "qualified_name": "GuardRelaxation",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 138,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FlowProfile",
+          "parameters": [],
+          "qualified_name": "FlowProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 241,
+            "start_line": 153
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "classmethod"
+          ],
+          "kind": "method",
+          "name": "from_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cls"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "document"
+            }
+          ],
+          "qualified_name": "FlowProfile.from_dict",
+          "return_annotation": "FlowProfile",
+          "signature": "(cls, document: Any) -> FlowProfile",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 172
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfile.to_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 241,
+            "start_line": 226
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FlowProfileDiff",
+          "parameters": [],
+          "qualified_name": "FlowProfileDiff",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 257,
+            "start_line": 252
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "diff_flow_profiles",
+          "parameters": [
+            {
+              "annotation": "FlowProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base"
+            },
+            {
+              "annotation": "FlowProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "diff_flow_profiles",
+          "return_annotation": "FlowProfileDiff",
+          "signature": "(base: FlowProfile, profile: FlowProfile) -> FlowProfileDiff",
+          "source_location": {
+            "column": 0,
+            "end_line": 279,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "decode_flow_profile",
+          "parameters": [
+            {
+              "annotation": "bytes | str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "decode_flow_profile",
+          "return_annotation": "FlowProfile",
+          "signature": "(data: bytes | str) -> FlowProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 308,
+            "start_line": 288
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_node",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_node",
+          "return_annotation": "FlowNode",
+          "signature": "(value: Any) -> FlowNode",
+          "source_location": {
+            "column": 0,
+            "end_line": 344,
+            "start_line": 317
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_malformed",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ],
+          "qualified_name": "_malformed",
+          "return_annotation": "FlowProfileError",
+          "signature": "(message: str) -> FlowProfileError",
+          "source_location": {
+            "column": 0,
+            "end_line": 354,
+            "start_line": 353
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fields",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "names"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_fields",
+          "return_annotation": "None",
+          "signature": "(value: Any, names: tuple[str, ...], label: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 365,
+            "start_line": 363
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_list",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "_list",
+          "return_annotation": "list[Any]",
+          "signature": "(value: Any, label: str, limit: int) -> list[Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 379,
+            "start_line": 374
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_id",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_id",
+          "return_annotation": "str",
+          "signature": "(value: Any, label: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 391,
+            "start_line": 388
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_optional_id",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_optional_id",
+          "return_annotation": "str | None",
+          "signature": "(value: Any, label: str) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 401,
+            "start_line": 400
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_text",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_text",
+          "return_annotation": "str",
+          "signature": "(value: Any, label: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 418,
+            "start_line": 410
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_positive",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_positive",
+          "return_annotation": "int",
+          "signature": "(value: Any, label: str) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 430,
+            "start_line": 427
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_choice",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "frozenset[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "allowed"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_choice",
+          "return_annotation": "str",
+          "signature": "(value: Any, allowed: frozenset[str], label: str) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 442,
+            "start_line": 439
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_schema",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_schema",
+          "return_annotation": "tuple[str, int]",
+          "signature": "(value: Any, label: str) -> tuple[str, int]",
+          "source_location": {
+            "column": 0,
+            "end_line": 453,
+            "start_line": 451
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_capabilities",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "label"
+            }
+          ],
+          "qualified_name": "_capabilities",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(value: Any, label: str) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 468,
+            "start_line": 462
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.flow_profile",
+        "ai_game_player.plugin_capability_manifest",
+        "ai_game_player.stage_envelope"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "hashlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "hashlib"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Iterable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile"
+          ],
+          "module": "ai_game_player.flow_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowNode"
+            },
+            {
+              "alias": null,
+              "name": "FlowProfile"
+            },
+            {
+              "alias": null,
+              "name": "FlowProfileError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.plugin_capability_manifest"
+          ],
+          "module": "ai_game_player.plugin_capability_manifest",
+          "names": [
+            {
+              "alias": null,
+              "name": "FORBIDDEN_PERMISSIONS"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.stage_envelope"
+          ],
+          "module": "ai_game_player.stage_envelope",
+          "names": [
+            {
+              "alias": null,
+              "name": "CORE_STAGE_IDS"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.flow_profile_validator",
+      "path": "src/ai_game_player/flow_profile_validator.py",
+      "source_location": {
+        "end_line": 380,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FlowComponent",
+          "parameters": [],
+          "qualified_name": "FlowComponent",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 59,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlowComponentCatalog",
+          "parameters": [],
+          "qualified_name": "FlowComponentCatalog",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 108,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Iterable[FlowComponent]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "components"
+            }
+          ],
+          "qualified_name": "FlowComponentCatalog.__init__",
+          "return_annotation": "None",
+          "signature": "(self, components: Iterable[FlowComponent]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 85,
+            "start_line": 73
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "get",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "component"
+            }
+          ],
+          "qualified_name": "FlowComponentCatalog.get",
+          "return_annotation": "FlowComponent",
+          "signature": "(self, component: str) -> FlowComponent",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 93
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "guarded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowComponentCatalog.guarded",
+          "return_annotation": "frozenset[str]",
+          "signature": "(self) -> frozenset[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 108,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "FlowSnapshot",
+          "parameters": [],
+          "qualified_name": "FlowSnapshot",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 128,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "compile_flow_profile",
+          "parameters": [
+            {
+              "annotation": "FlowProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "FlowComponentCatalog",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "catalog"
+            }
+          ],
+          "qualified_name": "compile_flow_profile",
+          "return_annotation": "FlowSnapshot",
+          "signature": "(profile: FlowProfile, catalog: FlowComponentCatalog) -> FlowSnapshot",
+          "source_location": {
+            "column": 0,
+            "end_line": 224,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reject_reserved",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "Iterable[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capabilities"
+            }
+          ],
+          "qualified_name": "_reject_reserved",
+          "return_annotation": "None",
+          "signature": "(name: str, capabilities: Iterable[str]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 238,
+            "start_line": 233
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_node",
+          "parameters": [
+            {
+              "annotation": "FlowNode",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "node"
+            },
+            {
+              "annotation": "FlowComponentCatalog",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "catalog"
+            }
+          ],
+          "qualified_name": "_check_node",
+          "return_annotation": "None",
+          "signature": "(node: FlowNode, catalog: FlowComponentCatalog) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 282,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_required_safety",
+          "parameters": [
+            {
+              "annotation": "tuple[FlowNode, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "nodes"
+            }
+          ],
+          "qualified_name": "_check_required_safety",
+          "return_annotation": "None",
+          "signature": "(nodes: tuple[FlowNode, ...]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 297,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_topological",
+          "parameters": [
+            {
+              "annotation": "dict[str, set[str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "successors"
+            }
+          ],
+          "qualified_name": "_topological",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(successors: dict[str, set[str]]) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 323,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reachable",
+          "parameters": [
+            {
+              "annotation": "dict[str, set[str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "successors"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entry"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "blocked"
+            }
+          ],
+          "qualified_name": "_reachable",
+          "return_annotation": "set[str]",
+          "signature": "(successors: dict[str, set[str]], entry: str, blocked: set[str]) -> set[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 342,
+            "start_line": 332
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_guards",
+          "parameters": [
+            {
+              "annotation": "FlowProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "annotation": "FlowComponentCatalog",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "catalog"
+            },
+            {
+              "annotation": "dict[str, set[str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "successors"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entry"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "safety"
+            }
+          ],
+          "qualified_name": "_check_guards",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(profile: FlowProfile, catalog: FlowComponentCatalog, successors: dict[str, set[str]], entry: str, safety: str) -> tuple[str, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 380,
+            "start_line": 357
           }
         }
       ]
@@ -104550,7 +106228,7 @@
       "module": "ai_game_player.outcome_detectors",
       "path": "src/ai_game_player/outcome_detectors.py",
       "source_location": {
-        "end_line": 782,
+        "end_line": 792,
         "start_line": 1
       },
       "symbols": [
@@ -105015,7 +106693,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 519,
+            "end_line": 529,
             "start_line": 437
           }
         },
@@ -105050,7 +106728,7 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 519,
+            "end_line": 529,
             "start_line": 446
           }
         },
@@ -105070,8 +106748,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 570,
-            "start_line": 522
+            "end_line": 580,
+            "start_line": 532
           }
         },
         {
@@ -105099,8 +106777,8 @@
           "signature": "(self, change_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 528,
-            "start_line": 525
+            "end_line": 538,
+            "start_line": 535
           }
         },
         {
@@ -105134,8 +106812,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 570,
-            "start_line": 536
+            "end_line": 580,
+            "start_line": 546
           }
         },
         {
@@ -105154,8 +106832,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 657,
-            "start_line": 573
+            "end_line": 667,
+            "start_line": 583
           }
         },
         {
@@ -105183,8 +106861,8 @@
           "signature": "(self, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 579,
-            "start_line": 576
+            "end_line": 589,
+            "start_line": 586
           }
         },
         {
@@ -105224,8 +106902,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation, followups: Iterable[ScreenObservation] = …) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 657,
-            "start_line": 581
+            "end_line": 667,
+            "start_line": 591
           }
         },
         {
@@ -105253,8 +106931,8 @@
           "signature": "(before: ScreenObservation, after: ScreenObservation) -> tuple[float | None, str]",
           "source_location": {
             "column": 0,
-            "end_line": 695,
-            "start_line": 666
+            "end_line": 705,
+            "start_line": 676
           }
         },
         {
@@ -105276,8 +106954,8 @@
           "signature": "(observation: ScreenObservation) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 709,
-            "start_line": 698
+            "end_line": 719,
+            "start_line": 708
           }
         },
         {
@@ -105299,8 +106977,8 @@
           "signature": "(values: list[str]) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 719,
-            "start_line": 712
+            "end_line": 729,
+            "start_line": 722
           }
         },
         {
@@ -105322,8 +107000,8 @@
           "signature": "(observation: ScreenObservation) -> tuple[tuple[str, str, str], ...]",
           "source_location": {
             "column": 0,
-            "end_line": 747,
-            "start_line": 728
+            "end_line": 757,
+            "start_line": 738
           }
         },
         {
@@ -105357,8 +107035,8 @@
           "signature": "(details: dict[str, Any], before: dict[str, Any], after: dict[str, Any]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 782,
-            "start_line": 760
+            "end_line": 792,
+            "start_line": 770
           }
         }
       ]
@@ -136438,7 +138116,7 @@
       "module": "ai_game_player.runtime.native",
       "path": "src/ai_game_player/runtime/native.py",
       "source_location": {
-        "end_line": 826,
+        "end_line": 833,
         "start_line": 1
       },
       "symbols": [
@@ -136979,7 +138657,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 725,
+            "end_line": 728,
             "start_line": 237
           }
         },
@@ -137221,7 +138899,7 @@
           "signature": "(self, session: ctypes.c_void_p, timeout_ms: int, max_frame_bytes: int | None = …) -> ScreenFrame",
           "source_location": {
             "column": 4,
-            "end_line": 491,
+            "end_line": 494,
             "start_line": 430
           }
         },
@@ -137262,8 +138940,8 @@
           "signature": "(self, frame: ScreenFrame, *, brightness_threshold: int = …, min_region_pixels: int = …) -> FramePrimitiveBatch",
           "source_location": {
             "column": 4,
-            "end_line": 646,
-            "start_line": 500
+            "end_line": 649,
+            "start_line": 503
           }
         },
         {
@@ -137335,8 +139013,8 @@
           "signature": "(frame_result: _FrameResult, region_capacity: int, frame_pixel_count: int, frame_width: int, frame_height: int, minimum_region_pixels: int, region_buffer: Any, *, frame_payload_bytes: int, buffer_too_small: bool) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 708,
-            "start_line": 649
+            "end_line": 711,
+            "start_line": 652
           }
         },
         {
@@ -137358,8 +139036,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 717,
-            "start_line": 710
+            "end_line": 720,
+            "start_line": 713
           }
         },
         {
@@ -137381,8 +139059,8 @@
           "signature": "(self) -> NativeRuntime",
           "source_location": {
             "column": 4,
-            "end_line": 722,
-            "start_line": 719
+            "end_line": 725,
+            "start_line": 722
           }
         },
         {
@@ -137422,8 +139100,8 @@
           "signature": "(self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 725,
-            "start_line": 724
+            "end_line": 728,
+            "start_line": 727
           }
         },
         {
@@ -137442,8 +139120,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 793,
-            "start_line": 732
+            "end_line": 800,
+            "start_line": 735
           }
         },
         {
@@ -137477,8 +139155,8 @@
           "signature": "(self, runtime: NativeRuntime, session: ctypes.c_void_p) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 740,
-            "start_line": 738
+            "end_line": 743,
+            "start_line": 741
           }
         },
         {
@@ -137512,8 +139190,8 @@
           "signature": "(self, timeout_ms: int = …, *, max_frame_bytes: int | None = …) -> ScreenFrame",
           "source_location": {
             "column": 4,
-            "end_line": 753,
-            "start_line": 750
+            "end_line": 756,
+            "start_line": 753
           }
         },
         {
@@ -137535,8 +139213,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 771,
-            "start_line": 760
+            "end_line": 778,
+            "start_line": 765
           }
         },
         {
@@ -137558,8 +139236,8 @@
           "signature": "(self) -> NativeWgcWindow",
           "source_location": {
             "column": 4,
-            "end_line": 780,
-            "start_line": 777
+            "end_line": 787,
+            "start_line": 784
           }
         },
         {
@@ -137599,8 +139277,8 @@
           "signature": "(self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 793,
-            "start_line": 787
+            "end_line": 800,
+            "start_line": 794
           }
         },
         {
@@ -137622,8 +139300,8 @@
           "signature": "(path: str | Path | None = …) -> NativeLoadResult",
           "source_location": {
             "column": 0,
-            "end_line": 826,
-            "start_line": 796
+            "end_line": 833,
+            "start_line": 803
           }
         }
       ]
@@ -147986,7 +149664,7 @@
       "module": "ai_game_player.runtime_evaluation_adapter",
       "path": "src/ai_game_player/runtime_evaluation_adapter.py",
       "source_location": {
-        "end_line": 377,
+        "end_line": 434,
         "start_line": 1
       },
       "symbols": [
@@ -148006,8 +149684,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 253,
-            "start_line": 30
+            "end_line": 265,
+            "start_line": 42
           }
         },
         {
@@ -148059,8 +149737,8 @@
           "signature": "(self, profile: EvaluationProfile | None = …, *, scope: KnowledgeScope | None = …, goal_id: str = …, predictions: EvaluationPredictionBatch | None = …, expose_to_models: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 66,
-            "start_line": 38
+            "end_line": 78,
+            "start_line": 50
           }
         },
         {
@@ -148088,8 +149766,8 @@
           "signature": "(self, profile: EvaluationProfile) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 77,
-            "start_line": 73
+            "end_line": 89,
+            "start_line": 85
           }
         },
         {
@@ -148117,8 +149795,8 @@
           "signature": "(self, predictions: EvaluationPredictionBatch | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 91,
-            "start_line": 84
+            "end_line": 103,
+            "start_line": 96
           }
         },
         {
@@ -148158,8 +149836,8 @@
           "signature": "(self, scope: KnowledgeScope | None, goal_id: str, profile: EvaluationProfile | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 119,
-            "start_line": 99
+            "end_line": 131,
+            "start_line": 111
           }
         },
         {
@@ -148205,8 +149883,8 @@
           "signature": "(self, context: DecisionContext, observation: ScreenObservation, actual: ExecutionObservation | None = …, action_generation: int | None = …) -> DecisionContext",
           "source_location": {
             "column": 4,
-            "end_line": 235,
-            "start_line": 128
+            "end_line": 247,
+            "start_line": 140
           }
         },
         {
@@ -148240,8 +149918,60 @@
           "signature": "(self, actual: ExecutionObservation, action_generation: int) -> dict[str, Any]",
           "source_location": {
             "column": 4,
-            "end_line": 253,
-            "start_line": 243
+            "end_line": 265,
+            "start_line": 255
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_state_metric_axes",
+          "parameters": [
+            {
+              "annotation": "dict[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "details"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "confidence"
+            }
+          ],
+          "qualified_name": "_state_metric_axes",
+          "return_annotation": "list[AxisPrediction]",
+          "signature": "(details: dict[str, Any], confidence: float) -> list[AxisPrediction]",
+          "source_location": {
+            "column": 0,
+            "end_line": 310,
+            "start_line": 274
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_metric_delta",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "change"
+            }
+          ],
+          "qualified_name": "_metric_delta",
+          "return_annotation": "float | None",
+          "signature": "(change: object) -> float | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 331,
+            "start_line": 319
           }
         },
         {
@@ -148281,8 +150011,8 @@
           "signature": "(actual: ExecutionObservation | None, generation: int | None, bound: bool, profile: EvaluationProfile) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 377,
-            "start_line": 263
+            "end_line": 434,
+            "start_line": 340
           }
         }
       ]
@@ -251251,6 +252981,593 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.expression_event",
+        "ai_game_player.expression_template"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "copy",
+          "names": [
+            {
+              "alias": null,
+              "name": "copy"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclasses"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.expression_event"
+          ],
+          "module": "ai_game_player.expression_event",
+          "names": [
+            {
+              "alias": null,
+              "name": "EXPRESSION_EVENT_SCHEMA"
+            },
+            {
+              "alias": null,
+              "name": "MAX_PROVENANCE_ITEMS"
+            },
+            {
+              "alias": null,
+              "name": "ExpressionEvent"
+            },
+            {
+              "alias": null,
+              "name": "ExpressionKind"
+            },
+            {
+              "alias": null,
+              "name": "ExpressionMode"
+            },
+            {
+              "alias": null,
+              "name": "expression_event_from_dict"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.expression_template"
+          ],
+          "module": "ai_game_player.expression_template",
+          "names": [
+            {
+              "alias": null,
+              "name": "DEFAULT_PROFILE"
+            },
+            {
+              "alias": null,
+              "name": "ExpressionTemplateProfile"
+            },
+            {
+              "alias": null,
+              "name": "render_template_message"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_expression_event",
+      "path": "tests/test_expression_event.py",
+      "source_location": {
+        "end_line": 187,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_event",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "_event",
+          "return_annotation": "ExpressionEvent",
+          "signature": "(**overrides: object) -> ExpressionEvent",
+          "source_location": {
+            "column": 0,
+            "end_line": 46,
+            "start_line": 34
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ExpressionEventValidationTest",
+          "parameters": [],
+          "qualified_name": "ExpressionEventValidationTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 132,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_four_kinds_round_trip_through_versioned_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_four_kinds_round_trip_through_versioned_dict",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 59,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_event_is_read_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_event_is_read_only",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 64,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_kind_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_unknown_kind_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 70,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_mapping_input_raises_value_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_non_mapping_input_raises_value_error",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 76,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_kind_of_wrong_type_raises_value_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_kind_of_wrong_type_raises_value_error",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 84,
+            "start_line": 78
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_kind_accepts_string_value_and_enum_member",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_kind_accepts_string_value_and_enum_member",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_schema_and_extra_fields_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_unknown_schema_and_extra_fields_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 103,
+            "start_line": 95
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_screen_text_and_uppercase_identifiers_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_screen_text_and_uppercase_identifiers_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 109,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_provenance_limit_and_items_are_checked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_provenance_limit_and_items_are_checked",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 118,
+            "start_line": 111
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_uncertainty_must_be_finite_in_unit_range",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_uncertainty_must_be_finite_in_unit_range",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 120
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_turn_and_snapshot_id_are_bounded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ExpressionEventValidationTest.test_turn_and_snapshot_id_are_bounded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 132,
+            "start_line": 126
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TemplateMessageTest",
+          "parameters": [],
+          "qualified_name": "TemplateMessageTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 183,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_off_returns_none_and_does_not_change_event",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemplateMessageTest.test_off_returns_none_and_does_not_change_event",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 144,
+            "start_line": 140
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_template_renders_each_kind_without_model",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemplateMessageTest.test_template_renders_each_kind_without_model",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 153,
+            "start_line": 146
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_text_contains_only_identifiers_and_level",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemplateMessageTest.test_text_contains_only_identifiers_and_level",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 164,
+            "start_line": 155
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_uncertainty_levels_cover_low_mid_high",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemplateMessageTest.test_uncertainty_levels_cover_low_mid_high",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 173,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_profile_missing_a_kind_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemplateMessageTest.test_profile_missing_a_kind_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 179,
+            "start_line": 175
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_event_input_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TemplateMessageTest.test_non_event_input_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 183,
+            "start_line": 181
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.data_class_policy",
         "ai_game_player.external_agent_registration",
         "ai_game_player.external_agent_runner"
@@ -267239,6 +269556,630 @@
             "column": 4,
             "end_line": 113,
             "start_line": 17
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.flow_profile",
+        "ai_game_player.flow_profile_validator"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "copy",
+          "names": [
+            {
+              "alias": null,
+              "name": "copy"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile"
+          ],
+          "module": "ai_game_player.flow_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "FLOW_NODE_FIELDS"
+            },
+            {
+              "alias": null,
+              "name": "FLOW_PROFILE_FIELDS"
+            },
+            {
+              "alias": null,
+              "name": "FlowProfile"
+            },
+            {
+              "alias": null,
+              "name": "FlowProfileError"
+            },
+            {
+              "alias": null,
+              "name": "decode_flow_profile"
+            },
+            {
+              "alias": null,
+              "name": "diff_flow_profiles"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile_validator"
+          ],
+          "module": "ai_game_player.flow_profile_validator",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowComponent"
+            },
+            {
+              "alias": null,
+              "name": "FlowComponentCatalog"
+            },
+            {
+              "alias": null,
+              "name": "compile_flow_profile"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_flow_profile",
+      "path": "tests/test_flow_profile.py",
+      "source_location": {
+        "end_line": 369,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "catalog",
+          "parameters": [],
+          "qualified_name": "catalog",
+          "return_annotation": "FlowComponentCatalog",
+          "signature": "() -> FlowComponentCatalog",
+          "source_location": {
+            "column": 0,
+            "end_line": 71,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "node",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "node",
+          "return_annotation": "dict",
+          "signature": "(name: str, **changes: object) -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 97,
+            "start_line": 80
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "document",
+          "parameters": [
+            {
+              "annotation": "tuple[str, ...]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "names"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "changes"
+            }
+          ],
+          "qualified_name": "document",
+          "return_annotation": "dict",
+          "signature": "(names: tuple[str, ...] = …, **changes: object) -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 120,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "relax",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "component"
+            }
+          ],
+          "qualified_name": "relax",
+          "return_annotation": "dict",
+          "signature": "(component: str) -> dict",
+          "source_location": {
+            "column": 0,
+            "end_line": 135,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlowProfileTest",
+          "parameters": [],
+          "qualified_name": "FlowProfileTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 365,
+            "start_line": 142
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "compile",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "dict",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.compile",
+          "return_annotation": null,
+          "signature": "(self, value: dict)",
+          "source_location": {
+            "column": 4,
+            "end_line": 150,
+            "start_line": 149
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "rejects",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code"
+            },
+            {
+              "annotation": "dict",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.rejects",
+          "return_annotation": "None",
+          "signature": "(self, code: str, value: dict) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 161,
+            "start_line": 158
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_valid_flow_and_round_trip",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_valid_flow_and_round_trip",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 163
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_add_replace_reorder_and_branch",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_add_replace_reorder_and_branch",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 178,
+            "start_line": 171
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_optional_disable_is_spliced_and_checked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_optional_disable_is_spliced_and_checked",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 193,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_versions_fields_and_limits",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_versions_fields_and_limits",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 210,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_graph_errors",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_graph_errors",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 237,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_required_safety_cannot_be_removed_or_bypassed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_required_safety_cannot_be_removed_or_bypassed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 239
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_every_terminal_path_passes_execution",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_every_terminal_path_passes_execution",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 262
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_locked_kernel_is_outside_the_flow",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_locked_kernel_is_outside_the_flow",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 280
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_capabilities_are_fail_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_capabilities_are_fail_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 310,
+            "start_line": 296
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_guarded_component_needs_record",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_guarded_component_needs_record",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 331,
+            "start_line": 312
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_catalog_cannot_redefine_safety",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_catalog_cannot_redefine_safety",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 345,
+            "start_line": 333
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_diff_from_base",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_diff_from_base",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 358,
+            "start_line": 347
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_json_schema_matches_fields",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_json_schema_matches_fields",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 365,
+            "start_line": 360
           }
         }
       ]
@@ -309595,7 +312536,7 @@
       "module": "tests.test_native_runtime",
       "path": "tests/test_native_runtime.py",
       "source_location": {
-        "end_line": 855,
+        "end_line": 971,
         "start_line": 1
       },
       "symbols": [
@@ -310141,6 +313082,113 @@
           }
         },
         {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "HookLock",
+          "parameters": [],
+          "qualified_name": "HookLock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 273,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "lock"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hook"
+            }
+          ],
+          "qualified_name": "HookLock.__init__",
+          "return_annotation": null,
+          "signature": "(self, lock, hook)",
+          "source_location": {
+            "column": 4,
+            "end_line": 246,
+            "start_line": 244
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__enter__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "HookLock.__enter__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 256
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__exit__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "exc_info"
+            }
+          ],
+          "qualified_name": "HookLock.__exit__",
+          "return_annotation": null,
+          "signature": "(self, *exc_info)",
+          "source_location": {
+            "column": 4,
+            "end_line": 273,
+            "start_line": 272
+          }
+        },
+        {
           "bases": [
             "unittest.TestCase"
           ],
@@ -310158,8 +313206,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 618,
-            "start_line": 223
+            "end_line": 734,
+            "start_line": 276
           }
         },
         {
@@ -310181,8 +313229,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 224
+            "end_line": 283,
+            "start_line": 277
           }
         },
         {
@@ -310204,8 +313252,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 237,
-            "start_line": 232
+            "end_line": 290,
+            "start_line": 285
           }
         },
         {
@@ -310227,8 +313275,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 246,
-            "start_line": 239
+            "end_line": 299,
+            "start_line": 292
           }
         },
         {
@@ -310250,8 +313298,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 257,
-            "start_line": 248
+            "end_line": 310,
+            "start_line": 301
           }
         },
         {
@@ -310273,8 +313321,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 263,
-            "start_line": 259
+            "end_line": 316,
+            "start_line": 312
           }
         },
         {
@@ -310296,8 +313344,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 272,
-            "start_line": 265
+            "end_line": 325,
+            "start_line": 318
           }
         },
         {
@@ -310319,8 +313367,116 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 289,
-            "start_line": 274
+            "end_line": 342,
+            "start_line": 327
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wgc_concurrent_double_close_releases_session_once",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "NativeRuntimeTest.test_wgc_concurrent_double_close_releases_session_once",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 358,
+            "start_line": 352
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wgc_capture_after_racing_close_never_reaches_native",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "NativeRuntimeTest.test_wgc_capture_after_racing_close_never_reaches_native",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 375,
+            "start_line": 368
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_wgc_frame_lease_is_used_while_runtime_lock_is_held",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "NativeRuntimeTest.test_wgc_frame_lease_is_used_while_runtime_lock_is_held",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 405,
+            "start_line": 385
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "probe",
+          "parameters": [],
+          "qualified_name": "NativeRuntimeTest.test_wgc_frame_lease_is_used_while_runtime_lock_is_held.probe",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 8,
+            "end_line": 395,
+            "start_line": 392
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "copy_with_probe",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            }
+          ],
+          "qualified_name": "NativeRuntimeTest.test_wgc_frame_lease_is_used_while_runtime_lock_is_held.copy_with_probe",
+          "return_annotation": null,
+          "signature": "(*args)",
+          "source_location": {
+            "column": 8,
+            "end_line": 401,
+            "start_line": 397
           }
         },
         {
@@ -310342,8 +313498,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 302,
-            "start_line": 291
+            "end_line": 418,
+            "start_line": 407
           }
         },
         {
@@ -310365,8 +313521,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 304
+            "end_line": 428,
+            "start_line": 420
           }
         },
         {
@@ -310388,8 +313544,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 324,
-            "start_line": 314
+            "end_line": 440,
+            "start_line": 430
           }
         },
         {
@@ -310411,8 +313567,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 343,
-            "start_line": 326
+            "end_line": 459,
+            "start_line": 442
           }
         },
         {
@@ -310434,8 +313590,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 366,
-            "start_line": 345
+            "end_line": 482,
+            "start_line": 461
           }
         },
         {
@@ -310457,8 +313613,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 393,
-            "start_line": 368
+            "end_line": 509,
+            "start_line": 484
           }
         },
         {
@@ -310480,8 +313636,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 402,
-            "start_line": 395
+            "end_line": 518,
+            "start_line": 511
           }
         },
         {
@@ -310503,8 +313659,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 427,
-            "start_line": 404
+            "end_line": 543,
+            "start_line": 520
           }
         },
         {
@@ -310526,8 +313682,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 442,
-            "start_line": 429
+            "end_line": 558,
+            "start_line": 545
           }
         },
         {
@@ -310549,8 +313705,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 465,
-            "start_line": 444
+            "end_line": 581,
+            "start_line": 560
           }
         },
         {
@@ -310572,8 +313728,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 475,
-            "start_line": 467
+            "end_line": 591,
+            "start_line": 583
           }
         },
         {
@@ -310595,8 +313751,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 490,
-            "start_line": 477
+            "end_line": 606,
+            "start_line": 593
           }
         },
         {
@@ -310618,8 +313774,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 504,
-            "start_line": 492
+            "end_line": 620,
+            "start_line": 608
           }
         },
         {
@@ -310641,8 +313797,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 514,
-            "start_line": 506
+            "end_line": 630,
+            "start_line": 622
           }
         },
         {
@@ -310664,8 +313820,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 524,
-            "start_line": 516
+            "end_line": 640,
+            "start_line": 632
           }
         },
         {
@@ -310687,8 +313843,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 534,
-            "start_line": 526
+            "end_line": 650,
+            "start_line": 642
           }
         },
         {
@@ -310710,8 +313866,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 545,
-            "start_line": 536
+            "end_line": 661,
+            "start_line": 652
           }
         },
         {
@@ -310733,8 +313889,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 566,
-            "start_line": 547
+            "end_line": 682,
+            "start_line": 663
           }
         },
         {
@@ -310756,8 +313912,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 618,
-            "start_line": 568
+            "end_line": 734,
+            "start_line": 684
           }
         },
         {
@@ -310779,8 +313935,8 @@
           "signature": "(*args)",
           "source_location": {
             "column": 8,
-            "end_line": 583,
-            "start_line": 579
+            "end_line": 699,
+            "start_line": 695
           }
         },
         {
@@ -310795,8 +313951,8 @@
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 589,
-            "start_line": 585
+            "end_line": 705,
+            "start_line": 701
           }
         },
         {
@@ -310811,8 +313967,8 @@
           "signature": "()",
           "source_location": {
             "column": 8,
-            "end_line": 598,
-            "start_line": 591
+            "end_line": 714,
+            "start_line": 707
           }
         },
         {
@@ -310833,8 +313989,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 717,
-            "start_line": 621
+            "end_line": 833,
+            "start_line": 737
           }
         },
         {
@@ -310856,8 +314012,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 629,
-            "start_line": 622
+            "end_line": 745,
+            "start_line": 738
           }
         },
         {
@@ -310879,8 +314035,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 638,
-            "start_line": 631
+            "end_line": 754,
+            "start_line": 747
           }
         },
         {
@@ -310902,8 +314058,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 650,
-            "start_line": 640
+            "end_line": 766,
+            "start_line": 756
           }
         },
         {
@@ -310925,8 +314081,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 671,
-            "start_line": 652
+            "end_line": 787,
+            "start_line": 768
           }
         },
         {
@@ -310948,8 +314104,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 693,
-            "start_line": 673
+            "end_line": 809,
+            "start_line": 789
           }
         },
         {
@@ -310971,8 +314127,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 708,
-            "start_line": 695
+            "end_line": 824,
+            "start_line": 811
           }
         },
         {
@@ -310994,8 +314150,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 717,
-            "start_line": 710
+            "end_line": 833,
+            "start_line": 826
           }
         },
         {
@@ -311018,8 +314174,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 851,
-            "start_line": 723
+            "end_line": 967,
+            "start_line": 839
           }
         },
         {
@@ -311041,8 +314197,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 760,
-            "start_line": 724
+            "end_line": 876,
+            "start_line": 840
           }
         },
         {
@@ -311064,8 +314220,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 788,
-            "start_line": 762
+            "end_line": 904,
+            "start_line": 878
           }
         },
         {
@@ -311087,8 +314243,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 842,
-            "start_line": 790
+            "end_line": 958,
+            "start_line": 906
           }
         },
         {
@@ -311110,8 +314266,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 851,
-            "start_line": 844
+            "end_line": 967,
+            "start_line": 960
           }
         }
       ]
@@ -409146,6 +412302,629 @@
             "column": 4,
             "end_line": 303,
             "start_line": 279
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.action_executor",
+        "ai_game_player.models",
+        "ai_game_player.outcome_detectors",
+        "ai_game_player.outcome_models",
+        "ai_game_player.run_control",
+        "ai_game_player.runtime",
+        "ai_game_player.runtime.session_composition",
+        "ai_game_player.runtime_evaluation_adapter",
+        "ai_game_player.runtime_mode_config",
+        "tests.test_runtime_evaluation_adapter"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.action_executor"
+          ],
+          "module": "ai_game_player.action_executor",
+          "names": [
+            {
+              "alias": null,
+              "name": "ExecutionResult"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.outcome_detectors"
+          ],
+          "module": "ai_game_player.outcome_detectors",
+          "names": [
+            {
+              "alias": null,
+              "name": "StateDeltaDetector"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.outcome_models"
+          ],
+          "module": "ai_game_player.outcome_models",
+          "names": [
+            {
+              "alias": null,
+              "name": "OutcomeEvidence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.run_control"
+          ],
+          "module": "ai_game_player.run_control",
+          "names": [
+            {
+              "alias": null,
+              "name": "RunController"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime",
+            "ai_game_player.runtime.session_composition"
+          ],
+          "module": "ai_game_player.runtime.session_composition",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeComposition"
+            },
+            {
+              "alias": null,
+              "name": "SessionRuntimeConfiguration"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime_evaluation_adapter"
+          ],
+          "module": "ai_game_player.runtime_evaluation_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeEvaluationAdapter"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime_mode_config"
+          ],
+          "module": "ai_game_player.runtime_mode_config",
+          "names": [
+            {
+              "alias": null,
+              "name": "RuntimeMode"
+            },
+            {
+              "alias": null,
+              "name": "RuntimeModeConfig"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "tests.test_runtime_evaluation_adapter"
+          ],
+          "module": "tests.test_runtime_evaluation_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "CANDIDATES"
+            },
+            {
+              "alias": null,
+              "name": "OBSERVATION"
+            },
+            {
+              "alias": null,
+              "name": "SCOPE"
+            },
+            {
+              "alias": null,
+              "name": "context"
+            },
+            {
+              "alias": null,
+              "name": "execution"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_state_metric_projection",
+      "path": "tests/test_state_metric_projection.py",
+      "source_location": {
+        "end_line": 315,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "state_evidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "after"
+            }
+          ],
+          "qualified_name": "state_evidence",
+          "return_annotation": null,
+          "signature": "(before, after)",
+          "source_location": {
+            "column": 0,
+            "end_line": 38,
+            "start_line": 33
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "project",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evidence"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "status"
+            }
+          ],
+          "qualified_name": "project",
+          "return_annotation": null,
+          "signature": "(evidence, status = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 54,
+            "start_line": 47
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StateMetricProjectionTests",
+          "parameters": [],
+          "qualified_name": "StateMetricProjectionTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 311,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "axes_for",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "before"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "after"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.axes_for",
+          "return_annotation": null,
+          "signature": "(self, before, after)",
+          "source_location": {
+            "column": 4,
+            "end_line": 73,
+            "start_line": 68
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_each_metric_reaches_its_axis",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_each_metric_reaches_its_axis",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 105,
+            "start_line": 81
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_aliases_count_once_and_disagreement_stays_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_aliases_count_once_and_disagreement_stays_unknown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 123,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unusable_values_stay_unknown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_unusable_values_stay_unknown",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 144,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unchanged_alias_disagrees_with_change",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_unchanged_alias_disagrees_with_change",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 183,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_large_integer_delta_is_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_large_integer_delta_is_kept",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 193,
+            "start_line": 191
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_huge_integer_only_drops_its_metric",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_huge_integer_only_drops_its_metric",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 222,
+            "start_line": 201
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_terminal_wins_in_either_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_terminal_wins_in_either_order",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 239,
+            "start_line": 230
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_real_session_projects_hp_loss_only_as_previous_actual",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_real_session_projects_hp_loss_only_as_previous_actual",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 311,
+            "start_line": 247
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Source",
+          "parameters": [],
+          "qualified_name": "StateMetricProjectionTests.test_real_session_projects_hp_loss_only_as_previous_actual.Source",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 254,
+            "start_line": 248
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_real_session_projects_hp_loss_only_as_previous_actual.Source.read",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 254,
+            "start_line": 253
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Backend",
+          "parameters": [],
+          "qualified_name": "StateMetricProjectionTests.test_real_session_projects_hp_loss_only_as_previous_actual.Backend",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 262,
+            "start_line": 256
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "execute",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_real_session_projects_hp_loss_only_as_previous_actual.Backend.execute",
+          "return_annotation": null,
+          "signature": "(self, candidate)",
+          "source_location": {
+            "column": 12,
+            "end_line": 262,
+            "start_line": 259
           }
         }
       ]

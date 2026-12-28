@@ -29,7 +29,7 @@
       "rule": "NSC007",
       "function": "new",
       "code": "auto* session = new (std::nothrow) kadoka_wgc_session{std::move(session_state)};",
-      "reason": "C ABI の WGC session handle。nothrow new の失敗は ALLOCATION_FAILED を返し、所有権は呼出し側へ移り kadoka_wgc_close だけが解放する。並行 close との lifetime は #652 で扱う。",
+      "reason": "C ABI の WGC session handle。nothrow new の失敗は ALLOCATION_FAILED を返し、所有権は呼出し側へ移り kadoka_wgc_close だけが解放する。並行 close とは handle の台帳で同期する(Issue #652)。",
       "issue": "#652"
     },
     {
@@ -37,7 +37,7 @@
       "rule": "NSC007",
       "function": "delete",
       "code": "delete *frame;",
-      "reason": "frame lease の解放関数が capture_frame を Close した後に handle を解放し、pointer を nullptr へ戻す。copy と release の競合は #652 で扱う。",
+      "reason": "frame lease の解放関数が capture_frame を Close した後に handle を解放し、pointer を nullptr へ戻す。copy と release は呼出し側が排他する契約(runtime_api.h)。",
       "issue": "#652"
     },
     {
@@ -45,7 +45,7 @@
       "rule": "NSC007",
       "function": "delete",
       "code": "delete *session;",
-      "reason": "kadoka_wgc_close が session state を close した後に handle を解放し、pointer を nullptr へ戻す。next_frame と close の競合は #652 で扱う。",
+      "reason": "kadoka_wgc_close が handle を台帳から外し session state を close した後に解放し、pointer を nullptr へ戻す。next_frame は台帳で状態を参照固定する(Issue #652)。",
       "issue": "#652"
     }
   ]
