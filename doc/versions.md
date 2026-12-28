@@ -5,6 +5,13 @@
 - 試験はfakeの入力だけを使う（30件）。実ウィンドウ・ctypes・window_selectorを読まないことを構文木で確かめる。preflightの時間はfake入力で測定した（p50とp95は設計書に記録）。
 - #568の検問は変更していない。`desktop_workflow`は引き続き`transport_unsupported`で拒否し、Realtime Defaultへは自動で参加しない。
 - 実ウィンドウ操作・Login画面の検出器・結果抽出・structured transport・#226・#435への配線は未実装（#589の残件）。[設計](design/issue-589-ai-app-profile.md)。
+## 2026-12-28 選んだモデルの設定と実際の呼び出しをSession Journalで区別する（Issue #627の最初の縦切り）
+
+- 判断Providerの呼び出し（`GamePlayerEngine.step`）を`model_call.started`/`model_call.finished`として記録する。対応可能・設定済み・今回選択・読込み確認・実際の呼び出しを別の事実にし、完了・失敗・時間切れ・保留と代替を残す。
+- 実際のモデル名はサービス応答の申告だけを使う。取得できない値は理由つきで「未確認」、ローカル規則のモデル欄は「対象外」にする。prompt・画像・判断理由・接続先URL・例外の文言は記録しない。
+- `python -m ai_game_player.model_call_view <session.sqlite3>`で読取り専用表示する。
+- レビュー指摘を反映した。代替の使用と機能低下を分け、理由は許可した分類コードだけにし、応答モデル名は識別子の形式に限る。記録用の処理の失敗は呼び出しを変えず、開始記録後にRun世代を確かめ直す。表示は開始順で、壊れた記録はエラー終了にする。
+- 意味評価・GUI状態評価・OCRの接続、読込み確認とモデル版の取得、GUI画面、実モデルでの確認は未実施。[設計](design/issue-627-model-call-evidence.md)。
 
 ## 2026-12-28 大きい資源をWorkerへ上限つきで渡す転送Adapterを追加（Issue #572の最初のスライス）
 

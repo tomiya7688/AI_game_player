@@ -21,6 +21,7 @@ from ai_game_player.event_journal import EventJournal
 from ai_game_player.execution_receipt import ExecutionObservation, ExecutionReceipt
 from ai_game_player.evaluator import ActionEvaluator
 from ai_game_player.history import HistoryStore
+from ai_game_player.model_call_record import record_model_call
 from ai_game_player.journal_adapters import LegacyEventAdapter, StagedJournalAppend
 from ai_game_player.knowledge import KnowledgeStore
 from ai_game_player.fusion_context import ContributionAdapter
@@ -179,12 +180,28 @@ class GamePlayerEngine:
                     _ACTION_GENERATION_CONTEXT.get(),
                     allowed_snapshot,
                 )
-            if self._uses_context_api():
-                raw_decision = self.provider.choose_context(context, personality)
-            else:
-                raw_decision = self.provider.choose(
-                    allowed, observation, purpose, personality
-                )
+            uses_context_api = self._uses_context_api()
+
+            # {
+            #   責務: [invoke_provider: 開始記録の書込み後にRun世代を確かめ直してからProviderを呼ぶ]
+            #   処理: [Journalへ記録した場合は停止guardを再実行し、context APIか従来APIを呼ぶ]
+            #   引数: []
+            #   戻り値: [Providerの未検証の回答]
+            # }
+            def invoke_provider() -> ActionDecision:
+                if before_provider is not None and self.event_journal is not None:
+                    before_provider()
+                if uses_context_api:
+                    return self.provider.choose_context(context, personality)
+                return self.provider.choose(allowed, observation, purpose, personality)
+
+            raw_decision = record_model_call(
+                self.event_journal,
+                self.provider,
+                invoke_provider,
+                snapshot_id=context.snapshot_id,
+            )
+            if not uses_context_api:
                 raw_decision = self._bind_legacy_context_references(
                     raw_decision, context
                 )

@@ -41178,6 +41178,7 @@
         "ai_game_player.journal_adapters",
         "ai_game_player.knowledge",
         "ai_game_player.knowledge_feature_adapter",
+        "ai_game_player.model_call_record",
         "ai_game_player.models",
         "ai_game_player.outcome",
         "ai_game_player.outcome_fusion",
@@ -41421,6 +41422,22 @@
           "line": 24,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.model_call_record"
+          ],
+          "module": "ai_game_player.model_call_record",
+          "names": [
+            {
+              "alias": null,
+              "name": "record_model_call"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 25,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.journal_adapters"
           ],
           "module": "ai_game_player.journal_adapters",
@@ -41438,7 +41455,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 26,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge"
@@ -41454,7 +41471,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 26,
+          "line": 27,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.fusion_context"
@@ -41470,7 +41487,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 27,
+          "line": 28,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_feature_adapter"
@@ -41486,7 +41503,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 28,
+          "line": 29,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_evaluation_adapter"
@@ -41502,7 +41519,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 29,
+          "line": 30,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.models"
@@ -41526,7 +41543,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 30,
+          "line": 31,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome"
@@ -41542,7 +41559,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 31,
+          "line": 32,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_fusion"
@@ -41558,7 +41575,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 32,
+          "line": 33,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome_models"
@@ -41574,7 +41591,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 33,
+          "line": 34,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.provider"
@@ -41591,7 +41608,7 @@
       "module": "ai_game_player.engine",
       "path": "src/ai_game_player/engine.py",
       "source_location": {
-        "end_line": 647,
+        "end_line": 664,
         "start_line": 1
       },
       "symbols": [
@@ -41611,8 +41628,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 647,
-            "start_line": 55
+            "end_line": 664,
+            "start_line": 56
           }
         },
         {
@@ -41688,8 +41705,8 @@
           "signature": "(self, game_directory: Path, provider = …, context_builder: DecisionContextBuilder | None = …, outcome_detector: OutcomeDetector | None = …, event_journal: EventJournal | None = …, migrate_legacy: bool = …, knowledge_adapter: KnowledgeFeatureAdapter | None = …, evaluation_adapter: RuntimeEvaluationAdapter | None = …, contribution_adapter: ContributionAdapter | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 120,
-            "start_line": 62
+            "end_line": 121,
+            "start_line": 63
           }
         },
         {
@@ -41735,8 +41752,24 @@
           "signature": "(self, observation: ScreenObservation, candidates: list[ActionCandidate], purpose: str = …, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 281,
-            "start_line": 129
+            "end_line": 298,
+            "start_line": 130
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "invoke_provider",
+          "parameters": [],
+          "qualified_name": "GamePlayerEngine.step.invoke_provider",
+          "return_annotation": "ActionDecision",
+          "signature": "() -> ActionDecision",
+          "source_location": {
+            "column": 12,
+            "end_line": 196,
+            "start_line": 191
           }
         },
         {
@@ -41751,8 +41784,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 12,
-            "end_line": 205,
-            "start_line": 203
+            "end_line": 222,
+            "start_line": 220
           }
         },
         {
@@ -41767,8 +41800,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 12,
-            "end_line": 272,
-            "start_line": 268
+            "end_line": 289,
+            "start_line": 285
           }
         },
         {
@@ -41790,8 +41823,8 @@
           "signature": "(self) -> dict | None",
           "source_location": {
             "column": 4,
-            "end_line": 297,
-            "start_line": 289
+            "end_line": 314,
+            "start_line": 306
           }
         },
         {
@@ -41825,8 +41858,8 @@
           "signature": "(self, context: DecisionContext, audit: dict | None) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 318,
-            "start_line": 304
+            "end_line": 335,
+            "start_line": 321
           }
         },
         {
@@ -41854,8 +41887,8 @@
           "signature": "(self, reason: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 334,
-            "start_line": 327
+            "end_line": 351,
+            "start_line": 344
           }
         },
         {
@@ -41885,8 +41918,8 @@
           "signature": "(decision_output: object, context: DecisionContext) -> object",
           "source_location": {
             "column": 4,
-            "end_line": 373,
-            "start_line": 354
+            "end_line": 390,
+            "start_line": 371
           }
         },
         {
@@ -41950,8 +41983,8 @@
           "signature": "(self, observation: ScreenObservation, candidates: list[ActionCandidate], purpose: str = …, personality: str = …, before_provider: Callable[[], None] | None = …, commit_guard: Callable[[Callable[[], None]], None] | None = …, action_generation: int | None = …) -> tuple[ActionDecision, ActionCandidate]",
           "source_location": {
             "column": 4,
-            "end_line": 421,
-            "start_line": 382
+            "end_line": 438,
+            "start_line": 399
           }
         },
         {
@@ -41973,8 +42006,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 444,
-            "start_line": 429
+            "end_line": 461,
+            "start_line": 446
           }
         },
         {
@@ -41996,8 +42029,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 461,
-            "start_line": 452
+            "end_line": 478,
+            "start_line": 469
           }
         },
         {
@@ -42025,8 +42058,8 @@
           "signature": "(self, observation: ScreenObservation) -> OutcomeAssessment",
           "source_location": {
             "column": 4,
-            "end_line": 485,
-            "start_line": 469
+            "end_line": 502,
+            "start_line": 486
           }
         },
         {
@@ -42066,8 +42099,8 @@
           "signature": "(self, observation: ScreenObservation, receipt: ExecutionReceipt, *, activate: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 528,
-            "start_line": 495
+            "end_line": 545,
+            "start_line": 512
           }
         },
         {
@@ -42091,8 +42124,8 @@
           "signature": "(self) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 540,
-            "start_line": 536
+            "end_line": 557,
+            "start_line": 553
           }
         },
         {
@@ -42132,8 +42165,8 @@
           "signature": "(self, observation: ScreenObservation, action_generation: int, *, commit_guard: Callable[[Callable[[], None]], None] | None = …) -> ExecutionObservation | None",
           "source_location": {
             "column": 4,
-            "end_line": 647,
-            "start_line": 550
+            "end_line": 664,
+            "start_line": 567
           }
         },
         {
@@ -42148,8 +42181,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 12,
-            "end_line": 583,
-            "start_line": 577
+            "end_line": 600,
+            "start_line": 594
           }
         },
         {
@@ -42164,8 +42197,8 @@
           "signature": "() -> None",
           "source_location": {
             "column": 8,
-            "end_line": 641,
-            "start_line": 610
+            "end_line": 658,
+            "start_line": 627
           }
         }
       ]
@@ -97026,6 +97059,1010 @@
       ]
     },
     {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_withheld",
+        "ai_game_player.event_journal"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "logging",
+          "names": [
+            {
+              "alias": null,
+              "name": "logging"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "asdict"
+            },
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            },
+            {
+              "alias": null,
+              "name": "TypeVar"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "urllib.error",
+          "names": [
+            {
+              "alias": null,
+              "name": "URLError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "uuid",
+          "names": [
+            {
+              "alias": null,
+              "name": "uuid4"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_withheld"
+          ],
+          "module": "ai_game_player.decision_withheld",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionWithheld"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.event_journal"
+          ],
+          "module": "ai_game_player.event_journal",
+          "names": [
+            {
+              "alias": null,
+              "name": "EventJournal"
+            },
+            {
+              "alias": null,
+              "name": "EventJournalError"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.model_call_record",
+      "path": "src/ai_game_player/model_call_record.py",
+      "source_location": {
+        "end_line": 431,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CallKind",
+          "parameters": [],
+          "qualified_name": "CallKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 54,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FactState",
+          "parameters": [],
+          "qualified_name": "FactState",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 64,
+            "start_line": 61
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "Fact",
+          "parameters": [],
+          "qualified_name": "Fact",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 75,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SelectionFacts",
+          "parameters": [],
+          "qualified_name": "SelectionFacts",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 89,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_bounded",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_bounded",
+          "return_annotation": "str",
+          "signature": "(value: object) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 100,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reason_code",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ],
+          "qualified_name": "_reason_code",
+          "return_annotation": "str",
+          "signature": "(reason: object) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 114,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "selection_facts",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "requested"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "manifest_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "requested_manifest_id"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "capabilities"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "degraded"
+            },
+            {
+              "annotation": "tuple[Any, ...]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reasons"
+            }
+          ],
+          "qualified_name": "selection_facts",
+          "return_annotation": "SelectionFacts",
+          "signature": "(requested: str, manifest_id: str, requested_manifest_id: str, capabilities: object, degraded: bool, reasons: tuple[Any, ...]) -> SelectionFacts",
+          "source_location": {
+            "column": 0,
+            "end_line": 141,
+            "start_line": 123
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_observe",
+          "parameters": [
+            {
+              "annotation": "Callable[[], _Result]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "action"
+            },
+            {
+              "annotation": "_Result",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "default"
+            }
+          ],
+          "qualified_name": "_observe",
+          "return_annotation": "_Result",
+          "signature": "(action: Callable[[], _Result], default: _Result) -> _Result",
+          "source_location": {
+            "column": 0,
+            "end_line": 155,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_identity",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            }
+          ],
+          "qualified_name": "_identity",
+          "return_annotation": "Mapping[str, Any]",
+          "signature": "(provider: object) -> Mapping[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 169,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "read",
+          "parameters": [],
+          "qualified_name": "_identity.read",
+          "return_annotation": "Mapping[str, Any]",
+          "signature": "() -> Mapping[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 167,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_is_timeout",
+          "parameters": [
+            {
+              "annotation": "BaseException",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "_is_timeout",
+          "return_annotation": "bool",
+          "signature": "(error: BaseException) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 191,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_static_facts",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            }
+          ],
+          "qualified_name": "_static_facts",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(provider: object) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 251,
+            "start_line": 200
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_observed_facts",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "completed"
+            },
+            {
+              "annotation": "bool",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "evidence_usable"
+            }
+          ],
+          "qualified_name": "_observed_facts",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(provider: object, completed: bool, evidence_usable: bool) -> dict[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 326,
+            "start_line": 260
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_append",
+          "parameters": [
+            {
+              "annotation": "EventJournal",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "journal"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event_type"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "status"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snapshot_id"
+            },
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "_append",
+          "return_annotation": "None",
+          "signature": "(journal: EventJournal, event_type: str, request_id: str, status: str, snapshot_id: str | None, payload: Mapping[str, Any]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 354,
+            "start_line": 335
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "record_model_call",
+          "parameters": [
+            {
+              "annotation": "EventJournal | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "journal"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            },
+            {
+              "annotation": "Callable[[], _Result]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "invoke"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "snapshot_id"
+            },
+            {
+              "annotation": "CallKind",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "kind"
+            }
+          ],
+          "qualified_name": "record_model_call",
+          "return_annotation": "_Result",
+          "signature": "(journal: EventJournal | None, provider: object, invoke: Callable[[], _Result], *, snapshot_id: str | None = …, kind: CallKind = …) -> _Result",
+          "source_location": {
+            "column": 0,
+            "end_line": 431,
+            "start_line": 364
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "reset_evidence",
+          "parameters": [],
+          "qualified_name": "record_model_call.reset_evidence",
+          "return_annotation": "bool",
+          "signature": "() -> bool",
+          "source_location": {
+            "column": 4,
+            "end_line": 392,
+            "start_line": 389
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "finish",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "status"
+            },
+            {
+              "annotation": "BaseException | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "error"
+            }
+          ],
+          "qualified_name": "record_model_call.finish",
+          "return_annotation": "None",
+          "signature": "(status: str, error: BaseException | None = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 420,
+            "start_line": 403
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.event_journal",
+        "ai_game_player.model_call_record"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "argparse",
+          "names": [
+            {
+              "alias": null,
+              "name": "argparse"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "sqlite3",
+          "names": [
+            {
+              "alias": null,
+              "name": "sqlite3"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "sys",
+          "names": [
+            {
+              "alias": null,
+              "name": "sys"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "closing"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 19,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.event_journal"
+          ],
+          "module": "ai_game_player.event_journal",
+          "names": [
+            {
+              "alias": null,
+              "name": "EventEnvelope"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 20,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.model_call_record"
+          ],
+          "module": "ai_game_player.model_call_record",
+          "names": [
+            {
+              "alias": null,
+              "name": "FINISHED_EVENT"
+            },
+            {
+              "alias": null,
+              "name": "STARTED_EVENT"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.model_call_view",
+      "path": "src/ai_game_player/model_call_view.py",
+      "source_location": {
+        "end_line": 193,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ModelCallView",
+          "parameters": [],
+          "qualified_name": "ModelCallView",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 41,
+            "start_line": 36
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "read_model_calls",
+          "parameters": [
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "read_model_calls",
+          "return_annotation": "list[ModelCallView]",
+          "signature": "(path: Path, *, limit: int = …) -> list[ModelCallView]",
+          "source_location": {
+            "column": 0,
+            "end_line": 87,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fact_text",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_fact_text",
+          "return_annotation": "str",
+          "signature": "(value: object) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 105,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_mapping",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            }
+          ],
+          "qualified_name": "_mapping",
+          "return_annotation": "Mapping[str, Any]",
+          "signature": "(value: object) -> Mapping[str, Any]",
+          "source_location": {
+            "column": 0,
+            "end_line": 119,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "format_model_call",
+          "parameters": [
+            {
+              "annotation": "ModelCallView",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "view"
+            }
+          ],
+          "qualified_name": "format_model_call",
+          "return_annotation": "str",
+          "signature": "(view: ModelCallView) -> str",
+          "source_location": {
+            "column": 0,
+            "end_line": 165,
+            "start_line": 128
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "main",
+          "parameters": [
+            {
+              "annotation": "list[str] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "argv"
+            }
+          ],
+          "qualified_name": "main",
+          "return_annotation": "int",
+          "signature": "(argv: list[str] | None = …) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 189,
+            "start_line": 174
+          }
+        }
+      ]
+    },
+    {
       "dependencies": [],
       "imports": [
         {
@@ -121483,13 +122520,17 @@
             {
               "alias": null,
               "name": "default_gate"
+            },
+            {
+              "alias": null,
+              "name": "is_remote_endpoint"
             }
           ]
         },
         {
           "kind": "from",
           "level": 0,
-          "line": 26,
+          "line": 60,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome"
@@ -121505,7 +122546,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 73,
+          "line": 107,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.baseline_provider"
@@ -121521,7 +122562,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 82,
+          "line": 116,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.baseline_provider"
@@ -121537,7 +122578,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 192,
+          "line": 244,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.outcome"
@@ -121554,10 +122595,33 @@
       "module": "ai_game_player.provider",
       "path": "src/ai_game_player/provider.py",
       "source_location": {
-        "end_line": 403,
+        "end_line": 460,
         "start_line": 1
       },
       "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_served_model",
+          "parameters": [
+            {
+              "annotation": "bytes",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "body"
+            }
+          ],
+          "qualified_name": "_served_model",
+          "return_annotation": "str | None",
+          "signature": "(body: bytes) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 27,
+            "start_line": 21
+          }
+        },
         {
           "bases": [],
           "data_model": {
@@ -121574,8 +122638,31 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 116,
-            "start_line": 22
+            "end_line": 150,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "describe_model_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RuleProvider.describe_model_call",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 55,
+            "start_line": 48
           }
         },
         {
@@ -121609,8 +122696,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None = …)",
           "source_location": {
             "column": 4,
-            "end_line": 28,
-            "start_line": 23
+            "end_line": 62,
+            "start_line": 57
           }
         },
         {
@@ -121656,8 +122743,8 @@
           "signature": "(self, candidates: list[ActionCandidate], observation: ScreenObservation | None = …, purpose: str = …, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 42,
-            "start_line": 30
+            "end_line": 76,
+            "start_line": 64
           }
         },
         {
@@ -121691,8 +122778,8 @@
           "signature": "(self, context: DecisionContext, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 116,
-            "start_line": 51
+            "end_line": 150,
+            "start_line": 85
           }
         },
         {
@@ -121711,8 +122798,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 403,
-            "start_line": 136
+            "end_line": 460,
+            "start_line": 170
           }
         },
         {
@@ -121742,8 +122829,8 @@
           "signature": "(endpoint: str = …, timeout: int = …) -> list[str]",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 138
+            "end_line": 188,
+            "start_line": 172
           }
         },
         {
@@ -121789,8 +122876,31 @@
           "signature": "(self, model: str, endpoint: str = …, timeout: int = …, gate: RemoteTransmissionGate | None = …)",
           "source_location": {
             "column": 4,
-            "end_line": 166,
-            "start_line": 156
+            "end_line": 202,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "describe_model_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "OllamaProvider.describe_model_call",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 210
           }
         },
         {
@@ -121830,8 +122940,8 @@
           "signature": "(self, site: str, context: dict[str, object], request_key: str | None = …) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 175
+            "end_line": 239,
+            "start_line": 227
           }
         },
         {
@@ -121865,8 +122975,8 @@
           "signature": "(self, observation: ScreenObservation, previous: ScreenObservation | None = …)",
           "source_location": {
             "column": 4,
-            "end_line": 225,
-            "start_line": 189
+            "end_line": 277,
+            "start_line": 241
           }
         },
         {
@@ -121912,8 +123022,8 @@
           "signature": "(self, candidates: list[ActionCandidate], observation: ScreenObservation | None = …, purpose: str = …, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 280,
-            "start_line": 250
+            "end_line": 332,
+            "start_line": 302
           }
         },
         {
@@ -121947,8 +123057,8 @@
           "signature": "(self, context: DecisionContext, personality: str = …) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 302
+            "end_line": 364,
+            "start_line": 354
           }
         },
         {
@@ -121976,8 +123086,8 @@
           "signature": "(self, context: dict[str, object]) -> ActionDecision",
           "source_location": {
             "column": 4,
-            "end_line": 403,
-            "start_line": 333
+            "end_line": 460,
+            "start_line": 385
           }
         }
       ]
@@ -135813,6 +136923,7 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.model_call_record",
         "ai_game_player.provider",
         "ai_game_player.remote_transmission",
         "ai_game_player.runtime",
@@ -135917,6 +137028,22 @@
           "line": 11,
           "local_dependencies": [
             "ai_game_player",
+            "ai_game_player.model_call_record"
+          ],
+          "module": "ai_game_player.model_call_record",
+          "names": [
+            {
+              "alias": null,
+              "name": "selection_facts"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
             "ai_game_player.provider"
           ],
           "module": "ai_game_player.provider",
@@ -135934,7 +137061,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.remote_transmission"
@@ -135950,7 +137077,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime",
@@ -135975,7 +137102,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime",
@@ -135996,7 +137123,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 22,
+          "line": 23,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.runtime_log"
@@ -136013,7 +137140,7 @@
       "module": "ai_game_player.runtime.provider_selection",
       "path": "src/ai_game_player/runtime/provider_selection.py",
       "source_location": {
-        "end_line": 385,
+        "end_line": 436,
         "start_line": 1
       },
       "symbols": [
@@ -136035,8 +137162,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 49,
-            "start_line": 36
+            "end_line": 50,
+            "start_line": 37
           }
         },
         {
@@ -136064,8 +137191,8 @@
           "signature": "(self, endpoint: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 49,
-            "start_line": 48
+            "end_line": 50,
+            "start_line": 49
           }
         },
         {
@@ -136086,8 +137213,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 63,
-            "start_line": 57
+            "end_line": 64,
+            "start_line": 58
           }
         },
         {
@@ -136108,8 +137235,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 81,
-            "start_line": 70
+            "end_line": 82,
+            "start_line": 71
           }
         },
         {
@@ -136143,8 +137270,8 @@
           "signature": "(self, requested: str, reasons: tuple[ResolutionFailure, ...]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 77
+            "end_line": 82,
+            "start_line": 78
           }
         },
         {
@@ -136163,8 +137290,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 292,
-            "start_line": 88
+            "end_line": 316,
+            "start_line": 89
           }
         },
         {
@@ -136198,8 +137325,8 @@
           "signature": "(self, entries: Iterable[DecisionProviderEntry] = …, *, allow_remote_fallback: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 105,
-            "start_line": 95
+            "end_line": 106,
+            "start_line": 96
           }
         },
         {
@@ -136227,8 +137354,66 @@
           "signature": "(self, item: DecisionProviderEntry) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 120,
-            "start_line": 114
+            "end_line": 121,
+            "start_line": 115
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "manifest_id",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "DecisionProviderCatalog.manifest_id",
+          "return_annotation": "str",
+          "signature": "(self, name: str) -> str",
+          "source_location": {
+            "column": 4,
+            "end_line": 130,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "capabilities",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "manifest_id"
+            }
+          ],
+          "qualified_name": "DecisionProviderCatalog.capabilities",
+          "return_annotation": "frozenset[str]",
+          "signature": "(self, manifest_id: str) -> frozenset[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 142,
+            "start_line": 138
           }
         },
         {
@@ -136256,8 +137441,8 @@
           "signature": "(self, name: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 131,
-            "start_line": 129
+            "end_line": 153,
+            "start_line": 151
           }
         },
         {
@@ -136285,8 +137470,8 @@
           "signature": "(self, name: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 142,
-            "start_line": 140
+            "end_line": 164,
+            "start_line": 162
           }
         },
         {
@@ -136308,8 +137493,8 @@
           "signature": "(self) -> tuple[str, ...]",
           "source_location": {
             "column": 4,
-            "end_line": 151,
-            "start_line": 150
+            "end_line": 173,
+            "start_line": 172
           }
         },
         {
@@ -136343,8 +137528,8 @@
           "signature": "(self, name: str, capability: str) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 161,
-            "start_line": 159
+            "end_line": 183,
+            "start_line": 181
           }
         },
         {
@@ -136390,8 +137575,8 @@
           "signature": "(self, name: str, model: str, endpoint: str, *, capability: str = …) -> ProviderResolution",
           "source_location": {
             "column": 4,
-            "end_line": 219,
-            "start_line": 170
+            "end_line": 243,
+            "start_line": 192
           }
         },
         {
@@ -136419,8 +137604,8 @@
           "signature": "(self, name: str) -> DecisionProviderEntry",
           "source_location": {
             "column": 4,
-            "end_line": 232,
-            "start_line": 228
+            "end_line": 256,
+            "start_line": 252
           }
         },
         {
@@ -136460,8 +137645,8 @@
           "signature": "(self, requested: DecisionProviderEntry, endpoint: str, capability: str) -> tuple[list[DecisionProviderEntry], list[ResolutionFailure]]",
           "source_location": {
             "column": 4,
-            "end_line": 268,
-            "start_line": 241
+            "end_line": 292,
+            "start_line": 265
           }
         },
         {
@@ -136507,8 +137692,8 @@
           "signature": "(self, item: DecisionProviderEntry, model: str, endpoint: str, errors: list[Exception]) -> Callable[[], Any]",
           "source_location": {
             "column": 4,
-            "end_line": 292,
-            "start_line": 276
+            "end_line": 316,
+            "start_line": 300
           }
         },
         {
@@ -136523,8 +137708,43 @@
           "signature": "() -> Any",
           "source_location": {
             "column": 8,
-            "end_line": 290,
-            "start_line": 283
+            "end_line": 314,
+            "start_line": 307
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_attach_model_call_selection",
+          "parameters": [
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            },
+            {
+              "annotation": "ProviderResolution",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resolution"
+            },
+            {
+              "annotation": "DecisionProviderCatalog",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "catalog"
+            }
+          ],
+          "qualified_name": "_attach_model_call_selection",
+          "return_annotation": "None",
+          "signature": "(provider: Any, resolution: ProviderResolution, catalog: DecisionProviderCatalog) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 343,
+            "start_line": 325
           }
         },
         {
@@ -136539,8 +137759,8 @@
           "signature": "() -> DecisionProviderCatalog",
           "source_location": {
             "column": 0,
-            "end_line": 325,
-            "start_line": 301
+            "end_line": 376,
+            "start_line": 352
           }
         },
         {
@@ -136562,8 +137782,8 @@
           "signature": "(factories: Mapping[str, Callable[[str, str], Any]]) -> DecisionProviderCatalog",
           "source_location": {
             "column": 0,
-            "end_line": 352,
-            "start_line": 334
+            "end_line": 403,
+            "start_line": 385
           }
         },
         {
@@ -136591,8 +137811,8 @@
           "signature": "(runtime_log: RuntimeLog | None, resolution: ProviderResolution) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 385,
-            "start_line": 362
+            "end_line": 436,
+            "start_line": 413
           }
         }
       ]
@@ -304804,6 +306024,1428 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.engine",
+        "ai_game_player.event_journal",
+        "ai_game_player.model_call_record",
+        "ai_game_player.model_call_view",
+        "ai_game_player.models",
+        "ai_game_player.provider",
+        "ai_game_player.runtime",
+        "ai_game_player.runtime.composition",
+        "ai_game_player.runtime.provider_selection"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "io"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "sqlite3",
+          "names": [
+            {
+              "alias": null,
+              "name": "sqlite3"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "closing"
+            },
+            {
+              "alias": null,
+              "name": "redirect_stderr"
+            },
+            {
+              "alias": null,
+              "name": "redirect_stdout"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "urllib.error",
+          "names": [
+            {
+              "alias": null,
+              "name": "URLError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.engine"
+          ],
+          "module": "ai_game_player.engine",
+          "names": [
+            {
+              "alias": null,
+              "name": "GamePlayerEngine"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.event_journal"
+          ],
+          "module": "ai_game_player.event_journal",
+          "names": [
+            {
+              "alias": null,
+              "name": "EventJournal"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 18,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.model_call_record"
+          ],
+          "module": "ai_game_player.model_call_record",
+          "names": [
+            {
+              "alias": null,
+              "name": "FINISHED_EVENT"
+            },
+            {
+              "alias": null,
+              "name": "STARTED_EVENT"
+            },
+            {
+              "alias": null,
+              "name": "record_model_call"
+            },
+            {
+              "alias": null,
+              "name": "selection_facts"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 24,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.model_call_view"
+          ],
+          "module": "ai_game_player.model_call_view",
+          "names": [
+            {
+              "alias": null,
+              "name": "format_model_call"
+            },
+            {
+              "alias": null,
+              "name": "main"
+            },
+            {
+              "alias": null,
+              "name": "read_model_calls"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 25,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 26,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.provider"
+          ],
+          "module": "ai_game_player.provider",
+          "names": [
+            {
+              "alias": null,
+              "name": "OllamaProvider"
+            },
+            {
+              "alias": null,
+              "name": "RuleProvider"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 27,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime",
+            "ai_game_player.runtime.composition"
+          ],
+          "module": "ai_game_player.runtime.composition",
+          "names": [
+            {
+              "alias": null,
+              "name": "ResolutionFailure"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 28,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.runtime",
+            "ai_game_player.runtime.provider_selection"
+          ],
+          "module": "ai_game_player.runtime.provider_selection",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionProviderCatalog"
+            },
+            {
+              "alias": null,
+              "name": "_attach_model_call_selection"
+            },
+            {
+              "alias": null,
+              "name": "default_catalog"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_model_call_record",
+      "path": "tests/test_model_call_record.py",
+      "source_location": {
+        "end_line": 419,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Response",
+          "parameters": [],
+          "qualified_name": "_Response",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 64,
+            "start_line": 41
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "dict[str, object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ],
+          "qualified_name": "_Response.__init__",
+          "return_annotation": "None",
+          "signature": "(self, payload: dict[str, object]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 49,
+            "start_line": 48
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__enter__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Response.__enter__",
+          "return_annotation": "REDACTED",
+          "signature": "(self) -> REDACTED",
+          "source_location": {
+            "column": 4,
+            "end_line": 52,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__exit__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "_args"
+            }
+          ],
+          "qualified_name": "_Response.__exit__",
+          "return_annotation": "None",
+          "signature": "(self, *_args: object) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 55,
+            "start_line": 54
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Response.read",
+          "return_annotation": "bytes",
+          "signature": "(self) -> bytes",
+          "source_location": {
+            "column": 4,
+            "end_line": 64,
+            "start_line": 63
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ModelCallRecordTests",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 415,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 88,
+            "start_line": 78
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_row_count",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests._row_count",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 98,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "OllamaProvider",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "fake"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests._call",
+          "return_annotation": null,
+          "signature": "(self, provider: OllamaProvider, fake: object)",
+          "source_location": {
+            "column": 4,
+            "end_line": 121,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_success",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str | None",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "model"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests._success",
+          "return_annotation": "_Response",
+          "signature": "(self, model: str | None) -> _Response",
+          "source_location": {
+            "column": 4,
+            "end_line": 135,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rule_provider_marks_model_as_not_applicable",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_rule_provider_marks_model_as_not_applicable",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 148,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ollama_success_separates_configured_and_served_model",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_ollama_success_separates_configured_and_served_model",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 156,
+            "start_line": 150
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_served_model_is_not_replaced_by_configured_model",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_missing_served_model_is_not_replaced_by_configured_model",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 163,
+            "start_line": 158
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_communication_failure_and_timeout_are_distinguished",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_communication_failure_and_timeout_are_distinguished",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 172,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stale_evidence_is_not_reused_when_nothing_is_sent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_stale_evidence_is_not_reused_when_nothing_is_sent",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 181,
+            "start_line": 174
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_fallback_selection_is_recorded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_fallback_selection_is_recorded",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 183
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "broken",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_model"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_endpoint"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_fallback_selection_is_recorded.broken",
+          "return_annotation": "object",
+          "signature": "(_model: str, _endpoint: str) -> object",
+          "source_location": {
+            "column": 8,
+            "end_line": 188,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_secrets_and_prompt_are_not_stored_and_cli_is_read_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_secrets_and_prompt_are_not_stored_and_cli_is_read_only",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 237,
+            "start_line": 220
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_call_without_finish_record_is_unfinished",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_call_without_finish_record_is_unfinished",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 246,
+            "start_line": 239
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_record_failure_does_not_change_the_decision",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_record_failure_does_not_change_the_decision",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 252,
+            "start_line": 248
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_direct_degraded_selection_is_not_a_fallback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_direct_degraded_selection_is_not_a_fallback",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 262,
+            "start_line": 254
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_selection_reason_is_stored_as_other",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_unknown_selection_reason_is_stored_as_other",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 264
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failed_rule_call_has_a_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_failed_rule_call_has_a_reason",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 287,
+            "start_line": 280
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_identity_errors_do_not_change_the_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 317,
+            "start_line": 289
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "BrokenDescribe",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenDescribe",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 292,
+            "start_line": 290
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "describe_model_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenDescribe.describe_model_call",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 12,
+            "end_line": 292,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "BrokenEvidence",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 302,
+            "start_line": 294
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_get_evidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence._get_evidence",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 296,
+            "start_line": 295
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_set_evidence",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_value"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.BrokenEvidence._set_evidence",
+          "return_annotation": "None",
+          "signature": "(self, _value: object) -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 299,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "timeout",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_identity_errors_do_not_change_the_call.timeout",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 313,
+            "start_line": 312
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_provider_rejecting_attributes_is_left_unmarked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_provider_rejecting_attributes_is_left_unmarked",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 326,
+            "start_line": 319
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Rejecting",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_provider_rejecting_attributes_is_left_unmarked.Rejecting",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 322,
+            "start_line": 320
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__setattr__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_value"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_provider_rejecting_attributes_is_left_unmarked.Rejecting.__setattr__",
+          "return_annotation": "None",
+          "signature": "(self, _name: str, _value: object) -> None",
+          "source_location": {
+            "column": 12,
+            "end_line": 322,
+            "start_line": 321
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_recent_order_does_not_depend_on_limit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_recent_order_does_not_depend_on_limit",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 341,
+            "start_line": 328
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "outer",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_recent_order_does_not_depend_on_limit.outer",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 332,
+            "start_line": 329
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "nested",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_recent_order_does_not_depend_on_limit.nested",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 336,
+            "start_line": 334
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_malformed_payload_is_reported_without_traceback",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_malformed_payload_is_reported_without_traceback",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 357,
+            "start_line": 343
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_requested_name_and_unfinished_rule_model_are_shown",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_requested_name_and_unfinished_rule_model_are_shown",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 373,
+            "start_line": 359
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "interrupted",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_requested_name_and_unfinished_rule_model_are_shown.interrupted",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 366,
+            "start_line": 365
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_served_model_that_is_not_an_identifier_is_not_stored",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_served_model_that_is_not_an_identifier_is_not_stored",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 381,
+            "start_line": 375
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unanswered_request_is_not_described_as_sent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_unanswered_request_is_not_described_as_sent",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 385,
+            "start_line": 383
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stop_during_start_record_prevents_the_provider_call",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_stop_during_start_record_prevents_the_provider_call",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 415,
+            "start_line": 387
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "stopping_append",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event_type"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "arguments"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_stop_during_start_record_prevents_the_provider_call.stopping_append",
+          "return_annotation": null,
+          "signature": "(event_type: str, **arguments: object)",
+          "source_location": {
+            "column": 8,
+            "end_line": 396,
+            "start_line": 392
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "guard",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_stop_during_start_record_prevents_the_provider_call.guard",
+          "return_annotation": "None",
+          "signature": "() -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 400,
+            "start_line": 398
+          }
+        },
+        {
+          "bases": [
+            "RuleProvider"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Counting",
+          "parameters": [],
+          "qualified_name": "ModelCallRecordTests.test_stop_during_start_record_prevents_the_provider_call.Counting",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 405,
+            "start_line": 402
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "choose_context",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "personality"
+            }
+          ],
+          "qualified_name": "ModelCallRecordTests.test_stop_during_start_record_prevents_the_provider_call.Counting.choose_context",
+          "return_annotation": null,
+          "signature": "(self, context, personality = …)",
+          "source_location": {
+            "column": 12,
+            "end_line": 405,
+            "start_line": 403
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.baseline_provider",
         "ai_game_player.decision_verifier",
         "ai_game_player.observation_source",
@@ -341153,7 +343795,7 @@
       "module": "tests.test_provider_selection",
       "path": "tests/test_provider_selection.py",
       "source_location": {
-        "end_line": 457,
+        "end_line": 460,
         "start_line": 1
       },
       "symbols": [
@@ -341555,7 +344197,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 453,
+            "end_line": 456,
             "start_line": 158
           }
         },
@@ -341701,7 +344343,7 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 234,
+            "end_line": 235,
             "start_line": 220
           }
         },
@@ -341724,8 +344366,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 242,
-            "start_line": 237
+            "end_line": 243,
+            "start_line": 238
           }
         },
         {
@@ -341747,8 +344389,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 264,
-            "start_line": 245
+            "end_line": 267,
+            "start_line": 246
           }
         },
         {
@@ -341770,8 +344412,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 277,
-            "start_line": 266
+            "end_line": 280,
+            "start_line": 269
           }
         },
         {
@@ -341793,8 +344435,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 301,
-            "start_line": 279
+            "end_line": 304,
+            "start_line": 282
           }
         },
         {
@@ -341816,8 +344458,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 309,
-            "start_line": 303
+            "end_line": 312,
+            "start_line": 306
           }
         },
         {
@@ -341839,8 +344481,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 317,
-            "start_line": 311
+            "end_line": 320,
+            "start_line": 314
           }
         },
         {
@@ -341862,8 +344504,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 329,
-            "start_line": 319
+            "end_line": 332,
+            "start_line": 322
           }
         },
         {
@@ -341885,8 +344527,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 342,
-            "start_line": 331
+            "end_line": 345,
+            "start_line": 334
           }
         },
         {
@@ -341908,8 +344550,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 352,
-            "start_line": 344
+            "end_line": 355,
+            "start_line": 347
           }
         },
         {
@@ -341931,8 +344573,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 365,
-            "start_line": 354
+            "end_line": 368,
+            "start_line": 357
           }
         },
         {
@@ -341954,8 +344596,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 371,
-            "start_line": 367
+            "end_line": 374,
+            "start_line": 370
           }
         },
         {
@@ -341977,8 +344619,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 383,
-            "start_line": 374
+            "end_line": 386,
+            "start_line": 377
           }
         },
         {
@@ -342000,8 +344642,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 406,
-            "start_line": 386
+            "end_line": 409,
+            "start_line": 389
           }
         },
         {
@@ -342029,8 +344671,8 @@
           "signature": "(*_, created = …)",
           "source_location": {
             "column": 12,
-            "end_line": 393,
-            "start_line": 391
+            "end_line": 396,
+            "start_line": 394
           }
         },
         {
@@ -342052,8 +344694,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 429,
-            "start_line": 409
+            "end_line": 432,
+            "start_line": 412
           }
         },
         {
@@ -342075,8 +344717,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 453,
-            "start_line": 432
+            "end_line": 456,
+            "start_line": 435
           }
         },
         {
@@ -342095,8 +344737,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 438,
-            "start_line": 436
+            "end_line": 441,
+            "start_line": 439
           }
         },
         {
@@ -342130,8 +344772,8 @@
           "signature": "(self, _observation, _previous = …)",
           "source_location": {
             "column": 12,
-            "end_line": 438,
-            "start_line": 437
+            "end_line": 441,
+            "start_line": 440
           }
         }
       ]
