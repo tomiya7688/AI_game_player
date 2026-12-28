@@ -164,6 +164,7 @@
 | [`doc/design/issue-571-shared-frame-ref.md`](../doc/design/issue-571-shared-frame-ref.md) | Issue 571 同一FrameのImmutable Frame Ref（最初のスライス） | 利用者の操作はありません。 | #448。関連: #571（本書）、#264（parity・性能）、#787（長時間の漏れ検証）。 | 2026-12-28 |
 | [`doc/design/issue-572-remote-resource.md`](../doc/design/issue-572-remote-resource.md) | Issue 572 Remote Resource Transfer Adapter（最初のスライス） | 利用者の操作はありません。 | #448。関連: #449（LAN上のWorker）、#571（Frame参照）。 | 2026-12-28 |
 | [`doc/design/issue-575-readiness-templates.md`](../doc/design/issue-575-readiness-templates.md) | Issue 575 実装者が設計選択を繰り返さないIssue FormとPR Templateを作る | 実装者が設計の未決事項を毎回の作業で決め直すと、実装の判断がぶれ、人間が説明できない変更が増えます。 | - | - |
+| [`doc/design/issue-580-flow-profile.md`](../doc/design/issue-580-flow-profile.md) | Issue 580: FlowProfile v1のSchemaとSafety/Capability Validator | 利用者がStageの追加・置換・並べ替えをできる構成を、版つきの型で表します。 | #432 | 2026-12-28 |
 | [`doc/design/issue-584-pending-friend-message.md`](../doc/design/issue-584-pending-friend-message.md) | Issue 584 保留中の友達メッセージを次回のProvider呼び出しへ届ける | 友達が隣から話しかけた内容は、次の判断のときに Player が参照できる材料になります。 | - | - |
 | [`doc/design/issue-587-expression-events.md`](../doc/design/issue-587-expression-events.md) | Issue 587 ExpressionEventの契約とTemplate Message | 利用者の操作はありません。 | #429。関連: #587（本書）。 | 2026-12-28 |
 | [`doc/design/issue-589-ai-app-profile.md`](../doc/design/issue-589-ai-app-profile.md) | Issue 589 Versioned AI App Profile（Step・Window Identity・Schema）とPreflight | HWNDやPIDは実行時の値なので、Profileには入れません。 | - | - |

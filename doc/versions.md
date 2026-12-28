@@ -1,3 +1,8 @@
+## 2026-12-28 版つきFlowProfileのSchemaとSafety/Capability Validatorを追加（Issue #580の最初のスライス）
+
+- `flow_profile`が版1の構成（node、edge、GUARDEDを外す記録、Baseとの差分）を厳密に復号し、`flow_profile_validator.compile_flow_profile`が起動前に検査して`FlowSnapshot`を作る。
+- 循環、未知のstage・部品、契約の不一致、順序違反、`core.safety`/`core.execution`の欠落・無効化・置換・迂回、Kernel予約ID、未検証の能力は拒否する。緩める設定はない。
+- 実行経路には未接続。Kernel本体（#434）、Hook/Script実行（#151・#432）、UI、Replay（#153）は未実装。[設計](design/issue-580-flow-profile.md)。
 ## 2026-12-28 ExpressionEventの版つき4種の型とTemplate文言を追加（Issue #587の最初のスライス）
 
 - `expression_event.ExpressionEvent`がINTENT・HESITATION・EXPECTATION・REACTIONの4種を読み取り専用で表す。判断・実行の権限は持たない。`expression-event/v1`の辞書へ変換し、未知の種類・版・余分な項目・形式外の識別子・範囲外の数値・上限超過（provenance 8個、turn、不確かさ）は拒否する。
