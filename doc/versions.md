@@ -5,6 +5,12 @@
 - Pythonの`NativeWgcWindow`はlock内でsessionを再検査し、並行した二重closeでも例外を出さないようにした。
 - frame leaseは呼び出し側が排他する契約にした。Windows sanitizerのCIと実windowの競合試験は未実施。[設計](design/issue-652-wgc-release-race.md)。
 
+## 2026-12-28 ExpressionEventの版つき4種の型とTemplate文言を追加（Issue #587の最初のスライス）
+
+- `expression_event.ExpressionEvent`がINTENT・HESITATION・EXPECTATION・REACTIONの4種を読み取り専用で表す。判断・実行の権限は持たない。`expression-event/v1`の辞書へ変換し、未知の種類・版・余分な項目・形式外の識別子・範囲外の数値・上限超過（provenance 8個、turn、不確かさ）は拒否する。
+- `expression_template.render_template_message`が固定Template profileから文言を作る。Modelは使わない。文言には検証済みの識別子と不確かさの段階（low・mid・high）だけを入れ、画面の生テキストや自由文は入れない。`OFF`は`None`を返し、入力を変えない。
+- 試験は`tests/test_expression_event.py`（14件）。Decision/Intent/Evidence/Outcomeからの生成、実行経路への配線、OFF時のGame Decisionの同一性の統合試験は未実装。安全Kernel・許可対象・Model Providerは変更していない。[設計](design/issue-587-expression-events.md)。
+
 ## 2026-12-28 StateDeltaのHP・score等を6軸のactual評価へ投影（Issue #671の最初のスライス）
 
 - `runtime_evaluation_adapter`が版付き対応表`state-metric-axis.1`で、`score`・`level`を`progress`、`hp`・`health`・`lives`を`survival`、`resource`・`currency`を`resources`へ投影する。従来の`progress`・`resources`以外は支持率を半分にする。
