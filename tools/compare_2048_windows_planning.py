@@ -307,6 +307,9 @@ def run_episode(
         if result["page_ready"]["status"] in {"timeout", "capture_unavailable"}:
             result["page_ready"]["context"] = page_readiness_context(episode.launcher)
         if result["page_ready"]["status"] == "timeout":
+            # 配信不足は待っても直らないため、描画の遅さと区別できる文言にする。
+            if result["page_ready"]["probe"].get("state") == "scripts_unserved":
+                raise RuntimeError("comparison page readiness startup scripts unserved")
             raise RuntimeError("comparison page readiness deadline expired")
         if result["page_ready"]["status"] == "capture_unavailable":
             # キャプチャ取得の連続失敗。timeout(描画が来ない)とは文言を分けて原因を残す。

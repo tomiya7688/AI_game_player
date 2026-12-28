@@ -98,7 +98,7 @@ SPDは、ミスクが遊ぶ最初のOSSゲーム（無料で改変できるゲ�
 | 確信度 | 処理がどれくらい強い根拠を得たかを表す値。必ずしも「正しい確率」ではありません。 |
 | 判断材料 | 現在の画面、許可候補、目的、前回の操作結果など、次の操作を選ぶためにまとめた情報。 |
 | プロバイダー | 判断の依頼を受け、規則や外部サービスなどの仕組みで回答する接続用の部品。 |
-| 起動失敗時のブラウザ診断ログ | 2048の窓が見つからずに起動が失敗した時だけ、ブラウザの stderr（末尾256 KiB）と NetLog（先頭8 MiB）を証跡フォルダへ複製する仕組みです。--save-browser-diagnostics と --save-failure-evidence の両方を付けた時だけ働きます。詳しくは[設計書](../design/issue-1023-browser-startup-logs.md)、ソースは`tools/reference_game_2048_launcher.py`です。 |
+| 起動失敗時のブラウザ診断ログ | 2048の窓が見つからずに起動が失敗した時と、比較などのepisodeが失敗した時に、ブラウザの stderr（末尾256 KiB）と NetLog（先頭8 MiB）を証跡フォルダへ複製する仕組みです。--save-browser-diagnostics と --save-failure-evidence の両方を付けた時だけ働きます。詳しくは[設計書](../design/issue-1023-browser-startup-logs.md)、episode失敗時の扱いは[比較の描画準備の設計](../design/ci-preflight-ready-deadline.md)、ソースは`tools/reference_game_2048_launcher.py`です。 |
 | NetLog | Chromeが記録するネットワーク通信の詳細ログです。ローカル server 以外への通信も記録され得ます。 |
 | ローカル規則 | あらかじめ決めた計算や条件で操作を選ぶ方法。判断用の学習済みモデルは不要です。 |
 | 学習済みモデル | 学習によって作られた推論用データ。モデル名が設定欄にあるだけでは実行された証拠になりません。 |

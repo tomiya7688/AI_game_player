@@ -7,6 +7,13 @@
 - `tests/test_safety_default_monitor_restart.py`（12件）は実キー入力・実画面を使わず、poller注入の実スレッドとOS判定の代理で試験する。既定の監視と緊急停止は試験の前後に復元する。
 - 安全系の試験（test_safety*・test_fail_safe*・test_action_executor_state_dir・test_input_origin・test_run_control*、187件合格・1件skip）、ruff、bug_check、generate_docs（--checkを含む）を通した。
 - 実機のF12押下での挙動は未確認。[設計](design/issue-1209-monitor-restart.md)。
+## 2026-12-28 外部Artifactの版つきintake manifestと隔離・承認昇格を追加（Issue #271の最初の縦切り）
+
+- `artifact_intake.py`が、版1のintake manifest（型・出所・発行者・license・hash・size・状態）を検査する。状態は`received`→`scanning`→`approved`/`rejected`の3遷移だけを許し、期待する現在の状態が違う遷移は拒否する。
+- 受入は`quarantine/`へ、staging経由で原子的に確定する。宣言したhash・sizeと実測が違えば失敗し、stagingを後始末する。scannerの`no_findings`だけを`approved`にし、`manual_review`は人の承認が無いまま通さないため`rejected`にする。
+- `approved`の昇格は`approved/`へのrenameで行い、既存の移動先は上書きしない。runtimeの`resolve_approved`は`approved/`以外・未承認・link/junction・改ざんを拒否する。
+- 試験は`tests/test_artifact_intake.py`（25件）。symlinkのsource試験はWindowsの権限が無いためskipする。昇格と解決のdirectory試験はjunctionで実行する。
+- scanner結果からの自動承認、既存resolverへの配線、人の承認手順、プロセス間のlockは未実装。[設計](design/issue-271-intake-manifest.md)。
 ## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
 
 - `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
@@ -981,3 +988,7 @@ Key acceptance:
 ## 2026-12-28 Deferred Stop Policyの純粋な判定を追加（Issue #438）
 
 - 版つき`StopIntent`（5種のmode・期限・fallback・発信元）と、境界イベントを受けて停止すべきかを返す純粋な`deferred_stop_policy.decide_stop`を追加した。Emergency・致命的な安全停止は最優先で即時停止し、友達の発言と発信元不明はREJECTで停止しない。期限は等号を含めて超過すると、fallbackに従う（STOP_NOWは停止、ASK_USERは停止せず確認待ち、KEEP_WAITING_BOUNDEDは延長期限まで継続）。実行経路（GameSessionController・run_control）へは接続していない。cancel/replace、profile既定値、boundaryとOutcomeの解決、配線、ASK_USERの確認UIは残件。[設計](design/issue-438-deferred-stop.md)
+
+## 2026-12-28 比較の描画準備で起動scriptの配信を確認する
+
+- `application.js`が要求されず起動しないページを、描画準備がreadyと判定していた。固定10本のscriptがHTTP 200で完了するまで`scripts_unserved`とする。失敗episodeでもブラウザのstderrとNetLogを残す。期限と合格条件は変えていない。ブラウザが要求を落とした理由は未確定。[設計](design/ci-preflight-ready-deadline.md)。

@@ -81,6 +81,7 @@
 | [`doc/contributor/documentation_update_guide.md`](../doc/contributor/documentation_update_guide.md) | 日本語の設計図と説明書を更新するとき | この手順は、ゲームの実装が変わったときに「分かりやすい図は古い実装を説明している」という問題を防ぐためのものです。 | - | - |
 | [`doc/contributor/implementation_readiness.md`](../doc/contributor/implementation_readiness.md) | 実装準備（Implementation Packet）の記入と移行 | DESIGN_NEEDED のIssueは実装キューに入れません（自動除外は 143 と 576）。 | - | - |
 | [`doc/contributor/subsystem_ownership_map.md`](../doc/contributor/subsystem_ownership_map.md) | Contributor向けサブシステム責務とレビュー先 | このページは、Kadoka AI Game Playerへコード・テスト・文書を提供するContributor（貢献者）が、変更する場所、守る境界、相談するレビュー先を選ぶための地図です。 | - | - |
+| [`doc/design/ci-preflight-ready-deadline.md`](../doc/design/ci-preflight-ready-deadline.md) | 比較の描画準備は、起動scriptの配信まで確かめる | job logとartifact windows-planning-comparison-481で確認しました。 | - | - |
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/fix-safety-test-isolation.md`](../doc/design/fix-safety-test-isolation.md) | 安全系試験の順序依存（emergency stop monitor failed）の修正 | PR 1205 の本文にある次のコマンドを、リポジトリ直下で PYTHONPATH=src;.;tests、PYTHONUTF8=1 を付けて実行すると、test_safety_vocabulary… | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
@@ -117,6 +118,7 @@
 | [`doc/design/issue-238-transport-security.md`](../doc/design/issue-238-transport-security.md) | Issue 238 Provider APIのtransport security（session認証・redaction・HTTPS検査） | localhostのHTTPだけでは、同じPCの別processが推論サービスを呼べます。 | #174。関連: #123、#175、#806。 | 2026-12-28 |
 | [`doc/design/issue-266-runtime-invariant.md`](../doc/design/issue-266-runtime-invariant.md) | 設計: Runtime不変条件のProperty-based試験（Issue 266） | 順序依存の不具合は単一fixtureでは見つけにくい。 | - | - |
 | [`doc/design/issue-267-dependency-audit.md`](../doc/design/issue-267-dependency-audit.md) | Issue 267 設計: Dependency Audit / SBOM（最初のスライス: 依存インベントリ） | 多言語・runtime・model の依存が増えると手作業の追跡では漏れが出る。 | - | - |
+| [`doc/design/issue-271-intake-manifest.md`](../doc/design/issue-271-intake-manifest.md) | Issue 271 設計：External Artifact Intake Manifest / Quarantine（最初の縦切り） | 外部から来たModel・MOD・Plugin・Replayを、検査前に通常の保存先から参照されない隔離領域へ受け入れます。 | #119 | - |
 | [`doc/design/issue-272-artifact-scanner.md`](../doc/design/issue-272-artifact-scanner.md) | Issue 272 設計：External Artifact Scanner（最初の縦切り） | 外部から来たModel・MOD・Plugin・Replayを静的に検査し、版つきのscan reportを返します。 | #119 | - |
 | [`doc/design/issue-380-native-preprocess.md`](../doc/design/issue-380-native-preprocess.md) | Issue 380 Native Frame Preprocess Runtime Selection（通常Sessionでのbackend選択とfallback） | 通常のObservation生成経路（LiveObservationService）が、FAST_CVのNative前処理を選べるようにします。 | #380 | 2026-12-25 |
 | [`doc/design/issue-381-legacy-loop.md`](../doc/design/issue-381-legacy-loop.md) | Issue 381 旧Tk loop互換経路の削除と実行状態機械の一本化 | Issueが挙げた旧loopの3メソッドは、32（コミット6b3d4d7）で削除済みでした。 | #381 | 2026-12-25 |

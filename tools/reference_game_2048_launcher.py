@@ -744,6 +744,50 @@ class BrowserWindowSession:
             handle.close()
 
     # {
+    #   "責務": {"_copy_log_files": "一時profileのstderrとNetLogを、上限つきで指定フォルダへ複製する"},
+    #   "処理": ["stderrの書込みを反映する", "stderrは末尾256KiB、netlogは先頭8MiBを複製する", "1ファイルの失敗は警告ログだけ残し、もう一方を続ける"],
+    #   "引数": {"directory": "複製先の既存フォルダ"},
+    #   "戻り値": {"logs": "複製できたファイル名ごとの結果"}
+    # }
+    def _copy_log_files(self, directory: Path) -> dict[str, dict]:
+        profile_directory = Path(self._profile.name)
+        logs: dict[str, dict] = {}
+        for name, limit, keep_tail in (
+            (BROWSER_STDERR_FILE_NAME, BROWSER_STDERR_TAIL_BYTES, True),
+            (NETLOG_FILE_NAME, NETLOG_HEAD_BYTES, False),
+        ):
+            if name == BROWSER_STDERR_FILE_NAME and self._stderr_handle is not None:
+                try:
+                    # 複製前にstderrの書込みを反映する。失敗しても複製は続ける。
+                    self._stderr_handle.flush()
+                except Exception as flush_error:
+                    _LOGGER.warning(
+                        "startup browser stderr flush failed: %s",
+                        type(flush_error).__name__,
+                    )
+            try:
+                logs[name] = _copy_limited_file(
+                    profile_directory / name, directory / name, limit, keep_tail
+                )
+            except Exception as copy_error:
+                # 1ファイルの失敗で、もう一方の診断は止めない。
+                _LOGGER.warning(
+                    "startup browser log copy failed: %s", type(copy_error).__name__
+                )
+        return logs
+
+    # {
+    #   "責務": {"copy_failure_logs": "起動後の失敗episodeで、profile削除前にブラウザlogを残す"},
+    #   "処理": ["診断が無効かprofileが無ければ何もしない", "_copy_log_filesで複製する"],
+    #   "引数": {"directory": "episodeの出力フォルダ"},
+    #   "戻り値": {"logs": "複製結果。対象が無ければ空のdict"}
+    # }
+    def copy_failure_logs(self, directory: Path) -> dict[str, dict]:
+        if not self.post_failure_render_diagnostics or self._profile is None:
+            return {}
+        return self._copy_log_files(directory)
+
+    # {
     #   "責務": {"_copy_browser_logs": "起動失敗時の診断ログを証跡フォルダへ複製し、manifestへ記録する"},
     #   "処理": ["stderrの書込みを反映する", "stderrは末尾256KiB、netlogは先頭8MiBを複製する", "切り詰め情報をmanifestへ書く", "失敗は警告ログだけ残し、元の起動例外を置き換えない"],
     #   "引数": {"manifest": "save()が返した証跡のmanifest.json"},
@@ -753,34 +797,7 @@ class BrowserWindowSession:
         try:
             if self._profile is None:
                 return
-            profile_directory = Path(self._profile.name)
-            logs: dict[str, dict] = {}
-            for name, limit, keep_tail in (
-                (BROWSER_STDERR_FILE_NAME, BROWSER_STDERR_TAIL_BYTES, True),
-                (NETLOG_FILE_NAME, NETLOG_HEAD_BYTES, False),
-            ):
-                if name == BROWSER_STDERR_FILE_NAME and self._stderr_handle is not None:
-                    try:
-                        # 複製前にstderrの書込みを反映する。失敗しても複製は続ける。
-                        self._stderr_handle.flush()
-                    except Exception as flush_error:
-                        _LOGGER.warning(
-                            "startup browser stderr flush failed: %s",
-                            type(flush_error).__name__,
-                        )
-                try:
-                    logs[name] = _copy_limited_file(
-                        profile_directory / name,
-                        manifest.parent / name,
-                        limit,
-                        keep_tail,
-                    )
-                except Exception as copy_error:
-                    # 1ファイルの失敗で、もう一方の診断は止めない。
-                    _LOGGER.warning(
-                        "startup browser log copy failed: %s",
-                        type(copy_error).__name__,
-                    )
+            logs = self._copy_log_files(manifest.parent)
             if logs:
                 _publish_browser_logs(manifest, logs)
         except Exception as error:
@@ -1031,6 +1048,17 @@ class ReferenceGame2048Launcher:
                     ),
                 }
         return result
+
+    # {
+    #   "責務": {"copy_failure_browser_logs": "所有ブラウザの診断logをepisodeフォルダへ複製する"},
+    #   "処理": ["ブラウザが無ければ空を返す", "sessionのcopy_failure_logsへ渡す"],
+    #   "引数": {"directory": "episodeの出力フォルダ"},
+    #   "戻り値": {"logs": "複製結果"}
+    # }
+    def copy_failure_browser_logs(self, directory: Path) -> dict[str, dict]:
+        if self.browser is None:
+            return {}
+        return self.browser.copy_failure_logs(directory)
 
     def wait_until_closed(self) -> int:
         if self.browser is None:
