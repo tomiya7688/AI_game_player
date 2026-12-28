@@ -30,7 +30,7 @@ job logとartifact `windows-planning-comparison-481`で確認しました。
 
 同じjobのbaselineとplannerは成功しました。
 
-#791の相関分類は`evidence_incomplete`（不足は`time_order`と`frame_result`）でした。
+起動相関（#791）の分類は`evidence_incomplete`（不足は`time_order`と`frame_result`）でした。
 `_failure_frame_probe`は`_recognition_failure`の中でしか設定されません。比較の期限切れはそこを通りません。
 serverの証拠だけなら、分類2の`request_not_observed_by_server`の条件に合います。
 
