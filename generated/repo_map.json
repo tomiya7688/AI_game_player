@@ -229006,7 +229006,7 @@
       "module": "tests.test_compare_2048_startup_scripts",
       "path": "tests/test_compare_2048_startup_scripts.py",
       "source_location": {
-        "end_line": 111,
+        "end_line": 125,
         "start_line": 1
       },
       "symbols": [
@@ -229067,7 +229067,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 107,
+            "end_line": 121,
             "start_line": 51
           }
         },
@@ -229122,6 +229122,29 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_malformed_entry_is_unserved",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StartupScriptTests.test_malformed_entry_is_unserved",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 89,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_failure_diagnostics_keep_browser_logs",
           "parameters": [
             {
@@ -229136,8 +229159,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 107,
-            "start_line": 83
+            "end_line": 121,
+            "start_line": 97
           }
         }
       ]
@@ -460470,7 +460493,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 223,
+          "line": 235,
           "local_dependencies": [
             "tools",
             "tools.planning_window_snapshot"
@@ -460487,7 +460510,7 @@
       "module": "tools.comparison_page_readiness",
       "path": "tools/comparison_page_readiness.py",
       "source_location": {
-        "end_line": 260,
+        "end_line": 272,
         "start_line": 1
       },
       "symbols": [
@@ -460568,8 +460591,31 @@
           "signature": "(launcher, result)",
           "source_location": {
             "column": 0,
-            "end_line": 115,
+            "end_line": 127,
             "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "served",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entry"
+            }
+          ],
+          "qualified_name": "require_startup_scripts.served",
+          "return_annotation": null,
+          "signature": "(entry)",
+          "source_location": {
+            "column": 4,
+            "end_line": 117,
+            "start_line": 109
           }
         },
         {
@@ -460591,8 +460637,8 @@
           "signature": "(episode)",
           "source_location": {
             "column": 0,
-            "end_line": 129,
-            "start_line": 124
+            "end_line": 141,
+            "start_line": 136
           }
         },
         {
@@ -460638,8 +460684,8 @@
           "signature": "(probe, deadline_monotonic, *, clock = …, sleep = …, poll_seconds = …)",
           "source_location": {
             "column": 0,
-            "end_line": 204,
-            "start_line": 151
+            "end_line": 216,
+            "start_line": 163
           }
         },
         {
@@ -460667,8 +460713,8 @@
           "signature": "(launcher, *, window_snapshot = …)",
           "source_location": {
             "column": 0,
-            "end_line": 243,
-            "start_line": 213
+            "end_line": 255,
+            "start_line": 225
           }
         },
         {
@@ -460683,8 +460729,8 @@
           "signature": "()",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 220
+            "end_line": 238,
+            "start_line": 232
           }
         },
         {
@@ -460706,8 +460752,8 @@
           "signature": "(episode)",
           "source_location": {
             "column": 0,
-            "end_line": 260,
-            "start_line": 252
+            "end_line": 272,
+            "start_line": 264
           }
         }
       ]
