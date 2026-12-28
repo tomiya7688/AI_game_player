@@ -43,7 +43,7 @@ class ModelCallView:
 
 # {
 #   "責務": "Journalを変更せずに直近のモデル呼び出しを読む。",
-#   "処理": ["読取り専用で開く", "新しい順にevent種別で絞る", "開始と終了を呼び出しIDで束ねて古い順に返す"],
+#   "処理": ["読取り専用で開く", "開始sequenceの新しい順に呼び出しIDを選ぶ", "開始と終了を束ねて開始順の古い順に返す"],
 #   "引数": {"path": "Session Journalのファイル", "limit": "呼び出し件数。1から200"},
 #   "戻り値": {"list[ModelCallView]": "直近の呼び出し"},
 #   "エラー": {"ValueError": "件数かrecordが不正", "sqlite3.Error": "開けない・読めない"}
@@ -53,14 +53,26 @@ def read_model_calls(path: Path, *, limit: int = DEFAULT_LIMIT) -> list[ModelCal
         raise ValueError(f"limit must be between 1 and {MAX_LIMIT}")
     uri = Path(path).resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as connection:
+        # 呼び出し順は開始（最初のevent）のsequenceで決め、件数で変わらないようにする
+        ids = [
+            row[0]
+            for row in connection.execute(
+                "SELECT json_extract(envelope_json, '$.correlation_id') AS call "
+                "FROM events "
+                "WHERE json_extract(envelope_json, '$.event_type') IN (?, ?) "
+                "GROUP BY call ORDER BY MIN(sequence) DESC LIMIT ?",
+                (STARTED_EVENT, FINISHED_EVENT, limit),
+            )
+        ]
         rows = connection.execute(
             "SELECT envelope_json FROM events "
             "WHERE json_extract(envelope_json, '$.event_type') IN (?, ?) "
-            "ORDER BY sequence DESC LIMIT ?",
-            (STARTED_EVENT, FINISHED_EVENT, limit * 2),
+            "AND json_extract(envelope_json, '$.correlation_id') "
+            f"IN ({','.join('?' * len(ids))}) ORDER BY sequence",
+            (STARTED_EVENT, FINISHED_EVENT, *ids),
         ).fetchall()
     calls: dict[str, ModelCallView] = {}
-    for (encoded,) in reversed(rows):
+    for (encoded,) in rows:
         event = EventEnvelope.from_dict(json.loads(encoded))
         request_id = str(event.correlation_id)
         finished = event.event_type == FINISHED_EVENT
@@ -71,16 +83,17 @@ def read_model_calls(path: Path, *, limit: int = DEFAULT_LIMIT) -> list[ModelCal
             str(event.status) if finished else "unfinished",
             event.payload,
         )
-    return list(calls.values())[-limit:]
+    return list(calls.values())
 
 
 # {
 #   "責務": "1つの事実を日本語の短い表記にする。",
 #   "処理": ["状態の名前に値か理由を添える"],
-#   "引数": {"fact": "state・value・reasonを持つ辞書。無ければNone"},
+#   "引数": {"value": "state・value・reasonを持つ辞書。無ければNone"},
 #   "戻り値": {"str": "表示文字列"}
 # }
-def _fact_text(fact: Mapping[str, Any] | None) -> str:
+def _fact_text(value: object) -> str:
+    fact = _mapping(value)
     if not fact:
         return "未確認（記録なし）"
     label = _STATE_LABELS.get(str(fact.get("state")), "未確認")
@@ -92,6 +105,20 @@ def _fact_text(fact: Mapping[str, Any] | None) -> str:
 
 
 # {
+#   "責務": "値が辞書か欠落であることを確かめる。",
+#   "処理": ["欠落は空の辞書にする", "辞書でなければ失敗にする"],
+#   "引数": {"value": "payloadの値"},
+#   "戻り値": {"Mapping": "辞書"}
+# }
+def _mapping(value: object) -> Mapping[str, Any]:
+    if value is None:
+        return {}
+    if not isinstance(value, Mapping):
+        raise ValueError("invalid model call payload")
+    return value
+
+
+# {
 #   "責務": "呼び出し1件を複数行の表示にする。",
 #   "処理": ["5つの事実、送信範囲、代替、所要時間を並べる"],
 #   "引数": {"view": "呼び出し"},
@@ -99,13 +126,22 @@ def _fact_text(fact: Mapping[str, Any] | None) -> str:
 # }
 def format_model_call(view: ModelCallView) -> str:
     payload = view.payload
-    configured = payload.get("configured") or {}
-    actual = payload.get("actual") or {}
-    fallback = payload.get("fallback") or {}
+    configured = _mapping(payload.get("configured"))
+    actual = _mapping(payload.get("actual"))
+    fallback = _mapping(payload.get("fallback"))
+    items = fallback.get("reasons") or ()
+    if not isinstance(items, (list, tuple)):
+        raise ValueError("invalid model call payload")
     reasons = ", ".join(
         f"{item.get('manifest_id')}: {item.get('reason')}"
-        for item in fallback.get("reasons", ())
+        for item in map(_mapping, items)
     )
+    model = _mapping(configured.get("model"))
+    actual_model = actual.get("model")
+    version = actual.get("model_version")
+    # 終了記録がなくても、モデルを使わない分類は確定している
+    if not actual and model.get("state") == "not_applicable":
+        actual_model = version = model
     used = {True: "あり", False: "なし"}.get(fallback.get("used"), "未確認")
     return "\n".join(
         (
@@ -113,14 +149,13 @@ def format_model_call(view: ModelCallView) -> str:
             f"request={view.request_id} session={view.session_id} "
             f"snapshot={view.snapshot_id}",
             f"  対応可能: {_fact_text(payload.get('supported'))}",
-            f"  設定済み: provider={configured.get('provider')} "
-            f"model={_fact_text(configured.get('model'))}",
+            f"  設定済み: 設定名={configured.get('requested_provider') or '未確認'} "
+            f"実装={configured.get('provider')} model={_fact_text(model)}",
             f"  今回選択: {_fact_text(payload.get('selected'))}",
             f"  読込み確認: {_fact_text(payload.get('load_confirmed'))}",
             f"  実際の呼び出し: {_fact_text(actual.get('call'))} "
-            f"model={_fact_text(actual.get('model'))} "
-            f"版={_fact_text(actual.get('model_version'))}",
-            f"  送信: {payload.get('destination')} / {payload.get('input_format')} / "
+            f"model={_fact_text(actual_model)} 版={_fact_text(version)}",
+            f"  送信（設定上の範囲）: {payload.get('destination')} / {payload.get('input_format')} / "
             f"{payload.get('sent_scope')}",
             f"  代替: {used} {reasons}".rstrip(),
             f"  所要ms: {payload.get('duration_ms', '未確認')} "
@@ -142,13 +177,14 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         calls = read_model_calls(arguments.journal, limit=arguments.limit)
-    except (OSError, sqlite3.Error, ValueError) as error:
+        texts = [format_model_call(view) for view in calls]
+    except (OSError, sqlite3.Error, TypeError, ValueError) as error:
         print(f"記録を読めません: {type(error).__name__}", file=sys.stderr)
         return 1
-    if not calls:
+    if not texts:
         print("モデル呼び出しの記録はありません")
-    for view in calls:
-        print(format_model_call(view))
+    for text in texts:
+        print(text)
     return 0
 
 

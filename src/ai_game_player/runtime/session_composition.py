@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import logging
 import os
 import threading
 import time
@@ -83,6 +84,9 @@ MIGRATION_LOCK_RETRY_INTERVAL_SECONDS = 0.05
 MIGRATION_LOCK_TIMEOUT_SECONDS = 30.0
 
 
+_LOGGER = logging.getLogger(__name__)
+
+
 # {
 #   責務: [_legacy_migration_lock: 複数プロセスによる同時legacy移行をOS file lockで直列化する]
 #   処理: [Windows byte-range lockの競合を有限時間だけ再試行し、期限後はerrorを返す。他OSはfcntl flockで待つ]
@@ -156,14 +160,18 @@ def _attach_model_call_selection(
     facts = selection_facts(
         resolution.requested,
         resolution.manifest_id,
+        catalog.manifest_id(resolution.requested),
         catalog.capabilities(resolution.manifest_id),
         resolution.degraded,
         resolution.reasons,
     )
     try:
         provider.model_call_selection = facts
-    except AttributeError:
-        return
+    except Exception as error:
+        # 記録用の属性はSession開始の必須条件にしない。型名だけを残して未確認で続ける
+        _LOGGER.warning(
+            "model call selection was not attached error=%s", type(error).__name__
+        )
 
 
 # {

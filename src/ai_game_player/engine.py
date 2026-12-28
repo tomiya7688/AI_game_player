@@ -181,16 +181,24 @@ class GamePlayerEngine:
                     allowed_snapshot,
                 )
             uses_context_api = self._uses_context_api()
+
+            # {
+            #   責務: [invoke_provider: 開始記録の書込み後にRun世代を確かめ直してからProviderを呼ぶ]
+            #   処理: [Journalへ記録した場合は停止guardを再実行し、context APIか従来APIを呼ぶ]
+            #   引数: []
+            #   戻り値: [Providerの未検証の回答]
+            # }
+            def invoke_provider() -> ActionDecision:
+                if before_provider is not None and self.event_journal is not None:
+                    before_provider()
+                if uses_context_api:
+                    return self.provider.choose_context(context, personality)
+                return self.provider.choose(allowed, observation, purpose, personality)
+
             raw_decision = record_model_call(
                 self.event_journal,
                 self.provider,
-                (lambda: self.provider.choose_context(context, personality))
-                if uses_context_api
-                else (
-                    lambda: self.provider.choose(
-                        allowed, observation, purpose, personality
-                    )
-                ),
+                invoke_provider,
                 snapshot_id=context.snapshot_id,
             )
             if not uses_context_api:

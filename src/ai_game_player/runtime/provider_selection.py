@@ -120,6 +120,15 @@ class DecisionProviderCatalog:
         self._entries[item.name] = item
 
     # {
+    #   "責務": "登録名のManifest IDを返す（#627の記録用）。",
+    #   "処理": ["登録を確認してIDを返す"],
+    #   "引数": {"name": "登録名"},
+    #   "戻り値": {"str": "Manifest ID"}
+    # }
+    def manifest_id(self, name: str) -> str:
+        return self._entry(name).manifest.manifest_id
+
+    # {
     #   "責務": "登録Manifestが宣言する能力を返す（#627の記録用）。",
     #   "処理": ["Manifest IDが一致する登録を探す"],
     #   "引数": {"manifest_id": "Manifest ID"},

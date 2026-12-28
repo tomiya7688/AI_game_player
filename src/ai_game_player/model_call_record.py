@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
@@ -24,6 +25,19 @@ RECORD_SCHEMA_VERSION = 1
 # 記録する文字列の上限（文字数）と、代替理由の件数の上限。
 MAX_VALUE_LENGTH = 128
 MAX_FALLBACK_REASONS = 8
+# 保存を許す代替理由の分類。理由の本文は例外の文言を含み得るため、これ以外は "other" にする。
+_REASON_CODES = (
+    ("capability missing", "capability_missing"),
+    ("remote fallback is not permitted", "remote_fallback_not_permitted"),
+    ("provider factory is not registered", "factory_not_registered"),
+    ("missing required dependencies", "missing_required_dependencies"),
+    ("initialization failed", "initialization_failed"),
+    ("cleanup after initialization failure", "cleanup_failed"),
+    ("optional dependencies unavailable", "optional_dependencies_unavailable"),
+    ("optional dependency availability is unknown", "optional_dependencies_unknown"),
+)
+# サービスが申告するモデル名として保存を許す形式（URLや本文らしい値は保存しない）。
+_MODEL_IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]*")
 
 _LOGGER = logging.getLogger(__name__)
 _Result = TypeVar("_Result")
@@ -63,7 +77,7 @@ class Fact:
 
 # {
 #   "責務": {"SelectionFacts": "Session構成でProviderを解決した時点の事実を保持する。"},
-#   "フィールド": {"requested": "設定で要求したProvider名", "manifest_id": "選んだManifest ID", "capabilities": "Manifestが宣言する能力", "degraded": "代替や機能低下の有無", "reasons": "使わなかった候補のIDと理由の分類"}
+#   "フィールド": {"requested": "設定で要求したProvider名", "manifest_id": "選んだManifest ID", "capabilities": "Manifestが宣言する能力", "degraded": "代替や機能低下の有無", "fallback_used": "要求と違うManifestへ切り替えたか", "reasons": "使わなかった候補のIDと理由の分類コード"}
 # }
 @dataclass(frozen=True)
 class SelectionFacts:
@@ -71,6 +85,7 @@ class SelectionFacts:
     manifest_id: str
     capabilities: tuple[str, ...]
     degraded: bool
+    fallback_used: bool
     reasons: tuple[tuple[str, str], ...]
 
 
@@ -86,14 +101,29 @@ def _bounded(value: object) -> str:
 
 
 # {
-#   "責務": "解決結果から選択の事実を作る。理由の本文は例外の文言を含み得るため分類だけを残す。",
-#   "処理": ["理由の最初の区切りより前を分類にする", "件数を上限で切る"],
-#   "引数": {"requested": "要求した名前", "manifest_id": "選んだID", "capabilities": "宣言された能力", "degraded": "代替の有無", "reasons": "manifest_idとreasonを持つ失敗の列"},
+#   "責務": "代替理由を許可した分類コードにする。未知の文言は保存しない。",
+#   "処理": ["許可した文言との一致、または区切り付きの先頭一致を調べる", "無ければotherにする"],
+#   "引数": {"reason": "解決時の理由の本文"},
+#   "戻り値": {"str": "分類コード"}
+# }
+def _reason_code(reason: object) -> str:
+    text = str(reason)
+    for prefix, code in _REASON_CODES:
+        if text == prefix or text.startswith((f"{prefix}:", f"{prefix} (")):
+            return code
+    return "other"
+
+
+# {
+#   "責務": "解決結果から選択の事実を作る。",
+#   "処理": ["要求と選択のManifest IDが違う場合だけ代替使用にする", "理由は分類コードにし、件数を上限で切る"],
+#   "引数": {"requested": "要求した名前", "manifest_id": "選んだID", "requested_manifest_id": "要求した名前のManifest ID", "capabilities": "宣言された能力", "degraded": "代替や機能低下の有無", "reasons": "manifest_idとreasonを持つ失敗の列"},
 #   "戻り値": {"SelectionFacts": "選択の事実"}
 # }
 def selection_facts(
     requested: str,
     manifest_id: str,
+    requested_manifest_id: str,
     capabilities: object,
     degraded: bool,
     reasons: tuple[Any, ...],
@@ -103,14 +133,40 @@ def selection_facts(
         _bounded(manifest_id),
         tuple(sorted(_bounded(item) for item in capabilities)),  # type: ignore[attr-defined]
         bool(degraded),
+        manifest_id != requested_manifest_id,
         tuple(
-            (
-                _bounded(item.manifest_id),
-                _bounded(str(item.reason).split(":", 1)[0].split(" (", 1)[0]),
-            )
+            (_bounded(item.manifest_id), _reason_code(item.reason))
             for item in reasons[:MAX_FALLBACK_REASONS]
         ),
     )
+
+
+# {
+#   "責務": "観測用の処理を実行し、失敗を呼び出し本体へ伝えない。",
+#   "処理": ["例外は型名だけを警告logへ残し、代わりの値を返す"],
+#   "引数": {"action": "観測用の処理", "default": "失敗時の値"},
+#   "戻り値": {"object": "処理の戻り値か代わりの値"}
+# }
+def _observe(action: Callable[[], _Result], default: _Result) -> _Result:
+    try:
+        return action()
+    except Exception as error:
+        _LOGGER.warning("model call was not observed error=%s", type(error).__name__)
+        return default
+
+
+# {
+#   "責務": "Providerが公開する静的な識別を読む。",
+#   "処理": ["公開していないか読取りに失敗した場合は空にする"],
+#   "引数": {"provider": "Provider"},
+#   "戻り値": {"Mapping": "識別。無ければ空"}
+# }
+def _identity(provider: object) -> Mapping[str, Any]:
+    def read() -> Mapping[str, Any]:
+        describe = getattr(provider, "describe_model_call", None)
+        return dict(describe()) if callable(describe) else {}
+
+    return _observe(read, {})
 
 
 # {
@@ -143,8 +199,7 @@ def _is_timeout(error: BaseException) -> bool:
 # }
 def _static_facts(provider: object) -> dict[str, Any]:
     selection = getattr(provider, "model_call_selection", None)
-    describe = getattr(provider, "describe_model_call", None)
-    identity: Mapping[str, Any] = describe() if callable(describe) else {}
+    identity = _identity(provider)
     if isinstance(selection, SelectionFacts):
         supported = Fact(
             FactState.CONFIRMED.value,
@@ -155,7 +210,8 @@ def _static_facts(provider: object) -> dict[str, Any]:
         requested: str | None = selection.requested
         fallback = {
             "state": FactState.CONFIRMED.value,
-            "used": selection.degraded,
+            "used": selection.fallback_used,
+            "degraded": selection.degraded,
             "reasons": [
                 {"manifest_id": manifest_id, "reason": reason}
                 for manifest_id, reason in selection.reasons
@@ -169,6 +225,7 @@ def _static_facts(provider: object) -> dict[str, Any]:
         fallback = {
             "state": FactState.UNCONFIRMED.value,
             "used": None,
+            "degraded": None,
             "reasons": [],
         }
     if identity.get("uses_model") is False:
@@ -196,13 +253,14 @@ def _static_facts(provider: object) -> dict[str, Any]:
 
 # {
 #   "責務": "呼び出し後に分かる事実（読込み確認・実際の呼び出し）を作る。",
-#   "処理": ["読込みは確認手段がないため未確認にする", "Providerの呼び出し証拠がある場合だけ送出・応答・応答モデル名を確認にする"],
-#   "引数": {"provider": "呼び出したProvider", "completed": "呼び出しが値を返したか"},
+#   "処理": ["読込みは確認手段がないため未確認にする", "Providerの呼び出し証拠がある場合だけ応答と識別子形式の応答モデル名を確認にする"],
+#   "引数": {"provider": "呼び出したProvider", "completed": "呼び出しが値を返したか", "evidence_usable": "呼び出し前に証拠を消せたか"},
 #   "戻り値": {"dict": "payloadの部分辞書"}
 # }
-def _observed_facts(provider: object, completed: bool) -> dict[str, Any]:
-    describe = getattr(provider, "describe_model_call", None)
-    identity: Mapping[str, Any] = describe() if callable(describe) else {}
+def _observed_facts(
+    provider: object, completed: bool, evidence_usable: bool
+) -> dict[str, Any]:
+    identity = _identity(provider)
     if identity.get("uses_model") is False:
         not_applicable = asdict(
             Fact(FactState.NOT_APPLICABLE.value, reason="モデルを使わない")
@@ -216,13 +274,17 @@ def _observed_facts(provider: object, completed: bool) -> dict[str, Any]:
                         if completed
                         else FactState.UNCONFIRMED.value,
                         "in_process" if completed else None,
+                        None if completed else "呼び出しの完了を確認できない",
                     )
                 ),
                 "model": not_applicable,
                 "model_version": not_applicable,
             },
         }
-    evidence = getattr(provider, "last_call_evidence", None)
+    # 前回の証拠を消せなかった場合は、古い値を今回の事実にしない
+    evidence = (
+        getattr(provider, "last_call_evidence", None) if evidence_usable else None
+    )
     if not isinstance(evidence, Mapping):
         call = Fact(FactState.UNCONFIRMED.value, reason="Providerの呼び出し証拠がない")
         model = Fact(FactState.UNCONFIRMED.value, reason=call.reason)
@@ -232,17 +294,24 @@ def _observed_facts(provider: object, completed: bool) -> dict[str, Any]:
         else:
             call = Fact(
                 FactState.UNCONFIRMED.value,
-                reason="要求は送出したが応答を確認できない",
+                reason="要求の送出を試みたが応答を確認できない",
             )
         served = evidence.get("served_model")
-        model = (
-            Fact(FactState.CONFIRMED.value, _bounded(served), "サービス応答の申告")
-            if isinstance(served, str) and served
-            else Fact(
-                FactState.UNCONFIRMED.value,
-                reason="サービス応答にモデル名がない",
+        if not isinstance(served, str) or not served:
+            model = Fact(
+                FactState.UNCONFIRMED.value, reason="サービス応答にモデル名がない"
             )
-        )
+        elif (
+            len(served) <= MAX_VALUE_LENGTH
+            and "://" not in served
+            and _MODEL_IDENTIFIER.fullmatch(served)
+        ):
+            model = Fact(FactState.CONFIRMED.value, served, "サービス応答の申告")
+        else:
+            model = Fact(
+                FactState.UNCONFIRMED.value,
+                reason="応答のモデル名が識別子の形式でない",
+            )
     return {
         "load_confirmed": asdict(
             Fact(FactState.UNCONFIRMED.value, reason="読込み状態を取得していない")
@@ -307,11 +376,22 @@ def record_model_call(
         "schema": RECORD_SCHEMA_VERSION,
         "call_kind": kind.value,
         "request_id": request_id,
-        **_static_facts(provider),
+        **_observe(lambda: _static_facts(provider), {}),
     }
     _append(journal, STARTED_EVENT, request_id, "started", snapshot_id, payload)
-    if hasattr(provider, "last_call_evidence"):
-        setattr(provider, "last_call_evidence", None)
+
+    # {
+    #   "責務": "前回の呼び出し証拠を消す。",
+    #   "処理": ["属性を持つ場合だけNoneにする"],
+    #   "引数": [],
+    #   "戻り値": {"bool": "消せたか、属性を持たない場合はTrue"}
+    # }
+    def reset_evidence() -> bool:
+        if hasattr(provider, "last_call_evidence"):
+            setattr(provider, "last_call_evidence", None)
+        return True
+
+    evidence_usable = _observe(reset_evidence, False)
     started_ns = time.monotonic_ns()
 
     # {
@@ -321,6 +401,10 @@ def record_model_call(
     #   "戻り値": []
     # }
     def finish(status: str, error: BaseException | None = None) -> None:
+        facts = _observe(
+            lambda: _observed_facts(provider, status == "completed", evidence_usable),
+            {},
+        )
         _append(
             journal,
             FINISHED_EVENT,
@@ -329,7 +413,7 @@ def record_model_call(
             snapshot_id,
             {
                 **payload,
-                **_observed_facts(provider, status == "completed"),
+                **facts,
                 "duration_ms": (time.monotonic_ns() - started_ns) // 1_000_000,
                 "error_type": type(error).__name__ if error is not None else None,
             },
