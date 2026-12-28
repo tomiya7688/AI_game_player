@@ -5,6 +5,13 @@
 - `python -m ai_game_player.model_call_view <session.sqlite3>`で読取り専用表示する。
 - 意味評価・GUI状態評価・OCRの接続、読込み確認とモデル版の取得、GUI画面、実モデルでの確認は未実施。[設計](design/issue-627-model-call-evidence.md)。
 
+## 2026-12-28 大きい資源をWorkerへ上限つきで渡す転送Adapterを追加（Issue #572の最初のスライス）
+
+- `remote_resource_transfer.RemoteResourceTransfer`が#448の資源をSHA256指定で渡し、Workerにある内容は送らない。既定は無効で、区分×宛先の同意（#226）が無ければWorkerを呼ばずに拒否する。
+- 1件の大きさ・60秒の送信量・制限時間・TTLの上限を持ち、hash不一致・通信失敗・期限超過では部分uploadを消す。解放と転送ごとの計測値に対応する。
+- 同意と資源の期限は各送信操作の前後で確かめる。Worker上の保持は資源の期限を超えないTTLにする。送信量の窓は最後の送信試行から数え、追跡が満杯で解放に失敗した場合は新しい転送を拒否する。
+- 試験はプロセス内のfake Workerだけ。実Worker・通信・認証（#238・#449）、encode、実行経路への配線は未実装。[設計](design/issue-572-remote-resource.md)、[検証記録](verification/issue-572-transfer-cost.md)。
+
 ## 2026-12-28 同じFrameを再captureせずに共有する不変のFrame参照を追加（Issue #571の最初のスライス）
 
 - `frame_ref_adapter.FrameRefAdapter`が`SharedFrameProducer`のFrameを#448の`ResourceRef`として貸し出す。本体は複写せず、leaseの数・TTL・件数と総量の上限を持つ。解放後・失効・内容の不一致は拒否する。

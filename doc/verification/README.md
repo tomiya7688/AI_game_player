@@ -5,6 +5,7 @@
 | 日付 | 対象 | 記録 |
 |---|---|---|
 | 2026-12-28 | Frame参照の複写量・登録と再利用の時間・追加RAM（#571、合成Frame） | [issue-571-frame-ref-cost.md](issue-571-frame-ref-cost.md) |
+| 2026-12-28 | fake Workerへの転送の時間・送信量・追加RAM（#572、合成画像） | [issue-572-transfer-cost.md](issue-572-transfer-cost.md) |
 | 2026-12-28 | InferenceTask v2とv1の変換、偽Providerの契約試験（#447、性能は未測定） | [issue-447-inference-v1-bridge.md](issue-447-inference-v1-bridge.md) |
 | 2026-12-27 | 2つの昇格Gateの鮮度・差し戻し・基準の下限の食い違い（#885） | [issue-885-gate-contract.md](issue-885-gate-contract.md) |
 | 2026-12-27 | 類似Experienceの圧縮（#799）の合成データでの削減量と処理時間 | [issue-799-experience-compaction.md](issue-799-experience-compaction.md) |

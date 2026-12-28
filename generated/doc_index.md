@@ -162,6 +162,7 @@
 | [`doc/design/issue-568-external-agent-registration.md`](../doc/design/issue-568-external-agent-registration.md) | Issue 568 External Agent の登録・Permission・Request契約 | どの項目にも、秘密の値を持たせません。 | - | - |
 | [`doc/design/issue-569-external-agent-runner.md`](../doc/design/issue-569-external-agent-runner.md) | Issue 569 External Agent CLI Runner（安全なCLI起動部品） | 秘密に当たる名前は、大文字小文字を区別せず、KEY・TOKEN・SECRET・PASSWORD・EMAIL・CREDENTIAL・ANTHROPIC_・OPENAI_ のどれかを含むものです。 | - | - |
 | [`doc/design/issue-571-shared-frame-ref.md`](../doc/design/issue-571-shared-frame-ref.md) | Issue 571 同一FrameのImmutable Frame Ref（最初のスライス） | 利用者の操作はありません。 | #448。関連: #571（本書）、#264（parity・性能）、#787（長時間の漏れ検証）。 | 2026-12-28 |
+| [`doc/design/issue-572-remote-resource.md`](../doc/design/issue-572-remote-resource.md) | Issue 572 Remote Resource Transfer Adapter（最初のスライス） | 利用者の操作はありません。 | #448。関連: #449（LAN上のWorker）、#571（Frame参照）。 | 2026-12-28 |
 | [`doc/design/issue-575-readiness-templates.md`](../doc/design/issue-575-readiness-templates.md) | Issue 575 実装者が設計選択を繰り返さないIssue FormとPR Templateを作る | 実装者が設計の未決事項を毎回の作業で決め直すと、実装の判断がぶれ、人間が説明できない変更が増えます。 | - | - |
 | [`doc/design/issue-584-pending-friend-message.md`](../doc/design/issue-584-pending-friend-message.md) | Issue 584 保留中の友達メッセージを次回のProvider呼び出しへ届ける | 友達が隣から話しかけた内容は、次の判断のときに Player が参照できる材料になります。 | - | - |
 | [`doc/design/issue-599-e2e-isolation.md`](../doc/design/issue-599-e2e-isolation.md) | Issue 599: WindowsサンプルE2Eの状態・ログ・対象ウィンドウを実行単位で分離する | 賢者ミスクが、観測した画面の対象を取り違えずに操作し、完了結果を正しく学べるようにします。 | - | - |
@@ -304,6 +305,7 @@
 | [`doc/verification/issue-555-wiring-cost.md`](../doc/verification/issue-555-wiring-cost.md) | OCR寄与の配線（555）の統合時間 | 画面1枚あたりのOCR結果が8件以下なら、統合の中央値は4ミリ秒以下です。 | - | - |
 | [`doc/verification/issue-557-input-origin.md`](../doc/verification/issue-557-input-origin.md) | 自己送信入力の印と起源分類の確認（557） | fakeでは、AIが送るF12とESCは自己入力、同じキーの物理入力は停止と分類されました。 | - | - |
 | [`doc/verification/issue-571-frame-ref-cost.md`](../doc/verification/issue-571-frame-ref-cost.md) | Issue 571 Frame参照の登録・再利用の測定記録 | - | - | - |
+| [`doc/verification/issue-572-transfer-cost.md`](../doc/verification/issue-572-transfer-cost.md) | Issue 572 fake Workerへの転送の測定記録 | - | - | - |
 | [`doc/verification/issue-584-pending-friend-message.md`](../doc/verification/issue-584-pending-friend-message.md) | 保留中の友達メッセージの配達規則の決定論的試験（584） | - | - | - |
 | [`doc/verification/issue-797-audit-vision-ocr.md`](../doc/verification/issue-797-audit-vision-ocr.md) | Close済みのVision・OCR・Evaluation手法の受入条件と実行経路の監査（797） | 部品と単体試験は、対象の10 Issueすべてにあります。 | - | - |
 | [`doc/verification/issue-798-audit-runtime-safety.md`](../doc/verification/issue-798-audit-runtime-safety.md) | Close済みのRuntime・Safety・Journal手法の受入条件と実行経路の監査（798） | 停止、入力ガード、Fail-safe、Session、Journalの主な部品は、GUIの通常経路から呼ばれています。 | - | - |
