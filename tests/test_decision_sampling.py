@@ -69,7 +69,17 @@ class Controls:
         return self.epoch
 
 
+# {
+#   "責務": "決定論的なサンプリング試験を、同じ画面・候補・時計の初期状態で実行する",
+#   "フィールド": {"verifier": "実DecisionVerifier", "observation": "試験用の画面", "start": "許可候補の開始操作", "quit": "拒否確認用の候補", "context": "判断文脈", "clock": "手動の時計", "controls": "取消し信号とepoch"}
+# }
 class DecisionSamplingTest(unittest.TestCase):
+    # {
+    #   "責務": "各試験の前に共通の入力を作り直し、試験同士の状態を混ぜない",
+    #   "処理": ["実Verifierと画面・候補・判断文脈を作る", "時計と取消し制御を初期化する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
     def setUp(self):
         self.verifier = DecisionVerifier()
         self.observation = ScreenObservation(
@@ -85,6 +95,12 @@ class DecisionSamplingTest(unittest.TestCase):
         self.clock = FakeClock()
         self.controls = Controls()
 
+    # {
+    #   "責務": "同じsnapshotに結び付いた正常な判断出力を作り、必要な項目だけ差し替える",
+    #   "処理": ["既定の正常な項目を作る", "指定された項目で上書きする"],
+    #   "引数": {"overrides": "差し替える項目"},
+    #   "戻り値": {"decision": "ActionDecision"}
+    # }
     def decision(self, **overrides):
         fields = {
             "action_id": "start",
@@ -97,9 +113,21 @@ class DecisionSamplingTest(unittest.TestCase):
         fields.update(overrides)
         return ActionDecision(**fields)
 
+    # {
+    #   "責務": "試験用の上限値を作る",
+    #   "処理": ["既定の上限で SamplingLimits を作る"],
+    #   "引数": {"samples": "呼出し回数", "total": "経過時間の上限", "retained": "保持件数"},
+    #   "戻り値": {"limits": "上限値"}
+    # }
     def limits(self, samples=3, total=1000.0, retained=16):
         return SamplingLimits(samples, total, retained)
 
+    # {
+    #   "責務": "注入先を揃えたDecisionSamplerを作る",
+    #   "処理": ["共通の文脈・画面・時計・制御を渡す"],
+    #   "引数": {"provider": "判断元のcallable", "limits": "上限値", "verifier": "検査器"},
+    #   "戻り値": {"sampler": "DecisionSampler"}
+    # }
     def sampler(self, provider, *, limits=None, verifier=None):
         return DecisionSampler(
             context=self.context,

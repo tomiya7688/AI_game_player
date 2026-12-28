@@ -26,6 +26,12 @@ CANCEL_REASONS = frozenset({"stop", "rearm", "timeout"})
 #   "フィールド": {"verify": "判断元の出力を文脈・観測・許可候補と照合し、ReliabilityResultを返す"}
 # }
 class SampleVerifier(Protocol):
+    # {
+    #   "責務": "判断元の出力を現在の文脈・画面・許可候補と照合し、検査結果を返す",
+    #   "処理": ["DecisionVerifierと同じ引数で照合を委ねる"],
+    #   "引数": {"decision_output": "判断元の未検証の出力", "context": "判断文脈", "observation": "検査時点の画面", "evaluator_allowed_action_ids": "許可候補ID一覧"},
+    #   "戻り値": {"result": "総合状態と検査根拠を含むReliabilityResult"}
+    # }
     def verify(
         self,
         decision_output: object,
