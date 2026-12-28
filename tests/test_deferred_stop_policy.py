@@ -76,6 +76,10 @@ def _event(**overrides: object) -> policy.BoundaryEvent:
     return policy.BoundaryEvent(**values)  # type: ignore[arg-type]
 
 
+# {
+#   "責務": ["StopIntentConstructionTest: 停止指示の生成・検証・解析を試験する"],
+#   "フィールド": ["なし（unittest.TestCaseの試験メソッドを持つ）"]
+# }
 class StopIntentConstructionTest(unittest.TestCase):
     # {
     #   "責務": ["5種のmodeを生成でき、版が1であることを確かめる"],
@@ -166,6 +170,10 @@ class StopIntentConstructionTest(unittest.TestCase):
         self.assertIsNone(parsed.provenance.source)
 
 
+# {
+#   "責務": ["DecideStopTest: decide_stopの判定順・境界の成立・期限・Emergencyを試験する"],
+#   "フィールド": ["なし（unittest.TestCaseの試験メソッドを持つ）"]
+# }
 class DecideStopTest(unittest.TestCase):
     # {
     #   "責務": ["NOWが境界イベントなしの次のtickで停止することを確かめる"],
