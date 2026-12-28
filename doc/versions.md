@@ -6,6 +6,29 @@
 - 登録（#441）とコストの実測（#539）は未実装のため、`ModelCandidate`と`ModelCostObservation`を注入する。実機のp50・p95での検証、Cascadeへの配線、#585への接続は未実施。[設計](design/issue-559-reasoner-tier.md)。
 - 試験は注入した候補だけを使う（39件）。最上位のTierを超える要求は配置しない・少数標本のp95は使わない・不正な型はDecisionContractErrorで拒否する、をレビュー指摘として反映した。
 
+## 2026-12-28 停止した既定の緊急停止監視を再起動し、作り直せなければ緊急停止で止める（Issue #1209）
+
+- `ensure_default_emergency_monitor()`は、監視スレッドが生きていなければ作り直す。作り直しに失敗した時、または開始直後に止まった時は既定の緊急停止を立ててNoneを返す（fail-closed）。以前は死んだ監視を「監視あり」として返していた。
+- 既に立った緊急停止は再起動で解除しない。解除は従来どおり`rearm_default_emergency_stop()`だけが行う。
+- `EmergencyStopMonitor.is_running()`を追加した。
+- PRレビュー指摘に対応した。確認と設定を1ロックにし（`EmergencyStop.trigger_if_clear`）、監視を確保できない時は緊急停止の解除を拒否し、独自の緊急停止にも失敗を反映する（実行境界）。起動失敗後の再試行は許すが、停止は明示の解除まで残る。
+- `tests/test_safety_default_monitor_restart.py`（12件）は実キー入力・実画面を使わず、poller注入の実スレッドとOS判定の代理で試験する。既定の監視と緊急停止は試験の前後に復元する。
+- 安全系の試験（test_safety*・test_fail_safe*・test_action_executor_state_dir・test_input_origin・test_run_control*、187件合格・1件skip）、ruff、bug_check、generate_docs（--checkを含む）を通した。
+- 実機のF12押下での挙動は未確認。[設計](design/issue-1209-monitor-restart.md)。
+## 2026-12-28 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別を追加（Issue #561の最初の縦切り）
+
+- `hint_context.py`で、版・schema_version・envelope_id・世代（frame・snapshot・turn・action）・ttlを持つHint Contextと、17種の型付きHint項目を定義した。件数（32件）・テキスト長（2〜80文字、`screen_condition_model`と一致）・座標・confidenceの上限は拒否して切り詰めない。
+- `check_freshness`で形式版・版・発行前・期限切れ（期限時刻ちょうどを含む）・世代不一致を理由つきで判定する。時刻と世代は引数で受け取る。
+- `apply_hints`で、safety_blockedの候補を除外し、HARD（ROI・EXCLUDE、ホスト設定か決定論的規則の出所に限る）で除外し、残りをSOFTのスコアで順位づけする。SOFTは除外も復活もしない。友達の発言はHARDにもGoalにもできない。
+- 試験は`tests/test_hint_context.py`（37件）。実行経路（ActionCandidate・planner・run_control）には接続していない。StageEnvelope（#150）とGoalPlanSnapshot（#843）は参照IDだけで結び、配線・p50/p95・stop連携は残件。[設計](design/issue-561-hint-context.md)。
+
+## 2026-12-28 外部Artifactの版つきintake manifestと隔離・承認昇格を追加（Issue #271の最初の縦切り）
+
+- `artifact_intake.py`が、版1のintake manifest（型・出所・発行者・license・hash・size・状態）を検査する。状態は`received`→`scanning`→`approved`/`rejected`の3遷移だけを許し、期待する現在の状態が違う遷移は拒否する。
+- 受入は`quarantine/`へ、staging経由で原子的に確定する。宣言したhash・sizeと実測が違えば失敗し、stagingを後始末する。scannerの`no_findings`だけを`approved`にし、`manual_review`は人の承認が無いまま通さないため`rejected`にする。
+- `approved`の昇格は`approved/`へのrenameで行い、既存の移動先は上書きしない。runtimeの`resolve_approved`は`approved/`以外・未承認・link/junction・改ざんを拒否する。
+- 試験は`tests/test_artifact_intake.py`（25件）。symlinkのsource試験はWindowsの権限が無いためskipする。昇格と解決のdirectory試験はjunctionで実行する。
+- scanner結果からの自動承認、既存resolverへの配線、人の承認手順、プロセス間のlockは未実装。[設計](design/issue-271-intake-manifest.md)。
 ## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
 
 - `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
@@ -984,3 +1007,8 @@ Key acceptance:
 ## 2026-12-28 比較の描画準備で起動scriptの配信を確認する
 
 - `application.js`が要求されず起動しないページを、描画準備がreadyと判定していた。固定10本のscriptがHTTP 200で完了するまで`scripts_unserved`とする。失敗episodeでもブラウザのstderrとNetLogを残す。期限と合格条件は変えていない。ブラウザが要求を落とした理由は未確定。[設計](design/ci-preflight-ready-deadline.md)。
+## 2026-12-28 版つき資源封筒とlease寿命を追加（Issue #570の最初のスライス）
+
+- `resource_envelope.ResourceEnvelope`（schema_version 1）が、#448の`ResourceDescriptor`を版・lease_id・owner_idで包む。辞書の往復では未知の項目・null・版の不一致・bool版を拒否する。
+- `ResourceEnvelopeTable`が、件数上限（既定64・硬上限1024）、TTL上限（1時間）、壁時計と単調時計の期限（等号を含む）で封筒を管理する。解放後・失効後・改変・別の表の封筒を拒否し、owner単位の解放とcloseを持つ。
+- bytesは#448の`LocalHandleStore`に残し、#786の`ResourceLease`とは名前・責務を分けた。実行経路（#571・#572）への配線、resource・latencyの実測証拠、Method Fidelity Matrixは未実装。[設計](design/issue-570-resource-ref.md)

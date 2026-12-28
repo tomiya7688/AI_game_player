@@ -31,7 +31,10 @@ class ActionExecutorStateDirTest(unittest.TestCase):
     def _build(self, **kwargs):
         with (
             patch("ai_game_player.action_executor.FailSafeRuntime", _FakeRuntime),
-            patch("ai_game_player.action_executor.ensure_default_emergency_monitor"),
+            patch(
+                "ai_game_player.action_executor.ensure_default_emergency_monitor_for_input",
+                return_value=True,
+            ),
             patch("ai_game_player.action_executor.default_emergency_stop"),
         ):
             return ActionExecutor(
