@@ -264,10 +264,10 @@ class RuntimeEvaluationAdapter:
 
 
 # {
-#   責務: [_state_metric_axes: 検出済みの数値状態差分を版付き対応表で軸の根拠へ変換する]
-#   処理: [数値で有限な差だけを丸め、同じ軸は優先指標一件を採用し、向きが食い違う軸は出さない]
-#   引数: [details: state_deltaの詳細, confidence: 根拠の確信度と信頼度の積]
-#   戻り値: [list: 軸の根拠。意味不明・非数値・欠測の指標は含まない]
+#   "責務": "_state_metric_axes: 検出済みの数値状態差分を版付き対応表で軸の根拠へ変換する",
+#   "処理": "数値で有限な差だけを丸め、同じ軸は優先指標一件を採用し、向きが食い違う軸は出さない",
+#   "引数": "details: state_deltaの詳細, confidence: 根拠の確信度と信頼度の積",
+#   "戻り値": "list: 軸の根拠。意味不明・非数値・欠測の指標は含まない"
 # }
 def _state_metric_axes(
     details: dict[str, Any], confidence: float
@@ -298,10 +298,10 @@ def _state_metric_axes(
 
 
 # {
-#   責務: [_metric_delta: 一指標のbefore/afterから有限な非ゼロ差を取り出す]
-#   処理: [boolを含む非数値、欠測、floatへ変換できない巨大値を除外する]
-#   引数: [change: changed_fieldsの一項目]
-#   戻り値: [float | None: after - before。使えない時はNone]
+#   "責務": "_metric_delta: 一指標のbefore/afterから有限な非ゼロ差を取り出す",
+#   "処理": "boolを含む非数値、欠測、floatへ変換できない巨大値を除外する",
+#   "引数": "change: changed_fieldsの一項目",
+#   "戻り値": "float | None: after - before。使えない時はNone"
 # }
 def _metric_delta(change: object) -> float | None:
     if type(change) is not dict:

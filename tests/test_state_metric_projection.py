@@ -25,10 +25,10 @@ from tests.test_runtime_evaluation_adapter import (
 
 
 # {
-#   責務: [state_evidence: 数値状態の差分を持つ検出器の実根拠を作る]
-#   処理: [StateDeltaDetectorへbefore/afterの状態を渡す]
-#   引数: [before: 操作前の状態, after: 操作後の状態]
-#   戻り値: [OutcomeEvidence: state_deltaの根拠]
+#   "責務": "state_evidence: 数値状態の差分を持つ検出器の実根拠を作る",
+#   "処理": "StateDeltaDetectorへbefore/afterの状態を渡す",
+#   "引数": "before: 操作前の状態, after: 操作後の状態",
+#   "戻り値": "OutcomeEvidence: state_deltaの根拠"
 # }
 def state_evidence(before, after):
     observations = [
@@ -39,10 +39,10 @@ def state_evidence(before, after):
 
 
 # {
-#   責務: [project: 根拠を実行済みreceiptへ結び、次判断のprojectionを返す]
-#   処理: [同じadapterで元判断を束縛してから次判断を適用する]
-#   引数: [evidence: 操作結果の根拠の列, status: Outcomeの状態]
-#   戻り値: [dict: runtime-evaluation/v1の値]
+#   "責務": "project: 根拠を実行済みreceiptへ結び、次判断のprojectionを返す",
+#   "処理": "同じadapterで元判断を束縛してから次判断を適用する",
+#   "引数": "evidence: 操作結果の根拠の列, status: Outcomeの状態",
+#   "戻り値": "dict: runtime-evaluation/v1の値"
 # }
 def project(evidence, status="changed"):
     adapter = RuntimeEvaluationAdapter(scope=SCOPE)
@@ -55,15 +55,15 @@ def project(evidence, status="changed"):
 
 
 # {
-#   責務: [StateMetricProjectionTests: 指標から軸への投影と未確認の扱いを固定する]
-#   フィールド: []
+#   "責務": "StateMetricProjectionTests: 指標から軸への投影と未確認の扱いを固定する",
+#   "フィールド": []
 # }
 class StateMetricProjectionTests(unittest.TestCase):
     # {
-    #   責務: [axes_for: 状態差分一件の投影結果を検査して6軸を返す]
-    #   処理: [全体fallbackでないことも確認し、否定試験の空振りを防ぐ]
-    #   引数: [before: 操作前の状態, after: 操作後の状態]
-    #   戻り値: [dict: previous_actualの6軸]
+    #   "責務": "axes_for: 状態差分一件の投影結果を検査して6軸を返す",
+    #   "処理": "全体fallbackでないことも確認し、否定試験の空振りを防ぐ",
+    #   "引数": "before: 操作前の状態, after: 操作後の状態",
+    #   "戻り値": "dict: previous_actualの6軸"
     # }
     def axes_for(self, before, after):
         value = project([state_evidence(before, after)])
@@ -73,10 +73,10 @@ class StateMetricProjectionTests(unittest.TestCase):
         return axes
 
     # {
-    #   責務: [test_each_metric_reaches_its_axis: 対象の全指標が対応する軸へ届くことを確認する]
-    #   処理: [符号・出所・版・低い支持率を指標ごとに照合する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_each_metric_reaches_its_axis: 対象の全指標が対応する軸へ届くことを確認する",
+    #   "処理": "符号・出所・版・低い支持率を指標ごとに照合する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_each_metric_reaches_its_axis(self):
         for metric, axis, before, after, value in (
@@ -105,10 +105,10 @@ class StateMetricProjectionTests(unittest.TestCase):
                 self.assertFalse(axes["irreversible_loss"]["available"])
 
     # {
-    #   責務: [test_aliases_count_once_and_disagreement_stays_unknown: 二重計上と食い違いを確認する]
-    #   処理: [別名は優先側一件だけを採用し、逆向きの指標は軸を未確認にする]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_aliases_count_once_and_disagreement_stays_unknown: 二重計上と食い違いを確認する",
+    #   "処理": "別名は優先側一件だけを採用し、逆向きの指標は軸を未確認にする",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_aliases_count_once_and_disagreement_stays_unknown(self):
         axes = self.axes_for({"hp": 10, "health": 10}, {"hp": 9.5, "health": 9})
@@ -122,10 +122,10 @@ class StateMetricProjectionTests(unittest.TestCase):
                 self.assertFalse(self.axes_for(before, after)[axis]["available"])
 
     # {
-    #   責務: [test_unusable_values_stay_unknown: 意味不明・非数値・欠測・巨大値を推測しないことを確認する]
-    #   処理: [対象軸がゼロ支持の未確認のまま、ほかの評価が残ることを照合する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_unusable_values_stay_unknown: 意味不明・非数値・欠測・巨大値を推測しないことを確認する",
+    #   "処理": "対象軸がゼロ支持の未確認のまま、ほかの評価が残ることを照合する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_unusable_values_stay_unknown(self):
         for before, after in (
@@ -143,10 +143,10 @@ class StateMetricProjectionTests(unittest.TestCase):
                     self.assertEqual(axes[axis]["confidence"], 0)
 
     # {
-    #   責務: [test_huge_integer_only_drops_its_metric: 巨大整数で全体がfallbackしないことを確認する]
-    #   処理: [検出器を通さず根拠を直接作り、ほかの指標が残ることを照合する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_huge_integer_only_drops_its_metric: 巨大整数で全体がfallbackしないことを確認する",
+    #   "処理": "検出器を通さず根拠を直接作り、ほかの指標が残ることを照合する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_huge_integer_only_drops_its_metric(self):
         evidence = OutcomeEvidence(
@@ -172,10 +172,10 @@ class StateMetricProjectionTests(unittest.TestCase):
         )
 
     # {
-    #   責務: [test_terminal_wins_in_either_order: 終端根拠が状態指標より優先されることを確認する]
-    #   処理: [根拠の両方の並び順で同じ値になることを照合する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_terminal_wins_in_either_order: 終端根拠が状態指標より優先されることを確認する",
+    #   "処理": "根拠の両方の並び順で同じ値になることを照合する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_terminal_wins_in_either_order(self):
         state = state_evidence({"hp": 20, "score": 0}, {"hp": 100, "score": 1})
@@ -189,10 +189,10 @@ class StateMetricProjectionTests(unittest.TestCase):
                 self.assertEqual(axes[axis]["source_id"], "observed_terminal_pattern")
 
     # {
-    #   責務: [test_real_session_projects_hp_loss_only_as_previous_actual: 実Session経路でHP減少が届くことを確認する]
-    #   処理: [実行と観測を通し、次判断のactualと候補仮説の分離を照合する]
-    #   引数: []
-    #   戻り値: []
+    #   "責務": "test_real_session_projects_hp_loss_only_as_previous_actual: 実Session経路でHP減少が届くことを確認する",
+    #   "処理": "実行と観測を通し、次判断のactualと候補仮説の分離を照合する",
+    #   "引数": [],
+    #   "戻り値": []
     # }
     def test_real_session_projects_hp_loss_only_as_previous_actual(self):
         class Source:
