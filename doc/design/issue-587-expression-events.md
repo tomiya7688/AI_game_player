@@ -46,7 +46,7 @@ Parent: #429。関連: #587（本書）。
 | `snapshot_id` | str | 英数字・`_`・`-`、1〜64字 |
 | `turn` | int | 0以上1,000,000以下（bool不可） |
 | `action` | str | 識別子（小文字で始まり、小文字・数字・`_`、64字以下） |
-| `uncertainty` | float | 有限の0以上1以下（bool不可） |
+| `uncertainty` | int または float | 有限の数値で0以上1以下（bool不可）。保存時はfloatに変換 |
 | `goal` | str | 識別子 |
 | `expected_outcome` | str | 識別子 |
 | `provenance` | tuple[str, ...] | 識別子、8個以下 |

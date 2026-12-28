@@ -69,6 +69,29 @@ class ExpressionEventValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             expression_event_from_dict(data)
 
+    def test_non_mapping_input_raises_value_error(self) -> None:
+        for bad in (None, [], "expression-event/v1", 3):
+            with self.subTest(value=bad):
+                with self.assertRaises(ValueError):
+                    expression_event_from_dict(bad)  # type: ignore[arg-type]
+
+    def test_kind_of_wrong_type_raises_value_error(self) -> None:
+        for bad in (None, 1, [], {}, b"intent"):
+            with self.subTest(kind=bad):
+                data = _event().to_dict()
+                data["kind"] = bad
+                with self.assertRaises(ValueError):
+                    expression_event_from_dict(data)
+
+    def test_kind_accepts_string_value_and_enum_member(self) -> None:
+        data = _event().to_dict()
+        data["kind"] = "reaction"
+        self.assertEqual(expression_event_from_dict(data).kind, ExpressionKind.REACTION)
+        data["kind"] = ExpressionKind.HESITATION
+        self.assertEqual(
+            expression_event_from_dict(data).kind, ExpressionKind.HESITATION
+        )
+
     def test_unknown_schema_and_extra_fields_are_rejected(self) -> None:
         data = _event().to_dict()
         data["schema"] = "expression-event/v2"

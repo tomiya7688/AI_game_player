@@ -189,9 +189,11 @@ class ExpressionEvent:
 #   ],
 #   "引数": {"data": "to_dictの形式の辞書"},
 #   "戻り値": {"result": "検証済みのExpressionEvent"},
-#   "エラー": "版・項目・値が不正なら ValueError"
+#   "エラー": "Mappingでない・版・項目・値が不正なら ValueError"
 # }
 def expression_event_from_dict(data: Mapping[str, object]) -> ExpressionEvent:
+    if not isinstance(data, Mapping):
+        raise ValueError("expression event must be a mapping")
     expected_keys = {
         "schema",
         "kind",
@@ -209,7 +211,7 @@ def expression_event_from_dict(data: Mapping[str, object]) -> ExpressionEvent:
         raise ValueError("unsupported expression event schema")
     try:
         kind = ExpressionKind(data["kind"])
-    except ValueError as error:
+    except (TypeError, ValueError) as error:
         raise ValueError("unknown expression kind") from error
     provenance = data["provenance"]
     if not isinstance(provenance, list):
