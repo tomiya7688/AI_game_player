@@ -956,6 +956,36 @@ classDiagram
     }
     class _DecisionFields {
     }
+    Protocol <|-- SampleVerifier
+    class SampleVerifier {
+        +verify()
+    }
+    str <|-- SampleOutcome
+    Enum <|-- SampleOutcome
+    class SampleOutcome {
+    }
+    str <|-- StopReason
+    Enum <|-- StopReason
+    class StopReason {
+    }
+    class SamplingLimits {
+        +__post_init__()
+    }
+    class SampleRecord {
+    }
+    class SamplingResult {
+        +aggregation_input()
+        +to_dict()
+    }
+    class DecisionSampler {
+        +__init__()
+        +run()
+        +_discarded()
+        +_check_stop()
+        +_call_provider()
+        +_judge()
+        +_finish()
+    }
     class DecisionVerifier {
         +verify()
         +normalize_decision()
