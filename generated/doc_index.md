@@ -170,6 +170,7 @@
 | [`doc/design/issue-602-link-labels.md`](../doc/design/issue-602-link-labels.md) | Issue 602 角括弧を含むリンクラベルを相対リンク検査の対象にする | 公開ガイドのリンク切れを機械的に検出し、利用者が案内を辿って迷わないようにします。 | - | - |
 | [`doc/design/issue-627-model-call-evidence.md`](../doc/design/issue-627-model-call-evidence.md) | モデル選択と実際の呼び出しの記録（Issue 627） | 目的は、選んだモデルの設定と、実際に起きた呼び出しを分けて記録し、読み取れるようにすることです。 | - | - |
 | [`doc/design/issue-645-semantic-change.md`](../doc/design/issue-645-semantic-change.md) | Issue 645 意味付き Delta を決定論的 fallback で返す | 賢者ミスクが操作の後に「HPが15減った」「画面が開いた」と、根拠のある範囲だけで言えるようにします。 | - | - |
+| [`doc/design/issue-671-statedelta-axes.md`](../doc/design/issue-671-statedelta-axes.md) | Issue 671 StateDeltaの数値状態を6軸評価へ投影する | 検出器は9種類の数値状態をchanged_fieldsへ記録します。 | - | - |
 | [`doc/design/issue-681-packet-parser.md`](../doc/design/issue-681-packet-parser.md) | Issue 681 実装Packetの状態・依存・必要欄をpure parserで検証する | 中立。 | - | - |
 | [`doc/design/issue-682-ready-selection.md`](../doc/design/issue-682-ready-selection.md) | Issue 682 Ready検査を自動Issue選択と8k Context Packへ接続する | 中立。 | - | - |
 | [`doc/design/issue-683-outcome-snapshot.md`](../doc/design/issue-683-outcome-snapshot.md) | Issue 683 変更前後の観測参照・要素・coverageを不変Snapshotへ正規化する | 操作の前後を比べる時に、「どの画面を、いつ、どこまで見て比べたか」を型で固定します。 | - | - |

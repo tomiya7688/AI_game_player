@@ -1,3 +1,8 @@
+## 2026-12-28 StateDeltaのHP・score等を6軸のactual評価へ投影（Issue #671の最初のスライス）
+
+- `runtime_evaluation_adapter`が版付き対応表`state-metric-axis.1`で、`score`・`level`を`progress`、`hp`・`health`・`lives`を`survival`、`resource`・`currency`を`resources`へ投影する。従来の`progress`・`resources`以外は支持率を半分にする。
+- 非数値・欠測・巨大値・同じ軸で向きが食い違う指標は未確認のままにする。終端根拠は状態指標より優先する。`source_id`に指標名を残す。
+- ゲームごとの向き・単位の対応表、単位不一致の検出、実ゲームでの確認は未実装。[設計](design/issue-671-statedelta-axes.md)。
 ## 2026-12-28 版つきExternal App Profileと実機に触れないPreflightを追加（Issue #589の最初のスライス）
 
 - `external_app_profile.py`で、版1のProfile・Step・App/Window Identity・Selector・Permissionを不変の型として検証する。版が1以外、未知のキー、実行系のキー（`script`・`command`・`exec`など）、列挙外のStep種別、順序違反、timeoutの範囲外・NaN・無限大は拒否する。理由は固定コードで返す。
