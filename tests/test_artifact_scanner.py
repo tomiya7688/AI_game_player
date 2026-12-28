@@ -12,6 +12,7 @@ import unittest
 import zipfile
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
 from ai_game_player.artifact_scanner import (
     SCAN_REPORT_SCHEMA_VERSION,
@@ -311,6 +312,23 @@ class ArtifactScannerTests(unittest.TestCase):
         program[6] |= 1
         program[program.index(b"PK\x01\x02") + 8] |= 1
         self.assert_finding(self.scan(bytes(program)), "rejected", "executable")
+
+    # {
+    #   "責務": "展開量を抑えられない圧縮方式を、開かずに人の確認へ送ることを確認する",
+    #   "処理": ["ZipFile.openを失敗させた状態でbzip2とlzmaのentryを検査する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_unbounded_compression_is_not_opened(self) -> None:
+        for compression in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA):
+            payload = _zip(("a", b"x"), compression=compression)
+            with (
+                self.subTest(compression=compression),
+                mock.patch.object(zipfile.ZipFile, "open", side_effect=AssertionError),
+            ):
+                self.assert_finding(
+                    self.scan(payload), "manual_review", "unsupported_compression"
+                )
 
     # {
     #   "責務": "壊れた・隠しmemberを持つarchiveを拒否することを確認する",

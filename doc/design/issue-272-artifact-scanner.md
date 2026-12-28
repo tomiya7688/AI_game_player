@@ -62,13 +62,13 @@ flowchart LR
 | severity | code |
 |---|---|
 | deny | `artifact_unreadable`, `artifact_too_large`, `hash_missing`, `hash_mismatch`, `size_mismatch`, `license_missing`, `provenance_missing`, `archive_broken`, `entry_limit`, `size_limit`, `ratio_limit`, `path_absolute`, `path_drive`, `path_traversal`, `path_invalid`, `duplicate_entry`, `link_entry`, `special_entry`, `executable` |
-| review | `unknown_artifact_type`, `unknown_format`, `unsupported_container`, `nested_archive`, `encrypted_entry`, `unsafe_serialization` |
+| review | `unknown_artifact_type`, `unknown_format`, `unsupported_container`, `unsupported_compression`, `nested_archive`, `encrypted_entry`, `unsafe_serialization` |
 | 型で変わる | `script`: `model`・`replay`はdeny、`plugin`・`mod`・未知の型はreview |
 
 ## 処理の流れと判断
 
 1. 読む前にfileのsizeを上限と比べます。
-2. zipは、中央ディレクトリの署名数で件数を先に数え、宣言された展開合計と圧縮比を判定してから中身を読みます。読んだbyte数も数えます。上限違反が出た時点で走査を打ち切ります。
+2. zipは、中央ディレクトリの署名数で件数を先に数え、宣言された展開合計と圧縮比を判定してから無圧縮とdeflateのentryだけを読んでCRCを確認します。読取り量は`zipfile`が宣言sizeで打ち切ります。bzip2・lzmaなどは、Pythonの版によって展開量を抑えられないため開かず、`unsupported_compression`にします。上限違反が出た時点で走査を打ち切ります。
 3. entry名は`/`と`\`の両方で分割します。`..`、先頭の区切り、`:`、制御文字、空要素、末尾の`.`や空白を拒否します。大文字小文字だけが違う名前は重複とします。
 4. tarは非圧縮だけを読みます。終端の後ろに0以外のbyteがあれば`archive_broken`です（tarfileは途中の壊れたheaderを終端とみなすためです）。sparse memberは拒否します。
 5. gzip・bzip2・xz・7z・rarは、読む前に上限を効かせられないので`unsupported_container`にします。入れ子のarchiveは再帰しません。

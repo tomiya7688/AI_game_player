@@ -38,6 +38,7 @@ _REVIEW_CODES: Final = frozenset(
         "unknown_artifact_type",
         "unknown_format",
         "unsupported_container",
+        "unsupported_compression",
         "nested_archive",
         "encrypted_entry",
         "unsafe_serialization",
@@ -404,7 +405,7 @@ def _scan_archive(
 # {
 #   "責務": "zipを展開先へ書かずに走査する",
 #   "処理": ["1: 中央ディレクトリを解析する前に署名数で件数を抑える", "2: 宣言sizeと圧縮比を読む前に判定する",
-#     "3: entryの名前と種類を検査する", "4: 中身を読んでCRCと実byte数を確認する"],
+#     "3: entryの名前と種類を検査する", "4: 無圧縮とdeflateの中身だけを読んでCRCを確認する"],
 #   "引数": {"data": "zipの内容", "collector": "所見の収集先"},
 #   "戻り値": [],
 #   "エラー": "破損や未対応の圧縮方式は例外（呼出元が拒否にする）"
@@ -440,6 +441,10 @@ def _scan_zip(data: bytes, collector: _Collector) -> None:
                 collector.add("special_entry", name)
             elif info.flag_bits & 0x1:
                 collector.add("encrypted_entry", name)
+                _check_entry(info.filename, b"", collector)
+            # Pythonの版によってはbzip2・lzmaの展開量を抑えられないため、開かない。
+            elif info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                collector.add("unsupported_compression", name)
                 _check_entry(info.filename, b"", collector)
             elif not info.is_dir():
                 head = b""
