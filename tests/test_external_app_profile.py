@@ -13,6 +13,12 @@ from ai_game_player.external_app_profile import (
 )
 
 
+# {
+#   "責務": "試験用の正しい版1のProfile dictを作る",
+#   "処理": ["固定の値でdictを組み立てる"],
+#   "引数": [],
+#   "戻り値": ["dict: Profileのdict"]
+# }
 def valid_profile_dict() -> dict:
     return {
         "schema_version": 1,
@@ -69,6 +75,10 @@ def valid_profile_dict() -> dict:
     }
 
 
+# {
+#   "責務": "Profileの読み込みと検証の規則を試験する",
+#   "フィールド": {"テスト": "unittestのテストケースを束ねる"}
+# }
 class ExternalAppProfileParseTest(unittest.TestCase):
     # {
     #   "責務": "正しい版1のdictから不変のProfileを作れることを確かめる",

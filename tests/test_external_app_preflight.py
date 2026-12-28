@@ -25,10 +25,22 @@ MODULE_PATH = (
 )
 
 
+# {
+#   "責務": "判定に使う有効なProfileを作る",
+#   "処理": ["valid_profile_dictから検証済みProfileを作る"],
+#   "引数": [],
+#   "戻り値": ["ExternalAppProfile: 検証済みProfile"]
+# }
 def make_profile() -> ExternalAppProfile:
     return ExternalAppProfile.from_dict(valid_profile_dict())
 
 
+# {
+#   "責務": "全項目が揃った観測値を作り、一部だけ上書きできるようにする",
+#   "処理": ["既定の観測値へ上書きを適用する"],
+#   "引数": {"overrides": "上書きする項目"},
+#   "戻り値": ["PreflightObservation: 観測値"]
+# }
 def good_observation(**overrides: object) -> PreflightObservation:
     values: dict[str, object] = {
         "app_version": "2.1.0",
@@ -44,10 +56,22 @@ def good_observation(**overrides: object) -> PreflightObservation:
     return PreflightObservation(**values)  # type: ignore[arg-type]
 
 
+# {
+#   "責務": "すべての区分に同意がある判定関数を返す",
+#   "処理": ["常にTrueを返す"],
+#   "引数": {"_data_class": "区分ID（使わない）"},
+#   "戻り値": ["bool: 同意あり"]
+# }
 def allow_consent(_data_class: str) -> bool:
     return True
 
 
+# {
+#   "責務": "試験用の区分方針を作る",
+#   "処理": ["DataClassPolicyを指定の感度と送信方針で作る"],
+#   "引数": {"sensitivity": "感度", "remote": "送信方針"},
+#   "戻り値": ["DataClassPolicy: 試験用の方針"]
+# }
 def make_policy(sensitivity: str = "low", remote: str = "opt_in") -> DataClassPolicy:
     return DataClassPolicy(
         data_class="prompt_text",
@@ -62,10 +86,20 @@ def make_policy(sensitivity: str = "low", remote: str = "opt_in") -> DataClassPo
     )
 
 
+# {
+#   "責務": "低感度の区分方針を返す判定関数を作る",
+#   "処理": ["make_policyで低感度の方針を作る"],
+#   "引数": {"_data_class": "区分ID（使わない）"},
+#   "戻り値": ["DataClassPolicy: 低感度の方針"]
+# }
 def allow_policy(_data_class: str) -> DataClassPolicy:
     return make_policy()
 
 
+# {
+#   "責務": "preflightがpassになる条件を試験する",
+#   "フィールド": {"テスト": "unittestのテストケースを束ねる"}
+# }
 class PreflightPassTest(unittest.TestCase):
     # {
     #   "責務": "全部の前提が揃った時だけpassになることを確かめる",
@@ -81,6 +115,10 @@ class PreflightPassTest(unittest.TestCase):
         self.assertEqual(result.reasons, ())
 
 
+# {
+#   "責務": "preflightの理由コードごとの拒否を試験する",
+#   "フィールド": {"テスト": "unittestのテストケースを束ねる"}
+# }
 class PreflightFailTest(unittest.TestCase):
     # {
     #   "責務": "理由コードごとに、拒否されることと理由を確かめる",
@@ -183,6 +221,10 @@ class PreflightFailTest(unittest.TestCase):
         )
 
 
+# {
+#   "責務": "観測値の欠落時にfail-closedになることを試験する",
+#   "フィールド": {"テスト": "unittestのテストケースを束ねる"}
+# }
 class PreflightMissingObservationTest(unittest.TestCase):
     # {
     #   "責務": "観測値が欠けた時に安全側（fail）へ倒れることを確かめる",
@@ -225,6 +267,10 @@ class PreflightMissingObservationTest(unittest.TestCase):
         self.assertIn("observation_missing", result.reasons)
 
 
+# {
+#   "責務": "ログイン・権限画面のneeds_userを試験する",
+#   "フィールド": {"テスト": "unittestのテストケースを束ねる"}
+# }
 class PreflightNeedsUserTest(unittest.TestCase):
     # {
     #   "責務": "ログイン・権限画面はNEEDS_USERになり、自動で同意しないことを確かめる",
@@ -264,6 +310,10 @@ class PreflightNeedsUserTest(unittest.TestCase):
         self.assertIn("login_required", result.reasons)
 
 
+# {
+#   "責務": "preflightの副作用のなさと計測を試験する",
+#   "フィールド": {"テスト": "unittestのテストケースを束ねる"}
+# }
 class PreflightBoundaryTest(unittest.TestCase):
     # {
     #   "責務": "preflightが実ウィンドウ・Windows API・window_selectorに依存しないことを確かめる",
