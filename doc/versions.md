@@ -3,9 +3,15 @@
 - `ensure_default_emergency_monitor()`は、監視スレッドが生きていなければ作り直す。作り直しに失敗した時、または開始直後に止まった時は既定の緊急停止を立ててNoneを返す（fail-closed）。以前は死んだ監視を「監視あり」として返していた。
 - 既に立った緊急停止は再起動で解除しない。解除は従来どおり`rearm_default_emergency_stop()`だけが行う。
 - `EmergencyStopMonitor.is_running()`を追加した。
-- `tests/test_safety_default_monitor_restart.py`（7件）は実キー入力・実画面を使わず、poller注入の実スレッドとOS判定の代理で試験する。既定の監視と緊急停止は試験の前後に復元する。
-- 安全系の試験（test_safety*・test_fail_safe*・test_action_executor_state_dir・test_input_origin、178件合格・1件skip）、ruff、bug_check、generate_docs（--checkを含む）を通した。
+- PRレビュー指摘に対応した。確認と設定を1ロックにし（`EmergencyStop.trigger_if_clear`）、監視を確保できない時は緊急停止の解除を拒否し、独自の緊急停止にも失敗を反映する（実行境界）。起動失敗後の再試行は許すが、停止は明示の解除まで残る。
+- `tests/test_safety_default_monitor_restart.py`（12件）は実キー入力・実画面を使わず、poller注入の実スレッドとOS判定の代理で試験する。既定の監視と緊急停止は試験の前後に復元する。
+- 安全系の試験（test_safety*・test_fail_safe*・test_action_executor_state_dir・test_input_origin・test_run_control*、187件合格・1件skip）、ruff、bug_check、generate_docs（--checkを含む）を通した。
 - 実機のF12押下での挙動は未確認。[設計](design/issue-1209-monitor-restart.md)。
+## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
+
+- `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
+- log・traceのredaction（構造化値、自由文、logging filter）と、endpoint URLの検査（平文HTTPはloopbackのIPリテラルだけ、remoteはHTTPS必須、userinfo・特殊address・曖昧な数値表記は拒否）を追加した。
+- 試験はネットワークを使わない（20件）。HTTPサーバー・クライアントへの配線、token受け渡し、manifest schemaの項目追加は未実装。[設計](design/issue-238-transport-security.md)。
 
 ## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
 

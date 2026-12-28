@@ -114,6 +114,7 @@
 | [`doc/design/issue-206-unknown-action-policy.md`](../doc/design/issue-206-unknown-action-policy.md) | Issue 206 Unknown Action Policy（未知の場面での行動方針） | unknownnessは理由コードに含めるだけで、STOPや候補拒否の条件にしない。 | - | - |
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-226-remote-consent.md`](../doc/design/issue-226-remote-consent.md) | Issue 226 外部送信の同意をruntimeで強制する | OllamaProvider は、endpointを端末外へ変えると、同意の確認なしに画面の文字列・候補・履歴・知識の抜粋を送っていました。 | - | - |
+| [`doc/design/issue-238-transport-security.md`](../doc/design/issue-238-transport-security.md) | Issue 238 Provider APIのtransport security（session認証・redaction・HTTPS検査） | localhostのHTTPだけでは、同じPCの別processが推論サービスを呼べます。 | #174。関連: #123、#175、#806。 | 2026-12-28 |
 | [`doc/design/issue-266-runtime-invariant.md`](../doc/design/issue-266-runtime-invariant.md) | 設計: Runtime不変条件のProperty-based試験（Issue 266） | 順序依存の不具合は単一fixtureでは見つけにくい。 | - | - |
 | [`doc/design/issue-267-dependency-audit.md`](../doc/design/issue-267-dependency-audit.md) | Issue 267 設計: Dependency Audit / SBOM（最初のスライス: 依存インベントリ） | 多言語・runtime・model の依存が増えると手作業の追跡では漏れが出る。 | - | - |
 | [`doc/design/issue-272-artifact-scanner.md`](../doc/design/issue-272-artifact-scanner.md) | Issue 272 設計：External Artifact Scanner（最初の縦切り） | 外部から来たModel・MOD・Plugin・Replayを静的に検査し、版つきのscan reportを返します。 | #119 | - |
