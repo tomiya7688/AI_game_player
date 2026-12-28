@@ -323,10 +323,10 @@ class EmergencyStopMonitor:
             thread.join(timeout=max(0.2, self.interval_seconds * 4))
 
     # {
-    #   責務: [is_running: 監視スレッドが今動いているかを返す]
-    #   処理: [スレッドが作られていて生きているかを確認する]
-    #   引数: []
-    #   戻り値: [bool: 生きていればTrue、未開始・停止・異常終了ならFalse]
+    #   "責務": ["is_running: 監視スレッドが今動いているかを返す"],
+    #   "処理": ["スレッドが作られていて生きているかを確認する"],
+    #   "引数": [],
+    #   "戻り値": ["bool: 生きていればTrue、未開始・停止・異常終了ならFalse"]
     # }
     def is_running(self) -> bool:
         thread = self._thread
@@ -829,11 +829,11 @@ def ensure_default_emergency_monitor() -> EmergencyStopMonitor | None:
 
 
 # {
-#   責務: [_fail_closed_default_stop: 監視が動かないことを緊急停止で表す]
-#   処理: [既定の緊急停止が未設定の時だけ理由を付けて立てる。既に立っている理由は上書きしない]
-#   引数: [reason: 緊急停止の理由]
-#   戻り値: []
-#   副作用: [既定の緊急停止の状態を変える]
+#   "責務": ["_fail_closed_default_stop: 監視が動かないことを緊急停止で表す"],
+#   "処理": ["既定の緊急停止が未設定の時だけ理由を付けて立てる。既に立っている理由は上書きしない"],
+#   "引数": ["reason: 緊急停止の理由"],
+#   "戻り値": [],
+#   "副作用": ["既定の緊急停止の状態を変える"]
 # }
 def _fail_closed_default_stop(reason: str) -> None:
     if not _DEFAULT_EMERGENCY_STOP.is_triggered():
