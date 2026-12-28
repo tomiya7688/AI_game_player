@@ -1,3 +1,9 @@
+## 2026-12-28 Provider API v1のHTTP Clientと参照Serverの最小実装を追加（Issue #239）
+
+- 標準ライブラリだけのClientと、loopbackだけにbindする参照Serverを追加した。health・capabilities・models・inference・cancelを往復する。
+- 認証・大きさ・JSON・schema・期限・cancel・候補外IDをfail-closedで検査する。tokenはheaderとchildのstdinだけで渡し、URL・引数・logへ出さない。
+- 試験は`tests/test_provider_v1_http.py`で、127.0.0.1の一時portだけを使う。実LLM・実行経路の置換・HTTPS通信は未実施。[設計](design/issue-239-provider-client.md)。
+
 ## 2026-12-28 Reasoner Tier契約と登録Modelの決定論的な配置判定を追加（Issue #559の最初のスライス）
 
 - `reasoner_tier.py`で、Tier0〜4を版つき`TierProfile`（扱える難しさとp95・RAM・VRAMの上限、5件が単調に増える）として定義し、Modelの所属をコストと宣言された能力レベルから決める（サイズは使わない）。

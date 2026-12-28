@@ -1,8 +1,8 @@
 # Issue #238 Provider APIのtransport security（session認証・redaction・HTTPS検査）
 
-Spec-Status: PARTIAL（純粋な契約と検査を実装します。HTTPサーバー・クライアントへの配線は#239の範囲で未実装です）。
+Spec-Status: PARTIAL（契約と検査を実装します。HTTPサーバー・クライアントは#239で実装し、実行経路へは未配線です）。
 Depends-On: #174（Provider API v1）。後続: #239（Client/参照Server）、#240（Adapter適合試験）。
-Decision-Gaps: (1) v1のmanifest schemaへauth modeの項目を足すか（今回はschemaを変えません）。(2) 寿命の既定値3600秒の妥当性（実サーバーで未確認）。(3) token受け渡しの実装。
+Decision-Gaps: (1) v1のmanifest schemaへauth modeの項目を足すか（今回はschemaを変えません）。(2) 寿命の既定値3600秒の妥当性（実サーバーで未確認）。(3) token寿命切れ後の再受け渡し。
 Last-Checked: 2026-12-28
 Parent: #174。関連: #123、#175、#806。
 
@@ -54,9 +54,9 @@ flowchart LR
     E -- はい --> OK[受け付ける]
 ```
 
-## tokenの受け渡し（#239で実装）
+## tokenの受け渡し（#239で実装済み）
 
-- 親processから子サービスへ、stdinのpipeか継承handleで渡します。
+- 親processから子サービスへ、stdinのpipeか継承handleで渡します。#239でstdinの受け渡しを実装し、受け側は`SessionTokenManager.adopt`を使います（[#239の設計](issue-239-provider-client.md)）。
 - コマンドライン引数では渡しません。他の利用者やprocessから見えるためです。
 - ファイル・manifest・trace・replayへは書きません。
 - serviceはloopback（`127.0.0.1`か`::1`）だけへbindします。
@@ -110,7 +110,7 @@ HTTP clientは、検査したURLだけを使い、redirectを追わない必要�
 
 ## 残件
 
-- HTTPサーバー・クライアントへの配線、loopback bind、token受け渡し（#239）。
+- Coreの実行経路への配線（HTTPサーバー・クライアント・token受け渡しは#239で実装）。
 - manifest schemaのauth mode項目。`remote_direct`のpatternはuserinfoを許しますが、この実装は拒否します。
 - 既存の3か所のloopback判定（`bazaarlink_provider`、`external_agent_registration`、`remote_transmission`）は変えていません。`http://localhost`や空のuserinfoの扱いに差があります。
 
