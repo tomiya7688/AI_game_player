@@ -111,9 +111,7 @@ def require_startup_scripts(launcher, result):
             return False
         completed = entry.get("completed")
         return (
-            type(completed) is int
-            and completed > 0
-            and entry.get("last_status") == 200
+            type(completed) is int and completed > 0 and entry.get("last_status") == 200
         )
 
     # 静的なHTML/CSSは描けてもscriptが1本欠けるとゲームは始まらない(画素では区別できない)。
