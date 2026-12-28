@@ -11,7 +11,7 @@
 | グループ | モジュール数 | 内容 |
 |---|---|---|
 | [applications](#group-pkg-applications) | 10 | `applications/` |
-| [artifact_*](#group-pfx-artifact) | 4 | 直下の`artifact_`で始まるモジュール |
+| [artifact_*](#group-pfx-artifact) | 5 | 直下の`artifact_`で始まるモジュール |
 | [belief_*](#group-pfx-belief) | 7 | 直下の`belief_`で始まるモジュール |
 | [campaign_*](#group-pfx-campaign) | 5 | 直下の`campaign_`で始まるモジュール |
 | [challenger_*](#group-pfx-challenger) | 9 | 直下の`challenger_`で始まるモジュール |
@@ -52,15 +52,15 @@
 | [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 13 | 停止または再開で失効した実行を表す |
 | [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 13 | (責務コメントなし) |
 | [`ai_game_player.artifact_store`](../src/ai_game_player/artifact_store.py) | 12 | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する |
+| [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 12 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
 | [`ai_game_player.outcome`](../src/ai_game_player/outcome.py) | 12 | (責務コメントなし) |
-| [`ai_game_player.belief_snapshot`](../src/ai_game_player/belief_snapshot.py) | 11 | 更新コストと切詰め・相関の件数を有界metadataへ固定する |
 
 ## グループ間の依存図
 
 ```mermaid
 flowchart LR
     group_pkg_applications["applications (10)"]
-    group_pfx_artifact["artifact_* (4)"]
+    group_pfx_artifact["artifact_* (5)"]
     group_pfx_belief["belief_* (7)"]
     group_pfx_campaign["campaign_* (5)"]
     group_pfx_challenger["challenger_* (9)"]
@@ -106,7 +106,7 @@ flowchart LR
     group_pkg_applications -->|1| group_pfx_decision
     group_pkg_applications -->|1| group_pfx_frame
     group_pkg_applications -->|1| group_pfx_screen
-    group_pfx_artifact -->|8| group_misc_top
+    group_pfx_artifact -->|9| group_misc_top
     group_pfx_artifact -->|9| group_pfx_retention
     group_pfx_belief -->|6| group_misc_top
     group_pfx_challenger -->|8| group_misc_top
@@ -201,6 +201,7 @@ flowchart LR
 |---|---|---|---|---|
 | [`artifact_admission`](../src/ai_game_player/artifact_admission.py) | `ArtifactAdmissionError`, `ArtifactAdmissionRequest`, `AdmissionTraceEvent` | put以降の失敗を、補償結果付きで呼出側へ通知する（silent successにしない） | 6: `admission_pending_store`, `artifact_store`, `experience`, `retention_collector`, `retention_index` 他1 | 3: `orphan_reconciler`, `runtime.retention_adapter`, `runtime.session_composition` |
 | [`artifact_quarantine`](../src/ai_game_player/artifact_quarantine.py) | `QuarantineRecordError`, `QuarantineRecord`, `ArtifactQuarantine` | 契約外の値を持つrecordを生成時点で拒否する | 5: `atomic_json`, `bounded_file`, `retention_collector`, `retention_index`, `retention_root_lock` | 2: `orphan_reconciler`, `retention_collector` |
+| [`artifact_scanner`](../src/ai_game_player/artifact_scanner.py) | `ScanLimits`, `ArtifactDeclaration`, `Finding` | 外部Artifactを展開・実行せずに静的検査し、版つきのscan reportを返す（Issue #272）。 | 1: `bounded_file` | - |
 | [`artifact_store`](../src/ai_game_player/artifact_store.py) | `ArtifactIntegrityError`, `ArtifactMetadata`, `IntegrityIssue` | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する | 2: `bounded_file`, `experience` | 12: `artifact_admission`, `challenger_evaluation`, `challenger_update`, `experience_reader`, `improvement_path` 他7 |
 | [`artifact_trash`](../src/ai_game_player/artifact_trash.py) | `TrashIntentError`, `TrashIntent`, `TrashSweepReport` | trash intent recordが契約外で、安全に判断できないことを通知する | 5: `atomic_json`, `bounded_file`, `retention_collector`, `retention_index`, `retention_root_lock` | 2: `orphan_reconciler`, `retention_collector` |
 
@@ -518,7 +519,7 @@ flowchart LR
 | [`baseline_provider`](../src/ai_game_player/baseline_provider.py) | `BaselineProviderProfile`, `BaselineDecision`, `BaselineWithheld` | 学習Model・GPU・通信なしで動く判断元が、満たす条件と対応する判断能力を機械可読に宣言する | 4: `decision_context`, `decision_withheld`, `models`, `planning_outcome` | 4: `knowledge_evaluation`, `planner_factory`, `planner_provider`, `provider` |
 | [`bazaarlink_provider`](../src/ai_game_player/bazaarlink_provider.py) | `BazaarLinkConfig`, `BazaarLinkResult`, `_NoRedirect` | BazaarLink（OpenAI互換）フォールバック接続口。 | 2: `external_agent_registration`, `models` | 2: `bazaarlink_settings`, `judge_fallback` |
 | [`bazaarlink_settings`](../src/ai_game_player/bazaarlink_settings.py) | `BazaarLinkSettings` | BazaarLink設定の読込口（既定は無効）。 | 2: `bazaarlink_provider`, `external_agent_runner` | 1: `judge_fallback` |
-| [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 11: `admission_pending_store`, `artifact_quarantine`, `artifact_store`, `artifact_trash`, `challenger_promotion` 他6 |
+| [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 12: `admission_pending_store`, `artifact_quarantine`, `artifact_scanner`, `artifact_store`, `artifact_trash` 他7 |
 | [`bounded_planner`](../src/ai_game_player/bounded_planner.py) | `BoundedExpectimaxPlanner` | 純粋な探索callbackを親の停止/観測/メモリ境界から分離する | 11: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_contract`, `planning_file_reader` 他6 | 1: `planner_factory` |
 | [`bounded_table`](../src/ai_game_player/bounded_table.py) | `TableError`, `TableLimits`, `Column` | codeとメッセージを保持する | - | - |
 | [`bright_region_detector`](../src/ai_game_player/bright_region_detector.py) | `BrightRegionDetector` | (責務コメントなし) | 2: `models`, `screen_capture` | 4: `frame_analyzer`, `frame_preprocessor`, `runtime.frame_preprocess_selection`, `runtime.native` |

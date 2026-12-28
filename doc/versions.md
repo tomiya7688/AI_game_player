@@ -940,3 +940,9 @@ Key acceptance:
 
 - `inference_resource.ResourceDescriptor`（kind・大きさ・SHA256・期限・扱い区分・ROI座標を上限つきで検査）と、メモリ上の`local_handle_store.LocalHandleStore`（件数と総量の上限、失効、解放、hash照合）を追加した。#522の`ResourceRef`とwire形式は変えていない。
 - `remote_data_classes`はIMAGEを`raw_frame`、IMAGE_ROIを`cropped_image`へ対応させ、ほかは拒否する。Remote upload・Frame共有・実行経路への配線は未実装（#571・#572）。[設計](design/issue-448-resource-ref.md)
+
+## 2026-12-28 外部Artifactの静的scannerと版つきscan reportを追加（Issue #272の最初のスライス）
+
+- `artifact_scanner.scan_artifact`が、対象を展開してdiskへ書かず・実行せずに検査し、版1の`ScanReport`を返す。hash・sizeの不一致、license・provenanceの欠落、archiveのpath traversal・link・件数や展開sizeの超過・破損、実行fileは拒否する。未知の型・形式、圧縮container、入れ子archive、暗号化、任意code実行が可能な直列化形式は人の確認へ送る。判定は承認ではなく、自動昇格はしない。
+- 受入manifest（#271）は未実装のため、scannerが最小の申告`ArtifactDeclaration`を受け取る。`artifact_quarantine`は変更していない。
+- 試験は`tests/test_artifact_scanner.py`。approve/rejectへの接続と型ごとのschema adapterは未実装。[設計](design/issue-272-artifact-scanner.md)。
