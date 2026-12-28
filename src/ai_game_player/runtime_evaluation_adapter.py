@@ -265,7 +265,7 @@ class RuntimeEvaluationAdapter:
 
 # {
 #   "責務": "_state_metric_axes: 検出済みの数値状態差分を版付き対応表で軸の根拠へ変換する",
-#   "処理": "数値で有限な差だけを丸め、同じ軸は優先指標一件を採用し、向きが食い違う軸は出さない",
+#   "処理": "変化した指標と変化なしの指標の有限な差を集め、増・減・変化なしの向きが揃う時だけ優先指標一件を丸めて採用する。全て変化なしの軸は出さない",
 #   "引数": "details: state_deltaの詳細, confidence: 根拠の確信度と信頼度の積",
 #   "戻り値": "list: 軸の根拠。意味不明・非数値・欠測の指標は含まない"
 # }
@@ -275,6 +275,9 @@ def _state_metric_axes(
     changes = details.get("changed_fields")
     if type(changes) is not dict:
         return []
+    unchanged = details.get("unchanged_fields")
+    if type(unchanged) is dict:
+        changes = {**unchanged, **changes}
     result = []
     for axis_name, metrics in _STATE_METRIC_AXES:
         usable = []
@@ -282,7 +285,9 @@ def _state_metric_axes(
             delta = _metric_delta(changes.get(metric))
             if delta is not None:
                 usable.append((metric, factor, delta))
-        if not usable or len({delta > 0 for _, _, delta in usable}) != 1:
+        # 変化なし(0)も向きの一つとして数える。全て0なら根拠にしない。
+        directions = {(delta > 0) - (delta < 0) for _, _, delta in usable}
+        if len(directions) != 1 or 0 in directions:
             continue
         metric, factor, delta = usable[0]
         result.append(
@@ -298,10 +303,10 @@ def _state_metric_axes(
 
 
 # {
-#   "責務": "_metric_delta: 一指標のbefore/afterから有限な非ゼロ差を取り出す",
-#   "処理": "boolを含む非数値、欠測、floatへ変換できない巨大値を除外する",
+#   "責務": "_metric_delta: 一指標のbefore/afterから有限な差を取り出す",
+#   "処理": "boolを含む非数値、欠測、floatへ変換できない巨大値を除外する。整数同士は整数のまま引いて桁落ちを防ぐ",
 #   "引数": "change: changed_fieldsの一項目",
-#   "戻り値": "float | None: after - before。使えない時はNone"
+#   "戻り値": "float | None: after - before。変化なしは0、使えない時はNone"
 # }
 def _metric_delta(change: object) -> float | None:
     if type(change) is not dict:
@@ -310,10 +315,12 @@ def _metric_delta(change: object) -> float | None:
     if type(before) not in (int, float) or type(after) not in (int, float):
         return None
     try:
-        delta = float(cast(float, after)) - float(cast(float, before))
+        if not all(isfinite(float(cast(float, value))) for value in (before, after)):
+            return None
+        delta = float(cast(float, after) - cast(float, before))
     except OverflowError:
         return None
-    return delta if isfinite(delta) and delta != 0 else None
+    return delta if isfinite(delta) else None
 
 
 # {

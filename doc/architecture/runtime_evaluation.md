@@ -37,14 +37,17 @@ actualの既定で受ける根拠は既存core detectorの限定されたもの�
 
 | 根拠 | 6軸への意味 | 根拠が不足する軸 |
 | --- | --- | --- |
-| state_delta/v1 のcanonical progress/resources数値差 | observed_metric、差を[-1,1]へ制限 | survival/irreversible_loss等は未知 |
+| state_delta/v1 の`progress`/`score`/`level`の数値差 | progressのobserved_metric、差を[-1,1]へ制限 | 向きが食い違えば未知 |
+| state_delta/v1 の`hp`/`health`/`lives`の数値差 | survivalのobserved_metric、差を[-1,1]へ制限 | 向きが食い違えば未知 |
+| state_delta/v1 の`resources`/`resource`/`currency`の数値差 | resourcesのobserved_metric、差を[-1,1]へ制限 | 向きが食い違えば未知、irreversible_lossは常に未知 |
 | state_delta/v1 の構造化state/text/elementの変化・安定 | novelty/repetitionのperceptual_cue | 意味的な進捗/成功を作らない |
 | terminal_text/v1 の非矛盾・非保留で支持される終端pattern | progress/survivalのterminal_pattern_inference | 正解ラベルや校正済み成功確率とは称さない |
 | pixel差分だけ | actualのperceptual_cues欄 | progress/survival等へ転記しない |
 | semantic Model主張だけ | 6軸のactual根拠として不採用 | confidence=1でもactualは未知 |
 
-score/levelの増加を無条件に意味的progressへ変換しない。canonical progress/resourcesが得られない
-観測では利用不可を記録する。根拠のconfidence×reliabilityはheuristic supportであり、ゲームの
+数値指標は版付き対応表`state-metric-axis.1`で軸へ投影する。同じ軸では左の指標を一件だけ採用する。
+増・減・変化なし（`unchanged_fields`）が混ざる軸は未知にする。欠測と無効値は向きに数えない。
+`progress`/`resources`以外は「増えると良い」が仮定なので、支持率を半分にする。根拠のconfidence×reliabilityはheuristic supportであり、ゲームの
 実際の成果や因果的効果を保証しない。#422のverified no_effect学習とは別の経路である。
 
 `actual_evaluation(execution_observation, current_generation)` はterminal直後にも使用できる。

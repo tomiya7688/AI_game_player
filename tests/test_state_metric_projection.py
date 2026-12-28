@@ -144,6 +144,41 @@ class StateMetricProjectionTests(unittest.TestCase):
                     self.assertEqual(axes[axis]["confidence"], 0)
 
     # {
+    #   "責務": "test_unchanged_alias_disagrees_with_change: 変化なしの指標も向きの判定に含むことを確認する",
+    #   "処理": "同じ軸で増減と変化なしが並ぶと未確認になり、欠測と無効値は判定に含まないことを照合する",
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_unchanged_alias_disagrees_with_change(self):
+        for before, after, axis in (
+            ({"hp": 100, "lives": 3}, {"hp": 80, "lives": 3}, "survival"),
+            ({"progress": 1, "score": 5}, {"progress": 1, "score": 9}, "progress"),
+            (
+                {"resources": 5, "currency": 5},
+                {"resources": 4, "currency": 5},
+                "resources",
+            ),
+        ):
+            with self.subTest(axis=axis):
+                self.assertFalse(self.axes_for(before, after)[axis]["available"])
+        for other in (None, "full"):
+            with self.subTest(other=other):
+                axes = self.axes_for(
+                    {"hp": 100, "lives": other}, {"hp": 80, "lives": other}
+                )
+                self.assertEqual(axes["survival"]["value"], -1)
+
+    # {
+    #   "責務": "test_large_integer_delta_is_kept: floatで区別できない整数の差が残ることを確認する",
+    #   "処理": "2**53から1増えた資源がactual評価へ届くことを照合する",
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_large_integer_delta_is_kept(self):
+        axes = self.axes_for({"resources": 2**53}, {"resources": 2**53 + 1})
+        self.assertEqual(axes["resources"]["value"], 1)
+
+    # {
     #   "責務": "test_huge_integer_only_drops_its_metric: 巨大整数で全体がfallbackしないことを確認する",
     #   "処理": "検出器を通さず根拠を直接作り、ほかの指標が残ることを照合する",
     #   "引数": [],

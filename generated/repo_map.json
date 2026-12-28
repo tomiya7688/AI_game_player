@@ -102289,7 +102289,7 @@
       "module": "ai_game_player.outcome_detectors",
       "path": "src/ai_game_player/outcome_detectors.py",
       "source_location": {
-        "end_line": 782,
+        "end_line": 792,
         "start_line": 1
       },
       "symbols": [
@@ -102754,7 +102754,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 519,
+            "end_line": 529,
             "start_line": 437
           }
         },
@@ -102789,7 +102789,7 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 519,
+            "end_line": 529,
             "start_line": 446
           }
         },
@@ -102809,8 +102809,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 570,
-            "start_line": 522
+            "end_line": 580,
+            "start_line": 532
           }
         },
         {
@@ -102838,8 +102838,8 @@
           "signature": "(self, change_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 528,
-            "start_line": 525
+            "end_line": 538,
+            "start_line": 535
           }
         },
         {
@@ -102873,8 +102873,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 570,
-            "start_line": 536
+            "end_line": 580,
+            "start_line": 546
           }
         },
         {
@@ -102893,8 +102893,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 657,
-            "start_line": 573
+            "end_line": 667,
+            "start_line": 583
           }
         },
         {
@@ -102922,8 +102922,8 @@
           "signature": "(self, similarity_threshold: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 579,
-            "start_line": 576
+            "end_line": 589,
+            "start_line": 586
           }
         },
         {
@@ -102963,8 +102963,8 @@
           "signature": "(self, before: ScreenObservation, after: ScreenObservation, followups: Iterable[ScreenObservation] = …) -> OutcomeEvidence",
           "source_location": {
             "column": 4,
-            "end_line": 657,
-            "start_line": 581
+            "end_line": 667,
+            "start_line": 591
           }
         },
         {
@@ -102992,8 +102992,8 @@
           "signature": "(before: ScreenObservation, after: ScreenObservation) -> tuple[float | None, str]",
           "source_location": {
             "column": 0,
-            "end_line": 695,
-            "start_line": 666
+            "end_line": 705,
+            "start_line": 676
           }
         },
         {
@@ -103015,8 +103015,8 @@
           "signature": "(observation: ScreenObservation) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 709,
-            "start_line": 698
+            "end_line": 719,
+            "start_line": 708
           }
         },
         {
@@ -103038,8 +103038,8 @@
           "signature": "(values: list[str]) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 719,
-            "start_line": 712
+            "end_line": 729,
+            "start_line": 722
           }
         },
         {
@@ -103061,8 +103061,8 @@
           "signature": "(observation: ScreenObservation) -> tuple[tuple[str, str, str], ...]",
           "source_location": {
             "column": 0,
-            "end_line": 747,
-            "start_line": 728
+            "end_line": 757,
+            "start_line": 738
           }
         },
         {
@@ -103096,8 +103096,8 @@
           "signature": "(details: dict[str, Any], before: dict[str, Any], after: dict[str, Any]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 782,
-            "start_line": 760
+            "end_line": 792,
+            "start_line": 770
           }
         }
       ]
@@ -144698,7 +144698,7 @@
       "module": "ai_game_player.runtime_evaluation_adapter",
       "path": "src/ai_game_player/runtime_evaluation_adapter.py",
       "source_location": {
-        "end_line": 419,
+        "end_line": 426,
         "start_line": 1
       },
       "symbols": [
@@ -144981,7 +144981,7 @@
           "signature": "(details: dict[str, Any], confidence: float) -> list[AxisPrediction]",
           "source_location": {
             "column": 0,
-            "end_line": 297,
+            "end_line": 302,
             "start_line": 272
           }
         },
@@ -145004,8 +145004,8 @@
           "signature": "(change: object) -> float | None",
           "source_location": {
             "column": 0,
-            "end_line": 316,
-            "start_line": 306
+            "end_line": 323,
+            "start_line": 311
           }
         },
         {
@@ -145045,8 +145045,8 @@
           "signature": "(actual: ExecutionObservation | None, generation: int | None, bound: bool, profile: EvaluationProfile) -> dict[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 419,
-            "start_line": 325
+            "end_line": 426,
+            "start_line": 332
           }
         }
       ]
@@ -402587,7 +402587,7 @@
       "module": "tests.test_state_metric_projection",
       "path": "tests/test_state_metric_projection.py",
       "source_location": {
-        "end_line": 266,
+        "end_line": 301,
         "start_line": 1
       },
       "symbols": [
@@ -402667,7 +402667,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 262,
+            "end_line": 297,
             "start_line": 61
           }
         },
@@ -402780,6 +402780,52 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "test_unchanged_alias_disagrees_with_change",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_unchanged_alias_disagrees_with_change",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 169,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_large_integer_delta_is_kept",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StateMetricProjectionTests.test_large_integer_delta_is_kept",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 179,
+            "start_line": 177
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "test_huge_integer_only_drops_its_metric",
           "parameters": [
             {
@@ -402794,8 +402840,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 173,
-            "start_line": 152
+            "end_line": 208,
+            "start_line": 187
           }
         },
         {
@@ -402817,8 +402863,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 190,
-            "start_line": 181
+            "end_line": 225,
+            "start_line": 216
           }
         },
         {
@@ -402840,8 +402886,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 262,
-            "start_line": 198
+            "end_line": 297,
+            "start_line": 233
           }
         },
         {
@@ -402860,8 +402906,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 205,
-            "start_line": 199
+            "end_line": 240,
+            "start_line": 234
           }
         },
         {
@@ -402883,8 +402929,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 12,
-            "end_line": 205,
-            "start_line": 204
+            "end_line": 240,
+            "start_line": 239
           }
         },
         {
@@ -402903,8 +402949,8 @@
           "signature": null,
           "source_location": {
             "column": 8,
-            "end_line": 213,
-            "start_line": 207
+            "end_line": 248,
+            "start_line": 242
           }
         },
         {
@@ -402932,8 +402978,8 @@
           "signature": "(self, candidate)",
           "source_location": {
             "column": 12,
-            "end_line": 213,
-            "start_line": 210
+            "end_line": 248,
+            "start_line": 245
           }
         }
       ]
