@@ -1,3 +1,9 @@
+## 2026-12-28 先行Hint Contextを次の認識・ROI・候補順位へ反映する純粋Adapterを追加（Issue #562の最初の縦切り）
+
+- `hint_refinement.py`の`build_refinement_plan`で、`check_freshness`がACCEPTEDの時だけ、SOFT項目から候補順位、DETECTOR項目から認識方法の提案、ROI・MODALの矩形を作る。鮮度が有効でない時は何も反映せず入力順のまま返す。
+- HARD制約（ROI外・EXCLUDE）に違反する候補は除外せず、末尾へ回して注記する。候補の除外は安全ブロックだけ。残り候補の`HARD違反の割合`が0.8以上、または残りが0件なら、再観測と追加検出器を要求する。
+- 試験は`tests/test_hint_refinement.py`（19件）。実行経路（認識・ActionCandidate・planner・run_control）には接続していない。実Stage効果・p50/p95・前Outcomeの失敗判定は後回し。[設計](design/issue-562-refinement-adapter.md)。
+
 ## 2026-12-28 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別を追加（Issue #561の最初の縦切り）
 
 - `hint_context.py`で、版・schema_version・envelope_id・世代（frame・snapshot・turn・action）・ttlを持つHint Contextと、17種の型付きHint項目を定義した。件数（32件）・テキスト長（2〜80文字、`screen_condition_model`と一致）・座標・confidenceの上限は拒否して切り詰めない。
