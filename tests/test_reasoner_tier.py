@@ -492,14 +492,14 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, CODE_LIMIT_EXCEEDED)
 
 
+# {
+#   "責務": "レビュー指摘への対応（上限超えの要求、少数標本、不正な型、schema_versionのbool）を確かめる試験",
+#   "フィールド": {"試験": "unittestが実行するテストメソッドの集合（状態は持たない）"},
+#   "処理": ["有効な難しさが4を超える要求は配置しないことを確かめる", "少数標本のp95は使わないことを確かめる", "不正な型は拒否することを確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class ReviewFixTest(unittest.TestCase):
-    # {
-    #   "責務": "レビュー指摘への対応（上限超えの要求、少数標本、不正な型、schema_versionのbool）を確かめる試験",
-    #   "フィールド": {"試験": "unittestが実行するテストメソッドの集合（状態は持たない）"},
-    #   "処理": ["有効な難しさが4を超える要求は配置しないことを確かめる", "少数標本のp95は使わないことを確かめる", "不正な型は拒否することを確かめる"],
-    #   "引数": [],
-    #   "戻り値": []
-    # }
     def test_difficulty_above_top_tier_is_never_placed(self) -> None:
         for task in (
             _task(difficulty=4, risk=RiskLevel.HIGH),
