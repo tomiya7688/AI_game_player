@@ -71,6 +71,7 @@ typedef struct kadoka_runtime_handle kadoka_runtime_handle;
 
 // {
 //   責務: [kadoka_wgc_session/kadoka_wgc_frame: PythonへWinRT objectを渡さずcapture sessionとframe leaseを識別するopaque handle]
+//   補足: [sessionは別threadからのcloseを許可する。frame leaseは所有者が1人で、get_info・copy_bgra・releaseは呼び出し側が排他する。複数threadで同じpointer変数を共有しない]
 // }
 typedef struct kadoka_wgc_session kadoka_wgc_session;
 typedef struct kadoka_wgc_frame kadoka_wgc_frame;
@@ -219,7 +220,8 @@ KADOKA_RUNTIME_API int32_t kadoka_wgc_open_window(
 // {
 //   責務: [kadoka_wgc_next_frame: 指定時間以内に届いた最新frameを所有権付きで返す]
 //   引数: [session: open_windowが返したsession, timeout_ms: frame取得まで待つ上限ミリ秒, out_frame: 新しいframe leaseを受け取るnullポインタ]
-//   戻り値: [int32_t: frame取得結果。期限超過ではTIMEOUTを返す]
+//   戻り値: [int32_t: frame取得結果。期限超過と別threadのcloseによる取り消しはTIMEOUT、HWND消失はCAPTURE_FAILED、解放済みsessionはINVALID_ARGUMENT]
+//   補足: [同じsessionへの同時呼び出しはCAPTURE_FAILEDで拒否する]
 // }
 KADOKA_RUNTIME_API int32_t kadoka_wgc_next_frame(
     kadoka_wgc_session* session,
@@ -258,7 +260,8 @@ KADOKA_RUNTIME_API int32_t kadoka_wgc_frame_release(kadoka_wgc_frame** frame);
 // {
 //   責務: [kadoka_wgc_close: capture session、frame pool、Direct3D deviceを閉じる]
 //   引数: [session: close後にnullへ戻すcapture session pointer]
-//   戻り値: [int32_t: close結果のstatus code]
+//   戻り値: [int32_t: close結果のstatus code。解放済みhandleはINVALID_ARGUMENT]
+//   補足: [実行中のnext_frameがあっても呼べる。解放済みaddressが新しいsessionに再利用された場合は区別できない]
 // }
 KADOKA_RUNTIME_API int32_t kadoka_wgc_close(kadoka_wgc_session** session);
 

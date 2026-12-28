@@ -60,6 +60,23 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME kadoka_native_runtime_test COMMAND kadoka_native_runtime_test)
 
+    find_package(Threads REQUIRED)
+    add_executable(kadoka_handle_registry_test tests/handle_registry_test.cpp)
+    target_include_directories(kadoka_handle_registry_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(kadoka_handle_registry_test PRIVATE Threads::Threads)
+    target_compile_features(kadoka_handle_registry_test PRIVATE cxx_std_20)
+    if(MSVC)
+        target_compile_options(kadoka_handle_registry_test PRIVATE /W4 /permissive- /UNDEBUG)
+    else()
+        target_compile_options(kadoka_handle_registry_test PRIVATE -Wall -Wextra -Wpedantic -UNDEBUG)
+    endif()
+    if(KADOKA_ENABLE_GCC_ANALYZER)
+        # GCCの-fanalyzerはC++標準libraryのshared_ptr/set/threadで誤検出するため、この試験だけ解析対象外にする。
+        # ASan/UBSanは適用する。
+        target_compile_options(kadoka_handle_registry_test PRIVATE -fno-analyzer)
+    endif()
+    add_test(NAME kadoka_handle_registry_test COMMAND kadoka_handle_registry_test)
+
     if(WIN32)
         add_executable(kadoka_wgc_capture_test tests/wgc_capture_test.cpp)
         target_link_libraries(kadoka_wgc_capture_test PRIVATE kadoka_native_runtime user32 dwmapi)
