@@ -284,6 +284,20 @@ class EmergencyStop:
             self._reason = reason
             self._event.set()
 
+    # {
+    #   "責務": ["trigger_if_clear: 停止が未設定の時だけ理由付きで停止を立てる"],
+    #   "処理": ["ロック内で現在の状態を確かめ、未設定なら理由と停止を設定する。設定済みなら理由を変えない"],
+    #   "引数": ["reason: 停止理由"],
+    #   "戻り値": ["bool: 今回立てたらTrue、既に立っていたらFalse"]
+    # }
+    def trigger_if_clear(self, reason: str) -> bool:
+        with self._lock:
+            if self._event.is_set():
+                return False
+            self._reason = reason
+            self._event.set()
+            return True
+
     def rearm(self) -> None:
         with self._lock:
             self._reason = ""
@@ -321,6 +335,16 @@ class EmergencyStopMonitor:
         thread = self._thread
         if thread is not None and thread.is_alive():
             thread.join(timeout=max(0.2, self.interval_seconds * 4))
+
+    # {
+    #   "責務": ["is_running: 監視スレッドが今動いているかを返す"],
+    #   "処理": ["スレッドが作られていて生きているかを確認する"],
+    #   "引数": [],
+    #   "戻り値": ["bool: 生きていればTrue、未開始・停止・異常終了ならFalse"]
+    # }
+    def is_running(self) -> bool:
+        thread = self._thread
+        return thread is not None and thread.is_alive()
 
     def poll_once(self) -> bool:
         try:
@@ -783,16 +807,75 @@ def default_emergency_stop() -> EmergencyStop:
     return _DEFAULT_EMERGENCY_STOP
 
 
+# {
+#   責務: [ensure_default_emergency_monitor: 既定の緊急停止監視が動いていることを保証する]
+#   処理: [
+#     1: Windows以外はNoneを返す
+#     2: 既存の監視が生きていればそれを返す
+#     3: 停止・異常終了していれば新しい監視を作って開始する
+#     4: 開始に失敗、または開始直後に止まった場合は既定の緊急停止を立ててNoneを返す（fail-closed）
+#     5: 緊急停止は解除しない（解除はrearm_default_emergency_stopだけが行う）
+#   ]
+#   引数: []
+#   戻り値: [EmergencyStopMonitor | None: 動作中の監視。動いていない場合はNone]
+#   副作用: [監視スレッドを開始し、失敗時は既定の緊急停止を立てる]
+# }
 def ensure_default_emergency_monitor() -> EmergencyStopMonitor | None:
     global _DEFAULT_MONITOR
     if os.name != "nt":
         return None
     with _DEFAULT_MONITOR_LOCK:
-        if _DEFAULT_MONITOR is None:
-            _DEFAULT_MONITOR = EmergencyStopMonitor(_DEFAULT_EMERGENCY_STOP)
-            _DEFAULT_MONITOR.start()
-        return _DEFAULT_MONITOR
+        if _DEFAULT_MONITOR is not None and _DEFAULT_MONITOR.is_running():
+            return _DEFAULT_MONITOR
+        # 停止済みの監視は再利用せず、作り直して監視が動いているかを確かめる
+        _DEFAULT_MONITOR = None
+        monitor = EmergencyStopMonitor(_DEFAULT_EMERGENCY_STOP)
+        try:
+            monitor.start()
+        except Exception:
+            _fail_closed_default_stop("emergency stop monitor could not start")
+            return None
+        if not monitor.is_running():
+            _fail_closed_default_stop("emergency stop monitor stopped after start")
+            return None
+        _DEFAULT_MONITOR = monitor
+        return monitor
 
 
+# {
+#   "責務": ["_fail_closed_default_stop: 監視が動かないことを緊急停止で表す"],
+#   "処理": ["既定の緊急停止が未設定の時だけ理由を付けて立てる。既に立っている理由は上書きしない"],
+#   "引数": ["reason: 緊急停止の理由"],
+#   "戻り値": [],
+#   "副作用": ["既定の緊急停止の状態を変える"]
+# }
+def _fail_closed_default_stop(reason: str) -> None:
+    _DEFAULT_EMERGENCY_STOP.trigger_if_clear(reason)
+
+
+# {
+#   "責務": ["ensure_default_emergency_monitor_for_input: 実入力の前に既定の監視が動いていることを確かめる"],
+#   "処理": ["Windows以外は監視を不要として真を返す。Windowsでは監視を確保できたかを返す"],
+#   "引数": [],
+#   "戻り値": ["bool: 実入力を許せる状態ならTrue。Windowsで監視が動かなければFalse"],
+#   "副作用": ["Windowsでは監視の作り直しと、失敗時の既定の緊急停止を行う"]
+# }
+def ensure_default_emergency_monitor_for_input() -> bool:
+    if os.name != "nt":
+        return True
+    return ensure_default_emergency_monitor() is not None
+
+
+# {
+#   "責務": ["rearm_default_emergency_stop: 既定の緊急停止を明示的に解除する"],
+#   "処理": ["Windowsでは監視を確保できた時だけ解除する。監視を復旧できなければ解除を拒否する"],
+#   "引数": [],
+#   "戻り値": [],
+#   "エラー": ["RuntimeError: 監視を復旧できないため解除を拒否した"]
+# }
 def rearm_default_emergency_stop() -> None:
+    if not ensure_default_emergency_monitor_for_input():
+        raise RuntimeError(
+            "emergency_stop_monitor_unavailable: 監視を復旧できないため緊急停止を解除しません"
+        )
     _DEFAULT_EMERGENCY_STOP.rearm()
