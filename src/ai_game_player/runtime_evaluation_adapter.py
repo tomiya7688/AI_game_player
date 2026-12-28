@@ -21,6 +21,18 @@ from ai_game_player.models import ScreenObservation
 from ai_game_player.runtime_evaluation_projection import RuntimeEvaluationProjection
 
 
+# 指標名による汎用の意味分類。軸ごとに左の指標を優先し、倍率は支持率に掛ける。
+# 「増えると良い」は仮定なので、従来から扱うprogress/resources以外は支持率を下げる。
+_STATE_METRIC_VERSION = "state-metric-axis.1"
+_STATE_METRIC_AXES: tuple[tuple[str, tuple[tuple[str, float], ...]], ...] = (
+    ("progress", (("progress", 1.0), ("score", 0.5), ("level", 0.5))),
+    ("survival", (("hp", 0.5), ("health", 0.5), ("lives", 0.5))),
+    ("resources", (("resources", 1.0), ("resource", 0.5), ("currency", 0.5))),
+)
+# 同じ量の別名。ここに無い指標は、それぞれ別の量として扱う。
+_STATE_METRIC_ALIASES = {"health": "hp", "resource": "resources"}
+
+
 # {
 #   責務: [RuntimeEvaluationAdapter: 同stepの価値基準・actual・hypotheticalを限定量で固定する]
 #   フィールド: [_profile/_scope/_goal_id: 信頼済み構成の方針, _predictions: 明示注入の不変仮説,
@@ -254,11 +266,76 @@ class RuntimeEvaluationAdapter:
 
 
 # {
-#   責務: [_actual_vector: 同Session/scope/世代の正常実送信に対応した前回結果だけを評価する]
-#   処理: [既知core detectorの観測根拠を読み、semantic Model自己申告やpixel差を進捗へ変換しない]
-#   引数: [actual: 不変のreceipt/Outcome対, generation: 現世代, bound: 元判断scope一致,
-#     profile: 元判断に束縛された価値基準]
-#   戻り値: [dict: actual専用6軸。候補hypotheticalへは渡さない]
+#   "責務": "_state_metric_axes: 検出済みの数値状態差分を版付き対応表で軸の根拠へ変換する",
+#   "処理": "有限な差を集め、変化した指標の向きが揃い、その別名に変化なしが無い時だけ優先指標一件を丸めて採用する。別の量の変化なしは数えない",
+#   "引数": "details: state_deltaの詳細, confidence: 根拠の確信度と信頼度の積",
+#   "戻り値": "list: 軸の根拠。意味不明・非数値・欠測の指標は含まない"
+# }
+def _state_metric_axes(
+    details: dict[str, Any], confidence: float
+) -> list[AxisPrediction]:
+    changes = details.get("changed_fields")
+    if type(changes) is not dict:
+        return []
+    unchanged = details.get("unchanged_fields")
+    if type(unchanged) is dict:
+        changes = {**unchanged, **changes}
+    result = []
+    for axis_name, metrics in _STATE_METRIC_AXES:
+        usable = []
+        for metric, factor in metrics:
+            delta = _metric_delta(changes.get(metric))
+            if delta is not None:
+                usable.append((metric, factor, delta))
+        changed = [item for item in usable if item[2] != 0]
+        if len({delta > 0 for _, _, delta in changed}) != 1:
+            continue
+        # 同じ量の別名が変化なしなら食い違い。別の量の変化なしは向きに数えない。
+        quantities = {_STATE_METRIC_ALIASES.get(name, name) for name, _, _ in changed}
+        if any(
+            delta == 0 and _STATE_METRIC_ALIASES.get(name, name) in quantities
+            for name, _, delta in usable
+        ):
+            continue
+        metric, factor, delta = changed[0]
+        result.append(
+            AxisPrediction(
+                axis_name,
+                max(-1.0, min(1.0, delta)),
+                confidence * factor,
+                f"observed_state_metric.{metric}",
+                _STATE_METRIC_VERSION,
+            )
+        )
+    return result
+
+
+# {
+#   "責務": "_metric_delta: 一指標のbefore/afterから有限な差を取り出す",
+#   "処理": "boolを含む非数値、欠測、floatへ変換できない巨大値を除外する。整数同士は整数のまま引いて桁落ちを防ぐ",
+#   "引数": "change: changed_fieldsの一項目",
+#   "戻り値": "float | None: after - before。変化なしは0、使えない時はNone"
+# }
+def _metric_delta(change: object) -> float | None:
+    if type(change) is not dict:
+        return None
+    before, after = change.get("before"), change.get("after")
+    if type(before) not in (int, float) or type(after) not in (int, float):
+        return None
+    try:
+        if not all(isfinite(float(cast(float, value))) for value in (before, after)):
+            return None
+        delta = float(cast(float, after) - cast(float, before))
+    except OverflowError:
+        return None
+    return delta if isfinite(delta) else None
+
+
+# {
+#   "責務": "_actual_vector: 同Session/scope/世代の正常実送信に対応した前回結果だけを評価する",
+#   "処理": "既知core detectorの観測根拠を読み、数値状態は版付き対応表state-metric-axis.1で軸へ投影して終端根拠を優先する。semantic Model自己申告やpixel差を進捗へ変換しない",
+#   "引数": "actual: 不変のreceipt/Outcome対, generation: 現世代, bound: 元判断scope一致, profile: 元判断に束縛された価値基準",
+#   "戻り値": "dict: actual専用6軸。候補hypotheticalへは渡さない"
 # }
 def _actual_vector(
     actual: ExecutionObservation | None,
@@ -302,29 +379,9 @@ def _actual_vector(
             and item.details.get("state_evidence_available") is True
         ):
             confidence = item.confidence * item.reliability
-            for axis_name, field in (
-                ("progress", "progress"),
-                ("resources", "resources"),
-            ):
-                changes = item.details.get("changed_fields", {})
-                change = changes.get(field) if type(changes) is dict else None
-                if type(change) is dict:
-                    before, after = change.get("before"), change.get("after")
-                    if (
-                        type(before) in (int, float)
-                        and type(after) in (int, float)
-                        and isfinite(cast(float, before))
-                        and isfinite(cast(float, after))
-                    ):
-                        axes[axis_name] = AxisPrediction(
-                            axis_name,
-                            max(
-                                -1.0, min(1.0, cast(float, after) - cast(float, before))
-                            ),
-                            confidence,
-                            "observed_state_metric",
-                            "1",
-                        )
+            # 終端根拠の軸は、根拠の並び順に関係なく状態指標より優先する。
+            for axis in _state_metric_axes(item.details, confidence):
+                axes.setdefault(axis.axis, axis)
             if item.value in {"changed", "stable"}:
                 axes["novelty"] = AxisPrediction(
                     "novelty",

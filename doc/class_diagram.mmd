@@ -1480,6 +1480,41 @@ classDiagram
         +_parse()
         +_result()
     }
+    str <|-- PreflightStatus
+    Enum <|-- PreflightStatus
+    class PreflightStatus {
+    }
+    class PreflightObservation {
+    }
+    class PreflightResult {
+    }
+    ValueError <|-- ProfileError
+    class ProfileError {
+        +__init__()
+    }
+    str <|-- StepKind
+    Enum <|-- StepKind
+    class StepKind {
+    }
+    class AppIdentity {
+        +__post_init__()
+    }
+    class WindowIdentity {
+        +__post_init__()
+    }
+    class Selector {
+        +__post_init__()
+    }
+    class Step {
+        +__post_init__()
+    }
+    class PermissionPolicy {
+        +__post_init__()
+    }
+    class ExternalAppProfile {
+        +from_dict()
+        +__post_init__()
+    }
     str <|-- FailSafeState
     Enum <|-- FailSafeState
     class FailSafeState {
@@ -2494,6 +2529,20 @@ classDiagram
     class MetricsCalculator {
         +calculate()
     }
+    str <|-- CallKind
+    Enum <|-- CallKind
+    class CallKind {
+    }
+    str <|-- FactState
+    Enum <|-- FactState
+    class FactState {
+    }
+    class Fact {
+    }
+    class SelectionFacts {
+    }
+    class ModelCallView {
+    }
     class ScreenObservation {
         +__post_init__()
         +to_dict()
@@ -3069,6 +3118,7 @@ classDiagram
         +__call__()
     }
     class RuleProvider {
+        +describe_model_call()
         +assess_outcome()
         +choose()
         +choose_context()
@@ -3076,6 +3126,7 @@ classDiagram
     class OllamaProvider {
         +list_models()
         +__init__()
+        +describe_model_call()
         +_authorized()
         +assess_outcome()
         +choose()
@@ -3536,6 +3587,8 @@ classDiagram
     class DecisionProviderCatalog {
         +__init__()
         +register()
+        +manifest_id()
+        +capabilities()
         +disable()
         +enable()
         +names()

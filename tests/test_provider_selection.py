@@ -225,6 +225,7 @@ class ProviderSelectionTest(unittest.TestCase):
             used = self.session(catalog, "A", log)
 
             self.assertIs(second, used)
+            self.assertEqual("decision.b", used.model_call_selection.manifest_id)
             self.assertEqual(1, broken.closed)
             self.assertEqual(1, second.closed)
             event, context = log.records[0]
@@ -255,7 +256,9 @@ class ProviderSelectionTest(unittest.TestCase):
                 elapsed_ms=1.5,
             )
 
-            with self.assertLogs("ai_game_player.runtime.provider_selection", "WARNING") as captured:
+            with self.assertLogs(
+                "ai_game_player.runtime.provider_selection", "WARNING"
+            ) as captured:
                 self.assertIsNone(record_resolution(RuntimeLog(blocked), resolution))
 
         output = "\n".join(captured.output)
