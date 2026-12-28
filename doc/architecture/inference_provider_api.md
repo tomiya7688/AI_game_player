@@ -23,7 +23,9 @@ path. The contract-assets CI checks schemas, examples, and pinned game sources.
 It does not exercise HTTP inference or prove adapter compliance.
 
 - Transport authentication, token lifetime/redaction, and remote TLS enforcement:
-  Issue #238.
+  Issue #238. The pure contract and checks are defined in
+  [the #238 design](../design/issue-238-transport-security.md); wiring into a
+  client/server remains with #239.
 - The v1 HTTP client/reference server and timeout/cancel integration: Issue #239.
 - Reusable local/remote adapter conformance tests: Issue #240.
 - Bundled inference lifecycle, artifacts, builds, backend adapter, and functional

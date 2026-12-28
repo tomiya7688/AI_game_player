@@ -5,6 +5,11 @@
 - `approved`の昇格は`approved/`へのrenameで行い、既存の移動先は上書きしない。runtimeの`resolve_approved`は`approved/`以外・未承認・link/junction・改ざんを拒否する。
 - 試験は`tests/test_artifact_intake.py`（25件）。symlinkのsource試験はWindowsの権限が無いためskipする。昇格と解決のdirectory試験はjunctionで実行する。
 - scanner結果からの自動承認、既存resolverへの配線、人の承認手順、プロセス間のlockは未実装。[設計](design/issue-271-intake-manifest.md)。
+## 2026-12-28 Provider APIのtransport securityの契約と検査を追加（Issue #238の最初のスライス）
+
+- `provider_transport_security.py`で、版つき認証方式、session tokenの生成・寿命・rotation・定数時間の照合、理由を外へ出さない認証失敗（401・`auth_failed`）を定義した。`bundled_local`はsession認証以外を拒否する。
+- log・traceのredaction（構造化値、自由文、logging filter）と、endpoint URLの検査（平文HTTPはloopbackのIPリテラルだけ、remoteはHTTPS必須、userinfo・特殊address・曖昧な数値表記は拒否）を追加した。
+- 試験はネットワークを使わない（20件）。HTTPサーバー・クライアントへの配線、token受け渡し、manifest schemaの項目追加は未実装。[設計](design/issue-238-transport-security.md)。
 
 ## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
 
