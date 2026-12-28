@@ -64,12 +64,13 @@ def read_model_calls(path: Path, *, limit: int = DEFAULT_LIMIT) -> list[ModelCal
                 (STARTED_EVENT, FINISHED_EVENT, limit),
             )
         ]
+        # 呼出しIDの一覧はJSON文字列1つのパラメータにし、SQL文字列は固定のまま保つ
         rows = connection.execute(
             "SELECT envelope_json FROM events "
             "WHERE json_extract(envelope_json, '$.event_type') IN (?, ?) "
             "AND json_extract(envelope_json, '$.correlation_id') "
-            f"IN ({','.join('?' * len(ids))}) ORDER BY sequence",
-            (STARTED_EVENT, FINISHED_EVENT, *ids),
+            "IN (SELECT value FROM json_each(?)) ORDER BY sequence",
+            (STARTED_EVENT, FINISHED_EVENT, json.dumps(ids)),
         ).fetchall()
     calls: dict[str, ModelCallView] = {}
     for (encoded,) in rows:

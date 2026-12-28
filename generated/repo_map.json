@@ -96689,7 +96689,7 @@
       "module": "ai_game_player.model_call_view",
       "path": "src/ai_game_player/model_call_view.py",
       "source_location": {
-        "end_line": 192,
+        "end_line": 193,
         "start_line": 1
       },
       "symbols": [
@@ -96740,7 +96740,7 @@
           "signature": "(path: Path, *, limit: int = …) -> list[ModelCallView]",
           "source_location": {
             "column": 0,
-            "end_line": 86,
+            "end_line": 87,
             "start_line": 51
           }
         },
@@ -96763,8 +96763,8 @@
           "signature": "(value: object) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 104,
-            "start_line": 95
+            "end_line": 105,
+            "start_line": 96
           }
         },
         {
@@ -96786,8 +96786,8 @@
           "signature": "(value: object) -> Mapping[str, Any]",
           "source_location": {
             "column": 0,
-            "end_line": 118,
-            "start_line": 113
+            "end_line": 119,
+            "start_line": 114
           }
         },
         {
@@ -96809,8 +96809,8 @@
           "signature": "(view: ModelCallView) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 164,
-            "start_line": 127
+            "end_line": 165,
+            "start_line": 128
           }
         },
         {
@@ -96832,8 +96832,8 @@
           "signature": "(argv: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 188,
-            "start_line": 173
+            "end_line": 189,
+            "start_line": 174
           }
         }
       ]
