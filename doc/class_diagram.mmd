@@ -952,6 +952,47 @@ classDiagram
     class DecisionWithheld {
         +__init__()
     }
+    str <|-- StopMode
+    Enum <|-- StopMode
+    class StopMode {
+    }
+    str <|-- FallbackPolicy
+    Enum <|-- FallbackPolicy
+    class FallbackPolicy {
+    }
+    str <|-- StopSource
+    Enum <|-- StopSource
+    class StopSource {
+    }
+    str <|-- BoundaryKind
+    Enum <|-- BoundaryKind
+    class BoundaryKind {
+    }
+    str <|-- StopDecision
+    Enum <|-- StopDecision
+    class StopDecision {
+    }
+    str <|-- StopIntentState
+    Enum <|-- StopIntentState
+    class StopIntentState {
+    }
+    ValueError <|-- StopIntentError
+    class StopIntentError {
+    }
+    class StopProvenance {
+        +__post_init__()
+    }
+    class StopIntent {
+        +__post_init__()
+        +_check_fallback_deadlines()
+    }
+    class BoundaryEvent {
+        +__post_init__()
+    }
+    class IntentVerdict {
+    }
+    class StopPolicyResult {
+    }
     class DeferredTraceAppend {
         +__init__()
         +publish()
@@ -4056,6 +4097,41 @@ classDiagram
         +_block()
         +_log()
         +_normalize_key()
+    }
+    str <|-- SafetyTier
+    Enum <|-- SafetyTier
+    class SafetyTier {
+    }
+    str <|-- PolicyAuthority
+    Enum <|-- PolicyAuthority
+    class PolicyAuthority {
+    }
+    str <|-- PolicyOperation
+    Enum <|-- PolicyOperation
+    class PolicyOperation {
+    }
+    str <|-- PolicyCondition
+    Enum <|-- PolicyCondition
+    class PolicyCondition {
+    }
+    ValueError <|-- SafetyTierError
+    class SafetyTierError {
+        +__init__()
+    }
+    class PolicyCapability {
+        +__post_init__()
+        +to_dict()
+    }
+    class SafetyTierTable {
+        +__post_init__()
+        +to_dict()
+    }
+    class PolicyChange {
+        +__post_init__()
+    }
+    class PolicyProfile {
+        +__post_init__()
+        +to_dict()
     }
     ctypes.Structure <|-- BitmapInfoHeader
     class BitmapInfoHeader {

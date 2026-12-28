@@ -112,6 +112,7 @@
 | [`doc/design/issue-206-unknown-action-policy.md`](../doc/design/issue-206-unknown-action-policy.md) | Issue 206 Unknown Action Policy（未知の場面での行動方針） | unknownnessは理由コードに含めるだけで、STOPや候補拒否の条件にしない。 | - | - |
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-226-remote-consent.md`](../doc/design/issue-226-remote-consent.md) | Issue 226 外部送信の同意をruntimeで強制する | OllamaProvider は、endpointを端末外へ変えると、同意の確認なしに画面の文字列・候補・履歴・知識の抜粋を送っていました。 | - | - |
+| [`doc/design/issue-266-runtime-invariant.md`](../doc/design/issue-266-runtime-invariant.md) | 設計: Runtime不変条件のProperty-based試験（Issue 266） | 順序依存の不具合は単一fixtureでは見つけにくい。 | - | - |
 | [`doc/design/issue-267-dependency-audit.md`](../doc/design/issue-267-dependency-audit.md) | Issue 267 設計: Dependency Audit / SBOM（最初のスライス: 依存インベントリ） | 多言語・runtime・model の依存が増えると手作業の追跡では漏れが出る。 | - | - |
 | [`doc/design/issue-272-artifact-scanner.md`](../doc/design/issue-272-artifact-scanner.md) | Issue 272 設計：External Artifact Scanner（最初の縦切り） | 外部から来たModel・MOD・Plugin・Replayを静的に検査し、版つきのscan reportを返します。 | #119 | - |
 | [`doc/design/issue-380-native-preprocess.md`](../doc/design/issue-380-native-preprocess.md) | Issue 380 Native Frame Preprocess Runtime Selection（通常Sessionでのbackend選択とfallback） | 通常のObservation生成経路（LiveObservationService）が、FAST_CVのNative前処理を選べるようにします。 | #380 | 2026-12-25 |
@@ -129,6 +130,7 @@
 | [`doc/design/issue-426-aggressiveness.md`](../doc/design/issue-426-aggressiveness.md) | Issue 426 Adaptation Aggressiveness（適応の積極度） | aは0..1の正規化値とする。 | - | - |
 | [`doc/design/issue-427-challenger-search.md`](../doc/design/issue-427-challenger-search.md) | Issue 427 Bounded Challenger Search（有界なChallenger探索） | 探索順序を決める仕組みは無かったため、この部分だけを追加しました。 | - | - |
 | [`doc/design/issue-428-exploration.md`](../doc/design/issue-428-exploration.md) | Issue 428 Exploration Randomizer（候補集合の中の有界な探索） | 直接の寄与は中立寄りである。 | - | - |
+| [`doc/design/issue-438-deferred-stop.md`](../doc/design/issue-438-deferred-stop.md) | Issue 438 Deferred Stop Policy（区切り・条件つき停止の判定） | StopIntentの生成時に、型・非負の整数・空でないID・modeごとの必須ID（AFTER_CURRENT_ACTIONはaction_id、AT_SAFE_BOUNDARYはboundary… | - | - |
 | [`doc/design/issue-443-claude-cli-judge.md`](../doc/design/issue-443-claude-cli-judge.md) | Issue 443 判断機をOllamaからClaude haiku（low）へ切り替える設計 | Claude CLIが使えない時（未ログイン、利用枠の上限）の代替として、BazaarLinkを候補に加えます。 | - | - |
 | [`doc/design/issue-447-inference-task-v2.md`](../doc/design/issue-447-inference-task-v2.md) | Issue 447 標準Multimodal Task v2の全体像とv1互換の変換 | 利用者の操作はありません。 | #447。子: #522、#523、#524（本書の変換と偽Providerの契約試験）。 | 2026-12-28 |
 | [`doc/design/issue-448-resource-ref.md`](../doc/design/issue-448-resource-ref.md) | Issue 448 ResourceRefのschemaとLocal Handle（最初のスライス） | 利用者の操作はありません。 | #448。関連: #570（本スライス）、#571（Frame・共有buffer）、#572（Remote upload）。 | 2026-12-28 |
@@ -145,6 +147,7 @@
 | [`doc/design/issue-504-risk-evidence.md`](../doc/design/issue-504-risk-evidence.md) | 多言語・構造化リスクEvidence（Issue 504） | judge_layer.GameProfile、LaunchProfile、EvaluationProfile、ConfigStore には許可語彙の設定がありません。 | - | - |
 | [`doc/design/issue-506-action-cadence.md`](../doc/design/issue-506-action-cadence.md) | Issue 506: GUI操作ループの固定1000msをCadence Policyへ置き換える | 連続実行（GUI の「連続実行」ボタン）の操作間隔は app.py の LOOP_STEP_DELAY_MS = 1000 で全ゲーム共通に固定されている。 | #19 / #161 / #409 / #411 / #425 / #44（関連） | - |
 | [`doc/design/issue-509-terminal-text.md`](../doc/design/issue-509-terminal-text.md) | Issue 509 TerminalText の部分一致による誤判定の防止 | - | - | - |
+| [`doc/design/issue-518-safety-tier.md`](../doc/design/issue-518-safety-tier.md) | Issue 518: 安全機能のLOCKED/GUARDED/OPTIONAL分類とPolicy契約 | 今ある安全機能を3階層へ明示的に分類し、版つきの契約にします。 | #434 | 2026-12-28 |
 | [`doc/design/issue-522-inference-task-v2.md`](../doc/design/issue-522-inference-task-v2.md) | Issue 522 InferenceTask v2のRequestと型付きResultの版付きschema | 利用者の操作はありません。 | #447。関連: #525（判断契約）、Capability Discovery（親#447の範囲。#219は完了済みのCapability Manifestの仕組みで、v2の宣言は未実装）、#448（ResourceRef）。 | 2026-12-27 |
 | [`doc/design/issue-523-capability-discovery.md`](../doc/design/issue-523-capability-discovery.md) | Issue 523 InferenceTask v2のCapability DiscoveryとTask/Result Boundary Validator | 利用者の操作はありません。 | #447。関連: #522（要求と結果の型）、#525（判断契約）、#219（完了済みの学習Manifest。別概念）、#220（完了済みのResolver。別概念）、#226（Remote Consent・OPEN）、#448（ResourceRef本体・OPEN）、#161（Router・OPEN）。 | 2026-12-27 |
 | [`doc/design/issue-525-decision-provider-contract.md`](../doc/design/issue-525-decision-provider-contract.md) | Issue 525 非LLMを含む型付きcandidate Decision Providerの契約と境界検証 | 利用者の操作はありません。 | #417。関連: #447、#522、#866（D7 Provider APIへの載せ方）、#161（Router。未実装）、#162（Background。未実装）。 | 2026-12-25 |

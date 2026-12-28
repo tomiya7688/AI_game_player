@@ -1,3 +1,20 @@
+## 2026-12-28 FailSafeRuntimeの不変条件をseed固定のProperty-based試験で検査（Issue #266の最初の縦切り）
+
+- `tests/test_fail_safe_runtime_invariant.py`が、start/rearm・観測・heartbeat・target変更・古いepoch/sequence/session・重複command・期限切れ・押下の保持と解放を含む操作列を`random.Random(seed)`で生成し、各操作の後に不変条件を検査する。
+- 検査する不変条件は、停止後の許可禁止、古い・重複・別対象・別sessionのcommand拒否、期限切れ拒否、停止時の解放、明示rearm以外での有効化禁止。根拠と違反名は[設計](design/issue-266-runtime-invariant.md)にある。
+- 違反時はseed・違反名・最小化した操作列を報告する。`FAIL_SAFE_PROPERTY_SAVE_DIR`で最小化列をJSONとして保存でき、`FAIL_SAFE_PROPERTY_SEED`と`FAIL_SAFE_PROPERTY_CASES`で再現・case数を変えられる。
+- 実OSへの入力は発生させない（解放関数はfake、時計はfake）。外部パッケージは追加していない。
+- 試験の自己検証として、停止後も許可する不具合を注入すると`no_input_when_not_active`が検出されることを確かめる。
+- 既定は40 seed（各45操作）。seed 1000〜1299（300 seed、各45操作）の追加確認を行い、違反は出なかった。実装は変更していない。
+- レビュー指摘を反映した。再開の例外を握りつぶさず違反として報告し、到達性の集計は違反がない列だけで検査する。網羅範囲と対象外を設計に明記した。
+- CodeRabbitの指摘を反映した。延長の期限検査・保持の記録・先行条件を満たした対象変更の復旧を検査し、4つの注入不具合（期限検査の削除、保持の無効化、対象変更の別code拒否、停止後の許可）が検出されることを試験にした。違反報告に操作番号を追加した。固定seedで到達性を確かめる。
+- crash/recovery、artifact/job lifecycle、CI（Deep CIのcase数増加）への接続は未実施。[設計](design/issue-266-runtime-invariant.md)の未決事項を参照。
+## 2026-12-28 安全機能のLOCKED/GUARDED/OPTIONAL分類と版つきPolicy契約を追加（Issue #518）
+
+- `safety_tier.SAFETY_TIER_TABLE`が、既存の拒否code・検査名・設定項目を18項目へ分類する（LOCKED 9、GUARDED 7、OPTIONAL 2）。各項目は無効化権限、許す操作、必須条件、根拠を持つ。表と実装の食い違いは試験で検出する。
+- LOCKEDの削除・格下げ・変更、未知の項目、誤分類、版と世代の不一致、権限や条件の不足は拒否する。権限と確認はhostが渡した値だけを使い、文書の自己申告は受け付けない。
+- F12はLOCKEDにしない（#435）。ただし、停止キーの出どころを区別する確認ができるまで緩められない。
+- 実行経路には未接続で、安全の判定と既定値は変えていない。境界での強制（#519）、緩和の保存と期限（#520）、表示（#521）は未実装。[設計](design/issue-518-safety-tier.md)。
 ## 2026-12-28 版つきReasonerProfileと登録Model・同意を注入する検証を追加（Issue #585の最初のスライス）
 
 - `reasoner_profile.py`で、版1のReasonerProfileを不変の型として検証する。7つのRoleの配置（primary・fallback・締め切り・呼び出し上限）を持ち、未登録Model、Roleの重複・欠落、fallbackの重複、必要capabilityの不足、p95より短い締め切り、秘密らしい項目名・値を理由コード付きで拒否する。
@@ -946,3 +963,6 @@ Key acceptance:
 - `artifact_scanner.scan_artifact`が、対象を展開してdiskへ書かず・実行せずに検査し、版1の`ScanReport`を返す。hash・sizeの不一致、license・provenanceの欠落、archiveのpath traversal・link・件数や展開sizeの超過・破損、実行fileは拒否する。未知の型・形式、圧縮container、入れ子archive、暗号化、任意code実行が可能な直列化形式は人の確認へ送る。判定は承認ではなく、自動昇格はしない。
 - 受入manifest（#271）は未実装のため、scannerが最小の申告`ArtifactDeclaration`を受け取る。`artifact_quarantine`は変更していない。
 - 試験は`tests/test_artifact_scanner.py`。approve/rejectへの接続と型ごとのschema adapterは未実装。[設計](design/issue-272-artifact-scanner.md)。
+## 2026-12-28 Deferred Stop Policyの純粋な判定を追加（Issue #438）
+
+- 版つき`StopIntent`（5種のmode・期限・fallback・発信元）と、境界イベントを受けて停止すべきかを返す純粋な`deferred_stop_policy.decide_stop`を追加した。Emergency・致命的な安全停止は最優先で即時停止し、友達の発言と発信元不明はREJECTで停止しない。期限は等号を含めて超過すると、fallbackに従う（STOP_NOWは停止、ASK_USERは停止せず確認待ち、KEEP_WAITING_BOUNDEDは延長期限まで継続）。実行経路（GameSessionController・run_control）へは接続していない。cancel/replace、profile既定値、boundaryとOutcomeの解決、配線、ASK_USERの確認UIは残件。[設計](design/issue-438-deferred-stop.md)
