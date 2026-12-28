@@ -128255,6 +128255,981 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.decision_provider_contract",
+        "ai_game_player.inference_capability_v2",
+        "ai_game_player.inference_task_v2",
+        "ai_game_player.reasoner_profile"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "MIN_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_capability_v2"
+          ],
+          "module": "ai_game_player.inference_capability_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "CapabilityLocation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_task_v2"
+          ],
+          "module": "ai_game_player.inference_task_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "TASK_OUTPUT"
+            },
+            {
+              "alias": null,
+              "name": "require_int"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 23,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.reasoner_profile"
+          ],
+          "module": "ai_game_player.reasoner_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "CODE_CAPABILITY_MISSING"
+            },
+            {
+              "alias": null,
+              "name": "CODE_DEADLINE_TOO_SHORT"
+            },
+            {
+              "alias": null,
+              "name": "CODE_REMOTE_BILLED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_REMOTE_UNVERIFIED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_UNKNOWN_FIELD"
+            },
+            {
+              "alias": null,
+              "name": "CODE_UNSUPPORTED_VERSION"
+            },
+            {
+              "alias": null,
+              "name": "ROLE_REQUIREMENTS"
+            },
+            {
+              "alias": null,
+              "name": "ModelBilling"
+            },
+            {
+              "alias": null,
+              "name": "ModelRegistration"
+            },
+            {
+              "alias": null,
+              "name": "ModelVerification"
+            },
+            {
+              "alias": null,
+              "name": "ReasonerRole"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.reasoner_tier",
+      "path": "src/ai_game_player/reasoner_tier.py",
+      "source_location": {
+        "end_line": 739,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReasonerTier",
+          "parameters": [],
+          "qualified_name": "ReasonerTier",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 77,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RiskLevel",
+          "parameters": [],
+          "qualified_name": "RiskLevel",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 91,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReasonerSignal",
+          "parameters": [],
+          "qualified_name": "ReasonerSignal",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 102,
+            "start_line": 98
+          }
+        },
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PlacementStatus",
+          "parameters": [],
+          "qualified_name": "PlacementStatus",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 111,
+            "start_line": 109
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "TierSpec",
+          "parameters": [],
+          "qualified_name": "TierSpec",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 146,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierSpec.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 146,
+            "start_line": 138
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "TierProfile",
+          "parameters": [],
+          "qualified_name": "TierProfile",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 186,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfile.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 186,
+            "start_line": 167
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "parse_tier_profile",
+          "parameters": [
+            {
+              "annotation": "Mapping[str, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ],
+          "qualified_name": "parse_tier_profile",
+          "return_annotation": "TierProfile",
+          "signature": "(data: Mapping[str, Any]) -> TierProfile",
+          "source_location": {
+            "column": 0,
+            "end_line": 229,
+            "start_line": 208
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_parse_tier_spec",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "item"
+            }
+          ],
+          "qualified_name": "_parse_tier_spec",
+          "return_annotation": "TierSpec",
+          "signature": "(item: object) -> TierSpec",
+          "source_location": {
+            "column": 0,
+            "end_line": 261,
+            "start_line": 238
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_keys",
+          "parameters": [
+            {
+              "annotation": "Mapping[Any, Any]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expected"
+            }
+          ],
+          "qualified_name": "_check_keys",
+          "return_annotation": "None",
+          "signature": "(data: Mapping[Any, Any], expected: set[str]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 276,
+            "start_line": 270
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ModelCostObservation",
+          "parameters": [],
+          "qualified_name": "ModelCostObservation",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 312,
+            "start_line": 290
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCostObservation.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 312,
+            "start_line": 303
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "ModelCandidate",
+          "parameters": [],
+          "qualified_name": "ModelCandidate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 351,
+            "start_line": 325
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ModelCandidate.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 351,
+            "start_line": 337
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "TaskDifficulty",
+          "parameters": [],
+          "qualified_name": "TaskDifficulty",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 404,
+            "start_line": 369
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TaskDifficulty.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 404,
+            "start_line": 386
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "Rejection",
+          "parameters": [],
+          "qualified_name": "Rejection",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 414,
+            "start_line": 412
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "PlacementResult",
+          "parameters": [],
+          "qualified_name": "PlacementResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 437,
+            "start_line": 430
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "EscalationSignal",
+          "parameters": [],
+          "qualified_name": "EscalationSignal",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 496,
+            "start_line": 452
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EscalationSignal.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 496,
+            "start_line": 466
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_tier_index",
+          "parameters": [
+            {
+              "annotation": "ReasonerTier",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "tier"
+            }
+          ],
+          "qualified_name": "_tier_index",
+          "return_annotation": "int",
+          "signature": "(tier: ReasonerTier) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 506,
+            "start_line": 505
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "effective_difficulty",
+          "parameters": [
+            {
+              "annotation": "TaskDifficulty",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "task"
+            }
+          ],
+          "qualified_name": "effective_difficulty",
+          "return_annotation": "int",
+          "signature": "(task: TaskDifficulty) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 521,
+            "start_line": 515
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_capability_tier",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "difficulty"
+            },
+            {
+              "annotation": "TierProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "_capability_tier",
+          "return_annotation": "ReasonerTier | None",
+          "signature": "(difficulty: int, profile: TierProfile) -> ReasonerTier | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 534,
+            "start_line": 530
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_cost_tier",
+          "parameters": [
+            {
+              "annotation": "ModelCostObservation",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cost"
+            },
+            {
+              "annotation": "TierProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "_cost_tier",
+          "return_annotation": "ReasonerTier | None",
+          "signature": "(cost: ModelCostObservation, profile: TierProfile) -> ReasonerTier | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 551,
+            "start_line": 543
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "classify_candidate",
+          "parameters": [
+            {
+              "annotation": "ModelCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "TierProfile",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "classify_candidate",
+          "return_annotation": "tuple[ReasonerTier | None, str | None]",
+          "signature": "(candidate: ModelCandidate, profile: TierProfile = …) -> tuple[ReasonerTier | None, str | None]",
+          "source_location": {
+            "column": 0,
+            "end_line": 574,
+            "start_line": 560
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_has_role_capability",
+          "parameters": [
+            {
+              "annotation": "ReasonerRole",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "role"
+            },
+            {
+              "annotation": "ModelRegistration",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "registration"
+            }
+          ],
+          "qualified_name": "_has_role_capability",
+          "return_annotation": "bool",
+          "signature": "(role: ReasonerRole, registration: ModelRegistration) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 590,
+            "start_line": 583
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_judge",
+          "parameters": [
+            {
+              "annotation": "TaskDifficulty",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "task"
+            },
+            {
+              "annotation": "ModelCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidate"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "difficulty"
+            },
+            {
+              "annotation": "TierProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "_judge",
+          "return_annotation": "tuple[str | None, ReasonerTier | None]",
+          "signature": "(task: TaskDifficulty, candidate: ModelCandidate, difficulty: int, profile: TierProfile) -> tuple[str | None, ReasonerTier | None]",
+          "source_location": {
+            "column": 0,
+            "end_line": 635,
+            "start_line": 599
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "place_task",
+          "parameters": [
+            {
+              "annotation": "TaskDifficulty",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "task"
+            },
+            {
+              "annotation": "Sequence[ModelCandidate]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidates"
+            },
+            {
+              "annotation": "TierProfile",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "place_task",
+          "return_annotation": "PlacementResult",
+          "signature": "(task: TaskDifficulty, candidates: Sequence[ModelCandidate], profile: TierProfile = …) -> PlacementResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 698,
+            "start_line": 644
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_unique_ids",
+          "parameters": [
+            {
+              "annotation": "Sequence[ModelCandidate]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidates"
+            }
+          ],
+          "qualified_name": "_check_unique_ids",
+          "return_annotation": "None",
+          "signature": "(candidates: Sequence[ModelCandidate]) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 715,
+            "start_line": 707
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "group_by_tier",
+          "parameters": [
+            {
+              "annotation": "Sequence[ModelCandidate]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "candidates"
+            },
+            {
+              "annotation": "TierProfile",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "group_by_tier",
+          "return_annotation": "tuple[dict[ReasonerTier, tuple[str, ...]], tuple[Rejection, ...]]",
+          "signature": "(candidates: Sequence[ModelCandidate], profile: TierProfile = …) -> tuple[dict[ReasonerTier, tuple[str, ...]], tuple[Rejection, ...]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 739,
+            "start_line": 724
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.recovery_models",
         "ai_game_player.self_check_models"
       ],
@@ -362723,6 +363698,1454 @@
             "column": 4,
             "end_line": 525,
             "start_line": 507
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_provider_contract",
+        "ai_game_player.inference_capability_v2",
+        "ai_game_player.inference_task_v2",
+        "ai_game_player.reasoner_profile",
+        "ai_game_player.reasoner_tier"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "replace"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 17,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_capability_v2"
+          ],
+          "module": "ai_game_player.inference_capability_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "CODE_LIMIT_EXCEEDED"
+            },
+            {
+              "alias": null,
+              "name": "CapabilityLocation"
+            },
+            {
+              "alias": null,
+              "name": "InferenceCapabilityV2"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_task_v2"
+          ],
+          "module": "ai_game_player.inference_task_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "TASK_OUTPUT"
+            },
+            {
+              "alias": null,
+              "name": "PrivacyClass"
+            },
+            {
+              "alias": null,
+              "name": "TaskKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 27,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.reasoner_profile"
+          ],
+          "module": "ai_game_player.reasoner_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "CODE_CAPABILITY_MISSING"
+            },
+            {
+              "alias": null,
+              "name": "CODE_UNKNOWN_FIELD"
+            },
+            {
+              "alias": null,
+              "name": "CODE_UNSUPPORTED_VERSION"
+            },
+            {
+              "alias": null,
+              "name": "ROLE_REQUIREMENTS"
+            },
+            {
+              "alias": null,
+              "name": "ModelBilling"
+            },
+            {
+              "alias": null,
+              "name": "ModelRegistration"
+            },
+            {
+              "alias": null,
+              "name": "ModelVerification"
+            },
+            {
+              "alias": null,
+              "name": "ReasonerRole"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 37,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.reasoner_tier"
+          ],
+          "module": "ai_game_player.reasoner_tier",
+          "names": [
+            {
+              "alias": null,
+              "name": "CODE_ABOVE_TIERS"
+            },
+            {
+              "alias": null,
+              "name": "CODE_CAPABILITY_INSUFFICIENT"
+            },
+            {
+              "alias": null,
+              "name": "CODE_CAPABILITY_UNKNOWN"
+            },
+            {
+              "alias": null,
+              "name": "CODE_COST_UNKNOWN"
+            },
+            {
+              "alias": null,
+              "name": "CODE_DEADLINE_TOO_SHORT"
+            },
+            {
+              "alias": null,
+              "name": "CODE_DISABLED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_DUPLICATE_MODEL"
+            },
+            {
+              "alias": null,
+              "name": "CODE_GPU_NOT_ALLOWED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_INVALID_VALUE"
+            },
+            {
+              "alias": null,
+              "name": "CODE_NO_CANDIDATES"
+            },
+            {
+              "alias": null,
+              "name": "CODE_NO_ELIGIBLE"
+            },
+            {
+              "alias": null,
+              "name": "CODE_RAM_EXCEEDED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_REMOTE_BILLED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_REMOTE_DISABLED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_REMOTE_UNVERIFIED"
+            },
+            {
+              "alias": null,
+              "name": "CODE_VRAM_EXCEEDED"
+            },
+            {
+              "alias": null,
+              "name": "TIER_PROFILE_V1"
+            },
+            {
+              "alias": null,
+              "name": "EscalationSignal"
+            },
+            {
+              "alias": null,
+              "name": "ModelCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ModelCostObservation"
+            },
+            {
+              "alias": null,
+              "name": "PlacementStatus"
+            },
+            {
+              "alias": null,
+              "name": "ReasonerSignal"
+            },
+            {
+              "alias": null,
+              "name": "ReasonerTier"
+            },
+            {
+              "alias": null,
+              "name": "RiskLevel"
+            },
+            {
+              "alias": null,
+              "name": "TaskDifficulty"
+            },
+            {
+              "alias": null,
+              "name": "TierProfile"
+            },
+            {
+              "alias": null,
+              "name": "TierSpec"
+            },
+            {
+              "alias": null,
+              "name": "classify_candidate"
+            },
+            {
+              "alias": null,
+              "name": "group_by_tier"
+            },
+            {
+              "alias": null,
+              "name": "parse_tier_profile"
+            },
+            {
+              "alias": null,
+              "name": "place_task"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_reasoner_tier",
+      "path": "tests/test_reasoner_tier.py",
+      "source_location": {
+        "end_line": 534,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_capability",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "provider_id"
+            },
+            {
+              "annotation": "ReasonerRole",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "role"
+            },
+            {
+              "annotation": "frozenset[TaskKind] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "tasks"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "requires_gpu"
+            },
+            {
+              "annotation": "CapabilityLocation",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "location"
+            }
+          ],
+          "qualified_name": "_capability",
+          "return_annotation": "InferenceCapabilityV2",
+          "signature": "(provider_id: str, role: ReasonerRole, tasks: frozenset[TaskKind] | None = …, requires_gpu: bool = …, location: CapabilityLocation = …) -> InferenceCapabilityV2",
+          "source_location": {
+            "column": 0,
+            "end_line": 112,
+            "start_line": 83
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_cand",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "model_id"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "p95"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "ram"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "vram"
+            },
+            {
+              "annotation": "int | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "level"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "samples"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "cost"
+            },
+            {
+              "annotation": "ReasonerRole",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "role"
+            },
+            {
+              "annotation": "frozenset[TaskKind] | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "tasks"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "requires_gpu"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "enabled"
+            },
+            {
+              "annotation": "CapabilityLocation",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "location"
+            },
+            {
+              "annotation": "ModelVerification",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "verification"
+            },
+            {
+              "annotation": "ModelBilling",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "billing"
+            }
+          ],
+          "qualified_name": "_cand",
+          "return_annotation": "ModelCandidate",
+          "signature": "(model_id: str, *, p95: int = …, ram: int = …, vram: int = …, level: int | None = …, samples: int = …, cost: bool = …, role: ReasonerRole = …, tasks: frozenset[TaskKind] | None = …, requires_gpu: bool = …, enabled: bool = …, location: CapabilityLocation = …, verification: ModelVerification = …, billing: ModelBilling = …) -> ModelCandidate",
+          "source_location": {
+            "column": 0,
+            "end_line": 158,
+            "start_line": 121
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_task",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "difficulty"
+            },
+            {
+              "annotation": "RiskLevel",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "risk"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "ambiguity"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "deadline"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "vram"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "remote"
+            },
+            {
+              "annotation": "ReasonerRole",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "role"
+            }
+          ],
+          "qualified_name": "_task",
+          "return_annotation": "TaskDifficulty",
+          "signature": "(*, difficulty: int = …, risk: RiskLevel = …, ambiguity: int = …, deadline: int = …, vram: int = …, remote: bool = …, role: ReasonerRole = …) -> TaskDifficulty",
+          "source_location": {
+            "column": 0,
+            "end_line": 187,
+            "start_line": 167
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TierProfileTest",
+          "parameters": [],
+          "qualified_name": "TierProfileTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 288,
+            "start_line": 190
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_default_profile_has_five_monotone_tiers",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_default_profile_has_five_monotone_tiers",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 204,
+            "start_line": 197
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_data",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[dict[str, Any]] | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "tiers"
+            }
+          ],
+          "qualified_name": "TierProfileTest._data",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self, tiers: list[dict[str, Any]] | None = …) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 229,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_accepts_default_profile_data",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_accepts_default_profile_data",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 233,
+            "start_line": 231
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_rejects_unknown_version",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_rejects_unknown_version",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 240,
+            "start_line": 235
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_rejects_unknown_field",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_rejects_unknown_field",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 247,
+            "start_line": 242
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_rejects_out_of_range_profile_version",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_rejects_out_of_range_profile_version",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 254,
+            "start_line": 249
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_rejects_bool_as_integer",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_rejects_bool_as_integer",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 261,
+            "start_line": 256
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_rejects_wrong_tier_count_and_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_rejects_wrong_tier_count_and_order",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 270,
+            "start_line": 263
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_parse_rejects_non_monotone_ceiling",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_parse_rejects_non_monotone_ceiling",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 277,
+            "start_line": 272
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_tier_spec_rejects_negative_ceiling",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTest.test_tier_spec_rejects_negative_ceiling",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 288,
+            "start_line": 279
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ClassifyTest",
+          "parameters": [],
+          "qualified_name": "ClassifyTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 345,
+            "start_line": 291
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_same_cost_and_level_give_same_tier_regardless_of_id",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_same_cost_and_level_give_same_tier_regardless_of_id",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 302,
+            "start_line": 298
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_changing_only_p95_changes_tier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_changing_only_p95_changes_tier",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 306,
+            "start_line": 304
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_level_raises_tier_when_it_is_higher_than_cost",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_level_raises_tier_when_it_is_higher_than_cost",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 310,
+            "start_line": 308
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_cost_and_zero_samples_are_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_unknown_cost_and_zero_samples_are_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 320,
+            "start_line": 312
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_level_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_unknown_level_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 326,
+            "start_line": 322
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cost_above_every_tier_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_cost_above_every_tier_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 332,
+            "start_line": 328
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_two_methods_can_share_one_tier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClassifyTest.test_two_methods_can_share_one_tier",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 345,
+            "start_line": 334
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "PlacementTest",
+          "parameters": [],
+          "qualified_name": "PlacementTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 469,
+            "start_line": 348
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cheapest_eligible_candidate_is_placed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_cheapest_eligible_candidate_is_placed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 364,
+            "start_line": 355
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_risk_and_ambiguity_raise_effective_difficulty",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_risk_and_ambiguity_raise_effective_difficulty",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 380,
+            "start_line": 366
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_result_does_not_depend_on_candidate_order",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_result_does_not_depend_on_candidate_order",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 390,
+            "start_line": 382
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_disabled_candidate_is_never_selected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_disabled_candidate_is_never_selected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 396,
+            "start_line": 392
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_remote_is_rejected_when_not_enabled",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_remote_is_rejected_when_not_enabled",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 401,
+            "start_line": 398
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_remote_unverified_or_billed_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_remote_unverified_or_billed_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 418,
+            "start_line": 403
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_role_capability_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_missing_role_capability_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 425,
+            "start_line": 420
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_insufficient_or_unknown_capability_is_not_placed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_insufficient_or_unknown_capability_is_not_placed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 431,
+            "start_line": 427
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_cost_is_not_placed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_unknown_cost_is_not_placed",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 436,
+            "start_line": 433
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_shorter_than_p95_times_out_without_placement",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_deadline_shorter_than_p95_times_out_without_placement",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 441,
+            "start_line": 438
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_gpu_model_is_rejected_when_no_vram_budget",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_gpu_model_is_rejected_when_no_vram_budget",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 448,
+            "start_line": 443
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_ram_and_vram_budget_are_checked",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_ram_and_vram_budget_are_checked",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 454,
+            "start_line": 450
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_candidates_is_reported",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_no_candidates_is_reported",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 459,
+            "start_line": 456
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_duplicate_model_id_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_duplicate_model_id_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 464,
+            "start_line": 461
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_out_of_range_difficulty_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "PlacementTest.test_out_of_range_difficulty_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 469,
+            "start_line": 466
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "EscalationSignalTest",
+          "parameters": [],
+          "qualified_name": "EscalationSignalTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 517,
+            "start_line": 472
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_escalate_requires_higher_target_tier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EscalationSignalTest.test_escalate_requires_higher_target_tier",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 506,
+            "start_line": 479
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_other_signals_cannot_carry_target_tier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "EscalationSignalTest.test_other_signals_cannot_carry_target_tier",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 517,
+            "start_line": 508
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "TierProfileTypeTest",
+          "parameters": [],
+          "qualified_name": "TierProfileTypeTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 530,
+            "start_line": 520
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_default_profile_is_versioned",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "TierProfileTypeTest.test_default_profile_is_versioned",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 530,
+            "start_line": 527
           }
         }
       ]
