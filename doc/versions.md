@@ -1,3 +1,11 @@
+## 2026-12-28 版つきExternal App Profileと実機に触れないPreflightを追加（Issue #589の最初のスライス）
+
+- `external_app_profile.py`で、版1のProfile・Step・App/Window Identity・Selector・Permissionを不変の型として検証する。版が1以外、未知のキー、実行系のキー（`script`・`command`・`exec`など）、列挙外のStep種別、順序違反、timeoutの範囲外・NaN・無限大は拒否する。理由は固定コードで返す。
+- `external_app_preflight.py`の`run_preflight`が、実ウィンドウに触れず観測値と注入関数だけで`pass`・`fail`・`needs_user`を返す。観測の欠落・不明な画面はfail-closedで`fail`にする。ログイン・権限画面は`needs_user`にし、自動で同意しない。
+- 試験はfakeの入力だけを使う（30件）。実ウィンドウ・ctypes・window_selectorを読まないことを構文木で確かめる。preflightの時間はfake入力で測定した（p50とp95は設計書に記録）。
+- #568の検問は変更していない。`desktop_workflow`は引き続き`transport_unsupported`で拒否し、Realtime Defaultへは自動で参加しない。
+- 実ウィンドウ操作・Login画面の検出器・結果抽出・structured transport・#226・#435への配線は未実装（#589の残件）。[設計](design/issue-589-ai-app-profile.md)。
+
 ## 2026-12-28 大きい資源をWorkerへ上限つきで渡す転送Adapterを追加（Issue #572の最初のスライス）
 
 - `remote_resource_transfer.RemoteResourceTransfer`が#448の資源をSHA256指定で渡し、Workerにある内容は送らない。既定は無効で、区分×宛先の同意（#226）が無ければWorkerを呼ばずに拒否する。

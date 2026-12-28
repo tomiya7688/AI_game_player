@@ -1467,6 +1467,41 @@ classDiagram
         +_parse()
         +_result()
     }
+    str <|-- PreflightStatus
+    Enum <|-- PreflightStatus
+    class PreflightStatus {
+    }
+    class PreflightObservation {
+    }
+    class PreflightResult {
+    }
+    ValueError <|-- ProfileError
+    class ProfileError {
+        +__init__()
+    }
+    str <|-- StepKind
+    Enum <|-- StepKind
+    class StepKind {
+    }
+    class AppIdentity {
+        +__post_init__()
+    }
+    class WindowIdentity {
+        +__post_init__()
+    }
+    class Selector {
+        +__post_init__()
+    }
+    class Step {
+        +__post_init__()
+    }
+    class PermissionPolicy {
+        +__post_init__()
+    }
+    class ExternalAppProfile {
+        +from_dict()
+        +__post_init__()
+    }
     str <|-- FailSafeState
     Enum <|-- FailSafeState
     class FailSafeState {
