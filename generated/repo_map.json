@@ -61894,7 +61894,7 @@
       "module": "ai_game_player.flow_profile_validator",
       "path": "src/ai_game_player/flow_profile_validator.py",
       "source_location": {
-        "end_line": 363,
+        "end_line": 380,
         "start_line": 1
       },
       "symbols": [
@@ -62068,7 +62068,7 @@
           "signature": "(profile: FlowProfile, catalog: FlowComponentCatalog) -> FlowSnapshot",
           "source_location": {
             "column": 0,
-            "end_line": 220,
+            "end_line": 224,
             "start_line": 137
           }
         },
@@ -62097,8 +62097,8 @@
           "signature": "(name: str, capabilities: Iterable[str]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 234,
-            "start_line": 229
+            "end_line": 238,
+            "start_line": 233
           }
         },
         {
@@ -62126,8 +62126,8 @@
           "signature": "(node: FlowNode, catalog: FlowComponentCatalog) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 278,
-            "start_line": 243
+            "end_line": 282,
+            "start_line": 247
           }
         },
         {
@@ -62149,8 +62149,8 @@
           "signature": "(nodes: tuple[FlowNode, ...]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 293,
-            "start_line": 287
+            "end_line": 297,
+            "start_line": 291
           }
         },
         {
@@ -62172,8 +62172,43 @@
           "signature": "(successors: dict[str, set[str]]) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 319,
-            "start_line": 302
+            "end_line": 323,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_reachable",
+          "parameters": [
+            {
+              "annotation": "dict[str, set[str]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "successors"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "entry"
+            },
+            {
+              "annotation": "set[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "blocked"
+            }
+          ],
+          "qualified_name": "_reachable",
+          "return_annotation": "set[str]",
+          "signature": "(successors: dict[str, set[str]], entry: str, blocked: set[str]) -> set[str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 342,
+            "start_line": 332
           }
         },
         {
@@ -62219,8 +62254,8 @@
           "signature": "(profile: FlowProfile, catalog: FlowComponentCatalog, successors: dict[str, set[str]], entry: str, safety: str) -> tuple[str, ...]",
           "source_location": {
             "column": 0,
-            "end_line": 363,
-            "start_line": 334
+            "end_line": 380,
+            "start_line": 357
           }
         }
       ]
@@ -264004,7 +264039,7 @@
       "module": "tests.test_flow_profile",
       "path": "tests/test_flow_profile.py",
       "source_location": {
-        "end_line": 350,
+        "end_line": 369,
         "start_line": 1
       },
       "symbols": [
@@ -264020,8 +264055,8 @@
           "signature": "() -> FlowComponentCatalog",
           "source_location": {
             "column": 0,
-            "end_line": 70,
-            "start_line": 57
+            "end_line": 71,
+            "start_line": 58
           }
         },
         {
@@ -264049,8 +264084,8 @@
           "signature": "(name: str, **changes: object) -> dict",
           "source_location": {
             "column": 0,
-            "end_line": 96,
-            "start_line": 79
+            "end_line": 97,
+            "start_line": 80
           }
         },
         {
@@ -264078,8 +264113,8 @@
           "signature": "(names: tuple[str, ...] = …, **changes: object) -> dict",
           "source_location": {
             "column": 0,
-            "end_line": 119,
-            "start_line": 105
+            "end_line": 120,
+            "start_line": 106
           }
         },
         {
@@ -264101,8 +264136,8 @@
           "signature": "(component: str) -> dict",
           "source_location": {
             "column": 0,
-            "end_line": 134,
-            "start_line": 128
+            "end_line": 135,
+            "start_line": 129
           }
         },
         {
@@ -264123,8 +264158,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 346,
-            "start_line": 141
+            "end_line": 365,
+            "start_line": 142
           }
         },
         {
@@ -264152,8 +264187,8 @@
           "signature": "(self, value: dict)",
           "source_location": {
             "column": 4,
-            "end_line": 149,
-            "start_line": 148
+            "end_line": 150,
+            "start_line": 149
           }
         },
         {
@@ -264187,8 +264222,8 @@
           "signature": "(self, code: str, value: dict) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 157
+            "end_line": 161,
+            "start_line": 158
           }
         },
         {
@@ -264210,8 +264245,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 162
+            "end_line": 169,
+            "start_line": 163
           }
         },
         {
@@ -264233,8 +264268,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 177,
-            "start_line": 170
+            "end_line": 178,
+            "start_line": 171
           }
         },
         {
@@ -264256,8 +264291,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 192,
-            "start_line": 179
+            "end_line": 193,
+            "start_line": 180
           }
         },
         {
@@ -264279,8 +264314,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 209,
-            "start_line": 194
+            "end_line": 210,
+            "start_line": 195
           }
         },
         {
@@ -264302,8 +264337,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 236,
-            "start_line": 211
+            "end_line": 237,
+            "start_line": 212
           }
         },
         {
@@ -264325,8 +264360,31 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 259,
-            "start_line": 238
+            "end_line": 260,
+            "start_line": 239
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_every_terminal_path_passes_execution",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowProfileTest.test_every_terminal_path_passes_execution",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 262
           }
         },
         {
@@ -264348,8 +264406,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 275,
-            "start_line": 261
+            "end_line": 294,
+            "start_line": 280
           }
         },
         {
@@ -264371,8 +264429,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 291,
-            "start_line": 277
+            "end_line": 310,
+            "start_line": 296
           }
         },
         {
@@ -264394,8 +264452,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 312,
-            "start_line": 293
+            "end_line": 331,
+            "start_line": 312
           }
         },
         {
@@ -264417,8 +264475,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 326,
-            "start_line": 314
+            "end_line": 345,
+            "start_line": 333
           }
         },
         {
@@ -264440,8 +264498,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 339,
-            "start_line": 328
+            "end_line": 358,
+            "start_line": 347
           }
         },
         {
@@ -264463,8 +264521,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 346,
-            "start_line": 341
+            "end_line": 365,
+            "start_line": 360
           }
         }
       ]

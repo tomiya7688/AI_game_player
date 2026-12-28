@@ -178,6 +178,10 @@ def compile_flow_profile(
     # executionの入力はsafetyからの1本だけにし、迂回と判定後の加工を防ぐ。
     if [source for source, target in edges if target == execution] != [safety]:
         raise FlowProfileError("safety_bypass", "execution must follow safety only")
+    # executionを通らずに終端へ着く経路は、効果の有無を確認できないため拒否する。
+    bypassed = _reachable(successors, entry, {execution})
+    if any(not successors[key] for key in bypassed):
+        raise FlowProfileError("safety_bypass", "a path ends without execution")
 
     relaxed = _check_guards(profile, catalog, successors, entry, safety)
 
@@ -320,6 +324,25 @@ def _topological(successors: dict[str, set[str]]) -> tuple[str, ...]:
 
 
 # {
+#   "責務": "_reachable: 指定nodeを通らずに到達できるnodeを返す",
+#   "処理": "始点から後続をたどり、除外nodeで打ち切る",
+#   "引数": {"successors": "有効graph", "entry": "始点", "blocked": "除外するnode_id"},
+#   "戻り値": "到達できるnode_idの集合"
+# }
+def _reachable(
+    successors: dict[str, set[str]], entry: str, blocked: set[str]
+) -> set[str]:
+    seen: set[str] = set()
+    stack = [entry]
+    while stack:
+        key = stack.pop()
+        if key not in seen and key not in blocked:
+            seen.add(key)
+            stack.extend(successors[key])
+    return seen
+
+
+# {
 #   "責務": "_check_guards: 外れたGUARDED部品と利用者の記録が一致するか確認する",
 #   "処理": "safetyへの全経路が通らないGUARDED部品を外れたと扱い、記録と比べる",
 #   "引数": {
@@ -344,13 +367,7 @@ def _check_guards(
             node.node_id for node in profile.nodes if node.component == component
         }
         # 部品のnodeを除いてもsafetyへ届くなら、回避できる経路がある。
-        seen: set[str] = set()
-        stack = [entry]
-        while stack:
-            key = stack.pop()
-            if key not in seen and key not in blocked:
-                seen.add(key)
-                stack.extend(successors[key])
+        seen = _reachable(successors, entry, blocked)
         if safety in seen:
             removed.add(component)
     recorded = [item.component for item in profile.relaxed_guards]

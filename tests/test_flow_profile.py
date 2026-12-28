@@ -34,6 +34,7 @@ PARTS = {
     "fake.ocr2": ("provider", "perception", FRAME, FRAME, ("ocr.read",), False),
     "fake.script": ("script", "ext.note", FRAME, FRAME, (), False),
     "fake.decide": ("provider", "decision", FRAME, ACTION, ("decision.choose",), False),
+    "fake.log": ("adapter", "ext.log", ACTION, ACTION, (), False),
     "fake.risk": ("evaluator", "evaluation", ACTION, ACTION, (), True),
     "core.safety": ("core_stage", "safety", ACTION, ACTION, (), False),
     "core.execution": ("core_stage", "execution", ACTION, ACTION, (), False),
@@ -257,6 +258,24 @@ class FlowProfileTest(unittest.TestCase):
         value["nodes"].append(node("core.safety", node_id="safety.second"))
         value["edges"].append(["fake.risk", "safety.second"])
         self.rejects("safety_replaced", value)
+
+    def test_every_terminal_path_passes_execution(self):
+        # safetyの後の分岐、safety前の行き止まり、executionを飛ばす合流を拒否する。
+        for name, extra in (
+            ("fake.log", [["core.safety", "fake.log"]]),
+            ("fake.log", [["fake.risk", "fake.log"]]),
+            ("fake.script", [["fake.ocr", "fake.script"]]),
+            (
+                "fake.log",
+                [["core.safety", "fake.log"], ["core.execution", "fake.log"]],
+            ),
+        ):
+            value = document()
+            value["nodes"].append(node(name))
+            value["edges"] += extra
+            self.rejects("safety_bypass", value)
+        # execution後の観測nodeは許可する。
+        self.compile(document((*CHAIN, "fake.log")))
 
     def test_locked_kernel_is_outside_the_flow(self):
         for field, bad in (

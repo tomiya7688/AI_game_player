@@ -44,6 +44,7 @@ nodeは `node_id`、`kind`、`stage`、`component`、`component_version`、`enab
 1. **分類はhostが持ちます。** ProfileにSafety区分のfieldはありません。部品がGUARDEDかどうかは、hostが渡す部品一覧で決まります。Profileから緩められないようにするためです。
 2. **LOCKED KernelはFlowに置けません。** `kernel.` で始まるnode ID、部品ID、能力は拒否します。
 3. **必須のSafety stageは固定です。** `core.safety` と `core.execution` を1個ずつ必要とします。無効化、置換、複製は拒否します。`core.execution` への入力は `core.safety` からの1本だけです。分岐による迂回も、判定後の加工もできません。
+   始点から終端までの全経路は `core.execution` を通る必要があります。判定の後や手前で行き止まる分岐、executionを飛ばして合流する分岐は、観測だけの目的でも拒否します。部品が効果を持つかを部品一覧は宣言していないため、安全側にしています。観測nodeはexecutionの後に置くか、safetyの前で本流へ合流させます。
 4. **能力はfail-closedです。** 部品一覧に検証済みとして登録した能力だけを認めます。一覧が空なら全て拒否します。`input.direct` と `safety.override` は常に拒否します。
 5. **GUARDED部品は、記録なしに外せません。** 有効な状態で `core.safety` へのすべての経路に入っていないGUARDED部品は、削除・無効化・置換・分岐による回避のどれでも `relaxed_guards` が必要です。使われない記録も拒否します。
 6. **失敗時の扱い。** `failure_policy` は `safe_stop` か `skip` です。`skip` はSafety stageと有効なGUARDED部品には指定できません。入力と出力の契約が同じnodeだけに指定できます。
