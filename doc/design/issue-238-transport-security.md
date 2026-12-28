@@ -64,9 +64,10 @@ flowchart LR
 | 対象 | 置き換え |
 |---|---|
 | 発行中のtokenなど、呼び出し側が渡す既知の値 | `***` |
-| `Bearer`・`Basic`の後の値 | schemeを残して`***` |
+| `Authorization`・`Cookie`の行 | 行末か引用符まで`***` |
+| 自由文中の`Bearer`・`Basic`の後の値 | schemeを残して`***` |
 | URLのuserinfo | `***@` |
-| `token=`・`api_key:`などの代入の値 | `***` |
+| `token=`・`api_key:`などの代入の値（空白まで） | `***` |
 | dictの秘密らしいキー（authorization、cookie、apikey、password、secret、credential、末尾がtoken） | 値全体を`***`（真偽値と`None`は残します） |
 
 - `redact_value`は元の値を変えず、複製を返します。深さ上限と循環参照は固定の文字列にします。
@@ -91,7 +92,7 @@ flowchart LR
 - port 0、範囲外のport、http・https以外のscheme。
 
 `http://localhost`は拒否します。名前解決の結果を検査できないためです。
-`bundled_local`の条件は、manifest schemaのpatternと同じです。
+`bundled_local`のhostの条件は、manifest schemaのpatternと同じです。schemeの大小文字は区別せず、pathのない`?`や`#`もこの検査では拒否しません。patternより緩い点です。
 
 HTTP clientは、検査したURLだけを使い、redirectを追わない必要があります（#239で守ります）。
 名前で指定したhostが内部アドレスへ解決されるかは、この検査では分かりません。

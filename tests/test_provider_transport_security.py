@@ -320,6 +320,8 @@ class RedactionTest(unittest.TestCase):
         for text in (
             f"Authorization: Bearer {value}",
             f"BASIC {value}",
+            f"Authorization: Token {value}",
+            f"Cookie: a=1; b={value}",
             f"https://user:{value}@example.com/x",
             f"http://127.0.0.1/x?token={value}&a=1",
             f"api_key: {value}",

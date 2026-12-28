@@ -34,8 +34,12 @@ MASK = "***"
 _BEARER_HEADER = re.compile(r"[Bb][Ee][Aa][Rr][Ee][Rr] ([A-Za-z0-9._~+/=-]{1,512})")
 _AUTH_SCHEME = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+")
 _URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/?#\s\"']*@")
+# Authorization・Cookieは未知のschemeや複数の値があるため、行末か引用符まで伏せる
+_HEADER_LINE = re.compile(
+    r"(?i)\b((?:authorization|cookie)[\"']?[ \t]*[:=][ \t]*[\"']?)[^\s\"'][^\r\n\"'}]*"
+)
 _ASSIGNMENT = re.compile(
-    r"(?i)((?:authorization|cookie|api[_-]?key|password|secret|credential|token)"
+    r"(?i)((?:api[_-]?key|password|secret|credential|token)"
     r"[\"']?\s*[:=]\s*[\"']?)(?!bearer\b|basic\b)[^\s\"'&,;}]+"
 )
 _SENSITIVE_KEY_PARTS = (
@@ -296,7 +300,7 @@ class SessionTokenManager:
 
 # {
 #   "責務": "自由文の秘密を伏せる",
-#   "処理": ["既知の値を置き換える", "認証scheme・URLのuserinfo・代入の値を置き換える"],
+#   "処理": ["既知の値を置き換える", "URLのuserinfo・認証ヘッダの行・認証scheme・代入の値を置き換える"],
 #   "引数": {"text": "出力する文", "secrets": "既知の秘密の値"},
 #   "戻り値": {"text": "伏せた後の文"}
 # }
@@ -305,6 +309,7 @@ def redact_text(text: str, secrets: Iterable[str] = ()) -> str:
     for secret in sorted((s for s in secrets if s), key=len, reverse=True):
         text = text.replace(secret, MASK)
     text = _URL_USERINFO.sub(rf"\1{MASK}@", text)
+    text = _HEADER_LINE.sub(rf"\1{MASK}", text)
     text = _AUTH_SCHEME.sub(rf"\1 {MASK}", text)
     return _ASSIGNMENT.sub(rf"\1{MASK}", text)
 
