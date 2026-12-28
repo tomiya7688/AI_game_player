@@ -11,6 +11,10 @@
 - `windows-long-comparison.yml`の導入の前に`actions/cache`（commit `0057852bfaa89a56745cba8c7296529d2fc39830`、`# v4`）を置いた。キーは版とSHA256を含む。既存の`uses`はタグ表記のままで、この1件だけcommit SHAに固定した。
 - 試験を追加した。キャッシュ一致の配置は取得元を存在しないURLにして取得が起きないことを確かめ、取得物の保存とworkflowの固定・順序も検査する。対象の試験24件は通過。CI上の503再現と復元の効果は未確認。
 - 取得の上限は`tools/ci/ensure_tesseract_eng.ps1`の冒頭コメントに書いた。[設計](design/issue-1166-tesseract-data.md)。
+- `language-ci.yml`の`windows-planning-comparison`にも、`windows-long-comparison.yml`と同じ版固定の`actions/cache`（同じキー）と`-CachePath`を入れた。
+- 予備の取得元（jsDelivr、同じcommit）を`-EngFallbackUrl`として足した。主が失敗またはSHA256不一致の時だけ使う。SHA256照合は変えず、どちらも不一致なら配置しない。
+- 取得の総上限`-TotalTimeoutSec`（既定480秒）を主と予備で共有する。choco導入の480秒と合わせ、job（20分）の時間内に収める。
+- 試験を追加した（ネットワークなし。主の失敗→予備成功、主と予備の不一致→失敗）。`tests.test_tesseract_eng_check_workflow`は11件通過。
 
 ## 2026-12-28 Provider API v1と判断契約をInferenceTask v2へ変換する層を追加（Issue #447・#524）
 
