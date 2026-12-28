@@ -54,29 +54,36 @@ def source_tree(name: str) -> ast.Module:
 
 
 # {
-#   "責務": "call_codes: 指定した関数の第1引数に書かれた文字列を集める",
-#   "処理": "呼出しを走査し、文字列定数でない引数が見つかれば照合漏れとして失敗させる",
-#   "引数": {"name": "file名", "function": "関数名かmethod名"},
+#   "責務": "call_codes: 指定した関数の呼出しに書かれたcodeの文字列を集める",
+#   "処理": "第1引数か、codeまたはcheckの名前つき引数を読む。文字列定数として読めない呼出しは照合漏れとして失敗させる",
+#   "引数": {"tree": "実装の構文木", "function": "関数名かmethod名"},
 #   "戻り値": "文字列の集合"
 # }
-def call_codes(name: str, function: str) -> set[str]:
+def call_codes(tree: ast.Module, function: str) -> set[str]:
     codes = set()
-    for item in ast.walk(source_tree(name)):
-        if not isinstance(item, ast.Call) or not item.args:
+    for item in ast.walk(tree):
+        if not isinstance(item, ast.Call):
             continue
         called = getattr(item.func, "attr", getattr(item.func, "id", None))
-        if called == function:
-            code = item.args[0]
-            # 条件式は両方の枝を集める。
-            values = (
+        if called != function:
+            continue
+        found = item.args[:1] or [
+            key.value for key in item.keywords if key.arg in {"code", "check"}
+        ]
+        # 条件式は両方の枝を集める。
+        values = [
+            branch
+            for code in found
+            for branch in (
                 (code.body, code.orelse) if isinstance(code, ast.IfExp) else (code,)
             )
-            for value in values:
-                if not isinstance(value, ast.Constant) or not isinstance(
-                    value.value, str
-                ):
-                    raise AssertionError(f"{name}:{item.lineno} is not a literal code")
-                codes.add(value.value)
+        ]
+        if not values:
+            raise AssertionError(f"line {item.lineno} has no code")
+        for value in values:
+            if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+                raise AssertionError(f"line {item.lineno} is not a literal code")
+            codes.add(value.value)
     return codes
 
 
@@ -172,17 +179,17 @@ class SafetyTierTests(unittest.TestCase):
 
     def test_table_matches_the_implemented_checks_exactly(self):
         actual = {
-            "safety_guard.code": call_codes("safety_guard.py", "_block")
+            "safety_guard.code": call_codes(source_tree("safety_guard.py"), "_block")
             | {"guard_exception"},
             "safety_guard.config": field_names(SafetyGuardConfig),
             "safety_guard.key": set(SafetyGuard.DENIED_KEY_LABELS),
-            "fail_safe.code": call_codes("fail_safe_runtime.py", "_block"),
+            "fail_safe.code": call_codes(source_tree("fail_safe_runtime.py"), "_block"),
             "fail_safe.config": field_names(FailSafeConfig),
             "fail_safe.watchdog": watchdog_reasons(),
             "decision_verifier.check": call_codes(
-                "decision_verifier.py", "add_evidence"
+                source_tree("decision_verifier.py"), "add_evidence"
             ),
-            "action_safety.check": call_codes("action_safety.py", "add"),
+            "action_safety.check": call_codes(source_tree("action_safety.py"), "add"),
             "plugin.permission": set(FORBIDDEN_PERMISSIONS),
             "flow.component": set(REQUIRED_SAFETY.values()),
         }
@@ -200,6 +207,13 @@ class SafetyTierTests(unittest.TestCase):
             module, symbol = name.split(".")
             names = {getattr(x, "name", None) for x in source_tree(f"{module}.py").body}
             self.assertIn(symbol, names)
+
+    def test_code_collection_reads_keywords_and_rejects_unreadable_calls(self):
+        tree = ast.parse("f('a'); f(code='b'); x.f(check='c' if y else 'd', z=1)")
+        self.assertEqual({"a", "b", "c", "d"}, call_codes(tree, "f"))
+        for source in ("f()", "f(**v)", "f(*v)", "f(code=v)", "f(other='a')"):
+            with self.subTest(source), self.assertRaises(AssertionError):
+                call_codes(ast.parse(source), "f")
 
     def test_expected_tiers(self):
         expected = {
@@ -263,7 +277,7 @@ class SafetyTierTests(unittest.TestCase):
                         validate_policy_profile,
                         profile(name, operation),
                         authority=EXPERT,
-                        satisfied={name: frozenset(PolicyCondition)},
+                        host_verified={name: frozenset(PolicyCondition)},
                     )
 
     def test_table_documents_cannot_weaken_or_misclassify(self):
@@ -443,11 +457,75 @@ class SafetyTierTests(unittest.TestCase):
         )
         self.assert_code("malformed", check_table_upgrade, base, base.to_dict())
 
+    def test_surface_cannot_move_to_another_capability(self):
+        by_id = {item.capability_id: item for item in SAFETY_TIER_TABLE.capabilities}
+
+        # {
+        #   "責務": "swapped: 2項目の先頭のsurfaceを入れ替えた表を作る",
+        #   "処理": "両方の項目とsurfaceの総数は保ち、所属だけを変える",
+        #   "引数": {"first/second": "項目ID", "generation": "世代"},
+        #   "戻り値": "SafetyTierTable"
+        # }
+        def swapped(first: str, second: str, generation: int) -> SafetyTierTable:
+            one, two = by_id[first], by_id[second]
+            changed = {
+                first: dataclasses.replace(
+                    one, surfaces=(two.surfaces[0], *one.surfaces[1:])
+                ),
+                second: dataclasses.replace(
+                    two, surfaces=(one.surfaces[0], *two.surfaces[1:])
+                ),
+            }
+            return SafetyTierTable(
+                generation, tuple(changed.get(k, v) for k, v in by_id.items())
+            )
+
+        # F12が追加条件のない同じ階層へ移ると、停止キーの確認なしに外せてしまう。
+        for first, second in (
+            ("guard.stop_hotkey_key", "guard.rate_limit"),
+            ("kernel.runtime_lease", "kernel.command_freshness"),
+        ):
+            with self.subTest(first):
+                self.assert_code(
+                    "tier_weakened",
+                    check_table_upgrade,
+                    SAFETY_TIER_TABLE,
+                    swapped(first, second, 2),
+                )
+                self.assert_code(
+                    "tier_weakened",
+                    decode_safety_tier_table,
+                    json.dumps(swapped(first, second, 1).to_dict()),
+                )
+
+    def test_strong_new_home_does_not_hide_a_downgrade(self):
+        rate = next(
+            item
+            for item in SAFETY_TIER_TABLE.capabilities
+            if item.capability_id == "guard.rate_limit"
+        )
+        check = next(
+            item
+            for item in SAFETY_TIER_TABLE.capabilities
+            if item.tier is SafetyTier.OPTIONAL
+        )
+        lowered = dataclasses.replace(
+            check, capability_id=rate.capability_id, surfaces=("module:new.New",)
+        )
+        moved = dataclasses.replace(rate, capability_id="guard.moved")
+        others = tuple(i for i in SAFETY_TIER_TABLE.capabilities if i is not rate)
+        self.assert_code(
+            "tier_weakened",
+            check_table_upgrade,
+            SAFETY_TIER_TABLE,
+            SafetyTierTable(2, (*others, lowered, moved)),
+        )
+
     def test_guarded_change_requires_expert_and_every_condition(self):
         name = "guard.rate_limit"
         full = {name: GUARDED_CONDITIONS}
         accepted = validate_policy_profile(
-            profile(name), authority=EXPERT, satisfied=full
+            profile(name), authority=EXPERT, host_verified=full
         )
         self.assertEqual((name,), tuple(item.capability_id for item in accepted))
         self.assert_code("authority_denied", validate_policy_profile, profile(name))
@@ -456,7 +534,7 @@ class SafetyTierTests(unittest.TestCase):
             validate_policy_profile,
             profile(name),
             authority=PolicyAuthority.USER,
-            satisfied=full,
+            host_verified=full,
         )
         for missing in GUARDED_CONDITIONS:
             self.assert_code(
@@ -464,7 +542,7 @@ class SafetyTierTests(unittest.TestCase):
                 validate_policy_profile,
                 profile(name),
                 authority=EXPERT,
-                satisfied={name: GUARDED_CONDITIONS - {missing}},
+                host_verified={name: GUARDED_CONDITIONS - {missing}},
             )
         # 別の項目で得た確認は使えない。
         self.assert_code(
@@ -472,14 +550,14 @@ class SafetyTierTests(unittest.TestCase):
             validate_policy_profile,
             profile(name),
             authority=EXPERT,
-            satisfied={"guard.repetition": GUARDED_CONDITIONS},
+            host_verified={"guard.repetition": GUARDED_CONDITIONS},
         )
         self.assert_code(
             "operation_denied",
             validate_policy_profile,
             profile(name, PolicyOperation.REMOVE),
             authority=EXPERT,
-            satisfied=full,
+            host_verified=full,
         )
 
     def test_stop_hotkey_key_waits_for_verified_origin(self):
@@ -489,12 +567,12 @@ class SafetyTierTests(unittest.TestCase):
             validate_policy_profile,
             profile(name),
             authority=EXPERT,
-            satisfied={name: GUARDED_CONDITIONS},
+            host_verified={name: GUARDED_CONDITIONS},
         )
         validate_policy_profile(
             profile(name),
             authority=EXPERT,
-            satisfied={
+            host_verified={
                 name: GUARDED_CONDITIONS | {PolicyCondition.STOP_ORIGIN_VERIFIED}
             },
         )
@@ -525,6 +603,8 @@ class SafetyTierTests(unittest.TestCase):
             [{**change, "reason": " "}],
             [{**change, "reason": "x" * 513}],
             [{**change, "reason": "a\nb"}],
+            [{**change, "reason": "a\ud800b"}],
+            [{**change, "reason": "a\udfffb"}],
             [{**change, "capability_id": "Bad Id"}],
             [{**change, "authority": "expert"}],
             [{**change, "satisfied": ["expert_confirmed"]}],
@@ -575,12 +655,12 @@ class SafetyTierTests(unittest.TestCase):
             lambda: validate_policy_profile(
                 profile(name),
                 authority=EXPERT,
-                satisfied={name: "expert_confirmed"},  # type: ignore[dict-item]
+                host_verified={name: "expert_confirmed"},  # type: ignore[dict-item]
             ),
             lambda: validate_policy_profile(
                 profile(name),
                 authority=EXPERT,
-                satisfied=[name],  # type: ignore[arg-type]
+                host_verified=[name],  # type: ignore[arg-type]
             ),
         ):
             self.assert_code("malformed", call)

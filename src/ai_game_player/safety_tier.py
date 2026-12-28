@@ -89,7 +89,7 @@ class PolicyOperation(str, Enum):
 
 
 # {
-#   "責務": "PolicyCondition: 変更の前にhostが確認する条件の名前を表す",
+#   "責務": "PolicyCondition: 変更の前にhostが検証する条件の名前を表す。名前だけでは満たした証明にならない",
 #   "フィールド": {
 #     "EXPERT_CONFIRMED": "Expertが明示的に確認した",
 #     "RISK_WARNING_SHOWN": "外す内容と危険を表示した",
@@ -433,27 +433,27 @@ def decode_policy_profile(data: bytes | str) -> PolicyProfile:
 
 
 # {
-#   "責務": "validate_policy_profile: 変更の希望を全て検査し、対象の機能を返す",
+#   "責務": "validate_policy_profile: 変更の希望が分類の契約に反しないか全て検査し、対象の機能を返す",
 #   "処理": "世代、未知の項目、LOCKED、操作、権限、条件の順に確かめる。1件でも違反があれば全体を拒否する",
 #   "引数": {
 #     "profile": "変更の希望",
 #     "authority": "hostが確認した変更者の権限。省略時は権限なし",
-#     "satisfied": "機能IDから、hostが確認した条件の集合への対応。省略時は条件なし"
+#     "host_verified": "機能IDから、hostが直前に実物を検証した条件の集合への対応。文書や利用者の申告を写してはならない。省略時は条件なし"
 #   },
-#   "戻り値": "変更を認めた機能のtuple（Profileの順）",
+#   "戻り値": "契約に反しない変更の対象のtuple（Profileの順）。適用の許可ではない",
 #   "エラー": "SafetyTierError: 違反の種類ごとのcode",
-#   "補足": "設定は変えない。結果の適用は#520が担当する"
+#   "補足": "この関数は条件の真偽や期限を検証できない。検証は#520、適用時の再確認と強制は#519が担当する"
 # }
 def validate_policy_profile(
     profile: PolicyProfile,
     *,
     authority: PolicyAuthority = PolicyAuthority.NONE,
-    satisfied: Mapping[str, frozenset[PolicyCondition]] | None = None,
+    host_verified: Mapping[str, frozenset[PolicyCondition]] | None = None,
 ) -> tuple[PolicyCapability, ...]:
     _instance(profile, PolicyProfile, "profile")
     _instance(authority, PolicyAuthority, "authority")
-    confirmed = {} if satisfied is None else satisfied
-    _instance(confirmed, Mapping, "satisfied")
+    confirmed = {} if host_verified is None else host_verified
+    _instance(confirmed, Mapping, "host_verified")
     if profile.generation != SAFETY_TIER_TABLE.generation:
         raise SafetyTierError("generation_mismatch", str(profile.generation))
     accepted = []
@@ -472,7 +472,7 @@ def validate_policy_profile(
         if authority not in (item.authority, PolicyAuthority.EXPERT):
             raise SafetyTierError("authority_denied", name)
         conditions = confirmed.get(name, frozenset())
-        _members(conditions, PolicyCondition, "satisfied")
+        _members(conditions, PolicyCondition, "host_verified")
         missing = item.required_conditions - conditions
         if missing:
             names = ", ".join(sorted(condition.value for condition in missing))
@@ -483,14 +483,13 @@ def validate_policy_profile(
 
 # {
 #   "責務": "_reject_weakening: 比較元より保護が弱い表を拒否する",
-#   "処理": "項目の削除、階層・操作・条件の緩和、surfaceの消失と緩い階層への移動を確かめる",
+#   "処理": "項目の削除、階層・操作・条件の緩和、surfaceの消失と別項目への移動を確かめる。移動は、階層が同じでも必須条件を落とせるため認めない",
 #   "引数": {"base": "比較元", "new": "検査する表"},
 #   "戻り値": [],
 #   "エラー": "SafetyTierError: capability_removed、tier_weakened"
 # }
 def _reject_weakening(base: SafetyTierTable, new: SafetyTierTable) -> None:
     by_id = {item.capability_id: item for item in new.capabilities}
-    tiers = {name: item.tier for item in new.capabilities for name in item.surfaces}
     for old in base.capabilities:
         item = by_id.get(old.capability_id)
         if item is None:
@@ -501,10 +500,9 @@ def _reject_weakening(base: SafetyTierTable, new: SafetyTierTable) -> None:
             or not item.required_conditions >= old.required_conditions
         ):
             raise SafetyTierError("tier_weakened", old.capability_id)
-        for surface in old.surfaces:
-            tier = tiers.get(surface)
-            if tier is None or _STRENGTH[tier] < _STRENGTH[old.tier]:
-                raise SafetyTierError("tier_weakened", surface)
+        lost = set(old.surfaces) - set(item.surfaces)
+        if lost:
+            raise SafetyTierError("tier_weakened", ", ".join(sorted(lost)))
 
 
 # {
