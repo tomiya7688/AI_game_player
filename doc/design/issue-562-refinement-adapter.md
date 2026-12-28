@@ -38,7 +38,7 @@ flowchart TD
     B -- ACCEPTED --> D[SOFT項目だけでSoft順位を計算]
     D --> E[HARD違反候補を注記（除外しない）]
     E --> F[MODAL内の候補を先頭寄りへ]
-    F --> G{全候補がHARD違反か}
+    F --> G{残り0件、またはHARD違反の割合がOVERFILTER_RATIO以上か}
     G -- はい --> H[reobserve・extra detectorを要求]
     G -- いいえ --> I[認識Method・ROI提案を作る]
     H --> I

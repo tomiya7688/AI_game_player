@@ -378,6 +378,28 @@ class RefinementPlanTests(unittest.TestCase):
                 self.assertEqual(set(plan.excluded), set(blocked))
 
     # {
+    #   "責務": ["安全ブロックとHARD違反が重なる候補が、注記と件数に入らないことを確かめる"],
+    #   "処理": [
+    #     "c1は安全ブロックかつHARD EXCLUDEの対象にする",
+    #     "demoted と hard_demoted_count が残存候補だけを数え、excluded は安全ブロックのみであることを確かめる"
+    #   ],
+    #   "引数": ["[]"],
+    #   "戻り値": ["[]"]
+    # }
+    def test_safety_blocked_hard_violation_is_not_counted_as_demoted(self) -> None:
+        ctx = _context([_item("ex-1", KIND.EXCLUDE, STRENGTH.HARD, target_id="t1")])
+        plan = _plan(
+            [_cand("c1", "t1"), _cand("c2", "t2"), _cand("c3", "t1")],
+            ctx,
+            safety_blocked=frozenset({"c1"}),
+        )
+        self.assertEqual(plan.excluded, {"c1": "safety_blocked"})
+        self.assertEqual(plan.demoted, {"c3": "hard_exclude"})
+        self.assertEqual(plan.hard_demoted_count, 1)
+        self.assertTrue(set(plan.demoted) <= set(plan.ordered_ids))
+        self.assertNotIn("c1", plan.demoted)
+
+    # {
     #   "責務": ["Traceの値が項目数とHARD注記数を返すことを確かめる"],
     #   "処理": ["項目数と demoted の件数が plan の Trace 値と一致することを確かめる"],
     #   "引数": ["[]"],
