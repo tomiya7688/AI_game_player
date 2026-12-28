@@ -292,13 +292,14 @@ class ModelCallRecordTests(unittest.TestCase):
                 raise ValueError("broken")
 
         class BrokenEvidence:
-            @property
-            def last_call_evidence(self) -> None:
+            def _get_evidence(self) -> None:
                 return None
 
-            @last_call_evidence.setter
-            def last_call_evidence(self, _value: object) -> None:
+            def _set_evidence(self, _value: object) -> None:
                 raise ValueError("broken")
+
+            # getter と setter を別名の関数で定義し、同名の再定義を避ける。
+            last_call_evidence = property(_get_evidence, _set_evidence)
 
         for provider in (BrokenDescribe(), BrokenEvidence()):
             calls: list[int] = []
