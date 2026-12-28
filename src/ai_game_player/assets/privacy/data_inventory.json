@@ -262,6 +262,7 @@
     {"site": "ai_game_player.artifact_store:FileSystemArtifactStore", "data_class": null, "paths": ["payload", "metadata.json"], "note": "content-addressed store。classはartifact_typesで決まる。"},
     {"site": "ai_game_player.artifact_trash:ArtifactTrash", "data_class": null, "paths": ["scan-cursor.json"], "note": "Artifact削除のintent record（.orphan-trash/）と回収の走査cursor。digest・種別・byte・分類名・時刻だけを持ち、payloadは持たない。"},
     {"site": "ai_game_player.artifact_quarantine:ArtifactQuarantine", "data_class": null, "paths": [], "note": "壊れた未索引Artifactの隔離記録（.orphan-quarantine/）。digest・元の位置・理由・byte・時刻だけを持ち、payloadとmetadataの中身は書かない。隔離先の中身はArtifactのまま移動し、書き換えない。"},
+    {"site": "ai_game_player.artifact_intake:ArtifactIntake", "data_class": null, "paths": ["manifest.json"], "note": "外部Artifactの受入・隔離・承認昇格。payloadは外部の未信頼contentで、classはartifact_typesで決まる（FileSystemArtifactStoreと同じ扱い）。manifestは入手元・発行者・license・hash・size・状態だけを持ち、利用者の個人データを含まない。承認前のpayloadは隔離directoryに置き、runtimeは承認済み領域だけを読む。"},
     {"site": "ai_game_player.orphan_reconciler:OrphanReconciler", "data_class": null, "paths": [], "note": "orphan回収の走査cursorをtrash内へ書く。auditは戻り値で返し、payloadもpathも持たない。"},
     {"site": "ai_game_player.safety_vocabulary:_save", "data_class": "app_config", "paths": ["safety_vocabulary.json"]},
     {"site": "ai_game_player.atomic_json:stage_json_write", "data_class": null, "paths": [], "note": "原子的JSON書込みの基盤。classは呼出側のwriterで決まる。"},
