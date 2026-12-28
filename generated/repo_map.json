@@ -129219,6 +129219,584 @@
       "dependencies": [
         "ai_game_player",
         "ai_game_player.decision_provider_contract",
+        "ai_game_player.decision_reliability",
+        "ai_game_player.inference_task_v2",
+        "ai_game_player.reasoner_tier"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            },
+            {
+              "alias": null,
+              "name": "field"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "MIN_DEADLINE_MS"
+            },
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 21,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_reliability"
+          ],
+          "module": "ai_game_player.decision_reliability",
+          "names": [
+            {
+              "alias": null,
+              "name": "ReliabilityStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.inference_task_v2"
+          ],
+          "module": "ai_game_player.inference_task_v2",
+          "names": [
+            {
+              "alias": null,
+              "name": "require_int"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 23,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.reasoner_tier"
+          ],
+          "module": "ai_game_player.reasoner_tier",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_LATENCY_MS"
+            },
+            {
+              "alias": null,
+              "name": "ReasonerTier"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.reasoner_cascade",
+      "path": "src/ai_game_player/reasoner_cascade.py",
+      "source_location": {
+        "end_line": 488,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CascadeOutcome",
+          "parameters": [],
+          "qualified_name": "CascadeOutcome",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 52,
+            "start_line": 49
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CascadeStage",
+          "parameters": [],
+          "qualified_name": "CascadeStage",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 93,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeStage.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 93,
+            "start_line": 79
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CascadeBudget",
+          "parameters": [],
+          "qualified_name": "CascadeBudget",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 116,
+            "start_line": 104
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__post_init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeBudget.__post_init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 116,
+            "start_line": 114
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CascadeAttempt",
+          "parameters": [],
+          "qualified_name": "CascadeAttempt",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 133,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "CascadeResult",
+          "parameters": [],
+          "qualified_name": "CascadeResult",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 160,
+            "start_line": 151
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_BudgetClock",
+          "parameters": [],
+          "qualified_name": "_BudgetClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 216,
+            "start_line": 173
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Callable[[], int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            }
+          ],
+          "qualified_name": "_BudgetClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self, clock: Callable[[], int]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 188,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_BudgetClock._read",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 202,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "elapsed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_BudgetClock.elapsed",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 216,
+            "start_line": 210
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_check_stages",
+          "parameters": [
+            {
+              "annotation": "Sequence[CascadeStage]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stages"
+            }
+          ],
+          "qualified_name": "_check_stages",
+          "return_annotation": "tuple[CascadeStage, ...]",
+          "signature": "(stages: Sequence[CascadeStage]) -> tuple[CascadeStage, ...]",
+          "source_location": {
+            "column": 0,
+            "end_line": 242,
+            "start_line": 225
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_stop_reason",
+          "parameters": [
+            {
+              "annotation": "_BudgetClock",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timer"
+            },
+            {
+              "annotation": "Callable[[], bool]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "is_cancelled"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "deadline_ms"
+            }
+          ],
+          "qualified_name": "_stop_reason",
+          "return_annotation": "str | None",
+          "signature": "(timer: _BudgetClock, is_cancelled: Callable[[], bool], deadline_ms: int) -> str | None",
+          "source_location": {
+            "column": 0,
+            "end_line": 265,
+            "start_line": 255
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_not_adopted",
+          "parameters": [
+            {
+              "annotation": "CascadeOutcome",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "outcome"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason_code"
+            },
+            {
+              "annotation": "list[CascadeAttempt]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "attempts"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "calls"
+            },
+            {
+              "annotation": "_BudgetClock",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timer"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "fallback_output"
+            }
+          ],
+          "qualified_name": "_not_adopted",
+          "return_annotation": "CascadeResult",
+          "signature": "(outcome: CascadeOutcome, reason_code: str, attempts: list[CascadeAttempt], calls: int, timer: _BudgetClock, fallback_output: Any) -> CascadeResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 299,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "run_cascade",
+          "parameters": [
+            {
+              "annotation": "Sequence[CascadeStage]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stages"
+            },
+            {
+              "annotation": "CascadeBudget",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "budget"
+            },
+            {
+              "annotation": "Callable[[], int]",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "clock"
+            },
+            {
+              "annotation": "Callable[[], bool]",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "is_cancelled"
+            },
+            {
+              "annotation": "Any",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "fallback_output"
+            }
+          ],
+          "qualified_name": "run_cascade",
+          "return_annotation": "CascadeResult",
+          "signature": "(stages: Sequence[CascadeStage], budget: CascadeBudget, *, clock: Callable[[], int], is_cancelled: Callable[[], bool], fallback_output: Any = …) -> CascadeResult",
+          "source_location": {
+            "column": 0,
+            "end_line": 488,
+            "start_line": 320
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_provider_contract",
         "ai_game_player.external_agent_runner",
         "ai_game_player.inference_capability_v2",
         "ai_game_player.inference_task_v2"
@@ -367871,6 +368449,1506 @@
             "column": 4,
             "end_line": 312,
             "start_line": 301
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.decision_context",
+        "ai_game_player.decision_provider_contract",
+        "ai_game_player.decision_verifier",
+        "ai_game_player.models",
+        "ai_game_player.reasoner_cascade",
+        "ai_game_player.reasoner_tier"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_context"
+          ],
+          "module": "ai_game_player.decision_context",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionContextBuilder"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_provider_contract"
+          ],
+          "module": "ai_game_player.decision_provider_contract",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionContractError"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.decision_verifier"
+          ],
+          "module": "ai_game_player.decision_verifier",
+          "names": [
+            {
+              "alias": null,
+              "name": "DecisionVerifier"
+            },
+            {
+              "alias": null,
+              "name": "ReliabilityStatus"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.models"
+          ],
+          "module": "ai_game_player.models",
+          "names": [
+            {
+              "alias": null,
+              "name": "ActionCandidate"
+            },
+            {
+              "alias": null,
+              "name": "ActionDecision"
+            },
+            {
+              "alias": null,
+              "name": "ScreenObservation"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.reasoner_cascade"
+          ],
+          "module": "ai_game_player.reasoner_cascade",
+          "names": [
+            {
+              "alias": null,
+              "name": "REASON_ADOPTED"
+            },
+            {
+              "alias": null,
+              "name": "REASON_CALL_LIMIT"
+            },
+            {
+              "alias": null,
+              "name": "REASON_CANCELLED"
+            },
+            {
+              "alias": null,
+              "name": "REASON_CLOCK_REGRESSED"
+            },
+            {
+              "alias": null,
+              "name": "REASON_DEADLINE"
+            },
+            {
+              "alias": null,
+              "name": "REASON_DEFERRED"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_STAGE_ACCEPTED"
+            },
+            {
+              "alias": null,
+              "name": "REASON_NO_STAGES"
+            },
+            {
+              "alias": null,
+              "name": "REASON_PROVIDER_ERROR"
+            },
+            {
+              "alias": null,
+              "name": "REASON_VERIFIER_ERROR"
+            },
+            {
+              "alias": null,
+              "name": "CascadeBudget"
+            },
+            {
+              "alias": null,
+              "name": "CascadeOutcome"
+            },
+            {
+              "alias": null,
+              "name": "CascadeStage"
+            },
+            {
+              "alias": null,
+              "name": "run_cascade"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 32,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.reasoner_tier"
+          ],
+          "module": "ai_game_player.reasoner_tier",
+          "names": [
+            {
+              "alias": null,
+              "name": "ReasonerTier"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_reasoner_cascade",
+      "path": "tests/test_reasoner_cascade.py",
+      "source_location": {
+        "end_line": 689,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeClock",
+          "parameters": [],
+          "qualified_name": "FakeClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 65,
+            "start_line": 39
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 47,
+            "start_line": 46
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeClock.__call__",
+          "return_annotation": "int",
+          "signature": "(self) -> int",
+          "source_location": {
+            "column": 4,
+            "end_line": 56,
+            "start_line": 55
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "advance",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ms"
+            }
+          ],
+          "qualified_name": "FakeClock.advance",
+          "return_annotation": "None",
+          "signature": "(self, ms: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 65,
+            "start_line": 64
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CallLog",
+          "parameters": [],
+          "qualified_name": "CallLog",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 81,
+            "start_line": 72
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CallLog.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 81,
+            "start_line": 79
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_invoke",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "cost_ms"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "log"
+            }
+          ],
+          "qualified_name": "make_invoke",
+          "return_annotation": null,
+          "signature": "(name, output, clock, cost_ms, log)",
+          "source_location": {
+            "column": 0,
+            "end_line": 103,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "invoke",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "remaining_ms"
+            }
+          ],
+          "qualified_name": "make_invoke.invoke",
+          "return_annotation": null,
+          "signature": "(remaining_ms: int)",
+          "source_location": {
+            "column": 4,
+            "end_line": 101,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fixed_verdict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "status"
+            }
+          ],
+          "qualified_name": "fixed_verdict",
+          "return_annotation": null,
+          "signature": "(status)",
+          "source_location": {
+            "column": 0,
+            "end_line": 116,
+            "start_line": 112
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "verify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "fixed_verdict.verify",
+          "return_annotation": null,
+          "signature": "(output)",
+          "source_location": {
+            "column": 4,
+            "end_line": 114,
+            "start_line": 113
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "stage",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "tier"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "invoke"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "verify"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "estimated_p95_ms"
+            }
+          ],
+          "qualified_name": "stage",
+          "return_annotation": null,
+          "signature": "(tier, name, invoke, verify, estimated_p95_ms = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 138,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "three_stages",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "clock"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "log"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "statuses"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "cost_ms"
+            }
+          ],
+          "qualified_name": "three_stages",
+          "return_annotation": null,
+          "signature": "(clock, log, statuses, cost_ms = …)",
+          "source_location": {
+            "column": 0,
+            "end_line": 163,
+            "start_line": 152
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ReasonerCascadeTest",
+          "parameters": [],
+          "qualified_name": "ReasonerCascadeTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 594,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 176,
+            "start_line": 173
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run_case",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stages"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "budget"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "cancelled"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "fallback"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.run_case",
+          "return_annotation": null,
+          "signature": "(self, stages, budget = …, cancelled = …, fallback = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 193,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_easy_task_exits_at_cheapest_tier_without_calling_higher_tiers",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_easy_task_exits_at_cheapest_tier_without_calling_higher_tiers",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 209,
+            "start_line": 195
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_medium_task_switches_to_next_provider_after_cheap_verify_fails",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_medium_task_switches_to_next_provider_after_cheap_verify_fails",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 225,
+            "start_line": 211
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_hard_task_reaches_top_tier_and_has_no_early_exit",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_hard_task_reaches_top_tier_and_has_no_early_exit",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 242,
+            "start_line": 227
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_caution_is_never_adopted_and_falls_back",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_caution_is_never_adopted_and_falls_back",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 264,
+            "start_line": 244
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_deadline_checked_before_each_call_stops_without_calling",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_deadline_checked_before_each_call_stops_without_calling",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 279,
+            "start_line": 266
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_output_arriving_after_deadline_during_call_is_not_adopted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_output_arriving_after_deadline_during_call_is_not_adopted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 303,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "verify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_output_arriving_after_deadline_during_call_is_not_adopted.verify",
+          "return_annotation": null,
+          "signature": "(output)",
+          "source_location": {
+            "column": 8,
+            "end_line": 287,
+            "start_line": 285
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_output_that_passes_verify_after_deadline_is_discarded",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_output_that_passes_verify_after_deadline_is_discarded",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 324,
+            "start_line": 305
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "slow_verify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_output_that_passes_verify_after_deadline_is_discarded.slow_verify",
+          "return_annotation": null,
+          "signature": "(output)",
+          "source_location": {
+            "column": 8,
+            "end_line": 309,
+            "start_line": 307
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_heavy_stage_whose_estimate_exceeds_remaining_time_is_deferred",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_heavy_stage_whose_estimate_exceeds_remaining_time_is_deferred",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 348,
+            "start_line": 326
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stage_within_estimate_is_called_with_remaining_budget",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_stage_within_estimate_is_called_with_remaining_budget",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 364,
+            "start_line": 350
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cancel_before_first_call_stops_without_calling",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_cancel_before_first_call_stops_without_calling",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 375,
+            "start_line": 366
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_cancel_during_call_discards_output",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_cancel_during_call_discards_output",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 398,
+            "start_line": 377
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "invoke",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "remaining_ms"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_cancel_during_call_discards_output.invoke",
+          "return_annotation": null,
+          "signature": "(remaining_ms)",
+          "source_location": {
+            "column": 8,
+            "end_line": 383,
+            "start_line": 380
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_call_limit_stops_before_next_stage",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_call_limit_stops_before_next_stage",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 412,
+            "start_line": 400
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_provider_exception_moves_to_next_stage",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_provider_exception_moves_to_next_stage",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 437,
+            "start_line": 414
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "broken",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "remaining_ms"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_provider_exception_moves_to_next_stage.broken",
+          "return_annotation": null,
+          "signature": "(remaining_ms)",
+          "source_location": {
+            "column": 8,
+            "end_line": 417,
+            "start_line": 415
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_base_exception_is_not_swallowed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_base_exception_is_not_swallowed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 453,
+            "start_line": 439
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "interrupted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "remaining_ms"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_base_exception_is_not_swallowed.interrupted",
+          "return_annotation": null,
+          "signature": "(remaining_ms)",
+          "source_location": {
+            "column": 8,
+            "end_line": 441,
+            "start_line": 440
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_verifier_exception_moves_to_next_stage",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_verifier_exception_moves_to_next_stage",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 477,
+            "start_line": 455
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "broken_verify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_verifier_exception_moves_to_next_stage.broken_verify",
+          "return_annotation": null,
+          "signature": "(output)",
+          "source_location": {
+            "column": 8,
+            "end_line": 457,
+            "start_line": 456
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_verifier_returning_non_status_is_treated_as_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_verifier_returning_non_status_is_treated_as_error",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 492,
+            "start_line": 479
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_clock_regression_stops_fail_closed",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_clock_regression_stops_fail_closed",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 520,
+            "start_line": 494
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "BackwardsClock",
+          "parameters": [],
+          "qualified_name": "ReasonerCascadeTest.test_clock_regression_stops_fail_closed.BackwardsClock",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 500,
+            "start_line": 495
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_clock_regression_stops_fail_closed.BackwardsClock.__init__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 497,
+            "start_line": 496
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_clock_regression_stops_fail_closed.BackwardsClock.__call__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 500,
+            "start_line": 499
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_empty_stage_list_falls_back_with_reason",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_empty_stage_list_falls_back_with_reason",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 527,
+            "start_line": 522
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rejects_out_of_order_or_duplicate_tiers",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_rejects_out_of_order_or_duplicate_tiers",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 562,
+            "start_line": 529
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rejects_invalid_budget",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_rejects_invalid_budget",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 577,
+            "start_line": 564
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_rejects_invalid_stage_fields",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ReasonerCascadeTest.test_rejects_invalid_stage_fields",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 594,
+            "start_line": 579
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "CascadeWithRealVerifierTest",
+          "parameters": [],
+          "qualified_name": "CascadeWithRealVerifierTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 685,
+            "start_line": 597
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeWithRealVerifierTest.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 612,
+            "start_line": 604
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "decision",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "snapshot_id"
+            }
+          ],
+          "qualified_name": "CascadeWithRealVerifierTest.decision",
+          "return_annotation": null,
+          "signature": "(self, snapshot_id = …)",
+          "source_location": {
+            "column": 4,
+            "end_line": 628,
+            "start_line": 620
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "verify_with",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            }
+          ],
+          "qualified_name": "CascadeWithRealVerifierTest.verify_with",
+          "return_annotation": null,
+          "signature": "(self, context)",
+          "source_location": {
+            "column": 4,
+            "end_line": 640,
+            "start_line": 636
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "verify",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "output"
+            }
+          ],
+          "qualified_name": "CascadeWithRealVerifierTest.verify_with.verify",
+          "return_annotation": null,
+          "signature": "(output)",
+          "source_location": {
+            "column": 8,
+            "end_line": 638,
+            "start_line": 637
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_grounded_decision_is_adopted_through_real_verifier",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeWithRealVerifierTest.test_grounded_decision_is_adopted_through_real_verifier",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 662,
+            "start_line": 642
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_stale_snapshot_decision_is_not_adopted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CascadeWithRealVerifierTest.test_stale_snapshot_decision_is_not_adopted",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 685,
+            "start_line": 664
           }
         }
       ]

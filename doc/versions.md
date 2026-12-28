@@ -1,3 +1,9 @@
+## 2026-12-28 Reasoner Cascade Executorを追加（Issue #560の最初のスライス）
+
+- `reasoner_cascade.py`で、Tierの厳密な昇順に並んだ注入された段を安い順に呼ぶ実行器を追加した。検査（`DecisionVerifier`を文脈で包んだ関数）が`TRUST`を返した出力だけを採用し、以後の段を呼ばずに終える（early exit）。`CAUTION`・`VERIFY`・`REJECT`・例外は次の段へ進む。
+- 全体の期限（ms）と呼出し回数の上限、キャンセルを、各呼出しの前・呼出しの後・検査の後の3か所で確かめる。期限を超えた後の出力は、検査が合格でも採用しない。推定p95が残り時間を超える段は呼ばず、延期（`DEFERRED`）として止める。採用しない時は、呼び出し側のfallbackと理由コードを返す。
+- 時計は注入する。時刻が逆行した時は`clock_regressed`で止める。試験は偽の段と偽の時計だけを使う（23件）。実モデル・実行経路への配線・昇格信号の発行・Deferred Queue（#162）・utility（#409）・実測のp50/p95（#539）は未実装。同期呼出しは途中で止められないため、期限は確認で守る。[設計](design/issue-560-cascade-executor.md)。
+
 ## 2026-12-28 Reasoner Tier契約と登録Modelの決定論的な配置判定を追加（Issue #559の最初のスライス）
 
 - `reasoner_tier.py`で、Tier0〜4を版つき`TierProfile`（扱える難しさとp95・RAM・VRAMの上限、5件が単調に増える）として定義し、Modelの所属をコストと宣言された能力レベルから決める（サイズは使わない）。
