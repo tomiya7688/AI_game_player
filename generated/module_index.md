@@ -32,7 +32,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 149 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 151 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -80,7 +80,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (149)"]
+    group_misc_top["(その他の直下) (151)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -544,6 +544,8 @@ flowchart LR
 | [`experience_compaction`](../src/ai_game_player/experience_compaction.py) | `ExperienceCompactionError`, `CompactionItem`, `CompactionPolicy` | 類似Experienceを、統計付きprototypeへ有界・決定論的に圧縮する（Issue #799）。 | 4: `cross_process_lock`, `perceptual_hasher`, `replay_reservoir`, `retention_value` | - |
 | [`experience_reader`](../src/ai_game_player/experience_reader.py) | `RecoveryNotice`, `ExperienceRecoveryError`, `JsonlExperienceReader` | (責務コメントなし) | 2: `artifact_store`, `experience` | 1: `runtime.retention_adapter` |
 | [`exploration_randomizer`](../src/ai_game_player/exploration_randomizer.py) | `ExplorationStrength`, `StrengthPolicy`, `ExplorationContext` | (責務コメントなし) | 3: `action_safety`, `candidate_identity`, `models` | - |
+| [`expression_event`](../src/ai_game_player/expression_event.py) | `ExpressionKind`, `ExpressionMode`, `ExpressionEvent` | INTENT・HESITATION・EXPECTATION・REACTIONの版つきExpressionEventの型と検証（Issue #587）。 | - | 1: `expression_template` |
+| [`expression_template`](../src/ai_game_player/expression_template.py) | `ExpressionTemplateProfile` | 固定Templateから、ExpressionEventの文言を作る（Issue #587）。 | 1: `expression_event` | - |
 | [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 3: `bazaarlink_provider`, `claude_cli_registration`, `judge_fallback` |
 | [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 3: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration` |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 3: `cross_process_lock`, `heartbeat_diagnostic`, `input_origin` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |

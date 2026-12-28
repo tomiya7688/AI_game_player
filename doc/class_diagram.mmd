@@ -1390,6 +1390,19 @@ classDiagram
     }
     class ExplorationResult {
     }
+    Enum <|-- ExpressionKind
+    class ExpressionKind {
+    }
+    Enum <|-- ExpressionMode
+    class ExpressionMode {
+    }
+    class ExpressionEvent {
+        +__post_init__()
+        +to_dict()
+    }
+    class ExpressionTemplateProfile {
+        +__post_init__()
+    }
     str <|-- TransportKind
     Enum <|-- TransportKind
     class TransportKind {
