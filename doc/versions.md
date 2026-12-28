@@ -940,3 +940,7 @@ Key acceptance:
 
 - `inference_resource.ResourceDescriptor`（kind・大きさ・SHA256・期限・扱い区分・ROI座標を上限つきで検査）と、メモリ上の`local_handle_store.LocalHandleStore`（件数と総量の上限、失効、解放、hash照合）を追加した。#522の`ResourceRef`とwire形式は変えていない。
 - `remote_data_classes`はIMAGEを`raw_frame`、IMAGE_ROIを`cropped_image`へ対応させ、ほかは拒否する。Remote upload・Frame共有・実行経路への配線は未実装（#571・#572）。[設計](design/issue-448-resource-ref.md)
+
+## 2026-12-28 Deferred Stop Policyの純粋な判定を追加（Issue #438）
+
+- 版つき`StopIntent`（5種のmode・期限・fallback・発信元）と、境界イベントを受けて停止すべきかを返す純粋な`deferred_stop_policy.decide_stop`を追加した。Emergency・致命的な安全停止は最優先で即時停止し、友達の発言と発信元不明はREJECTで停止しない。期限は等号を含めて超過すれば停止する。実行経路（GameSessionController・run_control）へは接続していない。cancel/replace、profile既定値、boundaryとOutcomeの解決、配線、ASK_USERの確認UIは残件。[設計](design/issue-438-deferred-stop.md)

@@ -938,6 +938,46 @@ classDiagram
     class DecisionWithheld {
         +__init__()
     }
+    str <|-- StopMode
+    Enum <|-- StopMode
+    class StopMode {
+    }
+    str <|-- FallbackPolicy
+    Enum <|-- FallbackPolicy
+    class FallbackPolicy {
+    }
+    str <|-- StopSource
+    Enum <|-- StopSource
+    class StopSource {
+    }
+    str <|-- BoundaryKind
+    Enum <|-- BoundaryKind
+    class BoundaryKind {
+    }
+    str <|-- StopDecision
+    Enum <|-- StopDecision
+    class StopDecision {
+    }
+    str <|-- StopIntentState
+    Enum <|-- StopIntentState
+    class StopIntentState {
+    }
+    ValueError <|-- StopIntentError
+    class StopIntentError {
+    }
+    class StopProvenance {
+        +__post_init__()
+    }
+    class StopIntent {
+        +__post_init__()
+    }
+    class BoundaryEvent {
+        +__post_init__()
+    }
+    class IntentVerdict {
+    }
+    class StopPolicyResult {
+    }
     class DeferredTraceAppend {
         +__init__()
         +publish()
