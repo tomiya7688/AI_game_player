@@ -38,6 +38,14 @@ class FakeUser32:
         return 1
 
     # {
+    #   "責務": "F12のキー状態を未押下と答える（プロセス内の既定の緊急停止監視も同じ代役を読むため）",
+    #   "処理": "常に0を返す（押下なし）",
+    #   "引数": "vk_code: 仮想キー", "戻り値": "int: 0（未押下）"
+    # }
+    def GetAsyncKeyState(self, vk_code):
+        return 0
+
+    # {
     #   "責務": "message送信を記録する", "処理": "記録して設定値を返す",
     #   "引数": "handle: HWND, message: 種別, wparam: 値, lparam: 値", "戻り値": "int: 成否"
     # }

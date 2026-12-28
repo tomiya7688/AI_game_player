@@ -82,6 +82,7 @@
 | [`doc/contributor/implementation_readiness.md`](../doc/contributor/implementation_readiness.md) | 実装準備（Implementation Packet）の記入と移行 | DESIGN_NEEDED のIssueは実装キューに入れません（自動除外は 143 と 576）。 | - | - |
 | [`doc/contributor/subsystem_ownership_map.md`](../doc/contributor/subsystem_ownership_map.md) | Contributor向けサブシステム責務とレビュー先 | このページは、Kadoka AI Game Playerへコード・テスト・文書を提供するContributor（貢献者）が、変更する場所、守る境界、相談するレビュー先を選ぶための地図です。 | - | - |
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
+| [`doc/design/fix-safety-test-isolation.md`](../doc/design/fix-safety-test-isolation.md) | 安全系試験の順序依存（emergency stop monitor failed）の修正 | PR 1205 の本文にある次のコマンドを、リポジトリ直下で PYTHONPATH=src;.;tests、PYTHONUTF8=1 を付けて実行すると、test_safety_vocabulary… | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
 | [`doc/design/issue-1012-feasibility-layer.md`](../doc/design/issue-1012-feasibility-layer.md) | Issue 1012 段階3 判断可能性（feasibility）の部品 | 観測された状況（画面に見えている要素と、その状態）から、「今何ができるか」を決定的に導く部品を作ります。 | - | - |
 | [`doc/design/issue-1013-perception-wiring.md`](../doc/design/issue-1013-perception-wiring.md) | Issue 1013: 高度な認識（ui_recognition / ui_embedding / ocr_provider）の主経路への接続 | 次の3部品を、主経路（DecisionPipeline）から呼べるようにします。 | #864 | - |
