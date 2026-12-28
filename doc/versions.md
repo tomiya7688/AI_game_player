@@ -966,3 +966,7 @@ Key acceptance:
 ## 2026-12-28 Deferred Stop Policyの純粋な判定を追加（Issue #438）
 
 - 版つき`StopIntent`（5種のmode・期限・fallback・発信元）と、境界イベントを受けて停止すべきかを返す純粋な`deferred_stop_policy.decide_stop`を追加した。Emergency・致命的な安全停止は最優先で即時停止し、友達の発言と発信元不明はREJECTで停止しない。期限は等号を含めて超過すると、fallbackに従う（STOP_NOWは停止、ASK_USERは停止せず確認待ち、KEEP_WAITING_BOUNDEDは延長期限まで継続）。実行経路（GameSessionController・run_control）へは接続していない。cancel/replace、profile既定値、boundaryとOutcomeの解決、配線、ASK_USERの確認UIは残件。[設計](design/issue-438-deferred-stop.md)
+
+## 2026-12-28 比較の描画準備で起動scriptの配信を確認する
+
+- `application.js`が要求されず起動しないページを、描画準備がreadyと判定していた。固定10本のscriptがHTTP 200で完了するまで`scripts_unserved`とする。失敗episodeでもブラウザのstderrとNetLogを残す。期限と合格条件は変えていない。ブラウザが要求を落とした理由は未確定。[設計](design/ci-preflight-ready-deadline.md)。

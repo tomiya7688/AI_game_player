@@ -227855,6 +227855,271 @@
     },
     {
       "dependencies": [
+        "tools",
+        "tools.comparison_page_readiness",
+        "tools.reference_browser_diagnostics",
+        "tools.reference_episode_failure_diagnostics",
+        "tools.reference_game_2048_launcher"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "pathlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "Path"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "SimpleNamespace"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "tempfile",
+          "names": [
+            {
+              "alias": null,
+              "name": "tempfile"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "tools",
+            "tools.comparison_page_readiness"
+          ],
+          "module": "tools.comparison_page_readiness",
+          "names": [
+            {
+              "alias": null,
+              "name": "page_probe_for"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "tools",
+            "tools.reference_browser_diagnostics"
+          ],
+          "module": "tools.reference_browser_diagnostics",
+          "names": [
+            {
+              "alias": null,
+              "name": "RESOURCE_NAMES"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "tools",
+            "tools.reference_game_2048_launcher"
+          ],
+          "module": "tools.reference_game_2048_launcher",
+          "names": [
+            {
+              "alias": null,
+              "name": "BrowserWindowSession"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "tools",
+            "tools.reference_episode_failure_diagnostics"
+          ],
+          "module": "tools.reference_episode_failure_diagnostics",
+          "names": [
+            {
+              "alias": null,
+              "name": "collect_episode_failure_diagnostics"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_compare_2048_startup_scripts",
+      "path": "tests/test_compare_2048_startup_scripts.py",
+      "source_location": {
+        "end_line": 111,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "make_episode",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "resources"
+            }
+          ],
+          "qualified_name": "make_episode",
+          "return_annotation": null,
+          "signature": "(resources)",
+          "source_location": {
+            "column": 0,
+            "end_line": 34,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "served",
+          "parameters": [],
+          "qualified_name": "served",
+          "return_annotation": null,
+          "signature": "()",
+          "source_location": {
+            "column": 0,
+            "end_line": 44,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "StartupScriptTests",
+          "parameters": [],
+          "qualified_name": "StartupScriptTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 107,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unrequested_script_is_not_ready",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StartupScriptTests.test_unrequested_script_is_not_ready",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 63,
+            "start_line": 58
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_served_or_uncounted_stays_rendered",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StartupScriptTests.test_served_or_uncounted_stays_rendered",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 75,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failure_diagnostics_keep_browser_logs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "StartupScriptTests.test_failure_diagnostics_keep_browser_logs",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 107,
+            "start_line": 83
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
         "ai_game_player",
         "ai_game_player.fail_safe_runtime",
         "ai_game_player.frame_analyzer",
@@ -458143,7 +458408,8 @@
         "ai_game_player",
         "ai_game_player.screen_capture",
         "tools",
-        "tools.planning_window_snapshot"
+        "tools.planning_window_snapshot",
+        "tools.reference_browser_diagnostics"
       ],
       "imports": [
         {
@@ -458191,7 +458457,23 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 184,
+          "line": 101,
+          "local_dependencies": [
+            "tools",
+            "tools.reference_browser_diagnostics"
+          ],
+          "module": "tools.reference_browser_diagnostics",
+          "names": [
+            {
+              "alias": null,
+              "name": "RESOURCE_NAMES"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 223,
           "local_dependencies": [
             "tools",
             "tools.planning_window_snapshot"
@@ -458208,7 +458490,7 @@
       "module": "tools.comparison_page_readiness",
       "path": "tools/comparison_page_readiness.py",
       "source_location": {
-        "end_line": 221,
+        "end_line": 260,
         "start_line": 1
       },
       "symbols": [
@@ -458269,6 +458551,35 @@
           "data_model": null,
           "decorators": [],
           "kind": "function",
+          "name": "require_startup_scripts",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "launcher"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "result"
+            }
+          ],
+          "qualified_name": "require_startup_scripts",
+          "return_annotation": null,
+          "signature": "(launcher, result)",
+          "source_location": {
+            "column": 0,
+            "end_line": 115,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
           "name": "page_probe_for",
           "parameters": [
             {
@@ -458283,8 +458594,8 @@
           "signature": "(episode)",
           "source_location": {
             "column": 0,
-            "end_line": 90,
-            "start_line": 88
+            "end_line": 129,
+            "start_line": 124
           }
         },
         {
@@ -458330,8 +458641,8 @@
           "signature": "(probe, deadline_monotonic, *, clock = …, sleep = …, poll_seconds = …)",
           "source_location": {
             "column": 0,
-            "end_line": 165,
-            "start_line": 112
+            "end_line": 204,
+            "start_line": 151
           }
         },
         {
@@ -458359,8 +458670,8 @@
           "signature": "(launcher, *, window_snapshot = …)",
           "source_location": {
             "column": 0,
-            "end_line": 204,
-            "start_line": 174
+            "end_line": 243,
+            "start_line": 213
           }
         },
         {
@@ -458375,8 +458686,8 @@
           "signature": "()",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 181
+            "end_line": 226,
+            "start_line": 220
           }
         },
         {
@@ -458398,8 +458709,8 @@
           "signature": "(episode)",
           "source_location": {
             "column": 0,
-            "end_line": 221,
-            "start_line": 213
+            "end_line": 260,
+            "start_line": 252
           }
         }
       ]
@@ -476369,7 +476680,7 @@
       "module": "tools.reference_episode_failure_diagnostics",
       "path": "tools/reference_episode_failure_diagnostics.py",
       "source_location": {
-        "end_line": 233,
+        "end_line": 254,
         "start_line": 1
       },
       "symbols": [
@@ -476536,8 +476847,8 @@
           "signature": "(episode: Any, *, frame_preserved: bool) -> dict[str, object] | None",
           "source_location": {
             "column": 0,
-            "end_line": 233,
-            "start_line": 133
+            "end_line": 254,
+            "start_line": 139
           }
         }
       ]
@@ -476924,7 +477235,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 819,
+          "line": 836,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.window_selector"
@@ -476940,7 +477251,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 926,
+          "line": 943,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.screen_capture"
@@ -476956,7 +477267,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 1092,
+          "line": 1120,
           "local_dependencies": [],
           "module": "ctypes",
           "names": [
@@ -476970,7 +477281,7 @@
       "module": "tools.reference_game_2048_launcher",
       "path": "tools/reference_game_2048_launcher.py",
       "source_location": {
-        "end_line": 1165,
+        "end_line": 1193,
         "start_line": 1
       },
       "symbols": [
@@ -477725,7 +478036,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 881,
+            "end_line": 898,
             "start_line": 536
           }
         },
@@ -477926,6 +478237,64 @@
           "data_model": null,
           "decorators": [],
           "kind": "method",
+          "name": "_copy_log_files",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            }
+          ],
+          "qualified_name": "BrowserWindowSession._copy_log_files",
+          "return_annotation": "dict[str, dict]",
+          "signature": "(self, directory: Path) -> dict[str, dict]",
+          "source_location": {
+            "column": 4,
+            "end_line": 777,
+            "start_line": 752
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "copy_failure_logs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            }
+          ],
+          "qualified_name": "BrowserWindowSession.copy_failure_logs",
+          "return_annotation": "dict[str, dict]",
+          "signature": "(self, directory: Path) -> dict[str, dict]",
+          "source_location": {
+            "column": 4,
+            "end_line": 788,
+            "start_line": 785
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
           "name": "_copy_browser_logs",
           "parameters": [
             {
@@ -477946,8 +478315,8 @@
           "signature": "(self, manifest: Path) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 789,
-            "start_line": 752
+            "end_line": 806,
+            "start_line": 796
           }
         },
         {
@@ -477969,8 +478338,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 814,
-            "start_line": 797
+            "end_line": 831,
+            "start_line": 814
           }
         },
         {
@@ -477998,8 +478367,8 @@
           "signature": "(self, timeout_seconds: float)",
           "source_location": {
             "column": 4,
-            "end_line": 850,
-            "start_line": 816
+            "end_line": 867,
+            "start_line": 833
           }
         },
         {
@@ -478021,8 +478390,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 881,
-            "start_line": 858
+            "end_line": 898,
+            "start_line": 875
           }
         },
         {
@@ -478041,8 +478410,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 1059,
-            "start_line": 884
+            "end_line": 1087,
+            "start_line": 901
           }
         },
         {
@@ -478088,8 +478457,8 @@
           "signature": "(self, cache_root: Path, browser_path: Path | None = …, *, failure_evidence: StartupFailureEvidence | None = …, post_failure_render_diagnostics: bool = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 904,
-            "start_line": 887
+            "end_line": 921,
+            "start_line": 904
           }
         },
         {
@@ -478113,8 +478482,8 @@
           "signature": "(self) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 908,
-            "start_line": 907
+            "end_line": 925,
+            "start_line": 924
           }
         },
         {
@@ -478142,8 +478511,8 @@
           "signature": "(self, capture = …) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 937,
-            "start_line": 919
+            "end_line": 954,
+            "start_line": 936
           }
         },
         {
@@ -478167,8 +478536,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 941,
-            "start_line": 940
+            "end_line": 958,
+            "start_line": 957
           }
         },
         {
@@ -478192,8 +478561,8 @@
           "signature": "(self) -> subprocess.Popen[bytes] | None",
           "source_location": {
             "column": 4,
-            "end_line": 945,
-            "start_line": 944
+            "end_line": 962,
+            "start_line": 961
           }
         },
         {
@@ -478217,8 +478586,8 @@
           "signature": "(self) -> bool | None",
           "source_location": {
             "column": 4,
-            "end_line": 949,
-            "start_line": 948
+            "end_line": 966,
+            "start_line": 965
           }
         },
         {
@@ -478246,8 +478615,8 @@
           "signature": "(self, window_wait_seconds: float = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 989,
-            "start_line": 951
+            "end_line": 1006,
+            "start_line": 968
           }
         },
         {
@@ -478281,8 +478650,37 @@
           "signature": "(self, *, failure_confirmed: bool, frame_preserved: bool) -> dict[str, object]",
           "source_location": {
             "column": 4,
-            "end_line": 1033,
-            "start_line": 991
+            "end_line": 1050,
+            "start_line": 1008
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "copy_failure_browser_logs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Path",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "directory"
+            }
+          ],
+          "qualified_name": "ReferenceGame2048Launcher.copy_failure_browser_logs",
+          "return_annotation": "dict[str, dict]",
+          "signature": "(self, directory: Path) -> dict[str, dict]",
+          "source_location": {
+            "column": 4,
+            "end_line": 1061,
+            "start_line": 1058
           }
         },
         {
@@ -478304,8 +478702,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 1038,
-            "start_line": 1035
+            "end_line": 1066,
+            "start_line": 1063
           }
         },
         {
@@ -478327,8 +478725,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1053,
-            "start_line": 1040
+            "end_line": 1081,
+            "start_line": 1068
           }
         },
         {
@@ -478350,8 +478748,8 @@
           "signature": "(self) -> ReferenceGame2048Launcher",
           "source_location": {
             "column": 4,
-            "end_line": 1056,
-            "start_line": 1055
+            "end_line": 1084,
+            "start_line": 1083
           }
         },
         {
@@ -478391,8 +478789,8 @@
           "signature": "(self, exc_type, exc_value, traceback) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 1059,
-            "start_line": 1058
+            "end_line": 1087,
+            "start_line": 1086
           }
         },
         {
@@ -478407,8 +478805,8 @@
           "signature": "() -> Path",
           "source_location": {
             "column": 0,
-            "end_line": 1085,
-            "start_line": 1062
+            "end_line": 1113,
+            "start_line": 1090
           }
         },
         {
@@ -478436,8 +478834,8 @@
           "signature": "(window_handle: int, expected_process_id: int) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 1165,
-            "start_line": 1088
+            "end_line": 1193,
+            "start_line": 1116
           }
         }
       ]
