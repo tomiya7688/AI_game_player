@@ -578,6 +578,68 @@ class ArtifactIntakeTest(unittest.TestCase):
         self.assertEqual(load_manifest(path).state, STATE_RECEIVED)
 
     # {
+    #   "責務": "全項目で型が違うmanifestは、例外を漏らさずIntakeErrorで拒否されることを確認する",
+    #   "処理": ["各項目に、リスト・辞書・数値・文字列など型違いの値を入れ、load_manifestがIntakeErrorになることを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_load_manifest_rejects_wrong_types_as_intake_error(self) -> None:
+        valid = {
+            "schema_version": 1,
+            "artifact_id": "a" * 32,
+            "artifact_type": "model",
+            "source": "example-source",
+            "publisher": "example-publisher",
+            "license": "MIT",
+            "sha256": "b" * 64,
+            "size_bytes": 3,
+            "state": STATE_RECEIVED,
+            "scan_verdict": None,
+        }
+        wrong_values: dict[str, list[object]] = {
+            "schema_version": [[1], {"v": 1}, "1", 1.0, True],
+            "artifact_id": [["a" * 32], 1, None],
+            "artifact_type": [["model"], {"t": "model"}, 1, None],
+            "source": [["example-source"], 1, {"s": 1}],
+            "publisher": [["example-publisher"], 1, None],
+            "license": [["MIT"], 1, {"l": "MIT"}],
+            "sha256": [["b" * 64], 1, None],
+            "size_bytes": ["3", 3.0, True, [3], None],
+            "state": [["received"], {"s": "received"}, 1, None],
+            "scan_verdict": [["no_findings"], {"v": 1}, 1],
+        }
+        path = self.base / "manifest.json"
+        for field, values in wrong_values.items():
+            for value in values:
+                with self.subTest(field=field, value=repr(value)):
+                    document = {**valid, field: value}
+                    path.write_text(json.dumps(document), encoding="utf-8")
+                    with self.assertRaises(IntakeError):
+                        load_manifest(path)
+
+    # {
+    #   "責務": "受入の引数で型違いの値を渡しても、IntakeErrorで拒否されることを確認する",
+    #   "処理": ["artifact_typeとstateに相当する値、license、size_bytesにリストや辞書を渡し、receiveがIntakeErrorになることを確かめる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_receive_rejects_wrong_argument_types_as_intake_error(self) -> None:
+        cases = {
+            "artifact_type": {"artifact_type": ["model"]},
+            "license": {"license": ["MIT"]},
+            "source": {"source": {"name": "x"}},
+            "publisher": {"publisher": 1},
+            "sha256": {"sha256": ["b" * 64]},
+            "size_bytes": {"size_bytes": [len(SAMPLE)]},
+        }
+        for name, overrides in cases.items():
+            with self.subTest(field=name):
+                with self.assertRaises(IntakeError):
+                    self._receive(**overrides)
+        quarantine = self.root / "intake" / "quarantine"
+        self.assertFalse(quarantine.exists() and any(quarantine.iterdir()))
+
+    # {
     #   "責務": "manifestからscannerへ渡す宣言が、同じ値を持つことを確認する",
     #   "処理": ["manifestのto_declarationの戻り値の各項目を確かめる"],
     #   "引数": {},

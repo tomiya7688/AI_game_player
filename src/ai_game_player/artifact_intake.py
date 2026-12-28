@@ -196,6 +196,16 @@ def _filled(value: object) -> bool:
 
 
 # {
+#   "責務": "値が文字列で、許可された集合の要素であるかを判定する（型違いの値で例外を起こさない）",
+#   "処理": ["値が文字列でなければFalseにする", "文字列なら許可された集合に含まれるかを調べる"],
+#   "引数": {"value": "検査する値（型は任意）", "allowed": "許可された文字列の集合"},
+#   "戻り値": "bool: 許可された文字列ならTrue"
+# }
+def _is_member(value: object, allowed: frozenset[str]) -> bool:
+    return isinstance(value, str) and value in allowed
+
+
+# {
 #   "責務": "manifestの全項目を検査し、不正なら拒否する",
 #   "処理": ["版・型・記入済みの文字列・hash・size・stateの範囲を確かめる"],
 #   "引数": {"manifest": "検査するmanifest"},
@@ -207,7 +217,7 @@ def _validate_manifest(manifest: IntakeManifest) -> None:
         raise IntakeError("unknown manifest schema version")
     if not _valid_id(manifest.artifact_id):
         raise IntakeError("artifact_id is malformed")
-    if manifest.artifact_type not in KNOWN_ARTIFACT_TYPES:
+    if not _is_member(manifest.artifact_type, KNOWN_ARTIFACT_TYPES):
         raise IntakeError("unknown artifact type")
     for value in (manifest.source, manifest.publisher, manifest.license):
         if not _filled(value):
@@ -220,11 +230,10 @@ def _validate_manifest(manifest: IntakeManifest) -> None:
         0 <= manifest.size_bytes <= MAX_INTAKE_BYTES
     ):
         raise IntakeError("size_bytes is out of range")
-    if manifest.state not in _STATES:
+    if not _is_member(manifest.state, _STATES):
         raise IntakeError("unknown state")
-    if (
-        manifest.scan_verdict is not None
-        and manifest.scan_verdict not in _SCAN_VERDICTS
+    if manifest.scan_verdict is not None and not _is_member(
+        manifest.scan_verdict, _SCAN_VERDICTS
     ):
         raise IntakeError("unknown scan verdict")
 
