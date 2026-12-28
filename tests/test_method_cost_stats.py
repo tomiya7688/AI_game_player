@@ -13,6 +13,7 @@ from ai_game_player.method_cost_stats import (
     CostObservation,
     CostPrior,
     CostStatsTable,
+    MetricTrack,
     StartState,
 )
 from ai_game_player.method_reliability import MethodKey, TaskCategory
@@ -157,6 +158,71 @@ class CostStatsTableTest(unittest.TestCase):
         self.assertEqual(summary.source, "online")
         self.assertEqual(summary.p50, 10.0)
         self.assertEqual(summary.online_ewma, 10.0)
+
+    # {
+    #   "責務": {"test_prior_wins_below_min_samples_and_reports_online_separately": "実測が5件未満で事前値があれば prior を返し、実測は別欄に残す"},
+    #   "処理": ["実測を1件から4件入れた時、出どころが prior、EWMA が事前値、online_count が実測件数になることを確かめる"],
+    #   "引数": {"self": "テスト"},
+    #   "戻り値": []
+    # }
+    def test_prior_wins_below_min_samples_and_reports_online_separately(self) -> None:
+        table = CostStatsTable(FakeClock())
+        key = _key()
+        table.set_prior(key, CostPrior({"wall_ms": 50.0}, "probe-1", expires_at=100.0))
+        for count in range(1, MIN_SAMPLES):
+            table.record(_obs(key, wall=10.0))
+            summary = table.estimate(key).metrics["wall_ms"]
+            self.assertEqual(
+                (summary.source, summary.ewma, summary.p50), ("prior", 50.0, None)
+            )
+            self.assertEqual((summary.online_count, summary.online_ewma), (count, 10.0))
+
+    # {
+    #   "責務": {"test_no_clipping_below_min_samples": "件数5件未満の急変は切り詰めない"},
+    #   "処理": ["同じ値を4件入れた後に大きな値を入れ、切り詰めの件数が0で EWMA が生の値に寄ることを確かめる"],
+    #   "引数": {"self": "テスト"},
+    #   "戻り値": []
+    # }
+    def test_no_clipping_below_min_samples(self) -> None:
+        table = CostStatsTable(FakeClock())
+        key = _key()
+        for _ in range(MIN_SAMPLES - 1):
+            table.record(_obs(key, wall=10.0))
+        table.record(_obs(key, wall=1_000.0))
+        self.assertEqual(table.counters()["clipped"], 0)
+        self.assertAlmostEqual(
+            table.estimate(key).metrics["wall_ms"].ewma, 10.0 + 0.2 * 990.0
+        )
+
+    # {
+    #   "責務": {"test_prior_values_are_read_only": "事前値の項目は外から書き換えられない"},
+    #   "処理": ["事前値の辞書へ代入すると TypeError になり、元の値を渡した辞書の変更も反映されないことを確かめる"],
+    #   "引数": {"self": "テスト"},
+    #   "戻り値": []
+    # }
+    def test_prior_values_are_read_only(self) -> None:
+        source = {"wall_ms": 5.0}
+        prior = CostPrior(source, "probe-1", expires_at=10.0)
+        with self.assertRaises(TypeError):
+            prior.values["wall_ms"] = 99.0  # type: ignore[index]
+        source["wall_ms"] = 77.0
+        self.assertEqual(prior.values["wall_ms"], 5.0)
+
+    # {
+    #   "責務": {"test_percentile_rejects_out_of_range_percent": "分位点の引数が1〜100の整数以外なら拒否する"},
+    #   "処理": ["0、101、小数、bool を渡して ValueError、50 と 100 は通ることを確かめる"],
+    #   "引数": {"self": "テスト"},
+    #   "戻り値": []
+    # }
+    def test_percentile_rejects_out_of_range_percent(self) -> None:
+        track = MetricTrack(keep_window=True)
+        for value in range(1, MIN_SAMPLES + 1):
+            track.add(float(value), clip=True)
+        for bad in (0, 101, 50.0, True):
+            with self.assertRaises(ValueError):
+                track.percentile(bad)  # type: ignore[arg-type]
+        self.assertEqual(track.percentile(100), 5.0)
+        self.assertEqual(track.percentile(50), 3.0)
 
     # {
     #   "責務": {"test_sample_count_boundaries": "件数0・4・5の境界で、分位点と出どころが切り替わる"},

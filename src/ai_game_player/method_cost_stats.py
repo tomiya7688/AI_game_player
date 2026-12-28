@@ -9,6 +9,7 @@ from collections import deque
 from dataclasses import dataclass
 from enum import Enum
 from math import isfinite
+from types import MappingProxyType
 from typing import Callable, Mapping
 
 from ai_game_player.knowledge_scope import validate_identifier
@@ -223,13 +224,17 @@ class MetricTrack:
     # {
     #   "責務": {"percentile": "直近窓から最近傍順位法で分位点を求める"},
     #   "処理": [
+    #     "percent が整数（bool不可）で1以上100以下かを検査する",
     #     "窓の件数が MIN_SAMPLES 未満なら未知（None）を返す",
     #     "昇順に並べ、順位 ceil(percent×n/100) の値を返す（整数計算で誤差を避ける）"
     #   ],
-    #   "引数": {"percent": "0より大きく100以下の整数（50 または 95）"},
-    #   "戻り値": {"float | None": "分位点。少数標本や窓なしの時はNone"}
+    #   "引数": {"percent": "1以上100以下の整数（50 または 95）"},
+    #   "戻り値": {"float | None": "分位点。少数標本や窓なしの時はNone"},
+    #   "エラー": {"ValueError": "percent が整数でない、または範囲外"}
     # }
     def percentile(self, percent: int) -> float | None:
+        if type(percent) is not int or not 1 <= percent <= 100:
+            raise ValueError("percent must be an integer from 1 to 100")
         if self._window is None or len(self._window) < MIN_SAMPLES:
             return None
         ordered = sorted(self._window)
@@ -290,7 +295,7 @@ class CostPrior:
                 raise ValueError(f"prior metric {name} is not supported")
             _require_nonnegative(value, name)
             copied[name] = value
-        object.__setattr__(self, "values", copied)
+        object.__setattr__(self, "values", MappingProxyType(copied))
 
 
 # {

@@ -4,7 +4,7 @@
 - 外れ値は、件数5件以上で現在のEWMAの10倍を超える値をEWMAだけで切り詰める。窓には生の値を入れる。タイムアウトの`wall_ms`は統計に入れず、タイムアウト率にだけ反映する。
 - cold-start事前値は実測と別の欄に持ち、期限（注入した時計）と無効化で管理する。実測が5件未満で事前値が有効なら事前値を返し、実測の件数と平均は`online_count`・`online_ewma`として別に返す。
 - 鍵は128件まで（超過は拒否して件数を数える）。永続化・実行経路・Cost Probe（#222）との接続は未実装。階層fallbackと限界改善量は#409の残件。[設計](design/issue-539-cost-stats.md)。
-- 試験は`tests/test_method_cost_stats.py`（13件）。ベンチマーク`tools/benchmark_method_cost_stats.py`（上限いっぱい128鍵、2000回）の結果は追加1件あたり平均6.4マイクロ秒、推定31マイクロ秒。実機のp50・p95は未計測。
+- 試験は`tests/test_method_cost_stats.py`（17件）。ベンチマーク`tools/benchmark_method_cost_stats.py`（上限いっぱい128鍵、2000回）の結果は追加1件あたり平均6.4マイクロ秒、推定31マイクロ秒。実機のp50・p95は未計測。
 
 ## 2026-12-28 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別を追加（Issue #561の最初の縦切り）
 

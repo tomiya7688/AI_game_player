@@ -100173,6 +100173,19 @@
           "level": 0,
           "line": 12,
           "local_dependencies": [],
+          "module": "types",
+          "names": [
+            {
+              "alias": null,
+              "name": "MappingProxyType"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
           "module": "typing",
           "names": [
             {
@@ -100188,7 +100201,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.knowledge_scope"
@@ -100204,7 +100217,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 16,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.method_reliability"
@@ -100225,7 +100238,7 @@
       "module": "ai_game_player.method_cost_stats",
       "path": "src/ai_game_player/method_cost_stats.py",
       "source_location": {
-        "end_line": 541,
+        "end_line": 546,
         "start_line": 1
       },
       "symbols": [
@@ -100248,8 +100261,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 45,
-            "start_line": 43
+            "end_line": 46,
+            "start_line": 44
           }
         },
         {
@@ -100277,8 +100290,8 @@
           "signature": "(value: object, name: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 55
+            "end_line": 65,
+            "start_line": 56
           }
         },
         {
@@ -100306,8 +100319,8 @@
           "signature": "(value: object, name: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 77,
-            "start_line": 74
+            "end_line": 78,
+            "start_line": 75
           }
         },
         {
@@ -100329,8 +100342,8 @@
           "signature": "(key: object) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 89,
-            "start_line": 87
+            "end_line": 90,
+            "start_line": 88
           }
         },
         {
@@ -100351,8 +100364,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 125,
-            "start_line": 103
+            "end_line": 126,
+            "start_line": 104
           }
         },
         {
@@ -100374,8 +100387,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 125,
-            "start_line": 117
+            "end_line": 126,
+            "start_line": 118
           }
         },
         {
@@ -100396,8 +100409,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 168,
-            "start_line": 143
+            "end_line": 169,
+            "start_line": 144
           }
         },
         {
@@ -100419,8 +100432,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 161
+            "end_line": 169,
+            "start_line": 162
           }
         },
         {
@@ -100439,8 +100452,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 239,
-            "start_line": 180
+            "end_line": 244,
+            "start_line": 181
           }
         },
         {
@@ -100468,8 +100481,8 @@
           "signature": "(self, keep_window: bool) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 187
+            "end_line": 194,
+            "start_line": 188
           }
         },
         {
@@ -100503,8 +100516,8 @@
           "signature": "(self, value: float, clip: bool) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 221,
-            "start_line": 204
+            "end_line": 222,
+            "start_line": 205
           }
         },
         {
@@ -100532,8 +100545,8 @@
           "signature": "(self, percent: int) -> float | None",
           "source_location": {
             "column": 4,
-            "end_line": 239,
-            "start_line": 232
+            "end_line": 244,
+            "start_line": 235
           }
         },
         {
@@ -100552,8 +100565,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 260,
-            "start_line": 246
+            "end_line": 265,
+            "start_line": 251
           }
         },
         {
@@ -100575,8 +100588,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 260,
-            "start_line": 253
+            "end_line": 265,
+            "start_line": 258
           }
         },
         {
@@ -100597,8 +100610,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 293,
-            "start_line": 272
+            "end_line": 298,
+            "start_line": 277
           }
         },
         {
@@ -100620,8 +100633,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 293,
-            "start_line": 284
+            "end_line": 298,
+            "start_line": 289
           }
         },
         {
@@ -100642,8 +100655,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 314,
-            "start_line": 308
+            "end_line": 319,
+            "start_line": 313
           }
         },
         {
@@ -100664,8 +100677,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 333,
-            "start_line": 328
+            "end_line": 338,
+            "start_line": 333
           }
         },
         {
@@ -100684,8 +100697,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 490,
-            "start_line": 345
+            "end_line": 495,
+            "start_line": 350
           }
         },
         {
@@ -100713,8 +100726,8 @@
           "signature": "(self, clock: Callable[[], float]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 361,
-            "start_line": 352
+            "end_line": 366,
+            "start_line": 357
           }
         },
         {
@@ -100736,8 +100749,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 373,
-            "start_line": 370
+            "end_line": 378,
+            "start_line": 375
           }
         },
         {
@@ -100765,8 +100778,8 @@
           "signature": "(self, observation: CostObservation) -> str",
           "source_location": {
             "column": 4,
-            "end_line": 407,
-            "start_line": 386
+            "end_line": 412,
+            "start_line": 391
           }
         },
         {
@@ -100800,8 +100813,8 @@
           "signature": "(self, key: CostBucketKey, prior: CostPrior) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 427,
-            "start_line": 419
+            "end_line": 432,
+            "start_line": 424
           }
         },
         {
@@ -100829,8 +100842,8 @@
           "signature": "(self, key: CostBucketKey) -> bool",
           "source_location": {
             "column": 4,
-            "end_line": 438,
-            "start_line": 436
+            "end_line": 443,
+            "start_line": 441
           }
         },
         {
@@ -100858,8 +100871,8 @@
           "signature": "(self, key: CostBucketKey) -> CostEstimate",
           "source_location": {
             "column": 4,
-            "end_line": 472,
-            "start_line": 451
+            "end_line": 477,
+            "start_line": 456
           }
         },
         {
@@ -100881,8 +100894,8 @@
           "signature": "(self) -> int",
           "source_location": {
             "column": 4,
-            "end_line": 481,
-            "start_line": 480
+            "end_line": 486,
+            "start_line": 485
           }
         },
         {
@@ -100904,8 +100917,8 @@
           "signature": "(self) -> dict[str, int]",
           "source_location": {
             "column": 4,
-            "end_line": 490,
-            "start_line": 489
+            "end_line": 495,
+            "start_line": 494
           }
         },
         {
@@ -100939,8 +100952,8 @@
           "signature": "(track: MetricTrack, prior: CostPrior | None, name: str) -> MetricSummary",
           "source_location": {
             "column": 0,
-            "end_line": 541,
-            "start_line": 504
+            "end_line": 546,
+            "start_line": 509
           }
         }
       ]
@@ -321280,6 +321293,10 @@
             },
             {
               "alias": null,
+              "name": "MetricTrack"
+            },
+            {
+              "alias": null,
               "name": "StartState"
             }
           ]
@@ -321287,7 +321304,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.method_reliability"
@@ -321308,7 +321325,7 @@
       "module": "tests.test_method_cost_stats",
       "path": "tests/test_method_cost_stats.py",
       "source_location": {
-        "end_line": 343,
+        "end_line": 409,
         "start_line": 1
       },
       "symbols": [
@@ -321328,8 +321345,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 42,
-            "start_line": 25
+            "end_line": 43,
+            "start_line": 26
           }
         },
         {
@@ -321351,8 +321368,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 33,
-            "start_line": 32
+            "end_line": 34,
+            "start_line": 33
           }
         },
         {
@@ -321374,8 +321391,8 @@
           "signature": "(self) -> float",
           "source_location": {
             "column": 4,
-            "end_line": 42,
-            "start_line": 41
+            "end_line": 43,
+            "start_line": 42
           }
         },
         {
@@ -321433,8 +321450,8 @@
           "signature": "(method_id: str = …, version: str = …, source: str = …, model: str | None = …, hardware: str = …, scene: str = …, state: StartState = …) -> CostBucketKey",
           "source_location": {
             "column": 0,
-            "end_line": 65,
-            "start_line": 55
+            "end_line": 66,
+            "start_line": 56
           }
         },
         {
@@ -321480,8 +321497,8 @@
           "signature": "(key: CostBucketKey, wall: float | None = …, queue: float | None = …, timed_out: bool = …, failed: bool = …) -> CostObservation",
           "source_location": {
             "column": 0,
-            "end_line": 87,
-            "start_line": 74
+            "end_line": 88,
+            "start_line": 75
           }
         },
         {
@@ -321502,8 +321519,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 339,
-            "start_line": 94
+            "end_line": 405,
+            "start_line": 95
           }
         },
         {
@@ -321525,8 +321542,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 113,
-            "start_line": 101
+            "end_line": 114,
+            "start_line": 102
           }
         },
         {
@@ -321548,8 +321565,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 129,
-            "start_line": 121
+            "end_line": 130,
+            "start_line": 122
           }
         },
         {
@@ -321571,8 +321588,100 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 159,
-            "start_line": 141
+            "end_line": 160,
+            "start_line": 142
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_prior_wins_below_min_samples_and_reports_online_separately",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CostStatsTableTest.test_prior_wins_below_min_samples_and_reports_online_separately",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 178,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_clipping_below_min_samples",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CostStatsTableTest.test_no_clipping_below_min_samples",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 195,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_prior_values_are_read_only",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CostStatsTableTest.test_prior_values_are_read_only",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 209,
+            "start_line": 203
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_percentile_rejects_out_of_range_percent",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "CostStatsTableTest.test_percentile_rejects_out_of_range_percent",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 225,
+            "start_line": 217
           }
         },
         {
@@ -321594,8 +321703,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 177,
-            "start_line": 167
+            "end_line": 243,
+            "start_line": 233
           }
         },
         {
@@ -321617,8 +321726,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 194,
-            "start_line": 185
+            "end_line": 260,
+            "start_line": 251
           }
         },
         {
@@ -321640,8 +321749,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 208,
-            "start_line": 202
+            "end_line": 274,
+            "start_line": 268
           }
         },
         {
@@ -321663,8 +321772,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 231,
-            "start_line": 220
+            "end_line": 297,
+            "start_line": 286
           }
         },
         {
@@ -321686,8 +321795,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 246,
-            "start_line": 239
+            "end_line": 312,
+            "start_line": 305
           }
         },
         {
@@ -321709,8 +321818,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 261,
-            "start_line": 254
+            "end_line": 327,
+            "start_line": 320
           }
         },
         {
@@ -321732,8 +321841,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 278,
-            "start_line": 269
+            "end_line": 344,
+            "start_line": 335
           }
         },
         {
@@ -321755,8 +321864,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 294,
-            "start_line": 286
+            "end_line": 360,
+            "start_line": 352
           }
         },
         {
@@ -321778,8 +321887,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 322,
-            "start_line": 302
+            "end_line": 388,
+            "start_line": 368
           }
         },
         {
@@ -321801,8 +321910,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 339,
-            "start_line": 330
+            "end_line": 405,
+            "start_line": 396
           }
         }
       ]
