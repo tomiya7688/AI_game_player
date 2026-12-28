@@ -956,6 +956,36 @@ classDiagram
     }
     class _DecisionFields {
     }
+    Protocol <|-- SampleVerifier
+    class SampleVerifier {
+        +verify()
+    }
+    str <|-- SampleOutcome
+    Enum <|-- SampleOutcome
+    class SampleOutcome {
+    }
+    str <|-- StopReason
+    Enum <|-- StopReason
+    class StopReason {
+    }
+    class SamplingLimits {
+        +__post_init__()
+    }
+    class SampleRecord {
+    }
+    class SamplingResult {
+        +aggregation_input()
+        +to_dict()
+    }
+    class DecisionSampler {
+        +__init__()
+        +run()
+        +_discarded()
+        +_check_stop()
+        +_call_provider()
+        +_judge()
+        +_finish()
+    }
     class DecisionVerifier {
         +verify()
         +normalize_decision()
@@ -3349,6 +3379,44 @@ classDiagram
     }
     class ReasonerRoutingSnapshot {
     }
+    str <|-- ReasonerTier
+    Enum <|-- ReasonerTier
+    class ReasonerTier {
+    }
+    str <|-- RiskLevel
+    Enum <|-- RiskLevel
+    class RiskLevel {
+    }
+    str <|-- ReasonerSignal
+    Enum <|-- ReasonerSignal
+    class ReasonerSignal {
+    }
+    str <|-- PlacementStatus
+    Enum <|-- PlacementStatus
+    class PlacementStatus {
+    }
+    class TierSpec {
+        +__post_init__()
+    }
+    class TierProfile {
+        +__post_init__()
+    }
+    class ModelCostObservation {
+        +__post_init__()
+    }
+    class ModelCandidate {
+        +__post_init__()
+    }
+    class TaskDifficulty {
+        +__post_init__()
+    }
+    class Rejection {
+    }
+    class PlacementResult {
+    }
+    class EscalationSignal {
+        +__post_init__()
+    }
     class _RecoveryEpisode {
     }
     class RecoveryController {
@@ -4189,12 +4257,14 @@ classDiagram
         +reason()
         +is_triggered()
         +trigger()
+        +trigger_if_clear()
         +rearm()
     }
     class EmergencyStopMonitor {
         +__init__()
         +start()
         +stop()
+        +is_running()
         +poll_once()
         +_run()
         +_windows_f12_pressed()

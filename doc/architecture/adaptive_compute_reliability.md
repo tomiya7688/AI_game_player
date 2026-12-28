@@ -164,7 +164,7 @@ cheap-firstで早期終了すると、高価な手法がほとんど試されま
 #559と#585は、どちらも「登録したModelをTier/Roleへ置く」と書いています（Issue点検）。そこで、型を一つにして責務を分けます **[提案AC4]**。
 
 - **#559 `ReasonerTierProfile`：** Tier0〜4の**意味**を、capability・コスト・roleで定義します。Modelの大きさでは決めません。あわせて、型付きのEscalationSignal（RESOLVE/ABSTAIN/ESCALATE/REQUEST_MORE_CONTEXT）を定義します。
-  あるModelがどのTierに置けるかは、#539の実測コストと登録されたcapabilityで判定します。
+  あるModelがどのTierに置けるかは、#539の実測コストと登録されたcapabilityで判定します。最初のスライスは[設計](../design/issue-559-reasoner-tier.md)にあり、型と決定論的な配置判定を実装済みです（実行経路への配線は未実装）。
 - **#585 `ReasonerStackProfile`：** 利用者が組むstackです。roleごとに#441のentryを参照し、primary/fallback、上限、締め切り、remoteの同意を持ちます。保存する前に#559の契約で検証し、合わないものは理由付きで拒否します。
 - **コンパイル先：** 検証したstackは、PolicySnapshotの「routing表」部分になります。#560はその表だけを読みます。#439のText Gateは、難しさ・曖昧さをEscalationSignalへ渡します。Text Gate自身も一つの手法として、Storeに行を持ちます。
 
