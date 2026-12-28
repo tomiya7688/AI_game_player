@@ -53,13 +53,13 @@ DEADLINE = 2000
 CALLS = 2
 
 
+# {
+#   "責務": "同意の判定を固定の組だけ許すfake（#226のConsentStoreと同じ形）",
+#   "処理": ["許可する宛先の集合を保持する", "is_grantedで区分と宛先の組を照合する"],
+#   "引数": {"destinations": "許可する宛先（model_id）の集合"},
+#   "戻り値": []
+# }
 class FakeConsent:
-    # {
-    #   "責務": "同意の判定を固定の組だけ許すfake（#226のConsentStoreと同じ形）",
-    #   "処理": ["許可する宛先の集合を保持する", "is_grantedで区分と宛先の組を照合する"],
-    #   "引数": {"destinations": "許可する宛先（model_id）の集合"},
-    #   "戻り値": []
-    # }
     def __init__(self, destinations: frozenset[str]) -> None:
         self.destinations = destinations
         self.calls: list[tuple[str, str]] = []
@@ -203,13 +203,13 @@ def _profile(overrides: dict[str, dict[str, Any]] | None = None) -> ReasonerProf
     return ReasonerProfile.from_dict(_profile_dict(overrides))
 
 
+# {
+#   "責務": "Profileの型と辞書の形（版・往復・項目）を確かめる",
+#   "処理": ["正常な辞書を読む", "to_dictで辞書に戻す", "JSONの往復を確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class ReasonerProfileShapeTests(unittest.TestCase):
-    # {
-    #   "責務": "Profileの型と辞書の形（版・往復・項目）を確かめる",
-    #   "処理": ["正常な辞書を読む", "to_dictで辞書に戻す", "JSONの往復を確かめる"],
-    #   "引数": [],
-    #   "戻り値": []
-    # }
     def test_round_trip_is_json_safe_and_stable(self) -> None:
         profile = _profile()
         data = profile.to_dict()
@@ -281,13 +281,13 @@ class ReasonerProfileShapeTests(unittest.TestCase):
         )
 
 
+# {
+#   "責務": "正常なProfileが検証を通り、Routing Snapshotに同じ配置が現れることを確かめる",
+#   "処理": ["全Roleが有効なProfileを検証する", "Snapshotの版・Role数・primaryを確かめる", "Snapshotが不変であることを確かめる"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class ReasonerProfileValidationTests(unittest.TestCase):
-    # {
-    #   "責務": "正常なProfileが検証を通り、Routing Snapshotに同じ配置が現れることを確かめる",
-    #   "処理": ["全Roleが有効なProfileを検証する", "Snapshotの版・Role数・primaryを確かめる", "Snapshotが不変であることを確かめる"],
-    #   "引数": [],
-    #   "戻り値": []
-    # }
     def test_valid_profile_builds_immutable_snapshot(self) -> None:
         snapshot = validate_reasoner_profile(_profile(), _registry())
         self.assertIsInstance(snapshot, ReasonerRoutingSnapshot)
@@ -502,13 +502,13 @@ class ReasonerProfileValidationTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, CODE_SECRET_VALUE_REJECTED)
 
 
+# {
+#   "責務": "登録のmodel_idと宣言のprovider_idの不一致、未知の課金状態を拒否する",
+#   "処理": ["provider_idが違う登録を作る", "課金の値に未知の文字列を渡す"],
+#   "引数": [],
+#   "戻り値": []
+# }
 class ModelRegistrationTests(unittest.TestCase):
-    # {
-    #   "責務": "登録のmodel_idと宣言のprovider_idの不一致、未知の課金状態を拒否する",
-    #   "処理": ["provider_idが違う登録を作る", "課金の値に未知の文字列を渡す"],
-    #   "引数": [],
-    #   "戻り値": []
-    # }
     def test_mismatch_and_unknown_enum_are_rejected(self) -> None:
         cap = _capability(
             "model_a", frozenset({TaskKind.PLAN}), frozenset({InputKind.INLINE_TEXT})
