@@ -2481,6 +2481,20 @@ classDiagram
     class MetricsCalculator {
         +calculate()
     }
+    str <|-- CallKind
+    Enum <|-- CallKind
+    class CallKind {
+    }
+    str <|-- FactState
+    Enum <|-- FactState
+    class FactState {
+    }
+    class Fact {
+    }
+    class SelectionFacts {
+    }
+    class ModelCallView {
+    }
     class ScreenObservation {
         +__post_init__()
         +to_dict()
@@ -3056,6 +3070,7 @@ classDiagram
         +__call__()
     }
     class RuleProvider {
+        +describe_model_call()
         +assess_outcome()
         +choose()
         +choose_context()
@@ -3063,6 +3078,7 @@ classDiagram
     class OllamaProvider {
         +list_models()
         +__init__()
+        +describe_model_call()
         +_authorized()
         +assess_outcome()
         +choose()
@@ -3523,6 +3539,8 @@ classDiagram
     class DecisionProviderCatalog {
         +__init__()
         +register()
+        +manifest_id()
+        +capabilities()
         +disable()
         +enable()
         +names()
