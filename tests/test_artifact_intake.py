@@ -81,6 +81,15 @@ def _make_directory_link(link: Path, target: Path) -> None:
         os.symlink(target, link, target_is_directory=True)
 
 
+# {
+#   "責務": "artifact_intakeの受入・遷移・昇格・解決を、一時directoryの実fileで検査する",
+#   "フィールド": {
+#     "base": "一時directory",
+#     "root": "試験用のArtifact Store root",
+#     "source": "外部fileの見立て（受入の元）",
+#     "intake": "受入の操作対象"
+#   }
+# }
 class ArtifactIntakeTest(unittest.TestCase):
     # {
     #   "責務": "各試験に、一時rootと外部fileの置き場を用意する",
