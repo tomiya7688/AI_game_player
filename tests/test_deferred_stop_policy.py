@@ -290,22 +290,107 @@ class DecideStopTest(unittest.TestCase):
         self.assertEqual(at.verdicts[0].state, STATE.EXPIRED_STOP)
 
     # {
-    #   "責務": ["どのfallbackでも期限超過後は停止し、無限に待たないことを確かめる"],
-    #   "処理": ["3種のfallbackごとに期限超過のイベントを与え、STOP_NOWになることを照合する"],
+    #   "責務": ["STOP_NOWのfallbackは期限超過で停止し、ASK_USERとは別の結果になることを確かめる"],
+    #   "処理": ["期限超過のイベントを与え、STOP_NOWはSTOP_NOW、ASK_USERはASK_USERになることを照合する"],
     #   "引数": [],
     #   "戻り値": []
     # }
-    def test_every_fallback_stops_at_deadline(self) -> None:
-        for fallback in FALLBACK:
-            with self.subTest(fallback=fallback):
-                intent = _intent(
-                    mode=MODE.AFTER_CONDITION,
-                    condition_id="stage_clear",
-                    fallback=fallback,
-                    deadline_ms=100,
-                )
-                result = policy.decide_stop([intent], _event(now_ms=200))
-                self.assertEqual(result.decision, DECISION.STOP_NOW)
+    def test_deadline_stop_and_ask_user_are_distinct(self) -> None:
+        stop = _intent(
+            mode=MODE.AFTER_CONDITION,
+            condition_id="stage_clear",
+            fallback=FALLBACK.STOP_NOW,
+            deadline_ms=100,
+        )
+        ask = _intent(
+            intent_id="stop-ask",
+            mode=MODE.AFTER_CONDITION,
+            condition_id="stage_clear",
+            fallback=FALLBACK.ASK_USER,
+            deadline_ms=100,
+        )
+        stopped = policy.decide_stop([stop], _event(now_ms=200))
+        self.assertEqual(stopped.decision, DECISION.STOP_NOW)
+        self.assertEqual(stopped.verdicts[0].state, STATE.EXPIRED_STOP)
+        asked = policy.decide_stop([ask], _event(now_ms=200))
+        self.assertEqual(asked.decision, DECISION.ASK_USER)
+        self.assertEqual(asked.verdicts[0].state, STATE.ASKING_USER)
+        self.assertNotEqual(asked.decision, stopped.decision)
+
+    # {
+    #   "責務": ["ASK_USERは期限前では待機のままで、停止もしないことを確かめる"],
+    #   "処理": ["期限前のイベントを与え、CONTINUEになることを照合する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_ask_user_waits_before_deadline(self) -> None:
+        intent = _intent(
+            mode=MODE.AFTER_CONDITION,
+            condition_id="stage_clear",
+            fallback=FALLBACK.ASK_USER,
+            deadline_ms=100,
+        )
+        result = policy.decide_stop([intent], _event(now_ms=99))
+        self.assertEqual(result.decision, DECISION.CONTINUE)
+
+    # {
+    #   "責務": ["KEEP_WAITING_BOUNDEDは延長期限まで継続し、それを過ぎたら停止することを確かめる"],
+    #   "処理": ["期限後・延長期限前は継続し、延長期限の等号で停止することを照合する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_keep_waiting_continues_until_extension(self) -> None:
+        intent = _intent(
+            mode=MODE.AFTER_CONDITION,
+            condition_id="stage_clear",
+            fallback=FALLBACK.KEEP_WAITING_BOUNDED,
+            deadline_ms=100,
+            extension_deadline_ms=300,
+        )
+        extended = policy.decide_stop([intent], _event(now_ms=150))
+        self.assertEqual(extended.decision, DECISION.CONTINUE)
+        self.assertEqual(extended.verdicts[0].state, STATE.EXTENDED_WAITING)
+        met = policy.decide_stop(
+            [intent],
+            _event(now_ms=150, kind=KIND.CONDITION_MET, condition_id="stage_clear"),
+        )
+        self.assertEqual(met.decision, DECISION.STOP_NOW)
+        done = policy.decide_stop([intent], _event(now_ms=300))
+        self.assertEqual(done.decision, DECISION.STOP_NOW)
+        self.assertEqual(done.verdicts[0].state, STATE.EXPIRED_STOP)
+
+    # {
+    #   "責務": ["KEEP_WAITING_BOUNDEDに有限の延長期限が無い指示を生成時に拒否することを確かめる"],
+    #   "処理": ["延長期限の欠落・期限より前の延長期限・STOP_NOWへの延長期限の付与を与え、生成を試みる"],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": ["StopIntentError: 期限の組み合わせが不正"]
+    # }
+    def test_keep_waiting_requires_bounded_extension(self) -> None:
+        cases = [
+            {"fallback": FALLBACK.KEEP_WAITING_BOUNDED, "deadline_ms": 100},
+            {
+                "fallback": FALLBACK.KEEP_WAITING_BOUNDED,
+                "deadline_ms": 100,
+                "extension_deadline_ms": 100,
+            },
+            {"fallback": FALLBACK.STOP_NOW, "extension_deadline_ms": 300},
+        ]
+        for overrides in cases:
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(policy.StopIntentError):
+                    _intent(mode=MODE.AFTER_CONDITION, condition_id="c1", **overrides)
+
+    # {
+    #   "責務": ["NOWは期限の設定に妨げられず、ASK_USERのfallbackでも即時停止することを確かめる"],
+    #   "処理": ["期限超過のNOWとASK_USERのfallbackを与え、STOP_NOWになることを照合する"],
+    #   "引数": [],
+    #   "戻り値": []
+    # }
+    def test_now_ignores_deadline_fallback(self) -> None:
+        intent = _intent(mode=MODE.NOW, fallback=FALLBACK.ASK_USER, deadline_ms=100)
+        result = policy.decide_stop([intent], _event(now_ms=200))
+        self.assertEqual(result.decision, DECISION.STOP_NOW)
 
     # {
     #   "責務": ["Emergencyが待機中・友達の発言・古い世代のintentより優先して停止することを確かめる"],

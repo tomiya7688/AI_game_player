@@ -34,9 +34,9 @@ class StopMode(str, Enum):
 # {
 #   "責務": ["FallbackPolicy: 停止が期限に達した時の扱いを表す"],
 #   "フィールド": [
-#     "STOP_NOW: 期限で停止",
-#     "ASK_USER: 期限で停止する（確認UIは残件）",
-#     "KEEP_WAITING_BOUNDED: 期限まで境界を待ってから停止"
+#     "STOP_NOW: 期限で停止する",
+#     "ASK_USER: 期限で停止せず、ユーザーの確認待ち（ASK_USER判定）にする。確認UIは残件",
+#     "KEEP_WAITING_BOUNDED: 期限後も延長期限（extension_deadline_ms）まで境界を待ち、それを過ぎたら停止する"
 #   ]
 # }
 class FallbackPolicy(str, Enum):
@@ -93,6 +93,7 @@ class BoundaryKind(str, Enum):
 class StopDecision(str, Enum):
     CONTINUE = "continue"
     STOP_NOW = "stop_now"
+    ASK_USER = "ask_user"
     REJECT = "reject"
     DISCARD_STALE = "discard_stale"
 
@@ -104,6 +105,8 @@ class StopDecision(str, Enum):
 #     "WAITING_FOR_CONDITION: 条件の成立を待っている",
 #     "STOPPING_NOW: 停止を確定した",
 #     "EXPIRED_STOP: 期限超過で停止を確定した",
+#     "ASKING_USER: 期限超過後、ユーザーの確認を待っている（停止はしない）",
+#     "EXTENDED_WAITING: 期限後の延長期間中、境界を待っている",
 #     "REJECTED: 停止の根拠として採らなかった",
 #     "DISCARDED_STALE: 古い世代のため破棄した"
 #   ]
@@ -113,6 +116,8 @@ class StopIntentState(str, Enum):
     WAITING_FOR_CONDITION = "waiting_for_condition"
     STOPPING_NOW = "stopping_now"
     EXPIRED_STOP = "expired_stop"
+    ASKING_USER = "asking_user"
+    EXTENDED_WAITING = "extended_waiting"
     REJECTED = "rejected"
     DISCARDED_STALE = "discarded_stale"
 
@@ -214,6 +219,7 @@ class StopProvenance:
 #     "provenance: 発信元。不明な場合はNone",
 #     "fallback: 期限に達した時の扱い。不明な場合はNone",
 #     "deadline_ms: 期限（monotonic ms）。Noneなら期限なし",
+#     "extension_deadline_ms: KEEP_WAITING_BOUNDEDの延長期限（monotonic ms）。deadline_msより後であること",
 #     "action_id・task_id・condition_id・boundary_type: modeが拘束する対象"
 #   ]
 # }
@@ -227,6 +233,7 @@ class StopIntent:
     provenance: StopProvenance | None
     fallback: FallbackPolicy | None = FallbackPolicy.STOP_NOW
     deadline_ms: int | None = None
+    extension_deadline_ms: int | None = None
     action_id: str | None = None
     task_id: str | None = None
     boundary_type: str | None = None
@@ -260,11 +267,41 @@ class StopIntent:
             )
         if self.deadline_ms is not None:
             _require_non_negative_int("deadline_ms", self.deadline_ms)
+        if self.extension_deadline_ms is not None:
+            _require_non_negative_int(
+                "extension_deadline_ms", self.extension_deadline_ms
+            )
         for name in ("action_id", "task_id", "boundary_type", "condition_id"):
             _require_optional_text(name, getattr(self, name))
         required = _REQUIRED_BINDING.get(self.mode) if self.mode is not None else None
         if required is not None and getattr(self, required) is None:
             raise StopIntentError(f"modeに対して{required}が必要です")
+        self._check_fallback_deadlines()
+
+    # {
+    #   "責務": ["_check_fallback_deadlines: fallbackと期限の組み合わせが有限の待ちになるかを検査する"],
+    #   "処理": [
+    #     "KEEP_WAITING_BOUNDEDは期限と延長期限の両方を要求し、延長期限は期限より後であること",
+    #     "延長期限はKEEP_WAITING_BOUNDEDでだけ使う"
+    #   ],
+    #   "引数": [],
+    #   "戻り値": [],
+    #   "エラー": ["StopIntentError: 期限の組み合わせが不正"]
+    # }
+    def _check_fallback_deadlines(self) -> None:
+        if self.fallback == FallbackPolicy.KEEP_WAITING_BOUNDED:
+            if self.deadline_ms is None or self.extension_deadline_ms is None:
+                raise StopIntentError(
+                    "KEEP_WAITING_BOUNDEDにはdeadline_msとextension_deadline_msが必要です"
+                )
+            if self.extension_deadline_ms <= self.deadline_ms:
+                raise StopIntentError(
+                    "extension_deadline_msはdeadline_msより後である必要があります"
+                )
+        elif self.extension_deadline_ms is not None:
+            raise StopIntentError(
+                "extension_deadline_msはKEEP_WAITING_BOUNDEDでだけ使います"
+            )
 
 
 # {
@@ -340,7 +377,7 @@ class IntentVerdict:
 
 # {
 #   "責務": ["StopPolicyResult: 全停止指示に対する判定の集約結果を表す"],
-#   "フィールド": ["decision: 全体の判定（STOP_NOWかCONTINUEのどちらか）", "verdicts: 指示ごとの判定", "reason: 全体の理由"]
+#   "フィールド": ["decision: 全体の判定（STOP_NOW・ASK_USER・CONTINUEのいずれか）", "verdicts: 指示ごとの判定", "reason: 全体の理由"]
 # }
 @dataclass(frozen=True)
 class StopPolicyResult:
@@ -381,6 +418,7 @@ def parse_stop_intent(raw: Mapping[str, object]) -> StopIntent:
         provenance=provenance,
         fallback=fallback if isinstance(fallback, FallbackPolicy) else None,
         deadline_ms=raw.get("deadline_ms"),  # type: ignore[arg-type]
+        extension_deadline_ms=raw.get("extension_deadline_ms"),  # type: ignore[arg-type]
         action_id=_optional_str(raw.get("action_id")),
         task_id=_optional_str(raw.get("task_id")),
         boundary_type=_optional_str(raw.get("boundary_type")),
@@ -492,15 +530,7 @@ def _judge_intent(intent: StopIntent, event: BoundaryEvent) -> IntentVerdict:
             StopIntentState.DISCARDED_STALE,
             "session・世代が一致しない古い指示のため破棄します",
         )
-    # 期限は等号を含めて超過とし、fallbackの種類によらず停止する（無限待ちにしない）。
-    if intent.deadline_ms is not None and event.now_ms >= intent.deadline_ms:
-        fallback = intent.fallback.value if intent.fallback is not None else "未指定"
-        return _verdict(
-            intent.intent_id,
-            StopDecision.STOP_NOW,
-            StopIntentState.EXPIRED_STOP,
-            f"期限超過のため停止します（fallback={fallback}）",
-        )
+    # NOWは期限より先に処理し、期限の設定で即時停止を妨げない。
     if intent.mode == StopMode.NOW:
         return _verdict(
             intent.intent_id,
@@ -508,12 +538,26 @@ def _judge_intent(intent: StopIntent, event: BoundaryEvent) -> IntentVerdict:
             StopIntentState.STOPPING_NOW,
             "即時停止の指示です",
         )
+    past_deadline = (
+        intent.deadline_ms is not None and event.now_ms >= intent.deadline_ms
+    )
+    if past_deadline:
+        expired = _judge_after_deadline(intent, event)
+        if expired is not None:
+            return expired
     if _match_boundary(intent, event):
         return _verdict(
             intent.intent_id,
             StopDecision.STOP_NOW,
             StopIntentState.STOPPING_NOW,
             "指定された境界が成立しました",
+        )
+    if past_deadline:
+        return _verdict(
+            intent.intent_id,
+            StopDecision.CONTINUE,
+            StopIntentState.EXTENDED_WAITING,
+            "期限後の延長期間中で、境界の成立を待っています",
         )
     state = (
         StopIntentState.WAITING_FOR_CONDITION
@@ -522,6 +566,41 @@ def _judge_intent(intent: StopIntent, event: BoundaryEvent) -> IntentVerdict:
     )
     return _verdict(
         intent.intent_id, StopDecision.CONTINUE, state, "境界の成立を待っています"
+    )
+
+
+# {
+#   "責務": ["_judge_after_deadline: 期限に達した後のfallbackに従う判定を作る"],
+#   "処理": [
+#     "KEEP_WAITING_BOUNDEDで延長期限より前なら、判定しない（None）を返して境界待ちを続ける",
+#     "ASK_USERはSTOP_NOWと区別したASK_USER判定を返す（停止しない。新しい行動は開始しない）",
+#     "STOP_NOW・KEEP_WAITING_BOUNDEDの延長期限超過・fallback不明は停止する"
+#   ],
+#   "引数": ["intent: 期限に達した停止指示", "event: 境界イベント（期限判定の時刻を持つ）"],
+#   "戻り値": ["IntentVerdict | None: 期限後の判定。延長期間中ならNone"]
+# }
+def _judge_after_deadline(
+    intent: StopIntent, event: BoundaryEvent
+) -> IntentVerdict | None:
+    if (
+        intent.fallback == FallbackPolicy.KEEP_WAITING_BOUNDED
+        and intent.extension_deadline_ms is not None
+        and event.now_ms < intent.extension_deadline_ms
+    ):
+        return None
+    if intent.fallback == FallbackPolicy.ASK_USER:
+        return _verdict(
+            intent.intent_id,
+            StopDecision.ASK_USER,
+            StopIntentState.ASKING_USER,
+            "期限超過のため停止せず、ユーザーの確認を待ちます（新しい行動は開始しません）",
+        )
+    fallback = intent.fallback.value if intent.fallback is not None else "未指定"
+    return _verdict(
+        intent.intent_id,
+        StopDecision.STOP_NOW,
+        StopIntentState.EXPIRED_STOP,
+        f"期限超過のため停止します（fallback={fallback}）",
     )
 
 
@@ -558,5 +637,12 @@ def decide_stop(
     if any(verdict.decision == StopDecision.STOP_NOW for verdict in verdicts):
         return StopPolicyResult(
             StopDecision.STOP_NOW, verdicts, "停止指示が成立しました"
+        )
+    # 確認待ちは停止とは別の結果にする。呼出し側は新しい行動を開始せず確認を待つ。
+    if any(verdict.decision == StopDecision.ASK_USER for verdict in verdicts):
+        return StopPolicyResult(
+            StopDecision.ASK_USER,
+            verdicts,
+            "期限超過のためユーザーの確認を待ちます（停止はしていません）",
         )
     return StopPolicyResult(StopDecision.CONTINUE, verdicts, "停止は成立していません")
