@@ -3120,6 +3120,39 @@ classDiagram
         +choose_context()
         +_request_decision()
     }
+    str <|-- ReasonerRole
+    Enum <|-- ReasonerRole
+    class ReasonerRole {
+    }
+    str <|-- ModelVerification
+    Enum <|-- ModelVerification
+    class ModelVerification {
+    }
+    str <|-- ModelBilling
+    Enum <|-- ModelBilling
+    class ModelBilling {
+    }
+    class ModelRegistration {
+        +__post_init__()
+        +is_remote()
+    }
+    Protocol <|-- RemoteConsentChecker
+    class RemoteConsentChecker {
+        +is_granted()
+    }
+    class RoleAssignment {
+        +__post_init__()
+        +to_dict()
+    }
+    class ReasonerProfile {
+        +__post_init__()
+        +from_dict()
+        +to_dict()
+    }
+    class RoleRoute {
+    }
+    class ReasonerRoutingSnapshot {
+    }
     class _RecoveryEpisode {
     }
     class RecoveryController {

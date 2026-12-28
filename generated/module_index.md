@@ -33,7 +33,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 149 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 150 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -82,17 +82,17 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (149)"]
+    group_misc_top["(その他の直下) (150)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|19| group_pfx_decision
+    group_misc_top -->|20| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
-    group_misc_top -->|5| group_pfx_external
+    group_misc_top -->|6| group_pfx_external
     group_misc_top -->|8| group_pfx_frame
     group_misc_top -->|2| group_pfx_game
     group_misc_top -->|6| group_pfx_hook
-    group_misc_top -->|4| group_pfx_inference
+    group_misc_top -->|6| group_pfx_inference
     group_misc_top -->|19| group_pfx_knowledge
     group_misc_top -->|9| group_pfx_outcome
     group_misc_top -->|16| group_pfx_planning
@@ -251,7 +251,7 @@ flowchart LR
 | [`decision_context`](../src/ai_game_player/decision_context.py) | `EvaluatorEvidence`, `KnowledgeEvidence`, `CandidateDecisionContext` | DecisionTraceStoreがメモリに保持する直近trace件数の上限 | 12: `atomic_json`, `decision_withheld`, `deferred_trace_append`, `evaluator`, `execution_receipt` 他7 | 19: `applications.quality.process.performance_processing`, `baseline_provider`, `decision_provider_adapter`, `decision_provider_contract`, `decision_verifier` 他14 |
 | [`decision_orchestrator`](../src/ai_game_player/decision_orchestrator.py) | `DecisionOrchestrator` | 非操作結果を保ちながら、有限回だけ実Sourceへ再取得を依頼する | 5: `action_executor`, `decision_withheld`, `models`, `observation_freshness`, `planning_outcome` | 1: `runtime.session_composition` |
 | [`decision_provider_adapter`](../src/ai_game_player/decision_provider_adapter.py) | `DecisionProviderAdapter` | 型付きDecision Providerを既存GamePlayerEngineのprovider引数へ接続する参照Adapter。 | 7: `decision_context`, `decision_provider_contract`, `decision_withheld`, `event_journal`, `models` 他2 | - |
-| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 9: `decision_provider_adapter`, `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2` 他4 |
+| [`decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | `ProviderKind`, `InputModality`, `DecisionCapability` | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 | 2: `decision_context`, `models` | 10: `decision_provider_adapter`, `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2` 他5 |
 | [`decision_reliability`](../src/ai_game_player/decision_reliability.py) | `ReliabilityStatus`, `ReliabilityEvidence`, `ReliabilityResult` | 候補選択の検査結果を、後続処理が実行・確認・拒否のどれに扱うかを4段階で示す | 1: `models` | 3: `decision_verifier`, `evidence_plan`, `knowledge_evaluation` |
 | [`decision_verifier`](../src/ai_game_player/decision_verifier.py) | `DecisionVerifier` | 判断元の選択が現在の画面で許可された候補に基づくか、実行規則だけで照合する | 3: `decision_context`, `decision_reliability`, `models` | 3: `engine`, `knowledge_evaluation`, `pipeline` |
 | [`decision_withheld`](../src/ai_game_player/decision_withheld.py) | `DecisionDisposition`, `DecisionWithheld` | 入力を提案しなかった判断をSessionへ伝える | 1: `planning_outcome` | 14: `app`, `baseline_provider`, `decision_context`, `decision_orchestrator`, `decision_provider_adapter` 他9 |
@@ -276,7 +276,7 @@ flowchart LR
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
 | [`external_agent_registration`](../src/ai_game_player/external_agent_registration.py) | `TransportKind`, `DeploymentKind`, `AuthKind` | 外部Agentの登録・Permission・Requestの契約と、実行前の検問（admission）。 | 2: `data_class_policy`, `external_agent_runner` | 4: `bazaarlink_provider`, `claude_cli_registration`, `external_app_profile`, `judge_fallback` |
-| [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 4: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration`, `external_app_profile` |
+| [`external_agent_runner`](../src/ai_game_player/external_agent_runner.py) | `RunnerPolicy`, `RunnerRequest`, `RunnerResult` | 外部CLI（Claude CLI・Codex CLIなど）を1回だけ安全に起動し、JSONの結果を受け取る部品。 | 1: `spd_host_process` | 5: `bazaarlink_settings`, `claude_cli_registration`, `external_agent_registration`, `external_app_profile`, `reasoner_profile` |
 | [`external_app_preflight`](../src/ai_game_player/external_app_preflight.py) | `PreflightStatus`, `PreflightObservation`, `PreflightResult` | External App Profileのpreflight（実機に触れない事前判定）。 | 2: `data_class_policy`, `external_app_profile` | - |
 | [`external_app_profile`](../src/ai_game_player/external_app_profile.py) | `ProfileError`, `StepKind`, `AppIdentity` | 版つきExternal App Profile（Step・Window Identity・Selector・Permission）の型と検証。 | 2: `external_agent_registration`, `external_agent_runner` | 1: `external_app_preflight` |
 
@@ -318,10 +318,10 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`inference_capability_v2`](../src/ai_game_player/inference_capability_v2.py) | `CapabilityLocation`, `InferenceCapabilityV2`, `InferenceContextV2` | InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査（Issue #523）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
+| [`inference_capability_v2`](../src/ai_game_player/inference_capability_v2.py) | `CapabilityLocation`, `InferenceCapabilityV2`, `InferenceContextV2` | InferenceTask v2のCapability Discoveryと送信前・受信後の境界検査（Issue #523）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | 1: `reasoner_profile` |
 | [`inference_resource`](../src/ai_game_player/inference_resource.py) | `ResourceKind`, `ResourceDescriptor` | 大きい資源の詳しい記述と、上限つきのfail closedな検査（Issue #448）。 | 2: `decision_provider_contract`, `inference_task_v2` | 3: `frame_ref_adapter`, `local_handle_store`, `remote_resource_transfer` |
 | [`inference_result_v2`](../src/ai_game_player/inference_result_v2.py) | `MetricHint`, `ResultMeta`, `ClassificationResult` | InferenceTask v2の型付き結果（Result）と要求との束縛の検査（Issue #522）。 | 2: `decision_provider_contract`, `inference_task_v2` | 2: `inference_capability_v2`, `inference_v1_bridge` |
-| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 7: `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2`, `inference_v1_bridge` 他2 |
+| [`inference_task_v2`](../src/ai_game_player/inference_task_v2.py) | `TaskKind`, `OutputKind`, `InputKind` | InferenceTask v2の要求（Request）と版付きschemaの検査（Issue #522）。 | 1: `decision_provider_contract` | 8: `frame_ref_adapter`, `inference_capability_v2`, `inference_resource`, `inference_result_v2`, `inference_v1_bridge` 他3 |
 | [`inference_v1_bridge`](../src/ai_game_player/inference_v1_bridge.py) | `V1RequestEnvelope` | Provider API v1と#525の判断契約を、InferenceTask v2へ変換する（Issue #447・#524）。 | 3: `decision_provider_contract`, `inference_result_v2`, `inference_task_v2` | - |
 
 <a id="group-pfx-knowledge"></a>
@@ -611,6 +611,7 @@ flowchart LR
 | [`prior_compiler`](../src/ai_game_player/prior_compiler.py) | `PriorRejectionCode`, `PriorAdoption`, `PriorRejection` | マクロ判断の応答を検証し、合格なら StrategicPrior を作る PriorCompiler と理由コード。 | 3: `candidate_category`, `knowledge_scope`, `strategic_prior` | - |
 | [`prior_holder`](../src/ai_game_player/prior_holder.py) | `PriorHolder` | 有効な StrategicPrior を最大1件だけ持ち、Knowledge投影の入力として渡す保持器。 | 1: `strategic_prior` | 2: `light_session`, `runtime.session_composition` |
 | [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
+| [`reasoner_profile`](../src/ai_game_player/reasoner_profile.py) | `ReasonerRole`, `ModelVerification`, `ModelBilling` | 版つきReasonerProfile（利用者が組むRoleごとのstack）の型と検証（Issue #585）。 | 4: `decision_provider_contract`, `external_agent_runner`, `inference_capability_v2`, `inference_task_v2` | - |
 | [`recovery_controller`](../src/ai_game_player/recovery_controller.py) | `_RecoveryEpisode`, `RecoveryController` | 1つのSelf-Check異常に対するRecoveryの進行をController内部で保持する | 2: `recovery_models`, `self_check_models` | 1: `recovery_session_adapter` |
 | [`recovery_models`](../src/ai_game_player/recovery_models.py) | `RecoveryAction`, `RecoveryState`, `RecoveryReason` | Recovery Controllerが呼出側へ要求する次の行動を表す | - | 3: `pipeline`, `recovery_controller`, `recovery_session_adapter` |
 | [`recovery_session_adapter`](../src/ai_game_player/recovery_session_adapter.py) | `RecoveryJournal`, `RecoverySessionAdapter` | Recovery記録に必要なEvent Journalのappend契約を表す | 3: `recovery_controller`, `recovery_models`, `self_check_models` | 1: `pipeline` |

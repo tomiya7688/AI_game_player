@@ -1,3 +1,10 @@
+## 2026-12-28 版つきReasonerProfileと登録Model・同意を注入する検証を追加（Issue #585の最初のスライス）
+
+- `reasoner_profile.py`で、版1のReasonerProfileを不変の型として検証する。7つのRoleの配置（primary・fallback・締め切り・呼び出し上限）を持ち、未登録Model、Roleの重複・欠落、fallbackの重複、必要capabilityの不足、p95より短い締め切り、秘密らしい項目名・値を理由コード付きで拒否する。
+- Remoteは、fallbackに置けず、検証済み・無料であり、同意（注入口）があるprimaryだけ通す。同意なし・課金不明は既定で拒否する。Localの課金は対象外。
+- 検証が通ったstackは不変の`ReasonerRoutingSnapshot`になる。登録は#441の実装まで最小の`ModelRegistration`を注入する。
+- 試験はfakeの登録とfakeの同意だけを使う（13件）。保存・実行経路への配線・#440のCascade・Role設定UIは未実装。[設計](design/issue-585-reasoner-profile.md)。
+
 ## 2026-12-28 版つきExternal App Profileと実機に触れないPreflightを追加（Issue #589の最初のスライス）
 
 - `external_app_profile.py`で、版1のProfile・Step・App/Window Identity・Selector・Permissionを不変の型として検証する。版が1以外、未知のキー、実行系のキー（`script`・`command`・`exec`など）、列挙外のStep種別、順序違反、timeoutの範囲外・NaN・無限大は拒否する。理由は固定コードで返す。
