@@ -2009,6 +2009,8 @@ classDiagram
     }
     class HintApplication {
     }
+    class RefinementPlan {
+    }
     class HistoryStore {
         +__init__()
         +append()
@@ -2619,6 +2621,41 @@ classDiagram
     class CursorSendRecord {
         +__init__()
         +record()
+    }
+    str <|-- StartState
+    Enum <|-- StartState
+    class StartState {
+    }
+    class CostBucketKey {
+        +__post_init__()
+    }
+    class CostObservation {
+        +__post_init__()
+    }
+    class MetricTrack {
+        +__init__()
+        +add()
+        +percentile()
+    }
+    class _Bucket {
+        +__init__()
+    }
+    class CostPrior {
+        +__post_init__()
+    }
+    class MetricSummary {
+    }
+    class CostEstimate {
+    }
+    class CostStatsTable {
+        +__init__()
+        +_now()
+        +record()
+        +set_prior()
+        +invalidate_prior()
+        +estimate()
+        +bucket_count()
+        +counters()
     }
     str <|-- EvidenceType
     Enum <|-- EvidenceType
@@ -3411,6 +3448,25 @@ classDiagram
         +_reply_error()
         +_send()
         +_drain()
+    }
+    str <|-- CascadeOutcome
+    Enum <|-- CascadeOutcome
+    class CascadeOutcome {
+    }
+    class CascadeStage {
+        +__post_init__()
+    }
+    class CascadeBudget {
+        +__post_init__()
+    }
+    class CascadeAttempt {
+    }
+    class CascadeResult {
+    }
+    class _BudgetClock {
+        +__init__()
+        +_read()
+        +elapsed()
     }
     str <|-- ReasonerRole
     Enum <|-- ReasonerRole

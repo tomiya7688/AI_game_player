@@ -351,11 +351,34 @@ class ProviderClientTest(unittest.TestCase):
             with contextlib.suppress(OSError):
                 connection, _ = listener.accept()
                 with connection:
-                    connection.recv(65536)
+                    received = bytearray()
+                    while b"\r\n\r\n" not in received:
+                        part = connection.recv(65536)
+                        if not part:
+                            break
+                        received.extend(part)
+                    header_end = received.find(b"\r\n\r\n")
+                    if header_end != -1:
+                        headers = received[:header_end].decode("latin-1").lower()
+                        content_length = 0
+                        for line in headers.split("\r\n"):
+                            if line.startswith("content-length:"):
+                                with contextlib.suppress(ValueError):
+                                    content_length = int(line.split(":", 1)[1].strip())
+                                break
+                        body_read = len(received) - (header_end + 4)
+                        while body_read < content_length:
+                            part = connection.recv(65536)
+                            if not part:
+                                break
+                            body_read += len(part)
                     for chunk in chunks:
                         connection.sendall(chunk)
                         if stop.wait(interval):
                             return
+                    if chunks:
+                        with contextlib.suppress(OSError):
+                            connection.shutdown(socket.SHUT_WR)
                     stop.wait(_WAIT if not chunks else 0)
 
         thread = threading.Thread(target=serve)
