@@ -67326,6 +67326,307 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.flow_profile",
+        "ai_game_player.flow_profile_validator"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            },
+            {
+              "alias": null,
+              "name": "Mapping"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 12,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [],
+          "module": "typing",
+          "names": [
+            {
+              "alias": null,
+              "name": "Any"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 15,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile"
+          ],
+          "module": "ai_game_player.flow_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowNode"
+            },
+            {
+              "alias": null,
+              "name": "FlowProfile"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 16,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile_validator"
+          ],
+          "module": "ai_game_player.flow_profile_validator",
+          "names": [
+            {
+              "alias": null,
+              "name": "REQUIRED_SAFETY"
+            },
+            {
+              "alias": null,
+              "name": "FlowSnapshot"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.flow_snapshot_adapter",
+      "path": "src/ai_game_player/flow_snapshot_adapter.py",
+      "source_location": {
+        "end_line": 245,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "FlowNodeTrace",
+          "parameters": [],
+          "qualified_name": "FlowNodeTrace",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 37,
+            "start_line": 32
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True, slots=True)"
+          ],
+          "kind": "class",
+          "name": "FlowExecutionTrace",
+          "parameters": [],
+          "qualified_name": "FlowExecutionTrace",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 82,
+            "start_line": 52
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "to_summary_dict",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowExecutionTrace.to_summary_dict",
+          "return_annotation": "dict[str, Any]",
+          "signature": "(self) -> dict[str, Any]",
+          "source_location": {
+            "column": 4,
+            "end_line": 82,
+            "start_line": 66
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlowSnapshotExecutionAdapter",
+          "parameters": [],
+          "qualified_name": "FlowSnapshotExecutionAdapter",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 245,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "FlowSnapshot",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "snapshot"
+            },
+            {
+              "annotation": "FlowProfile",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapter.__init__",
+          "return_annotation": "None",
+          "signature": "(self, snapshot: FlowSnapshot, profile: FlowProfile) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 120,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "planned_node_ids",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapter.planned_node_ids",
+          "return_annotation": "tuple[str, ...]",
+          "signature": "(self) -> tuple[str, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 130,
+            "start_line": 129
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run_step",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Any",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            },
+            {
+              "annotation": "Mapping[str, StageHandler]",
+              "has_default": false,
+              "kind": "keyword_only",
+              "name": "handlers"
+            },
+            {
+              "annotation": "Callable[[], int]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "clock_ms"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapter.run_step",
+          "return_annotation": "FlowExecutionTrace",
+          "signature": "(self, payload: Any, *, handlers: Mapping[str, StageHandler], clock_ms: Callable[[], int] = …) -> FlowExecutionTrace",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 146
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.bright_region_detector",
         "ai_game_player.capture_geometry",
         "ai_game_player.capture_region",
@@ -289011,6 +289312,338 @@
             "column": 4,
             "end_line": 365,
             "start_line": 360
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.flow_profile",
+        "ai_game_player.flow_profile_validator",
+        "ai_game_player.flow_snapshot_adapter"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile"
+          ],
+          "module": "ai_game_player.flow_profile",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowNode"
+            },
+            {
+              "alias": null,
+              "name": "FlowProfile"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_profile_validator"
+          ],
+          "module": "ai_game_player.flow_profile_validator",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowSnapshot"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.flow_snapshot_adapter"
+          ],
+          "module": "ai_game_player.flow_snapshot_adapter",
+          "names": [
+            {
+              "alias": null,
+              "name": "FlowSnapshotExecutionAdapter"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_flow_snapshot_adapter",
+      "path": "tests/test_flow_snapshot_adapter.py",
+      "source_location": {
+        "end_line": 198,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_node",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "node_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "stage"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "component"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "failure_policy"
+            },
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "timeout_ms"
+            }
+          ],
+          "qualified_name": "_node",
+          "return_annotation": "FlowNode",
+          "signature": "(node_id: str, stage: str, component: str, *, failure_policy: str = …, timeout_ms: int = …) -> FlowNode",
+          "source_location": {
+            "column": 0,
+            "end_line": 39,
+            "start_line": 18
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_fixture",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "opt_policy"
+            },
+            {
+              "annotation": "str",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "safety_policy"
+            }
+          ],
+          "qualified_name": "_fixture",
+          "return_annotation": "tuple[FlowSnapshot, FlowProfile]",
+          "signature": "(*, opt_policy: str = …, safety_policy: str = …) -> tuple[FlowSnapshot, FlowProfile]",
+          "source_location": {
+            "column": 0,
+            "end_line": 80,
+            "start_line": 48
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FlowSnapshotExecutionAdapterTest",
+          "parameters": [],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 194,
+            "start_line": 87
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_runs_in_snapshot_order_and_records_trace",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest.test_runs_in_snapshot_order_and_records_trace",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 110,
+            "start_line": 94
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_optional_node_failure_and_timeout_skip",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest.test_optional_node_failure_and_timeout_skip",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 118
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "boom",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest.test_optional_node_failure_and_timeout_skip.boom",
+          "return_annotation": "object",
+          "signature": "(_: object) -> object",
+          "source_location": {
+            "column": 8,
+            "end_line": 123,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_safety_stage_never_skips_on_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest.test_safety_stage_never_skips_on_failure",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 175,
+            "start_line": 157
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "fail_safety",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "_"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest.test_safety_stage_never_skips_on_failure.fail_safety",
+          "return_annotation": "object",
+          "signature": "(_: object) -> object",
+          "source_location": {
+            "column": 8,
+            "end_line": 163,
+            "start_line": 162
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_mismatched_snapshot_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FlowSnapshotExecutionAdapterTest.test_mismatched_snapshot_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 194,
+            "start_line": 183
           }
         }
       ]

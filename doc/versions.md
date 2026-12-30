@@ -1,3 +1,9 @@
+## 2026-12-30 FlowSnapshotExecutionAdapterを追加（Issue #581の最初の縦切り）
+
+- `flow_snapshot_adapter.py`で、検証済み`FlowSnapshot`と`FlowProfile`のID/version/node集合をSession境界で検査・固定し、毎ステップgraphを再構築せず`snapshot.order`に沿ってhandlerを実行する`FlowSnapshotExecutionAdapter`を追加した。
+- `core.safety` / `core.execution`は`failure_policy="skip"`でも失敗・timeout・handler欠落時に必ず`safe_stop`し、後続nodeを実行しない。非Safety nodeの`skip`時はpayloadを保って`skipped`を記録する。
+- 単体テスト（`test_flow_snapshot_adapter.py`）と既存`test_flow_profile.py`を確認済み。[設計](design/issue-581-flow-snapshot-adapter.md)。
+
 ## 2026-12-30 Expert用GUARDED安全Policy Overrideの期限・Scope・確認履歴を追加（Issue #520）
 
 - `guarded_safety_override.py`で、`SAFETY_TIER_TABLE`（#518）の`GUARDED`項目だけをExpert権限・`game_id`/`session_id` scope・有効期限・警告確認・監査記録付きで一時的に変更する`GuardedSafetyOverrideStore`を追加した。
