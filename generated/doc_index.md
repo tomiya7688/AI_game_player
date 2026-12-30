@@ -85,6 +85,7 @@
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/fix-safety-test-isolation.md`](../doc/design/fix-safety-test-isolation.md) | 安全系試験の順序依存（emergency stop monitor failed）の修正 | PR 1205 の本文にある次のコマンドを、リポジトリ直下で PYTHONPATH=src;.;tests、PYTHONUTF8=1 を付けて実行すると、test_safety_vocabulary… | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
+| [`doc/design/issue-1006-external-agent-transports.md`](../doc/design/issue-1006-external-agent-transports.md) | Issue 1006: External Agentのtransport実行（local_http ほか） | 外部エージェントの実行経路を、現在の cli_exec 以外へ広げる。 | #443。 | - |
 | [`doc/design/issue-1012-feasibility-layer.md`](../doc/design/issue-1012-feasibility-layer.md) | Issue 1012 段階3 判断可能性（feasibility）の部品 | 観測された状況（画面に見えている要素と、その状態）から、「今何ができるか」を決定的に導く部品を作ります。 | - | - |
 | [`doc/design/issue-1013-perception-wiring.md`](../doc/design/issue-1013-perception-wiring.md) | Issue 1013: 高度な認識（ui_recognition / ui_embedding / ocr_provider）の主経路への接続 | 次の3部品を、主経路（DecisionPipeline）から呼べるようにします。 | #864 | - |
 | [`doc/design/issue-1014-unknownness-recovery-wiring.md`](../doc/design/issue-1014-unknownness-recovery-wiring.md) | Issue 1014: 未知の検出（unknownness）と回復（recovery_session_adapter）の主経路への接続 | 対象の部品は次の2つです。 | #864、#866 | - |
@@ -234,6 +235,7 @@
 | [`doc/design/issue-812-invalid-frame-planner-readiness.md`](../doc/design/issue-812-invalid-frame-planner-readiness.md) | Issue 812 Windows planning comparisonの初回入力0 — plannerのworker準備完了を待つ | 上記テストと finish_task.bat が通り、設計書とレビュー記録を同じPRに含め、PRのCIでseed 479-481が成功する。 | #729 | - |
 | [`doc/design/issue-817-http-test-race.md`](../doc/design/issue-817-http-test-race.md) | Issue 817 reference game HTTPサーバーの並行10 scriptテストの競合 | tests/test_reference_game_http_server.py::test_concurrent_ten_scripts_preserve_bytes_counters_and_p… | #729 | - |
 | [`doc/design/issue-828-light-adaptation-flake.md`](../doc/design/issue-828-light-adaptation-flake.md) | Issue 828 light adaptation の数値batch再構成テストの負荷時失敗 | 負荷時に TypeError: 'NoneType' object is not subscriptable で落ちます。 | - | - |
+| [`doc/design/issue-838-session-root-cleanup.md`](../doc/design/issue-838-session-root-cleanup.md) | Issue 838: 終了済みSession rootの掃除 | Session 終了後も game_directory/session_artifacts/<session_id/ に残る Artifact の root を、安全に回収できる仕組みを決める。 | #788。 | - |
 | [`doc/design/issue-839-retention-plan-split.md`](../doc/design/issue-839-retention-plan-split.md) | Issue 839 RetentionCollector.plan の走査量分割と二重plan解消 | GC 1回で RetentionCollector の索引と全 metadata を2回走査しています。 | #788。 | - |
 | [`doc/design/issue-840-corrupt-quarantine.md`](../doc/design/issue-840-corrupt-quarantine.md) | Issue 840 項目(3) corrupt な未索引 object の隔離 | 壊れた未索引 object（metadata が読めない、digest・size が合わない、余分な file がある）は、現状では Store の使用量計測（measure）を止めます。 | #840 項目(3) | - |
 | [`doc/design/issue-864-macro-trigger.md`](../doc/design/issue-864-macro-trigger.md) | Issue 864 重い判断機の非同期化と、判断・操作の層分離（MacroTrigger） | 設計資料のみ。 | #19 | 2026-11-08 |
