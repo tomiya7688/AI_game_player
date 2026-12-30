@@ -31,6 +31,8 @@ MAX_URL_LENGTH = 2048
 MAX_REDACT_DEPTH = 16
 MASK = "***"
 
+# 受け取るtokenはtoken_urlsafe(32)と同じ43文字以上の文字だけにする
+_ADOPTED_TOKEN = re.compile(r"[A-Za-z0-9_-]{43,512}")
 _BEARER_HEADER = re.compile(r"[Bb][Ee][Aa][Rr][Ee][Rr] ([A-Za-z0-9._~+/=-]{1,512})")
 _AUTH_SCHEME = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+")
 _URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/?#\s\"']*@")
@@ -237,6 +239,19 @@ class SessionTokenManager:
             self._token = token
             self._expires_at = self._clock() + self._lifetime
         return token
+
+    # {
+    #   "責務": "親processから受け取ったtokenを有効にする（古いtokenはすぐ無効）",
+    #   "処理": ["長さと文字を検査する", "失効時刻を設定して入れ替える"],
+    #   "引数": {"value": "token文字列"},
+    #   "戻り値": []
+    # }
+    def adopt(self, value: str) -> None:
+        if not isinstance(value, str) or _ADOPTED_TOKEN.fullmatch(value) is None:
+            raise ValueError("tokenの形が不正です")
+        with self._lock:
+            self._token = SessionToken(value)
+            self._expires_at = self._clock() + self._lifetime
 
     # {
     #   "責務": "有効なtokenを取り消す",
