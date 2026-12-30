@@ -248,6 +248,7 @@
 | [`doc/design/issue-877-macro-trigger.md`](../doc/design/issue-877-macro-trigger.md) | Issue 877 state class・候補の意味カテゴリ・MacroTrigger | 利用者の操作はありません。 | - | - |
 | [`doc/design/issue-878-strategic-prior.md`](../doc/design/issue-878-strategic-prior.md) | Issue 878 StrategicPrior型・PriorCompiler・ミクロ層への反映点 | 利用者の操作はありません。 | #864、#866（D5）。 | 2026-12-23 |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
+| [`doc/design/issue-880-outcome-surprise.md`](../doc/design/issue-880-outcome-surprise.md) | Issue 880: 期待と操作結果の比較（outcome_surprise）と MacroTrigger の証拠拡張 | 予測した改善が外れたときや未知度が高まったときに、定時のポーリングに頼らず大局判断を再起動できる証拠を揃えます。 | - | - |
 | [`doc/design/issue-882-prior-adapter.md`](../doc/design/issue-882-prior-adapter.md) | Issue 882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型 | 利用者の操作はありません。 | #866（子C、D5）。関連: #531、#419、#878。 | 2026-12-23 |
 | [`doc/design/issue-885-gate-contract.md`](../doc/design/issue-885-gate-contract.md) | Issue 885 昇格Gateの共通契約の評価と設計 | 要約: 目的は、171のChampionRegistryと532のKnowledgePromotionGateを共通化するかを決めることです。 | - | - |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |
