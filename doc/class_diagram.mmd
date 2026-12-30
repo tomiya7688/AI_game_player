@@ -3210,6 +3210,23 @@ classDiagram
         +message_for()
         +has_image()
     }
+    ValueError <|-- PlayerDefinitionError
+    class PlayerDefinitionError {
+        +__init__()
+    }
+    class PlayerDefinition {
+        +__post_init__()
+        +to_dict()
+        +from_dict()
+    }
+    class PlayerDefinitionStore {
+        +__init__()
+        +register()
+        +get()
+        +list_all()
+        +export_to_file()
+        +import_from_file()
+    }
     ValueError <|-- PluginManifestError
     class PluginManifestError {
         +__init__()

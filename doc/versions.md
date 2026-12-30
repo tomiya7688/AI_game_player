@@ -1,3 +1,9 @@
+## 2026-12-30 PlayerDefinition構成スキーマとStore/Import/Exportを追加（Issue #577）
+
+- `player_definition.py`で、`misk`・最小カスタム・学習済みカスタムを同一の汎用スキーマ（v1）で扱う`PlayerDefinition`、`validate_player_references`、`export_player_definition_json` / `import_player_definition_json`、`PlayerDefinitionStore`を追加した。
+- `safety_core_mode="locked"`の固定、未導入モデル/アセット参照・不正schema version・未知/欠落field・重複JSONキー・秘密キー名・実行コード片・古いversionの拒否を実装した。
+- 単体テスト（`test_player_definition.py`）で確認済み。[設計](design/issue-577-player-definition.md)。
+
 ## 2026-12-28 Reasoner Cascade Executorを追加（Issue #560の最初のスライス）
 
 - `reasoner_cascade.py`で、Tierの厳密な昇順に並んだ注入された段を安い順に呼ぶ実行器を追加した。検査（`DecisionVerifier`を文脈で包んだ関数）が`TRUST`を返した出力だけを採用し、以後の段を呼ばずに終える（early exit）。`CAUTION`・`VERIFY`・`REJECT`・例外は次の段へ進む。
