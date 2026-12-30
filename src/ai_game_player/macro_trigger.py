@@ -22,7 +22,8 @@ SCENE_DEBOUNCE_OBSERVATIONS = 2
 #   "責務": {"TriggerReason": "マクロ判断を依頼する理由の値を定義する。定義順が事象の理由の並び順。"},
 #   "フィールド": {
 #     "NO_VALID_PRIOR": "有効な prior が無い", "SCENE_CHANGED": "場面が変わった", "NO_PROGRESS": "停滞している",
-#     "MICRO_ABSTAIN": "ミクロ層が連続して棄権した", "GOAL_EVENT": "目標の出来事がある"
+#     "MICRO_ABSTAIN": "ミクロ層が連続して棄権した", "GOAL_EVENT": "目標の出来事がある",
+#     "UNKNOWNNESS_HIGH": "未知度が高い", "OUTCOME_SURPRISE": "期待と操作結果が大きく食い違った"
 #   }
 # }
 class TriggerReason(Enum):
@@ -31,6 +32,8 @@ class TriggerReason(Enum):
     NO_PROGRESS = "no_progress"
     MICRO_ABSTAIN = "micro_abstain"
     GOAL_EVENT = "goal_event"
+    UNKNOWNNESS_HIGH = "unknownness_high"
+    OUTCOME_SURPRISE = "outcome_surprise"
 
 
 # {
@@ -49,7 +52,8 @@ class GoalEvent(Enum):
 #     "now_ms": "単調時計の時刻（ミリ秒）", "episode_generation": "episode の世代", "terminal": "終了状態か",
 #     "has_valid_prior": "有効な prior があるか", "micro_abstained": "今回ミクロ層が棄権したか",
 #     "unchanged_action_count": "状態が変わらないまま続いた実操作の回数", "goal_events": "今回起きた目標の出来事",
-#     "goal_ref": "現在の Goal への参照", "turn_id": "手番ID（手番ゲームのみ）"
+#     "goal_ref": "現在の Goal への参照", "turn_id": "手番ID（手番ゲームのみ）",
+#     "unknownness_high": "未知度が高い証拠が明示接続されたか", "outcome_surprise": "期待と結果の食い違いが明示接続されたか"
 #   }
 # }
 @dataclass(frozen=True)
@@ -63,6 +67,8 @@ class TriggerEvidence:
     goal_events: tuple[GoalEvent, ...] = ()
     goal_ref: str = ""
     turn_id: str | None = None
+    unknownness_high: bool = False
+    outcome_surprise: bool = False
 
 
 # {
@@ -198,6 +204,11 @@ class MacroTriggerMonitor:
         )
         if self._abstain_streak == MICRO_ABSTAIN_LIMIT:
             found.add(TriggerReason.MICRO_ABSTAIN)
+        # 未接続時は既定値 False のため、明示的な証拠が渡されたときだけ成立する。
+        if evidence.unknownness_high:
+            found.add(TriggerReason.UNKNOWNNESS_HIGH)
+        if evidence.outcome_surprise:
+            found.add(TriggerReason.OUTCOME_SURPRISE)
 
         # 保留中に解消した理由は、依頼の根拠にならないため捨てる。
         if evidence.has_valid_prior:
@@ -206,6 +217,10 @@ class MacroTriggerMonitor:
             self._pending.discard(TriggerReason.NO_PROGRESS)
         if not evidence.micro_abstained:
             self._pending.discard(TriggerReason.MICRO_ABSTAIN)
+        if not evidence.unknownness_high:
+            self._pending.discard(TriggerReason.UNKNOWNNESS_HIGH)
+        if not evidence.outcome_surprise:
+            self._pending.discard(TriggerReason.OUTCOME_SURPRISE)
         self._add(found)
         return self._emit(evidence)
 

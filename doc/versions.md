@@ -1,3 +1,9 @@
+## 2026-12-30 期待と操作結果の比較（outcome_surprise）とMacroTrigger証拠拡張を追加（Issue #880）
+
+- `outcome_surprise.py`で、`CandidatePrediction`と実測軸（および`OutcomeAssessment`）を比較し、絶対誤差が閾値以上の食い違い（驚き）を判定する純粋関数を追加した。低信頼予測・未確定の`ongoing`・非有限値・`bool`は比較対象から外し、誤検出を防ぐ。
+- `macro_trigger.py`の`TriggerReason`と`TriggerEvidence`に`unknownness_high`・`outcome_surprise`（既定`False`）を追加した。未接続時は発火せず、明示証拠が渡されたときだけ成立し、不応期中に解消したら保留から捨てる。
+- `macro_trigger.py`のimport制限（未接続部品に依存しない検査）を維持したまま、単体テスト29件（`test_outcome_surprise.py`・`test_macro_trigger.py`・`test_unknownness_pipeline_wiring.py`）がすべて成功した。しきい値・最小信頼度は仮値（確定は#881）。[設計](design/issue-880-outcome-surprise.md)。
+
 ## 2026-12-28 Provider API v1のHTTP Clientと参照Serverの最小実装を追加（Issue #239）
 
 - 標準ライブラリだけのClientと、loopbackだけにbindする参照Serverを追加した。health・capabilities・models・inference・cancelを往復する。
