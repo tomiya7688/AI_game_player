@@ -24,16 +24,17 @@
 | [inference_*](#group-pfx-inference) | 5 | 直下の`inference_`で始まるモジュール |
 | [knowledge_*](#group-pfx-knowledge) | 14 | 直下の`knowledge_`で始まるモジュール |
 | [light_*](#group-pfx-light) | 6 | 直下の`light_`で始まるモジュール |
-| [outcome_*](#group-pfx-outcome) | 4 | 直下の`outcome_`で始まるモジュール |
+| [outcome_*](#group-pfx-outcome) | 5 | 直下の`outcome_`で始まるモジュール |
 | [planner_*](#group-pfx-planner) | 4 | 直下の`planner_`で始まるモジュール |
 | [planning_*](#group-pfx-planning) | 20 | 直下の`planning_`で始まるモジュール |
+| [provider_*](#group-pfx-provider) | 6 | 直下の`provider_`で始まるモジュール |
 | [retention_*](#group-pfx-retention) | 6 | 直下の`retention_`で始まるモジュール |
 | [runtime](#group-pkg-runtime) | 13 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 164 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 162 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -51,9 +52,9 @@
 | [`ai_game_player.decision_withheld`](../src/ai_game_player/decision_withheld.py) | 14 | 入力を提案しなかった判断をSessionへ伝える |
 | [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 13 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
 | [`ai_game_player.decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | 13 | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 |
+| [`ai_game_player.outcome`](../src/ai_game_player/outcome.py) | 13 | (責務コメントなし) |
 | [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 13 | 停止または再開で失効した実行を表す |
 | [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 13 | (責務コメントなし) |
-| [`ai_game_player.artifact_store`](../src/ai_game_player/artifact_store.py) | 12 | 既存Store契約を壊さず容量上限・型照合の読込能力を追加する |
 
 ## グループ間の依存図
 
@@ -73,20 +74,21 @@ flowchart LR
     group_pfx_inference["inference_* (5)"]
     group_pfx_knowledge["knowledge_* (14)"]
     group_pfx_light["light_* (6)"]
-    group_pfx_outcome["outcome_* (4)"]
+    group_pfx_outcome["outcome_* (5)"]
     group_pfx_planner["planner_* (4)"]
     group_pfx_planning["planning_* (20)"]
+    group_pfx_provider["provider_* (6)"]
     group_pfx_retention["retention_* (6)"]
     group_pkg_runtime["runtime (13)"]
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (164)"]
+    group_misc_top["(その他の直下) (162)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
-    group_misc_top -->|24| group_pfx_decision
+    group_misc_top -->|23| group_pfx_decision
     group_misc_top -->|3| group_pfx_evaluation
     group_misc_top -->|6| group_pfx_external
     group_misc_top -->|8| group_pfx_frame
@@ -94,8 +96,9 @@ flowchart LR
     group_misc_top -->|6| group_pfx_hook
     group_misc_top -->|11| group_pfx_inference
     group_misc_top -->|20| group_pfx_knowledge
-    group_misc_top -->|9| group_pfx_outcome
+    group_misc_top -->|8| group_pfx_outcome
     group_misc_top -->|16| group_pfx_planning
+    group_misc_top -->|1| group_pfx_provider
     group_misc_top -->|7| group_pfx_retention
     group_misc_top -->|6| group_pkg_runtime
     group_misc_top -->|12| group_pfx_runtime
@@ -142,6 +145,7 @@ flowchart LR
     group_pfx_light -->|16| group_pfx_knowledge
     group_pfx_light -->|5| group_pfx_runtime
     group_pfx_outcome -->|5| group_misc_top
+    group_pfx_outcome -->|1| group_pfx_evaluation
     group_pfx_planner -->|11| group_misc_top
     group_pfx_planner -->|6| group_pfx_belief
     group_pfx_planner -->|5| group_pfx_decision
@@ -153,9 +157,12 @@ flowchart LR
     group_pfx_planning -->|2| group_pfx_evaluation
     group_pfx_planning -->|2| group_pfx_game
     group_pfx_planning -->|1| group_pfx_planner
+    group_pfx_provider -->|4| group_misc_top
+    group_pfx_provider -->|1| group_pfx_decision
+    group_pfx_provider -->|1| group_pfx_outcome
     group_pfx_retention -->|4| group_misc_top
     group_pfx_retention -->|3| group_pfx_artifact
-    group_pkg_runtime -->|27| group_misc_top
+    group_pkg_runtime -->|25| group_misc_top
     group_pkg_runtime -->|4| group_pfx_artifact
     group_pkg_runtime -->|2| group_pfx_decision
     group_pkg_runtime -->|2| group_pfx_evaluation
@@ -163,6 +170,7 @@ flowchart LR
     group_pkg_runtime -->|1| group_pfx_knowledge
     group_pkg_runtime -->|3| group_pfx_light
     group_pkg_runtime -->|1| group_pfx_outcome
+    group_pkg_runtime -->|2| group_pfx_provider
     group_pkg_runtime -->|5| group_pfx_retention
     group_pkg_runtime -->|11| group_pfx_runtime
     group_pkg_runtime -->|1| group_pfx_screen
@@ -266,7 +274,7 @@ flowchart LR
 |---|---|---|---|---|
 | [`evaluation_axis_registry`](../src/ai_game_player/evaluation_axis_registry.py) | `AxisKind`, `EvaluationAxisSpecV2`, `ProducerSpec` | 評価軸のレジストリ v2 を定義します。 | 2: `evaluation_primitives`, `evaluation_signals` | 1: `evaluation_expression` |
 | [`evaluation_expression`](../src/ai_game_player/evaluation_expression.py) | `ValueType`, `EvaluationKind`, `Reason` | 汎用評価の型付き式（DSL）を検証して評価します。 | 2: `evaluation_axis_registry`, `evaluation_signals` | - |
-| [`evaluation_prediction`](../src/ai_game_player/evaluation_prediction.py) | `AxisPrediction`, `CandidatePrediction`, `EvaluationPredictionBatch` | 観測済みと主張しない一軸の数値仮説と出所を保持する | 3: `evaluation_primitives`, `knowledge_scope`, `models` | 3: `evaluation_vector`, `runtime.session_composition`, `runtime_evaluation_adapter` |
+| [`evaluation_prediction`](../src/ai_game_player/evaluation_prediction.py) | `AxisPrediction`, `CandidatePrediction`, `EvaluationPredictionBatch` | 観測済みと主張しない一軸の数値仮説と出所を保持する | 3: `evaluation_primitives`, `knowledge_scope`, `models` | 4: `evaluation_vector`, `outcome_surprise`, `runtime.session_composition`, `runtime_evaluation_adapter` |
 | [`evaluation_primitives`](../src/ai_game_player/evaluation_primitives.py) | `EvaluationAxis`, `EvaluationResult`, `PrimitiveEvaluator` | (責務コメントなし) | 2: `outcome`, `outcome_models` | 5: `evaluation_axis_registry`, `evaluation_prediction`, `evaluation_profile`, `evaluation_vector`, `runtime_evaluation_projection` |
 | [`evaluation_profile`](../src/ai_game_player/evaluation_profile.py) | `EvaluationProfile` | 価値基準とその適用範囲をimmutableに保持する | 2: `evaluation_primitives`, `knowledge_scope` | 4: `evaluation_vector`, `runtime.session_composition`, `runtime_evaluation_adapter`, `runtime_evaluation_projection` |
 | [`evaluation_quality`](../src/ai_game_player/evaluation_quality.py) | `NumericQuality` | 観測/候補の意味を外側に保ったまま有限の品質と不確かさを渡す | - | 5: `evaluation_vector`, `expectimax_search`, `planning_2048`, `planning_contract`, `runtime_evaluation_projection` |
@@ -364,10 +372,11 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`outcome`](../src/ai_game_player/outcome.py) | `OutcomeAssessment`, `OutcomeEvaluator` | (責務コメントなし) | 1: `models` | 12: `app`, `application_workflow`, `decision_context`, `engine`, `evaluation_primitives` 他7 |
+| [`outcome`](../src/ai_game_player/outcome.py) | `OutcomeAssessment`, `OutcomeEvaluator` | (責務コメントなし) | 1: `models` | 13: `app`, `application_workflow`, `decision_context`, `engine`, `evaluation_primitives` 他8 |
 | [`outcome_detectors`](../src/ai_game_player/outcome_detectors.py) | `TerminalTextDetector`, `StateDeltaDetector`, `ScreenDiffDetector` | (責務コメントなし) | 3: `models`, `outcome_models`, `terminal_context` | 1: `outcome_fusion` |
 | [`outcome_fusion`](../src/ai_game_player/outcome_fusion.py) | `SemanticOutcomeProvider`, `DeterministicOutcomeFusion`, `OutcomeDetector` | 画面解析器と任意の意味評価器が返した根拠を統合し、成功・失敗・状態変化を不確実性とともに判定する | 5: `models`, `outcome`, `outcome_detectors`, `outcome_models`, `terminal_context` | 1: `engine` |
 | [`outcome_models`](../src/ai_game_player/outcome_models.py) | `OutcomeEvidence`, `OutcomeEvent` | 操作後に推定したゲーム結果と、画面状態が変化したかを別々に記録する | 1: `outcome` | 6: `engine`, `evaluation_primitives`, `execution_receipt`, `outcome_detectors`, `outcome_fusion` 他1 |
+| [`outcome_surprise`](../src/ai_game_player/outcome_surprise.py) | `OutcomeSurpriseResult` | 評価予測と実際の操作結果を比較し、期待と結果の食い違い（驚き）を検出する。 | 2: `evaluation_prediction`, `outcome` | - |
 
 <a id="group-pfx-planner"></a>
 ## planner_*
@@ -404,6 +413,18 @@ flowchart LR
 | [`planning_worker`](../src/ai_game_player/planning_worker.py) | - | factoryをimportする前にOS予算を設定し、一requestだけを処理する | 12: `belief_contract`, `belief_validation`, `expectimax_search`, `planning_2048`, `planning_contract` 他7 | 1: `__main__` |
 | [`planning_worker_diagnostic`](../src/ai_game_player/planning_worker_diagnostic.py) | `WorkerPhase`, `WorkerDiagnostic` | trusted wrapperの段階を固定enumで限定する | 1: `planning_wire` | 4: `bounded_planner`, `planning_file_publisher`, `planning_wire`, `planning_worker` |
 | [`planning_worker_limits`](../src/ai_game_player/planning_worker_limits.py) | - | model/factory import前にworkerのOS資源上限を設定する | - | 1: `planning_worker` |
+
+<a id="group-pfx-provider"></a>
+## provider_*
+
+| モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
+|---|---|---|---|---|
+| [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
+| [`provider_transport_security`](../src/ai_game_player/provider_transport_security.py) | `AuthMode`, `DeploymentKind`, `TransportAuthPolicy` | Provider APIのtransport securityの契約と検査（Issue #238）。 | - | 2: `provider_v1_client`, `provider_v1_server` |
+| [`provider_v1_client`](../src/ai_game_player/provider_v1_client.py) | `ProviderResult`, `ProviderClient` | Provider API v1のHTTP Client（Issue #239）。 | 2: `provider_transport_security`, `provider_v1_contract` | - |
+| [`provider_v1_contract`](../src/ai_game_player/provider_v1_contract.py) | `ContractViolation` | Provider API v1の本文を、厳しいJSON解析とschemaの写しで検査する（Issue #239）。 | 1: `provider_v1_schemas` | 2: `provider_v1_client`, `provider_v1_server` |
+| [`provider_v1_schemas`](../src/ai_game_player/provider_v1_schemas.py) | - | Provider API v1のschemaの写し（Issue #239）。 | - | 1: `provider_v1_contract` |
+| [`provider_v1_server`](../src/ai_game_player/provider_v1_server.py) | `ProviderFailure`, `ReferenceDecisionProvider`, `_Job` | Provider API v1の参照Server（Issue #239）。 | 2: `provider_transport_security`, `provider_v1_contract` | - |
 
 <a id="group-pfx-retention"></a>
 ## retention_*
@@ -622,8 +643,6 @@ flowchart LR
 | [`pressure_classifier`](../src/ai_game_player/pressure_classifier.py) | `WorkKind`, `ReasonCode`, `SampleStatus` | 資源の圧迫を反映した負荷分類（LIGHT・MODERATE・HEAVY・BLOCKED）とadmission（Issue #545）。 | 2: `knowledge_scope`, `resource_budget` | - |
 | [`prior_compiler`](../src/ai_game_player/prior_compiler.py) | `PriorRejectionCode`, `PriorAdoption`, `PriorRejection` | マクロ判断の応答を検証し、合格なら StrategicPrior を作る PriorCompiler と理由コード。 | 3: `candidate_category`, `knowledge_scope`, `strategic_prior` | - |
 | [`prior_holder`](../src/ai_game_player/prior_holder.py) | `PriorHolder` | 有効な StrategicPrior を最大1件だけ持ち、Knowledge投影の入力として渡す保持器。 | 1: `strategic_prior` | 2: `light_session`, `runtime.session_composition` |
-| [`provider`](../src/ai_game_player/provider.py) | `RuleProvider`, `OllamaProvider` | 外部通信なしで許可候補を規則に従って選び、必要なら画面参照を添えて返す | 6: `baseline_provider`, `decision_context`, `models`, `no_allowed_candidates_error`, `outcome` 他1 | 3: `engine`, `runtime.provider_selection`, `runtime.session_composition` |
-| [`provider_transport_security`](../src/ai_game_player/provider_transport_security.py) | `AuthMode`, `DeploymentKind`, `TransportAuthPolicy` | Provider APIのtransport securityの契約と検査（Issue #238）。 | - | - |
 | [`reasoner_cascade`](../src/ai_game_player/reasoner_cascade.py) | `CascadeOutcome`, `CascadeStage`, `CascadeBudget` | Reasoner Cascade Executor（安い段から順に呼び、早期終了・期限・キャンセル・呼出し上限・fallbackを扱う）（Issue #560）。 | 4: `decision_provider_contract`, `decision_reliability`, `inference_task_v2`, `reasoner_tier` | - |
 | [`reasoner_profile`](../src/ai_game_player/reasoner_profile.py) | `ReasonerRole`, `ModelVerification`, `ModelBilling` | 版つきReasonerProfile（利用者が組むRoleごとのstack）の型と検証（Issue #585）。 | 4: `decision_provider_contract`, `external_agent_runner`, `inference_capability_v2`, `inference_task_v2` | 1: `reasoner_tier` |
 | [`reasoner_tier`](../src/ai_game_player/reasoner_tier.py) | `ReasonerTier`, `RiskLevel`, `ReasonerSignal` | Reasoner Tier契約（Tier0〜4の意味）と登録Modelの決定論的な配置判定（Issue #559）。 | 4: `decision_provider_contract`, `inference_capability_v2`, `inference_task_v2`, `reasoner_profile` | 1: `reasoner_cascade` |

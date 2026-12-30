@@ -304,6 +304,7 @@
     {"site": "ai_game_player.spd_host_workspace:prepare_workspace", "data_class": null, "paths": [], "note": "SPDホストの作業領域に、ホストの目印とゲームのsettings.xml（custom_seedとintroだけ）を書く。work_dirは隔離した別ディレクトリで、このアプリのuser dataは書かない。"}
   ],
   "transmitters": [
+    {"site": "ai_game_player.provider_v1_client:ProviderClient._connect", "data_classes": ["decision_context", "ocr_text", "cropped_image", "raw_frame", "history", "trace", "ui_metadata", "model_output"], "note": "Provider API v1 Client（#239）の唯一の接続口。推論要求は呼び出し側が区分を宣言する。remote_directはremote_authorizerと許可flagが無ければ送らない。実行経路には未接続。"},
     {"site": "ai_game_player.provider:OllamaProvider.list_models", "data_classes": [], "note": "model一覧取得（GET）。利用者dataを送らない。"},
     {"site": "ai_game_player.provider:OllamaProvider.assess_outcome", "data_classes": ["ocr_text", "ui_metadata"], "note": "ScreenObservation.to_dict()（OCR全文・features）を設定endpointへ送る。"},
     {"site": "ai_game_player.provider:OllamaProvider._request_decision", "data_classes": ["decision_context", "ocr_text", "ui_metadata", "history", "model_output", "knowledge"], "note": "knowledge（候補の参考知識抜粋・明示opt-inのknowledge_projection）はremote:neverのclassで、loopback宛てにだけ入る。外部宛てはremote_transmission.RemoteTransmissionGateが取り除き、実payloadの全区分の宛先別同意を確認する（#226）。choose_context()はDecision Context（OCR抜粋・画面要約・候補の評価=model_output・直前結果・履歴）、旧choose()はScreenObservationと候補を設定endpointへ送る。field→classの対応はtests/test_provider_wire_data_classes.py。"},

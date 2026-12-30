@@ -85,6 +85,7 @@
 | [`doc/design/finish-task-shell.md`](../doc/design/finish-task-shell.md) | Unix向け完了チェック | 開発者がLinuxでも一連の完了チェックを実行でき、ミスク本体の変更を品質検査した上で共有しやすくする。 | - | - |
 | [`doc/design/fix-safety-test-isolation.md`](../doc/design/fix-safety-test-isolation.md) | 安全系試験の順序依存（emergency stop monitor failed）の修正 | PR 1205 の本文にある次のコマンドを、リポジトリ直下で PYTHONPATH=src;.;tests、PYTHONUTF8=1 を付けて実行すると、test_safety_vocabulary… | - | - |
 | [`doc/design/issue-1005-claude-cli-registration.md`](../doc/design/issue-1005-claude-cli-registration.md) | Issue 1005 Claude CLI の登録値とログイン事前確認 | 固定引数（argv_template）は、次の順です。 | - | - |
+| [`doc/design/issue-1006-external-agent-transports.md`](../doc/design/issue-1006-external-agent-transports.md) | Issue 1006: External Agentのtransport実行（local_http ほか） | 外部エージェントの実行経路を、現在の cli_exec 以外へ広げる。 | #443。 | - |
 | [`doc/design/issue-1012-feasibility-layer.md`](../doc/design/issue-1012-feasibility-layer.md) | Issue 1012 段階3 判断可能性（feasibility）の部品 | 観測された状況（画面に見えている要素と、その状態）から、「今何ができるか」を決定的に導く部品を作ります。 | - | - |
 | [`doc/design/issue-1013-perception-wiring.md`](../doc/design/issue-1013-perception-wiring.md) | Issue 1013: 高度な認識（ui_recognition / ui_embedding / ocr_provider）の主経路への接続 | 次の3部品を、主経路（DecisionPipeline）から呼べるようにします。 | #864 | - |
 | [`doc/design/issue-1014-unknownness-recovery-wiring.md`](../doc/design/issue-1014-unknownness-recovery-wiring.md) | Issue 1014: 未知の検出（unknownness）と回復（recovery_session_adapter）の主経路への接続 | 対象の部品は次の2つです。 | #864、#866 | - |
@@ -116,6 +117,7 @@
 | [`doc/design/issue-224-data-inventory.md`](../doc/design/issue-224-data-inventory.md) | Issue 224 設計: Privacy Data Inventory / Defaults | - | - | - |
 | [`doc/design/issue-226-remote-consent.md`](../doc/design/issue-226-remote-consent.md) | Issue 226 外部送信の同意をruntimeで強制する | OllamaProvider は、endpointを端末外へ変えると、同意の確認なしに画面の文字列・候補・履歴・知識の抜粋を送っていました。 | - | - |
 | [`doc/design/issue-238-transport-security.md`](../doc/design/issue-238-transport-security.md) | Issue 238 Provider APIのtransport security（session認証・redaction・HTTPS検査） | localhostのHTTPだけでは、同じPCの別processが推論サービスを呼べます。 | #174。関連: #123、#175、#806。 | 2026-12-28 |
+| [`doc/design/issue-239-provider-client.md`](../doc/design/issue-239-provider-client.md) | Issue 239 Provider v1のHTTP Clientと参照Server（最小実装） | python -m unittest tests.test_provider_v1_httpで実行します。 | #174。 | 2026-12-28 |
 | [`doc/design/issue-266-runtime-invariant.md`](../doc/design/issue-266-runtime-invariant.md) | 設計: Runtime不変条件のProperty-based試験（Issue 266） | 順序依存の不具合は単一fixtureでは見つけにくい。 | - | - |
 | [`doc/design/issue-267-dependency-audit.md`](../doc/design/issue-267-dependency-audit.md) | Issue 267 設計: Dependency Audit / SBOM（最初のスライス: 依存インベントリ） | 多言語・runtime・model の依存が増えると手作業の追跡では漏れが出る。 | - | - |
 | [`doc/design/issue-271-intake-manifest.md`](../doc/design/issue-271-intake-manifest.md) | Issue 271 設計：External Artifact Intake Manifest / Quarantine（最初の縦切り） | 外部から来たModel・MOD・Plugin・Replayを、検査前に通常の保存先から参照されない隔離領域へ受け入れます。 | #119 | - |
@@ -235,6 +237,7 @@
 | [`doc/design/issue-812-invalid-frame-planner-readiness.md`](../doc/design/issue-812-invalid-frame-planner-readiness.md) | Issue 812 Windows planning comparisonの初回入力0 — plannerのworker準備完了を待つ | 上記テストと finish_task.bat が通り、設計書とレビュー記録を同じPRに含め、PRのCIでseed 479-481が成功する。 | #729 | - |
 | [`doc/design/issue-817-http-test-race.md`](../doc/design/issue-817-http-test-race.md) | Issue 817 reference game HTTPサーバーの並行10 scriptテストの競合 | tests/test_reference_game_http_server.py::test_concurrent_ten_scripts_preserve_bytes_counters_and_p… | #729 | - |
 | [`doc/design/issue-828-light-adaptation-flake.md`](../doc/design/issue-828-light-adaptation-flake.md) | Issue 828 light adaptation の数値batch再構成テストの負荷時失敗 | 負荷時に TypeError: 'NoneType' object is not subscriptable で落ちます。 | - | - |
+| [`doc/design/issue-838-session-root-cleanup.md`](../doc/design/issue-838-session-root-cleanup.md) | Issue 838: 終了済みSession rootの掃除 | Session 終了後も game_directory/session_artifacts/<session_id/ に残る Artifact の root を、安全に回収できる仕組みを決める。 | #788。 | - |
 | [`doc/design/issue-839-retention-plan-split.md`](../doc/design/issue-839-retention-plan-split.md) | Issue 839 RetentionCollector.plan の走査量分割と二重plan解消 | GC 1回で RetentionCollector の索引と全 metadata を2回走査しています。 | #788。 | - |
 | [`doc/design/issue-840-corrupt-quarantine.md`](../doc/design/issue-840-corrupt-quarantine.md) | Issue 840 項目(3) corrupt な未索引 object の隔離 | 壊れた未索引 object（metadata が読めない、digest・size が合わない、余分な file がある）は、現状では Store の使用量計測（measure）を止めます。 | #840 項目(3) | - |
 | [`doc/design/issue-864-macro-trigger.md`](../doc/design/issue-864-macro-trigger.md) | Issue 864 重い判断機の非同期化と、判断・操作の層分離（MacroTrigger） | 設計資料のみ。 | #19 | 2026-11-08 |
@@ -249,6 +252,7 @@
 | [`doc/design/issue-877-macro-trigger.md`](../doc/design/issue-877-macro-trigger.md) | Issue 877 state class・候補の意味カテゴリ・MacroTrigger | 利用者の操作はありません。 | - | - |
 | [`doc/design/issue-878-strategic-prior.md`](../doc/design/issue-878-strategic-prior.md) | Issue 878 StrategicPrior型・PriorCompiler・ミクロ層への反映点 | 利用者の操作はありません。 | #864、#866（D5）。 | 2026-12-23 |
 | [`doc/design/issue-879-macro-provider-contract.md`](../doc/design/issue-879-macro-provider-contract.md) | Issue 879 MacroProvider 契約と呼出し制御 | 実装Issueで、次を決定論的な試験（時間・ネットワーク不要、fake Worker）で確かめます。 | - | - |
+| [`doc/design/issue-880-outcome-surprise.md`](../doc/design/issue-880-outcome-surprise.md) | Issue 880: 期待と操作結果の比較（outcome_surprise）と MacroTrigger の証拠拡張 | 予測した改善が外れたときや未知度が高まったときに、定時のポーリングに頼らず大局判断を再起動できる証拠を揃えます。 | - | - |
 | [`doc/design/issue-882-prior-adapter.md`](../doc/design/issue-882-prior-adapter.md) | Issue 882 PriorとKnowledge Feature Adapterの統合、macro_decisionの型 | 利用者の操作はありません。 | #866（子C、D5）。関連: #531、#419、#878。 | 2026-12-23 |
 | [`doc/design/issue-885-gate-contract.md`](../doc/design/issue-885-gate-contract.md) | Issue 885 昇格Gateの共通契約の評価と設計 | 要約: 目的は、171のChampionRegistryと532のKnowledgePromotionGateを共通化するかを決めることです。 | - | - |
 | [`doc/design/issue-887-affordance-perception.md`](../doc/design/issue-887-affordance-perception.md) | Issue 887 アフォーダンス知覚（P3）：「画面から何ができるか」を導く部品 | 画面の中で、今ここで可能な操作の候補を、操作ごとに「できる・できない・わからない」で判定する部品を設計します。 | - | - |

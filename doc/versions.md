@@ -4,6 +4,18 @@
 - `LOCKED`・未分類項目・権限不足・必須条件欠落・`stop_origin_verified`未確認・古いversionは`SafetyTierError`で拒否し、`guarded_override.rejected`を監査記録へ残す。期限切れおよび時計逆行時はfail-closedで元Policy値へ復帰する。
 - 単体テスト（`test_guarded_safety_override.py`）と既存`test_safety_tier.py`を確認済み。`ActionExecutor`境界の強制は#519、UI表示は#521。[設計](design/issue-520-guarded-override.md)。
 
+## 2026-12-30 期待と操作結果の比較（outcome_surprise）とMacroTrigger証拠拡張を追加（Issue #880）
+
+- `outcome_surprise.py`で、`CandidatePrediction`と実測軸（および`OutcomeAssessment`）を比較し、絶対誤差が閾値以上の食い違い（驚き）を判定する純粋関数を追加した。低信頼予測・未確定の`ongoing`・非有限値・`bool`は比較対象から外し、誤検出を防ぐ。
+- `macro_trigger.py`の`TriggerReason`と`TriggerEvidence`に`unknownness_high`・`outcome_surprise`（既定`False`）を追加した。未接続時は発火せず、明示証拠が渡されたときだけ成立し、不応期中に解消したら保留から捨てる。
+- `macro_trigger.py`のimport制限（未接続部品に依存しない検査）を維持したまま、単体テスト29件（`test_outcome_surprise.py`・`test_macro_trigger.py`・`test_unknownness_pipeline_wiring.py`）がすべて成功した。しきい値・最小信頼度は仮値（確定は#881）。[設計](design/issue-880-outcome-surprise.md)。
+
+## 2026-12-28 Provider API v1のHTTP Clientと参照Serverの最小実装を追加（Issue #239）
+
+- 標準ライブラリだけのClientと、loopbackだけにbindする参照Serverを追加した。health・capabilities・models・inference・cancelを往復する。
+- 認証・大きさ・JSON・schema・期限・cancel・候補外IDをfail-closedで検査する。tokenはheaderとchildのstdinだけで渡し、URL・引数・logへ出さない。
+- 試験は`tests/test_provider_v1_http.py`で、127.0.0.1の一時portだけを使う。実LLM・実行経路の置換・HTTPS通信は未実施。[設計](design/issue-239-provider-client.md)。
+
 ## 2026-12-28 Reasoner Cascade Executorを追加（Issue #560の最初のスライス）
 
 - `reasoner_cascade.py`で、Tierの厳密な昇順に並んだ注入された段を安い順に呼ぶ実行器を追加した。検査（`DecisionVerifier`を文脈で包んだ関数）が`TRUST`を返した出力だけを採用し、以後の段を呼ばずに終える（early exit）。`CAUTION`・`VERIFY`・`REJECT`・例外は次の段へ進む。
