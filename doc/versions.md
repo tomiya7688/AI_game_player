@@ -1,3 +1,9 @@
+## 2026-12-30 Expert用GUARDED安全Policy Overrideの期限・Scope・確認履歴を追加（Issue #520）
+
+- `guarded_safety_override.py`で、`SAFETY_TIER_TABLE`（#518）の`GUARDED`項目だけをExpert権限・`game_id`/`session_id` scope・有効期限・警告確認・監査記録付きで一時的に変更する`GuardedSafetyOverrideStore`を追加した。
+- `LOCKED`・未分類項目・権限不足・必須条件欠落・`stop_origin_verified`未確認・古いversionは`SafetyTierError`で拒否し、`guarded_override.rejected`を監査記録へ残す。期限切れおよび時計逆行時はfail-closedで元Policy値へ復帰する。
+- 単体テスト（`test_guarded_safety_override.py`）と既存`test_safety_tier.py`を確認済み。`ActionExecutor`境界の強制は#519、UI表示は#521。[設計](design/issue-520-guarded-override.md)。
+
 ## 2026-12-28 Reasoner Cascade Executorを追加（Issue #560の最初のスライス）
 
 - `reasoner_cascade.py`で、Tierの厳密な昇順に並んだ注入された段を安い順に呼ぶ実行器を追加した。検査（`DecisionVerifier`を文脈で包んだ関数）が`TRUST`を返した出力だけを採用し、以後の段を呼ばずに終える（early exit）。`CAUTION`・`VERIFY`・`REJECT`・例外は次の段へ進む。
