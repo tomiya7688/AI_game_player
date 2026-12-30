@@ -1,3 +1,9 @@
+## 2026-12-30 Expert用GUARDED安全Policy Overrideの期限・Scope・確認履歴を追加（Issue #520）
+
+- `guarded_safety_override.py`で、`SAFETY_TIER_TABLE`（#518）の`GUARDED`項目だけをExpert権限・`game_id`/`session_id` scope・有効期限・警告確認・監査記録付きで一時的に変更する`GuardedSafetyOverrideStore`を追加した。
+- `LOCKED`・未分類項目・権限不足・必須条件欠落・`stop_origin_verified`未確認・古いversionは`SafetyTierError`で拒否し、`guarded_override.rejected`を監査記録へ残す。期限切れおよび時計逆行時はfail-closedで元Policy値へ復帰する。
+- 単体テスト（`test_guarded_safety_override.py`）と既存`test_safety_tier.py`を確認済み。`ActionExecutor`境界の強制は#519、UI表示は#521。[設計](design/issue-520-guarded-override.md)。
+
 ## 2026-12-30 期待と操作結果の比較（outcome_surprise）とMacroTrigger証拠拡張を追加（Issue #880）
 
 - `outcome_surprise.py`で、`CandidatePrediction`と実測軸（および`OutcomeAssessment`）を比較し、絶対誤差が閾値以上の食い違い（驚き）を判定する純粋関数を追加した。低信頼予測・未確定の`ongoing`・非有限値・`bool`は比較対象から外し、誤検出を防ぐ。

@@ -34,7 +34,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 161 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 162 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -84,7 +84,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (161)"]
+    group_misc_top["(その他の直下) (162)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -592,6 +592,7 @@ flowchart LR
 | [`flow_profile_validator`](../src/ai_game_player/flow_profile_validator.py) | `FlowComponent`, `FlowComponentCatalog`, `FlowSnapshot` | FlowProfileを起動前に検査し、不変のFlowSnapshotへ変換する（Issue #580）。 | 3: `flow_profile`, `plugin_capability_manifest`, `stage_envelope` | - |
 | [`friend_message`](../src/ai_game_player/friend_message.py) | `FriendMessageError`, `Provenance`, `OfferKind` | 拒否理由を例外へ設定する | - | 1: `pending_friend_message` |
 | [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 7: `decision_context`, `evidence_fusion`, `knowledge_scope`, `live_ocr_fusion`, `method_reliability` 他2 | 3: `decision_context`, `engine`, `runtime.session_composition` |
+| [`guarded_safety_override`](../src/ai_game_player/guarded_safety_override.py) | `GuardedSafetyOverrideEntry`, `OverrideJournalRecord`, `GuardedSafetyOverrideStore` | Expert用GUARDED安全Policy Overrideの期限・Scope・確認履歴（Issue #520）。 | 1: `safety_tier` | - |
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の経過時刻nsをlease期限と同じく休止込みで取得する | - | 1: `fail_safe_runtime` |
 | [`hint_context`](../src/ai_game_player/hint_context.py) | `HintContextError`, `HintScope`, `HintStrength` | #561 版つきStage/Scene/Goal/Outcome Hint ContextとSoft/Hard区別の型・鮮度検査・適用の純粋関数。 | - | 1: `hint_refinement` |
 | [`hint_refinement`](../src/ai_game_player/hint_refinement.py) | `RefinementPlan` | #562 先行Stage・前ActionのHint Contextを次の認識方法・OCR ROI・候補順位への反映案にする純粋なAdapter。 | 1: `hint_context` | - |
@@ -656,7 +657,7 @@ flowchart LR
 | [`resource_envelope`](../src/ai_game_player/resource_envelope.py) | `ResourceEnvelope`, `_Lease`, `ResourceEnvelopeTable` | 版つきの資源封筒（ResourceEnvelope v1）と、lease単位の寿命を管理する表（Issue #570）。 | 4: `decision_provider_contract`, `inference_resource`, `inference_task_v2`, `local_handle_store` | - |
 | [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | 既定の緊急停止監視が動いていることを保証する | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
-| [`safety_tier`](../src/ai_game_player/safety_tier.py) | `SafetyTier`, `PolicyAuthority`, `PolicyOperation` | 安全機能の階層分類（LOCKED/GUARDED/OPTIONAL）と版つきPolicy契約（Issue #518）。 | 2: `stage_envelope`, `stage_envelope_codec` | - |
+| [`safety_tier`](../src/ai_game_player/safety_tier.py) | `SafetyTier`, `PolicyAuthority`, `PolicyOperation` | 安全機能の階層分類（LOCKED/GUARDED/OPTIONAL）と版つきPolicy契約（Issue #518）。 | 2: `stage_envelope`, `stage_envelope_codec` | 1: `guarded_safety_override` |
 | [`safety_vocabulary`](../src/ai_game_player/safety_vocabulary.py) | - | 利用者がゲームごとに内容を確認して許可した表示を保存・読込する（Issue #504）。 | 2: `atomic_json`, `semantic_risk` | 1: `action_safety` |
 | [`self_check`](../src/ai_game_player/self_check.py) | `SelfCheckMonitor` | ゲーム固有presetに依存せず、step履歴から異常兆候を検出する | 1: `self_check_models` | 1: `self_check_session_adapter` |
 | [`self_check_models`](../src/ai_game_player/self_check_models.py) | `SelfCheckCategory`, `SelfCheckSeverity`, `SelfCheckConfig` | deterministicなSelf-Check検出項目を識別する | 2: `decision_context`, `outcome_models` | 6: `pipeline`, `recovery_controller`, `recovery_session_adapter`, `self_check`, `self_check_session_adapter` 他1 |

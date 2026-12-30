@@ -1952,6 +1952,20 @@ classDiagram
         +_notify_error()
         +_notify()
     }
+    class GuardedSafetyOverrideEntry {
+    }
+    class OverrideJournalRecord {
+        +to_dict()
+    }
+    class GuardedSafetyOverrideStore {
+        +__init__()
+        +journal_records()
+        +apply()
+        +resolve_effective()
+        +revoke()
+        +_expire_due()
+        +_reject()
+    }
     class _Entry {
     }
     class HeartbeatDiagnostics {
