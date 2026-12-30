@@ -1,3 +1,9 @@
+## 2026-12-28 Provider API v1のHTTP Clientと参照Serverの最小実装を追加（Issue #239）
+
+- 標準ライブラリだけのClientと、loopbackだけにbindする参照Serverを追加した。health・capabilities・models・inference・cancelを往復する。
+- 認証・大きさ・JSON・schema・期限・cancel・候補外IDをfail-closedで検査する。tokenはheaderとchildのstdinだけで渡し、URL・引数・logへ出さない。
+- 試験は`tests/test_provider_v1_http.py`で、127.0.0.1の一時portだけを使う。実LLM・実行経路の置換・HTTPS通信は未実施。[設計](design/issue-239-provider-client.md)。
+
 ## 2026-12-28 Reasoner Cascade Executorを追加（Issue #560の最初のスライス）
 
 - `reasoner_cascade.py`で、Tierの厳密な昇順に並んだ注入された段を安い順に呼ぶ実行器を追加した。検査（`DecisionVerifier`を文脈で包んだ関数）が`TRUST`を返した出力だけを採用し、以後の段を呼ばずに終える（early exit）。`CAUTION`・`VERIFY`・`REJECT`・例外は次の段へ進む。

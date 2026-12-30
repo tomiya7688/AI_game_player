@@ -3368,6 +3368,7 @@ classDiagram
     class SessionTokenManager {
         +__init__()
         +issue()
+        +adopt()
         +revoke()
         +authenticate()
         +_rejection_reason()
@@ -3380,6 +3381,73 @@ classDiagram
     ValueError <|-- EndpointRejected
     class EndpointRejected {
         +__init__()
+    }
+    class ProviderResult {
+    }
+    class ProviderClient {
+        +__init__()
+        +health()
+        +capabilities()
+        +models()
+        +infer()
+        +cancel()
+        +_may_send()
+        +_bound()
+        +_call()
+        +_connect()
+        +_interpret()
+    }
+    ValueError <|-- ContractViolation
+    class ContractViolation {
+    }
+    Exception <|-- ProviderFailure
+    class ProviderFailure {
+        +__init__()
+    }
+    class ReferenceDecisionProvider {
+        +health()
+        +capabilities()
+        +models()
+        +infer()
+    }
+    class _Job {
+        +__init__()
+    }
+    class ReferenceProviderServer {
+        +__init__()
+        +address()
+        +base_url()
+        +start()
+        +close()
+        +cancel()
+        +infer()
+        +_admit()
+        +_run()
+        +_success()
+        +_error()
+        +_envelope()
+    }
+    ThreadingHTTPServer <|-- _HttpServer
+    class _HttpServer {
+        +__init__()
+        +server_bind()
+        +process_request()
+        +process_request_thread()
+        +handle_error()
+    }
+    BaseHTTPRequestHandler <|-- _Handler
+    class _Handler {
+        +setup()
+        +finish()
+        +_abort()
+        +log_message()
+        +send_error()
+        +_dispatch()
+        +_get()
+        +_post()
+        +_reply_error()
+        +_send()
+        +_drain()
     }
     str <|-- CascadeOutcome
     Enum <|-- CascadeOutcome
