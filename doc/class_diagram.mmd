@@ -1730,6 +1730,16 @@ classDiagram
     }
     class FlowSnapshot {
     }
+    class FlowNodeTrace {
+    }
+    class FlowExecutionTrace {
+        +to_summary_dict()
+    }
+    class FlowSnapshotExecutionAdapter {
+        +__init__()
+        +planned_node_ids()
+        +run_step()
+    }
     class FrameAnalyzer {
         +__init__()
         +analyze()

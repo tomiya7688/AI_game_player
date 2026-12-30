@@ -33,7 +33,7 @@
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
 | [spd_*](#group-pfx-spd) | 26 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
-| [(その他の直下)](#group-misc-top) | 163 | 接頭辞で束ねられない直下のモジュール |
+| [(その他の直下)](#group-misc-top) | 164 | 接頭辞で束ねられない直下のモジュール |
 
 ## 最初に読む場所（依存元が多いモジュール）
 
@@ -82,7 +82,7 @@ flowchart LR
     group_pfx_screen["screen_* (4)"]
     group_pfx_spd["spd_* (26)"]
     group_pkg_ui["ui (5)"]
-    group_misc_top["(その他の直下) (163)"]
+    group_misc_top["(その他の直下) (164)"]
     group_misc_top -->|6| group_pfx_artifact
     group_misc_top -->|8| group_pfx_belief
     group_misc_top -->|7| group_pfx_challenger
@@ -567,8 +567,9 @@ flowchart LR
 | [`expression_template`](../src/ai_game_player/expression_template.py) | `ExpressionTemplateProfile` | 固定Templateから、ExpressionEventの文言を作る（Issue #587）。 | 1: `expression_event` | - |
 | [`fail_safe_runtime`](../src/ai_game_player/fail_safe_runtime.py) | `FailSafeState`, `FailSafeConfig`, `FailSafeCommand` | 外部数値を比較する前に有限の実数へ限定する | 3: `cross_process_lock`, `heartbeat_diagnostic`, `input_origin` | 4: `__main__`, `action_executor`, `pipeline`, `windows_input` |
 | [`feasibility`](../src/ai_game_player/feasibility.py) | `Operation`, `ObservedElement`, `Feasibility` | (責務コメントなし) | 1: `judge_layer` | - |
-| [`flow_profile`](../src/ai_game_player/flow_profile.py) | `FlowProfileError`, `FlowNode`, `GuardRelaxation` | FlowProfile v1：Stage構成を表す版つきの不変な型と厳密な復号（Issue #580）。 | 2: `stage_envelope`, `stage_envelope_codec` | 1: `flow_profile_validator` |
-| [`flow_profile_validator`](../src/ai_game_player/flow_profile_validator.py) | `FlowComponent`, `FlowComponentCatalog`, `FlowSnapshot` | FlowProfileを起動前に検査し、不変のFlowSnapshotへ変換する（Issue #580）。 | 3: `flow_profile`, `plugin_capability_manifest`, `stage_envelope` | - |
+| [`flow_profile`](../src/ai_game_player/flow_profile.py) | `FlowProfileError`, `FlowNode`, `GuardRelaxation` | FlowProfile v1：Stage構成を表す版つきの不変な型と厳密な復号（Issue #580）。 | 2: `stage_envelope`, `stage_envelope_codec` | 2: `flow_profile_validator`, `flow_snapshot_adapter` |
+| [`flow_profile_validator`](../src/ai_game_player/flow_profile_validator.py) | `FlowComponent`, `FlowComponentCatalog`, `FlowSnapshot` | FlowProfileを起動前に検査し、不変のFlowSnapshotへ変換する（Issue #580）。 | 3: `flow_profile`, `plugin_capability_manifest`, `stage_envelope` | 1: `flow_snapshot_adapter` |
+| [`flow_snapshot_adapter`](../src/ai_game_player/flow_snapshot_adapter.py) | `FlowNodeTrace`, `FlowExecutionTrace`, `FlowSnapshotExecutionAdapter` | 検証済みFlowSnapshotをSession境界で固定し実行するAdapter（Issue #581）。 | 2: `flow_profile`, `flow_profile_validator` | - |
 | [`friend_message`](../src/ai_game_player/friend_message.py) | `FriendMessageError`, `Provenance`, `OfferKind` | 拒否理由を例外へ設定する | - | 1: `pending_friend_message` |
 | [`fusion_context`](../src/ai_game_player/fusion_context.py) | `FusionScope`, `MethodContributionReport`, `ContributionAdapter` | Issue #555: OCRの手法ごとの寄与を、判断材料と記録へつなぐ。 | 7: `decision_context`, `evidence_fusion`, `knowledge_scope`, `live_ocr_fusion`, `method_reliability` 他2 | 3: `decision_context`, `engine`, `runtime.session_composition` |
 | [`heartbeat_diagnostic`](../src/ai_game_player/heartbeat_diagnostic.py) | `_Entry`, `HeartbeatDiagnostics` | 診断専用の経過時刻nsをlease期限と同じく休止込みで取得する | - | 1: `fail_safe_runtime` |
