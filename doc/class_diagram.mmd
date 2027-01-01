@@ -4865,12 +4865,20 @@ classDiagram
         +__post_init__()
         +from_dict()
     }
+    class SpdSentInput {
+    }
     class X11Driver {
         +__init__()
+        +sent_inputs()
         +_env()
         +capture_png()
         +click()
         +press_key()
+        +press_key_repeated()
+        +_recording()
+        +_move_along_path()
+        +_pointer_position()
+        +_hold_key()
         +_input()
     }
     ValueError <|-- StageEnvelopeError

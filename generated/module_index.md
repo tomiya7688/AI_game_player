@@ -502,7 +502,7 @@ flowchart LR
 | [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 2: `spd_hud_recognizer`, `spd_session` |
 | [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度・差の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
 | [`spd_hud_templates`](../src/ai_game_player/spd_hud_templates.py) | `SpdGlyphTemplates` | 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする | 1: `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
-| [`spd_motion`](../src/ai_game_player/spd_motion.py) | `MotionSettings` | 入力の動きの設定（速さ・揺らぎ・クリック前の待ち・キーの押下時間と連打間隔）を保持する | - | 3: `cursor_trajectory`, `input_motion_profile`, `key_timing` |
+| [`spd_motion`](../src/ai_game_player/spd_motion.py) | `MotionSettings` | 入力の動きの設定（速さ・揺らぎ・クリック前の待ち・キーの押下時間と連打間隔）を保持する | - | 4: `cursor_trajectory`, `input_motion_profile`, `key_timing`, `spd_x11_driver` |
 | [`spd_save_check`](../src/ai_game_player/spd_save_check.py) | `SpdFieldVerdict` | 1項目の照合の結果 | 1: `spd_save_models` | - |
 | [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 2: `spd_save_freshness`, `spd_save_reader` |
 | [`spd_save_freshness`](../src/ai_game_player/spd_save_freshness.py) | `SpdSaveFreshness` | セーブファイルの更新時刻（ナノ秒）を返す。freshの判定の入力に使う | 1: `spd_save_failure` | 1: `spd_hud_recognizer` |
@@ -511,7 +511,7 @@ flowchart LR
 | [`spd_screen_driver`](../src/ai_game_player/spd_screen_driver.py) | `SpdScreenDriver` | 画面取得と入力の約束。SpdScreenInputAdapterはこの約束だけに依存し、OS固有の実装（現在はLinuxのX11Driverのみ）を差し替えられる | - | 1: `spd_adapter` |
 | [`spd_session`](../src/ai_game_player/spd_session.py) | `SpdHudReader`, `SpdObservationSource`, `SpdFocusCheck` | SPDの画面取得・HUD認識・キー入力を、標準SessionのObservationSourceと実入力の実行器へつなぐ。 | 8: `action_executor`, `models`, `pipeline`, `spd_adapter`, `spd_adapter_failure` 他3 | - |
 | [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 2: `spd_adapter`, `spd_session` |
-| [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 1: `spd_adapter_failure` | 1: `spd_session` |
+| [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `SpdSentInput`, `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 2: `spd_adapter_failure`, `spd_motion` | 1: `spd_session` |
 
 <a id="group-pkg-ui"></a>
 ## ui
