@@ -181374,6 +181374,850 @@
     {
       "dependencies": [
         "ai_game_player",
+        "ai_game_player.spd_hud_glyphs"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "enum",
+          "names": [
+            {
+              "alias": null,
+              "name": "Enum"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "itertools",
+          "names": [
+            {
+              "alias": null,
+              "name": "repeat"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "operator",
+          "names": [
+            {
+              "alias": null,
+              "name": "add"
+            },
+            {
+              "alias": null,
+              "name": "mul"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_hud_glyphs"
+          ],
+          "module": "ai_game_player.spd_hud_glyphs",
+          "names": [
+            {
+              "alias": null,
+              "name": "Pixels"
+            }
+          ]
+        }
+      ],
+      "module": "ai_game_player.spd_target_finder",
+      "path": "src/ai_game_player/spd_target_finder.py",
+      "source_location": {
+        "end_line": 457,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "str",
+            "Enum"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": true,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdTargetFailureKind",
+          "parameters": [],
+          "qualified_name": "SpdTargetFailureKind",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 46,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [
+            "Exception"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdTargetFailure",
+          "parameters": [],
+          "qualified_name": "SpdTargetFailure",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 63,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "SpdTargetFailureKind",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "detail"
+            }
+          ],
+          "qualified_name": "SpdTargetFailure.__init__",
+          "return_annotation": "None",
+          "signature": "(self, kind: SpdTargetFailureKind, detail: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 63,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SpdTargetCandidate",
+          "parameters": [],
+          "qualified_name": "SpdTargetCandidate",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 76,
+            "start_line": 71
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "_Gray",
+          "parameters": [],
+          "qualified_name": "_Gray",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 87,
+            "start_line": 84
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_to_gray",
+          "parameters": [
+            {
+              "annotation": "Pixels",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            }
+          ],
+          "qualified_name": "_to_gray",
+          "return_annotation": "_Gray",
+          "signature": "(pixels: Pixels) -> _Gray",
+          "source_location": {
+            "column": 0,
+            "end_line": 110,
+            "start_line": 96
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_stddev",
+          "parameters": [
+            {
+              "annotation": "list[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            }
+          ],
+          "qualified_name": "_stddev",
+          "return_annotation": "float",
+          "signature": "(values: list[int]) -> float",
+          "source_location": {
+            "column": 0,
+            "end_line": 122,
+            "start_line": 119
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_resize",
+          "parameters": [
+            {
+              "annotation": "_Gray",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "scale"
+            }
+          ],
+          "qualified_name": "_resize",
+          "return_annotation": "_Gray",
+          "signature": "(source: _Gray, scale: float) -> _Gray",
+          "source_location": {
+            "column": 0,
+            "end_line": 160,
+            "start_line": 131
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "axis",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "size"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "_resize.axis",
+          "return_annotation": "list[tuple[int, int, float]]",
+          "signature": "(size: int, limit: int) -> list[tuple[int, int, float]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 149,
+            "start_line": 143
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_downsample",
+          "parameters": [
+            {
+              "annotation": "_Gray",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "k"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "top"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "_downsample",
+          "return_annotation": "list[list[int]]",
+          "signature": "(source: _Gray, k: int, left: int, top: int, width: int, height: int) -> list[list[int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 178,
+            "start_line": 169
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_grid",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "nx"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "ny"
+            }
+          ],
+          "qualified_name": "_grid",
+          "return_annotation": "list[tuple[int, int]]",
+          "signature": "(width: int, height: int, nx: int, ny: int) -> list[tuple[int, int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 197,
+            "start_line": 187
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_cover_variance",
+          "parameters": [
+            {
+              "annotation": "list[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": "list[tuple[int, int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "points"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "limit"
+            }
+          ],
+          "qualified_name": "_cover_variance",
+          "return_annotation": "list[tuple[int, int]]",
+          "signature": "(values: list[int], width: int, points: list[tuple[int, int]], limit: int) -> list[tuple[int, int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 212,
+            "start_line": 206
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_zero_mean",
+          "parameters": [
+            {
+              "annotation": "list[int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "values"
+            }
+          ],
+          "qualified_name": "_zero_mean",
+          "return_annotation": "tuple[list[int], int]",
+          "signature": "(values: list[int]) -> tuple[list[int], int]",
+          "source_location": {
+            "column": 0,
+            "end_line": 225,
+            "start_line": 221
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Matcher",
+          "parameters": [],
+          "qualified_name": "_Matcher",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 272,
+            "start_line": 232
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "_Gray",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "screen"
+            },
+            {
+              "annotation": "_Gray",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "template"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "side"
+            }
+          ],
+          "qualified_name": "_Matcher.__init__",
+          "return_annotation": "None",
+          "signature": "(self, screen: _Gray, template: _Gray, side: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 245,
+            "start_line": 239
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "best",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "radius"
+            }
+          ],
+          "qualified_name": "_Matcher.best",
+          "return_annotation": "tuple[float, int, int]",
+          "signature": "(self, x: int, y: int, radius: int) -> tuple[float, int, int]",
+          "source_location": {
+            "column": 4,
+            "end_line": 272,
+            "start_line": 253
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_coarse_factor",
+          "parameters": [
+            {
+              "annotation": "_Gray",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "template"
+            }
+          ],
+          "qualified_name": "_coarse_factor",
+          "return_annotation": "int",
+          "signature": "(template: _Gray) -> int",
+          "source_location": {
+            "column": 0,
+            "end_line": 291,
+            "start_line": 281
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_coarse_search",
+          "parameters": [
+            {
+              "annotation": "list[list[int]]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rows"
+            },
+            {
+              "annotation": "_Gray",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "template"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "k"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "threshold"
+            }
+          ],
+          "qualified_name": "_coarse_search",
+          "return_annotation": "list[tuple[int, int]]",
+          "signature": "(rows: list[list[int]], template: _Gray, k: int, threshold: float) -> list[tuple[int, int]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 357,
+            "start_line": 300
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_overlaps",
+          "parameters": [
+            {
+              "annotation": "SpdTargetCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "a"
+            },
+            {
+              "annotation": "SpdTargetCandidate",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "b"
+            }
+          ],
+          "qualified_name": "_overlaps",
+          "return_annotation": "bool",
+          "signature": "(a: SpdTargetCandidate, b: SpdTargetCandidate) -> bool",
+          "source_location": {
+            "column": 0,
+            "end_line": 371,
+            "start_line": 366
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdTargetFinder",
+          "parameters": [],
+          "qualified_name": "SpdTargetFinder",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 457,
+            "start_line": 378
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "threshold"
+            },
+            {
+              "annotation": "Sequence[float]",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "scales"
+            }
+          ],
+          "qualified_name": "SpdTargetFinder.__init__",
+          "return_annotation": "None",
+          "signature": "(self, threshold: float = …, scales: Sequence[float] = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 392,
+            "start_line": 385
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "learn",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "Pixels",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "width"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "height"
+            }
+          ],
+          "qualified_name": "SpdTargetFinder.learn",
+          "return_annotation": "None",
+          "signature": "(self, name: str, pixels: Pixels, x: int, y: int, width: int, height: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 415,
+            "start_line": 401
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "find",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Pixels",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pixels"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ],
+          "qualified_name": "SpdTargetFinder.find",
+          "return_annotation": "tuple[SpdTargetCandidate, ...]",
+          "signature": "(self, pixels: Pixels, name: str) -> tuple[SpdTargetCandidate, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 457,
+            "start_line": 424
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
         "ai_game_player.spd_adapter_failure"
       ],
       "imports": [
@@ -440491,6 +441335,668 @@
             "column": 8,
             "end_line": 316,
             "start_line": 314
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_target_finder"
+      ],
+      "imports": [
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "mock"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_target_finder"
+          ],
+          "module": "ai_game_player",
+          "names": [
+            {
+              "alias": null,
+              "name": "spd_target_finder"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_target_finder"
+          ],
+          "module": "ai_game_player.spd_target_finder",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdTargetFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdTargetFailureKind"
+            },
+            {
+              "alias": null,
+              "name": "SpdTargetFinder"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_spd_target_finder",
+      "path": "tests/test_spd_target_finder.py",
+      "source_location": {
+        "end_line": 242,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_button",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "seed"
+            }
+          ],
+          "qualified_name": "_button",
+          "return_annotation": "list[list[tuple[int, int, int]]]",
+          "signature": "(seed: int = …) -> list[list[tuple[int, int, int]]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 31,
+            "start_line": 28
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_screen",
+          "parameters": [
+            {
+              "annotation": "tuple",
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "placements"
+            }
+          ],
+          "qualified_name": "_screen",
+          "return_annotation": "list[list[tuple[int, int, int]]]",
+          "signature": "(*placements: tuple) -> list[list[tuple[int, int, int]]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 46,
+            "start_line": 40
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SpdTargetFinderTest",
+          "parameters": [],
+          "qualified_name": "SpdTargetFinderTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 238,
+            "start_line": 53
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 62,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_found",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "tuple",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "found"
+            },
+            {
+              "annotation": "tuple[int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "center"
+            },
+            {
+              "annotation": "tuple[int, int]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "size"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.assert_found",
+          "return_annotation": "None",
+          "signature": "(self, found: tuple, center: tuple[int, int], size: tuple[int, int]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 74,
+            "start_line": 70
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_moved_target",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_moved_target",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 80,
+            "start_line": 76
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_scaled_target",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_scaled_target",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 86,
+            "start_line": 82
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_absent_target",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_absent_target",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 90,
+            "start_line": 88
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_low_confidence_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_low_confidence_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 97,
+            "start_line": 92
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_multiple_targets",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_multiple_targets",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 102,
+            "start_line": 99
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_target_beyond_top_coarse_peaks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_target_beyond_top_coarse_peaks",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 131,
+            "start_line": 110
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "paste",
+          "parameters": [
+            {
+              "annotation": "list",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "left"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "top"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_target_beyond_top_coarse_peaks.paste",
+          "return_annotation": "None",
+          "signature": "(source: list, left: int, top: int) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 124,
+            "start_line": 122
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_low_threshold_reaches_coarse_search",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_low_threshold_reaches_coarse_search",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 150,
+            "start_line": 139
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "textured",
+          "parameters": [
+            {
+              "annotation": "list",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "button"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_low_threshold_reaches_coarse_search.textured",
+          "return_annotation": "list",
+          "signature": "(button: list) -> list",
+          "source_location": {
+            "column": 8,
+            "end_line": 145,
+            "start_line": 141
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_variance_missed_by_samples",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_variance_missed_by_samples",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 165,
+            "start_line": 158
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_oversized_scale_is_not_resized",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_oversized_scale_is_not_resized",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 179,
+            "start_line": 173
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unknown_name",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_unknown_name",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 182,
+            "start_line": 181
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_lazy_rows_are_accepted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_lazy_rows_are_accepted",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 184
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "Rows",
+          "parameters": [],
+          "qualified_name": "SpdTargetFinderTest.test_lazy_rows_are_accepted.Rows",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 8,
+            "end_line": 215,
+            "start_line": 189
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rows"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_lazy_rows_are_accepted.Rows.__init__",
+          "return_annotation": null,
+          "signature": "(self, rows)",
+          "source_location": {
+            "column": 12,
+            "end_line": 197,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__len__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_lazy_rows_are_accepted.Rows.__len__",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 12,
+            "end_line": 206,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__getitem__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_lazy_rows_are_accepted.Rows.__getitem__",
+          "return_annotation": null,
+          "signature": "(self, y)",
+          "source_location": {
+            "column": 12,
+            "end_line": 215,
+            "start_line": 214
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_invalid_input",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdTargetFinderTest.test_invalid_input",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 238,
+            "start_line": 220
           }
         }
       ]

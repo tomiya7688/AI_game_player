@@ -4861,6 +4861,27 @@ classDiagram
         +execute()
         +_ensure_not_stopped()
     }
+    str <|-- SpdTargetFailureKind
+    Enum <|-- SpdTargetFailureKind
+    class SpdTargetFailureKind {
+    }
+    Exception <|-- SpdTargetFailure
+    class SpdTargetFailure {
+        +__init__()
+    }
+    class SpdTargetCandidate {
+    }
+    class _Gray {
+    }
+    class _Matcher {
+        +__init__()
+        +best()
+    }
+    class SpdTargetFinder {
+        +__init__()
+        +learn()
+        +find()
+    }
     class SpdUiLayout {
         +__post_init__()
         +from_dict()
