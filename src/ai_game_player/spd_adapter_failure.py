@@ -6,7 +6,8 @@ from enum import Enum
 # {
 #   責務: [SpdAdapterFailureKind: Adapterの失敗の種類。呼び出し側が再試行・中断・未確認の扱いを分けるために使う]
 #   フィールド: [invalid_layout: 座標表の誤り, unconfirmed_operation: 実機で確かめていない操作, tool_missing: 外部コマンドが無い,
-#     capture_failed: 画面取得の失敗, input_failed: 入力の失敗, invalid_action: 未知の操作]
+#     capture_failed: 画面取得の失敗, input_failed: 入力の失敗, invalid_action: 未知の操作,
+#     target_not_found: 画面に操作の対象が見つからず、固定表の退避も許可されていない（入力は送らない）]
 # }
 class SpdAdapterFailureKind(str, Enum):
     INVALID_LAYOUT = "invalid_layout"
@@ -15,6 +16,7 @@ class SpdAdapterFailureKind(str, Enum):
     CAPTURE_FAILED = "capture_failed"
     INPUT_FAILED = "input_failed"
     INVALID_ACTION = "invalid_action"
+    TARGET_NOT_FOUND = "target_not_found"
 
 
 # {
