@@ -288547,6 +288547,703 @@
     {
       "dependencies": [
         "tools",
+        "tools.finish_pr_merge"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "copy",
+          "names": [
+            {
+              "alias": null,
+              "name": "copy"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "json",
+          "names": [
+            {
+              "alias": null,
+              "name": "json"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "redirect_stderr"
+            },
+            {
+              "alias": null,
+              "name": "redirect_stdout"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "io",
+          "names": [
+            {
+              "alias": null,
+              "name": "StringIO"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "subprocess",
+          "names": [
+            {
+              "alias": null,
+              "name": "CompletedProcess"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 13,
+          "local_dependencies": [
+            "tools",
+            "tools.finish_pr_merge"
+          ],
+          "module": "tools",
+          "names": [
+            {
+              "alias": null,
+              "name": "finish_pr_merge"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_finish_pr_merge_rest",
+      "path": "tests/test_finish_pr_merge_rest.py",
+      "source_location": {
+        "end_line": 325,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FakeGh",
+          "parameters": [],
+          "qualified_name": "FakeGh",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 123,
+            "start_line": 25
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FakeGh.__init__",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 60,
+            "start_line": 32
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "staticmethod"
+          ],
+          "kind": "method",
+          "name": "run",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "run_id"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "overrides"
+            }
+          ],
+          "qualified_name": "FakeGh.run",
+          "return_annotation": "dict",
+          "signature": "(run_id: int, name: str, **overrides: object) -> dict",
+          "source_location": {
+            "column": 4,
+            "end_line": 78,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__call__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "list[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "arguments"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timeout_seconds"
+            }
+          ],
+          "qualified_name": "FakeGh.__call__",
+          "return_annotation": "CompletedProcess[str]",
+          "signature": "(self, arguments: list[str], timeout_seconds: int) -> CompletedProcess[str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 123,
+            "start_line": 86
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "FinishPullRequestRestTests",
+          "parameters": [],
+          "qualified_name": "FinishPullRequestRestTests",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 321,
+            "start_line": 130
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "setUp",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.setUp",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 148,
+            "start_line": 137
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "invoke",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.invoke",
+          "return_annotation": "tuple[int, str]",
+          "signature": "(self) -> tuple[int, str]",
+          "source_location": {
+            "column": 4,
+            "end_line": 160,
+            "start_line": 156
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "assert_stopped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "expected"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.assert_stopped",
+          "return_annotation": "None",
+          "signature": "(self, expected: str) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 172,
+            "start_line": 168
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_merges_with_pinned_head_sha",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_merges_with_pinned_head_sha",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 194,
+            "start_line": 174
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_other_failure_does_not_fall_back",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_other_failure_does_not_fall_back",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 203,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_non_passing_checks_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_non_passing_checks_stop",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 215,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failing_status_and_failure_beyond_first_page_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_failing_status_and_failure_beyond_first_page_stop",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 223,
+            "start_line": 217
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_required_check_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_missing_required_check_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 229,
+            "start_line": 225
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_missing_legacy_required_check_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_missing_legacy_required_check_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 242,
+            "start_line": 231
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_no_checks_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_no_checks_stop",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 246,
+            "start_line": 244
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unreadable_information_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_unreadable_information_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 259,
+            "start_line": 248
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unresolved_thread_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_unresolved_thread_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 274,
+            "start_line": 261
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_truncated_thread_list_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_truncated_thread_list_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 278,
+            "start_line": 276
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_pull_request_conditions_stop",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_pull_request_conditions_stop",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 294,
+            "start_line": 280
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_blocked_with_pending_check_merges_after_checks_pass",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_blocked_with_pending_check_merges_after_checks_pass",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 313,
+            "start_line": 296
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "finish_checks",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seconds"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_blocked_with_pending_check_merges_after_checks_pass.finish_checks",
+          "return_annotation": "None",
+          "signature": "(seconds: float) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 308,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_still_blocked_before_merge_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_still_blocked_before_merge_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 317,
+            "start_line": 315
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_changed_head_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_changed_head_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 321,
+            "start_line": 319
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "tools",
         "tools.finish_pr_merge",
         "tools.pr_workflow_evidence"
       ],
@@ -487401,6 +488098,8 @@
     {
       "dependencies": [
         "tools",
+        "tools.pr_merge_rules",
+        "tools.pr_rest_gate",
         "tools.pr_workflow_evidence"
       ],
       "imports": [
@@ -487448,19 +488147,6 @@
           "level": 0,
           "line": 5,
           "local_dependencies": [],
-          "module": "re",
-          "names": [
-            {
-              "alias": null,
-              "name": "re"
-            }
-          ]
-        },
-        {
-          "kind": "import",
-          "level": 0,
-          "line": 6,
-          "local_dependencies": [],
           "module": "subprocess",
           "names": [
             {
@@ -487472,7 +488158,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 7,
+          "line": 6,
           "local_dependencies": [],
           "module": "sys",
           "names": [
@@ -487485,7 +488171,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 8,
+          "line": 7,
           "local_dependencies": [],
           "module": "time",
           "names": [
@@ -487498,7 +488184,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 9,
+          "line": 8,
           "local_dependencies": [],
           "module": "dataclasses",
           "names": [
@@ -487511,7 +488197,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 10,
+          "line": 9,
           "local_dependencies": [],
           "module": "urllib.parse",
           "names": [
@@ -487524,7 +488210,75 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 12,
+          "local_dependencies": [
+            "tools",
+            "tools.pr_merge_rules"
+          ],
+          "module": "tools.pr_merge_rules",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_DISPLAYED_TEXT_LENGTH"
+            },
+            {
+              "alias": null,
+              "name": "PR_HEAD_SHA_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "MergeGateError"
+            },
+            {
+              "alias": null,
+              "name": "PullRequestSnapshot"
+            },
+            {
+              "alias": null,
+              "name": "UnresolvedReviewThread"
+            },
+            {
+              "alias": null,
+              "name": "_decode_review_thread_page"
+            },
+            {
+              "alias": null,
+              "name": "_evaluate_status_checks"
+            },
+            {
+              "alias": null,
+              "name": "_validate_snapshot"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 22,
+          "local_dependencies": [
+            "tools",
+            "tools.pr_rest_gate"
+          ],
+          "module": "tools.pr_rest_gate",
+          "names": [
+            {
+              "alias": null,
+              "name": "MERGEABLE_STATES"
+            },
+            {
+              "alias": null,
+              "name": "RestGateError"
+            },
+            {
+              "alias": null,
+              "name": "RestPullRequest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 23,
           "local_dependencies": [
             "tools",
             "tools.pr_workflow_evidence"
@@ -487548,7 +488302,69 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 29,
+          "local_dependencies": [],
+          "module": "pr_merge_rules",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_DISPLAYED_TEXT_LENGTH"
+            },
+            {
+              "alias": null,
+              "name": "PR_HEAD_SHA_PATTERN"
+            },
+            {
+              "alias": null,
+              "name": "MergeGateError"
+            },
+            {
+              "alias": null,
+              "name": "PullRequestSnapshot"
+            },
+            {
+              "alias": null,
+              "name": "UnresolvedReviewThread"
+            },
+            {
+              "alias": null,
+              "name": "_decode_review_thread_page"
+            },
+            {
+              "alias": null,
+              "name": "_evaluate_status_checks"
+            },
+            {
+              "alias": null,
+              "name": "_validate_snapshot"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 39,
+          "local_dependencies": [],
+          "module": "pr_rest_gate",
+          "names": [
+            {
+              "alias": null,
+              "name": "MERGEABLE_STATES"
+            },
+            {
+              "alias": null,
+              "name": "RestGateError"
+            },
+            {
+              "alias": null,
+              "name": "RestPullRequest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 40,
           "local_dependencies": [],
           "module": "pr_workflow_evidence",
           "names": [
@@ -487570,7 +488386,7 @@
       "module": "tools.finish_pr_merge",
       "path": "tools/finish_pr_merge.py",
       "source_location": {
-        "end_line": 1058,
+        "end_line": 947,
         "start_line": 1
       },
       "symbols": [
@@ -487592,74 +488408,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 105,
-            "start_line": 101
-          }
-        },
-        {
-          "bases": [],
-          "data_model": {
-            "dataclass": true,
-            "enum": false,
-            "protocol": false
-          },
-          "decorators": [
-            "dataclass(frozen=True)"
-          ],
-          "kind": "class",
-          "name": "PullRequestSnapshot",
-          "parameters": [],
-          "qualified_name": "PullRequestSnapshot",
-          "return_annotation": null,
-          "signature": null,
-          "source_location": {
-            "column": 0,
-            "end_line": 126,
-            "start_line": 121
-          }
-        },
-        {
-          "bases": [],
-          "data_model": {
-            "dataclass": true,
-            "enum": false,
-            "protocol": false
-          },
-          "decorators": [
-            "dataclass(frozen=True)"
-          ],
-          "kind": "class",
-          "name": "UnresolvedReviewThread",
-          "parameters": [],
-          "qualified_name": "UnresolvedReviewThread",
-          "return_annotation": null,
-          "signature": null,
-          "source_location": {
-            "column": 0,
-            "end_line": 147,
-            "start_line": 142
-          }
-        },
-        {
-          "bases": [
-            "RuntimeError"
-          ],
-          "data_model": {
-            "dataclass": false,
-            "enum": false,
-            "protocol": false
-          },
-          "decorators": [],
-          "kind": "class",
-          "name": "MergeGateError",
-          "parameters": [],
-          "qualified_name": "MergeGateError",
-          "return_annotation": null,
-          "signature": null,
-          "source_location": {
-            "column": 0,
-            "end_line": 159,
-            "start_line": 158
+            "end_line": 118,
+            "start_line": 114
           }
         },
         {
@@ -487680,8 +488430,30 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 163,
-            "start_line": 162
+            "end_line": 126,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [
+            "MergeGateError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "GraphQLUnavailableError",
+          "parameters": [],
+          "qualified_name": "GraphQLUnavailableError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 134,
+            "start_line": 133
           }
         },
         {
@@ -487702,8 +488474,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 167,
-            "start_line": 166
+            "end_line": 138,
+            "start_line": 137
           }
         },
         {
@@ -487725,8 +488497,8 @@
           "signature": "(pull_request_url: str) -> PullRequestReference",
           "source_location": {
             "column": 0,
-            "end_line": 225,
-            "start_line": 189
+            "end_line": 196,
+            "start_line": 160
           }
         },
         {
@@ -487754,8 +488526,8 @@
           "signature": "(arguments: list[str], timeout_seconds: int) -> subprocess.CompletedProcess[str]",
           "source_location": {
             "column": 0,
-            "end_line": 271,
-            "start_line": 247
+            "end_line": 242,
+            "start_line": 218
           }
         },
         {
@@ -487777,8 +488549,8 @@
           "signature": "(command_result: subprocess.CompletedProcess[str]) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 296,
-            "start_line": 290
+            "end_line": 267,
+            "start_line": 261
           }
         },
         {
@@ -487800,8 +488572,8 @@
           "signature": "(diagnostic_text: str) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 302,
-            "start_line": 299
+            "end_line": 273,
+            "start_line": 270
           }
         },
         {
@@ -487847,8 +488619,8 @@
           "signature": "(arguments: list[str], timeout_seconds: int, action_description: str, retry_timeouts: bool = …, share_timeout_budget: bool = …) -> subprocess.CompletedProcess[str]",
           "source_location": {
             "column": 0,
-            "end_line": 361,
-            "start_line": 305
+            "end_line": 335,
+            "start_line": 276
           }
         },
         {
@@ -487876,8 +488648,8 @@
           "signature": "(command_result: subprocess.CompletedProcess[str], action_description: str) -> object",
           "source_location": {
             "column": 0,
-            "end_line": 391,
-            "start_line": 383
+            "end_line": 365,
+            "start_line": 357
           }
         },
         {
@@ -487899,8 +488671,8 @@
           "signature": "(pull_request: PullRequestReference) -> PullRequestSnapshot",
           "source_location": {
             "column": 0,
-            "end_line": 472,
-            "start_line": 413
+            "end_line": 412,
+            "start_line": 387
           }
         },
         {
@@ -487922,8 +488694,8 @@
           "signature": "(pull_request: PullRequestReference) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 510,
-            "start_line": 493
+            "end_line": 450,
+            "start_line": 433
           }
         },
         {
@@ -487945,31 +488717,8 @@
           "signature": "(pull_request: PullRequestReference) -> list[dict[str, object]]",
           "source_location": {
             "column": 0,
-            "end_line": 609,
-            "start_line": 533
-          }
-        },
-        {
-          "bases": [],
-          "data_model": null,
-          "decorators": [],
-          "kind": "function",
-          "name": "_decode_review_thread_page",
-          "parameters": [
-            {
-              "annotation": "object",
-              "has_default": false,
-              "kind": "positional_or_keyword",
-              "name": "response_data"
-            }
-          ],
-          "qualified_name": "_decode_review_thread_page",
-          "return_annotation": "tuple[list[UnresolvedReviewThread], bool, str | None]",
-          "signature": "(response_data: object) -> tuple[list[UnresolvedReviewThread], bool, str | None]",
-          "source_location": {
-            "column": 0,
-            "end_line": 730,
-            "start_line": 631
+            "end_line": 482,
+            "start_line": 473
           }
         },
         {
@@ -487991,8 +488740,8 @@
           "signature": "(pull_request: PullRequestReference) -> list[UnresolvedReviewThread]",
           "source_location": {
             "column": 0,
-            "end_line": 798,
-            "start_line": 753
+            "end_line": 550,
+            "start_line": 505
           }
         },
         {
@@ -488014,8 +488763,8 @@
           "signature": "(threads: list[UnresolvedReviewThread]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 841,
-            "start_line": 819
+            "end_line": 593,
+            "start_line": 571
           }
         },
         {
@@ -488049,8 +488798,8 @@
           "signature": "(pull_request: PullRequestReference, head_sha: str, head_ref: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 873,
-            "start_line": 844
+            "end_line": 625,
+            "start_line": 596
           }
         },
         {
@@ -488072,8 +488821,141 @@
           "signature": "(endpoint: str) -> object",
           "source_location": {
             "column": 4,
-            "end_line": 858,
-            "start_line": 852
+            "end_line": 610,
+            "start_line": 604
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_open_rest_gate",
+          "parameters": [
+            {
+              "annotation": "PullRequestReference",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "pull_request"
+            }
+          ],
+          "qualified_name": "_open_rest_gate",
+          "return_annotation": "RestPullRequest",
+          "signature": "(pull_request: PullRequestReference) -> RestPullRequest",
+          "source_location": {
+            "column": 0,
+            "end_line": 650,
+            "start_line": 634
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "read_json",
+          "parameters": [
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "endpoint"
+            }
+          ],
+          "qualified_name": "_open_rest_gate.read_json",
+          "return_annotation": "object",
+          "signature": "(endpoint: str) -> object",
+          "source_location": {
+            "column": 4,
+            "end_line": 646,
+            "start_line": 640
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_read_rest_snapshot",
+          "parameters": [
+            {
+              "annotation": "RestPullRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rest_gate"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "allow_blocked"
+            }
+          ],
+          "qualified_name": "_read_rest_snapshot",
+          "return_annotation": "tuple[PullRequestSnapshot, str]",
+          "signature": "(rest_gate: RestPullRequest, allow_blocked: bool = …) -> tuple[PullRequestSnapshot, str]",
+          "source_location": {
+            "column": 0,
+            "end_line": 679,
+            "start_line": 659
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_wait_for_rest_checks",
+          "parameters": [
+            {
+              "annotation": "RestPullRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rest_gate"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "head_sha"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base_ref"
+            }
+          ],
+          "qualified_name": "_wait_for_rest_checks",
+          "return_annotation": "None",
+          "signature": "(rest_gate: RestPullRequest, head_sha: str, base_ref: str) -> None",
+          "source_location": {
+            "column": 0,
+            "end_line": 710,
+            "start_line": 688
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_read_rest_unresolved_threads",
+          "parameters": [
+            {
+              "annotation": "RestPullRequest",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rest_gate"
+            }
+          ],
+          "qualified_name": "_read_rest_unresolved_threads",
+          "return_annotation": "list[UnresolvedReviewThread]",
+          "signature": "(rest_gate: RestPullRequest) -> list[UnresolvedReviewThread]",
+          "source_location": {
+            "column": 0,
+            "end_line": 726,
+            "start_line": 719
           }
         },
         {
@@ -488095,8 +488977,8 @@
           "signature": "(pull_request_url: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 973,
-            "start_line": 900
+            "end_line": 862,
+            "start_line": 753
           }
         },
         {
@@ -488124,8 +489006,8 @@
           "signature": "(pull_request: PullRequestReference, expected_head: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 1017,
-            "start_line": 976
+            "end_line": 906,
+            "start_line": 865
           }
         },
         {
@@ -488147,8 +489029,8 @@
           "signature": "(arguments: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 1054,
-            "start_line": 1036
+            "end_line": 943,
+            "start_line": 925
           }
         }
       ]
@@ -495040,6 +495922,538 @@
             "column": 0,
             "end_line": 285,
             "start_line": 244
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        }
+      ],
+      "module": "tools.pr_merge_rules",
+      "path": "tools/pr_merge_rules.py",
+      "source_location": {
+        "end_line": 287,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "PullRequestSnapshot",
+          "parameters": [],
+          "qualified_name": "PullRequestSnapshot",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 30,
+            "start_line": 25
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "UnresolvedReviewThread",
+          "parameters": [],
+          "qualified_name": "UnresolvedReviewThread",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 43,
+            "start_line": 38
+          }
+        },
+        {
+          "bases": [
+            "RuntimeError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "MergeGateError",
+          "parameters": [],
+          "qualified_name": "MergeGateError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 51,
+            "start_line": 50
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_validate_snapshot",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "state"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "mergeability"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "head_sha"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "head_ref"
+            },
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "is_draft"
+            }
+          ],
+          "qualified_name": "_validate_snapshot",
+          "return_annotation": "PullRequestSnapshot",
+          "signature": "(state: object, mergeability: object, head_sha: object, head_ref: object, is_draft: object) -> PullRequestSnapshot",
+          "source_location": {
+            "column": 0,
+            "end_line": 101,
+            "start_line": 60
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_evaluate_status_checks",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "response_data"
+            }
+          ],
+          "qualified_name": "_evaluate_status_checks",
+          "return_annotation": "list[dict[str, object]]",
+          "signature": "(response_data: object) -> list[dict[str, object]]",
+          "source_location": {
+            "column": 0,
+            "end_line": 178,
+            "start_line": 110
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_decode_review_thread_page",
+          "parameters": [
+            {
+              "annotation": "object",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "response_data"
+            }
+          ],
+          "qualified_name": "_decode_review_thread_page",
+          "return_annotation": "tuple[list[UnresolvedReviewThread], bool, str | None]",
+          "signature": "(response_data: object) -> tuple[list[UnresolvedReviewThread], bool, str | None]",
+          "source_location": {
+            "column": 0,
+            "end_line": 287,
+            "start_line": 188
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "__future__",
+          "names": [
+            {
+              "alias": null,
+              "name": "annotations"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Callable"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [],
+          "module": "urllib.parse",
+          "names": [
+            {
+              "alias": null,
+              "name": "quote"
+            }
+          ]
+        }
+      ],
+      "module": "tools.pr_rest_gate",
+      "path": "tools/pr_rest_gate.py",
+      "source_location": {
+        "end_line": 330,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [
+            "RuntimeError"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RestGateError",
+          "parameters": [],
+          "qualified_name": "RestGateError",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 37,
+            "start_line": 36
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "RestPullRequest",
+          "parameters": [],
+          "qualified_name": "RestPullRequest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 330,
+            "start_line": 44
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "owner"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "repository"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "number"
+            },
+            {
+              "annotation": "Callable[[str], object]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "read_json"
+            }
+          ],
+          "qualified_name": "RestPullRequest.__init__",
+          "return_annotation": "None",
+          "signature": "(self, owner: str, repository: str, number: int, read_json: Callable[[str], object]) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 61,
+            "start_line": 51
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read_snapshot",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RestPullRequest.read_snapshot",
+          "return_annotation": "dict[str, object]",
+          "signature": "(self) -> dict[str, object]",
+          "source_location": {
+            "column": 4,
+            "end_line": 103,
+            "start_line": 69
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_list",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ],
+          "qualified_name": "RestPullRequest._read_list",
+          "return_annotation": "list[dict]",
+          "signature": "(self, path: str) -> list[dict]",
+          "source_location": {
+            "column": 4,
+            "end_line": 124,
+            "start_line": 111
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_counted",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "head_sha"
+            }
+          ],
+          "qualified_name": "RestPullRequest._read_counted",
+          "return_annotation": "list[dict]",
+          "signature": "(self, path: str, key: str, head_sha: str) -> list[dict]",
+          "source_location": {
+            "column": 4,
+            "end_line": 158,
+            "start_line": 132
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_read_required_checks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base_ref"
+            }
+          ],
+          "qualified_name": "RestPullRequest._read_required_checks",
+          "return_annotation": "set[tuple[str, int | None]]",
+          "signature": "(self, base_ref: str) -> set[tuple[str, int | None]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 205,
+            "start_line": 166
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read_checks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "head_sha"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "base_ref"
+            }
+          ],
+          "qualified_name": "RestPullRequest.read_checks",
+          "return_annotation": "list[dict[str, object]]",
+          "signature": "(self, head_sha: str, base_ref: str) -> list[dict[str, object]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 268,
+            "start_line": 213
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "read_unresolved_threads",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "RestPullRequest.read_unresolved_threads",
+          "return_annotation": "list[tuple[str, int | None, str, str, str]]",
+          "signature": "(self) -> list[tuple[str, int | None, str, str, str]]",
+          "source_location": {
+            "column": 4,
+            "end_line": 330,
+            "start_line": 276
           }
         }
       ]
