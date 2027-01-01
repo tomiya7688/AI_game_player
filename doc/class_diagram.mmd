@@ -4720,11 +4720,18 @@ classDiagram
     }
     class SpdAction {
     }
+    str <|-- SpdClickRoute
+    Enum <|-- SpdClickRoute
+    class SpdClickRoute {
+    }
+    class SpdClickRecord {
+    }
     class SpdScreenInputAdapter {
         +__init__()
         +observe()
         +_observe_once()
         +act()
+        +_locate()
     }
     str <|-- SpdAdapterFailureKind
     Enum <|-- SpdAdapterFailureKind

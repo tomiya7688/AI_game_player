@@ -486,7 +486,7 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdScreenInputAdapter` | 取得した1枚の画面。PNG本体は保存せず呼び出し側が評価に使う | 3: `spd_adapter_failure`, `spd_screen_driver`, `spd_ui_layout` | 2: `spd_hud_recognizer`, `spd_session` |
+| [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdClickRoute` | 取得した1枚の画面。PNG本体は保存せず呼び出し側が評価に使う | 6: `spd_adapter_failure`, `spd_hud_failure`, `spd_hud_image`, `spd_screen_driver`, `spd_target_finder` 他1 | 2: `spd_hud_recognizer`, `spd_session` |
 | [`spd_adapter_failure`](../src/ai_game_player/spd_adapter_failure.py) | `SpdAdapterFailureKind`, `SpdAdapterFailure` | Adapterの失敗の種類。呼び出し側が再試行・中断・未確認の扱いを分けるために使う | - | 4: `spd_adapter`, `spd_session`, `spd_ui_layout`, `spd_x11_driver` |
 | [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 7: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_lock` 他2 | - |
 | [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | displayが"auto"のままなら、使えないコマンド・環境を作らないよう拒否する | 2: `spd_host_config`, `spd_host_failure` | 2: `spd_host`, `spd_host_workspace` |
@@ -496,9 +496,9 @@ flowchart LR
 | [`spd_host_lock`](../src/ai_game_player/spd_host_lock.py) | `FileLock` | ロックファイルの場所を受け取る。この時点では何も確保しない | - | 2: `spd_host`, `spd_host_display` |
 | [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 2: `external_agent_runner`, `spd_host` |
 | [`spd_host_workspace`](../src/ai_game_player/spd_host_workspace.py) | - | ゲームが読む設定ファイルの場所を返す。保存先はXDG_DATA_HOMEで隔離される | 3: `spd_host_commands`, `spd_host_config`, `spd_host_failure` | 1: `spd_host` |
-| [`spd_hud_failure`](../src/ai_game_player/spd_hud_failure.py) | `SpdHudFailureKind`, `SpdHudFailure` | 画面を認識できない理由の種類 | - | 2: `spd_hud_glyphs`, `spd_hud_image` |
+| [`spd_hud_failure`](../src/ai_game_player/spd_hud_failure.py) | `SpdHudFailureKind`, `SpdHudFailure` | 画面を認識できない理由の種類 | - | 3: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image` |
 | [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | 1: `spd_hud_failure` | 5: `spd_host_config`, `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_templates`, `spd_target_finder` |
-| [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
+| [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 2: `spd_adapter`, `spd_hud_recognizer` |
 | [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 2: `spd_hud_recognizer`, `spd_session` |
 | [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度・差の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
 | [`spd_hud_templates`](../src/ai_game_player/spd_hud_templates.py) | `SpdGlyphTemplates` | 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする | 1: `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
@@ -510,7 +510,7 @@ flowchart LR
 | [`spd_save_reader`](../src/ai_game_player/spd_save_reader.py) | - | gzip圧縮のJSONを、解凍後の大きさを制限して読む。無効化された（1バイト以下の）ファイルは区別して通知する | 2: `spd_save_failure`, `spd_save_models` | - |
 | [`spd_screen_driver`](../src/ai_game_player/spd_screen_driver.py) | `SpdScreenDriver` | 画面取得と入力の約束。SpdScreenInputAdapterはこの約束だけに依存し、OS固有の実装（現在はLinuxのX11Driverのみ）を差し替えられる | - | 1: `spd_adapter` |
 | [`spd_session`](../src/ai_game_player/spd_session.py) | `SpdHudReader`, `SpdObservationSource`, `SpdFocusCheck` | SPDの画面取得・HUD認識・キー入力を、標準SessionのObservationSourceと実入力の実行器へつなぐ。 | 8: `action_executor`, `models`, `pipeline`, `spd_adapter`, `spd_adapter_failure` 他3 | - |
-| [`spd_target_finder`](../src/ai_game_player/spd_target_finder.py) | `SpdTargetFailureKind`, `SpdTargetFailure`, `SpdTargetCandidate` | 画面の画素から、覚えた対象（ボタンなど）の位置を見つける。テンプレートは利用者の画面から実行時に切り出す（素材の画像はリポジトリへ置かない）。 | 1: `spd_hud_glyphs` | - |
+| [`spd_target_finder`](../src/ai_game_player/spd_target_finder.py) | `SpdTargetFailureKind`, `SpdTargetFailure`, `SpdTargetCandidate` | 画面の画素から、覚えた対象（ボタンなど）の位置を見つける。テンプレートは利用者の画面から実行時に切り出す（素材の画像はリポジトリへ置かない）。 | 1: `spd_hud_glyphs` | 1: `spd_adapter` |
 | [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 2: `spd_adapter`, `spd_session` |
 | [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `SpdSentInput`, `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 2: `spd_adapter_failure`, `spd_motion` | 1: `spd_session` |
 
