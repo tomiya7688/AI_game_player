@@ -1,3 +1,9 @@
+## 2027-01-01 SPDの入力に、経路に沿った移動と押下時間・連打を追加（Issue #980 段階2）
+
+- `X11Driver`に動きの設定（`motion`）を渡すと、マウスを揺らぎのある経路で少しずつ動かしてからクリックし、キーは押下時間を空けて離す。`press_key_repeated`で間隔を空けた連打（上限50回）ができる。
+- 送った入力は、動きの設定と成否と一緒に`sent_inputs`へ残る。途中で送信が失敗したら、残りは送らない（キーは解放を一度試みる）。
+- 設定を渡さない場合の外部コマンドは、これまでと同じ。実機のSPDでの確認（段階3）は未実施。[設計](design/issue-980-human-like-input.md)
+
 ## 2026-12-30 Expert用GUARDED安全Policy Overrideの期限・Scope・確認履歴を追加（Issue #520）
 
 - `guarded_safety_override.py`で、`SAFETY_TIER_TABLE`（#518）の`GUARDED`項目だけをExpert権限・`game_id`/`session_id` scope・有効期限・警告確認・監査記録付きで一時的に変更する`GuardedSafetyOverrideStore`を追加した。
