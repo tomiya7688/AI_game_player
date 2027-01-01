@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import subprocess
 import sys
 import time
@@ -10,12 +9,34 @@ from dataclasses import dataclass
 from urllib.parse import urlparse
 
 try:
+    from tools.pr_merge_rules import (
+        MAX_DISPLAYED_TEXT_LENGTH,
+        PR_HEAD_SHA_PATTERN,
+        MergeGateError,
+        PullRequestSnapshot,
+        UnresolvedReviewThread,
+        _decode_review_thread_page,
+        _evaluate_status_checks,
+        _validate_snapshot,
+    )
+    from tools.pr_rest_gate import MERGEABLE_STATES, RestGateError, RestPullRequest
     from tools.pr_workflow_evidence import (
         REQUIRED_WORKFLOW_PATHS,
         WorkflowRunGate,
         WorkflowEvidenceError,
     )
 except ModuleNotFoundError:
+    from pr_merge_rules import (
+        MAX_DISPLAYED_TEXT_LENGTH,
+        PR_HEAD_SHA_PATTERN,
+        MergeGateError,
+        PullRequestSnapshot,
+        UnresolvedReviewThread,
+        _decode_review_thread_page,
+        _evaluate_status_checks,
+        _validate_snapshot,
+    )
+    from pr_rest_gate import MERGEABLE_STATES, RestGateError, RestPullRequest
     from pr_workflow_evidence import (
         REQUIRED_WORKFLOW_PATHS,
         WorkflowRunGate,
@@ -25,11 +46,13 @@ except ModuleNotFoundError:
 API_COMMAND_TIMEOUT_SECONDS = 60
 CHECK_COMMAND_TIMEOUT_SECONDS = 60 * 60
 MAX_REVIEW_THREAD_PAGES = 100
-MAX_DISPLAYED_TEXT_LENGTH = 2000
 # Waits before the second and third attempt of a read-only GitHub lookup that failed with a
 # transient network error. The merge command itself is never repeated.
 READ_ONLY_RETRY_DELAYS_SECONDS = (10, 30)
 MINIMUM_RETRY_BUDGET_SECONDS = 1
+# Claude Codeのクラウドでghが返すGraphQL拒否文。この失敗の時だけREST経路を選ぶ。
+GRAPHQL_UNAVAILABLE_MARKER = "github graphql is not available"
+REST_CHECK_POLL_SECONDS = 30
 # Lower-case fragments of gh/Go network errors and GitHub gateway failures that are worth a
 # bounded retry. Authentication, permission, rate-limit (403/429), 404 and GraphQL errors are
 # deliberately absent so they stop immediately.
@@ -51,16 +74,6 @@ TRANSIENT_GITHUB_FAILURE_MARKERS = (
 )
 _sleep = time.sleep
 _monotonic = time.monotonic
-GIT_SHA1_HEX_LENGTH = 40
-GIT_SHA256_HEX_LENGTH = 64
-PR_HEAD_SHA_PATTERN = re.compile(
-    rf"^(?:[0-9a-f]{{{GIT_SHA1_HEX_LENGTH}}}|[0-9a-f]{{{GIT_SHA256_HEX_LENGTH}}})$",
-    re.IGNORECASE,
-)
-# Checks posted by optional AI review apps (not by a GitHub Actions workflow). They are
-# not required checks (doc/main保護方針.md) and report "skipping" when the free quota
-# is exhausted, so only that outcome is tolerated; a failure still blocks the merge.
-ADVISORY_REVIEW_CHECK_NAMES = frozenset({"CodeRabbit", "Sourcery review"})
 REVIEW_THREADS_QUERY = """query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -106,61 +119,19 @@ class PullRequestReference:
 
 
 # {
-#   責務: [
-#     PullRequestSnapshot: CI・review確認の対象PRについて、merge前に検証した状態を一組で保持する
-#   ],
-#   保持状態: [
-#     state: GitHubが返したPR状態。merge gateではOPENだけを受け入れる,
-#     mergeable: GitHubが返した競合状態。merge gateではMERGEABLEだけを受け入れる,
-#     head_sha: CIとreview確認を固定するPR先端commitのSHA,
-#     head_ref: push Workflow Runを同名branchのrunだけに限定するPR head branch名,
-#     is_draft: GitHubが返したDraft状態。merge gateではFalseだけを受け入れる
-#   ]
+#   "責務": {"GitHubCommandTimeout": "gh実行の時間切れを示し、読取専用照会では再試行できるようにする"},
+#   "フィールド": {"args": "停止理由"}
 # }
-@dataclass(frozen=True)
-class PullRequestSnapshot:
-    state: str
-    mergeable: str
-    head_sha: str
-    head_ref: str = ""
-    is_draft: bool = False
-
-
-# {
-#   責務: [
-#     UnresolvedReviewThread: mergeを止めたinline review指摘を、修正場所と投稿内容が分かる形で保持する
-#   ],
-#   保持状態: [
-#     path: 指摘対象ファイルのリポジトリ内パス,
-#     line: 指摘行。GitHubが行番号を返さない場合はNone,
-#     author: 指摘を投稿したGitHub利用者名,
-#     body: 未解決thread内の最初のreviewコメント本文,
-#     url: 利用者が指摘を開くためのGitHub URL
-#   ]
-# }
-@dataclass(frozen=True)
-class UnresolvedReviewThread:
-    path: str
-    line: int | None
-    author: str
-    body: str
-    url: str
-
-
-# {
-#   責務: [
-#     MergeGateError: PR状態・CI・reviewを安全に確認できずmergeを中止した理由をCLIへ伝える
-#   ],
-#   保持状態: [
-#     args: RuntimeErrorが保持する、利用者の次の確認を決める停止理由
-#   ]
-# }
-class MergeGateError(RuntimeError):
-    pass
-
-
 class GitHubCommandTimeout(MergeGateError):
     """GitHub CLIが制限時間内に終わらなかった。読取専用照会では一時的失敗として再試行できる。"""
+
+
+# {
+#   "責務": {"GraphQLUnavailableError": "環境がGraphQLを拒否したことを示し、REST経路の選択に使う"},
+#   "フィールド": {"値": "args: 停止理由"}
+# }
+class GraphQLUnavailableError(MergeGateError):
+    pass
 
 
 class MergeNotPerformedError(MergeGateError):
@@ -311,6 +282,7 @@ def _run_read_only_gh_command(
 ) -> subprocess.CompletedProcess[str]:
     """読取専用のGitHub CLI照会を実行し、一時的な通信失敗だけを間隔付きで有界回数再試行する。
 
+    GraphQL提供不可の失敗はGraphQLUnavailableErrorにする。
     試行は最大`len(READ_ONLY_RETRY_DELAYS_SECONDS) + 1`回。認証・権限・rate limit・GraphQLの
     失敗は即座に停止する。`retry_timeouts`がFalseならtimeoutは再試行しない。`share_timeout_budget`
     では最初の試行開始から`timeout_seconds`を全試行の共通予算とし、各試行へ残り時間を渡す。
@@ -340,6 +312,8 @@ def _run_read_only_gh_command(
             failure = MergeGateError(
                 f"{action_description} failed with GitHub CLI exit code {command_result.returncode}: {diagnostic}"
             )
+            if GRAPHQL_UNAVAILABLE_MARKER in diagnostic.lower():
+                raise GraphQLUnavailableError(str(failure))
             if not _is_transient_github_failure(diagnostic):
                 raise failure
         if attempt == max_attempts:
@@ -435,41 +409,7 @@ def _read_pull_request_snapshot(
     head_sha = response_data.get("headRefOid")
     head_ref = response_data.get("headRefName")
     is_draft = response_data.get("isDraft")
-    if (
-        not isinstance(state, str)
-        or not isinstance(mergeability, str)
-        or not isinstance(head_sha, str)
-    ):
-        raise MergeGateError(
-            "Pull request state lookup omitted state, mergeability, or head commit."
-        )
-    if not isinstance(head_ref, str) or not head_ref.strip():
-        raise MergeGateError(
-            "Pull request state lookup omitted the head branch; PR merge was stopped."
-        )
-    if state != "OPEN":
-        raise MergeGateError(
-            f"Pull request state is {state!r}, not OPEN; PR merge was stopped."
-        )
-    if not isinstance(is_draft, bool):
-        raise MergeGateError(
-            "Pull request state lookup omitted the draft status; PR merge was stopped."
-        )
-    if is_draft:
-        raise MergeGateError(
-            "Pull request is a draft; mark it ready for review on GitHub before running the merge gate "
-            "(this tool does not change draft status). PR merge was stopped."
-        )
-    if mergeability != "MERGEABLE":
-        raise MergeGateError(
-            f"Pull request mergeability is {mergeability!r}, not MERGEABLE; PR merge was stopped."
-        )
-    if PR_HEAD_SHA_PATTERN.fullmatch(head_sha) is None:
-        raise MergeGateError(
-            "Pull request head commit is missing or invalid; PR merge was stopped."
-        )
-
-    return PullRequestSnapshot(state, mergeability, head_sha, head_ref, is_draft)
+    return _validate_snapshot(state, mergeability, head_sha, head_ref, is_draft)
 
 
 # {
@@ -539,195 +479,7 @@ def _read_status_checks(pull_request: PullRequestReference) -> list[dict[str, ob
     response_data = _decode_json_output(
         command_result, "Pull request status check lookup"
     )
-    if not isinstance(response_data, list):
-        raise MergeGateError(
-            "Pull request status check lookup returned an unexpected JSON shape."
-        )
-    if not response_data:
-        raise MergeGateError(
-            "GitHub reported no status checks; PR merge was stopped because CI is unverified."
-        )
-
-    invalid_checks: list[str] = []
-    advisory_skipped: list[str] = []
-    validated_checks: list[dict[str, object]] = []
-    for check in response_data:
-        if not isinstance(check, dict):
-            raise MergeGateError(
-                "Pull request status check lookup returned an invalid check entry."
-            )
-        check_name = check.get("name")
-        check_state = check.get("state")
-        check_bucket = check.get("bucket")
-        if (
-            not isinstance(check_name, str)
-            or not isinstance(check_state, str)
-            or not isinstance(check_bucket, str)
-        ):
-            raise MergeGateError(
-                "Pull request status check entry omitted its name, state, or bucket."
-            )
-        validated_checks.append(check)
-        if check_bucket == "pass":
-            continue
-        # An Actions job could reuse an advisory name; only app checks that report an empty
-        # workflow qualify. A missing or non-string workflow field is not trusted.
-        if (
-            check_name in ADVISORY_REVIEW_CHECK_NAMES
-            and check_bucket == "skipping"
-            and check.get("workflow") == ""
-        ):
-            advisory_skipped.append(f"{check_name}: {check_bucket} ({check_state})")
-            continue
-        invalid_checks.append(f"{check_name}: {check_bucket} ({check_state})")
-
-    if invalid_checks:
-        details = "; ".join(invalid_checks)
-        raise MergeGateError(
-            "Every status check must pass; pending, failed, cancelled, skipped, and unknown checks "
-            f"block merge. Current non-passing checks: {details}"
-        )
-
-    if advisory_skipped:
-        print(
-            "[INFO] Optional AI review checks did not run (for example, free quota exhausted): "
-            + "; ".join(advisory_skipped),
-            flush=True,
-        )
-        passed_count = len(validated_checks) - len(advisory_skipped)
-        if passed_count == 0:
-            raise MergeGateError(
-                "Only optional AI review checks were reported; CI is unverified and merge was stopped."
-            )
-        print(
-            f"[OK] All {passed_count} other reported status checks passed.", flush=True
-        )
-        return validated_checks
-    print(
-        f"[OK] All {len(validated_checks)} reported status checks passed.", flush=True
-    )
-    return validated_checks
-
-
-# {
-#   責務: [
-#     _decode_review_thread_page: GraphQL応答の1ページを検証し、未解決指摘とpagination状態を取り出す
-#   ],
-#   処理: [
-#     1: repositoryとPRが取得でき、PR stateがOPENであることを確認する,
-#     2: 各threadの解決状態を確認し、未解決threadの位置・投稿者・本文・URLを検証する,
-#     3: 次ページ有無とcursorの型を確認して検証済み情報を返す
-#   ],
-#   引数: [
-#     response_data: gh api graphqlが返した1ページ分のJSON値
-#   ],
-#   戻り値: [
-#     tuple[list[UnresolvedReviewThread], bool, str | None]: 未解決指摘、次ページ有無、次ページcursor
-#   ],
-#   エラー: [
-#     MergeGateError: GraphQLエラー、必須項目欠落、または想定外のJSON形状
-#   ]
-# }
-def _decode_review_thread_page(
-    response_data: object,
-) -> tuple[list[UnresolvedReviewThread], bool, str | None]:
-    if not isinstance(response_data, dict) or response_data.get("errors"):
-        raise MergeGateError(
-            "GitHub review-thread API returned an error; PR merge was stopped."
-        )
-
-    data = response_data.get("data")
-    if not isinstance(data, dict):
-        raise MergeGateError(
-            "GitHub review-thread API omitted response data; PR merge was stopped."
-        )
-    repository_data = data.get("repository")
-    if not isinstance(repository_data, dict):
-        raise MergeGateError(
-            "GitHub review-thread API could not resolve the repository; PR merge was stopped."
-        )
-    pull_request_data = repository_data.get("pullRequest")
-    if not isinstance(pull_request_data, dict):
-        raise MergeGateError(
-            "GitHub review-thread API could not resolve the pull request; PR merge was stopped."
-        )
-    if pull_request_data.get("state") != "OPEN":
-        raise MergeGateError(
-            "GitHub review-thread API did not confirm an open pull request; PR merge was stopped."
-        )
-
-    thread_connection = pull_request_data.get("reviewThreads")
-    if not isinstance(thread_connection, dict):
-        raise MergeGateError(
-            "GitHub review-thread API omitted the thread list; PR merge was stopped."
-        )
-    thread_nodes = thread_connection.get("nodes")
-    page_info = thread_connection.get("pageInfo")
-    if not isinstance(thread_nodes, list) or not isinstance(page_info, dict):
-        raise MergeGateError(
-            "GitHub review-thread API returned an invalid thread page; PR merge was stopped."
-        )
-
-    unresolved_threads: list[UnresolvedReviewThread] = []
-    for thread in thread_nodes:
-        if not isinstance(thread, dict) or not isinstance(
-            thread.get("isResolved"), bool
-        ):
-            raise MergeGateError(
-                "GitHub review-thread API returned an invalid thread status; PR merge was stopped."
-            )
-        if thread["isResolved"]:
-            continue
-
-        path = thread.get("path")
-        line = thread.get("line")
-        if line is None:
-            line = thread.get("originalLine")
-        if not isinstance(path, str) or (
-            line is not None and not isinstance(line, int)
-        ):
-            raise MergeGateError(
-                "GitHub returned an unresolved thread without a valid location."
-            )
-
-        comments = thread.get("comments")
-        comment_nodes = comments.get("nodes") if isinstance(comments, dict) else None
-        if (
-            not isinstance(comment_nodes, list)
-            or not comment_nodes
-            or not isinstance(comment_nodes[0], dict)
-        ):
-            raise MergeGateError(
-                "GitHub returned an unresolved thread without its review comment content."
-            )
-        first_comment = comment_nodes[0]
-        body = first_comment.get("body")
-        comment_url = first_comment.get("url")
-        author_data = first_comment.get("author")
-        author = author_data.get("login") if isinstance(author_data, dict) else None
-        if (
-            not isinstance(body, str)
-            or not isinstance(comment_url, str)
-            or not isinstance(author, str)
-        ):
-            raise MergeGateError(
-                "GitHub returned an unresolved review comment with incomplete details."
-            )
-        unresolved_threads.append(
-            UnresolvedReviewThread(path, line, author, body, comment_url)
-        )
-
-    has_next_page = page_info.get("hasNextPage")
-    end_cursor = page_info.get("endCursor")
-    if not isinstance(has_next_page, bool):
-        raise MergeGateError(
-            "GitHub review-thread API omitted pagination status; PR merge was stopped."
-        )
-    if end_cursor is not None and not isinstance(end_cursor, str):
-        raise MergeGateError(
-            "GitHub review-thread API returned an invalid pagination cursor; PR merge was stopped."
-        )
-    return unresolved_threads, has_next_page, end_cursor
+    return _evaluate_status_checks(response_data)
 
 
 # {
@@ -874,11 +626,110 @@ def _require_workflow_runs(
 
 
 # {
+#   "責務": {"_open_rest_gate": "対象PRのREST読取を、再試行付きのgh apiへ接続する"},
+#   "処理": ["対象PRのREST読取を、再試行付きのgh apiへ接続する"],
+#   "引数": {"入力": "pull_request: 対象PR"},
+#   "戻り値": {"結果": "RestPullRequest: GET専用の読取器"}
+# }
+def _open_rest_gate(pull_request: PullRequestReference) -> RestPullRequest:
+    # {
+    #   責務: [read_json: endpointをGETしてJSONを返す],
+    #   引数: [endpoint: API path],
+    #   戻り値: [object: JSON値]
+    # }
+    def read_json(endpoint: str) -> object:
+        result = _run_read_only_gh_command(
+            ["api", "--method", "GET", endpoint],
+            API_COMMAND_TIMEOUT_SECONDS,
+            "REST merge gate lookup",
+        )
+        return _decode_json_output(result, "REST merge gate lookup")
+
+    return RestPullRequest(
+        pull_request.owner, pull_request.repository, pull_request.number, read_json
+    )
+
+
+# {
+#   "責務": {"_read_rest_snapshot": "RESTのPR状態にgh pr viewと同じ条件を適用する"},
+#   "処理": ["1: 共通条件を確認する, 2: mergeable_stateがgh pr mergeで通常mergeできる値でなければ停止する"],
+#   "引数": {"入力": "rest_gate: REST読取器"},
+#   "戻り値": {"結果": "tuple[PullRequestSnapshot, str]: 検証済み状態とbase branch名"}
+# }
+def _read_rest_snapshot(
+    rest_gate: RestPullRequest,
+) -> tuple[PullRequestSnapshot, str]:
+    try:
+        data = rest_gate.read_snapshot()
+    except RestGateError as error:
+        raise MergeGateError(str(error)) from error
+    snapshot = _validate_snapshot(
+        data["state"],
+        data["mergeable"],
+        data["head_sha"],
+        data["head_ref"],
+        data["is_draft"],
+    )
+    if data["mergeable_state"] not in MERGEABLE_STATES:
+        raise MergeGateError(
+            f"Pull request merge state is {data['mergeable_state']!r}; PR merge was stopped."
+        )
+    return snapshot, str(data["base_ref"])
+
+
+# {
+#   "責務": {"_wait_for_rest_checks": "gh pr checks --watch --fail-fastと同等にcheck完了を待ち、全件passを確認する"},
+#   "処理": ["1: check一覧を読み、失敗・取消があれば直ちに合否判定で停止する, 2: pendingがあれば制限時間内で間隔を空けて読み直す, 3: pendingが無くなれば共通の合否判定を適用する"],
+#   "引数": {"入力": "rest_gate: REST読取器, head_sha: 固定head, base_ref: base branch名"},
+#   "戻り値": []
+# }
+def _wait_for_rest_checks(
+    rest_gate: RestPullRequest, head_sha: str, base_ref: str
+) -> None:
+    print(
+        "[WAIT] GitHub Actions checks are running; waiting for every check to finish.",
+        flush=True,
+    )
+    deadline = _monotonic() + CHECK_COMMAND_TIMEOUT_SECONDS
+    while True:
+        try:
+            checks = rest_gate.read_checks(head_sha, base_ref)
+        except RestGateError as error:
+            raise MergeGateError(str(error)) from error
+        buckets = {check["bucket"] for check in checks}
+        if "pending" not in buckets or buckets & {"fail", "cancel"}:
+            break
+        if _monotonic() + REST_CHECK_POLL_SECONDS >= deadline:
+            raise MergeGateError(
+                "Status checks did not finish in time; merge was stopped. "
+                f"Inspect: gh api {rest_gate.base_path}/commits/{head_sha}/check-runs"
+            )
+        _sleep(REST_CHECK_POLL_SECONDS)
+    _evaluate_status_checks(checks)
+
+
+# {
+#   "責務": {"_read_rest_unresolved_threads": "RESTの未解決threadを共通の表示型へ変換する"},
+#   "処理": ["RESTの未解決threadを共通の表示型へ変換する"],
+#   "引数": {"入力": "rest_gate: REST読取器"},
+#   "戻り値": {"結果": "list[UnresolvedReviewThread]: 未解決指摘"}
+# }
+def _read_rest_unresolved_threads(
+    rest_gate: RestPullRequest,
+) -> list[UnresolvedReviewThread]:
+    try:
+        threads = rest_gate.read_unresolved_threads()
+    except RestGateError as error:
+        raise MergeGateError(str(error)) from error
+    return [UnresolvedReviewThread(*thread) for thread in threads]
+
+
+# {
 #   責務: [
 #     merge_pull_request_when_safe: PR状態・CI・inline reviewを確認し、安全条件を満たした同一commitだけmergeする
 #   ],
 #   処理: [
-#     1: PR URLを検証し、初期状態とhead commitを記録する,
+#     1: PR URLを検証し、初期状態とhead commitを記録する。GraphQL提供不可の場合だけ全確認とmergeをREST経路へ切り替える,
 #     2: status checkの完了を待ち、すべてpassであることを再確認する,
 #     3: 全inline review threadを取得し、未解決指摘がないことを確認する,
 #     4: 固定headのpush（PR head branchのrunだけ）・PR各eventで必須workflowの最新attemptがすべて成功したことをREST APIで検証する,
@@ -899,16 +750,37 @@ def _require_workflow_runs(
 # }
 def merge_pull_request_when_safe(pull_request_url: str) -> None:
     pull_request = parse_pull_request_reference(pull_request_url)
-    initial_snapshot = _read_pull_request_snapshot(pull_request)
-    _wait_for_status_checks(pull_request)
-    _read_status_checks(pull_request)
-    unresolved_threads = _read_unresolved_review_threads(pull_request)
+    rest_gate: RestPullRequest | None = None
+    base_ref = ""
+    try:
+        initial_snapshot = _read_pull_request_snapshot(pull_request)
+    except GraphQLUnavailableError:
+        print(
+            "[INFO] GitHub GraphQL is unavailable here; running the same checks over REST.",
+            flush=True,
+        )
+        rest_gate = _open_rest_gate(pull_request)
+        initial_snapshot, base_ref = _read_rest_snapshot(rest_gate)
+    if rest_gate is None:
+        _wait_for_status_checks(pull_request)
+        _read_status_checks(pull_request)
+        unresolved_threads = _read_unresolved_review_threads(pull_request)
+    else:
+        _wait_for_rest_checks(rest_gate, initial_snapshot.head_sha, base_ref)
+        unresolved_threads = _read_rest_unresolved_threads(rest_gate)
     _stop_for_unresolved_review_threads(unresolved_threads)
     _require_workflow_runs(
         pull_request, initial_snapshot.head_sha, initial_snapshot.head_ref
     )
 
-    current_snapshot = _read_pull_request_snapshot(pull_request)
+    if rest_gate is None:
+        current_snapshot = _read_pull_request_snapshot(pull_request)
+    else:
+        current_snapshot, current_base_ref = _read_rest_snapshot(rest_gate)
+        if current_base_ref != base_ref:
+            raise MergeGateError(
+                "Pull request base branch changed during the checks; PR merge was stopped."
+            )
     if current_snapshot.head_sha != initial_snapshot.head_sha:
         raise MergeGateError(
             "Pull request head changed while CI or review status was being checked; "
@@ -922,17 +794,27 @@ def merge_pull_request_when_safe(pull_request_url: str) -> None:
     merge_diagnostic = None
     github_rejected_merge = False
     try:
-        merge_result = _run_gh(
-            [
+        if rest_gate is None:
+            merge_arguments = [
                 "pr",
                 "merge",
                 pull_request.url,
                 "--merge",
                 "--match-head-commit",
                 current_snapshot.head_sha,
-            ],
-            API_COMMAND_TIMEOUT_SECONDS,
-        )
+            ]
+        else:
+            merge_arguments = [
+                "api",
+                "--method",
+                "PUT",
+                f"{rest_gate.base_path}/pulls/{pull_request.number}/merge",
+                "-f",
+                "merge_method=merge",
+                "-f",
+                f"sha={current_snapshot.head_sha}",
+            ]
+        merge_result = _run_gh(merge_arguments, API_COMMAND_TIMEOUT_SECONDS)
         if merge_result.returncode != 0:
             merge_diagnostic = _command_details(merge_result)
             # A network failure may hide a request GitHub already accepted, so only a non-transient error
@@ -950,6 +832,11 @@ def merge_pull_request_when_safe(pull_request_url: str) -> None:
     try:
         merge_sha = _confirm_remote_merge(pull_request, current_snapshot.head_sha)
     except MergeGateError as error:
+        inspect_command = (
+            f"gh pr view {pull_request.url} --json state,headRefOid,mergeCommit"
+            if rest_gate is None
+            else f"gh api {rest_gate.base_path}/pulls/{pull_request.number}"
+        )
         # gh pr mergeが本文付きで非0終了したのはGitHubの同期的な拒否。timeout・起動失敗・0終了では
         # 遅延反映を排除できないため、open/未mergeでも結果不明として扱い、mergeは再実行しない。
         if isinstance(error, MergeNotPerformedError) and github_rejected_merge:
@@ -961,7 +848,7 @@ def merge_pull_request_when_safe(pull_request_url: str) -> None:
         raise MergeGateError(
             f"{unconfirmed_prefix}Remote merge outcome is unconfirmed for {pull_request.url}; "
             "do not repeat the merge blindly. "
-            f"Inspect: gh pr view {pull_request.url} --json state,headRefOid,mergeCommit. "
+            f"Inspect: {inspect_command}. "
             f"Confirmation: {error}; merge command: {merge_diagnostic or 'exit code 0'}"
         ) from error
     if merge_diagnostic is not None:

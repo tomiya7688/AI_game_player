@@ -1,3 +1,8 @@
+## 2027-01-01 クラウドでもmerge前の確認を実行できるようにする（Issue #1230）
+
+- GraphQLが使えない場合に限り、`tools/finish_pr_merge.py`が同じ確認をREST（`tools/pr_rest_gate.py`）で行い、head SHAを指定してマージします。手元の`gh`の経路は変わりません。
+- 取得できない情報、打ち切られた一覧、必須checkの未報告は停止します。クラウドからの実際のmergeは未確認です。
+
 ## 2027-01-01 SPDのクリック位置を画面から探し、固定の座標表を退避にする（Issue #981の段階2）
 
 - `SpdScreenInputAdapter`に照合部品（`finder`）を渡すと、操作名の対象を今の画面から探して中心を押します。見つからない場合は入力を送らず`TARGET_NOT_FOUND`を返します。

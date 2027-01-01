@@ -21,7 +21,7 @@
    - Luna は `codex exec -m gpt-6-luna -c model_reasoning_effort="low" -s read-only` で実行する。
    - レビュー担当には `git add` など index や作業ツリーを変える操作をさせない。
    - 実行できない場合は「未実施: 理由」を PR 本文の「Local light review」欄に記録して進める。
-7. PR 作成は `gh pr create`、マージ待機は `tools/finish_pr_merge.py` を使う（`finish_pr.bat` は待機できないため使わない）。
+7. PR 作成は `gh pr create`、マージ待機は `tools/finish_pr_merge.py` を使う（`finish_pr.bat` は待機できないため使わない）。クラウドではGraphQLを拒否されるため、同ツールが自動でREST経路に切り替える。
    - CodeRabbit へのレビュー依頼（`@coderabbitai review`）は無料枠の範囲で行い、Copilot への依頼は停止方針に従う。
    - 必須 CI 全成功・未解決スレッド 0・自己レビュー未解決 0 の場合のみマージする。
 8. 定型判断（Issue 起票、他 PR の指摘/CI 修正など）は `AGENTS.md` の項目 7 に従い、確認せず実行して事後報告する。
