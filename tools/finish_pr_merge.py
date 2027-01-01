@@ -651,13 +651,13 @@ def _open_rest_gate(pull_request: PullRequestReference) -> RestPullRequest:
 
 
 # {
-#   "責務": {"_read_rest_snapshot": "RESTのPR状態にgh pr viewと同じ条件を適用する"},
-#   "処理": ["1: 共通条件を確認する, 2: mergeable_stateがgh pr mergeで通常mergeできる値でなければ停止する"],
-#   "引数": {"入力": "rest_gate: REST読取器"},
-#   "戻り値": {"結果": "tuple[PullRequestSnapshot, str]: 検証済み状態とbase branch名"}
+#   "責務": {"_read_rest_snapshot": "RESTのPR応答を共通のsnapshotへ変換し、mergeできない状態なら停止する"},
+#   "処理": ["1: PR応答を読んで共通の条件を検査する, 2: mergeable_stateがMERGEABLE_STATES外なら停止する。allow_blockedの時だけ必須check待ちを表すblockedを許す"],
+#   "引数": {"入力": "rest_gate: REST読取器, allow_blocked: check完了前の初回読取だけTrue"},
+#   "戻り値": {"結果": "tuple[PullRequestSnapshot, str]: snapshotとbase branch名"}
 # }
 def _read_rest_snapshot(
-    rest_gate: RestPullRequest,
+    rest_gate: RestPullRequest, allow_blocked: bool = False
 ) -> tuple[PullRequestSnapshot, str]:
     try:
         data = rest_gate.read_snapshot()
@@ -670,7 +670,9 @@ def _read_rest_snapshot(
         data["head_ref"],
         data["is_draft"],
     )
-    if data["mergeable_state"] not in MERGEABLE_STATES:
+    # 必須checkの実行中はblockedになるため、初回だけ通してcheck完了を待つ。
+    allowed_states = MERGEABLE_STATES | ({"blocked"} if allow_blocked else set())
+    if data["mergeable_state"] not in allowed_states:
         raise MergeGateError(
             f"Pull request merge state is {data['mergeable_state']!r}; PR merge was stopped."
         )
@@ -760,7 +762,7 @@ def merge_pull_request_when_safe(pull_request_url: str) -> None:
             flush=True,
         )
         rest_gate = _open_rest_gate(pull_request)
-        initial_snapshot, base_ref = _read_rest_snapshot(rest_gate)
+        initial_snapshot, base_ref = _read_rest_snapshot(rest_gate, allow_blocked=True)
     if rest_gate is None:
         _wait_for_status_checks(pull_request)
         _read_status_checks(pull_request)

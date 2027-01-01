@@ -288678,7 +288678,7 @@
       "module": "tests.test_finish_pr_merge_rest",
       "path": "tests/test_finish_pr_merge_rest.py",
       "source_location": {
-        "end_line": 300,
+        "end_line": 325,
         "start_line": 1
       },
       "symbols": [
@@ -288815,7 +288815,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 296,
+            "end_line": 321,
             "start_line": 130
           }
         },
@@ -289143,8 +289143,77 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 292,
+            "end_line": 294,
             "start_line": 280
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_blocked_with_pending_check_merges_after_checks_pass",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_blocked_with_pending_check_merges_after_checks_pass",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 313,
+            "start_line": 296
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "finish_checks",
+          "parameters": [
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seconds"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_blocked_with_pending_check_merges_after_checks_pass.finish_checks",
+          "return_annotation": "None",
+          "signature": "(seconds: float) -> None",
+          "source_location": {
+            "column": 8,
+            "end_line": 308,
+            "start_line": 306
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_still_blocked_before_merge_stops",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "FinishPullRequestRestTests.test_still_blocked_before_merge_stops",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 317,
+            "start_line": 315
           }
         },
         {
@@ -289166,8 +289235,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 296,
-            "start_line": 294
+            "end_line": 321,
+            "start_line": 319
           }
         }
       ]
@@ -488317,7 +488386,7 @@
       "module": "tools.finish_pr_merge",
       "path": "tools/finish_pr_merge.py",
       "source_location": {
-        "end_line": 945,
+        "end_line": 947,
         "start_line": 1
       },
       "symbols": [
@@ -488814,14 +488883,20 @@
               "has_default": false,
               "kind": "positional_or_keyword",
               "name": "rest_gate"
+            },
+            {
+              "annotation": "bool",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "allow_blocked"
             }
           ],
           "qualified_name": "_read_rest_snapshot",
           "return_annotation": "tuple[PullRequestSnapshot, str]",
-          "signature": "(rest_gate: RestPullRequest) -> tuple[PullRequestSnapshot, str]",
+          "signature": "(rest_gate: RestPullRequest, allow_blocked: bool = …) -> tuple[PullRequestSnapshot, str]",
           "source_location": {
             "column": 0,
-            "end_line": 677,
+            "end_line": 679,
             "start_line": 659
           }
         },
@@ -488856,8 +488931,8 @@
           "signature": "(rest_gate: RestPullRequest, head_sha: str, base_ref: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 708,
-            "start_line": 686
+            "end_line": 710,
+            "start_line": 688
           }
         },
         {
@@ -488879,8 +488954,8 @@
           "signature": "(rest_gate: RestPullRequest) -> list[UnresolvedReviewThread]",
           "source_location": {
             "column": 0,
-            "end_line": 724,
-            "start_line": 717
+            "end_line": 726,
+            "start_line": 719
           }
         },
         {
@@ -488902,8 +488977,8 @@
           "signature": "(pull_request_url: str) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 860,
-            "start_line": 751
+            "end_line": 862,
+            "start_line": 753
           }
         },
         {
@@ -488931,8 +489006,8 @@
           "signature": "(pull_request: PullRequestReference, expected_head: str) -> str",
           "source_location": {
             "column": 0,
-            "end_line": 904,
-            "start_line": 863
+            "end_line": 906,
+            "start_line": 865
           }
         },
         {
@@ -488954,8 +489029,8 @@
           "signature": "(arguments: list[str] | None = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 941,
-            "start_line": 923
+            "end_line": 943,
+            "start_line": 925
           }
         }
       ]

@@ -282,7 +282,9 @@ class FinishPullRequestRestTests(unittest.TestCase):
             "draft": {"draft": True},
             "UNKNOWN": {"mergeable": None},
             "CONFLICTING": {"mergeable": False},
-            "blocked": {"mergeable_state": "blocked"},
+            "behind": {"mergeable_state": "behind"},
+            "dirty": {"mergeable_state": "dirty"},
+            "'unknown'": {"mergeable_state": "unknown"},
             "CLOSED": {"state": "closed"},
         }
         original = dict(self.gh.pull)
@@ -290,6 +292,29 @@ class FinishPullRequestRestTests(unittest.TestCase):
             with self.subTest(expected):
                 self.gh.pull = {**original, **overrides}
                 self.assert_stopped(expected)
+
+    def test_blocked_with_pending_check_merges_after_checks_pass(self) -> None:
+        self.gh.pull["mergeable_state"] = "blocked"
+        self.gh.runs = [self.gh.run(1, "unit", status="in_progress", conclusion=None)]
+
+        # {
+        #   "責務": {"finish_checks": "待機中にcheckを成功させ、PRをcleanにする"},
+        #   "処理": ["待機中にcheckを成功させ、PRをcleanにする"],
+        #   "引数": {"入力": "seconds: 未使用"},
+        #   "戻り値": []
+        # }
+        def finish_checks(seconds: float) -> None:
+            self.gh.runs = [self.gh.run(1, "unit")]
+            self.gh.pull["mergeable_state"] = "clean"
+
+        with patch("tools.finish_pr_merge._sleep", finish_checks):
+            code, output = self.invoke()
+        self.assertEqual(0, code, output)
+        self.assertEqual(1, len(self.gh.merges))
+
+    def test_still_blocked_before_merge_stops(self) -> None:
+        self.gh.pull["mergeable_state"] = "blocked"
+        self.assert_stopped("merge state is 'blocked'")
 
     def test_changed_head_stops(self) -> None:
         self.gh.next_head = "c" * 40
