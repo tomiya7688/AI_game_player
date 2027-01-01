@@ -50,9 +50,9 @@ def run_command(command: Sequence[str], env: Mapping[str, str], timeout_s: float
 
 
 # {
-#   責務: [SpdSentInput: 送った入力1件の記録。どの動きの設定で操作したかを後で報告できるようにする]
-#   フィールド: [kind: "click"または"key", target: クリックは"x,y"・キーはキー名, motion: 使った動きの設定（無しはNone）, completed: 最後まで送れたか]
-#   副作用: [なし（不変）]
+#   "責務": "SpdSentInput: 送った入力1件の記録。どの動きの設定で操作したかを後で報告できるようにする",
+#   "フィールド": {"kind": "「click」または「key」", "target": "クリックは「x,y」、キーはキー名", "motion": "使った動きの設定（無しはNone）", "completed": "最後まで送れたか"},
+#   "副作用": "なし（不変）"
 # }
 @dataclass(frozen=True)
 class SpdSentInput:
@@ -138,10 +138,11 @@ class X11Driver:
             self._hold_key(key, self._motion.key_hold_s)
 
     # {
-    #   責務: [press_key_repeated: 同じキーを、設定の間隔を空けて連打する]
-    #   処理: [press_keyをtimes回呼び、間にrepeat_interval_sだけ待つ（最後の後は待たない）。失敗したら残りは送らない]
-    #   引数: [key: xdotoolのキー名, times: 回数（1からMAX_KEY_REPEATSまでのint）] 戻り値: [なし]
-    #   エラー: [ValueError: 動きの設定が無い、または回数が範囲外（何も送らない）, SpdAdapterFailure: 送信の失敗]
+    #   "責務": "press_key_repeated: 同じキーを、設定の間隔を空けて連打する",
+    #   "処理": ["press_keyをtimes回呼ぶ", "間にrepeat_interval_sだけ待つ（最後の後は待たない）", "失敗したら残りは送らない"],
+    #   "引数": {"key": "xdotoolのキー名", "times": "回数（1からMAX_KEY_REPEATSまでのint）"},
+    #   "戻り値": "なし",
+    #   "エラー": {"ValueError": "動きの設定が無い、または回数が範囲外（何も送らない）", "SpdAdapterFailure": "送信の失敗"}
     # }
     def press_key_repeated(self, key: str, times: int) -> None:
         if self._motion is None:
@@ -154,9 +155,11 @@ class X11Driver:
             self.press_key(key)
 
     # {
-    #   責務: [_recording: 囲んだ送信の成否を1件記録する]
-    #   引数: [kind: "click"または"key", target: 対象の文字列] 戻り値: [コンテキストマネージャ]
-    #   副作用: [_sentに追記する。例外（中断を含む）はcompleted=Falseで記録し、そのまま送出する]
+    #   "責務": "_recording: 囲んだ送信の成否を1件記録する",
+    #   "処理": ["yieldで囲んだ送信を実行する", "正常に終わればcompletedをTrueにする", "finallyで1件追記し、例外はそのまま送出する"],
+    #   "引数": {"kind": "「click」または「key」", "target": "対象の文字列"},
+    #   "戻り値": "コンテキストマネージャ",
+    #   "副作用": "_sentに追記する。例外（中断を含む）はcompleted=Falseで記録し、そのまま送出する"
     # }
     @contextmanager
     def _recording(self, kind: str, target: str) -> Iterator[None]:
@@ -168,9 +171,11 @@ class X11Driver:
             self._sent.append(SpdSentInput(kind, target, self._motion, completed))
 
     # {
-    #   責務: [_move_along_path: 現在位置から目標まで、揺らぎのある経路を少しずつ移動する]
-    #   処理: [目標はclickで非負と確認済み。途中の点は揺らぎで負になり得るので、丸めて0未満は0にし（負の値はxdotoolがオプションと解釈する）、直前と同じ画素は飛ばす。各移動の前に、移動距離/速さだけ待つ]
-    #   引数: [x, y: 目標の画面座標, motion: 動きの設定] 戻り値: [なし] エラー: [SpdAdapterFailure]
+    #   "責務": "_move_along_path: 現在位置から目標まで、揺らぎのある経路を少しずつ移動する",
+    #   "処理": ["目標はclickで非負と確認済み", "途中の点は揺らぎで負になり得るので、丸めて0未満は0にする（負の値はxdotoolがオプションと解釈する）", "直前と同じ画素は飛ばす", "各移動の前に、移動距離/速さだけ待つ"],
+    #   "引数": {"x": "目標の画面x座標", "y": "目標の画面y座標", "motion": "動きの設定"},
+    #   "戻り値": "なし",
+    #   "エラー": "SpdAdapterFailure"
     # }
     def _move_along_path(self, x: int, y: int, motion: MotionSettings) -> None:
         previous = self._pointer_position()
@@ -184,8 +189,11 @@ class X11Driver:
             previous = pixel
 
     # {
-    #   責務: [_pointer_position: マウスの現在位置を読む] 引数: [なし] 戻り値: [(x, y)]
-    #   エラー: [SpdAdapterFailure(INPUT_FAILED): 取得の失敗、または出力にX=とY=の整数が無い]
+    #   "責務": "_pointer_position: マウスの現在位置を読む",
+    #   "処理": ["getmouselocation --shellの出力を得る", "行頭のX=とY=の整数を探す", "どちらか無ければ失敗にする"],
+    #   "引数": "なし",
+    #   "戻り値": "(x, y)の整数タプル",
+    #   "エラー": {"SpdAdapterFailure(INPUT_FAILED)": "取得の失敗、または出力にX=とY=の整数が無い"}
     # }
     def _pointer_position(self) -> tuple[int, int]:
         output = self._input(("xdotool", "getmouselocation", "--shell")).decode("utf-8", "replace")
@@ -196,10 +204,11 @@ class X11Driver:
         return int(found_x[1]), int(found_y[1])
 
     # {
-    #   責務: [_hold_key: キーを押し、指定時間の後に離す]
-    #   処理: [押下や待ちが失敗・中断した時も解放を一度試み、その解放の失敗は捨てて元の例外を送出する]
-    #   引数: [key: xdotoolのキー名, hold_s: 押下時間] 戻り値: [なし]
-    #   エラー: [SpdAdapterFailure: 押下または解放の失敗]
+    #   "責務": "_hold_key: キーを押し、指定時間の後に離す",
+    #   "処理": ["押下や待ちが失敗・中断した時も解放を一度試み、その解放の失敗は捨てて元の例外を送出する"],
+    #   "引数": {"key": "xdotoolのキー名", "hold_s": "押下時間"},
+    #   "戻り値": "なし",
+    #   "エラー": {"SpdAdapterFailure": "押下または解放の失敗"}
     # }
     def _hold_key(self, key: str, hold_s: float) -> None:
         release = ("xdotool", "keyup", "--", key)
@@ -213,9 +222,11 @@ class X11Driver:
         self._input(release)
 
     # {
-    #   責務: [_input: 入力用のコマンドを実行し、失敗を入力の失敗に変換する]
-    #   引数: [command: コマンド] 戻り値: [標準出力のbytes]
-    #   エラー: [SpdAdapterFailure(TOOL_MISSING または INPUT_FAILED)]
+    #   "責務": "_input: 入力用のコマンドを実行し、失敗を入力の失敗に変換する",
+    #   "処理": ["runnerでコマンドを実行する", "TOOL_MISSINGはそのまま送出する", "それ以外の失敗はINPUT_FAILEDに変換する"],
+    #   "引数": {"command": "コマンド"},
+    #   "戻り値": "標準出力のbytes",
+    #   "エラー": {"SpdAdapterFailure": "TOOL_MISSINGまたはINPUT_FAILED"}
     # }
     def _input(self, command: Sequence[str]) -> bytes:
         try:

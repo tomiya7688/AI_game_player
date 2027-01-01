@@ -20,8 +20,8 @@ UP = ("xdotool", "keyup", "--", "a")
 
 
 # {
-#   責務: [_Fake: 実行したコマンドと待ちを順に記録する、runnerとsleeperの偽物]
-#   フィールド: [events: コマンドのtupleと("sleep", 秒)の列, location: getmouselocationの出力, fail: コマンドを受けて送出する例外か、Noneを返す関数, interrupt_sleep: 待ちで送出する例外]
+#   "責務": "_Fake: 実行したコマンドと待ちを順に記録する、runnerとsleeperの偽物",
+#   "フィールド": {"events": "コマンドのtupleと「sleep」と秒の組の列", "location": "getmouselocationの出力", "fail": "コマンドを受けて送出する例外か、Noneを返す関数", "interrupt_sleep": "待ちで送出する例外"}
 # }
 class _Fake:
     # {
@@ -34,7 +34,11 @@ class _Fake:
         self.interrupt_sleep = interrupt_sleep
 
     # {
-    #   責務: [run: コマンドを記録する] 引数: [command, env, timeout_s] 戻り値: [現在位置の出力か空] エラー: [failが返す例外]
+    #   "責務": "run: コマンドを記録する",
+    #   "処理": ["コマンドをeventsに追記する", "failがあれば、それが返す例外を送出する", "getmouselocationなら現在位置の出力を返し、それ以外は空を返す"],
+    #   "引数": {"command": "コマンド", "env": "環境変数（使わない）", "timeout_s": "上限秒（使わない）"},
+    #   "戻り値": "現在位置の出力か空のbytes",
+    #   "エラー": "failが返す例外"
     # }
     def run(self, command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes:
         self.events.append(tuple(command))
@@ -44,7 +48,11 @@ class _Fake:
         return self.location if tuple(command) == LOCATE else b""
 
     # {
-    #   責務: [sleep: 待ち時間を記録する] 引数: [seconds: 秒] 戻り値: [なし] エラー: [interrupt_sleep]
+    #   "責務": "sleep: 待ち時間を記録する",
+    #   "処理": ["「sleep」と秒の組をeventsに追記する", "interrupt_sleepがあれば送出する"],
+    #   "引数": {"seconds": "秒"},
+    #   "戻り値": "なし",
+    #   "エラー": "interrupt_sleep"
     # }
     def sleep(self, seconds: float) -> None:
         self.events.append(("sleep", seconds))
@@ -60,18 +68,40 @@ class _Fake:
         return [event[1] for event in self.events if event[0] == "sleep"]
 
 
+# {
+#   "責務": "_driver: 偽物を差し込んだX11Driverを作る",
+#   "処理": ["表示先を:90にする", "偽のrunnerとsleeperを渡す", "乱数は種1で固定する"],
+#   "引数": {"fake": "偽物", "motion": "動きの設定（既定はMOTION）"},
+#   "戻り値": "X11Driver"
+# }
 def _driver(fake: _Fake, motion: MotionSettings | None = MOTION) -> X11Driver:
     return X11Driver(":90", fake.run, motion=motion, sleeper=fake.sleep, rng=random.Random(1))
 
 
+# {
+#   "責務": "_boom: CAPTURE_FAILEDの再試行可能な失敗を作る",
+#   "処理": ["retryable=TrueのSpdAdapterFailureを作る"],
+#   "引数": "なし",
+#   "戻り値": "SpdAdapterFailure"
+# }
 def _boom() -> SpdAdapterFailure:
     return SpdAdapterFailure(SpdAdapterFailureKind.CAPTURE_FAILED, "boom", retryable=True)
 
 
+# {
+#   "責務": "_move: xdotoolのmousemoveコマンドの期待値を作る",
+#   "処理": ["座標を文字列にして並べる"],
+#   "引数": {"x": "x座標", "y": "y座標"},
+#   "戻り値": "mousemoveコマンドのtuple"
+# }
 def _move(x: int, y: int) -> tuple:
     return ("xdotool", "mousemove", str(x), str(y))
 
 
+# {
+#   "責務": "ClickMotionTest: クリックの経路移動、待ち、送信記録の試験",
+#   "フィールド": "なし（unittest.TestCaseの試験メソッドのみ）"
+# }
 class ClickMotionTest(unittest.TestCase):
     def test_moves_along_path_then_clicks_with_waits(self) -> None:
         fake = _Fake()
@@ -141,6 +171,10 @@ class ClickMotionTest(unittest.TestCase):
         self.assertFalse(driver.sent_inputs[0].completed)
 
 
+# {
+#   "責務": "KeyMotionTest: キー押下の保持、解放、連打の試験",
+#   "フィールド": "なし（unittest.TestCaseの試験メソッドのみ）"
+# }
 class KeyMotionTest(unittest.TestCase):
     def test_holds_key_for_configured_time(self) -> None:
         fake = _Fake()
@@ -202,6 +236,10 @@ class KeyMotionTest(unittest.TestCase):
         self.assertEqual(fake.events, [])
 
 
+# {
+#   "責務": "SentInputRecordTest: 送信記録（動きなしの記録と件数の上限）の試験",
+#   "フィールド": "なし（unittest.TestCaseの試験メソッドのみ）"
+# }
 class SentInputRecordTest(unittest.TestCase):
     def test_records_without_motion_and_keeps_commands(self) -> None:
         fake = _Fake()

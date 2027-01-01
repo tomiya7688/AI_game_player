@@ -181778,7 +181778,7 @@
       "module": "ai_game_player.spd_x11_driver",
       "path": "src/ai_game_player/spd_x11_driver.py",
       "source_location": {
-        "end_line": 226,
+        "end_line": 237,
         "start_line": 1
       },
       "symbols": [
@@ -181855,7 +181855,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 226,
+            "end_line": 237,
             "start_line": 69
           }
         },
@@ -182078,8 +182078,8 @@
           "signature": "(self, key: str, times: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 154,
-            "start_line": 146
+            "end_line": 155,
+            "start_line": 147
           }
         },
         {
@@ -182115,8 +182115,8 @@
           "signature": "(self, kind: str, target: str) -> Iterator[None]",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 162
+            "end_line": 171,
+            "start_line": 165
           }
         },
         {
@@ -182156,8 +182156,8 @@
           "signature": "(self, x: int, y: int, motion: MotionSettings) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 175
+            "end_line": 189,
+            "start_line": 180
           }
         },
         {
@@ -182179,8 +182179,8 @@
           "signature": "(self) -> tuple[int, int]",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 190
+            "end_line": 204,
+            "start_line": 198
           }
         },
         {
@@ -182214,8 +182214,8 @@
           "signature": "(self, key: str, hold_s: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 213,
-            "start_line": 204
+            "end_line": 222,
+            "start_line": 213
           }
         },
         {
@@ -182243,8 +182243,8 @@
           "signature": "(self, command: Sequence[str]) -> bytes",
           "source_location": {
             "column": 4,
-            "end_line": 226,
-            "start_line": 220
+            "end_line": 237,
+            "start_line": 231
           }
         }
       ]
@@ -440640,7 +440640,7 @@
       "module": "tests.test_spd_x11_motion",
       "path": "tests/test_spd_x11_motion.py",
       "source_location": {
-        "end_line": 226,
+        "end_line": 264,
         "start_line": 1
       },
       "symbols": [
@@ -440660,7 +440660,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 60,
+            "end_line": 68,
             "start_line": 26
           }
         },
@@ -440742,8 +440742,8 @@
           "signature": "(self, command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes",
           "source_location": {
             "column": 4,
-            "end_line": 44,
-            "start_line": 39
+            "end_line": 48,
+            "start_line": 43
           }
         },
         {
@@ -440771,8 +440771,8 @@
           "signature": "(self, seconds: float) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 52,
-            "start_line": 49
+            "end_line": 60,
+            "start_line": 57
           }
         },
         {
@@ -440796,8 +440796,8 @@
           "signature": "(self) -> list[tuple]",
           "source_location": {
             "column": 4,
-            "end_line": 56,
-            "start_line": 55
+            "end_line": 64,
+            "start_line": 63
           }
         },
         {
@@ -440821,8 +440821,8 @@
           "signature": "(self) -> list[float]",
           "source_location": {
             "column": 4,
-            "end_line": 60,
-            "start_line": 59
+            "end_line": 68,
+            "start_line": 67
           }
         },
         {
@@ -440850,8 +440850,8 @@
           "signature": "(fake: _Fake, motion: MotionSettings | None = …) -> X11Driver",
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 63
+            "end_line": 78,
+            "start_line": 77
           }
         },
         {
@@ -440866,8 +440866,8 @@
           "signature": "() -> SpdAdapterFailure",
           "source_location": {
             "column": 0,
-            "end_line": 68,
-            "start_line": 67
+            "end_line": 88,
+            "start_line": 87
           }
         },
         {
@@ -440895,8 +440895,8 @@
           "signature": "(x: int, y: int) -> tuple",
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 71
+            "end_line": 98,
+            "start_line": 97
           }
         },
         {
@@ -440917,8 +440917,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 141,
-            "start_line": 75
+            "end_line": 171,
+            "start_line": 105
           }
         },
         {
@@ -440940,8 +440940,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 76
+            "end_line": 113,
+            "start_line": 106
           }
         },
         {
@@ -440963,8 +440963,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 93,
-            "start_line": 85
+            "end_line": 123,
+            "start_line": 115
           }
         },
         {
@@ -440986,8 +440986,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 98,
-            "start_line": 95
+            "end_line": 128,
+            "start_line": 125
           }
         },
         {
@@ -441009,8 +441009,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 111,
-            "start_line": 104
+            "end_line": 141,
+            "start_line": 134
           }
         },
         {
@@ -441032,8 +441032,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 122,
-            "start_line": 117
+            "end_line": 152,
+            "start_line": 147
           }
         },
         {
@@ -441055,8 +441055,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 132,
-            "start_line": 124
+            "end_line": 162,
+            "start_line": 154
           }
         },
         {
@@ -441078,8 +441078,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 141,
-            "start_line": 134
+            "end_line": 171,
+            "start_line": 164
           }
         },
         {
@@ -441100,8 +441100,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 202,
-            "start_line": 144
+            "end_line": 236,
+            "start_line": 178
           }
         },
         {
@@ -441123,8 +441123,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 150,
-            "start_line": 145
+            "end_line": 184,
+            "start_line": 179
           }
         },
         {
@@ -441146,8 +441146,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 160,
-            "start_line": 152
+            "end_line": 194,
+            "start_line": 186
           }
         },
         {
@@ -441169,8 +441169,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 168,
-            "start_line": 162
+            "end_line": 202,
+            "start_line": 196
           }
         },
         {
@@ -441192,8 +441192,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 176,
-            "start_line": 170
+            "end_line": 210,
+            "start_line": 204
           }
         },
         {
@@ -441215,8 +441215,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 184,
-            "start_line": 178
+            "end_line": 218,
+            "start_line": 212
           }
         },
         {
@@ -441238,8 +441238,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 193,
-            "start_line": 186
+            "end_line": 227,
+            "start_line": 220
           }
         },
         {
@@ -441261,8 +441261,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 202,
-            "start_line": 195
+            "end_line": 236,
+            "start_line": 229
           }
         },
         {
@@ -441283,8 +441283,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 222,
-            "start_line": 205
+            "end_line": 260,
+            "start_line": 243
           }
         },
         {
@@ -441306,8 +441306,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 215,
-            "start_line": 206
+            "end_line": 253,
+            "start_line": 244
           }
         },
         {
@@ -441329,8 +441329,8 @@
           "signature": "(self) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 222,
-            "start_line": 217
+            "end_line": 260,
+            "start_line": 255
           }
         }
       ]
