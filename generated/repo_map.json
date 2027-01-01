@@ -182394,7 +182394,8 @@
     {
       "dependencies": [
         "ai_game_player",
-        "ai_game_player.spd_adapter_failure"
+        "ai_game_player.spd_adapter_failure",
+        "ai_game_player.spd_motion"
       ],
       "imports": [
         {
@@ -182402,11 +182403,28 @@
           "level": 0,
           "line": 3,
           "local_dependencies": [],
+          "module": "collections",
+          "names": [
+            {
+              "alias": null,
+              "name": "deque"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
           "module": "collections.abc",
           "names": [
             {
               "alias": null,
               "name": "Callable"
+            },
+            {
+              "alias": null,
+              "name": "Iterator"
             },
             {
               "alias": null,
@@ -182419,9 +182437,78 @@
           ]
         },
         {
+          "kind": "from",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "contextlib",
+          "names": [
+            {
+              "alias": null,
+              "name": "contextmanager"
+            },
+            {
+              "alias": null,
+              "name": "suppress"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "dataclasses",
+          "names": [
+            {
+              "alias": null,
+              "name": "dataclass"
+            }
+          ]
+        },
+        {
           "kind": "import",
           "level": 0,
-          "line": 4,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 8,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [],
+          "module": "re",
+          "names": [
+            {
+              "alias": null,
+              "name": "re"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 10,
           "local_dependencies": [],
           "module": "subprocess",
           "names": [
@@ -182432,9 +182519,22 @@
           ]
         },
         {
+          "kind": "import",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [],
+          "module": "time",
+          "names": [
+            {
+              "alias": null,
+              "name": "time"
+            }
+          ]
+        },
+        {
           "kind": "from",
           "level": 0,
-          "line": 6,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_adapter_failure"
@@ -182450,12 +182550,32 @@
               "name": "SpdAdapterFailureKind"
             }
           ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 14,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_motion"
+          ],
+          "module": "ai_game_player.spd_motion",
+          "names": [
+            {
+              "alias": null,
+              "name": "MotionSettings"
+            },
+            {
+              "alias": null,
+              "name": "plan_mouse_path"
+            }
+          ]
         }
       ],
       "module": "ai_game_player.spd_x11_driver",
       "path": "src/ai_game_player/spd_x11_driver.py",
       "source_location": {
-        "end_line": 83,
+        "end_line": 237,
         "start_line": 1
       },
       "symbols": [
@@ -182490,8 +182610,30 @@
           "signature": "(command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes",
           "source_location": {
             "column": 0,
-            "end_line": 37,
-            "start_line": 18
+            "end_line": 49,
+            "start_line": 30
+          }
+        },
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": true,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [
+            "dataclass(frozen=True)"
+          ],
+          "kind": "class",
+          "name": "SpdSentInput",
+          "parameters": [],
+          "qualified_name": "SpdSentInput",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 62,
+            "start_line": 58
           }
         },
         {
@@ -182510,8 +182652,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 83,
-            "start_line": 44
+            "end_line": 237,
+            "start_line": 69
           }
         },
         {
@@ -182538,15 +182680,58 @@
               "has_default": true,
               "kind": "positional_or_keyword",
               "name": "runner"
+            },
+            {
+              "annotation": "MotionSettings | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "motion"
+            },
+            {
+              "annotation": "Callable[[float], None]",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "sleeper"
+            },
+            {
+              "annotation": "random.Random | None",
+              "has_default": true,
+              "kind": "keyword_only",
+              "name": "rng"
             }
           ],
           "qualified_name": "X11Driver.__init__",
           "return_annotation": "None",
-          "signature": "(self, display: str, runner: Runner = …) -> None",
+          "signature": "(self, display: str, runner: Runner = …, *, motion: MotionSettings | None = …, sleeper: Callable[[float], None] = …, rng: random.Random | None = …) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 50,
-            "start_line": 48
+            "end_line": 89,
+            "start_line": 75
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "sent_inputs",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "X11Driver.sent_inputs",
+          "return_annotation": "tuple[SpdSentInput, ...]",
+          "signature": "(self) -> tuple[SpdSentInput, ...]",
+          "source_location": {
+            "column": 4,
+            "end_line": 96,
+            "start_line": 95
           }
         },
         {
@@ -182568,8 +182753,8 @@
           "signature": "(self) -> dict[str, str]",
           "source_location": {
             "column": 4,
-            "end_line": 53,
-            "start_line": 52
+            "end_line": 99,
+            "start_line": 98
           }
         },
         {
@@ -182591,8 +182776,8 @@
           "signature": "(self) -> bytes",
           "source_location": {
             "column": 4,
-            "end_line": 63,
-            "start_line": 59
+            "end_line": 109,
+            "start_line": 105
           }
         },
         {
@@ -182626,8 +182811,8 @@
           "signature": "(self, x: int, y: int) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 69,
-            "start_line": 68
+            "end_line": 126,
+            "start_line": 117
           }
         },
         {
@@ -182655,8 +182840,179 @@
           "signature": "(self, key: str) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 75,
-            "start_line": 74
+            "end_line": 138,
+            "start_line": 133
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "press_key_repeated",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "times"
+            }
+          ],
+          "qualified_name": "X11Driver.press_key_repeated",
+          "return_annotation": "None",
+          "signature": "(self, key: str, times: int) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 155,
+            "start_line": 147
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "contextmanager"
+          ],
+          "kind": "method",
+          "name": "_recording",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "kind"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            }
+          ],
+          "qualified_name": "X11Driver._recording",
+          "return_annotation": "Iterator[None]",
+          "signature": "(self, kind: str, target: str) -> Iterator[None]",
+          "source_location": {
+            "column": 4,
+            "end_line": 171,
+            "start_line": 165
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_move_along_path",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            },
+            {
+              "annotation": "MotionSettings",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "motion"
+            }
+          ],
+          "qualified_name": "X11Driver._move_along_path",
+          "return_annotation": "None",
+          "signature": "(self, x: int, y: int, motion: MotionSettings) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 189,
+            "start_line": 180
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_pointer_position",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "X11Driver._pointer_position",
+          "return_annotation": "tuple[int, int]",
+          "signature": "(self) -> tuple[int, int]",
+          "source_location": {
+            "column": 4,
+            "end_line": 204,
+            "start_line": 198
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "_hold_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "str",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hold_s"
+            }
+          ],
+          "qualified_name": "X11Driver._hold_key",
+          "return_annotation": "None",
+          "signature": "(self, key: str, hold_s: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 222,
+            "start_line": 213
           }
         },
         {
@@ -182680,12 +183036,12 @@
             }
           ],
           "qualified_name": "X11Driver._input",
-          "return_annotation": "None",
-          "signature": "(self, command: Sequence[str]) -> None",
+          "return_annotation": "bytes",
+          "signature": "(self, command: Sequence[str]) -> bytes",
           "source_location": {
             "column": 4,
-            "end_line": 83,
-            "start_line": 77
+            "end_line": 237,
+            "start_line": 231
           }
         }
       ]
@@ -441415,6 +441771,846 @@
             "column": 4,
             "end_line": 158,
             "start_line": 140
+          }
+        }
+      ]
+    },
+    {
+      "dependencies": [
+        "ai_game_player",
+        "ai_game_player.spd_adapter_failure",
+        "ai_game_player.spd_motion",
+        "ai_game_player.spd_x11_driver"
+      ],
+      "imports": [
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 3,
+          "local_dependencies": [],
+          "module": "collections.abc",
+          "names": [
+            {
+              "alias": null,
+              "name": "Mapping"
+            },
+            {
+              "alias": null,
+              "name": "Sequence"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 4,
+          "local_dependencies": [],
+          "module": "math",
+          "names": [
+            {
+              "alias": null,
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 5,
+          "local_dependencies": [],
+          "module": "random",
+          "names": [
+            {
+              "alias": null,
+              "name": "random"
+            }
+          ]
+        },
+        {
+          "kind": "import",
+          "level": 0,
+          "line": 6,
+          "local_dependencies": [],
+          "module": "unittest",
+          "names": [
+            {
+              "alias": null,
+              "name": "unittest"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 7,
+          "local_dependencies": [],
+          "module": "unittest.mock",
+          "names": [
+            {
+              "alias": null,
+              "name": "patch"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 9,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_adapter_failure"
+          ],
+          "module": "ai_game_player.spd_adapter_failure",
+          "names": [
+            {
+              "alias": null,
+              "name": "SpdAdapterFailure"
+            },
+            {
+              "alias": null,
+              "name": "SpdAdapterFailureKind"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 10,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_motion"
+          ],
+          "module": "ai_game_player.spd_motion",
+          "names": [
+            {
+              "alias": null,
+              "name": "MotionSettings"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 11,
+          "local_dependencies": [
+            "ai_game_player",
+            "ai_game_player.spd_x11_driver"
+          ],
+          "module": "ai_game_player.spd_x11_driver",
+          "names": [
+            {
+              "alias": null,
+              "name": "MAX_KEY_REPEATS"
+            },
+            {
+              "alias": null,
+              "name": "MAX_SENT_INPUTS"
+            },
+            {
+              "alias": null,
+              "name": "SpdSentInput"
+            },
+            {
+              "alias": null,
+              "name": "X11Driver"
+            }
+          ]
+        }
+      ],
+      "module": "tests.test_spd_x11_motion",
+      "path": "tests/test_spd_x11_motion.py",
+      "source_location": {
+        "end_line": 264,
+        "start_line": 1
+      },
+      "symbols": [
+        {
+          "bases": [],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "_Fake",
+          "parameters": [],
+          "qualified_name": "_Fake",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 68,
+            "start_line": 26
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "__init__",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "location"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "fail"
+            },
+            {
+              "annotation": null,
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "interrupt_sleep"
+            }
+          ],
+          "qualified_name": "_Fake.__init__",
+          "return_annotation": "None",
+          "signature": "(self, location = …, fail = …, interrupt_sleep = …) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 34,
+            "start_line": 30
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "run",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "Sequence[str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            },
+            {
+              "annotation": "Mapping[str, str]",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "env"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "timeout_s"
+            }
+          ],
+          "qualified_name": "_Fake.run",
+          "return_annotation": "bytes",
+          "signature": "(self, command: Sequence[str], env: Mapping[str, str], timeout_s: float) -> bytes",
+          "source_location": {
+            "column": 4,
+            "end_line": 48,
+            "start_line": 43
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "sleep",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            },
+            {
+              "annotation": "float",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seconds"
+            }
+          ],
+          "qualified_name": "_Fake.sleep",
+          "return_annotation": "None",
+          "signature": "(self, seconds: float) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 60,
+            "start_line": 57
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "commands",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Fake.commands",
+          "return_annotation": "list[tuple]",
+          "signature": "(self) -> list[tuple]",
+          "source_location": {
+            "column": 4,
+            "end_line": 64,
+            "start_line": 63
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [
+            "property"
+          ],
+          "kind": "method",
+          "name": "sleeps",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "_Fake.sleeps",
+          "return_annotation": "list[float]",
+          "signature": "(self) -> list[float]",
+          "source_location": {
+            "column": 4,
+            "end_line": 68,
+            "start_line": 67
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_driver",
+          "parameters": [
+            {
+              "annotation": "_Fake",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "fake"
+            },
+            {
+              "annotation": "MotionSettings | None",
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "motion"
+            }
+          ],
+          "qualified_name": "_driver",
+          "return_annotation": "X11Driver",
+          "signature": "(fake: _Fake, motion: MotionSettings | None = …) -> X11Driver",
+          "source_location": {
+            "column": 0,
+            "end_line": 78,
+            "start_line": 77
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_boom",
+          "parameters": [],
+          "qualified_name": "_boom",
+          "return_annotation": "SpdAdapterFailure",
+          "signature": "() -> SpdAdapterFailure",
+          "source_location": {
+            "column": 0,
+            "end_line": 88,
+            "start_line": 87
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "function",
+          "name": "_move",
+          "parameters": [
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "x"
+            },
+            {
+              "annotation": "int",
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "y"
+            }
+          ],
+          "qualified_name": "_move",
+          "return_annotation": "tuple",
+          "signature": "(x: int, y: int) -> tuple",
+          "source_location": {
+            "column": 0,
+            "end_line": 98,
+            "start_line": 97
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "ClickMotionTest",
+          "parameters": [],
+          "qualified_name": "ClickMotionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 171,
+            "start_line": 105
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_moves_along_path_then_clicks_with_waits",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_moves_along_path_then_clicks_with_waits",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 113,
+            "start_line": 106
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_travel_time_follows_speed_with_wobble",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_travel_time_follows_speed_with_wobble",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 123,
+            "start_line": 115
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_already_at_target_only_clicks",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_already_at_target_only_clicks",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 128,
+            "start_line": 125
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_negative_target_is_rejected",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_negative_target_is_rejected",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 141,
+            "start_line": 134
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_path_points_are_clamped_and_duplicates_skipped",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_path_points_are_clamped_and_duplicates_skipped",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 152,
+            "start_line": 147
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unparsable_location_sends_nothing",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_unparsable_location_sends_nothing",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 162,
+            "start_line": 154
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_failure_midway_stops_sending",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "ClickMotionTest.test_failure_midway_stops_sending",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 171,
+            "start_line": 164
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "KeyMotionTest",
+          "parameters": [],
+          "qualified_name": "KeyMotionTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 236,
+            "start_line": 178
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_holds_key_for_configured_time",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_holds_key_for_configured_time",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 184,
+            "start_line": 179
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_keydown_failure_releases_and_keeps_original_error",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_keydown_failure_releases_and_keeps_original_error",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 194,
+            "start_line": 186
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_interrupted_hold_releases_key",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_interrupted_hold_releases_key",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 202,
+            "start_line": 196
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_keyup_failure_is_raised",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_keyup_failure_is_raised",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 210,
+            "start_line": 204
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeats_with_interval_between_presses",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_repeats_with_interval_between_presses",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeat_stops_after_failure",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_repeat_stops_after_failure",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 227,
+            "start_line": 220
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_repeat_rejects_invalid_times_and_missing_motion",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "KeyMotionTest.test_repeat_rejects_invalid_times_and_missing_motion",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 236,
+            "start_line": 229
+          }
+        },
+        {
+          "bases": [
+            "unittest.TestCase"
+          ],
+          "data_model": {
+            "dataclass": false,
+            "enum": false,
+            "protocol": false
+          },
+          "decorators": [],
+          "kind": "class",
+          "name": "SentInputRecordTest",
+          "parameters": [],
+          "qualified_name": "SentInputRecordTest",
+          "return_annotation": null,
+          "signature": null,
+          "source_location": {
+            "column": 0,
+            "end_line": 260,
+            "start_line": 243
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_records_without_motion_and_keeps_commands",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SentInputRecordTest.test_records_without_motion_and_keeps_commands",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 253,
+            "start_line": 244
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_keeps_only_latest_records",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SentInputRecordTest.test_keeps_only_latest_records",
+          "return_annotation": "None",
+          "signature": "(self) -> None",
+          "source_location": {
+            "column": 4,
+            "end_line": 260,
+            "start_line": 255
           }
         }
       ]
