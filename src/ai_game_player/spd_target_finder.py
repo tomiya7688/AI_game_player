@@ -20,6 +20,8 @@ MAX_SCALE_COUNT = 9
 MIN_TEMPLATE_SIDE = 24
 MAX_SCREEN_SIDE = 4096
 MAX_CANDIDATES = 16
+# 粗い探索で精密化へ残す件数。似た模様が多くても本物が落ちないよう、返す上限より多くする
+_COARSE_CANDIDATES = 64
 # 輝度の標準偏差がこれ未満の切り出しは、模様が無いとみなす
 _MIN_STDDEV = 6.0
 _COARSE_MIN_STDDEV = 4.0
@@ -276,7 +278,7 @@ def _coarse_factor(template: _Gray) -> int:
 
 # {
 #   "責務": {"_coarse_search": "縮小した画面を全域探索し、精密化の対象になる位置を返す"},
-#   "処理": ["区画の位相をずらしたテンプレートを作る", "標本点ごとに行単位で相関の和を積む", "閾値以上を高い順に取り、近い位置をまとめる"],
+#   "処理": ["区画の位相をずらしたテンプレートを作る", "標本点ごとに行単位で相関の和を積む", "閾値以上を高い順に取り、近い位置をまとめ、_COARSE_CANDIDATES件まで残す"],
 #   "引数": {"rows": "縮小した画面の行", "template": "倍率を適用したテンプレート", "k": "縮小の区画の辺"},
 #   "戻り値": {"peaks": "原寸の左上の(x, y)の一覧"}
 # }
@@ -331,7 +333,7 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int) -> list[tuple
             continue
         kept.append((cx, cy))
         peaks.append((cx * k - left, cy * k - top))
-        if len(kept) == MAX_CANDIDATES:
+        if len(kept) == _COARSE_CANDIDATES:
             break
     return peaks
 

@@ -98,6 +98,35 @@ class SpdTargetFinderTest(unittest.TestCase):
         centers = sorted((c.center_x, c.center_y) for c in found)
         self.assertEqual(centers, [(34, 26), (174, 116)])
 
+    # {
+    #   "責務": {"test_target_beyond_top_coarse_peaks": "粗い探索で16位より下の本物も見つけることを確かめる"},
+    #   "処理": ["濃淡を狭めたボタンを覚える", "粗い区画に揃えた位置に、1画素の市松模様を重ねた偽物を20個置く", "区画からずらした位置に本物を置いて探す"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_target_beyond_top_coarse_peaks(self) -> None:
+        button = [[(60 + v * 135 // 255,) * 3 for v, _, _ in row] for row in _button()]
+        # 市松模様は区画の和ではほぼ打ち消し合い、原寸の確信度だけを下げる
+        decoy = [[(v + (60 if (x + y) % 2 else -60),) * 3 for x, (v, _, _) in enumerate(row)] for y, row in enumerate(button)]
+        screen = [[_BACKGROUND] * 400 for _ in range(320)]
+
+        # {
+        #   "責務": {"paste": "画面の指定の位置へ画素を貼る"},
+        #   "処理": ["行ごとに置き換える"],
+        #   "引数": {"source": "貼る画素", "left": "左端", "top": "上端"},
+        #   "戻り値": []
+        # }
+        def paste(source: list, left: int, top: int) -> None:
+            for y, row in enumerate(source):
+                screen[top + y][left : left + len(row)] = row
+
+        for index in range(20):
+            paste(decoy, 10 + index % 5 * 75, 10 + index // 5 * 60)
+        paste(button, 162, 262)
+        finder = SpdTargetFinder(scales=(1.0,))
+        finder.learn("start", button, 0, 0, _BUTTON_W, _BUTTON_H)
+        self.assert_found(finder.find(screen, "start"), (186, 278), (48, 32))
+
     def test_unknown_name(self) -> None:
         self.assertEqual(self.finder.find(_screen(), "welcome"), ())
 
