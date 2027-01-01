@@ -2,6 +2,9 @@
 
 import random
 import unittest
+from unittest import mock
+
+from ai_game_player import spd_target_finder
 
 from ai_game_player.spd_target_finder import (
     SpdTargetFailure,
@@ -126,6 +129,54 @@ class SpdTargetFinderTest(unittest.TestCase):
         finder = SpdTargetFinder(scales=(1.0,))
         finder.learn("start", button, 0, 0, _BUTTON_W, _BUTTON_H)
         self.assert_found(finder.find(screen, "start"), (186, 278), (48, 32))
+
+    # {
+    #   "責務": {"test_low_threshold_reaches_coarse_search": "利用者の低い閾値が、粗い探索の候補判定にも効くことを確かめる"},
+    #   "処理": ["細かい市松模様に濃淡を重ねたボタンを覚える", "市松模様は同じで濃淡だけ違う画面を、閾値0.25で探す"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_low_threshold_reaches_coarse_search(self) -> None:
+        # 市松模様は区画の和ではほぼ打ち消し合い、粗い探索の確信度だけが原寸より低くなる
+        def textured(button: list) -> list:
+            return [
+                [(128 + (v - 128) * 70 // 128 + (50 if (x + y) % 2 else -50),) * 3 for x, (v, _, _) in enumerate(row)]
+                for y, row in enumerate(button)
+            ]
+
+        finder = SpdTargetFinder(threshold=0.25, scales=(1.0,))
+        finder.learn("start", textured(_button()), 0, 0, _BUTTON_W, _BUTTON_H)
+        found = finder.find(_screen((textured(_button(seed=2)), 90, 60, 1.0)), "start")
+        self.assertTrue(any(abs(c.center_x - 114) <= 2 and abs(c.center_y - 76) <= 2 for c in found), found)
+
+    # {
+    #   "責務": {"test_variance_missed_by_samples": "模様が標本点の外だけにある対象も、自分自身の画面で見つけることを確かめる"},
+    #   "処理": ["無地に小さな点だけがあるボタンを覚える", "同じボタンを貼った画面で探す"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_variance_missed_by_samples(self) -> None:
+        for left, top in ((12, 0), (27, 3), (45, 15)):
+            button = [[(90,) * 3] * _BUTTON_W for _ in range(_BUTTON_H)]
+            for y in range(top, top + 3):
+                button[y][left : left + 3] = [(250,) * 3] * 3
+            finder = SpdTargetFinder(scales=(1.0,))
+            finder.learn("start", button, 0, 0, _BUTTON_W, _BUTTON_H)
+            self.assert_found(finder.find(_screen((button, 101, 63, 1.0)), "start"), (125, 79), (48, 32))
+
+    # {
+    #   "責務": {"test_oversized_scale_is_not_resized": "画面に収まらない倍率は、画像を作らずに飛ばすことを確かめる"},
+    #   "処理": ["2倍では収まらない画面で探し、拡大・縮小の呼び出しを調べる"],
+    #   "引数": {},
+    #   "戻り値": []
+    # }
+    def test_oversized_scale_is_not_resized(self) -> None:
+        finder = SpdTargetFinder(scales=(1.0, 2.0))
+        finder.learn("start", _button(), 0, 0, _BUTTON_W, _BUTTON_H)
+        screen = [row[:60] for row in _screen((_button(), 4, 4, 1.0))[:48]]
+        with mock.patch.object(spd_target_finder, "_resize", wraps=spd_target_finder._resize) as resize:
+            self.assert_found(finder.find(screen, "start"), (28, 20), (48, 32))
+        self.assertEqual([call.args[1] for call in resize.call_args_list], [1.0])
 
     def test_unknown_name(self) -> None:
         self.assertEqual(self.finder.find(_screen(), "welcome"), ())

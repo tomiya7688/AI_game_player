@@ -198,6 +198,21 @@ def _grid(width: int, height: int, nx: int, ny: int) -> list[tuple[int, int]]:
 
 
 # {
+#   "責務": {"_cover_variance": "模様があるのに標本の輝度がすべて同じ時は、輝度の違う点を標本へ足す"},
+#   "処理": ["標本の輝度が1種類かを確かめる", "標本と違う輝度の画素を、上限の数まで等間隔に選んで足す"],
+#   "引数": {"values": "行順の輝度", "width": "画像の幅", "points": "標本点の(x, y)", "limit": "足す点数の上限"},
+#   "戻り値": {"points": "(x, y)の一覧。足す必要がなければ元のまま"}
+# }
+def _cover_variance(values: list[int], width: int, points: list[tuple[int, int]], limit: int) -> list[tuple[int, int]]:
+    sampled = {values[y * width + x] for x, y in points}
+    if len(sampled) > 1:
+        return points
+    others = [i for i, value in enumerate(values) if value not in sampled]
+    step = max(1, math.ceil(len(others) / limit))
+    return points + [(i % width, i // width) for i in others[::step]]
+
+
+# {
 #   "責務": {"_zero_mean": "標本の輝度から、平均0の整数の重みを作る"},
 #   "処理": ["各値を点数倍して合計を引く"],
 #   "引数": {"values": "標本の輝度"},
@@ -217,12 +232,12 @@ def _zero_mean(values: list[int]) -> tuple[list[int], int]:
 class _Matcher:
     # {
     #   "責務": {"__init__": "テンプレートの標本点と重みを用意する"},
-    #   "処理": ["格子の標本点を置く", "平均0の重みを作る"],
+    #   "処理": ["格子の標本点を置き、模様を拾えない時は点を足す", "平均0の重みを作る"],
     #   "引数": {"screen": "画面の輝度", "template": "倍率を適用したテンプレート", "side": "縦横の点数の上限"},
     #   "戻り値": []
     # }
     def __init__(self, screen: _Gray, template: _Gray, side: int) -> None:
-        points = _grid(template.width, template.height, side, side)
+        points = _cover_variance(template.values, template.width, _grid(template.width, template.height, side, side), side * side)
         self._screen = screen
         self._offsets = [y * screen.width + x for x, y in points]
         self._weights, self._norm = _zero_mean([template.values[y * template.width + x] for x, y in points])
@@ -278,11 +293,11 @@ def _coarse_factor(template: _Gray) -> int:
 
 # {
 #   "責務": {"_coarse_search": "縮小した画面を全域探索し、精密化の対象になる位置を返す"},
-#   "処理": ["区画の位相をずらしたテンプレートを作る", "標本点ごとに行単位で相関の和を積む", "閾値以上を高い順に取り、近い位置をまとめ、_COARSE_CANDIDATES件まで残す"],
-#   "引数": {"rows": "縮小した画面の行", "template": "倍率を適用したテンプレート", "k": "縮小の区画の辺"},
+#   "処理": ["区画の位相をずらしたテンプレートを作る", "標本が模様を拾えない位相があれば点を足す", "標本点ごとに行単位で相関の和を積む", "閾値以上を高い順に取り、近い位置をまとめ、_COARSE_CANDIDATES件まで残す"],
+#   "引数": {"rows": "縮小した画面の行", "template": "倍率を適用したテンプレート", "k": "縮小の区画の辺", "threshold": "利用者の確信度の下限"},
 #   "戻り値": {"peaks": "原寸の左上の(x, y)の一覧"}
 # }
-def _coarse_search(rows: list[list[int]], template: _Gray, k: int) -> list[tuple[int, int]]:
+def _coarse_search(rows: list[list[int]], template: _Gray, k: int, threshold: float) -> list[tuple[int, int]]:
     half = k // 2
     width = (template.width - half) // k
     height = (template.height - half) // k
@@ -292,15 +307,19 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int) -> list[tuple
         return []
     nx = min(width, max(4, round(math.sqrt(_COARSE_POINTS * width / height))))
     points = _grid(width, height, nx, max(4, _COARSE_POINTS // nx))
-    n = len(points)
     # 位相ごとの重み。標本点の位置は共通なので、画面側の和は1回の計算で足りる
-    phases = []
+    shifted = []
     for top in sorted({0, half}):
         for left in sorted({0, half}):
-            cells = _downsample(template, k, left, top, width, height)
-            weights, norm = _zero_mean([cells[y][x] for x, y in points])
-            if norm > 0:
-                phases.append((left, top, weights, norm))
+            cells = [v for row in _downsample(template, k, left, top, width, height) for v in row]
+            shifted.append((left, top, cells))
+            points = _cover_variance(cells, width, points, _COARSE_POINTS)
+    n = len(points)
+    phases = []
+    for left, top, cells in shifted:
+        weights, norm = _zero_mean([cells[y * width + x] for x, y in points])
+        if norm > 0:
+            phases.append((left, top, weights, norm))
     squares = [list(map(mul, row, row)) for row in rows]
     columns = screen_width - width + 1
     scored: list[tuple[float, int, int, int, int]] = []
@@ -319,7 +338,7 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int) -> list[tuple
             for v in (n * s2 - s * s for s, s2 in zip(total, square))
         ]
         for p, (left, top, _, norm) in enumerate(phases):
-            limit = _COARSE_THRESHOLD * math.sqrt(norm)
+            limit = min(_COARSE_THRESHOLD, threshold) * math.sqrt(norm)
             scored.extend(
                 (value * inv / math.sqrt(norm), cx, cy, left, top)
                 for cx, (value, inv) in enumerate(zip(numerators[p], inverse))
@@ -397,7 +416,7 @@ class SpdTargetFinder:
 
     # {
     #   "責務": {"find": "画面の中から対象を探し、閾値以上の候補を確信度の高い順に返す"},
-    #   "処理": ["未学習の名前は空を返す", "倍率ごとに縮小画面で粗く探す", "原寸で位置を精密化して確信度を測る", "重なる候補を1つにまとめる"],
+    #   "処理": ["未学習の名前は空を返す", "画面に収まらない倍率は飛ばす", "倍率ごとに縮小画面で粗く探す", "原寸で位置を精密化して確信度を測る", "重なる候補を1つにまとめる"],
     #   "引数": {"pixels": "画面の画素", "name": "対象名"},
     #   "戻り値": {"candidates": "候補のタプル（最大16件）。無ければ空"},
     #   "エラー": {"SpdTargetFailure": "invalid_image"}
@@ -410,13 +429,13 @@ class SpdTargetFinder:
         coarse_screens: dict[int, list[list[int]]] = {}
         found: list[SpdTargetCandidate] = []
         for scale in self._scales:
-            scaled = _resize(template, scale)
-            if scaled.width > screen.width or scaled.height > screen.height:
+            if round(template.width * scale) > screen.width or round(template.height * scale) > screen.height:
                 continue
+            scaled = _resize(template, scale)
             k = _coarse_factor(scaled)
             if k not in coarse_screens:
                 coarse_screens[k] = _downsample(screen, k, 0, 0, screen.width // k, screen.height // k)
-            peaks = _coarse_search(coarse_screens[k], scaled, k)
+            peaks = _coarse_search(coarse_screens[k], scaled, k, self._threshold)
             if not peaks:
                 continue
             refine = _Matcher(screen, scaled, _REFINE_SIDE)
