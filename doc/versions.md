@@ -1,3 +1,9 @@
+## 2027-01-01 画面から操作対象の位置を見つける照合部品を追加（Issue #981の段階1）
+
+- `spd_target_finder.py`を追加しました。利用者の画面から実行時に切り出した対象を覚え、別の画面の中の中心・大きさ・確信度を返します。標準ライブラリだけで動き、素材の画像はリポジトリへ置きません。
+- 模様の無い切り出しや画面外などの不正な入力は、型つきの失敗にします。未学習の名前と、閾値に届かない場合は、候補なしです。
+- 試験は合成画面の`tests/test_spd_target_finder.py`です。段階2（操作の選び方の置き換え）は未実装で、実機での確認も未実施です。[設計](design/issue-981-target-from-screen.md)。
+
 ## 2026-12-30 Expert用GUARDED安全Policy Overrideの期限・Scope・確認履歴を追加（Issue #520）
 
 - `guarded_safety_override.py`で、`SAFETY_TIER_TABLE`（#518）の`GUARDED`項目だけをExpert権限・`game_id`/`session_id` scope・有効期限・警告確認・監査記録付きで一時的に変更する`GuardedSafetyOverrideStore`を追加した。
