@@ -5,12 +5,14 @@ from enum import Enum
 
 # {
 #   責務: [SpdHudFailureKind: 画面を認識できない理由の種類]
-#   フィールド: [image_unreadable: PNGを読めない, size_mismatch: 画面の大きさが想定（1280×720）と違う, pillow_missing: PNGの復号にPillowが要るが無い]
+#   フィールド: [image_unreadable: PNGを読めない, size_mismatch: 画面の大きさが想定（1280×720）と違う, pillow_missing: PNGの復号にPillowが要るが無い,
+#     invalid_template_file: 字形の保存ファイルを読めない・壊れている・版が違う・大きすぎる・保存できない]
 # }
 class SpdHudFailureKind(str, Enum):
     IMAGE_UNREADABLE = "image_unreadable"
     SIZE_MISMATCH = "size_mismatch"
     PILLOW_MISSING = "pillow_missing"
+    INVALID_TEMPLATE_FILE = "invalid_template_file"
 
 
 # {

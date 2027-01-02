@@ -1,3 +1,8 @@
+## 2027-01-02 SPDの起動口とHUD字形の保存を追加（Issue #947の2つ目のスライス）
+
+- `python -m ai_game_player.spd_run_cli`の`learn-hud`と`run`を追加しました。`run`は`--execute`を指定した時だけキーを送り、失敗や中断でもホストを停止します。
+- HUDの字形を版番号つきのJSONへ保存して読み込みます。壊れたファイルは拒否します。実機での確認は未実施です。[設計](design/issue-947-spd-session.md)。
+
 ## 2027-01-02 SPDの対象テンプレートの保存と学習の入口を追加（Issue #981の段階2の残り）
 
 - `SpdTargetFinder.save`と`load`を追加しました。覚えたテンプレートを手元のJSONへ置き換えで保存し、読み込みは一部でも不正なら全体を拒否します。

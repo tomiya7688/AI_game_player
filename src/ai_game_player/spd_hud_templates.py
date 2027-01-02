@@ -25,11 +25,32 @@ class SpdGlyphTemplates:
         if len(glyphs) != len(label) or not glyphs:
             return False
         for glyph, char in zip(glyphs, label):
-            key = (len(glyph.bits), len(glyph.bits[0]), glyph.top)
-            known = self._by_shape.setdefault(key, [])
-            if not any(c == char and b == glyph.bits for c, b in known):
-                known.append((char, glyph.bits))
+            self.add(char, glyph.top, glyph.bits)
         return True
+
+    # {
+    #   "責務": "1文字分の形を追加する",
+    #   "処理": ["形の大きさ・縦位置ごとの表へ、同じ（文字, 形）が無ければ追加する"],
+    #   "引数": {"char": "文字", "top": "領域内で形が始まる行", "bits": "行ごとの0/1"},
+    #   "戻り値": []
+    # }
+    def add(self, char: str, top: int, bits: tuple[tuple[int, ...], ...]) -> None:
+        known = self._by_shape.setdefault((len(bits), len(bits[0]), top), [])
+        if not any(c == char and b == bits for c, b in known):
+            known.append((char, bits))
+
+    # {
+    #   "責務": "学習済みの形を保存用に列挙する",
+    #   "処理": ["追加した順のまま、(文字, 上端, 形)の一覧にする"],
+    #   "引数": [],
+    #   "戻り値": {"entries": "list[tuple[str, int, 形]]"}
+    # }
+    def entries(self) -> list[tuple[str, int, tuple[tuple[int, ...], ...]]]:
+        return [
+            (char, key[2], bits)
+            for key, items in self._by_shape.items()
+            for char, bits in items
+        ]
 
     # {
     #   "責務": "字に最も近いテンプレートの文字・その一致率・別の字の最大の一致率（2位）を返す。同じ大きさ・縦位置のテンプレートが無い、または最も近い文字が複数ある（同じ形に別の文字を学習した）時は(None, 0.0, 0.0)",
