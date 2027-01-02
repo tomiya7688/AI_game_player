@@ -300,6 +300,7 @@
     {"site": "ai_game_player.ui_embedding:EmbeddingMemory", "data_class": "ui_metadata", "paths": []},
     {"site": "ai_game_player.ui_recognition:UiRecognitionMemory", "data_class": "ui_metadata", "paths": []},
     {"site": "ai_game_player.spd_target_finder:SpdTargetFinder", "data_class": "cropped_image", "paths": [], "note": "SPDの画面から切り出した対象の画像（グレー値）を、利用者がlearnで明示した時だけ、利用者が指定したファイルへ保存する。自動保存・期限削除・端末外送信はしない。"},
+    {"site": "ai_game_player.spd_hud_store:save_hud_templates", "data_class": "cropped_image", "paths": [], "note": "SPDのHUDの字形（画面の数字を0/1にした形）を、利用者がlearn-hudで明示した時だけ、利用者が指定したファイルへ保存する。自動保存・期限削除・端末外送信はしない。"},
     {"site": "ai_game_player.spd_host_process:start_process_group", "data_class": null, "paths": [], "note": "SPDホストが起動した外部プロセス（Xvfb・ウィンドウマネージャ・ゲーム）の標準出力・標準エラーを、work_dir/logsのログへ追記する。このアプリのuser dataは書かない（第三者ゲームの起動ログ）。"},
     {"site": "ai_game_player.spd_host_commands:mark_spd_built", "data_class": null, "paths": [], "note": "SPDのチェックアウトのビルド出力の下に、ゲームが一度起動できたことを示す目印のファイルを書く。中身はSPDのgitコミットID（公開のソースの版）だけで、個人情報・ゲームの内容は含まない。"},
     {"site": "ai_game_player.spd_host_workspace:prepare_workspace", "data_class": null, "paths": [], "note": "SPDホストの作業領域に、ホストの目印とゲームのsettings.xml（custom_seedとintroだけ）を書く。work_dirは隔離した別ディレクトリで、このアプリのuser dataは書かない。"}
@@ -312,6 +313,7 @@
     {"site": "ai_game_player.spd_host_display:display_accepts_connections", "data_classes": [], "note": "ローカルのX11 unixソケットへ接続して閉じるだけ。dataを送らず、外部へも送信しない。"}
   ],
   "non_data_paths": {
+    "session": "SPD起動口がSessionの記録を置く親ディレクトリ名（--work-dirの下）。中の記録は各writerで分類する",
     ".cache": "SPDホストの確保目印の置き場所（XDG_RUNTIME_DIRが無い時）の親ディレクトリ。user dataは置かない",
     "spd_host_claims": "SPDホストのdisplay確保の目印（空のロックファイル）を置く専用ディレクトリ。user dataは置かない",
     "stat": "/procのプロセス状態（プロセスグループの生存確認）を読むだけで、保存しない",

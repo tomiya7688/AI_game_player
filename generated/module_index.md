@@ -32,7 +32,7 @@
 | [runtime](#group-pkg-runtime) | 13 | `runtime/` |
 | [runtime_*](#group-pfx-runtime) | 8 | 直下の`runtime_`で始まるモジュール |
 | [screen_*](#group-pfx-screen) | 4 | 直下の`screen_`で始まるモジュール |
-| [spd_*](#group-pfx-spd) | 28 | 直下の`spd_`で始まるモジュール |
+| [spd_*](#group-pfx-spd) | 30 | 直下の`spd_`で始まるモジュール |
 | [ui](#group-pkg-ui) | 5 | `ui/` |
 | [(その他の直下)](#group-misc-top) | 162 | 接頭辞で束ねられない直下のモジュール |
 
@@ -42,19 +42,19 @@
 |---|---|---|
 | [`ai_game_player.models`](../src/ai_game_player/models.py) | 72 | 判断元が選んだ操作、その理由、回答が基づいた画面状態を実行前検証へ渡す |
 | [`ai_game_player.knowledge_scope`](../src/ai_game_player/knowledge_scope.py) | 34 | 自由文やパスを含まない有界の不透明識別子だけを受理する |
+| [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 21 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.screen_capture`](../src/ai_game_player/screen_capture.py) | 21 | BGRA画素、取得時刻、screen/window mapping、適用済みROI変換を保持する |
-| [`ai_game_player.atomic_json`](../src/ai_game_player/atomic_json.py) | 20 | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する |
 | [`ai_game_player.belief_contract`](../src/ai_game_player/belief_contract.py) | 20 | 確率と比較score、確率が分からない状態を区別する |
 | [`ai_game_player.decision_context`](../src/ai_game_player/decision_context.py) | 20 | DecisionTraceStoreがメモリに保持する直近trace件数の上限 |
 | [`ai_game_player.experience`](../src/ai_game_player/experience.py) | 19 | (責務コメントなし) |
 | [`ai_game_player.planning_outcome`](../src/ai_game_player/planning_outcome.py) | 18 | 操作選択、再観測、保留、追加判断要求を共通の語彙で表す |
 | [`ai_game_player.belief_validation`](../src/ai_game_player/belief_validation.py) | 17 | 自由文・パスを含まない有界の参照IDを検証する |
-| [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 15 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
+| [`ai_game_player.bounded_file`](../src/ai_game_player/bounded_file.py) | 17 | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む |
 | [`ai_game_player.decision_withheld`](../src/ai_game_player/decision_withheld.py) | 14 | 入力を提案しなかった判断をSessionへ伝える |
+| [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 14 | 停止または再開で失効した実行を表す |
+| [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 14 | (責務コメントなし) |
 | [`ai_game_player.decision_provider_contract`](../src/ai_game_player/decision_provider_contract.py) | 13 | 非LLMを含む型付きcandidate Decision Providerの契約と境界検証。 |
 | [`ai_game_player.outcome`](../src/ai_game_player/outcome.py) | 13 | (責務コメントなし) |
-| [`ai_game_player.run_control`](../src/ai_game_player/run_control.py) | 13 | 停止または再開で失効した実行を表す |
-| [`ai_game_player.runtime`](../src/ai_game_player/runtime/__init__.py) | 13 | (責務コメントなし) |
 
 ## グループ間の依存図
 
@@ -82,7 +82,7 @@ flowchart LR
     group_pkg_runtime["runtime (13)"]
     group_pfx_runtime["runtime_* (8)"]
     group_pfx_screen["screen_* (4)"]
-    group_pfx_spd["spd_* (28)"]
+    group_pfx_spd["spd_* (30)"]
     group_pkg_ui["ui (5)"]
     group_misc_top["(その他の直下) (162)"]
     group_misc_top -->|6| group_pfx_artifact
@@ -182,7 +182,9 @@ flowchart LR
     group_pfx_screen -->|10| group_misc_top
     group_pfx_screen -->|1| group_pkg_runtime
     group_pfx_screen -->|1| group_pfx_runtime
-    group_pfx_spd -->|6| group_misc_top
+    group_pfx_spd -->|11| group_misc_top
+    group_pfx_spd -->|1| group_pkg_runtime
+    group_pfx_spd -->|1| group_pfx_runtime
     group_pkg_ui -->|5| group_misc_top
 ```
 
@@ -455,14 +457,14 @@ flowchart LR
 | [`runtime.resource_probes`](../src/ai_game_player/runtime/resource_probes.py) | `Support`, `_MemCounters`, `_ProcessEntry` | 観測側processの優先度を下げ, 観測対象へ負荷を掛けない | - | - |
 | [`runtime.resource_stability`](../src/ai_game_player/runtime/resource_stability.py) | `ProfileError`, `_Run` | profileまたは入力samplesの不正(CLIの終了コード2・profile_invalid) | - | - |
 | [`runtime.retention_adapter`](../src/ai_game_player/runtime/retention_adapter.py) | `RetentionReferenceError`, `RetentionTrigger`, `RetentionTriggerPolicy` | 参照を書く条件（gate内・object存在）を満たさず、Journal/Experienceへ書かせなかったことを通知する | 8: `artifact_admission`, `artifact_store`, `event_journal`, `experience`, `experience_reader` 他3 | 1: `runtime.session_composition` |
-| [`runtime.session_composition`](../src/ai_game_player/runtime/session_composition.py) | `SessionRetentionConfig`, `SessionRuntimeConfiguration`, `ManagedSessionRuntime` | 複数プロセスによる同時legacy移行をOS file lockで直列化する | 39: `action_executor`, `artifact_admission`, `artifact_store`, `atomic_json`, `data_inventory` 他34 | 2: `app`, `application_workflow` |
+| [`runtime.session_composition`](../src/ai_game_player/runtime/session_composition.py) | `SessionRetentionConfig`, `SessionRuntimeConfiguration`, `ManagedSessionRuntime` | 複数プロセスによる同時legacy移行をOS file lockで直列化する | 39: `action_executor`, `artifact_admission`, `artifact_store`, `atomic_json`, `data_inventory` 他34 | 3: `app`, `application_workflow`, `spd_run_cli` |
 
 <a id="group-pfx-runtime"></a>
 ## runtime_*
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`runtime`](../src/ai_game_player/runtime/__init__.py) | - | (責務コメントなし) | 5: `runtime.composition`, `runtime.contracts`, `runtime.manifest`, `runtime.native`, `runtime.registry` | 13: `app`, `application_workflow`, `bundle_self_check`, `embedding_retrieval`, `observation_service` 他8 |
+| [`runtime`](../src/ai_game_player/runtime/__init__.py) | - | (責務コメントなし) | 5: `runtime.composition`, `runtime.contracts`, `runtime.manifest`, `runtime.native`, `runtime.registry` | 14: `app`, `application_workflow`, `bundle_self_check`, `embedding_retrieval`, `observation_service` 他9 |
 | [`runtime_evaluation_adapter`](../src/ai_game_player/runtime_evaluation_adapter.py) | `RuntimeEvaluationAdapter` | 同stepの価値基準・actual・hypotheticalを限定量で固定する | 8: `decision_context`, `evaluation_prediction`, `evaluation_profile`, `evaluation_vector`, `execution_receipt` 他3 | 3: `engine`, `pipeline`, `runtime.session_composition` |
 | [`runtime_evaluation_projection`](../src/ai_game_player/runtime_evaluation_projection.py) | `RuntimeEvaluationProjection` | 実Outcomeと候補仮説を分離したstep不変JSONを保持する | 5: `evaluation_primitives`, `evaluation_profile`, `evaluation_quality`, `evaluation_vector`, `knowledge_scope` | 2: `decision_context`, `runtime_evaluation_adapter` |
 | [`runtime_log`](../src/ai_game_player/runtime_log.py) | `RuntimeLog` | application logを追記JSONLへ保存し、active SessionのeventをJournalにも記録する | 2: `event_journal`, `journal_adapters` | 5: `app`, `application_workflow`, `pipeline`, `runtime.provider_selection`, `runtime.session_composition` |
@@ -486,34 +488,36 @@ flowchart LR
 
 | モジュール | 主なクラス | 責務 | 依存先 | 依存元 |
 |---|---|---|---|---|
-| [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdClickRoute` | SPDの画面（PNG）を観測として返し、クリック・キー・待ちを操作として受けるAdapter。 | 7: `spd_adapter_failure`, `spd_hud_failure`, `spd_hud_glyphs`, `spd_hud_image`, `spd_screen_driver` 他2 | 3: `spd_hud_recognizer`, `spd_session`, `spd_target_cli` |
-| [`spd_adapter_failure`](../src/ai_game_player/spd_adapter_failure.py) | `SpdAdapterFailureKind`, `SpdAdapterFailure` | Adapterの失敗の種類。呼び出し側が再試行・中断・未確認の扱いを分けるために使う | - | 4: `spd_adapter`, `spd_session`, `spd_ui_layout`, `spd_x11_driver` |
-| [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 7: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_lock` 他2 | - |
+| [`spd_adapter`](../src/ai_game_player/spd_adapter.py) | `SpdFrame`, `SpdAction`, `SpdClickRoute` | SPDの画面（PNG）を観測として返し、クリック・キー・待ちを操作として受けるAdapter。 | 7: `spd_adapter_failure`, `spd_hud_failure`, `spd_hud_glyphs`, `spd_hud_image`, `spd_screen_driver` 他2 | 4: `spd_hud_recognizer`, `spd_run_cli`, `spd_session`, `spd_target_cli` |
+| [`spd_adapter_failure`](../src/ai_game_player/spd_adapter_failure.py) | `SpdAdapterFailureKind`, `SpdAdapterFailure` | Adapterの失敗の種類。呼び出し側が再試行・中断・未確認の扱いを分けるために使う | - | 5: `spd_adapter`, `spd_run_cli`, `spd_session`, `spd_ui_layout`, `spd_x11_driver` |
+| [`spd_host`](../src/ai_game_player/spd_host.py) | `SpdHostSession`, `SpdHost` | 起動が済んだゲームへ、画面と入力のAdapter（#919）やセーブ読取（#920）が接続するために必要な場所を渡す | 7: `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_failure`, `spd_host_lock` 他2 | 1: `spd_run_cli` |
 | [`spd_host_commands`](../src/ai_game_player/spd_host_commands.py) | - | displayが"auto"のままなら、使えないコマンド・環境を作らないよう拒否する | 2: `spd_host_config`, `spd_host_failure` | 2: `spd_host`, `spd_host_workspace` |
-| [`spd_host_config`](../src/ai_game_player/spd_host_config.py) | `SpdHostConfig` | ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない | 2: `spd_host_failure`, `spd_hud_glyphs` | 3: `spd_host`, `spd_host_commands`, `spd_host_workspace` |
+| [`spd_host_config`](../src/ai_game_player/spd_host_config.py) | `SpdHostConfig` | ホストが起動・終了・隔離に使う値を不変の設定として検査する。ゲーム本体・素材は含まない | 2: `spd_host_failure`, `spd_hud_glyphs` | 4: `spd_host`, `spd_host_commands`, `spd_host_workspace`, `spd_run_cli` |
 | [`spd_host_display`](../src/ai_game_player/spd_host_display.py) | - | display確保の目印（ロックファイル）を置く場所を返す。/tmpは掃除（tmpfiles）で保持中のロックが消されうるため使わない | 2: `spd_host_failure`, `spd_host_lock` | 1: `spd_host` |
-| [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 5: `spd_host`, `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_workspace` |
+| [`spd_host_failure`](../src/ai_game_player/spd_host_failure.py) | `SpdHostFailureKind`, `SpdHostFailure` | ホストの失敗の種類を固定の語彙で表し、呼び出し側が失敗を成功と区別できるようにする | - | 6: `spd_host`, `spd_host_commands`, `spd_host_config`, `spd_host_display`, `spd_host_workspace` 他1 |
 | [`spd_host_lock`](../src/ai_game_player/spd_host_lock.py) | `FileLock` | ロックファイルの場所を受け取る。この時点では何も確保しない | - | 2: `spd_host`, `spd_host_display` |
 | [`spd_host_process`](../src/ai_game_player/spd_host_process.py) | - | コマンドを新しいセッション（プロセスグループ）で起動し、出力をログファイルへ追記する | - | 2: `external_agent_runner`, `spd_host` |
 | [`spd_host_workspace`](../src/ai_game_player/spd_host_workspace.py) | - | ゲームが読む設定ファイルの場所を返す。保存先はXDG_DATA_HOMEで隔離される | 3: `spd_host_commands`, `spd_host_config`, `spd_host_failure` | 1: `spd_host` |
-| [`spd_hud_failure`](../src/ai_game_player/spd_hud_failure.py) | `SpdHudFailureKind`, `SpdHudFailure` | 画面を認識できない理由の種類 | - | 4: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_target_cli` |
-| [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | 1: `spd_hud_failure` | 7: `spd_adapter`, `spd_host_config`, `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_templates` 他2 |
-| [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 3: `spd_adapter`, `spd_hud_recognizer`, `spd_target_cli` |
-| [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 2: `spd_hud_recognizer`, `spd_session` |
-| [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度・差の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | - |
+| [`spd_hud_failure`](../src/ai_game_player/spd_hud_failure.py) | `SpdHudFailureKind`, `SpdHudFailure` | 画面を認識できない理由の種類 | - | 6: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_store`, `spd_run_cli` 他1 |
+| [`spd_hud_glyphs`](../src/ai_game_player/spd_hud_glyphs.py) | `SpdGlyph` | 切り出した1文字。形（0/1の行列）と、領域内の上端・左端を持つ | 1: `spd_hud_failure` | 9: `spd_adapter`, `spd_host_config`, `spd_hud_image`, `spd_hud_recognizer`, `spd_hud_store` 他4 |
+| [`spd_hud_image`](../src/ai_game_player/spd_hud_image.py) | `_LazyRows` | 行を、読まれた時にだけ(R,G,B)のリストへ変換する。認識に使う行は全体の1割ほどなので、全画素を変換しない | 2: `spd_hud_failure`, `spd_hud_glyphs` | 4: `spd_adapter`, `spd_hud_recognizer`, `spd_run_cli`, `spd_target_cli` |
+| [`spd_hud_models`](../src/ai_game_player/spd_hud_models.py) | `SpdRecognition` | 画面から読めた値。読めなかった項目は入れない（Noneや0で補わない）。compare_stateへ values をそのまま渡せる | - | 3: `spd_hud_recognizer`, `spd_run_cli`, `spd_session` |
+| [`spd_hud_recognizer`](../src/ai_game_player/spd_hud_recognizer.py) | `SpdHudRecognizer` | 空のテンプレートと確信度・差の閾値を持つ認識部を作る | 7: `spd_adapter`, `spd_hud_glyphs`, `spd_hud_image`, `spd_hud_models`, `spd_hud_templates` 他2 | 2: `spd_hud_store`, `spd_run_cli` |
+| [`spd_hud_store`](../src/ai_game_player/spd_hud_store.py) | - | SPDのHUDの字形を、版番号つきのJSONへ保存して読み込む。 | 5: `atomic_json`, `bounded_file`, `spd_hud_failure`, `spd_hud_glyphs`, `spd_hud_recognizer` | 1: `spd_run_cli` |
 | [`spd_hud_templates`](../src/ai_game_player/spd_hud_templates.py) | `SpdGlyphTemplates` | 文字→形の対応を持ち、切り出した字を照合する。形の大きさと縦位置が同じものとだけ比べ、一致した画素の割合を確信度にする | 1: `spd_hud_glyphs` | 1: `spd_hud_recognizer` |
 | [`spd_motion`](../src/ai_game_player/spd_motion.py) | `MotionSettings` | 入力の動きの設定（速さ・揺らぎ・クリック前の待ち・キーの押下時間と連打間隔）を保持する | - | 4: `cursor_trajectory`, `input_motion_profile`, `key_timing`, `spd_x11_driver` |
+| [`spd_run_cli`](../src/ai_game_player/spd_run_cli.py) | `_Parser`, `_Hud` | SPDのHUD字形の学習と、ホスト起動からSessionの周回までを行う起動口。 | 22: `action_executor`, `bounded_file`, `run_control`, `runtime`, `runtime.session_composition` 他17 | - |
 | [`spd_save_check`](../src/ai_game_player/spd_save_check.py) | `SpdFieldVerdict` | 1項目の照合の結果 | 1: `spd_save_models` | - |
-| [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 2: `spd_save_freshness`, `spd_save_reader` |
+| [`spd_save_failure`](../src/ai_game_player/spd_save_failure.py) | `SpdSaveFailureKind`, `SpdSaveFailure` | セーブを読めない理由の種類。呼び出し側が、再試行・ゲーム終了の判断・中断を分けるために使う | - | 3: `spd_run_cli`, `spd_save_freshness`, `spd_save_reader` |
 | [`spd_save_freshness`](../src/ai_game_player/spd_save_freshness.py) | `SpdSaveFreshness` | セーブファイルの更新時刻（ナノ秒）を返す。freshの判定の入力に使う | 1: `spd_save_failure` | 1: `spd_hud_recognizer` |
 | [`spd_save_models`](../src/ai_game_player/spd_save_models.py) | `SpdGameState`, `SpdRunRecord`, `SpdMob` | game.datから読んだ、ゲームの状態の正解（書き出しの直後だけ現在と一致する） | - | 3: `spd_hud_recognizer`, `spd_save_check`, `spd_save_reader` |
-| [`spd_save_reader`](../src/ai_game_player/spd_save_reader.py) | - | gzip圧縮のJSONを、解凍後の大きさを制限して読む。無効化された（1バイト以下の）ファイルは区別して通知する | 2: `spd_save_failure`, `spd_save_models` | - |
-| [`spd_screen_driver`](../src/ai_game_player/spd_screen_driver.py) | `SpdScreenDriver` | 画面取得と入力の約束。SpdScreenInputAdapterはこの約束だけに依存し、OS固有の実装（現在はLinuxのX11Driverのみ）を差し替えられる | - | 1: `spd_adapter` |
-| [`spd_session`](../src/ai_game_player/spd_session.py) | `SpdHudReader`, `SpdObservationSource`, `SpdFocusCheck` | SPDの画面取得・HUD認識・キー入力を、標準SessionのObservationSourceと実入力の実行器へつなぐ。 | 8: `action_executor`, `models`, `pipeline`, `spd_adapter`, `spd_adapter_failure` 他3 | - |
+| [`spd_save_reader`](../src/ai_game_player/spd_save_reader.py) | - | gzip圧縮のJSONを、解凍後の大きさを制限して読む。無効化された（1バイト以下の）ファイルは区別して通知する | 2: `spd_save_failure`, `spd_save_models` | 1: `spd_run_cli` |
+| [`spd_screen_driver`](../src/ai_game_player/spd_screen_driver.py) | `SpdScreenDriver` | 画面取得と入力の約束。SpdScreenInputAdapterはこの約束だけに依存し、OS固有の実装（現在はLinuxのX11Driverのみ）を差し替えられる | - | 2: `spd_adapter`, `spd_run_cli` |
+| [`spd_session`](../src/ai_game_player/spd_session.py) | `SpdHudReader`, `SpdObservationSource`, `SpdFocusCheck` | SPDの画面取得・HUD認識・キー入力を、標準SessionのObservationSourceと実入力の実行器へつなぐ。 | 8: `action_executor`, `models`, `pipeline`, `spd_adapter`, `spd_adapter_failure` 他3 | 1: `spd_run_cli` |
 | [`spd_target_cli`](../src/ai_game_player/spd_target_cli.py) | `_Parser` | 対象のテンプレートを覚えて保存し、画面の中の位置を調べる起動口。画面の取得も入力もしない。 | 6: `bounded_file`, `spd_adapter`, `spd_hud_failure`, `spd_hud_glyphs`, `spd_hud_image` 他1 | - |
 | [`spd_target_finder`](../src/ai_game_player/spd_target_finder.py) | `SpdTargetFailureKind`, `SpdTargetFailure`, `SpdTargetCandidate` | 画面の画素から、覚えた対象（ボタンなど）の位置を見つける。テンプレートは利用者の画面から実行時に切り出す（素材の画像はリポジトリへ置かない）。 | 3: `atomic_json`, `bounded_file`, `spd_hud_glyphs` | 2: `spd_adapter`, `spd_target_cli` |
-| [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 2: `spd_adapter`, `spd_session` |
-| [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `SpdSentInput`, `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 2: `spd_adapter_failure`, `spd_motion` | 1: `spd_session` |
+| [`spd_ui_layout`](../src/ai_game_player/spd_ui_layout.py) | `SpdUiLayout` | 真の整数だけを受ける。小数・文字列・真偽値は黙って変換せず拒否する | 1: `spd_adapter_failure` | 3: `spd_adapter`, `spd_run_cli`, `spd_session` |
+| [`spd_x11_driver`](../src/ai_game_player/spd_x11_driver.py) | `SpdSentInput`, `X11Driver` | コマンドをシェルを介さず実行し、標準出力を返す。失敗は型つきで通知する | 2: `spd_adapter_failure`, `spd_motion` | 2: `spd_run_cli`, `spd_session` |
 
 <a id="group-pkg-ui"></a>
 ## ui
@@ -533,18 +537,18 @@ flowchart LR
 |---|---|---|---|---|
 | [`__main__`](../src/ai_game_player/__main__.py) | - | 配布bundleの自己検査を実行し、指定pathへJSON reportを書く | 4: `app`, `bundle_self_check`, `fail_safe_runtime`, `planning_worker` | - |
 | [`action_cadence`](../src/ai_game_player/action_cadence.py) | `CadenceProfile`, `CadenceDecision`, `LoopCadenceMetrics` | 連続実行の操作間隔を、Profileと計測値から決める純粋な Policy（Issue #506）。 | - | 1: `game_session` |
-| [`action_executor`](../src/ai_game_player/action_executor.py) | `ExecutionResult`, `LiveExecutor`, `ActionExecutor` | 候補の安全評価とOS入力への到達を制御する | 5: `fail_safe_runtime`, `input_modes`, `models`, `safety_guard`, `windows_input` | 9: `app`, `decision_orchestrator`, `execution_history`, `game_session`, `metrics` 他4 |
+| [`action_executor`](../src/ai_game_player/action_executor.py) | `ExecutionResult`, `LiveExecutor`, `ActionExecutor` | 候補の安全評価とOS入力への到達を制御する | 5: `fail_safe_runtime`, `input_modes`, `models`, `safety_guard`, `windows_input` | 10: `app`, `decision_orchestrator`, `execution_history`, `game_session`, `metrics` 他5 |
 | [`action_safety`](../src/ai_game_player/action_safety.py) | `SafetyStatus`, `SafetyEvidence`, `SafetyEvaluationContext` | 操作そのものの危険度判定と、選択候補が画面・許可一覧に合うかの検査結果を分けて保存する | 4: `journal_adapters`, `models`, `safety_vocabulary`, `semantic_risk` | 3: `evidence_plan`, `exploration_randomizer`, `pipeline` |
 | [`adaptation_aggressiveness`](../src/ai_game_player/adaptation_aggressiveness.py) | `AggressivenessSetting`, `AdapterBounds` | #426 共通の積極度(0..100)を、各Adapterの更新量・証拠量・探索幅の上限へ写す純粋な関数。 | 1: `challenger_search` | - |
 | [`admission_pending_store`](../src/ai_game_player/admission_pending_store.py) | `AdmissionRecordError`, `PendingAdmission`, `PendingAdmissionStore` | pending recordが契約外で、回収を安全に判断できないことを通知する | 3: `atomic_json`, `bounded_file`, `retention_root_lock` | 2: `artifact_admission`, `orphan_reconciler` |
 | [`app`](../src/ai_game_player/app.py) | `TkAfterScheduler`, `Application` | Application scheduling constants: Tkイベントポーリングと連続実行間隔を明示する | 23: `action_executor`, `application_workflow`, `capture_region`, `config`, `cursor_trajectory` 他18 | 1: `__main__` |
 | [`application_workflow`](../src/ai_game_player/application_workflow.py) | `MemorySource`, `ApplicationSettings`, `PreparedObservation` | UIからstep開始時に確定したProviderと操作設定を保持する | 12: `candidate_identity`, `candidate_merger`, `capture_region`, `config`, `game_session` 他7 | 1: `app` |
 | [`applications`](../src/ai_game_player/applications/__init__.py) | - | (責務コメントなし) | - | 4: `applications.quality.data.quality_commander`, `applications.quality.data.quality_messenger`, `applications.quality.process.quality_commander`, `applications.quality.process.quality_messenger` |
-| [`atomic_json`](../src/ai_game_player/atomic_json.py) | `StagedJsonWrite` | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する | - | 20: `admission_pending_store`, `artifact_intake`, `artifact_quarantine`, `artifact_trash`, `challenger_promotion` 他15 |
+| [`atomic_json`](../src/ai_game_player/atomic_json.py) | `StagedJsonWrite` | JSON内容を一時ファイルへ準備し、呼出側の確定時に置換する | - | 21: `admission_pending_store`, `artifact_intake`, `artifact_quarantine`, `artifact_trash`, `challenger_promotion` 他16 |
 | [`baseline_provider`](../src/ai_game_player/baseline_provider.py) | `BaselineProviderProfile`, `BaselineDecision`, `BaselineWithheld` | 学習Model・GPU・通信なしで動く判断元が、満たす条件と対応する判断能力を機械可読に宣言する | 4: `decision_context`, `decision_withheld`, `models`, `planning_outcome` | 4: `knowledge_evaluation`, `planner_factory`, `planner_provider`, `provider` |
 | [`bazaarlink_provider`](../src/ai_game_player/bazaarlink_provider.py) | `BazaarLinkConfig`, `BazaarLinkResult`, `_NoRedirect` | BazaarLink（OpenAI互換）フォールバック接続口。 | 2: `external_agent_registration`, `models` | 2: `bazaarlink_settings`, `judge_fallback` |
 | [`bazaarlink_settings`](../src/ai_game_player/bazaarlink_settings.py) | `BazaarLinkSettings` | BazaarLink設定の読込口（既定は無効）。 | 2: `bazaarlink_provider`, `external_agent_runner` | 1: `judge_fallback` |
-| [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 15: `admission_pending_store`, `artifact_intake`, `artifact_quarantine`, `artifact_scanner`, `artifact_store` 他10 |
+| [`bounded_file`](../src/ai_game_player/bounded_file.py) | - | 非通常ファイルや途中の差し替えを検査し、上限付きbytesだけを読む | - | 17: `admission_pending_store`, `artifact_intake`, `artifact_quarantine`, `artifact_scanner`, `artifact_store` 他12 |
 | [`bounded_planner`](../src/ai_game_player/bounded_planner.py) | `BoundedExpectimaxPlanner` | 純粋な探索callbackを親の停止/観測/メモリ境界から分離する | 11: `belief_contract`, `belief_snapshot`, `belief_validation`, `planning_contract`, `planning_file_reader` 他6 | 1: `planner_factory` |
 | [`bounded_table`](../src/ai_game_player/bounded_table.py) | `TableError`, `TableLimits`, `Column` | codeとメッセージを保持する | - | - |
 | [`bright_region_detector`](../src/ai_game_player/bright_region_detector.py) | `BrightRegionDetector` | (責務コメントなし) | 2: `models`, `screen_capture` | 4: `frame_analyzer`, `frame_preprocessor`, `runtime.frame_preprocess_selection`, `runtime.native` |
@@ -657,7 +661,7 @@ flowchart LR
 | [`replay_reservoir`](../src/ai_game_player/replay_reservoir.py) | `ReplayReservoirError`, `ReplayReservoirPolicy`, `ReservoirCandidate` | 固定容量のReplay Reservoirを、保存価値・下限・上限・bytesから決定論的に選ぶ（Issue #796）。 | 1: `retention_value` | 1: `experience_compaction` |
 | [`resource_budget`](../src/ai_game_player/resource_budget.py) | `Preset`, `OperationClass`, `ResourceAmount` | 版付きResourceBudgetと、Auto・Lightweight・Balanced・Performance Presetの解決契約（Issue #544）。 | 2: `atomic_json`, `knowledge_scope` | 1: `pressure_classifier` |
 | [`resource_envelope`](../src/ai_game_player/resource_envelope.py) | `ResourceEnvelope`, `_Lease`, `ResourceEnvelopeTable` | 版つきの資源封筒（ResourceEnvelope v1）と、lease単位の寿命を管理する表（Issue #570）。 | 4: `decision_provider_contract`, `inference_resource`, `inference_task_v2`, `local_handle_store` | - |
-| [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 13: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他8 |
+| [`run_control`](../src/ai_game_player/run_control.py) | `ExecutionCancelled`, `RunController` | 停止または再開で失効した実行を表す | 1: `safety_guard` | 14: `app`, `application_workflow`, `bounded_planner`, `decision_provider_adapter`, `e2e_runner` 他9 |
 | [`safety_guard`](../src/ai_game_player/safety_guard.py) | `SafetyState`, `SafetyGuardConfig`, `TargetState` | 既定の緊急停止監視が動いていることを保証する | 1: `models` | 5: `action_executor`, `applications.quality.process.performance_processing`, `bundle_self_check`, `pipeline`, `run_control` |
 | [`safety_tier`](../src/ai_game_player/safety_tier.py) | `SafetyTier`, `PolicyAuthority`, `PolicyOperation` | 安全機能の階層分類（LOCKED/GUARDED/OPTIONAL）と版つきPolicy契約（Issue #518）。 | 2: `stage_envelope`, `stage_envelope_codec` | 1: `guarded_safety_override` |
 | [`safety_vocabulary`](../src/ai_game_player/safety_vocabulary.py) | - | 利用者がゲームごとに内容を確認して許可した表示を保存・読込する（Issue #504）。 | 2: `atomic_json`, `semantic_risk` | 1: `action_safety` |

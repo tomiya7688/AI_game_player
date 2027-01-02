@@ -62,6 +62,17 @@ def _allowed_key_table(
 
 
 # {
+#   "責務": "ホストを起動する前に、許可する操作名を座標表で検査する",
+#   "処理": ["行動の対応表を作れることを確かめる"],
+#   "引数": {"layout": "座標表", "allowed": "許可する操作名"},
+#   "戻り値": [],
+#   "エラー": ["ValueError: 許可が空", "SpdAdapterFailure: 未知または未確認の操作名"]
+# }
+def validate_allowed_keys(layout: SpdUiLayout, allowed: Iterable[str]) -> None:
+    _allowed_key_table(layout, allowed)
+
+
+# {
 #   "責務": "SpdObservationSource: SPDの画面とHUDを、標準Sessionの観測と行動候補にする",
 #   "フィールド": {
 #     "candidates_are_merged": "Pipelineに別の候補（OCR・画像）を混ぜさせない印",

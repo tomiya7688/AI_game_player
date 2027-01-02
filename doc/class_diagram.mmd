@@ -4800,6 +4800,7 @@ classDiagram
     }
     class SpdHudRecognizer {
         +__init__()
+        +templates()
         +learn()
         +recognize()
         +recognize_frame()
@@ -4810,11 +4811,21 @@ classDiagram
     class SpdGlyphTemplates {
         +__init__()
         +learn()
+        +add()
+        +entries()
         +match()
         +characters()
     }
     class MotionSettings {
         +__post_init__()
+    }
+    argparse.ArgumentParser <|-- _Parser
+    class _Parser {
+        +error()
+    }
+    class _Hud {
+        +__init__()
+        +recognize_frame()
     }
     str <|-- SpdFieldVerdict
     Enum <|-- SpdFieldVerdict
