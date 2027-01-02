@@ -21,7 +21,11 @@ from ai_game_player.runtime.session_composition import (
 from ai_game_player.spd_adapter import MAX_PNG_BYTES, SpdFrame, SpdScreenInputAdapter
 from ai_game_player.spd_adapter_failure import SpdAdapterFailure, SpdAdapterFailureKind
 from ai_game_player.spd_host import SpdHost
-from ai_game_player.spd_host_config import SpdHostConfig
+from ai_game_player.spd_host_config import (
+    SUPPORTED_HEIGHT,
+    SUPPORTED_WIDTH,
+    SpdHostConfig,
+)
 from ai_game_player.spd_host_failure import SpdHostFailure
 from ai_game_player.spd_hud_failure import SpdHudFailure
 from ai_game_player.spd_hud_glyphs import Pixels
@@ -245,7 +249,8 @@ def _run_steps(
 # {
 #   "責務": "設定を検査してからホストを起動し、周回して必ず停止する",
 #   "処理": [
-#     "字形・座標表・許可キーをホストの起動より先に検査する",
+#     "字形・座標表（大きさはホストの固定解像度と一致）・許可キーをホストの起動より先に検査する",
+#     "spd_rootとwork_dirを絶対パスにする（ゲームはspd_rootを作業ディレクトリにして起動するため）",
 #     "ホストを起動して周回する",
 #     "成功・失敗・中断のどれでもホストを停止する。停止の失敗は、元の失敗を隠さないよう表示して失敗にする"
 #   ],
@@ -262,7 +267,14 @@ def _run(
 ) -> bool:
     hud = _Hud(load_hud_templates(args.hud_templates), decode)
     layout = _load_layout(args.layout)
+    if (layout.width, layout.height) != (SUPPORTED_WIDTH, SUPPORTED_HEIGHT):
+        raise SpdAdapterFailure(
+            SpdAdapterFailureKind.INVALID_LAYOUT,
+            f"layout size must be {SUPPORTED_WIDTH}x{SUPPORTED_HEIGHT}",
+        )
     validate_allowed_keys(layout, args.allow)
+    args.spd_root = args.spd_root.absolute()
+    args.work_dir = args.work_dir.absolute()
     host = host_factory(
         SpdHostConfig(args.spd_root, args.work_dir, display=args.display)
     )

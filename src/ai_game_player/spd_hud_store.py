@@ -47,7 +47,7 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 # {
 #   "責務": "認識部が覚えた字形を保存する",
-#   "処理": ["字が1つも無い・多すぎる場合は拒否する", "一時ファイルへ書き、大きさが上限内の時だけ置き換える"],
+#   "処理": ["字が1つも無い・多すぎる場合は拒否する", "全件に読込側と同じ検査をかけ、不正なら何も書かずに失敗する", "一時ファイルへ書き、大きさが上限内の時だけ置き換える"],
 #   "引数": {"recognizer": "学習済みの認識部", "path": "保存先"},
 #   "戻り値": [],
 #   "エラー": ["SpdHudFailure: invalid_template_file"]
@@ -69,6 +69,8 @@ def save_hud_templates(recognizer: SpdHudRecognizer, path: Path) -> None:
         ],
     }
     try:
+        for entry in document["glyphs"]:
+            _glyph(entry)
         staged = stage_json_write(Path(path), document)
         try:
             if staged.temporary_path.stat().st_size > MAX_HUD_TEMPLATE_FILE_BYTES:
@@ -76,7 +78,7 @@ def save_hud_templates(recognizer: SpdHudRecognizer, path: Path) -> None:
             staged.publish()
         finally:
             staged.discard()
-    except (OSError, ValueError) as error:
+    except (OSError, TypeError, ValueError) as error:
         raise _failure(f"保存できません: {type(error).__name__}") from error
 
 

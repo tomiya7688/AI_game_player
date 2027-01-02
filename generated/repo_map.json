@@ -179468,7 +179468,7 @@
       "module": "ai_game_player.spd_hud_store",
       "path": "src/ai_game_player/spd_hud_store.py",
       "source_location": {
-        "end_line": 133,
+        "end_line": 135,
         "start_line": 1
       },
       "symbols": [
@@ -179543,7 +179543,7 @@
           "signature": "(recognizer: SpdHudRecognizer, path: Path) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 80,
+            "end_line": 82,
             "start_line": 55
           }
         },
@@ -179566,8 +179566,8 @@
           "signature": "(entry: object) -> tuple[str, int, tuple[tuple[int, ...], ...]]",
           "source_location": {
             "column": 0,
-            "end_line": 103,
-            "start_line": 90
+            "end_line": 105,
+            "start_line": 92
           }
         },
         {
@@ -179589,8 +179589,8 @@
           "signature": "(path: Path) -> SpdHudRecognizer",
           "source_location": {
             "column": 0,
-            "end_line": 133,
-            "start_line": 113
+            "end_line": 135,
+            "start_line": 115
           }
         }
       ]
@@ -180314,6 +180314,14 @@
           "names": [
             {
               "alias": null,
+              "name": "SUPPORTED_HEIGHT"
+            },
+            {
+              "alias": null,
+              "name": "SUPPORTED_WIDTH"
+            },
+            {
+              "alias": null,
               "name": "SpdHostConfig"
             }
           ]
@@ -180321,7 +180329,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 25,
+          "line": 29,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_host_failure"
@@ -180337,7 +180345,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 26,
+          "line": 30,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_failure"
@@ -180353,7 +180361,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 27,
+          "line": 31,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_glyphs"
@@ -180369,7 +180377,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 28,
+          "line": 32,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_image"
@@ -180385,7 +180393,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 29,
+          "line": 33,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_models"
@@ -180401,7 +180409,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 30,
+          "line": 34,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_recognizer"
@@ -180417,7 +180425,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 31,
+          "line": 35,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_store"
@@ -180437,7 +180445,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 32,
+          "line": 36,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_save_failure"
@@ -180453,7 +180461,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 33,
+          "line": 37,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_save_reader"
@@ -180469,7 +180477,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 34,
+          "line": 38,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_screen_driver"
@@ -180485,7 +180493,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 35,
+          "line": 39,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_session"
@@ -180517,7 +180525,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 42,
+          "line": 46,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_ui_layout"
@@ -180533,7 +180541,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 43,
+          "line": 47,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_x11_driver"
@@ -180558,7 +180566,7 @@
       "module": "ai_game_player.spd_run_cli",
       "path": "src/ai_game_player/spd_run_cli.py",
       "source_location": {
-        "end_line": 320,
+        "end_line": 332,
         "start_line": 1
       },
       "symbols": [
@@ -180580,8 +180588,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 64,
-            "start_line": 55
+            "end_line": 68,
+            "start_line": 59
           }
         },
         {
@@ -180609,8 +180617,8 @@
           "signature": "(self, message: str) -> NoReturn",
           "source_location": {
             "column": 4,
-            "end_line": 64,
-            "start_line": 63
+            "end_line": 68,
+            "start_line": 67
           }
         },
         {
@@ -180629,8 +180637,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 92,
-            "start_line": 71
+            "end_line": 96,
+            "start_line": 75
           }
         },
         {
@@ -180664,8 +180672,8 @@
           "signature": "(self, recognizer: SpdHudRecognizer, decode: Callable[[bytes], Pixels]) -> None",
           "source_location": {
             "column": 4,
-            "end_line": 82,
-            "start_line": 78
+            "end_line": 86,
+            "start_line": 82
           }
         },
         {
@@ -180693,8 +180701,8 @@
           "signature": "(self, frame: SpdFrame) -> SpdRecognition",
           "source_location": {
             "column": 4,
-            "end_line": 92,
-            "start_line": 91
+            "end_line": 96,
+            "start_line": 95
           }
         },
         {
@@ -180716,8 +180724,8 @@
           "signature": "(argv: Sequence[str] | None) -> argparse.Namespace",
           "source_location": {
             "column": 0,
-            "end_line": 128,
-            "start_line": 102
+            "end_line": 132,
+            "start_line": 106
           }
         },
         {
@@ -180739,8 +180747,8 @@
           "signature": "(path: Path) -> SpdUiLayout",
           "source_location": {
             "column": 0,
-            "end_line": 146,
-            "start_line": 138
+            "end_line": 150,
+            "start_line": 142
           }
         },
         {
@@ -180768,8 +180776,8 @@
           "signature": "(args: argparse.Namespace, decode: Callable[[bytes], Pixels]) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 169,
-            "start_line": 156
+            "end_line": 173,
+            "start_line": 160
           }
         },
         {
@@ -180827,8 +180835,8 @@
           "signature": "(args: argparse.Namespace, host: Any, display: str, layout: SpdUiLayout, hud: _Hud, driver_factory: Callable[[str], SpdScreenDriver], runner: Runner) -> None",
           "source_location": {
             "column": 0,
-            "end_line": 242,
-            "start_line": 184
+            "end_line": 246,
+            "start_line": 188
           }
         },
         {
@@ -180843,8 +180851,8 @@
           "signature": "() -> SpdLiveExecutor",
           "source_location": {
             "column": 4,
-            "end_line": 207,
-            "start_line": 201
+            "end_line": 211,
+            "start_line": 205
           }
         },
         {
@@ -180890,8 +180898,8 @@
           "signature": "(args: argparse.Namespace, decode: Callable[[bytes], Pixels], host_factory: Callable[[SpdHostConfig], Any], driver_factory: Callable[[str], SpdScreenDriver], runner: Runner) -> bool",
           "source_location": {
             "column": 0,
-            "end_line": 279,
-            "start_line": 256
+            "end_line": 291,
+            "start_line": 261
           }
         },
         {
@@ -180937,8 +180945,8 @@
           "signature": "(argv: Sequence[str] | None = …, *, decode: Callable[[bytes], Pixels] = …, host_factory: Callable[[SpdHostConfig], Any] = …, driver_factory: Callable[[str], SpdScreenDriver] = …, runner: Runner = …) -> int",
           "source_location": {
             "column": 0,
-            "end_line": 316,
-            "start_line": 288
+            "end_line": 328,
+            "start_line": 300
           }
         }
       ]
@@ -442413,9 +442421,22 @@
           ]
         },
         {
-          "kind": "from",
+          "kind": "import",
           "level": 0,
           "line": 7,
+          "local_dependencies": [],
+          "module": "os",
+          "names": [
+            {
+              "alias": null,
+              "name": "os"
+            }
+          ]
+        },
+        {
+          "kind": "from",
+          "level": 0,
+          "line": 8,
           "local_dependencies": [],
           "module": "pathlib",
           "names": [
@@ -442428,7 +442449,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 8,
+          "line": 9,
           "local_dependencies": [],
           "module": "struct",
           "names": [
@@ -442441,7 +442462,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 9,
+          "line": 10,
           "local_dependencies": [],
           "module": "tempfile",
           "names": [
@@ -442454,7 +442475,7 @@
         {
           "kind": "import",
           "level": 0,
-          "line": 10,
+          "line": 11,
           "local_dependencies": [],
           "module": "unittest",
           "names": [
@@ -442467,7 +442488,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 12,
+          "line": 13,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_adapter"
@@ -442483,7 +442504,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 13,
+          "line": 14,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_host"
@@ -442499,7 +442520,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 14,
+          "line": 15,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_failure"
@@ -442515,7 +442536,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 15,
+          "line": 16,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_glyphs"
@@ -442531,7 +442552,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 16,
+          "line": 17,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_recognizer"
@@ -442547,7 +442568,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 17,
+          "line": 18,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_hud_store"
@@ -442567,7 +442588,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 18,
+          "line": 19,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_run_cli"
@@ -442583,7 +442604,7 @@
         {
           "kind": "from",
           "level": 0,
-          "line": 19,
+          "line": 20,
           "local_dependencies": [
             "ai_game_player",
             "ai_game_player.spd_save_models"
@@ -442600,7 +442621,7 @@
       "module": "tests.test_spd_run_cli",
       "path": "tests/test_spd_run_cli.py",
       "source_location": {
-        "end_line": 234,
+        "end_line": 263,
         "start_line": 1
       },
       "symbols": [
@@ -442616,8 +442637,8 @@
           "signature": "()",
           "source_location": {
             "column": 0,
-            "end_line": 40,
-            "start_line": 31
+            "end_line": 41,
+            "start_line": 32
           }
         },
         {
@@ -442636,8 +442657,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 72,
-            "start_line": 50
+            "end_line": 73,
+            "start_line": 51
           }
         },
         {
@@ -442659,8 +442680,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 53,
-            "start_line": 51
+            "end_line": 54,
+            "start_line": 52
           }
         },
         {
@@ -442688,8 +442709,8 @@
           "signature": "(self, config)",
           "source_location": {
             "column": 4,
-            "end_line": 58,
-            "start_line": 56
+            "end_line": 59,
+            "start_line": 57
           }
         },
         {
@@ -442711,8 +442732,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 63,
-            "start_line": 61
+            "end_line": 64,
+            "start_line": 62
           }
         },
         {
@@ -442734,8 +442755,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 68,
-            "start_line": 66
+            "end_line": 69,
+            "start_line": 67
           }
         },
         {
@@ -442757,8 +442778,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 72,
-            "start_line": 71
+            "end_line": 73,
+            "start_line": 72
           }
         },
         {
@@ -442777,8 +442798,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 89,
-            "start_line": 79
+            "end_line": 90,
+            "start_line": 80
           }
         },
         {
@@ -442800,8 +442821,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 81,
-            "start_line": 80
+            "end_line": 82,
+            "start_line": 81
           }
         },
         {
@@ -442823,8 +442844,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 85,
-            "start_line": 84
+            "end_line": 86,
+            "start_line": 85
           }
         },
         {
@@ -442852,8 +442873,8 @@
           "signature": "(self, key)",
           "source_location": {
             "column": 4,
-            "end_line": 89,
-            "start_line": 88
+            "end_line": 90,
+            "start_line": 89
           }
         },
         {
@@ -442874,8 +442895,8 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 230,
-            "start_line": 96
+            "end_line": 259,
+            "start_line": 97
           }
         },
         {
@@ -442897,8 +442918,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 119,
-            "start_line": 98
+            "end_line": 120,
+            "start_line": 99
           }
         },
         {
@@ -442932,8 +442953,8 @@
           "signature": "(self, argv, **overrides)",
           "source_location": {
             "column": 4,
-            "end_line": 134,
-            "start_line": 122
+            "end_line": 135,
+            "start_line": 123
           }
         },
         {
@@ -442961,8 +442982,8 @@
           "signature": "(self, *extra)",
           "source_location": {
             "column": 4,
-            "end_line": 146,
-            "start_line": 137
+            "end_line": 147,
+            "start_line": 138
           }
         },
         {
@@ -442984,8 +443005,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 153,
-            "start_line": 148
+            "end_line": 154,
+            "start_line": 149
           }
         },
         {
@@ -443007,8 +443028,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 176,
-            "start_line": 155
+            "end_line": 177,
+            "start_line": 156
           }
         },
         {
@@ -443030,8 +443051,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 181,
-            "start_line": 178
+            "end_line": 182,
+            "start_line": 179
           }
         },
         {
@@ -443053,8 +443074,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 187,
-            "start_line": 183
+            "end_line": 188,
+            "start_line": 184
           }
         },
         {
@@ -443076,8 +443097,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 196,
-            "start_line": 189
+            "end_line": 197,
+            "start_line": 190
           }
         },
         {
@@ -443099,8 +443120,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 202,
-            "start_line": 198
+            "end_line": 203,
+            "start_line": 199
           }
         },
         {
@@ -443122,8 +443143,77 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 208,
-            "start_line": 204
+            "end_line": 209,
+            "start_line": 205
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_unreadable_glyph_does_not_replace_the_template_file",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdRunCliTest.test_unreadable_glyph_does_not_replace_the_template_file",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 218,
+            "start_line": 212
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_layout_of_another_size_does_not_start_the_host",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdRunCliTest.test_layout_of_another_size_does_not_start_the_host",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 227,
+            "start_line": 221
+          }
+        },
+        {
+          "bases": [],
+          "data_model": null,
+          "decorators": [],
+          "kind": "method",
+          "name": "test_relative_directories_are_passed_to_the_host_as_absolute",
+          "parameters": [
+            {
+              "annotation": null,
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "self"
+            }
+          ],
+          "qualified_name": "SpdRunCliTest.test_relative_directories_are_passed_to_the_host_as_absolute",
+          "return_annotation": null,
+          "signature": "(self)",
+          "source_location": {
+            "column": 4,
+            "end_line": 237,
+            "start_line": 230
           }
         },
         {
@@ -443145,8 +443235,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 230,
-            "start_line": 210
+            "end_line": 259,
+            "start_line": 239
           }
         }
       ]

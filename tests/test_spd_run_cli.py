@@ -4,6 +4,7 @@ import contextlib
 import gzip
 import io
 import json
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -206,6 +207,34 @@ class SpdRunCliTest(unittest.TestCase):
             with self.subTest(extra=extra):
                 self.assertEqual(self._main(self._run_argv(*extra)), 1)
                 self.assertEqual(self.host.starts, 0)
+
+    # {"責務": "読めない字形を含む保存が、既存ファイルを置き換えないことを確かめる", "処理": ["「-」を覚えた認識部を保存する"], "引数": [], "戻り値": []}
+    def test_unreadable_glyph_does_not_replace_the_template_file(self):
+        before = self.templates.read_bytes()
+        recognizer = load_hud_templates(self.templates)
+        recognizer.templates.add("-", 1, ((1, 1, 1),))
+        with self.assertRaises(SpdHudFailure):
+            save_hud_templates(recognizer, self.templates)
+        self.assertEqual(self.templates.read_bytes(), before)
+
+    # {"責務": "解像度の違う座標表を起動前に拒否することを確かめる", "処理": ["幅と高さを変えて呼ぶ"], "引数": [], "戻り値": []}
+    def test_layout_of_another_size_does_not_start_the_host(self):
+        document = json.loads(self.layout.read_text(encoding="utf-8"))
+        for name, value in (("width", 1920), ("height", 1080)):
+            with self.subTest(name):
+                self.layout.write_text(json.dumps({**document, name: value}), encoding="utf-8")
+                self.assertEqual(self._main(self._run_argv("--execute")), 1)
+                self.assertEqual(self.host.starts, 0)
+
+    # {"責務": "相対パスを絶対パスにしてホストへ渡すことを確かめる", "処理": ["相対パスで実行する"], "引数": [], "戻り値": []}
+    def test_relative_directories_are_passed_to_the_host_as_absolute(self):
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(self.directory)
+        base = Path.cwd()
+        argv = self._run_argv("--spd-root", "spd", "--work-dir", "work")
+        self.assertEqual(self._main(argv), 0, self.stderr)
+        self.assertEqual(self.host.config.spd_root, base / "spd")
+        self.assertEqual(self.host.config.work_dir, base / "work")
 
     def test_learn_hud_writes_templates_from_screen_and_save(self):
         self.templates.unlink()
