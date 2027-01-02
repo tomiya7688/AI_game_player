@@ -1,3 +1,8 @@
+## 2027-01-02 SPDの対象テンプレートの保存と学習の入口を追加（Issue #981の段階2の残り）
+
+- `SpdTargetFinder.save`と`load`を追加しました。覚えたテンプレートを手元のJSONへ置き換えで保存し、読み込みは一部でも不正なら全体を拒否します。
+- `python -m ai_game_player.spd_target_cli`の`learn`と`find`を追加しました。画面の取得も入力もしません。SPDのセッション全体の起動口の組み立ては#947に残ります。実機での確認は未実施です。[設計](design/issue-981-target-from-screen.md)。
+
 ## 2027-01-01 クラウドでもmerge前の確認を実行できるようにする（Issue #1230）
 
 - GraphQLが使えない場合に限り、`tools/finish_pr_merge.py`が同じ確認をREST（`tools/pr_rest_gate.py`）で行い、head SHAを指定してマージします。手元の`gh`の経路は変わりません。

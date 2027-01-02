@@ -3,13 +3,18 @@
 標準ライブラリだけで動く。輝度の正規化相互相関（NCC）を使い、縮小した画面で粗く探してから原寸で精密化する。
 """
 
+import base64
+import json
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 from itertools import repeat
 from operator import add, mul
+from pathlib import Path
 
+from ai_game_player.atomic_json import stage_json_write
+from ai_game_player.bounded_file import read_regular_file
 from ai_game_player.spd_hud_glyphs import Pixels
 
 DEFAULT_THRESHOLD = 0.85
@@ -20,6 +25,10 @@ MAX_SCALE_COUNT = 9
 MIN_TEMPLATE_SIDE = 24
 MAX_SCREEN_SIDE = 4096
 MAX_CANDIDATES = 16
+MAX_TEMPLATE_FILE_BYTES = 16_777_216
+MAX_TEMPLATES = 64
+_FILE_FORMAT = "spd_target_templates"
+_FILE_VERSION = 1
 # 粗い探索で精密化へ残す件数。似た模様が多くても本物が落ちないよう、返す上限より多くする
 _COARSE_CANDIDATES = 64
 # 輝度の標準偏差がこれ未満の切り出しは、模様が無いとみなす
@@ -35,7 +44,7 @@ _VERIFY_SIDE = 48
 
 # {
 #   "責務": {"SpdTargetFailureKind": "対象の学習と探索の失敗の種類を区別する"},
-#   "フィールド": {"値": "不正な画面・画面外・大きさ不正・模様なし・不正な名前・不正な設定"}
+#   "フィールド": {"値": "不正な画面・画面外・大きさ不正・模様なし・不正な名前・不正な設定・ファイル操作の失敗・不正な保存ファイル・保存の上限超過"}
 # }
 class SpdTargetFailureKind(str, Enum):
     INVALID_IMAGE = "invalid_image"
@@ -44,6 +53,9 @@ class SpdTargetFailureKind(str, Enum):
     FLAT_TEMPLATE = "flat_template"
     INVALID_NAME = "invalid_name"
     INVALID_CONFIG = "invalid_config"
+    FILE_ERROR = "file_error"
+    INVALID_FILE = "invalid_file"
+    LIMIT_EXCEEDED = "limit_exceeded"
 
 
 # {
@@ -98,15 +110,23 @@ def _to_gray(pixels: Pixels) -> _Gray:
         height = len(pixels)
         width = len(pixels[0]) if height else 0
         if not 0 < width <= MAX_SCREEN_SIDE or not 0 < height <= MAX_SCREEN_SIDE:
-            raise SpdTargetFailure(SpdTargetFailureKind.INVALID_IMAGE, f"画面の大きさが不正です: {width}×{height}")
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.INVALID_IMAGE,
+                f"画面の大きさが不正です: {width}×{height}",
+            )
         values: list[int] = []
         for y in range(height):
             row = pixels[y]
             if len(row) != width:
-                raise SpdTargetFailure(SpdTargetFailureKind.INVALID_IMAGE, f"行の幅が揃いません: {y}行目")
+                raise SpdTargetFailure(
+                    SpdTargetFailureKind.INVALID_IMAGE, f"行の幅が揃いません: {y}行目"
+                )
             values.extend([(r * 77 + g * 150 + b * 29) >> 8 for r, g, b in row])
     except (TypeError, ValueError, IndexError) as error:
-        raise SpdTargetFailure(SpdTargetFailureKind.INVALID_IMAGE, f"画素の形が不正です: {type(error).__name__}") from error
+        raise SpdTargetFailure(
+            SpdTargetFailureKind.INVALID_IMAGE,
+            f"画素の形が不正です: {type(error).__name__}",
+        ) from error
     return _Gray(values, width, height)
 
 
@@ -120,6 +140,102 @@ def _stddev(values: list[int]) -> float:
     n = len(values)
     total = sum(values)
     return math.sqrt(max(0, n * sum(map(mul, values, values)) - total * total)) / n
+
+
+# {
+#   "責務": {"_check_name": "対象名が空でない文字列であることを確かめる"},
+#   "処理": ["型と、空白を除いた長さを確かめる"],
+#   "引数": {"name": "対象名"},
+#   "戻り値": [],
+#   "エラー": {"SpdTargetFailure": "invalid_name"}
+# }
+def _check_name(name: object) -> None:
+    if not isinstance(name, str) or not name.strip():
+        raise SpdTargetFailure(SpdTargetFailureKind.INVALID_NAME, "対象名が空です")
+
+
+# {
+#   "責務": {"_check_size": "テンプレートの幅と高さが許す範囲の整数であることを確かめる"},
+#   "処理": ["整数（真偽値を除く）で、下限以上・画面の辺の上限以下かを確かめる"],
+#   "引数": {"width": "幅", "height": "高さ"},
+#   "戻り値": [],
+#   "エラー": {"SpdTargetFailure": "invalid_size"}
+# }
+def _check_size(width: object, height: object) -> None:
+    if not all(
+        type(v) is int and MIN_TEMPLATE_SIDE <= v <= MAX_SCREEN_SIDE
+        for v in (width, height)
+    ):
+        raise SpdTargetFailure(
+            SpdTargetFailureKind.INVALID_SIZE, f"大きさが不正です: {width}×{height}"
+        )
+
+
+# {
+#   "責務": {"_check_pattern": "模様の無いテンプレートを拒否する"},
+#   "処理": ["輝度の標準偏差を下限と比べる"],
+#   "引数": {"values": "テンプレートの輝度"},
+#   "戻り値": [],
+#   "エラー": {"SpdTargetFailure": "flat_template"}
+# }
+def _check_pattern(values: list[int]) -> None:
+    if _stddev(values) < _MIN_STDDEV:
+        raise SpdTargetFailure(
+            SpdTargetFailureKind.FLAT_TEMPLATE, "模様が無く、どこにでも一致します"
+        )
+
+
+# {
+#   "責務": {"_unique_object": "JSONの同じ項目名の重複を拒否して辞書にする"},
+#   "処理": ["辞書にした件数が組の数と同じかを確かめる"],
+#   "引数": {"pairs": "(項目名, 値)の一覧"},
+#   "戻り値": {"result": "辞書"},
+#   "エラー": {"ValueError": "項目名が重複"}
+# }
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate key")
+    return result
+
+
+# {
+#   "責務": {"_parse_templates": "保存ファイルの中身を検査し、全件が正しい時だけテンプレートの表にする"},
+#   "処理": ["JSONを読み、形式・版・項目を確かめる", "件数を確かめる", "各件の名前・大きさ・データ長・模様を確かめる"],
+#   "引数": {"payload": "ファイルのbytes"},
+#   "戻り値": {"templates": "対象名→輝度のテンプレート"},
+#   "エラー": {"SpdTargetFailure": "invalid_file・invalid_name・invalid_size・flat_template"}
+# }
+def _parse_templates(payload: bytes) -> dict[str, _Gray]:
+    try:
+        data = json.loads(payload.decode("utf-8"), object_pairs_hook=_unique_object)
+        if (
+            set(data) != {"format", "version", "templates"}
+            or data["format"] != _FILE_FORMAT
+            or type(data["version"]) is not int
+            or data["version"] != _FILE_VERSION
+            or not isinstance(data["templates"], dict)
+            or len(data["templates"]) > MAX_TEMPLATES
+        ):
+            raise ValueError("unexpected format, version or template count")
+        templates: dict[str, _Gray] = {}
+        for name, entry in data["templates"].items():
+            if set(entry) != {"width", "height", "gray_base64"}:
+                raise ValueError("unexpected template fields")
+            width, height = entry["width"], entry["height"]
+            _check_name(name)
+            _check_size(width, height)
+            values = list(base64.b64decode(entry["gray_base64"], validate=True))
+            if len(values) != width * height:
+                raise ValueError("data length does not match size")
+            _check_pattern(values)
+            templates[name] = _Gray(values, width, height)
+    except (TypeError, ValueError, RecursionError) as error:
+        raise SpdTargetFailure(
+            SpdTargetFailureKind.INVALID_FILE,
+            f"保存ファイルが不正です: {type(error).__name__}",
+        ) from error
+    return templates
 
 
 # {
@@ -166,14 +282,18 @@ def _resize(source: _Gray, scale: float) -> _Gray:
 #   "引数": {"source": "輝度の画像", "k": "区画の辺", "left": "開始x", "top": "開始y", "width": "出力の幅", "height": "出力の高さ"},
 #   "戻り値": {"rows": "出力の行の一覧"}
 # }
-def _downsample(source: _Gray, k: int, left: int, top: int, width: int, height: int) -> list[list[int]]:
+def _downsample(
+    source: _Gray, k: int, left: int, top: int, width: int, height: int
+) -> list[list[int]]:
     rows = []
     for j in range(height):
         acc = [0] * width
         for dy in range(k):
             start = (top + j * k + dy) * source.width + left
             for dx in range(k):
-                acc = list(map(add, acc, source.values[start + dx : start + width * k : k]))
+                acc = list(
+                    map(add, acc, source.values[start + dx : start + width * k : k])
+                )
         rows.append(acc)
     return rows
 
@@ -203,7 +323,9 @@ def _grid(width: int, height: int, nx: int, ny: int) -> list[tuple[int, int]]:
 #   "引数": {"values": "行順の輝度", "width": "画像の幅", "points": "標本点の(x, y)", "limit": "足す点数の上限"},
 #   "戻り値": {"points": "(x, y)の一覧。足す必要がなければ元のまま"}
 # }
-def _cover_variance(values: list[int], width: int, points: list[tuple[int, int]], limit: int) -> list[tuple[int, int]]:
+def _cover_variance(
+    values: list[int], width: int, points: list[tuple[int, int]], limit: int
+) -> list[tuple[int, int]]:
     sampled = {values[y * width + x] for x, y in points}
     if len(sampled) > 1:
         return points
@@ -237,10 +359,17 @@ class _Matcher:
     #   "戻り値": []
     # }
     def __init__(self, screen: _Gray, template: _Gray, side: int) -> None:
-        points = _cover_variance(template.values, template.width, _grid(template.width, template.height, side, side), side * side)
+        points = _cover_variance(
+            template.values,
+            template.width,
+            _grid(template.width, template.height, side, side),
+            side * side,
+        )
         self._screen = screen
         self._offsets = [y * screen.width + x for x, y in points]
-        self._weights, self._norm = _zero_mean([template.values[y * template.width + x] for x, y in points])
+        self._weights, self._norm = _zero_mean(
+            [template.values[y * template.width + x] for x, y in points]
+        )
         self.width = template.width
         self.height = template.height
 
@@ -261,12 +390,16 @@ class _Matcher:
         for py in range(max(0, y - radius), min(max_y, y + radius) + 1):
             for px in range(max(0, x - radius), min(max_x, x + radius) + 1):
                 base = py * screen.width + px
-                values = list(map(screen.values.__getitem__, map(base.__add__, self._offsets)))
+                values = list(
+                    map(screen.values.__getitem__, map(base.__add__, self._offsets))
+                )
                 total = sum(values)
                 variance = n * sum(map(mul, values, values)) - total * total
                 if variance <= 0 or self._norm <= 0:
                     continue
-                score = sum(map(mul, self._weights, values)) / math.sqrt(self._norm * variance / n)
+                score = sum(map(mul, self._weights, values)) / math.sqrt(
+                    self._norm * variance / n
+                )
                 if score > found[0]:
                     found = (score, px, py)
         return found
@@ -284,7 +417,9 @@ def _coarse_factor(template: _Gray) -> int:
         width = (template.width - k // 2) // k
         height = (template.height - k // 2) // k
         if width >= 4 and height >= 4:
-            cells = [v for row in _downsample(template, k, 0, 0, width, height) for v in row]
+            cells = [
+                v for row in _downsample(template, k, 0, 0, width, height) for v in row
+            ]
             if _stddev(cells) / (k * k) >= _COARSE_MIN_STDDEV:
                 break
         k -= 1
@@ -297,7 +432,9 @@ def _coarse_factor(template: _Gray) -> int:
 #   "引数": {"rows": "縮小した画面の行", "template": "倍率を適用したテンプレート", "k": "縮小の区画の辺", "threshold": "利用者の確信度の下限"},
 #   "戻り値": {"peaks": "原寸の左上の(x, y)の一覧"}
 # }
-def _coarse_search(rows: list[list[int]], template: _Gray, k: int, threshold: float) -> list[tuple[int, int]]:
+def _coarse_search(
+    rows: list[list[int]], template: _Gray, k: int, threshold: float
+) -> list[tuple[int, int]]:
     half = k // 2
     width = (template.width - half) // k
     height = (template.height - half) // k
@@ -311,7 +448,11 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int, threshold: fl
     shifted = []
     for top in sorted({0, half}):
         for left in sorted({0, half}):
-            cells = [v for row in _downsample(template, k, left, top, width, height) for v in row]
+            cells = [
+                v
+                for row in _downsample(template, k, left, top, width, height)
+                for v in row
+            ]
             shifted.append((left, top, cells))
             points = _cover_variance(cells, width, points, _COARSE_POINTS)
     n = len(points)
@@ -332,7 +473,9 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int, threshold: fl
             total = list(map(add, total, segment))
             square = list(map(add, square, squares[cy + dy][dx : dx + columns]))
             for p, (_, _, weights, _) in enumerate(phases):
-                numerators[p] = list(map(add, numerators[p], map(mul, repeat(weights[index]), segment)))
+                numerators[p] = list(
+                    map(add, numerators[p], map(mul, repeat(weights[index]), segment))
+                )
         inverse = [
             1.0 / math.sqrt(v / n) if v > 0 else 0.0
             for v in (n * s2 - s * s for s, s2 in zip(total, square))
@@ -348,7 +491,10 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int, threshold: fl
     kept: list[tuple[int, int]] = []
     peaks: list[tuple[int, int]] = []
     for _, cx, cy, left, top in scored:
-        if any(abs(cx - ox) <= width // 2 and abs(cy - oy) <= height // 2 for ox, oy in kept):
+        if any(
+            abs(cx - ox) <= width // 2 and abs(cy - oy) <= height // 2
+            for ox, oy in kept
+        ):
             continue
         kept.append((cx, cy))
         peaks.append((cx * k - left, cy * k - top))
@@ -364,8 +510,12 @@ def _coarse_search(rows: list[list[int]], template: _Gray, k: int, threshold: fl
 #   "戻り値": {"result": "重なりが3割を超えればTrue"}
 # }
 def _overlaps(a: SpdTargetCandidate, b: SpdTargetCandidate) -> bool:
-    width = min(a.center_x + a.width / 2, b.center_x + b.width / 2) - max(a.center_x - a.width / 2, b.center_x - b.width / 2)
-    height = min(a.center_y + a.height / 2, b.center_y + b.height / 2) - max(a.center_y - a.height / 2, b.center_y - b.height / 2)
+    width = min(a.center_x + a.width / 2, b.center_x + b.width / 2) - max(
+        a.center_x - a.width / 2, b.center_x - b.width / 2
+    )
+    height = min(a.center_y + a.height / 2, b.center_y + b.height / 2) - max(
+        a.center_y - a.height / 2, b.center_y - b.height / 2
+    )
     if width <= 0 or height <= 0:
         return False
     return width * height > 0.3 * min(a.width * a.height, b.width * b.height)
@@ -382,11 +532,22 @@ class SpdTargetFinder:
     #   "引数": {"threshold": "確信度の下限", "scales": "試す倍率（0.5から2.0、9個まで）"},
     #   "戻り値": []
     # }
-    def __init__(self, threshold: float = DEFAULT_THRESHOLD, scales: Sequence[float] = DEFAULT_SCALES) -> None:
+    def __init__(
+        self,
+        threshold: float = DEFAULT_THRESHOLD,
+        scales: Sequence[float] = DEFAULT_SCALES,
+    ) -> None:
         if not 0.0 < threshold <= 1.0:
-            raise SpdTargetFailure(SpdTargetFailureKind.INVALID_CONFIG, f"閾値が範囲外です: {threshold}")
-        if not 0 < len(scales) <= MAX_SCALE_COUNT or not all(MIN_SCALE <= s <= MAX_SCALE for s in scales):
-            raise SpdTargetFailure(SpdTargetFailureKind.INVALID_CONFIG, f"倍率の指定が範囲外です: {tuple(scales)}")
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.INVALID_CONFIG, f"閾値が範囲外です: {threshold}"
+            )
+        if not 0 < len(scales) <= MAX_SCALE_COUNT or not all(
+            MIN_SCALE <= s <= MAX_SCALE for s in scales
+        ):
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.INVALID_CONFIG,
+                f"倍率の指定が範囲外です: {tuple(scales)}",
+            )
         self._threshold = threshold
         self._scales = tuple(sorted({float(s) for s in scales}))
         self._templates: dict[str, _Gray] = {}
@@ -398,21 +559,101 @@ class SpdTargetFinder:
     #   "戻り値": [],
     #   "エラー": {"SpdTargetFailure": "invalid_name・invalid_image・invalid_size・out_of_bounds・flat_template"}
     # }
-    def learn(self, name: str, pixels: Pixels, x: int, y: int, width: int, height: int) -> None:
-        if not isinstance(name, str) or not name.strip():
-            raise SpdTargetFailure(SpdTargetFailureKind.INVALID_NAME, "対象名が空です")
-        if not all(isinstance(v, int) for v in (x, y, width, height)) or min(width, height) < MIN_TEMPLATE_SIDE:
-            raise SpdTargetFailure(SpdTargetFailureKind.INVALID_SIZE, f"大きさが不正です: {width}×{height}")
+    def learn(
+        self, name: str, pixels: Pixels, x: int, y: int, width: int, height: int
+    ) -> None:
+        _check_name(name)
+        _check_size(width, height)
+        if not all(type(v) is int for v in (x, y)):
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.INVALID_SIZE,
+                f"位置が整数ではありません: ({x}, {y})",
+            )
         screen = _to_gray(pixels)
         if x < 0 or y < 0 or x + width > screen.width or y + height > screen.height:
-            raise SpdTargetFailure(SpdTargetFailureKind.OUT_OF_BOUNDS, f"画面外です: ({x}, {y}) {width}×{height}")
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.OUT_OF_BOUNDS,
+                f"画面外です: ({x}, {y}) {width}×{height}",
+            )
         values: list[int] = []
         for row in range(y, y + height):
             start = row * screen.width + x
             values.extend(screen.values[start : start + width])
-        if _stddev(values) < _MIN_STDDEV:
-            raise SpdTargetFailure(SpdTargetFailureKind.FLAT_TEMPLATE, "模様が無く、どこにでも一致します")
+        _check_pattern(values)
         self._templates[name] = _Gray(values, width, height)
+
+    # {
+    #   "責務": {"save": "覚えたテンプレートを保存ファイルへ置き換えて書く。閾値と倍率は保存しない"},
+    #   "処理": ["件数の上限を確かめる", "同じフォルダの一時ファイルへ書く", "大きさの上限を確かめる", "置き換える。失敗しても一時ファイルは残さない"],
+    #   "引数": {"path": "保存先"},
+    #   "戻り値": [],
+    #   "エラー": {"SpdTargetFailure": "limit_exceeded・file_error"}
+    # }
+    def save(self, path: str | Path) -> None:
+        if len(self._templates) > MAX_TEMPLATES:
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.LIMIT_EXCEEDED,
+                f"テンプレートは{MAX_TEMPLATES}個までです",
+            )
+        document = {
+            "format": _FILE_FORMAT,
+            "version": _FILE_VERSION,
+            "templates": {
+                name: {
+                    "width": template.width,
+                    "height": template.height,
+                    "gray_base64": base64.b64encode(bytes(template.values)).decode(
+                        "ascii"
+                    ),
+                }
+                for name, template in self._templates.items()
+            },
+        }
+        try:
+            staged = stage_json_write(Path(path), document)
+            try:
+                if staged.temporary_path.stat().st_size > MAX_TEMPLATE_FILE_BYTES:
+                    raise SpdTargetFailure(
+                        SpdTargetFailureKind.LIMIT_EXCEEDED,
+                        "保存ファイルが大きすぎます",
+                    )
+                staged.publish()
+            finally:
+                staged.discard()
+        except (OSError, ValueError) as error:
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.FILE_ERROR,
+                f"保存できません: {type(error).__name__}",
+            ) from error
+
+    # {
+    #   "責務": {"load": "保存ファイルを読み、テンプレートを持つ照合部品を作る。一部だけは読まない"},
+    #   "処理": ["閾値と倍率を検査する", "上限つきで通常ファイルを読む", "全件を検査してから採用する"],
+    #   "引数": {"path": "保存ファイル", "threshold": "確信度の下限", "scales": "試す倍率"},
+    #   "戻り値": {"finder": "SpdTargetFinder"},
+    #   "エラー": {"SpdTargetFailure": "invalid_config・file_error・invalid_file・invalid_name・invalid_size・flat_template"}
+    # }
+    @classmethod
+    def load(
+        cls,
+        path: str | Path,
+        threshold: float = DEFAULT_THRESHOLD,
+        scales: Sequence[float] = DEFAULT_SCALES,
+    ) -> "SpdTargetFinder":
+        finder = cls(threshold, scales)
+        try:
+            payload = read_regular_file(Path(path), max_bytes=MAX_TEMPLATE_FILE_BYTES)
+        except OSError as error:
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.FILE_ERROR,
+                f"読み込めません: {type(error).__name__}",
+            ) from error
+        except ValueError as error:
+            raise SpdTargetFailure(
+                SpdTargetFailureKind.INVALID_FILE, "通常ファイルでないか、大きすぎます"
+            ) from error
+        finder._templates = _parse_templates(payload)
+        return finder
 
     # {
     #   "責務": {"find": "画面の中から対象を探し、閾値以上の候補を確信度の高い順に返す"},
@@ -429,12 +670,17 @@ class SpdTargetFinder:
         coarse_screens: dict[int, list[list[int]]] = {}
         found: list[SpdTargetCandidate] = []
         for scale in self._scales:
-            if round(template.width * scale) > screen.width or round(template.height * scale) > screen.height:
+            if (
+                round(template.width * scale) > screen.width
+                or round(template.height * scale) > screen.height
+            ):
                 continue
             scaled = _resize(template, scale)
             k = _coarse_factor(scaled)
             if k not in coarse_screens:
-                coarse_screens[k] = _downsample(screen, k, 0, 0, screen.width // k, screen.height // k)
+                coarse_screens[k] = _downsample(
+                    screen, k, 0, 0, screen.width // k, screen.height // k
+                )
             peaks = _coarse_search(coarse_screens[k], scaled, k, self._threshold)
             if not peaks:
                 continue
@@ -446,7 +692,11 @@ class SpdTargetFinder:
                 if score >= self._threshold:
                     found.append(
                         SpdTargetCandidate(
-                            x + scaled.width // 2, y + scaled.height // 2, scaled.width, scaled.height, min(score, 1.0)
+                            x + scaled.width // 2,
+                            y + scaled.height // 2,
+                            scaled.width,
+                            scaled.height,
+                            min(score, 1.0),
                         )
                     )
         found.sort(key=lambda c: (-c.confidence, c.center_y, c.center_x))

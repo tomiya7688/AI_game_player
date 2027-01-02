@@ -40,8 +40,9 @@ class _LazyRows:
 
 # {
 #   責務: [decode_png: PNGのbytesを、行→列→(R,G,B)の行列にする。1280×720以外・壊れたPNG・Pillow無しは型つきの失敗]
-#   処理: [1: Pillowを読み込む（無ければpillow_missing）, 2: PNGを開いてRGBにする（読めなければimage_unreadable）,
-#     3: 大きさを確認する（違えばsize_mismatch）, 4: 行を読まれた時にだけ変換する行列を返す]
+#   処理: [1: Pillowを読み込む（無ければpillow_missing）, 2: PNGを開く（読めなければimage_unreadable）,
+#     3: 画素を展開する前に大きさを確認する（違えばsize_mismatch）, 4: RGBにする（失敗はimage_unreadable）,
+#     5: 行を読まれた時にだけ変換する行列を返す]
 #   引数: [png: PNGのbytes] 戻り値: [Pixels]
 #   エラー: [SpdHudFailure: image_unreadable・size_mismatch・pillow_missing]
 # }
@@ -50,10 +51,16 @@ def decode_png(png: bytes) -> Pixels:
         from PIL import Image, UnidentifiedImageError
     except ImportError as error:
         raise SpdHudFailure(SpdHudFailureKind.PILLOW_MISSING, "PNGの復号にPillowが要ります") from error
+    unreadable = (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError)
     try:
-        image = Image.open(io.BytesIO(png)).convert("RGB")
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        opened = Image.open(io.BytesIO(png))
+    except unreadable as error:
         raise SpdHudFailure(SpdHudFailureKind.IMAGE_UNREADABLE, f"PNGを読めません: {type(error).__name__}") from error
-    if image.size != (SCREEN_WIDTH, SCREEN_HEIGHT):
-        raise SpdHudFailure(SpdHudFailureKind.SIZE_MISMATCH, f"{image.size}（想定 {SCREEN_WIDTH}×{SCREEN_HEIGHT}）")
+    # 画素を展開する前に寸法で断る（巨大な画像でメモリを使い切らないため）。
+    if opened.size != (SCREEN_WIDTH, SCREEN_HEIGHT):
+        raise SpdHudFailure(SpdHudFailureKind.SIZE_MISMATCH, f"{opened.size}（想定 {SCREEN_WIDTH}×{SCREEN_HEIGHT}）")
+    try:
+        image = opened.convert("RGB")
+    except unreadable as error:
+        raise SpdHudFailure(SpdHudFailureKind.IMAGE_UNREADABLE, f"PNGを読めません: {type(error).__name__}") from error
     return _LazyRows(image.tobytes(), image.width, image.height)

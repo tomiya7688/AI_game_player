@@ -43,7 +43,7 @@ Privacy条件が文章だけだと、Provider・Recorder・Learningで保存や�
 | class | 機微度 | 既定保存 | 既定TTL | 端末外送信 | 現状 |
 |---|---|---|---|---|---|
 | raw_frame | high | off | 1日 | opt_in | 保存箇所なし |
-| cropped_image | high | off | 1日 | opt_in | 保存箇所なし |
+| cropped_image | high | off | 1日 | opt_in | 自動保存なし。SPDの対象テンプレートは明示の`learn`でのみ保存 |
 | ocr_text | high | off | 7日 | opt_in | 単独保存なし。trace/decision_contextへ抜粋が入る |
 | ui_metadata | medium | local_bounded | 30日 | opt_in | UI認識・埋め込みmemory |
 | decision_context | high | off | 7日 | opt_in | 単独保存なし。traceへ入る |
@@ -74,7 +74,8 @@ Privacy条件が文章だけだと、Provider・Recorder・Learningで保存や�
 - `data/config.json`・`data/shell_state.json`（app_config）、`user_data/output/log/ai_game_player.jsonl`（runtime_log）。
 - 呼出側がpathを渡すもの: Experience圧縮のmanifest・`current.json`（trace、`manifests/`配下。`.publish.lock`はlock fileで非データ）、UI認識・埋め込みmemory（ui_metadata）、EvaluationLog（model_output）、campaign/E2E event・runtime mode recorder（trace）、bundle self-check・worker診断（crash_diagnostic）、品質report（quality_report）。
 - 基盤（classは呼出側で決まる）: Artifact Store（classは`artifact_types`で決まる）、原子的JSON書込み、lock file、Retention索引、journal移行marker。
-- frame画素・crop画像・録画を保存するコードはありません。
+- SPDの対象テンプレート（`SpdTargetFinder`、cropped_image）は、利用者が`spd_target_cli learn`を実行した時だけ、指定されたファイルへ保存します。期限による自動削除はありません（利用者がファイルを消します）。
+- frame画素・録画を保存するコードと、crop画像を自動で保存するコードはありません。
 
 送信（`transmitters`、`module:qualname`単位）:
 
