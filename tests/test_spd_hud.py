@@ -497,18 +497,25 @@ class SpdHudTest(unittest.TestCase):
             decode_png(b"not a png")
         self.assertEqual(broken.exception.kind, SpdHudFailureKind.IMAGE_UNREADABLE)
 
+    # {
+    #   責務: [寸法違いの画像を、画素を展開する前（convertを呼ぶ前）に弾くことを確かめる]
+    #   処理: [偽のPILをsys.modulesに差し込み（Pillow不要）, 10×10を返すopenでdecode_pngを呼び, 失敗の種類とconvert未呼び出しを確認する]
+    #   引数: [なし] 戻り値: [None]
+    # }
     def test_wrong_size_png_is_rejected_before_convert(self):
-        # 寸法違いは画素を展開する前（convertを呼ぶ前）に弾く
-        try:
-            from PIL import Image
-        except ImportError:
-            self.skipTest("Pillow not installed")
-        small = io.BytesIO()
-        Image.new("RGB", (10, 10)).save(small, "PNG")
-        with mock.patch.object(Image.Image, "convert") as convert:
+        opened = mock.Mock(size=(10, 10))
+        image_module = mock.Mock(
+            DecompressionBombError=type("DecompressionBombError", (Exception,), {})
+        )
+        image_module.open.return_value = opened
+        pil = mock.Mock(
+            Image=image_module,
+            UnidentifiedImageError=type("UnidentifiedImageError", (OSError,), {}),
+        )
+        with mock.patch.dict(sys.modules, {"PIL": pil, "PIL.Image": image_module}):
             with self.assertRaises(SpdHudFailure) as size:
-                decode_png(small.getvalue())
-        convert.assert_not_called()
+                decode_png(b"png")
+        opened.convert.assert_not_called()
         self.assertEqual(size.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
 
 
