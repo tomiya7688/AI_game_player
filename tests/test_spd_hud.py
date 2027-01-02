@@ -497,6 +497,20 @@ class SpdHudTest(unittest.TestCase):
             decode_png(b"not a png")
         self.assertEqual(broken.exception.kind, SpdHudFailureKind.IMAGE_UNREADABLE)
 
+    def test_wrong_size_png_is_rejected_before_convert(self):
+        # 寸法違いは画素を展開する前（convertを呼ぶ前）に弾く
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        small = io.BytesIO()
+        Image.new("RGB", (10, 10)).save(small, "PNG")
+        with mock.patch.object(Image.Image, "convert") as convert:
+            with self.assertRaises(SpdHudFailure) as size:
+                decode_png(small.getvalue())
+        convert.assert_not_called()
+        self.assertEqual(size.exception.kind, SpdHudFailureKind.SIZE_MISMATCH)
+
 
 if __name__ == "__main__":
     unittest.main()

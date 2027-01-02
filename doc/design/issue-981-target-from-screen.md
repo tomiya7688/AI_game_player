@@ -34,6 +34,8 @@ Last-Checked: 2027-01-01
 
 ## テンプレートの保存と学習の入口（段階2の残りの今回分）
 
+実装は[spd_target_cli.py](../../src/ai_game_player/spd_target_cli.py)と[spd_target_finder.py](../../src/ai_game_player/spd_target_finder.py)、試験は[test_spd_target_store.py](../../tests/test_spd_target_store.py)です。
+
 ### 成果物
 
 - `SpdTargetFinder.save(path)` と `SpdTargetFinder.load(path, threshold=..., scales=...)`。覚えたテンプレートを手元のファイルへ保存し、次の起動で読み直します。閾値と倍率は保存せず、読み込む側が指定します。
