@@ -439113,25 +439113,12 @@
               "name": "Image"
             }
           ]
-        },
-        {
-          "kind": "from",
-          "level": 0,
-          "line": 503,
-          "local_dependencies": [],
-          "module": "PIL",
-          "names": [
-            {
-              "alias": null,
-              "name": "Image"
-            }
-          ]
         }
       ],
       "module": "tests.test_spd_hud",
       "path": "tests/test_spd_hud.py",
       "source_location": {
-        "end_line": 516,
+        "end_line": 523,
         "start_line": 1
       },
       "symbols": [
@@ -439292,7 +439279,7 @@
           "signature": null,
           "source_location": {
             "column": 0,
-            "end_line": 512,
+            "end_line": 519,
             "start_line": 131
           }
         },
@@ -440201,8 +440188,8 @@
           "signature": "(self)",
           "source_location": {
             "column": 4,
-            "end_line": 512,
-            "start_line": 500
+            "end_line": 519,
+            "start_line": 505
           }
         }
       ]
