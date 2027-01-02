@@ -4868,6 +4868,10 @@ classDiagram
         +execute()
         +_ensure_not_stopped()
     }
+    argparse.ArgumentParser <|-- _Parser
+    class _Parser {
+        +error()
+    }
     str <|-- SpdTargetFailureKind
     Enum <|-- SpdTargetFailureKind
     class SpdTargetFailureKind {
@@ -4887,6 +4891,8 @@ classDiagram
     class SpdTargetFinder {
         +__init__()
         +learn()
+        +save()
+        +load()
         +find()
     }
     class SpdUiLayout {
